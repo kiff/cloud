@@ -101,6 +101,23 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": "pay_direct", "url": "http://" + relay + "/", "tool": "browse_pay"}); code != http.StatusCreated {
 		t.Fatalf("connect the sealed pay: %d %v", code, out)
 	}
+	// Its profile is the browser's, as KIFF keeps it: the pay asks each call, but for one its Card buys by itself.
+	raw, err := os.ReadFile(filepath.Join(root, "api", "internal", "profile", "testdata", "valid", "browser-pay-by-its-card.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	profiled := strings.ReplaceAll(string(raw), `"browse_pay"`, `"pay_relay"`)
+	if !strings.Contains(profiled, `"pay_relay"`) || !strings.Contains(profiled, `"ask_each_call": true`) {
+		t.Fatal("the browser's profile doesn't ask for each pay any more")
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO gateway.profiles (tenant_id, revision, profile, profile_sha256, words_sha256, device_id, signed_at, created_by)
+		SELECT $1, coalesce(max(revision), 0) + 1, $2, 'p', 'w', 'd', now(), 'owner' FROM gateway.profiles WHERE tenant_id = $1`, tenantID, profiled); err != nil {
+		t.Fatalf("the profile: %v", err)
+	}
+	if tag, err := pool.Exec(ctx, `UPDATE gateway.tools SET profile_revision = (SELECT max(revision) FROM gateway.profiles WHERE tenant_id = $1)
+		WHERE tenant_id = $1 AND name = 'pay_relay'`, tenantID); err != nil || tag.RowsAffected() != 1 {
+		t.Fatalf("point the pay at its profile: %v %v", tag, err)
+	}
 	// The owner decides each purchase on the phone, on either connection.
 	rule := map[string]any{"mode": "ask_each_time", "currency": "EUR",
 		"per_purchase": 5000, "per_day": 20000, "purchases_per_hour": 3, "purchases_per_day": 10, "deliver_to": map[string]any{"name": "E2E", "line1": "1 rue Test", "postal_code": "75001", "city": "Paris", "country": "FR"}, "categories": []string{"stationery_stores_office_and_school_supply_stores"}, "ways": []string{"shop_system", "card_on_page"}}
@@ -248,9 +265,9 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 
 	// From here the Card buys by itself up to its figure, at a shop its owner has bought from. Until the bank charged that first
 	// purchase the shop isn't known, so the next one still asks.
+	up := map[string]any{"mode": "asks_above", "currency": "EUR", "alone_up_to": 5000, "per_month": 20000, "ways": rule["ways"], "deliver_to": rule["deliver_to"], "categories": rule["categories"]}
 	alone := map[string]any{"id": "card-e2e-ask", "subject": "agt_e2e", "domain": "gateway",
-		"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "asks_above", "currency": "EUR", "alone_up_to": 5000, "per_month": 20000, "ways": rule["ways"],
-			"deliver_to": rule["deliver_to"], "categories": rule["categories"]}}},
+		"grants":     []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": up}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, alone); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("a Card that buys alone up to its figure: %d %v", code, out)
@@ -267,6 +284,25 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	if by, text := decidedBy("op-new-shop"); by != " held" {
 		t.Fatalf("a shop nobody was charged by yet: %q %s", by, text)
 	}
+	// Its person is asked about that order, with its amount, and never about a call whose amount nobody read.
+	asked := func(when string) {
+		t.Helper()
+		var exc string
+		if err := pool.QueryRow(ctx, `SELECT exception_id FROM purchase.cases WHERE tenant_id = $1 AND state = 'held' ORDER BY created_at DESC LIMIT 1`, tenantID).Scan(&exc); err != nil || exc == "" {
+			t.Fatalf("%s: its hold isn't joined to its order: %q %v", when, exc, err)
+		}
+		code, v := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+exc, owner, nil)
+		p, _ := v["purchase"].(map[string]any)
+		w, _ := p["words"].(map[string]any)
+		if lines, _ := w["lines"].([]any); code != http.StatusOK || w["total"] != purchase.Money(total, currency) || w["title"] == "" || w["delivery"] == "" || len(lines) == 0 {
+			t.Fatalf("%s: what its person reads: %d %v", when, code, v)
+		}
+		breaches, _ := v["breaches"].([]any)
+		if len(breaches) == 0 || breaches[0].(map[string]any)["owner_ask"] != "purchase" {
+			t.Errorf("%s: it asks as a purchase: %v", when, v["breaches"])
+		}
+	}
+	asked("a shop nobody was charged by yet")
 	if _, err := pool.Exec(ctx, `UPDATE purchase.cases SET state = 'done', outcome = 'ordered', approved_once = true WHERE tenant_id = $1 AND case_id = $2`, tenantID, caseID); err != nil {
 		t.Fatal(err)
 	}
@@ -303,6 +339,25 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	if said != 2 {
 		t.Fatalf("%d permits of it, want its card's and its pay's", said)
 	}
+	// Past a figure of its Card it asks, for one purchase and then for the week: with the same order drawn, and its amount.
+	signed := func(aloneUpTo, perWeek int64) {
+		t.Helper()
+		up["alone_up_to"], up["per_week"] = aloneUpTo, perWeek
+		if code, out := issueCard(t, api, owner, tenantID, alone); code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("a Card that buys alone up to %d, %d a week: %d %v", aloneUpTo, perWeek, code, out)
+		}
+	}
+	signed(total-1, 20000)
+	if by, text := decidedBy("op-above"); by != " held" {
+		t.Fatalf("above its figure: %q %s", by, text)
+	}
+	asked("above its figure")
+	signed(total, 2*total-1)
+	if by, text := decidedBy("op-week"); by != " held" {
+		t.Fatalf("past its week: %q %s", by, text)
+	}
+	asked("past its week")
+	signed(5000, 20000)
 	// Its owner pauses the Card's buying: the next one asks.
 	if _, err := pool.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, 'card-e2e-ask', 'owner', '', now())`, tenantID); err != nil {
 		t.Fatal(err)
@@ -310,4 +365,5 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	if by, text := decidedBy("op-paused"); by != " held" {
 		t.Fatalf("while its buying is paused: %q %s", by, text)
 	}
+	asked("while its buying is paused")
 }

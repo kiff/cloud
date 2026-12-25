@@ -560,8 +560,27 @@ func withPurchaseOpened(ctx context.Context, o *openedCase) context.Context {
 	return withOwnerAsk(ctx, words.OwnerAskPurchase)
 }
 
-// afterPurchase links a held pay's hold to its case, so the owner's answer
-// decides that case, and names the case on the answer.
+// purchaseAsks is what a pay with an opened case asks its owner with: its Card's rule alone says whether it asks. ownerAsk and
+// toolAsk are the codes the gateway sent, the call's own and, beside a run's hold, its tool's. A pay's registration asks each
+// call, which is true of a pay with no Card that buys: here the Card decided the purchase, and it isn't asked again, or it
+// didn't, and the case's own ask stands (withPurchaseOpened). A call with no case keeps both codes, and so does every other
+// reason to ask: a run's hold, a value from the person's records, an answer that hands out access (why), a sealed fill.
+func purchaseAsks(ctx context.Context, ownerAsk, toolAsk, why string) (string, string) {
+	if _, ok := ctx.Value(purchaseCaseKey{}).(purchaseCase); !ok || why != "" {
+		return ownerAsk, toolAsk
+	}
+	if ownerAsk == words.OwnerAskEachCall {
+		ownerAsk = ""
+	}
+	if toolAsk == words.OwnerAskEachCall {
+		toolAsk = ownerAskFrom(ctx)
+	}
+	return ownerAsk, toolAsk
+}
+
+// afterPurchase links a held pay's hold to its case, whoever asked for the
+// hold, so its owner sees the order and their answer decides that case, and
+// names the case on the answer. A hold that can't be linked is an error.
 func (h *ProposalsHandler) afterPurchase(ctx context.Context, tenant string, o *openedCase, resp *proposalResponse) {
 	if o.along != nil {
 		// Approved in the Card's transaction, or nothing is bought: an
@@ -571,15 +590,16 @@ func (h *ProposalsHandler) afterPurchase(ctx context.Context, tenant string, o *
 				*resp = proposalResponse{ProposalID: resp.ProposalID, Outcome: string(outcomeBlocked), Reasons: []string{reasonPurchaseCase},
 					Message: "KIFF couldn't approve this purchase with its Card's draw; nothing was bought"}
 			}
-			return
-		}
-		if r, err := h.purchaseOpening.cases.Latest(ctx, tenant, o.row.Case.CaseID); err == nil {
+			if resp.Outcome != string(outcomeOwnerRequired) {
+				return
+			}
+		} else if r, err := h.purchaseOpening.cases.Latest(ctx, tenant, o.row.Case.CaseID); err == nil {
 			o.row = r
 		}
 	}
 	c := o.row.Case
-	if resp.Outcome == string(outcomeOwnerRequired) && resp.Exception != nil && !o.decided {
-		if err := h.purchaseOpening.cases.Hold(ctx, tenant, c.CaseID, c.Version, resp.Exception.ID); err != nil && !errors.Is(err, purchase.ErrNotHeld) {
+	if resp.Outcome == string(outcomeOwnerRequired) && resp.Exception != nil {
+		if err := h.purchaseOpening.cases.Hold(ctx, tenant, c.CaseID, c.Version, resp.Exception.ID); err != nil {
 			h.logger.ErrorContext(ctx, "proposals: purchase hold not linked", slog.String("tenant", tenant), slog.String("err", err.Error()))
 		}
 	}

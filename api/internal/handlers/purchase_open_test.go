@@ -256,6 +256,21 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 		t.Fatalf("the hold's link: %q %+v", f.held, resp.Purchase)
 	}
 
+	// Held though its Card decided it (its run asked for the hold), decided along with the Card's draw or not: joined all the
+	// same, so its owner sees the order.
+	for _, along := range []bool{false, true} {
+		h, f = rig(within, false)
+		o, _, _ = h.openPurchase(context.Background(), id, prop, pay(aud), block)
+		if along {
+			o.along = func(context.Context, mandate.CardTx, mandate.Decision) error { return nil }
+		}
+		resp = proposalResponse{Outcome: string(outcomeOwnerRequired), Exception: &exceptionHandle{ID: "exc_run"}}
+		h.afterPurchase(context.Background(), "t1", o, &resp)
+		if !o.decided || f.held != "exc_run" || resp.Purchase == nil {
+			t.Fatalf("a decided purchase that is held (along %v): %q %+v", along, f.held, resp.Purchase)
+		}
+	}
+
 	h, f = rig(within, false)
 	f.decide = purchase.ErrOutsideLimits
 	if o, _, _ := h.openPurchase(context.Background(), id, prop, pay(aud), block); o == nil || o.decided {
