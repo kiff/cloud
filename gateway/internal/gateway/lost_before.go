@@ -66,10 +66,14 @@ func (a *agent) lostUnread(ctx context.Context, in invocation.Invocation, from [
 	}, cause)
 }
 
-// sameOperation says that a and b are one operation of one app, on whichever connection of the account. KIFF isn't told which
+// sameOperation says that a and b are one operation of one app, on whichever connection of the account. A tool connected
+// directly names no app: there it's the same tool at the same address. KIFF isn't told which
 // of the person's accounts at the app a connection is of, so two of them count as one: the second change is asked about, and
 // never sent on a guess.
 func sameOperation(a, b Tool) bool {
+	if a.App == "" && b.App == "" {
+		return a.UpstreamURL != "" && a.UpstreamURL == b.UpstreamURL && a.UpstreamTool != "" && a.UpstreamTool == b.UpstreamTool
+	}
 	return a.App != "" && strings.EqualFold(a.App, b.App) && strings.EqualFold(a.classedName(), b.classedName())
 }
 

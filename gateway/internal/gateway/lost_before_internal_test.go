@@ -44,6 +44,20 @@ func TestWhatIsTheSameChange(t *testing.T) {
 	if !sameOperation(a, b) {
 		t.Error("one operation on two connections of an app is two")
 	}
+	own := Tool{Name: "add_1", UpstreamURL: "https://tools.example/mcp", UpstreamTool: "add_label"}
+	for name, x := range map[string]struct {
+		tool Tool
+		want bool
+	}{
+		"the same tool at the same address": {Tool{Name: "add_2", UpstreamURL: own.UpstreamURL, UpstreamTool: "add_label"}, true},
+		"another tool there":                {Tool{Name: "add_2", UpstreamURL: own.UpstreamURL, UpstreamTool: "remove_label"}, false},
+		"that name at another address":      {Tool{Name: "add_2", UpstreamURL: "https://other.example/mcp", UpstreamTool: "add_label"}, false},
+		"an app's, at that address":         {Tool{Name: "add_2", App: "acmecrm", UpstreamURL: own.UpstreamURL, UpstreamTool: "add_label"}, false},
+	} {
+		if sameOperation(own, x.tool) != x.want || sameOperation(x.tool, own) != x.want {
+			t.Errorf("a directly connected tool and %s: want %v", name, x.want)
+		}
+	}
 	for name, x := range map[string]Tool{"another app's": {App: "Outlook", VendorTool: "GMAIL_SEND_EMAIL"}, "another operation": {App: "Gmail", VendorTool: "GMAIL_CREATE_DRAFT"}, "of no known app": {VendorTool: "GMAIL_SEND_EMAIL"}} {
 		if sameOperation(a, x) || sameOperation(x, x) && x.App == "" {
 			t.Errorf("%s is the same operation", name)
