@@ -24,7 +24,7 @@ var pl = Words{
 	HappenedYesDetail:     "Nadal liczy się na Card.",
 	HappenedNo:            "Nie, nie przeszło",
 	HappenedNoDetail:      "Card odzyskuje swój zapas. U dostawcy nic nie jest cofane.",
-	HappenedNotSure:       "Nie jestem pewien, pomóż mi sprawdzić",
+	HappenedNotSure:       "Nie wiem, pomóż mi to sprawdzić",
 	HappenedNotSureDetail: "Coach sprawdzi z Tobą historię dostawcy. Pytanie zostaje u Ciebie na jeden dzień.",
 	HappenedNoAfter:       "Card odzyskała swój zapas. U dostawcy nic nie zostało cofnięte: sprawdź tam, czy płatność jednak przeszła, a jeśli tak, powiedz o tym Coachowi.",
 	HappenedAgain:         happenedAgainPL,
