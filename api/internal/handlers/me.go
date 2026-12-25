@@ -36,6 +36,8 @@ type MeHandler struct {
 	governance GovernanceReader
 	devices    auth.DeviceStore
 	purchases  PurchaseAvailability
+	// cardPays is the currencies in which an account's Card may buy by itself (WithMeCardPays). Nil: none.
+	cardPays func(tenant string) []string
 	// cardExceptions reads the account's open card exceptions; nil lists none.
 	cardExceptions CardExceptions
 	// ownUse keeps each person to their part of them (WithMeCardExceptions).
@@ -75,6 +77,13 @@ func WithMeGovernance(g GovernanceReader) MeOption {
 // buy, in KIFF's words for why not, for the apps to draw as sent.
 func WithMePurchases(available PurchaseAvailability) MeOption {
 	return func(h *MeHandler) { h.purchases = available }
+}
+
+// WithMeCardPays has /v1/me's purchases say in which currencies the
+// account's Card may buy by itself, from what decides whether such a Card is
+// signed (WithMandatesCardPays), so an assistant offers no more than that.
+func WithMeCardPays(in func(tenant string) []string) MeOption {
+	return func(h *MeHandler) { h.cardPays = in }
 }
 
 // CardExceptions reads an account's open card exceptions (purchase.Store's
@@ -365,6 +374,10 @@ type MeRate struct {
 type MePurchases struct {
 	Available bool   `json:"available"`
 	Words     string `json:"words,omitempty"`
+	// CardPays is the currencies in which the account's Card may buy by
+	// itself, up to its figure and inside its total. [] is none: each
+	// purchase asks.
+	CardPays []string `json:"card_pays"`
 	// Exceptions are the captures the owner must see that no purchase's
 	// outcome shows, each pausing buying until the owner resumes it: codes
 	// and facts, never words (purchase.CardException). [] when there are
@@ -498,7 +511,10 @@ func (h *MeHandler) purchasesOf(r *http.Request, id auth.Identity) *MePurchases 
 	if err != nil {
 		a = purchase.Availability{Why: purchase.WhyOff}
 	}
-	out := &MePurchases{Available: a.Available, Words: purchase.AvailabilityWords(a, r.Header.Get("Accept-Language"))}
+	out := &MePurchases{Available: a.Available, Words: purchase.AvailabilityWords(a, r.Header.Get("Accept-Language")), CardPays: []string{}}
+	if a.Available && h.cardPays != nil {
+		out.CardPays = append(out.CardPays, h.cardPays(tenant)...)
+	}
 	if x, ok := h.cardExceptionsFor(r.Context(), id); ok {
 		out.Exceptions = &x
 	}
