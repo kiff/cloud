@@ -86,7 +86,7 @@ var happenedWaitsFR = HappenedWaits{
 var happenedWaitsIT = HappenedWaits{
 	Status: func(vendor string) string {
 		v := atOr(vendor, "su ", "nell'app")
-		return "Aspetta la tua approvazione " + v + ". Appena la approvi lì, viene eseguita. Controlla " + v + " che cosa ne è stato."
+		return "La richiesta aspetta la tua approvazione " + v + ". Appena la approvi lì, viene eseguita. Controlla " + v + " che cosa ne è stato."
 	},
 	Again: func(taf, vendor string) string {
 		return orSaid(taf, "Il tuo taf") + " sta per farlo di nuovo. Il primo aspetta ancora la tua approvazione " + atOr(vendor, "su ", "nell'app") + ", quindi non viene inviato una seconda volta finché non dici che cosa ne è stato del primo."
@@ -102,16 +102,16 @@ var happenedWaitsIT = HappenedWaits{
 var happenedWaitsNL = HappenedWaits{
 	Status: func(vendor string) string {
 		v := orSaid(vendor, "de app")
-		return "De aanroep wacht in " + v + " op je goedkeuring. Zodra je die daar geeft, wordt hij uitgevoerd. Kijk in " + v + " wat ervan geworden is."
+		return "Het verzoek wacht in " + v + " op je goedkeuring. Zodra je het daar goedkeurt, wordt het uitgevoerd. Kijk in " + v + " wat ervan geworden is."
 	},
 	Again: func(taf, vendor string) string {
 		return orSaid(taf, "Je taf") + " staat op het punt dit opnieuw te doen. Het eerste wacht in " + orSaid(vendor, "de app") + " nog op je goedkeuring, dus het wordt geen tweede keer verstuurd tot jij zegt wat ervan geworden is."
 	},
 	No: func(vendor string) string {
-		return "Ik heb hem afgewezen in " + orSaid(vendor, "de app")
+		return "Ik heb het afgewezen in " + orSaid(vendor, "de app")
 	},
 	NoDetail: func(vendor string) string {
-		return "Pas als hij daar is afgewezen: tot dan kan hij in " + orSaid(vendor, "de app") + " nog worden goedgekeurd, door jou of een collega."
+		return "Pas als het daar is afgewezen: tot dan kan het in " + orSaid(vendor, "de app") + " nog worden goedgekeurd, door jou of een collega."
 	},
 }
 
@@ -127,7 +127,7 @@ var happenedWaitsPL = HappenedWaits{
 		return "To zostało przeze mnie odrzucone " + atOr(vendor, "w ", "w aplikacji")
 	},
 	NoDetail: func(vendor string) string {
-		return "Dopiero gdy zostanie tam odrzucone: do tego czasu można je jeszcze zatwierdzić " + atOr(vendor, "w ", "w aplikacji") + ", możesz to zrobić Ty lub ktoś z Twojego zespołu."
+		return "Dopiero gdy zostanie tam odrzucone: do tego czasu Ty lub ktoś z Twojego zespołu może je jeszcze zatwierdzić " + atOr(vendor, "w ", "w aplikacji") + "."
 	},
 }
 
