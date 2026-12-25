@@ -114,24 +114,17 @@ func drawKind(tools []Tool) []Line {
 // drawDataOut is the lines on what lets something or somebody out. Of a tool with a line of its own, they're about a few of
 // its calls: they name its app and not the tool, which would read as said of the tool, and what's refused of them has no
 // line, as the closed line says that of everything not listed. It never says of any that it goes ahead (live). A tool that
-// has no other calls keeps its own line, by its name where those of others stand beside it.
+// has no other calls has its line by its name, as nothing else on the card names it.
 func drawDataOut(all []Tool) []Line {
 	var few, every []Tool
-	alone := true
 	for _, t := range all {
 		switch {
 		case t.Category != DataOut:
 		case !slices.ContainsFunc(all, func(o Tool) bool { return o.Category != DataOut && strings.EqualFold(o.Action, t.Action) }):
 			every = append(every, t)
-		default:
-			alone = false
-			if groupOf(t) != Cant {
-				few = append(few, t)
-			}
+		case groupOf(t) != Cant:
+			few = append(few, t)
 		}
-	}
-	if alone {
-		return drawKind(every)
 	}
 	var out []Line
 	if len(few) > 0 {

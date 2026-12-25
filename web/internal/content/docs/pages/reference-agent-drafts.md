@@ -211,7 +211,7 @@ where one app's own tools differ, each tool has its line. A `data_out`
 line is about the few calls of a tool that would let something or
 somebody out, and names their app alone, since the tool has a line of its
 own. Where they're refused there's none: the last line, `closed`, says that
-of everything not listed. A tool with no other calls is named. KIFF draws
+of everything not listed. A tool with no other calls is always named. KIFF draws
 each category the Cards open in the one group they make true, from the
 class it enforces for each tool and its own gate, read beside the
 agent's other Cards and the Cards in force, so no line says more or less

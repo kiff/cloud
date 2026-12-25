@@ -185,12 +185,12 @@ func TestWhatLeavesNamesNoToolThatHasALineOfItsOwn(t *testing.T) {
 		tools []Tool
 		want  []string
 	}{
-		"a look, refused":                        {look, nil},
-		"a refund that asks":                     {refund, []string{few + "refund"}},
-		"a look and a refund":                    {slices.Concat(look, refund), []string{few + "refund"}},
-		"a tool with no other calls":             {[]Tool{link}, []string{few + "make a link"}},
-		"beside a look, by its name":             {append(slices.Clone(look), link), []string{"asks_first: Make a link of Shop for make a link"}},
-		"beside a refund, one that can't at all": {append(slices.Clone(refund), room), []string{few + "refund", "cant: Open the room of Shop for open the room"}},
+		"a look, refused":                         {look, nil},
+		"a refund that asks":                      {refund, []string{few + "refund"}},
+		"a look and a refund":                     {slices.Concat(look, refund), []string{few + "refund"}},
+		"a tool with no other calls, by its name": {[]Tool{link}, []string{"asks_first: Make a link of Shop for make a link"}},
+		"beside a look, by its name":              {append(slices.Clone(look), link), []string{"asks_first: Make a link of Shop for make a link"}},
+		"beside a refund, one that can't at all":  {append(slices.Clone(refund), room), []string{few + "refund", "cant: Open the room of Shop for open the room"}},
 	} {
 		lines, err := Draw(c.tools)
 		if err != nil {
