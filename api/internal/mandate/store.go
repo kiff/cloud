@@ -382,6 +382,9 @@ type ExceptionStore interface {
 	// open is: held, or approved and not collected (ErrExceptionExpired,
 	// ErrExceptionState). It decides nothing and moves no expiry.
 	AskAgain(ctx context.Context, tenantID, id, agent, askedBy string, now time.Time) (Exception, error)
+	// AnswerLost ends the wait of each call held for what became of proposal (Request.LostBefore), now that by has said whether
+	// it went through, and returns those it ended: done already, or decided anew on their next try.
+	AnswerLost(ctx context.Context, tenantID, proposal string, happened bool, by string, now time.Time) ([]Exception, error)
 	// ExceptionEntries returns authority used outside a Card since an
 	// instant, for the statement's separate total.
 	ExceptionEntries(ctx context.Context, tenantID, mandateID string, since time.Time) ([]ExceptionEntry, error)

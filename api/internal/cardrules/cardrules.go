@@ -250,7 +250,7 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 		for i, l := range r.Limits {
 			// Every call asks already, so a figure for each past which it asks says nothing more. Nor does any other, where no
 			// figure would let the tool run: on a Card it would read as one that counts.
-			if l.Window == Each && l.Past == PastAsks && sharedOf(r, classOf(f, r.action)) == Asks || anyway != nil && anyway.opensNothing(l) {
+			if l.Window == Each && l.Past == PastAsks && sharedOf(r, classOf(f, r.action)) == Asks || anyway != nil && anyway.onNoCard(l) {
 				continue
 			}
 			all = append(all, &placed{Rule: r, at: i, l: l, wait: mandate.DefaultHoldExpiry})
@@ -658,11 +658,14 @@ const (
 // What would let it run, by itself, inside it.
 const (
 	NeedsTotal = "total" // of its amount, over a time
-	NeedsCount = "count" // of its calls, over a time, and no other figure
+	NeedsCount = "count" // of its calls, over a time
+	// NeedsCountAlone is a count too, and the rule has a figure that keeps one from being enough: of something else, or apart
+	// for each item. What's missing is that it's the only one, so nobody is asked for a count they gave.
+	NeedsCountAlone = "count_alone"
 )
 
-// AsksAnyway is one of them: why, and what would let it run, which is nothing where Needs is empty. Unused are the figures of
-// its rule that open nothing, and so aren't on a Card. Whoever drafts asks the owner for no figure but one that Needs says,
+// AsksAnyway is one of them: why, and what would let it run, which is no figure where Needs is empty. Unused are the figures of
+// its rule that are on no Card, since past them it would ask, as it does before. Whoever drafts asks the owner for no figure but one that Needs says,
 // and tells them of each that was theirs.
 type AsksAnyway struct {
 	Tool   string   `json:"tool"`
@@ -673,10 +676,10 @@ type AsksAnyway struct {
 	Unused []Limit  `json:"unused,omitempty"`
 }
 
-// opensNothing says that l, past which its tool asks, changes nothing of a tool that no figure lets run. One that counts
-// other tools too may hold them, and stays.
-func (a AsksAnyway) opensNothing(l Limit) bool {
-	return len(a.Needs) == 0 && l.Past == PastAsks && len(l.With) == 0
+// onNoCard says that l, past which its tool asks, says nothing more of a tool that asks each time: one for each call, and any
+// where no figure lets it run. One that counts other tools too may hold them, and stays.
+func (a AsksAnyway) onNoCard(l Limit) bool {
+	return l.Past == PastAsks && (l.Window == Each || len(a.Needs) == 0 && len(l.With) == 0)
 }
 
 // asksAnyway is r as one of them, or nil. A purchase isn't: its own rule says when it asks.
@@ -696,10 +699,17 @@ func asksAnyway(f From, r Rule) *AsksAnyway {
 	case tc.Class == mandate.ClassMoney:
 		a.Why, a.Needs = WhyMoney, []string{NeedsTotal}
 	default:
-		a.Why, a.Needs = WhyLasting, []string{NeedsCount}
+		// A tool with an amount has no figure that lets it run: a count alone leaves the amount open, and is refused, and one
+		// of its amount beside it makes it ask.
+		if a.Why = WhyLasting; tc.Amount == "" {
+			a.Needs = []string{NeedsCount}
+			if len(r.holding()) > 0 {
+				a.Needs = []string{NeedsCountAlone}
+			}
+		}
 	}
 	for _, l := range r.Limits {
-		if a.opensNothing(l) {
+		if a.onNoCard(l) {
 			a.Unused = append(a.Unused, l)
 		}
 	}

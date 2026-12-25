@@ -261,7 +261,7 @@ in either.
 | `forwarded` (with `repeat: true`) | An earlier call was sent; this is its recorded result | Read whether the tool reported success or error. Do not describe an error as done, and do not send the action again. |
 | `refused` | Nothing was sent | Do what the text and `retry` say. `none`: stop and report. `new_call`: a new attempt with a **new** `kiff_operation_id`, only after the step the text names (the owner changes the Card, the period has room, or a short wait because KIFF was briefly unavailable). Never make the change another way. |
 | `failed` | The tool returned an error | Report it. Follow `retry`. |
-| `unknown` | The call may have reached the tool, and the answer was lost | **Do not retry.** KIFF will not send it again. Tell the person to check the tool's own records. |
+| `unknown` | The call may have reached the tool, and the answer was lost | **Do not retry.** KIFF will not send it again. Tell the person to check the tool's own records. If you ask for the same change again, it's `held` until they say whether the first went through. |
 
 Follow the `retry` field over any habit of your own: `same_call` means repeat
 the identical call; `new_call` means this call is over and a new attempt

@@ -22,6 +22,7 @@ var nl = Words{
 	HappenedNotSure:       "Niet zeker, help me het na te gaan",
 	HappenedNotSureDetail: "Coach bekijkt samen met jou de gegevens van de leverancier. De vraag blijft een dag bij jou.",
 	HappenedNoAfter:       "De Card heeft zijn ruimte terug. Bij de leverancier is niets teruggedraaid: kijk daar of de betaling toch is gelukt, en zo ja, laat het Coach weten.",
+	HappenedAgain:         happenedAgainNL,
 	WhyLost: func(vendor string, read bool) string {
 		of := "van de leverancier"
 		if vendor != "" {
