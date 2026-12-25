@@ -37,26 +37,30 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	pool, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
-	tools := func(name string) string {
+	tools := func(names ...string) string {
 		f := filepath.Join(t.TempDir(), "tools.json")
-		if err := os.WriteFile(f, []byte(`[{"name":"`+name+`","inputSchema":{"type":"object","properties":{"url":{"type":"string"},"op":{"type":"string"},"steps":{"type":"array","items":{"type":"object"}}}}}]`), 0o600); err != nil {
+		var list []string
+		for _, name := range names {
+			list = append(list, `{"name":"`+name+`","inputSchema":{"type":"object","properties":{"url":{"type":"string"},"ref":{"type":"string"},"op":{"type":"string"},"steps":{"type":"array","items":{"type":"object"}}}}}`)
+		}
+		if err := os.WriteFile(f, []byte("["+strings.Join(list, ",")+"]"), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		return f
 	}
-	// The stand-in planque, serving browse_act behind its transport credential.
+	// The stand-in planque, serving its page tool and its pay behind its transport credential.
 	relay := freeAddr(t)
-	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", tools("browse_act"))
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", tools("browse_act", "browse_pay"))
 	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_e2e"
 	other := freeAddr(t)
 	start(t, toolBin, nil, "http://"+other+"/calls", "-addr", other, "-tools", tools("browse_act"))
 
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
-		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"},
+		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID},
 		"http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }()), "KIFF_API_URL=http://" + apiAddr,
-		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
 	api, gw := "http://"+apiAddr, "http://"+gwAddr
 
 	key := func(body map[string]any) string {
@@ -77,8 +81,8 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	}
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_shop", "roles": []string{"gateway_agent"}})
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
-	for _, name := range []string{"browse_act_k3x9", "browse_act_q1q1"} {
-		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": name, "url": relayURL, "tool": "browse_act", "vendor_tool": "browse_act",
+	for name, tool := range map[string]string{"browse_act_k3x9": "browse_act", "browse_act_q1q1": "browse_act", "browse_pay_k3x9": "browse_pay"} {
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": name, "url": relayURL, "tool": tool,
 			"mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "op", "app": "browser"}); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
