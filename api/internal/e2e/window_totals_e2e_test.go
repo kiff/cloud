@@ -44,7 +44,7 @@ func TestEveryWindowHoldsItsTotalUntilItsTimeHasPassed(t *testing.T) {
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
 	tools := filepath.Join(t.TempDir(), "tools.json")
-	if err := os.WriteFile(tools, []byte(`[{"name":"create_refund","inputSchema":{"type":"object","properties":{"charge":{"type":"string"},"amount":{"type":"integer"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
+	if err := os.WriteFile(tools, []byte(`[{"name":"create_refund","inputSchema":{"type":"object","properties":{"charge":{"type":"string"},"amount":{"type":"integer"},"currency":{"type":"string"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	processor := freeAddr(t)
@@ -152,7 +152,7 @@ func TestEveryWindowHoldsItsTotalUntilItsTimeHasPassed(t *testing.T) {
 						n++
 						before := sent(t)
 						code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": n, "method": "tools/call",
-							"params": map[string]any{"name": "create_refund", "arguments": map[string]any{"charge": fmt.Sprintf("ch_%s_%d", id, n), "amount": 5000, "op": fmt.Sprintf("op-%s-%d", id, n)}}})
+							"params": map[string]any{"name": "create_refund", "arguments": map[string]any{"charge": fmt.Sprintf("ch_%s_%d", id, n), "amount": 5000, "currency": "eur", "op": fmt.Sprintf("op-%s-%d", id, n)}}})
 						raw, _ := json.Marshal(out)
 						res, _ := out["result"].(map[string]any)
 						meta, _ := res["_meta"].(map[string]any)

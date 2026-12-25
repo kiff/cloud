@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -18,8 +19,8 @@ import (
 // The owner's own refund rule, "€50 each, 5 a day", built and kept: a Stripe
 // refund names its amount to KIFF (its connection's amount argument, unit and
 // scale, and its reviewed operation's amount), so KIFF counts it. Through
-// gateway → permitGate → decide: a €60 refund is held on the per-call cap;
-// five €50 refunds go through; the sixth is held on the day's count. Neither
+// gateway → permitGate → decide: a €60 refund is held on the per-call cap, and
+// one of 50 that names no currency is held whatever its figure; five €50 refunds go through; the sixth is held on the day's count. Neither
 // held refund reaches the processor, and each hold names its own limit.
 func TestARefundRuleOfFiftyEachAndFiveADayHoldsTheSixth(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
@@ -42,7 +43,7 @@ func TestARefundRuleOfFiftyEachAndFiveADayHoldsTheSixth(t *testing.T) {
 	// The processor's refund, as Stripe's tool takes it: a charge, an amount
 	// in cents, and the call's idempotency key.
 	tools := filepath.Join(t.TempDir(), "tools.json")
-	if err := os.WriteFile(tools, []byte(`[{"name":"create_refund","inputSchema":{"type":"object","properties":{"charge":{"type":"string"},"amount":{"type":"integer"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
+	if err := os.WriteFile(tools, []byte(`[{"name":"create_refund","inputSchema":{"type":"object","properties":{"charge":{"type":"string"},"amount":{"type":"integer"},"currency":{"type":"string"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	processor := freeAddr(t)
@@ -106,10 +107,13 @@ func TestARefundRuleOfFiftyEachAndFiveADayHoldsTheSixth(t *testing.T) {
 		}
 		return c.Received + c.Calls
 	}
+	currency := map[string]any{"currency": "eur"}
 	refund := func(n int, cents int64) (map[string]any, string) {
 		t.Helper()
+		args := map[string]any{"charge": fmt.Sprintf("ch_%d", n), "amount": cents, "op": fmt.Sprintf("op-refund-%d", n)}
+		maps.Copy(args, currency)
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": n, "method": "tools/call",
-			"params": map[string]any{"name": "create_refund", "arguments": map[string]any{"charge": fmt.Sprintf("ch_%d", n), "amount": cents, "op": fmt.Sprintf("op-refund-%d", n)}}})
+			"params": map[string]any{"name": "create_refund", "arguments": args}})
 		if code != http.StatusOK {
 			t.Fatalf("refund %d: %d %v", n, code, out)
 		}
@@ -143,6 +147,13 @@ func TestARefundRuleOfFiftyEachAndFiveADayHoldsTheSixth(t *testing.T) {
 	if o, limit, _, draw := hold("ch_0"); o != "per_action_exceeded" || limit != 5000 || draw != 6000 {
 		t.Errorf("the €60 refund's hold: %s, limit %d, carried %d; want per_action_exceeded, 5000, 6000", o, limit, draw)
 	}
+
+	// One of 50 that names no currency isn't known to be in euros: held, never sent, though it's within both.
+	before, currency = sent(), nil
+	if kiff, raw := refund(100, 5000); kiff["state"] != "held" || kiff["sent"] != "no" || sent() != before {
+		t.Fatalf("a refund of 50 in no known currency: not held: %s", raw)
+	}
+	currency = map[string]any{"currency": "eur"}
 
 	// Five €50 refunds go through: within each, within the day.
 	for n := 1; n <= 5; n++ {
