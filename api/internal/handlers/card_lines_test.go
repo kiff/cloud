@@ -102,8 +102,8 @@ func TestCardLinesTellAlikeToolsApart(t *testing.T) {
 	if got := a["current"].(map[string]any)["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · refund"}) {
 		t.Errorf("now: %q", got)
 	}
-	if cardTitle("", wordsIn(langEN)) != "The taf's Card" || cardTitle("Rae", wordsIn(langEN)) != "Rae's Card" {
-		t.Errorf("titles: %q, %q", cardTitle("", wordsIn(langEN)), cardTitle("Rae", wordsIn(langEN)))
+	if cardTitle("", "", wordsIn(langEN)) != "The taf's Card" || cardTitle("Rae", "", wordsIn(langEN)) != "Rae's Card" {
+		t.Errorf("titles: %q, %q", cardTitle("", "", wordsIn(langEN)), cardTitle("Rae", "", wordsIn(langEN)))
 	}
 }
 

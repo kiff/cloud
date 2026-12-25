@@ -444,8 +444,9 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 	titles := h.toolTitles(r, tenantID)
 	vendors := h.vendorTools(r, tenantID)
 	var signed agentdrafts.NamesByAgent
+	var jobs map[string]string
 	if len(fresh) > 0 { // the apps ask for this list again and again, and mostly nothing waits
-		signed = h.signedNames(r, tenantID)
+		signed, jobs = h.signedNames(r, tenantID), h.signedJobs(r, tenantID)
 	}
 	w.Header().Set("Content-Language", units.lang)
 	w.Header().Add("Vary", "Accept-Language")
@@ -463,6 +464,9 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		}
 		if vt := vendors[e.Action]; vt != "" {
 			v["vendor_tool"] = vt
+		}
+		if job := jobs[e.Subject]; job != "" {
+			v["job"] = job // which job asks, once the app is open: it's in no push (its notice names the taf)
 		}
 		v = h.withBrowserBlock(r.Context(), tenantID, v, e)
 		v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
@@ -513,6 +517,9 @@ func (h *MandatesHandler) getException(w http.ResponseWriter, r *http.Request) {
 	v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
 	if t := cmp.Or(h.signedNames(r, tenantID).Of(e.Subject, e.Action), h.toolTitles(r, tenantID)[e.Action]); t != "" {
 		v["title"] = t // as the list says it
+	}
+	if job := h.signedJobs(r, tenantID)[e.Subject]; job != "" {
+		v["job"] = job
 	}
 	if vt := h.vendorTools(r, tenantID)[e.Action]; vt != "" {
 		v["vendor_tool"] = vt
