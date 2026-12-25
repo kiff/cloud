@@ -90,8 +90,7 @@ func aloneUpTo(f From, r Rule) int64 {
 	return alone
 }
 
-// buysAsking is r, whose rule says that it buys by itself, where every purchase asks (aloneUpTo), or nil. Each figure past
-// which they'd be asked is on no Card then (buyingCard), so each is named: said to be on it, it isn't so.
+// buysAsking is r, whose rule says that it buys by itself, where every purchase asks (aloneUpTo), or nil.
 func buysAsking(f From, r Rule) *AsksAnyway {
 	if r.EachCall != Runs || aloneUpTo(f, r) > 0 {
 		return nil
@@ -102,9 +101,6 @@ func buysAsking(f From, r Rule) *AsksAnyway {
 		each = each || l.Of == Total && l.Window == Each && l.Past == PastAsks
 		total = total || l.Of == Total && l.Window != Each && l.Past == PastAsks
 		refuses = refuses || l.Window != Each && l.Past != PastAsks
-		if l.Past == PastAsks {
-			a.Unused = append(a.Unused, l)
-		}
 	}
 	switch {
 	case f.PaysAlone == nil || !f.PaysAlone(r.Purchase.Currency):

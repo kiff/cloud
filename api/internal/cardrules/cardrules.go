@@ -123,6 +123,17 @@ type Written struct {
 	Ends  []string
 	// AsksAnyway are the rules that say their tool runs, where KIFF asks before every call of it.
 	AsksAnyway []AsksAnyway
+	// OnNoCard are the figures of the rules that no Card holds.
+	OnNoCard []OnNoCard
+}
+
+// OnNoCard is a rule's figures that are on no Card: past each it asks, and every call of its tool asks before that. Nothing is
+// lost by it and it's no other rule, but whoever gave one isn't told that it's on the Card.
+type OnNoCard struct {
+	Tool   string  `json:"tool"`
+	On     string  `json:"on,omitempty"`
+	Action string  `json:"action"`
+	Limits []Limit `json:"limits"`
 }
 
 // From is who the Cards are for and what KIFF knows when it writes them.
@@ -241,6 +252,9 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 			if anyway := asksAnyway(f, r); anyway != nil {
 				out.AsksAnyway = append(out.AsksAnyway, *anyway)
 			}
+			if aloneUpTo(f, r) == 0 {
+				out.leaveOff(r, func(l Limit) bool { return l.Past == PastAsks }) // as buyingCard does
+			}
 			continue
 		}
 		if fillsToBuy(f, rules, r) {
@@ -250,10 +264,14 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 		if anyway != nil {
 			out.AsksAnyway = append(out.AsksAnyway, *anyway)
 		}
+		// Every call asks already, so a figure for each past which it asks says nothing more. Nor does any other, where no
+		// figure would let the tool run: on a Card it would read as one that counts.
+		needless := func(l Limit) bool {
+			return l.Window == Each && l.Past == PastAsks && sharedOf(r, classOf(f, r.action)) == Asks || anyway != nil && anyway.needless(l)
+		}
+		out.leaveOff(r, needless)
 		for i, l := range r.Limits {
-			// Every call asks already, so a figure for each past which it asks says nothing more. Nor does any other, where no
-			// figure would let the tool run: on a Card it would read as one that counts.
-			if l.Window == Each && l.Past == PastAsks && sharedOf(r, classOf(f, r.action)) == Asks || anyway != nil && anyway.onNoCard(l) {
+			if needless(l) {
 				continue
 			}
 			all = append(all, &placed{Rule: r, at: i, l: l, wait: mandate.DefaultHoldExpiry})
@@ -673,21 +691,32 @@ const (
 	NeedsEach = "each"
 )
 
-// AsksAnyway is one of them: why, and what would let it run, which is no figure where Needs is empty. Unused are the figures of
-// its rule that are on no Card, since past them it would ask, as it does before. Whoever drafts asks the owner for no figure but one that Needs says,
-// and tells them of each that was theirs.
+// leaveOff keeps the figures of r that needless says, as ones on no Card.
+func (w *Written) leaveOff(r Rule, needless func(Limit) bool) {
+	var off []Limit
+	for _, l := range r.Limits {
+		if needless(l) {
+			off = append(off, l)
+		}
+	}
+	if len(off) > 0 {
+		w.OnNoCard = append(w.OnNoCard, OnNoCard{Tool: r.Tool, On: r.On, Action: r.action, Limits: off})
+	}
+}
+
+// AsksAnyway is one of them: why, and what would let it run, which is no figure where Needs is empty. Whoever drafts asks the
+// owner for no figure but one that Needs says.
 type AsksAnyway struct {
 	Tool   string   `json:"tool"`
 	On     string   `json:"on,omitempty"`
 	Action string   `json:"action"`
 	Why    string   `json:"why"`
 	Needs  []string `json:"needs"`
-	Unused []Limit  `json:"unused,omitempty"`
 }
 
-// onNoCard says that l, past which its tool asks, says nothing more of a tool that asks each time: one for each call, and any
+// needless says that l, past which its tool asks, says nothing more of a tool that asks each time: one for each call, and any
 // where no figure lets it run. One that counts other tools too may hold them, and stays.
-func (a AsksAnyway) onNoCard(l Limit) bool {
+func (a AsksAnyway) needless(l Limit) bool {
 	return l.Past == PastAsks && (l.Window == Each || len(a.Needs) == 0 && len(l.With) == 0)
 }
 
@@ -718,11 +747,6 @@ func asksAnyway(f From, r Rule) *AsksAnyway {
 			if len(r.holding()) > 0 {
 				a.Needs = []string{NeedsCountAlone}
 			}
-		}
-	}
-	for _, l := range r.Limits {
-		if a.onNoCard(l) {
-			a.Unused = append(a.Unused, l)
 		}
 	}
 	return &a

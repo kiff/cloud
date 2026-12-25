@@ -155,9 +155,13 @@ itself, inside it: a `total` of its amount over a time, a `count` of its
 calls over a time, or `count_alone`: such a count and no other figure, so
 don't ask again for one that was given; for a purchase, `each` is what one may
 cost. Empty, no figure does: ask the person
-for none. For `not_known`, their saying what the tool does may. `unused` are
-the figures of its rule that are on no Card, since past them it would ask and
-it asks already. Tell whoever gave one. A figure past which a call is refused still holds, and stays.
+for none. For `not_known`, their saying what the tool does may.
+
+**A figure that no Card holds** is in `on_no_card`, on the same answer: the
+`tool`, `on` and `action`, and its `limits`, each as the rule said it. Past each it
+asks, and every call of that tool asks before that, whether its rule says so or
+KIFF does. Tell whoever gave one that it isn't on the Card. A figure past which a
+call is refused still holds, and stays.
 
 **What was the assistant's idea is said by the person's side.** A draft an
 agent submits answers `missing: ["suggested"]`, and isn't confirmed or tried

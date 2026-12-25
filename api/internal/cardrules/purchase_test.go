@@ -284,10 +284,13 @@ func TestAPurchaseThatAsksAnywayNamesTheFiguresOnNoCard(t *testing.T) {
 			continue
 		}
 		if c.why == "" {
+			if len(w.OnNoCard) != 0 {
+				t.Errorf("%s: its figures are on the Card, and said on none: %+v", name, w.OnNoCard)
+			}
 			continue
 		}
 		a := w.AsksAnyway[0]
-		if len(w.AsksAnyway) != 1 || a.Tool != "pay" || a.Why != c.why || !slices.Equal(a.Needs, c.needs) || !slices.EqualFunc(a.Unused, c.unused, func(x, y Limit) bool { return Order(x, y) == 0 }) {
+		if len(w.AsksAnyway) != 1 || a.Tool != "pay" || a.Why != c.why || !slices.Equal(a.Needs, c.needs) || !slices.EqualFunc(offOf(w), c.unused, func(x, y Limit) bool { return Order(x, y) == 0 }) {
 			t.Errorf("%s: said %+v", name, a)
 		}
 		if len(a.Needs) == 0 {
@@ -304,7 +307,16 @@ func TestAPurchaseThatAsksAnywayNamesTheFiguresOnNoCard(t *testing.T) {
 	}
 	asking := buyRule(each, week)
 	asking.EachCall = Asks
-	if w, _ := write(buyingFrom(), asking); len(w.AsksAnyway) != 0 {
-		t.Errorf("said to ask by its owner: %+v", w.AsksAnyway)
+	// Agreed to ask each time, it's no surprise that it asks; but their figures are on no Card all the same.
+	if w, _ := write(buyingFrom(), asking); len(w.AsksAnyway) != 0 || len(offOf(w)) != 2 {
+		t.Errorf("said to ask by its owner: %+v, on no Card %+v", w.AsksAnyway, w.OnNoCard)
 	}
+}
+
+// offOf is the figures w holds on no Card.
+func offOf(w Written) (out []Limit) {
+	for _, o := range w.OnNoCard {
+		out = append(out, o.Limits...)
+	}
+	return out
 }

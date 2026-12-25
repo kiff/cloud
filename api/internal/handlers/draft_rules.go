@@ -46,6 +46,8 @@ type rulesKept struct {
 	leftOut []cardrules.Left
 	// asksAnyway are the tools that ask before every call though their rule says they run, answered as leftOut is.
 	asksAnyway []cardrules.AsksAnyway
+	// onNoCard are the figures that no Card holds, answered as leftOut is.
+	onNoCard []cardrules.OnNoCard
 }
 
 // keptOf is the rules a stored draft keeps.
@@ -296,7 +298,7 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	}
 	raw, _ := json.Marshal(body.Rules)
 	actions, _ := json.Marshal(body.Actions)
-	kept := rulesKept{raw: raw, digest: digest, actions: actions, leftOut: h.leftOut(r, tenantID, agentID, from.Before, inForce, body, classes), asksAnyway: written.AsksAnyway}
+	kept := rulesKept{raw: raw, digest: digest, actions: actions, leftOut: h.leftOut(r, tenantID, agentID, from.Before, inForce, body, classes), asksAnyway: written.AsksAnyway, onNoCard: written.OnNoCard}
 	// The assistant never says itself what was its idea: from its key, that's dropped, never kept as an answer.
 	if body.Suggested != nil && theirs {
 		if why := marksRefusal(*body.Suggested, body.Rules); why != "" {
