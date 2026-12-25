@@ -44,7 +44,7 @@ A hold does not wait forever. Each Card sets how long, a day unless you choose o
 
 When you approve, you authorize that one request; you do not run the tool. The agent asks again, KIFF answers allowed, and only then does the gateway forward the call. Agents retry, and clients lose responses, so the gateway records every call and forwards each one at most once. If a tool's answer is lost, KIFF marks the result unknown and does not send it again on its own. That is at most once from KIFF, not a promise of exactly once at every remote service; a tool's own idempotency key adds that safeguard.
 
-Tools marked as read-only are treated differently. Identical calls to a tool that acts, made within ten minutes without an operation id, are done once. For a read-only tool that would hand the agent a stale answer, so a read that comes after the previous one has finished reaches the tool again. It is still checked against the Card.
+Tools that only read are treated differently. Identical calls to a tool that acts, made within ten minutes without an operation id, are done once. For a tool that only reads, that would hand the agent a stale answer, so a read that comes after the previous one has finished reaches the tool again. KIFF goes by what it knows of the call, and not by the tool's own mark alone. It is still checked against the Card.
 
 ## Tested on the live gateway
 

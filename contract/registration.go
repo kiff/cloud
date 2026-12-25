@@ -88,7 +88,8 @@ type Registration struct {
 	// tool, as App is.
 	VendorArgs bool `json:"vendor_args,omitempty"`
 	// ReadOnly declares the tool only reads; default false keeps the safe
-	// behaviour (identical calls within the window are one).
+	// behaviour (identical calls within the window are one). They're one too
+	// where KIFF knows the call changes something, whatever this says.
 	ReadOnly bool `json:"read_only"`
 	// Mode and Audience choose who holds the downstream credential: sealed
 	// (the default), verify or relay.
