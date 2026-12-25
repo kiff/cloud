@@ -195,18 +195,23 @@ func CategoryOf(action, class string, unknown, readOnly bool) string {
 	return "unclear"
 }
 
+// browserTools are the browser's own tools, by their names without a grant's suffix.
+var browserTools = []string{"browse_open", "browse_read", "browse_find", "browse_view", "browse_look", "browse_product", "browse_product_data",
+	"browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result"}
+
 func browserTool(action string) string {
 	if !strings.HasPrefix(action, "browse_") {
 		return ""
 	}
-	if i := strings.LastIndexByte(action, '_'); i > len("browse") && len(action)-i-1 == 4 {
-		switch action[:i] {
-		case "browse_open", "browse_read", "browse_find", "browse_view", "browse_look", "browse_product", "browse_product_data",
-			"browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result":
-			return action[:i]
-		}
+	if i := strings.LastIndexByte(action, '_'); len(action)-i-1 == 4 && slices.Contains(browserTools, action[:i]) {
+		return action[:i]
 	}
 	return action
+}
+
+// Browser reports whether action is one of the browser's own tools, as CategoryOf reads them: what it opens is a site.
+func Browser(action string) bool {
+	return slices.Contains(browserTools, browserTool(strings.ToLower(strings.TrimSpace(action))))
 }
 
 // The categories, in the order their lines are drawn; closed and unclear

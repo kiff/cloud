@@ -21,6 +21,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // connectRig is a phone, planque's connector key and a draft that connects two apps.
@@ -398,6 +399,35 @@ func connectionWords(v map[string]any) (out []string) {
 		}
 	}
 	return out
+}
+
+// Invariant: a line says that an account is missing only of an app that has one
+// Category: truth
+// Attack: a connection that isn't all the browser's, one KIFF holds an app's name for, and one that names its account each pass for a site
+// Refused: each keeps its account, or says that it isn't told; only a browser's connection, with no account given, says none
+func TestASiteIsConnectedWithNoAccountSaid(t *testing.T) {
+	t.Parallel()
+	titles := map[string]string{"browse_open_k3x9": "Open a page", "browse_pay_k3x9": "Pay a checkout", "browse_coupons": "List coupons"}
+	site := []string{"browse_open_k3x9", "browse_pay_k3x9"}
+	for name, c := range map[string]struct {
+		app, account string
+		tools        []string
+		want         string
+	}{
+		"a browser's":              {"", "", site, `Connects "shop.example", to use: Open a page, Pay a checkout`},
+		"one tool isn't its own":   {"", "", append(slices.Clone(site), "browse_coupons"), `Connects "shop.example" (this app doesn't say which account), to use: Open a page, Pay a checkout, List coupons`},
+		"KIFF holds an app for it": {"Shop", "", site, `Connects Shop (this app doesn't say which account), to use: Open a page, Pay a checkout`},
+		"its account is given":     {"", "ana@example.com", site, `Connects "shop.example" (ana@example.com), to use: Open a page, Pay a checkout`},
+	} {
+		classes := map[string]tooloutcome.ToolClass{}
+		for _, tool := range c.tools {
+			classes[tool] = tooloutcome.ToolClass{Class: "write", AppName: c.app}
+		}
+		lines := connectionLines([]agentdrafts.Connect{{Grant: "grt_1", App: "shop.example", Account: c.account, Tools: c.tools}}, nil, titles, classes, words.Of(words.EN))
+		if len(lines) != 1 || lines[0]["words"] != c.want {
+			t.Errorf("%s: %v, want %q", name, lines, c.want)
+		}
+	}
 }
 
 // Invariant: what one approval connects is read before it's given: each app, its account and what the taf gets there

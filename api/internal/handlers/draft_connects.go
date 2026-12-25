@@ -102,7 +102,11 @@ func connectionLines(cs []agentdrafts.Connect, card []cardlines.Line, titles map
 				names = append(names, name)
 			}
 		}
-		line := w.Connects(app, strings.TrimSpace(c.App), strings.TrimSpace(c.Account), strings.Join(names, w.ListSep))
+		what, who := strings.TrimSpace(c.App), strings.TrimSpace(c.Account)
+		line := w.Connects(app, what, who, strings.Join(names, w.ListSep))
+		if app == "" && who == "" && !slices.ContainsFunc(c.Tools, func(tool string) bool { return !cardlines.Browser(tool) }) {
+			line = w.ConnectsSites(what, strings.Join(names, w.ListSep))
+		}
 		if line == "" {
 			return nil
 		}
