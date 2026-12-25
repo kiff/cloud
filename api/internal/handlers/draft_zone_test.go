@@ -111,7 +111,7 @@ func TestACardsDayIsWhereItsPersonIs(t *testing.T) {
 	if got := places("unsaid"); !slices.Equal(got, []string{"UTC"}) {
 		t.Errorf("counted in %v", got)
 	}
-	tenants.account.Metadata = map[string]any{tenant.MetadataKeyTimeZone: "America/Bogota"}
+	tenants.account.Metadata = livingIn("America/Bogota")
 	says(signed("", draft("account", "Asia/Tokyo", total(20000))), "€200 in total a day, Bogota time")
 
 	// The person's own.
@@ -197,10 +197,15 @@ func linesOf(d map[string]any) []string {
 	return out
 }
 
+// livingIn is what an account that has said its place keeps.
+func livingIn(zone string) map[string]any {
+	return map[string]any{tenant.MetadataKeyTimeZone: zone}
+}
+
 // A draft that leaves a Card's place out keeps the one in force, so its line says that one, never the account's; and the
 // place kept for its lines is served by no draft.
 func TestADraftThatLeavesThePlaceOutSaysTheCardsOwn(t *testing.T) {
-	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesTenants(&oneAccount{account: tenant.Tenant{ID: "t1", Metadata: map[string]any{tenant.MetadataKeyTimeZone: "America/Bogota"}}}))
+	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesTenants(&oneAccount{account: tenant.Tenant{ID: "t1", Metadata: livingIn("America/Bogota")}}))
 	daily := func(most int) map[string]any {
 		return map[string]any{"id": "rae-posts", "subject": "rae", "domain": gatewayDomain, "grants": []any{map[string]any{"action": "post_message"}},
 			"aggregates": []any{map[string]any{"quantity": "count", "limit": most, "window": "calendar_day"}}}
