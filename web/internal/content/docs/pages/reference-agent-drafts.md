@@ -140,6 +140,17 @@ On the tool that pays, `purchase` and `deliver_to` are what the Card says. `hold
 from the Cards, never from the rules, so compare the two before you take a
 yes. When it isn't there, KIFF couldn't say it: don't take one.
 
+**A tool that asks though its rule says it runs** is in `asks_anyway`, on the
+answer to whoever sends the rules: its `tool`, `on` and `action`, and `why`
+KIFF asks before every call: `lets_somebody_in` (each answer carries what lets
+whoever holds it in), `not_known` (KIFF doesn't know what it does),
+`no_currency` (it's about money, and says no amount in a currency KIFF
+knows), `moves_money` or `cant_be_undone`. `needs` is what would let it run by
+itself, inside it: a `total` of its amount over a time, or a `count` of its
+calls. Empty, nothing does: ask the person for no figure. `unused` are the
+figures of its rule that open nothing. They're on no Card, so tell whoever
+gave one. A figure past which a call is refused still holds, and stays.
+
 **What was the assistant's idea is said by the person's side.** A draft an
 agent submits answers `missing: ["suggested"]`, and isn't confirmed or tried
 before that's said. On the person's own session,
