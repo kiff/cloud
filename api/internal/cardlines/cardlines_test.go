@@ -170,26 +170,43 @@ func TestALineNamesTheAppsItSpeaksFor(t *testing.T) {
 	}
 }
 
-// What a few calls of several tools would let out is one line for each group, with the tools it's of: never a line for each
-// tool, which reads as if the tool itself were shut.
-func TestWhatLeavesIsSaidOnceForAGroup(t *testing.T) {
+// What a few calls of a tool would let out is said of its app and never of the tool, which has a line of its own; what's
+// refused of them is what the closed line says of everything not listed, which is always there. A tool with no other calls
+// keeps its line, by its name.
+func TestWhatLeavesNamesNoToolThatHasALineOfItsOwn(t *testing.T) {
 	shop := func(name, category string, held, shut bool) Tool {
 		return Tool{Category: category, Action: name, Name: name, App: "Shop", Held: held, Shut: shut}
 	}
-	lines, err := Draw([]Tool{shop("Look up a charge", DataOut, false, true), shop("Refund", DataOut, true, false), shop("Look up an account", DataOut, false, true),
-		shop("Look up a charge", "read", false, false), shop("Look up an account", "read", true, false)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	var got []string
-	for _, l := range lines {
-		if l.Category == DataOut || l.Category == "read" {
-			got = append(got, l.Group+" "+l.Category+": "+l.Tool+" of "+strings.Join(l.Apps, "+")+" for "+strings.Join(l.Actions, "+"))
+	look := []Tool{shop("Look up", "read", false, false), shop("Look up", DataOut, false, true)}
+	refund := []Tool{shop("Refund", "money", false, false), shop("Refund", DataOut, true, false)}
+	link, room := shop("Make a link", DataOut, true, false), shop("Open the room", DataOut, false, true)
+	const few = "asks_first:  of Shop for "
+	for name, c := range map[string]struct {
+		tools []Tool
+		want  []string
+	}{
+		"a look, refused":                        {look, nil},
+		"a refund that asks":                     {refund, []string{few + "refund"}},
+		"a look and a refund":                    {slices.Concat(look, refund), []string{few + "refund"}},
+		"a tool with no other calls":             {[]Tool{link}, []string{few + "make a link"}},
+		"beside a look, by its name":             {append(slices.Clone(look), link), []string{"asks_first: Make a link of Shop for make a link"}},
+		"beside a refund, one that can't at all": {append(slices.Clone(refund), room), []string{few + "refund", "cant: Open the room of Shop for open the room"}},
+	} {
+		lines, err := Draw(c.tools)
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-	want := []string{"goes_ahead read: Look up a charge of Shop for look up a charge", "asks_first read: Look up an account of Shop for look up an account",
-		"asks_first data_out: Refund of Shop for refund", "cant data_out: Look up a charge, Look up an account of Shop for look up a charge+look up an account"}
-	if !slices.Equal(got, want) {
-		t.Errorf("drawn\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+		var got []string
+		for _, l := range lines {
+			if l.Category == DataOut {
+				got = append(got, l.Group+": "+l.Tool+" of "+strings.Join(l.Apps, "+")+" for "+strings.Join(l.Actions, "+"))
+			}
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: %q, want %q", name, got, c.want)
+		}
+		if last := lines[len(lines)-1]; last.Group != Cant || last.Category != "closed" {
+			t.Errorf("%s: nothing says that the rest can't: %+v", name, last)
+		}
 	}
 }
