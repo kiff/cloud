@@ -66,16 +66,24 @@ var linkField = regexp.MustCompile(`^[@_A-Za-z0-9][A-Za-z0-9_.]*[A-Za-z0-9]$`)
 
 // onlyLooksAt says t is a read by two signals and no word: its vendor marks it read-only, and somebody read what it does
 // (onlyLooks). Only on one of planque's grants, which leaves out of a look's answer any link that lets its holder in, and
-// never for a tool marked destructive or money, one that pins an operation, or the platform's own.
+// never for a tool marked destructive or money, or the platform's own. One that pins an operation is the named tool's look it's
+// the same call as (sameLook), and otherwise none.
 //
 // What an answer's shape says still holds (Tool.shapeHandsOut), and so does a rule on what a call sends (handsOutOnCall): a
 // key a vendor adds later is seen there.
 func onlyLooksAt(t ClassedTool) bool {
-	if !t.Planque || !t.ReadOnly || t.Destructive || t.Money || t.Control || t.Operation != "" {
+	if !t.Planque || !t.ReadOnly || t.Destructive || t.Money || t.Control {
 		return false
 	}
-	return listedLook(t.App, t.Name)
+	name := t.Name
+	if t.Operation != "" {
+		name = sameLook(t)
+	}
+	return name != "" && listedLook(t.App, name)
 }
+
+// narrowedLook says t pins the operation of a look somebody read (sameLook), and is one.
+func (t Tool) narrowedLook() bool { return t.pinnedOperation() != "" && onlyLooksAt(t.classedTool()) }
 
 // listedLook says somebody read app's tool name, by its name at the vendor, and found that it only looks (onlyLooks).
 func listedLook(app, name string) bool {

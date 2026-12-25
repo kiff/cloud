@@ -359,15 +359,24 @@ func sendsUnnamed(v any, settable map[string]bool) bool {
 // (STRIPE_LIST_INVOICES): the same call in the vendor's API, so the same
 // answer, a hosted invoice page with no sign-in included. The pinned tool
 // takes the twin's reviewed class and hands_out, so it asks on each call as
-// the twin does. It only ever raises: a twin is the worse of its class and
-// the rules', and a pinned operation with a twin has no reviewed read row.
+// the twin does. By itself it only raises: a twin is the worse of its class
+// and the rules', and a pinned operation with a twin has no reviewed read row.
+//
+// One that says which arguments make the call more than its twin's (HeldArgs)
+// is also as open as its twin: a look where somebody read that the twin only
+// looks (sameLook). One that says none only raises.
 type pinnedTwin struct {
 	Tool      string `json:"tool"`
 	Operation string `json:"operation"`
 	// Twin is the named tool of the same table whose answer the pinned
 	// operation's is.
 	Twin string `json:"twin"`
-	Why  string `json:"why"`
+	// HeldArgs are arguments the operation takes and the twin doesn't, each of
+	// which makes the call more than the twin's (Stripe's expand returns a linked
+	// object whole). A grant that fixes one or lets the agent set it isn't the
+	// twin's look, and nor is a call that sends one.
+	HeldArgs []string `json:"held_arguments"`
+	Why      string   `json:"why"`
 }
 
 // fault says what's wrong with the twin, given its table's rows, its drafts
@@ -393,6 +402,11 @@ func (w pinnedTwin) fault(rows, drafts map[string]tableTool, ops map[string]oper
 	}
 	if tt.handsOut == "" {
 		return "names a twin that hands out nothing: a twin row carries what the pinned read hands out"
+	}
+	for _, a := range w.HeldArgs {
+		if a == "" || a != argName(a) {
+			return "holds an argument that isn't a plain lower-case name"
+		}
 	}
 	return ""
 }
@@ -429,11 +443,29 @@ func twinEntry(app, tool, op string) (tableTool, bool) {
 	if tablesErr != nil || app == "" || tool == "" || foldedOperation(op) == "" {
 		return tableTool{}, false
 	}
-	twin, ok := twins[strings.ToLower(app)][twinKey(tool, op)]
+	w, ok := twins[strings.ToLower(app)][twinKey(tool, op)]
 	if !ok {
 		return tableTool{}, false
 	}
-	return tableEntry(app, twin)
+	return tableEntry(app, w.Twin)
+}
+
+// sameLook is the named tool whose look t's pinned operation is, or "". It
+// opens, so it asks more than twinEntry, which only raises:
+//   - the row says which arguments it holds, and names the operation exactly as
+//     t pins it, as a reviewed read row does;
+//   - t's settable arguments are known, and none of those is among them, nor
+//     does any object of its input take arguments it doesn't name.
+func sameLook(t ClassedTool) string {
+	tablesOnce.Do(loadTables)
+	if tablesErr != nil || t.Settable == nil || t.Settable["*"] {
+		return ""
+	}
+	w := twins[strings.ToLower(t.App)][twinKey(t.Name, t.Operation)]
+	if len(w.HeldArgs) == 0 || w.Operation != t.Operation || slices.ContainsFunc(w.HeldArgs, func(a string) bool { return t.Settable[a] }) {
+		return ""
+	}
+	return w.Twin
 }
 
 // twinUnsure says whether tool, which has pinned twins on app, is pinned to

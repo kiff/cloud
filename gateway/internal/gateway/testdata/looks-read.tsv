@@ -1312,7 +1312,7 @@ STRIPE_GET_V1_PAYMENT_METHODS_PAYMENT_METHODS2	stays: money
 STRIPE_GET_V1_PAYMENT_METHOD_CONFIGS_LIST_PAYMENT_METHOD2	stays: money
 STRIPE_GET_V1_PAYMENT_METHOD_DOMAINS	stays: money
 STRIPE_LIST_APPLE_PAY_DOMAINS	stays: money
-STRIPE_LIST_CHARGES	opens later: once its link or key is withheld
+STRIPE_LIST_CHARGES	only looks, its link left out
 STRIPE_LIST_CHARGE_REFUNDS	stays: money
 STRIPE_LIST_CHECKOUT_SESSIONS	opens later: once its link or key is withheld
 STRIPE_LIST_CREDIT_NOTES	opens later: once its link or key is withheld
@@ -1332,7 +1332,7 @@ STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS	only looks, at its vendor's page
 STRIPE_RETRIEVE_CHARGE	opens later: once its link or key is withheld
 STRIPE_RETRIEVE_CHECKOUT_SESSION	opens later: once its link or key is withheld
 STRIPE_RETRIEVE_PAYMENT_INTENT	stays: money
-STRIPE_SEARCH_CHARGES	opens later: once its link or key is withheld
+STRIPE_SEARCH_CHARGES	only looks, its link left out
 STRIPE_SEARCH_INVOICES	only looks, its link left out
 STRIPE_SEARCH_PAYMENT_INTENTS	stays: money
 STRIPE_WHO_AM_I	stays: another reason in its row

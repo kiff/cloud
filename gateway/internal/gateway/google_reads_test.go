@@ -79,7 +79,8 @@ func TestASheetsCellsAreReadByTheirRow(t *testing.T) {
 	grant := testPlanque + "/mcp/acct/grt_1"
 	for _, e := range sheetValueReads {
 		app, name, _ := strings.Cut(e, " ")
-		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Mode: ModeRelay, UpstreamURL: grant, Audience: grant}
+		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Mode: ModeRelay, UpstreamURL: grant, Audience: grant,
+			InputSchema: json.RawMessage(`{"type":"object","properties":{},"additionalProperties":false}`)}
 		if c, by := tool.ClassBy(); c != ClassRead || by != "" {
 			t.Errorf("%s: %s by %q, want the read its row says", e, c, by)
 		}

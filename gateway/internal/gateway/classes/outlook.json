@@ -1094,7 +1094,13 @@
    "looks": {
     "call": "GET /me/messages/{id}",
     "page": "https://learn.microsoft.com/en-us/graph/api/message-get",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "include_sensitivity_label",
+     "message_id",
+     "select",
+     "user_id"
+    ]
    }
   },
   {
@@ -1295,7 +1301,16 @@
    "looks": {
     "call": "GET /me/calendars",
     "page": "https://learn.microsoft.com/en-us/graph/api/user-list-calendars",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "filter",
+     "orderby",
+     "page_token",
+     "select",
+     "skip",
+     "top",
+     "user_id"
+    ]
    }
   },
   {
@@ -1486,7 +1501,18 @@
    "looks": {
     "call": "GET /me/mailFolders",
     "page": "https://learn.microsoft.com/en-us/graph/api/user-list-mailfolders",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "count",
+     "filter",
+     "include_hidden_folders",
+     "orderby",
+     "page_token",
+     "select",
+     "skip",
+     "top",
+     "user_id"
+    ]
    }
   },
   {
@@ -1503,7 +1529,19 @@
    "looks": {
     "call": "GET /me/mailFolders/{id}/messages",
     "page": "https://learn.microsoft.com/en-us/graph/api/mailfolder-list-messages",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "expand",
+     "filter",
+     "include_sensitivity_label",
+     "mail_folder_id",
+     "orderby",
+     "page_token",
+     "select",
+     "skip",
+     "top",
+     "user_id"
+    ]
    }
   },
   {
@@ -1526,7 +1564,36 @@
    "looks": {
     "call": "GET /me/messages",
     "page": "https://learn.microsoft.com/en-us/graph/api/user-list-messages",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "categories",
+     "conversation_id",
+     "filter",
+     "folder",
+     "from_address",
+     "has_attachments",
+     "importance",
+     "include_sensitivity_label",
+     "is_read",
+     "orderby",
+     "page_token",
+     "received_date_time_ge",
+     "received_date_time_gt",
+     "received_date_time_le",
+     "received_date_time_lt",
+     "response_detail",
+     "search",
+     "select",
+     "sent_date_time_gt",
+     "sent_date_time_lt",
+     "skip",
+     "subject",
+     "subject_contains",
+     "subject_endswith",
+     "subject_startswith",
+     "top",
+     "user_id"
+    ]
    }
   },
   {
@@ -1593,7 +1660,17 @@
    "looks": {
     "call": "GET /me/mailFolders/{id}/messages",
     "page": "https://learn.microsoft.com/en-us/graph/api/mailfolder-list-messages",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "filter",
+     "include_sensitivity_label",
+     "orderby",
+     "page_token",
+     "select",
+     "skip",
+     "top",
+     "user_id"
+    ]
    }
   },
   {

@@ -87,13 +87,13 @@ func TestTheDetailsReadIsAReadWhateverOperationItNames(t *testing.T) {
 	}
 
 	// The broad read beside it keeps its own rows: pinned to a charge on planque's grant it's a read by its
-	// reviewed operation row, and pinned to an operation no row names (the charges list) it isn't lowered by the
-	// describer's.
+	// reviewed operation row, and pinned to an operation nobody read as a look (the Checkout Sessions) it isn't lowered
+	// by the describer's.
 	if c, _ := pinnedCharge("GetChargesCharge").ClassBy(); c != ClassRead {
 		t.Errorf("the pinned charge read: %s, want read", c)
 	}
-	if c, _ := pinnedCharge("GetCharges").ClassBy(); c == ClassRead {
-		t.Error("stripe_api_read pinned to GetCharges: read, want it classed as without a row")
+	if c, _ := pinnedCharge("GetCheckoutSessions").ClassBy(); c == ClassRead {
+		t.Error("stripe_api_read pinned to GetCheckoutSessions: read, want it classed as without a row")
 	}
 }
 

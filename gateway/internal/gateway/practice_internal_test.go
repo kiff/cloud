@@ -31,8 +31,10 @@ func TestAPracticeRunReadsOnlyWhatKIFFIsSureOf(t *testing.T) {
 		tool Tool
 		sure bool
 	}{
-		"a reviewed row":                    {tool("gmail", "GMAIL_FETCH_EMAILS"), true},
-		"a row whose only reason is a name": {tool("gmail", "GMAIL_LIST_FILTERS"), false},
+		"a reviewed row":                                                        {takes(tool("gmail", "GMAIL_FETCH_EMAILS"), "query"), true},
+		"a row whose only reason is a name":                                     {tool("gmail", "GMAIL_LIST_FILTERS"), false},
+		"a reviewed row's tool that takes an input nobody read":                 {takes(tool("gmail", "GMAIL_FETCH_EMAILS"), "mark_as_read"), false},
+		"a reviewed row's tool that doesn't say what it takes":                  {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.InputSchema = nil }), false},
 		"a calendar's events, whose answer may carry a meeting link":            {tool("outlook", "OUTLOOK_LIST_EVENTS"), false},
 		"a calendar's name and time zone":                                       {takes(tool("googlecalendar", "GOOGLECALENDAR_GET_CALENDAR"), "calendar_id"), true},
 		"a folder found in Drive":                                               {takes(tool("googledrive", "GOOGLEDRIVE_FIND_FOLDER"), "name_contains"), true},
@@ -42,11 +44,11 @@ func TestAPracticeRunReadsOnlyWhatKIFFIsSureOf(t *testing.T) {
 		"a calendar's events, which its row says are handed out whole":          {tool("googlecalendar", "GOOGLECALENDAR_EVENTS_LIST"), false},
 		"a reviewed row that writes":                                            {tool("gmail", "GMAIL_SEND_EMAIL"), false},
 		"read-only by a hint, no row":                                           {tool("acme", "ACME_LIST_CONTACTS"), false},
-		"the row's name on another app":                                         {tool("acme", "GMAIL_FETCH_EMAILS"), false},
-		"not one of planque's grants":                                           {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.UpstreamURL, x.Audience = "https://mine.example/mcp", "https://mine.example/mcp" }), false},
+		"the row's name on another app":                                         {takes(tool("acme", "GMAIL_FETCH_EMAILS"), "query"), false},
+		"not one of planque's grants":                                           {takes(tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.UpstreamURL, x.Audience = "https://mine.example/mcp", "https://mine.example/mcp" }), "query"), false},
 		"a pinned read reviewed another way":                                    {pinnedCharge("GetChargesCharge"), false},
 		"a browser's step":                                                      {tool("browser", "browse_read"), false},
-		"the relay doesn't mark it read-only":                                   {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.ReadOnly = false }), false},
+		"the relay doesn't mark it read-only":                                   {takes(tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.ReadOnly = false }), "query"), false},
 	} {
 		params, err := c.tool.params(map[string]any{"id": "1"})
 		if err != nil {
@@ -69,24 +71,28 @@ func TestAPracticeRunReadsOnlyWhatKIFFIsSureOf(t *testing.T) {
 
 // A row that says which call a tool makes says it whole, on a tool that only reads, or the gateway doesn't start.
 func TestALookSaysItsCallItsPageAndHowWeKnow(t *testing.T) {
-	good := looks{Call: "GET /v1/things", Page: "https://vendor.example/reference/things", Known: "matched"}
+	good := looks{Call: "GET /v1/things", Page: "https://vendor.example/reference/things", Known: "matched", Inputs: []string{"limit"}}
 	if msg := good.fault(ClassRead); msg != "" {
 		t.Fatalf("a whole one: %s", msg)
 	}
+	if msg := (looks{Call: good.Call, Page: good.Page, Known: good.Known, Inputs: []string{}}).fault(ClassRead); msg != "" {
+		t.Fatalf("one that takes nothing, and says so: %s", msg)
+	}
 	const filter, filterPage = "POST /v4/spreadsheets/{spreadsheetId}/values:batchGetByDataFilter", "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGetByDataFilter"
-	if msg := (looks{Call: filter, Page: filterPage, Known: "matched"}).fault(ClassRead); msg != "" {
+	if msg := (looks{Call: filter, Page: filterPage, Known: "matched", Inputs: good.Inputs}).fault(ClassRead); msg != "" {
 		t.Fatalf("a POST named in code: %s", msg)
 	}
 	for name, l := range map[string]looks{
-		"a POST named in code, on another page": {Call: filter, Page: good.Page, Known: good.Known},
-		"an append beside it":                   {Call: "POST /v4/spreadsheets/{spreadsheetId}/values/{range}:append", Page: filterPage, Known: good.Known},
-		"no call":                               {Page: good.Page, Known: good.Known},
-		"no path":                               {Call: "GET", Page: good.Page, Known: good.Known},
-		"a call that deletes":                   {Call: "DELETE /v1/things", Page: good.Page, Known: good.Known},
-		"a POST on the row's own word":          {Call: "POST /v1/things/search", Page: good.Page, Known: good.Known},
-		"no page":                               {Call: good.Call, Known: good.Known},
-		"no way we know":                        {Call: good.Call, Page: good.Page},
-		"known by its name":                     {Call: good.Call, Page: good.Page, Known: "named"},
+		"a POST named in code, on another page": {Call: filter, Page: good.Page, Known: good.Known, Inputs: good.Inputs},
+		"an append beside it":                   {Call: "POST /v4/spreadsheets/{spreadsheetId}/values/{range}:append", Page: filterPage, Known: good.Known, Inputs: good.Inputs},
+		"no call":                               {Page: good.Page, Known: good.Known, Inputs: good.Inputs},
+		"no path":                               {Call: "GET", Page: good.Page, Known: good.Known, Inputs: good.Inputs},
+		"a call that deletes":                   {Call: "DELETE /v1/things", Page: good.Page, Known: good.Known, Inputs: good.Inputs},
+		"a POST on the row's own word":          {Call: "POST /v1/things/search", Page: good.Page, Known: good.Known, Inputs: good.Inputs},
+		"no page":                               {Call: good.Call, Known: good.Known, Inputs: good.Inputs},
+		"no way we know":                        {Call: good.Call, Page: good.Page, Inputs: good.Inputs},
+		"known by its name":                     {Call: good.Call, Page: good.Page, Known: "named", Inputs: good.Inputs},
+		"no inputs":                             {Call: good.Call, Page: good.Page, Known: good.Known},
 	} {
 		if l.fault(ClassRead) == "" {
 			t.Errorf("%s: taken", name)

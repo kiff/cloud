@@ -148,7 +148,14 @@
    "looks": {
     "call": "GET /v4/spreadsheets/{spreadsheetId}/values:batchGet",
     "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "date_time_render_option",
+     "major_dimension",
+     "ranges",
+     "spreadsheet_id",
+     "value_render_option"
+    ]
    }
   },
   {

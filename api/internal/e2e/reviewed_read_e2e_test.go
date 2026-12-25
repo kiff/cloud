@@ -23,8 +23,9 @@ import (
 // read in verify mode on planque's host gets its answer whole, so it hands
 // out a link and asks every call. The same tool on a sealed connection
 // keeps no app (only a vendor relay's tool does), so no row reaches it: it
-// stays money and closed. The tool pinned to the charges list (no row: each
-// charge in it hands out its receipt link) stays money and closed. A call to the reviewed read that sends expand, by
+// stays money and closed. The tool pinned to the charges list, which is the
+// same call as Stripe's named one, is a read on planque's grant, which takes
+// each receipt link out of it, and money and closed on any other relay. A call to the reviewed read that sends expand, by
 // any spelling, or any argument its schema doesn't name, is refused before
 // anything is decided. Nothing closed or refused reaches its tool.
 func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
@@ -96,10 +97,12 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
 	}
-	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "read_charge", "url": grantURL, "tool": "stripe_api_read",
-		"vendor_tool": "stripe_api_read", "mode": "relay", "credential": relayToken, "audience": grantURL, "idempotency_argument": "idempotency_key",
-		"app": "stripe", "read_only": true, "fixed_arguments": pin("GetChargesCharge")}); code != http.StatusCreated {
-		t.Fatalf("connect read_charge on planque's grant: %d %v", code, out)
+	for name, op := range map[string]string{"read_charge": "GetChargesCharge", "list_on_grant": "GetCharges"} {
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": name, "url": grantURL, "tool": "stripe_api_read",
+			"vendor_tool": "stripe_api_read", "mode": "relay", "credential": relayToken, "audience": grantURL, "idempotency_argument": "idempotency_key",
+			"app": "stripe", "read_only": true, "fixed_arguments": pin(op)}); code != http.StatusCreated {
+			t.Fatalf("connect %s on planque's grant: %d %v", name, code, out)
+		}
 	}
 	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "details", "url": grantURL, "tool": "stripe_api_details",
 		"vendor_tool": "stripe_api_details", "mode": "relay", "credential": relayToken, "audience": grantURL, "idempotency_argument": "idempotency_key",
@@ -111,7 +114,7 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		t.Fatalf("connect refunds_direct: %d %v", code, out)
 	}
 	card := map[string]any{"id": "card-rows", "subject": "agt_rows", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "list_refunds"}, {"action": "read_charge"}, {"action": "details"}, {"action": "list_charges"}, {"action": "charge_off_grant", "opens": []map[string]any{{"class": "money"}}}, {"action": "refunds_direct"}},
+		"grants":     []map[string]any{{"action": "list_refunds"}, {"action": "read_charge"}, {"action": "list_on_grant"}, {"action": "details"}, {"action": "list_charges"}, {"action": "charge_off_grant", "opens": []map[string]any{{"class": "money"}}}, {"action": "refunds_direct"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -148,8 +151,8 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		return calls.Received + calls.Calls
 	}
 
-	// Closed: the charges list (money, no row) and the sealed GetRefunds (no
-	// app).
+	// Closed: the charges list off planque's grant (money) and the sealed
+	// GetRefunds (no app).
 	for _, c := range []struct {
 		name string
 		args map[string]any
@@ -164,8 +167,10 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	// An argument its schema doesn't name, expand in any spelling included, is
 	// refused outright: a pinned tool takes only those it lists.
 	for _, k := range []string{"expand", "expand[]", "Expand[0]", "expand%5B%5D", "include"} {
-		if ok, text := callTool("list_refunds", map[string]any{"charge": "ch_1", k: []any{"charge"}}); ok || !strings.Contains(text, "isn't an argument of this tool") {
-			t.Fatalf("%s sent to the pinned read: %v %s", k, ok, text)
+		for _, name := range []string{"list_refunds", "list_on_grant"} {
+			if ok, text := callTool(name, map[string]any{"charge": "ch_1", k: []any{"charge"}}); ok || !strings.Contains(text, "isn't an argument of this tool") {
+				t.Fatalf("%s sent to %s: %v %s", k, name, ok, text)
+			}
 		}
 	}
 	// The pinned operation sent by another spelling is refused outright.
@@ -185,14 +190,15 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		t.Fatal("a closed, refused or asked call reached its tool")
 	}
 
-	// The reviewed reads are reads: the refunds list on the relay, the charge read on planque's grant. Each reaches
-	// its tool.
-	for name, addr := range map[string]string{"list_refunds": relay, "read_charge": grant} {
-		if ok, text := callTool(name, map[string]any{"charge": "ch_1"}); !ok || strings.Contains(text, "mandate_category_closed") {
-			t.Fatalf("the reviewed read %s: %v %s", name, ok, text)
+	// The reviewed reads are reads: the refunds list on the relay, the charge read and the charges list on planque's
+	// grant. Each reaches its tool.
+	for _, r := range []struct{ name, addr string }{{"list_refunds", relay}, {"read_charge", grant}, {"list_on_grant", grant}} {
+		before := received(r.addr)
+		if ok, text := callTool(r.name, map[string]any{"charge": "ch_1"}); !ok || strings.Contains(text, "mandate_category_closed") {
+			t.Fatalf("the reviewed read %s: %v %s", r.name, ok, text)
 		}
-		if received(addr) != 1 {
-			t.Fatalf("the reviewed read %s didn't reach its tool: %d", name, received(addr))
+		if received(r.addr) != before+1 {
+			t.Fatalf("the reviewed read %s didn't reach its tool: %d", r.name, received(r.addr))
 		}
 	}
 	if received(direct) != 0 {
@@ -207,7 +213,7 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		}
 		return callTool("details", args)
 	}
-	if ok, text := look(nil); !ok || received(grant) != 2 {
+	if ok, text := look(nil); !ok || received(grant) != 3 {
 		t.Fatalf("a look at an operation's fields: %v, %d received: %s", ok, received(grant), text)
 	}
 	for _, more := range []map[string]any{{"expand": []any{"charge"}}, {"Livemode": true}, {"idempotency_key": "op_theirs"}} {
@@ -215,7 +221,7 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 			t.Fatalf("a look that sends %v went: %s", more, text)
 		}
 	}
-	if received(grant) != 2 {
+	if received(grant) != 3 {
 		t.Fatalf("a look that sends more reached its tool: %d", received(grant))
 	}
 }

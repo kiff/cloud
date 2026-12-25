@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/kiff/cloud/api/internal/profile"
+	"github.com/kiff/cloud/contract"
 )
 
 // Probation: one of the first sent calls of an untried money operation.
@@ -48,6 +49,9 @@ type Unproven struct {
 	WaitsBy string `json:"waits_by,omitempty"`
 	// Uncounted says that no Card counted an amount for it: it's asked about only while a second one waits.
 	Uncounted bool `json:"-"`
+	// WaitsAtApp says that the app keeps the call until its owner approves it there (contract.CodeWaitsAtApp), so its answer
+	// wasn't lost: its Status is Unknown.
+	WaitsAtApp bool `json:"-"`
 	// HasStatusRead: the profile names a read that finds the operation at
 	// the vendor without sending it again.
 	HasStatusRead bool `json:"-"`
@@ -95,7 +99,7 @@ const unprovenSelect = `SELECT i.key, i.agent_id, i.tool,
 	COALESCE((i.measure->>'scale')::int, (op->'amount'->>'scale')::int, t.amount_scale, 0), i.updated_at,
 	COALESCE(p.profile->>'vendor', ''), i.arguments, op->'resource', COALESCE(op->>'record_url', ''), COALESCE(op ? 'status_read', false),
 	COALESCE(i.measure->>'counterparty', ''), COALESCE(c.checked_by, ''), c.until_at,
-	d.proposal_id IS NULL, w.waits_by
+	d.proposal_id IS NULL, w.waits_by, i.state = 'unknown' AND '` + contract.CodeWaitsAtApp + `' = ANY(i.reasons)
 	FROM gateway.invocations i
 	LEFT JOIN cloud_meta.mandate_draws d ON d.tenant_id = i.tenant_id AND d.proposal_id = i.key AND d.quantity_key LIKE 'sum(%'
 	LEFT JOIN gateway.tools t ON t.tenant_id = i.tenant_id AND t.name = i.tool
@@ -170,7 +174,7 @@ func (p *Postgres) unproven(ctx context.Context, tenant, proposal string, answer
 		var args, resource []byte
 		var until *time.Time
 		if err := rows.Scan(&u.Proposal, &u.Agent, &u.Tool, &u.Title, &state, &outcome, &u.Amount, &u.Unit, &u.Scale, &u.At,
-			&u.Vendor, &args, &resource, &recordURL, &u.HasStatusRead, &counterpartyWords, &checkedBy, &until, &u.Uncounted, &u.WaitsBy); err != nil {
+			&u.Vendor, &args, &resource, &recordURL, &u.HasStatusRead, &counterpartyWords, &checkedBy, &until, &u.Uncounted, &u.WaitsBy, &u.WaitsAtApp); err != nil {
 			return nil, err
 		}
 		// A call drawn on several Cards is one question.
@@ -188,6 +192,9 @@ func (p *Postgres) unproven(ctx context.Context, tenant, proposal string, answer
 		u.Status = RefusedByTool
 		u.StatusWords = "The app refused it. KIFF can't confirm that no money moved."
 		switch {
+		case u.WaitsAtApp:
+			u.Status = Unknown
+			u.StatusWords = "It waits at the app for its owner's approval, so KIFF can't tell whether it will happen."
 		case state == "unknown":
 			u.Status = Unknown
 			u.StatusWords = "It was sent, but its answer was lost, so KIFF can't tell whether it happened."

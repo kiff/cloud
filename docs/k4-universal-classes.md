@@ -189,7 +189,8 @@ the alias, unknown and closed. Nothing stored changes.
    lowers nothing. Its input needn't say that it takes no other, as Stripe's own doesn't: a call that sends anything but
    the row's arguments, by their exact names and as plain values, is classed as without the row. Without it, Setup's own read
    of a charge's fields is `irreversible` (unknown) unpinned and `money` pinned to a charge, so its read Card refuses it.
-   A broad tool's pinned twins (`pinned_twins`, `pinnedTwin` in `operation_rows.go`) only raise: a row names the tool, the
+   A broad tool's pinned twins (`pinned_twins`, `pinnedTwin` in `operation_rows.go`) raise, but where the named tool is a look
+   somebody read (below): a row names the tool, the
    operation pinned in its fixed arguments, and the named tool of the same table that makes the same call
    (`stripe_api_read` pinned to `GetInvoices` is `STRIPE_LIST_INVOICES`). The pinned operation is the owner's or
    planque's text, and the read path lowers it by its snake form, which a vendor may read case-blind, trimmed or with
@@ -402,6 +403,14 @@ the alias, unknown and closed. Nothing stored changes.
    say where is refused on the list, and what isn't a link stays off it: a code, a passcode, an id that is the way in. What an answer's shape says, and a
    rule on what a call sends, still hold it. Held by `TestALookSomebodyReadRunsWhateverItsNameSays`,
    `TestAListOfLooksCantContradictARow` and `TestWhatStaysShutIsOnNoListOfLooks`.
+   **A broad tool narrowed to the same call looks too** (`sameLook`): `stripe_api_read` pinned to `GetCharges` is
+   `STRIPE_LIST_CHARGES`, whichever way a person joined Stripe. It runs with no question only where its `pinned_twins` row names
+   the arguments that would make it more than that call (`held_arguments`: Stripe's `expand`, which can bring a receipt back),
+   the grant neither fixes one nor lets the taf set it, the operation is spelled exactly, and KIFF can read which arguments
+   it takes. A call that sends one, or anything its grant doesn't name, asks as before. A row that names none only raises: the pages to pay at,
+   the links to files, the credit notes, the two downloads and what answers a secret stay shut. planque's file names the operation
+   beside the tool, and the same test holds it shut until it does. Held by `TestANarrowedToolLooksWhereTheNamedOneDoes` and
+   `TestStripesOwnPageLooksWhereItsNamedToolsDo`.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
    the Card until the owner opens it. Today the same tool is a `write`, which is open.
@@ -810,7 +819,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Stripe | the same with `expand` fixed, in its input, an open input, or sent on the call | the row's held argument | as without the row: `money` |
 | Stripe | `stripe_api_details`, pinned to any operation or none | read_only (planque), a reviewed describing row (`reviewed_describers`): it answers parameters, never data; only the operation, `stripe_context` and `livemode` settable, whether or not its input says it takes no other (Stripe's own doesn't), beside the argument KIFF sets itself | `read` (without the row: `irreversible` unknown, or `money` pinned to a charge); any other argument fixed, open or sent: as without the row |
 | Stripe | `stripe_api_read` pinned to `GetChargesCharge` | on one of planque's grants (`planque_cut`), planque answers only the charge's own fields from an allow-list: no `receipt_url`, billing details, card or metadata, so it hands nothing out | `read`, by the row above; anywhere else the answer comes whole, so it hands out its link and asks every call; `STRIPE_RETRIEVE_CHARGE`, by a managed connector whose answer isn't cut, stays `money`, asked every call |
-| Stripe | `stripe_api_read` pinned to `GetInvoices` (and the other 17 link reads in `pinned_twins`) | a pinned twin (`STRIPE_LIST_INVOICES`): each invoice's `hosted_invoice_url` and `invoice_pdf` | `irreversible`, asked every call |
+| Stripe | `stripe_api_read` pinned to `GetCharges`, `GetInvoices`, `GetFiles` or one of the four beside them | on one of planque's grants, a pinned twin that only looks (`STRIPE_LIST_CHARGES`), its links left out, `expand` neither fixed, open nor sent | `read`; anywhere else, or with `expand`, at least `irreversible`, asked every call |
+| Stripe | `stripe_api_read` pinned to `GetCheckoutSessions` (and the other ten in `pinned_twins`) | a pinned twin (`STRIPE_LIST_CHECKOUT_SESSIONS`): each open session's `url` | `irreversible`, asked every call |
 | Stripe | `list_customers` | readOnlyHint, verb `list_` | `read` |
 | Composio | `GMAIL_SEND_EMAIL` | app prefix dropped, verb `send_` | `irreversible` |
 | Composio | `GMAIL_LIST_THREADS` | readOnlyHint, verb `list_` after the prefix | `read` |
