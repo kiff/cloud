@@ -90,6 +90,33 @@ func aloneUpTo(f From, r Rule) int64 {
 	return alone
 }
 
+// buysAsking is r, whose rule says that it buys by itself, where every purchase asks (aloneUpTo), or nil.
+func buysAsking(f From, r Rule) *AsksAnyway {
+	if r.EachCall != Runs || aloneUpTo(f, r) > 0 {
+		return nil
+	}
+	a := AsksAnyway{Tool: r.Tool, On: r.On, Action: r.action, Why: WhyBuys, Needs: []string{}}
+	each, total, refuses := false, false, false
+	for _, l := range r.Limits {
+		each = each || l.Of == Total && l.Window == Each && l.Past == PastAsks
+		total = total || l.Of == Total && l.Window != Each && l.Past == PastAsks
+		refuses = refuses || l.Window != Each && l.Past != PastAsks
+	}
+	switch {
+	case f.PaysAlone == nil || !f.PaysAlone(r.Purchase.Currency):
+		a.Why = WhyPaid
+	case refuses:
+		a.Why = WhyRefuses
+	case !each && !total:
+		a.Needs = []string{NeedsEach, NeedsTotal}
+	case !total:
+		a.Needs = []string{NeedsTotal}
+	default: // none for each purchase, or one over the total or over what's never paid
+		a.Needs = []string{NeedsEach}
+	}
+	return &a
+}
+
 // buyingCard is the one Card r buys by. It buys by itself only as aloneUpTo says; otherwise every purchase on it asks,
 // whatever r says of each call: one the Card's figures decided would be approved and never paid. And where every purchase
 // asks, KIFF refuses one past a figure of its rule, so a figure past which they're asked is on no such Card. The lines say

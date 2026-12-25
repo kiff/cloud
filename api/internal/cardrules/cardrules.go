@@ -123,6 +123,17 @@ type Written struct {
 	Ends  []string
 	// AsksAnyway are the rules that say their tool runs, where KIFF asks before every call of it.
 	AsksAnyway []AsksAnyway
+	// OnNoCard are the figures of the rules that no Card holds.
+	OnNoCard []OnNoCard
+}
+
+// OnNoCard is a rule's figures that are on no Card: past each it asks, and every call of its tool asks before that. Nothing is
+// lost by it and it's no other rule, but whoever gave one isn't told that it's on the Card.
+type OnNoCard struct {
+	Tool   string  `json:"tool"`
+	On     string  `json:"on,omitempty"`
+	Action string  `json:"action"`
+	Limits []Limit `json:"limits"`
 }
 
 // From is who the Cards are for and what KIFF knows when it writes them.
@@ -238,6 +249,12 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 				}
 			}
 			out.Cards = append(out.Cards, buyingCard(f, r, idFor(func(h Held) bool { return h.Buys != nil }, "buys"), waitOf(r, wait), to, fills))
+			if anyway := asksAnyway(f, r); anyway != nil {
+				out.AsksAnyway = append(out.AsksAnyway, *anyway)
+			}
+			if aloneUpTo(f, r) == 0 {
+				out.leaveOff(r, func(l Limit) bool { return l.Past == PastAsks }) // as buyingCard does
+			}
 			continue
 		}
 		if fillsToBuy(f, rules, r) {
@@ -247,10 +264,14 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 		if anyway != nil {
 			out.AsksAnyway = append(out.AsksAnyway, *anyway)
 		}
+		// Every call asks already, so a figure for each past which it asks says nothing more. Nor does any other, where no
+		// figure would let the tool run: on a Card it would read as one that counts.
+		needless := func(l Limit) bool {
+			return l.Window == Each && l.Past == PastAsks && sharedOf(r, classOf(f, r.action)) == Asks || anyway != nil && anyway.needless(l)
+		}
+		out.leaveOff(r, needless)
 		for i, l := range r.Limits {
-			// Every call asks already, so a figure for each past which it asks says nothing more. Nor does any other, where no
-			// figure would let the tool run: on a Card it would read as one that counts.
-			if l.Window == Each && l.Past == PastAsks && sharedOf(r, classOf(f, r.action)) == Asks || anyway != nil && anyway.onNoCard(l) {
+			if needless(l) {
 				continue
 			}
 			all = append(all, &placed{Rule: r, at: i, l: l, wait: mandate.DefaultHoldExpiry})
@@ -653,6 +674,10 @@ const (
 	WhyMoney   = "moves_money"
 	WhyNoMoney = "no_currency" // it's about money, and says no amount, or none in a currency KIFF knows
 	WhyLasting = "cant_be_undone"
+	// Of a purchase, which goes by itself up to a figure inside a total, and only where KIFF pays it so.
+	WhyBuys    = "buys"           // one of the two is missing, or they don't go together
+	WhyPaid    = "not_paid_alone" // KIFF pays no purchase here that its owner didn't approve
+	WhyRefuses = "refused_past"   // a total or a count past which it's refused: with one, each purchase asks
 )
 
 // What would let it run, by itself, inside it.
@@ -662,30 +687,46 @@ const (
 	// NeedsCountAlone is a count too, and the rule has a figure that keeps one from being enough: of something else, or apart
 	// for each item. What's missing is that it's the only one, so nobody is asked for a count they gave.
 	NeedsCountAlone = "count_alone"
+	// NeedsEach is what one purchase may cost, past which it asks.
+	NeedsEach = "each"
 )
 
-// AsksAnyway is one of them: why, and what would let it run, which is no figure where Needs is empty. Unused are the figures of
-// its rule that are on no Card, since past them it would ask, as it does before. Whoever drafts asks the owner for no figure but one that Needs says,
-// and tells them of each that was theirs.
+// leaveOff keeps the figures of r that needless says, as ones on no Card.
+func (w *Written) leaveOff(r Rule, needless func(Limit) bool) {
+	var off []Limit
+	for _, l := range r.Limits {
+		if needless(l) {
+			off = append(off, l)
+		}
+	}
+	if len(off) > 0 {
+		w.OnNoCard = append(w.OnNoCard, OnNoCard{Tool: r.Tool, On: r.On, Action: r.action, Limits: off})
+	}
+}
+
+// AsksAnyway is one of them: why, and what would let it run, which is no figure where Needs is empty. Whoever drafts asks the
+// owner for no figure but one that Needs says.
 type AsksAnyway struct {
 	Tool   string   `json:"tool"`
 	On     string   `json:"on,omitempty"`
 	Action string   `json:"action"`
 	Why    string   `json:"why"`
 	Needs  []string `json:"needs"`
-	Unused []Limit  `json:"unused,omitempty"`
 }
 
-// onNoCard says that l, past which its tool asks, says nothing more of a tool that asks each time: one for each call, and any
+// needless says that l, past which its tool asks, says nothing more of a tool that asks each time: one for each call, and any
 // where no figure lets it run. One that counts other tools too may hold them, and stays.
-func (a AsksAnyway) onNoCard(l Limit) bool {
+func (a AsksAnyway) needless(l Limit) bool {
 	return l.Past == PastAsks && (l.Window == Each || len(a.Needs) == 0 && len(l.With) == 0)
 }
 
-// asksAnyway is r as one of them, or nil. A purchase isn't: its own rule says when it asks.
+// asksAnyway is r as one of them, or nil.
 func asksAnyway(f From, r Rule) *AsksAnyway {
+	if r.Purchase != nil {
+		return buysAsking(f, r)
+	}
 	tc := classOf(f, r.action)
-	if r.EachCall != Runs || r.Purchase != nil || sharedOf(r, tc) != Asks {
+	if r.EachCall != Runs || sharedOf(r, tc) != Asks {
 		return nil
 	}
 	a := AsksAnyway{Tool: r.Tool, On: r.On, Action: r.action, Needs: []string{}}
@@ -706,11 +747,6 @@ func asksAnyway(f From, r Rule) *AsksAnyway {
 			if len(r.holding()) > 0 {
 				a.Needs = []string{NeedsCountAlone}
 			}
-		}
-	}
-	for _, l := range r.Limits {
-		if a.onNoCard(l) {
-			a.Unused = append(a.Unused, l)
 		}
 	}
 	return &a
