@@ -353,7 +353,16 @@
    "looks": {
     "call": "GET /api/conversations.history",
     "page": "https://docs.slack.dev/reference/methods/conversations.history",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "channel",
+     "cursor",
+     "include_all_metadata",
+     "inclusive",
+     "latest",
+     "limit",
+     "oldest"
+    ]
    }
   },
   {
@@ -372,7 +381,17 @@
    "looks": {
     "call": "GET /api/conversations.replies",
     "page": "https://docs.slack.dev/reference/methods/conversations.replies",
-    "known": "stated"
+    "known": "stated",
+    "inputs": [
+     "channel",
+     "cursor",
+     "include_all_metadata",
+     "inclusive",
+     "latest",
+     "limit",
+     "oldest",
+     "ts"
+    ]
    }
   },
   {
@@ -566,7 +585,14 @@
    "looks": {
     "call": "GET /api/conversations.list",
     "page": "https://docs.slack.dev/reference/methods/conversations.list",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "cursor",
+     "exclude_archived",
+     "limit",
+     "team_id",
+     "types"
+    ]
    }
   },
   {
