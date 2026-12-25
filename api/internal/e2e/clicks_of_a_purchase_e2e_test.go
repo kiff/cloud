@@ -74,11 +74,6 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	if code, out := call(t, http.MethodPost, api+"/v1/me/agents", owner, map[string]any{"id": "agt_shop"}); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("add the agent: %d %v", code, out)
 	}
-	granted, run := call(t, http.MethodPost, api+"/v1/me/run-grants", owner, map[string]any{"agent": "agt_shop"})
-	runGrant, _ := run["grant"].(string)
-	if granted != http.StatusOK || runGrant == "" {
-		t.Fatalf("the owner's run grant: %d %v", granted, run)
-	}
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_shop", "roles": []string{"gateway_agent"}})
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
 	for name, tool := range map[string]string{"browse_act_k3x9": "browse_act", "browse_act_q1q1": "browse_act", "browse_pay_k3x9": "browse_pay"} {
@@ -104,6 +99,12 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-asks", "subject": "agt_shop", "domain": "gateway", "on_exceed": "owner",
 		"grants": []map[string]any{{"action": "browse_act_q1q1", "opens": open}, {"action": "act_direct", "opens": open}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card that asks: %d %v", code, out)
+	}
+	// Asked for once its Cards are in force: with none, KIFF gives no grant.
+	granted, run := call(t, http.MethodPost, api+"/v1/me/run-grants", owner, map[string]any{"agent": "agt_shop"})
+	runGrant, _ := run["grant"].(string)
+	if granted != http.StatusOK || runGrant == "" {
+		t.Fatalf("the owner's run grant: %d %v", granted, run)
 	}
 	reached := func() (n int64) {
 		t.Helper()
