@@ -359,8 +359,8 @@ func sendsUnnamed(v any, settable map[string]bool) bool {
 // (STRIPE_LIST_INVOICES): the same call in the vendor's API, so the same
 // answer, a hosted invoice page with no sign-in included. The pinned tool
 // takes the twin's reviewed class and hands_out, so it asks on each call as
-// the twin does. It only ever raises: a twin is the worse of its class and
-// the rules', and a pinned operation with a twin has no reviewed read row.
+// the twin does. By itself it only raises: a twin is the worse of its class
+// and the rules', and a pinned operation with a twin has no reviewed read row.
 //
 // One that says which arguments make the call more than its twin's (HeldArgs)
 // is also as open as its twin: a look where somebody read that the twin only
