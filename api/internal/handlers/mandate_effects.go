@@ -226,7 +226,7 @@ func (h *MandatesHandler) withoutArchived(ctx context.Context, tenantID string, 
 	}
 	kept := make([]tooloutcome.Unproven, 0, len(calls))
 	for _, c := range calls {
-		if !archived[c.Agent] {
+		if !archived[c.Agent] || c.WaitsBy != "" && !archived[c.WaitsBy] {
 			kept = append(kept, c)
 		}
 	}
@@ -341,10 +341,24 @@ func (h *MandatesHandler) answerHappened(w http.ResponseWriter, r *http.Request)
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no call waits for this answer"})
 		return
 	}
+	// The answer that's kept is the first one, so it's what each call that waited for it goes by.
+	ended, err := h.store.AnswerLost(r.Context(), tenant, proposal, a.Happened, a.AnsweredBy, h.now())
+	for _, e := range ended {
+		h.alertAnswered(e, h.now())
+	}
+	if err != nil {
+		h.logger.ErrorContext(r.Context(), "did this happen: a call that waits for the answer wasn't told",
+			slog.String("tenant", tenant), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the answer was kept, but a call that waits for it wasn't told yet; answer again to finish it"})
+		return
+	}
 	out := map[string]any{"proposal": proposal, "answer": a}
 	if !*req.Happened {
 		// Nothing is reversed at the vendor by a No: the owner checks there.
 		out["words"] = happenedNoWords(replyLanguage(r))
+		if c, found, err := s.UnprovenCall(r.Context(), tenant, proposal); err == nil && found && c.Uncounted {
+			out["words"] = wordsIn(replyLanguage(r)).Again().AfterTheNo(c.Vendor)
+		}
 	}
 	writeJSON(w, http.StatusOK, out)
 }

@@ -46,6 +46,8 @@ actions:
     executor: cloud.proxy
   - name: read_charge
     allowed_states: [requested]
+    parameters:
+      - {name: channel, type: string}
     required_permissions: [tools.call]
     risk: low
     approval: never
@@ -1052,7 +1054,7 @@ func TestAToolThatAsksAnywayIsSaidWithWhatWouldLetItRun(t *testing.T) {
 		delete(l, "currency")
 		return l
 	}
-	give := map[string]map[string]any{"total": sum("calendar_day"), "count": count}
+	give := map[string]map[string]any{"total": sum("calendar_day"), "count": count, "count_alone": count}
 	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"}
 	noUnit := money
 	noUnit.AmountUnit = ""
@@ -1064,16 +1066,19 @@ func TestAToolThatAsksAnywayIsSaidWithWhatWouldLetItRun(t *testing.T) {
 		unused int
 		cards  int
 	}{
-		"a list whose answers let somebody in, ten a day": {tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true}, []any{count}, "lets_somebody_in", nil, 1, 1},
-		"a link made on every call, ten a day":            {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true}, []any{count}, "lets_somebody_in", nil, 1, 1},
-		"one KIFF doesn't know, ten a day":                {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}, []any{count}, "not_known", nil, 1, 1},
-		"a look at money, ten a day":                      {tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true}, []any{count}, "no_currency", nil, 1, 1},
-		"a payment with no figure":                        {money, nil, "moves_money", []string{"total"}, 0, 1},
-		"a payment, ten a day":                            {money, []any{count}, "moves_money", []string{"total"}, 0, 2},
-		"a payment in a currency nobody knows":            {noUnit, []any{bare("calendar_day"), bare("each")}, "no_currency", nil, 2, 1},
-		"one that can't be undone":                        {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true}, nil, "cant_be_undone", []string{"count"}, 0, 1},
-		"a payment inside a total":                        {money, []any{sum("calendar_day")}, "", nil, 0, 1},
-		"a plain look":                                    {tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true}, nil, "", nil, 0, 1},
+		"a list whose answers let somebody in, ten a day":               {tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true}, []any{count}, "lets_somebody_in", nil, 1, 1},
+		"a link made on every call, ten a day":                          {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true}, []any{count}, "lets_somebody_in", nil, 1, 1},
+		"one KIFF doesn't know, ten a day":                              {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}, []any{count}, "not_known", nil, 1, 1},
+		"a look at money, ten a day":                                    {tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true}, []any{count}, "no_currency", nil, 1, 1},
+		"a payment with no figure":                                      {money, nil, "moves_money", []string{"total"}, 0, 1},
+		"a payment, ten a day":                                          {money, []any{count}, "moves_money", []string{"total"}, 0, 2},
+		"a payment in a currency nobody knows":                          {noUnit, []any{bare("calendar_day"), bare("each")}, "no_currency", nil, 2, 1},
+		"one that can't be undone":                                      {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true}, nil, "cant_be_undone", []string{"count"}, 0, 1},
+		"one that can't be undone, ten a day and a total of its amount": {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true, Amount: "amount"}, []any{count, bare("calendar_day")}, "cant_be_undone", nil, 2, 1},
+		"one that can't be undone, ten a day and two for each channel":  {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true}, []any{count, map[string]any{"of": "count", "most": 2, "window": "calendar_day", "past": "asks", "per": "channel"}}, "cant_be_undone", []string{"count_alone"}, 0, 3},
+		"a payment, so much each":                                       {money, []any{sum("each")}, "moves_money", []string{"total"}, 1, 1},
+		"a payment inside a total":                                      {money, []any{sum("calendar_day")}, "", nil, 0, 1},
+		"a plain look":                                                  {tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true}, nil, "", nil, 0, 1},
 	} {
 		t.Run(name, func(t *testing.T) {
 			tool := "refund_charge"
@@ -1116,7 +1121,10 @@ func TestAToolThatAsksAnywayIsSaidWithWhatWouldLetItRun(t *testing.T) {
 			if len(c.needs) == 0 {
 				all := []any{count}
 				if c.class.Amount != "" {
-					all = append(all, bare("calendar_day"), bare("each"))
+					all = append(all, bare("calendar_day"))
+					if c.class.Class == mandate.ClassMoney {
+						all = append(all, bare("each"))
+					}
 				}
 				if got := preview(all).Holds[0].EachCall; got != "asks" {
 					t.Errorf("nothing is said to open it, and every figure there is makes it %s", got)

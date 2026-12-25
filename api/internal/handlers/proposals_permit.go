@@ -193,6 +193,7 @@ func (h *ProposalsHandler) permitGate(ctx context.Context, id auth.Identity, pro
 	// without them. With the class in, every call on a K4 account that
 	// carries a permit, a plain read included, was refused here.
 	_, governed := takeObservedUnit(spec, prop)
+	_, governed = takeLostBefore(true, governed)
 	_, governed = takeAmountUnverified(spec, governed)
 	_, governed = takeOwnerAsk(spec, governed)
 	_, governed = takeClass(ctx, spec, governed)

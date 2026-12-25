@@ -127,6 +127,8 @@ type Call struct {
 	// call's outcome line says the class KIFF was told, never one worked out
 	// again later.
 	KiffClass string
+	// Alike is what says later that another call asks for the same change, or zero for one that's never compared.
+	Alike Alike
 }
 
 // CanonicalJSON re-encodes v with object keys sorted (encoding/json
@@ -371,11 +373,11 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 
 	in, err := scan(tx.QueryRow(ctx, `
 		INSERT INTO gateway.invocations
-		  (key, tenant_id, credential_id, agent_id, tool, operation_id, args_hash, arguments, state, created_at, updated_at, profile_revision, measure, kiff_class)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13)
+		  (key, tenant_id, credential_id, agent_id, tool, operation_id, args_hash, arguments, state, created_at, updated_at, profile_revision, measure, kiff_class, alike)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13, $14)
 		ON CONFLICT (key) DO NOTHING
 		RETURNING `+cols,
-		key, c.TenantID, c.CredentialID, c.AgentID, c.Tool, c.OperationID, argsHash, canon, StateDeciding, now, c.ProfileRevision, nullableJSON(c.Measure), c.KiffClass))
+		key, c.TenantID, c.CredentialID, c.AgentID, c.Tool, c.OperationID, argsHash, canon, StateDeciding, now, c.ProfileRevision, nullableJSON(c.Measure), c.KiffClass, c.Alike.hashed(c.TenantID)))
 	if err == nil {
 		return in, true, tx.Commit(ctx)
 	}
@@ -429,6 +431,48 @@ func (s *Store) Waiting(ctx context.Context, c Call) ([]Invocation, error) {
 		out = append(out, in)
 	}
 	return out, rows.Err()
+}
+
+// Alike is what tells that two calls of one operation ask for one change, once their arguments are gone: a finished call keeps
+// none (Transition). Change is the whole of it; Record and Amount are the record it acts on and how much, "" where a call names
+// none. Kept as hashes of the account's own.
+type Alike struct {
+	Change string `json:"change,omitempty"`
+	Record string `json:"record,omitempty"`
+	Amount string `json:"amount,omitempty"`
+}
+
+// hashed is a as it's kept, or nil for a call that isn't compared.
+func (a Alike) hashed(tenant string) *Alike {
+	if a == (Alike{}) {
+		return nil
+	}
+	of := func(kind, v string) string {
+		if v == "" {
+			return ""
+		}
+		return hash("alike", kind, tenant, v)
+	}
+	return &Alike{Change: of("change", a.Change), Record: of("record", a.Record), Amount: of("amount", a.Amount)}
+}
+
+// Lost is the keys of the account's calls to tools that were sent, whose answer was lost, and that ask for the change a does,
+// newest first, whichever agent made them: the same change whole, or the same record and amount. An amount that one of the two
+// leaves out is taken for the same: what's left out is the app's to fill. in is the call that asks, never one of them.
+func (s *Store) Lost(ctx context.Context, in Invocation, tools []string, a Alike) ([]string, error) {
+	h := a.hashed(in.TenantID)
+	if h == nil {
+		return nil, nil
+	}
+	rows, err := s.pool.Query(ctx, `SELECT key FROM gateway.invocations
+		WHERE tenant_id = $1 AND state = 'unknown' AND tool = ANY($2) AND key <> $3
+		  AND (alike->>'change' = $4 OR args_hash = $5
+		       OR ($6 <> '' AND alike->>'record' = $6 AND ($7 = '' OR COALESCE(alike->>'amount', '') IN ('', $7))))
+		ORDER BY updated_at DESC, key DESC`, in.TenantID, tools, in.Key, h.Change, in.ArgsHash, h.Record, h.Amount)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
 }
 
 // Join keeps that c, by its operation id, is the call in: every later try of

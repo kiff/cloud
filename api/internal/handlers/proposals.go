@@ -142,7 +142,8 @@ type MeterLimits interface {
 }
 
 type ProposalsHandler struct {
-	starts starts.Store // optional; the tafs that wait for their Start
+	lostCalls LostCalls    // optional; which lost calls nobody has spoken of yet
+	starts    starts.Store // optional; the tafs that wait for their Start
 	// switches are the kill switches: with purchases off (or unread), no
 	// purchase starts, no case's card is made and no pay is sent.
 	switches    *switches.Reader
@@ -1221,6 +1222,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		// compared the same way: with them in, every retry of a call that
 		// carries them read as another request (idempotency_key_reuse).
 		_, recorded := takeObservedUnit(spec, prop)
+		_, recorded = takeLostBefore(true, recorded)
 		_, recorded = takeAmountUnverified(spec, recorded)
 		_, recorded = takeOwnerAsk(spec, recorded)
 		_, recorded = takeClass(ctx, spec, recorded)
@@ -2108,6 +2110,8 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	// The gateway's read of the call's unit is a fact about the call, not
 	// one of its parameters.
 	observedUnit, prop := takeObservedUnit(spec, prop)
+	lostBefore, prop := takeLostBefore(spec.Domain == gatewayDomain, prop)
+	ctx = h.withLostBefore(ctx, tenantID, lostBefore)
 	amountUnverified, prop := takeAmountUnverified(spec, prop)
 	invoiceRefused, prop := takeInvoiceRefused(spec, prop)
 	askValues, prop := takeOwnerAskValues(spec, prop)

@@ -92,7 +92,15 @@ func (h *MandatesHandler) happenedViews(r *http.Request, tenantID string, calls 
 		// The status line and the call's line in the reader's language, as the
 		// rest of the card is: the store's are English.
 		c.StatusWords = happenedStatus(c, lang)
-		if c.Title != "" {
+		why, answers := happenedWhy(c, lang), happenedAnswers(lang)
+		switch {
+		case c.Uncounted:
+			// Asked because a second one like it waits, and that's what it says: no amount, and nothing of a Card's room.
+			again := wordsIn(lang).Again()
+			amount = ""
+			c.StatusWords, c.Words = again.Why(names[c.WaitsBy]), c.Title+"."
+			answers[0].Detail, answers[1].Detail, answers[2].Detail = again.YesDetail(names[c.WaitsBy]), again.NoDetail(c.Vendor), again.NotSureDetail(c.Vendor)
+		case c.Title != "":
 			c.Words = c.Title + ": " + amount + "."
 		}
 		out = append(out, happenedCall{
@@ -100,8 +108,8 @@ func (h *MandatesHandler) happenedViews(r *http.Request, tenantID string, calls 
 			Taf:         happenedTaf{Agent: c.Agent, Name: names[c.Agent]},
 			AmountWords: amount,
 			WhenWords:   whenWords(c.At, now, loc, lang),
-			Why:         happenedWhy(c, lang),
-			Answers:     happenedAnswers(lang),
+			Why:         why,
+			Answers:     answers,
 		})
 	}
 	return out
@@ -201,7 +209,9 @@ func callWords(c happenedCall, lang string) string {
 	if c.Vendor != "" {
 		parts[0] = in.CallAtVendor(parts[0], c.Vendor)
 	}
-	parts = append(parts, c.AmountWords)
+	if c.AmountWords != "" {
+		parts = append(parts, c.AmountWords)
+	}
 	if cp := c.Counterparty; cp != nil {
 		words := cp.Noun
 		if cp.Words != "" {

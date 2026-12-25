@@ -23,6 +23,7 @@ var it = Words{
 	HappenedNotSure:       "Non sono sicuro, aiutami a verificare",
 	HappenedNotSureDetail: "Coach controlla con te lo storico del fornitore. La domanda resta a te per un giorno.",
 	HappenedNoAfter:       "La Card ha recuperato il suo margine. Presso il fornitore non è stato annullato nulla: controlla lì se il pagamento è andato a buon fine e, se sì, dillo a Coach.",
+	HappenedAgain:         happenedAgainIT,
 	WhyLost: func(vendor string, read bool) string {
 		of := "del fornitore"
 		if vendor != "" {
