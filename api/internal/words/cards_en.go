@@ -159,6 +159,7 @@ func init() {
 		PerDayBuys:            func(amount string) string { return "up to " + amount + " a day" },
 		PerWeekBuys:           func(amount string) string { return "up to " + amount + " in any 7 days" },
 		PerMonthBuys:          func(amount string) string { return "up to " + amount + " in any 30 days" },
+		FillsInToBuy:          "to buy, it fills in and clicks on the shop's pages by itself, but a form that asks for your details asks you",
 		BuysAloneUpTo:         func(amount string) string { return "Buys up to " + amount + " a purchase without asking you" },
 		PurchasePastAsks:      "past any of these limits, asks you each time",
 		PurchaseNewShop:       "the first time at a shop where you haven't approved a purchase before, asks you",

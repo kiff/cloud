@@ -538,6 +538,7 @@ func emailWordsFor(lang Lang) (*Words, bool) {
 	}
 	setEmailLines(&w, string(lang), use)
 	setOwnerAsks(&w, string(lang))
+	setHappened(&w, string(lang))
 	w.ArabicComma = arabicComma[string(lang)]
 	w.YearFirst = yearFirstDate[string(lang)]
 	moreWords[string(lang)] = &w

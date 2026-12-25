@@ -145,13 +145,23 @@ answer to whoever sends the rules: its `tool`, `on` and `action`, and `why`
 KIFF asks before every call: `lets_somebody_in` (each answer carries what lets
 whoever holds it in), `not_known` (KIFF doesn't know what it does),
 `no_currency` (it's about money, and says no amount in a currency KIFF
-knows), `moves_money` or `cant_be_undone`. `needs` is what would let it run by
+knows), `moves_money` or `cant_be_undone`. A purchase that asks each time
+though its rule says it runs is there too: `buys` (it goes by itself up to a
+figure for each, inside a total over a time, both past which it asks),
+`refused_past` (a total or a count past which it's refused, and with one each
+purchase asks) or `not_paid_alone` (KIFF pays no purchase on this account that
+its owner didn't approve). `needs` is what would let it run by
 itself, inside it: a `total` of its amount over a time, a `count` of its
 calls over a time, or `count_alone`: such a count and no other figure, so
-don't ask again for one that was given. Empty, no figure does: ask the person
-for none. For `not_known`, their saying what the tool does may. `unused` are
-the figures of its rule that are on no Card, since past them it would ask and
-it asks already. Tell whoever gave one. A figure past which a call is refused still holds, and stays.
+don't ask again for one that was given; for a purchase, `each` is what one may
+cost. Empty, no figure does: ask the person
+for none. For `not_known`, their saying what the tool does may.
+
+**A figure that no Card holds** is in `on_no_card`, on the same answer: the
+`tool`, `on` and `action`, and its `limits`, each as the rule said it. Past each it
+asks, and every call of that tool asks before that, whether its rule says so or
+KIFF does. Tell whoever gave one that it isn't on the Card. A figure past which a
+call is refused still holds, and stays.
 
 **What was the assistant's idea is said by the person's side.** A draft an
 agent submits answers `missing: ["suggested"]`, and isn't confirmed or tried

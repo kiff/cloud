@@ -1045,6 +1045,12 @@ func TestAFigureOnEachOfTwoCardsIsTwoLines(t *testing.T) {
 // Refused: KIFF says that nothing opens it and which figure of theirs is unused, and writes no Card for that figure
 func TestAToolThatAsksAnywayIsSaidWithWhatWouldLetItRun(t *testing.T) {
 	t.Parallel()
+	off := func(all []cardrules.OnNoCard) (n int) {
+		for _, o := range all {
+			n += len(o.Limits)
+		}
+		return n
+	}
 	count := map[string]any{"of": "count", "most": 10, "window": "calendar_day", "past": "asks"}
 	sum := func(window string) map[string]any {
 		return map[string]any{"of": "sum(amount)", "most": 2000, "currency": "EUR", "window": window, "past": "asks"}
@@ -1092,6 +1098,7 @@ func TestAToolThatAsksAnywayIsSaidWithWhatWouldLetItRun(t *testing.T) {
 					EachCall string `json:"each_call"`
 				} `json:"holds"`
 				Asks []cardrules.AsksAnyway `json:"asks_anyway"`
+				Off  []cardrules.OnNoCard   `json:"on_no_card"`
 			}) {
 				t.Helper()
 				rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae",
@@ -1115,7 +1122,7 @@ func TestAToolThatAsksAnywayIsSaidWithWhatWouldLetItRun(t *testing.T) {
 				}
 				return
 			}
-			if len(d.Asks) != 1 || d.Asks[0].Why != c.why || !slices.Equal(d.Asks[0].Needs, c.needs) || len(d.Asks[0].Unused) != c.unused || d.Asks[0].Tool != tool {
+			if len(d.Asks) != 1 || d.Asks[0].Why != c.why || !slices.Equal(d.Asks[0].Needs, c.needs) || off(d.Off) != c.unused || d.Asks[0].Tool != tool {
 				t.Fatalf("said %+v, want why %s, needs %v and %d unused", d.Asks, c.why, c.needs, c.unused)
 			}
 			if len(c.needs) == 0 {

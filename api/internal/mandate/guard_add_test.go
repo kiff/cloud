@@ -126,6 +126,8 @@ func TestKIFFAddsItsCeilingToLookupsAndReadsAlone(t *testing.T) {
 		"a pay and its describe, held":    {card(mandate.OnExceedOwner, describe, pay), true},
 		"a pay and its describe, refused": {card(mandate.OnExceedRefuse, describe, pay), true},
 		"a pay alone, refused":            {card(mandate.OnExceedRefuse, pay), true},
+		"a pay with its page tool":        {card(mandate.OnExceedOwner, pay, mandate.Grant{Action: "browse_act", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}), true},
+		"a pay with another's page tool":  {card(mandate.OnExceedOwner, pay, mandate.Grant{Action: "browse_act_q1q1", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}), false},
 		"a pay beside a write":            {card(mandate.OnExceedRefuse, pay, mandate.Grant{Action: "update_order"}), false},
 		"a pay beside a read that opens":  {card(mandate.OnExceedRefuse, pay, mandate.Grant{Action: "list_orders", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}), false},
 		"a pay opening for one value":     {card(mandate.OnExceedRefuse, describe, mandate.Grant{Action: "browse_pay", Opens: []mandate.Opening{{Class: mandate.ClassMoney, Argument: "livemode", Value: "false"}}, Purchase: rule}), false},

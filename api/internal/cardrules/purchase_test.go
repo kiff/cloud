@@ -168,3 +168,155 @@ func TestABuyingRuleGoesAloneOnlyUpToTheirFigure(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: where a purchase goes by itself, the page tool of that very connection stands on the same Card, under the same yes;
+// everywhere else it asks at each call
+// Category: authority
+// Attack: a taf that asks before each purchase, or one on an account KIFF doesn't pay for, clicks by itself; the clicks of
+// another shop, or of another connection, go under this one's yes; or a figure the person gave for the clicks is dropped
+// Refused: each stays on the Card that asks, and the Card that buys is read back as it was written
+func TestThePagesOfAPurchaseGoUnderItsYes(t *testing.T) {
+	buy := Rule{Tool: "browse_pay_k3x9", EachCall: Runs, Purchase: buyRule().Purchase, Limits: []Limit{
+		{Of: Total, Most: 3000, Currency: "EUR", Window: Each, Past: PastAsks}, {Of: Total, Most: 10000, Currency: "EUR", Window: "rolling_7d", Past: PastAsks}}}
+	act := Rule{Tool: "browse_act_k3x9", EachCall: Runs}
+	from := func(change func(*From)) From {
+		page := tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true}
+		f := From{Agent: "rae", Domain: "gateway", Pays: contract.IsBrowsePay, PaysAlone: func(c string) bool { return c == "EUR" },
+			Classes: map[string]tooloutcome.ToolClass{"browse_pay_k3x9": {Class: mandate.ClassMoney}, "browse_act_k3x9": page, "browse_act_q1q1": page}}
+		if change != nil {
+			change(&f)
+		}
+		return f
+	}
+	asksEach, counted, other := buy, act, act
+	asksEach.EachCall = Asks
+	counted.Limits = []Limit{{Of: Count, Most: 20, Window: "calendar_day", Past: PastAsks}}
+	other.Tool = "browse_act_q1q1"
+	theirs := act
+	theirs.EachCall = Asks
+	for name, c := range map[string]struct {
+		from  From
+		rules []Rule
+		under bool
+	}{
+		"beside its purchase":                {from(nil), []Rule{buy, act}, true},
+		"a purchase that asks each time":     {from(nil), []Rule{asksEach, act}, false},
+		"an account KIFF doesn't pay for":    {from(func(f *From) { f.PaysAlone = nil }), []Rule{buy, act}, false},
+		"another connection's":               {from(nil), []Rule{buy, other}, false},
+		"with no purchase":                   {from(nil), []Rule{act}, false},
+		"said to ask":                        {from(nil), []Rule{buy, theirs}, false},
+		"with a figure of its own":           {from(nil), []Rule{buy, counted}, false},
+		"with a kind its person signed once": {from(func(f *From) { f.Kinds = map[string]Kind{"browse_act_k3x9": {Kind: "read", From: "person"}} }), []Rule{buy, act}, false},
+	} {
+		w, problems := write(c.from, c.rules...)
+		if len(problems) != 0 {
+			t.Errorf("%s: %+v", name, problems)
+			continue
+		}
+		page := c.rules[len(c.rules)-1].Tool
+		under, apart := false, false
+		for _, card := range w.Cards {
+			buys := slices.ContainsFunc(card.Grants, func(g contract.CardGrant) bool { return g.Purchase != nil })
+			for _, g := range card.Grants {
+				if g.Action == page {
+					under, apart = under || buys, apart || !buys
+					if buys && (len(g.Opens) != 1 || g.Opens[0].Class != mandate.ClassIrreversible) {
+						t.Errorf("%s: what a purchase doesn't need is refused there, and never asked: %+v", name, g)
+					}
+				}
+			}
+		}
+		if under != c.under || apart == c.under {
+			t.Errorf("%s: on the Card that buys %v, on another %v", name, under, apart)
+		}
+		if c.under && (len(w.Cards) != 1 || len(w.AsksAnyway) != 0) {
+			t.Errorf("%s: %d Cards, and said to ask: %+v", name, len(w.Cards), w.AsksAnyway)
+		}
+	}
+	// Read back it's one Card that buys, with its pages; and with anything else beside the pay it's no Card a rule makes.
+	pay := mandate.Grant{Action: "browse_pay_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassMoney}},
+		Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, PerWeek: 10000, Ways: buy.Purchase.Ways, Categories: buy.Purchase.Categories}}
+	open := []mandate.Opening{{Class: mandate.ClassIrreversible}}
+	for action, want := range map[string]bool{"browse_act_k3x9": true, "browse_act_q1q1": false, "send_mail": false} {
+		held, ok := HeldBy(mandate.Mandate{ID: "c9", OnExceed: mandate.OnExceedOwner, Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}, Grants: []mandate.Grant{pay, {Action: action, Opens: open}}})
+		if ok != want || want && held[0].Buys.FillsIn != action {
+			t.Errorf("read back with %s: %v %+v", action, ok, held)
+		}
+	}
+}
+
+// Invariant: where every purchase asks though its rule says it runs, KIFF says why, what would let it run, and each figure of
+// theirs that is on no Card; and given what's missing, it runs
+// Category: money, truth
+// Attack: "30 euros by yourself, 100 a week" on an account KIFF pays nothing alone for: the Card asks each time and holds no
+// figure, and its person is told that both are on it
+// Refused: each such figure is named, and none that a Card does hold
+func TestAPurchaseThatAsksAnywayNamesTheFiguresOnNoCard(t *testing.T) {
+	money := func(most int64, window, past string) Limit {
+		return Limit{Of: Total, Most: most, Currency: "EUR", Window: window, Past: past}
+	}
+	each, week, day := money(3000, Each, PastAsks), money(10000, "rolling_7d", PastAsks), money(9000, "calendar_day", PastRefused)
+	paid := func(string) bool { return true }
+	for name, c := range map[string]struct {
+		paid   func(string) bool
+		limits []Limit
+		why    string // "": it isn't one of them
+		needs  []string
+		unused []Limit
+	}{
+		"KIFF pays none alone here":             {nil, []Limit{each, week}, WhyPaid, nil, []Limit{each, week}},
+		"the same, with one that refuses":       {nil, []Limit{each, day}, WhyPaid, nil, []Limit{each}},
+		"no total":                              {paid, []Limit{each}, WhyBuys, []string{NeedsTotal}, []Limit{each}},
+		"no figure for each":                    {paid, []Limit{week}, WhyBuys, []string{NeedsEach}, []Limit{week}},
+		"no figure":                             {paid, nil, WhyBuys, []string{NeedsEach, NeedsTotal}, nil},
+		"one for each over the total":           {paid, []Limit{money(20000, Each, PastAsks), week}, WhyBuys, []string{NeedsEach}, []Limit{money(20000, Each, PastAsks), week}},
+		"a day's total past which it's refused": {paid, []Limit{each, week, day}, WhyRefuses, nil, []Limit{each, week}},
+		"up to a figure, inside a total":        {paid, []Limit{each, week}, "", nil, nil},
+	} {
+		f := buyingFrom()
+		f.PaysAlone = c.paid
+		w, problems := write(f, buyRule(c.limits...))
+		if len(problems) != 0 || len(w.Cards) != 1 {
+			t.Fatalf("%s: %+v", name, problems)
+		}
+		if asks := w.Cards[0].Grants[0].Purchase.Mode == mandate.PurchaseAskEachTime; asks != (c.why != "") || (c.why == "") != (len(w.AsksAnyway) == 0) {
+			t.Errorf("%s: asks %v, and said %+v", name, asks, w.AsksAnyway)
+			continue
+		}
+		if c.why == "" {
+			if len(w.OnNoCard) != 0 {
+				t.Errorf("%s: its figures are on the Card, and said on none: %+v", name, w.OnNoCard)
+			}
+			continue
+		}
+		a := w.AsksAnyway[0]
+		if len(w.AsksAnyway) != 1 || a.Tool != "pay" || a.Why != c.why || !slices.Equal(a.Needs, c.needs) || !slices.EqualFunc(offOf(w), c.unused, func(x, y Limit) bool { return Order(x, y) == 0 }) {
+			t.Errorf("%s: said %+v", name, a)
+		}
+		if len(a.Needs) == 0 {
+			continue
+		}
+		// Given that, it runs.
+		given := slices.DeleteFunc(slices.Clone(c.limits), func(l Limit) bool { return l.Window == Each && slices.Contains(a.Needs, NeedsEach) })
+		for _, n := range a.Needs {
+			given = append(given, map[string]Limit{NeedsEach: each, NeedsTotal: week}[n])
+		}
+		if w, _ := write(f, buyRule(given...)); len(w.AsksAnyway) != 0 {
+			t.Errorf("%s: given what it needs, still %+v", name, w.AsksAnyway)
+		}
+	}
+	asking := buyRule(each, week)
+	asking.EachCall = Asks
+	// Agreed to ask each time, it's no surprise that it asks; but their figures are on no Card all the same.
+	if w, _ := write(buyingFrom(), asking); len(w.AsksAnyway) != 0 || len(offOf(w)) != 2 {
+		t.Errorf("said to ask by its owner: %+v, on no Card %+v", w.AsksAnyway, w.OnNoCard)
+	}
+}
+
+// offOf is the figures w holds on no Card.
+func offOf(w Written) (out []Limit) {
+	for _, o := range w.OnNoCard {
+		out = append(out, o.Limits...)
+	}
+	return out
+}

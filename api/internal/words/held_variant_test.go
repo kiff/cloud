@@ -39,7 +39,8 @@ func TestEveryLanguageSaysWhatAYesDoes(t *testing.T) {
 	for name, of := range map[string]func(*Words) string{"HeldHandOver": (*Words).HeldHandOver, "HeldAskedAgain": (*Words).HeldAskedAgain,
 		"Connects":         func(w *Words) string { return w.Connects("Shop", "", "ana@example.com", "Refund") },
 		"HandsOff":         func(w *Words) string { return w.HandsOff("Billing") },
-		"Connects, unsaid": func(w *Words) string { return w.Connects("", "Shop", "", "Refund") }} {
+		"Connects, unsaid": func(w *Words) string { return w.Connects("", "Shop", "", "Refund") },
+		"ConnectsSites":    func(w *Words) string { return w.ConnectsSites("shop.example", "Refund") }} {
 		seen := map[string]Lang{}
 		for _, l := range langs {
 			line := of(Of(l))
@@ -48,6 +49,30 @@ func TestEveryLanguageSaysWhatAYesDoes(t *testing.T) {
 			}
 			seen[line] = l
 		}
+	}
+}
+
+// Invariant: the line for a site says no account, and is an app's line in all else
+// Category: truth
+// Attack: none here: a language writes its brackets in a way of its own, so the account's place, or half of it, stays
+// Refused: in every language the line is the app's own without the account and its brackets, with the sites and the tools whole
+func TestASitesLineSaysNoAccountInEveryLanguage(t *testing.T) {
+	langs := []Lang{EN, DE, FR, ES, IT, PT, NL, PL, "pt-BR"}
+	for l := range EmailMore {
+		langs = append(langs, Lang(l))
+	}
+	for _, l := range langs {
+		w := Of(l)
+		got, app := w.ConnectsSites("shop.example, docs.example.org", "Open a page"), w.Connects("", "shop.example, docs.example.org", "ANA", "Open a page")
+		if strings.ContainsAny(got, "{}()（）") || !strings.Contains(got, "shop.example, docs.example.org") || !strings.Contains(got, "Open a page") {
+			t.Errorf("%s: %q", l, got)
+		}
+		if app = strings.NewReplacer(" (ANA)", "", "(ANA)", "", "（ANA）", "").Replace(app); got != app {
+			t.Errorf("%s: %q, want %q", l, got, app)
+		}
+	}
+	if got := Of(EN).ConnectsSites("…", "Open a page") + Of(EN).ConnectsSites("shop.example", ""); got != "" {
+		t.Errorf("a site with no name, or no tool, has a line: %q", got)
 	}
 }
 

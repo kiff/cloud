@@ -139,6 +139,7 @@ func init() {
 		PerDayBuys:            func(amount string) string { return "jusqu'à " + amount + " par jour" },
 		PerWeekBuys:           func(amount string) string { return "jusqu'à " + amount + " sur 7 jours glissants" },
 		PerMonthBuys:          func(amount string) string { return "jusqu'à " + amount + " sur 30 jours glissants" },
+		FillsInToBuy:          "pour acheter, il remplit et clique lui-même sur les pages de la boutique, mais pour un formulaire qui demande vos informations, il vous demande",
 		BuysAloneUpTo:         func(amount string) string { return "Achète jusqu'à " + amount + " par achat sans vous demander" },
 		PurchasePastAsks:      "au-delà de l'une de ces limites, votre accord est demandé à chaque fois",
 		PurchaseNewShop:       "la première fois dans une boutique où vous n'avez jamais acheté, votre accord est demandé",

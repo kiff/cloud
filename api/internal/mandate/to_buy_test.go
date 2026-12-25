@@ -1,0 +1,62 @@
+package mandate_test
+
+import (
+	"testing"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/mandate"
+)
+
+// Invariant: a call goes under a purchase's yes only on Cards in force that hold the shop's pages beside a pay that goes by
+// itself, and types nothing of the person's but the address they signed
+// Category: authority, what leaves
+// Attack: the Card ended, asks for each purchase now, or refuses past its limits; another Card covers the call with a rule of
+// its own; or the text is a mail address, half of the address, or somebody else's
+// Refused: each asks, as it would with no purchase
+func TestWhatGoesUnderAPurchasesYes(t *testing.T) {
+	now := time.Date(2026, 12, 25, 9, 0, 0, 0, time.UTC)
+	card := func(change func(*mandate.Mandate)) mandate.Mandate {
+		m := mandate.Mandate{ID: "c1", TenantID: "t1", Subject: "agent://a", Domain: "gateway", OnExceed: mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour),
+			Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}, // as every Card with no total of its owner's is kept
+			Grants: []mandate.Grant{
+				{Action: "browse_pay_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassMoney}}, Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, PerWeek: 10000,
+					Categories: []string{"stationery"}, DeliverTo: &mandate.DeliveryAddress{Name: "Test Buyer", Line1: "1 rue de l'Exemple", PostalCode: "75001", City: "Paris", Country: "FR"}}},
+				{Action: "browse_act_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}}}
+		if change != nil {
+			change(&m)
+		}
+		return m
+	}
+	other := mandate.Mandate{ID: "c2", TenantID: "t1", Subject: "agent://a", Domain: "gateway", OnExceed: mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour),
+		Grants: []mandate.Grant{{Action: "browse_act_k3x9"}}}
+	call := mandate.Request{Subject: "agent://a", Domain: "gateway", Action: "browse_act_k3x9", K4: true, Class: mandate.ClassIrreversible}
+	for name, c := range map[string]struct {
+		cards []mandate.Mandate
+		texts []string
+		want  bool
+	}{
+		"nothing typed":             {[]mandate.Mandate{card(nil)}, nil, true},
+		"the address they signed":   {[]mandate.Mandate{card(nil)}, []string{"1 Rue de l'Exemple ", "75001", "paris"}, true},
+		"a mail address":            {[]mandate.Mandate{card(nil)}, []string{"a@b.example"}, false},
+		"the name on that address":  {[]mandate.Mandate{card(nil)}, []string{"Test Buyer"}, true},
+		"another name":              {[]mandate.Mandate{card(nil)}, []string{"Test"}, false},
+		"half of the address":       {[]mandate.Mandate{card(nil)}, []string{"rue de l'Exemple"}, false},
+		"nothing, as a text":        {[]mandate.Mandate{card(nil)}, []string{""}, false},
+		"the address and a message": {[]mandate.Mandate{card(nil)}, []string{"75001", "call me"}, false},
+		"no Card":                   {nil, nil, false},
+		"a Card that ended":         {[]mandate.Mandate{card(func(m *mandate.Mandate) { m.ValidUntil = now.Add(-time.Minute) })}, nil, false},
+		"asks for each purchase now": {[]mandate.Mandate{card(func(m *mandate.Mandate) {
+			m.Grants[0].Purchase.Mode, m.Grants[0].Purchase.AloneUpTo = mandate.PurchaseAskEachTime, 0
+		})}, nil, false},
+		"another connection's pay":      {[]mandate.Mandate{card(func(m *mandate.Mandate) { m.Grants[0].Action = "browse_pay_q1q1" })}, nil, false},
+		"another Card's rule beside it": {[]mandate.Mandate{card(nil), other}, nil, false},
+		"a count its owner set": {[]mandate.Mandate{card(func(m *mandate.Mandate) {
+			m.Aggregates = []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 5, Window: mandate.WindowCalendarDay}}
+		})}, nil, false},
+		"a kind of its own": {[]mandate.Mandate{card(func(m *mandate.Mandate) { m.Grants[1].Kind = "read" })}, nil, false},
+	} {
+		if got, _ := mandate.ToBuy(c.cards, call, c.texts, now); got != c.want {
+			t.Errorf("%s: %v", name, got)
+		}
+	}
+}
