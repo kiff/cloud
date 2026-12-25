@@ -35,7 +35,7 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 	apiBin := build(t, bins, filepath.Join(root, "api"), "cmd/api")
 	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
 	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
-	_, tenantID := newTenant(t, ctx, dbURL)
+	pool, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
 	relay, other := freeAddr(t), freeAddr(t)
@@ -72,8 +72,13 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 			"mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "idempotency_key", "app": "cut"}); code != http.StatusCreated {
 			t.Fatalf("connect the other's: %d %v", code, out)
 		}
-		if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-" + a, "subject": a, "domain": "gateway",
-			"grants": []map[string]any{{"action": "said_" + a, "kind": "write", "kind_from": "person"}, {"action": "cut_" + a, "kind": "write", "kind_from": "person"}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
+		// The person says that it's an ordinary change, as they read it on its Card.
+		id := "card-" + a
+		card := map[string]any{"id": id, "subject": a, "domain": "gateway",
+			"grants":     []map[string]any{{"action": "said_" + a, "kind": "write", "kind_from": "person"}, {"action": "cut_" + a, "kind": "write", "kind_from": "person"}},
+			"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
+		card["kinds_said"] = kindsSaidOf(t, ctx, pool, tenantID, id, card)
+		if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 			t.Fatalf("issue %s's Card: %d %v", a, code, out)
 		}
 	}
