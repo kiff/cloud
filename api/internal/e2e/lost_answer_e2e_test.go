@@ -73,7 +73,7 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 			t.Fatalf("connect the other's: %d %v", code, out)
 		}
 		if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-" + a, "subject": a, "domain": "gateway",
-			"grants": []map[string]any{{"action": "said_" + a}, {"action": "cut_" + a}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
+			"grants": []map[string]any{{"action": "said_" + a, "kind": "write", "kind_from": "person"}, {"action": "cut_" + a, "kind": "write", "kind_from": "person"}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
 			t.Fatalf("issue %s's Card: %d %v", a, code, out)
 		}
 	}
