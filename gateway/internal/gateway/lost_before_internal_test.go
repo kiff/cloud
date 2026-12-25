@@ -74,6 +74,7 @@ func TestOnlyTheConnectionSaysAnAnswerWasLost(t *testing.T) {
 		return b
 	}
 	const lost = `{"refused_by":"connection","code":"answer_lost","sent":"unknown"}`
+	const waits = `{"refused_by":"connection","code":"waits_at_app","sent":"unknown"}`
 	relay := Tool{Mode: ModeRelay, UpstreamURL: "https://planque.example/mcp/t1/grt_1", Audience: "https://planque.example/mcp/t1/grt_1"}
 	other := relay
 	other.UpstreamURL, other.Audience = "https://vendor.example/mcp/t1/grt_1", "https://vendor.example/mcp/t1/grt_1"
@@ -82,26 +83,28 @@ func TestOnlyTheConnectionSaysAnAnswerWasLost(t *testing.T) {
 		tool   Tool
 		tenant string
 		res    json.RawMessage
-		want   bool
+		want   string
 	}{
-		{"the connection's word", relay, "t1", answer(true, lost), true},
-		{"an answer that isn't an error", relay, "t1", answer(false, lost), false},
-		{"another account's", relay, "t2", answer(true, lost), false},
-		{"a vendor's own", other, "t1", answer(true, lost), false},
-		{"refused before it was sent", relay, "t1", answer(true, `{"refused_by":"connection","code":"answer_lost","sent":false}`), false},
-		{"an app's no", relay, "t1", answer(true, `{"refused_by":"app","code":"answer_lost","sent":"unknown"}`), false},
-		{"another code", relay, "t1", answer(true, `{"refused_by":"connection","code":"halted","sent":"unknown"}`), false},
+		{"the connection's word", relay, "t1", answer(true, lost), ReasonResponseLost},
+		{"the app keeps it for its owner's approval", relay, "t1", answer(true, waits), ReasonWaitsAtApp},
+		{"an answer that isn't an error", relay, "t1", answer(false, lost), ""},
+		{"another account's", relay, "t2", answer(true, lost), ""},
+		{"a vendor's own", other, "t1", answer(true, lost), ""},
+		{"a vendor's own word that it waits", other, "t1", answer(true, waits), ""},
+		{"refused before it was sent", relay, "t1", answer(true, `{"refused_by":"connection","code":"answer_lost","sent":false}`), ""},
+		{"an app's no", relay, "t1", answer(true, `{"refused_by":"app","code":"answer_lost","sent":"unknown"}`), ""},
+		{"another code", relay, "t1", answer(true, `{"refused_by":"connection","code":"halted","sent":"unknown"}`), ""},
 	} {
 		if got := connectionLost(c.tool, []string{"https://planque.example"}, c.tenant, c.res); got != c.want {
-			t.Errorf("%s: %v", c.name, got)
+			t.Errorf("%s: %q", c.name, got)
 		}
 		// A reader from before it reads no refusal in it: the room it drew stays drawn.
-		if c.want && connectionRefusal(c.tool, []string{"https://planque.example"}, c.tenant, c.res) != "" {
+		if c.want != "" && connectionRefusal(c.tool, []string{"https://planque.example"}, c.tenant, c.res) != "" {
 			t.Errorf("%s: read as a refusal that sent nothing", c.name)
 		}
 	}
-	if contract.CodeAnswerLost != "answer_lost" {
-		t.Error("the code is on the wire")
+	if contract.CodeAnswerLost != "answer_lost" || contract.CodeWaitsAtApp != "waits_at_app" {
+		t.Error("the codes are on the wire")
 	}
 }
 

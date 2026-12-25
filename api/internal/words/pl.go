@@ -28,6 +28,7 @@ var pl = Words{
 	HappenedNotSureDetail: "Coach sprawdzi z Tobą historię dostawcy. Pytanie zostaje u Ciebie na jeden dzień.",
 	HappenedNoAfter:       "Card odzyskała swój zapas. U dostawcy nic nie zostało cofnięte: sprawdź tam, czy płatność jednak przeszła, a jeśli tak, powiedz o tym Coachowi.",
 	HappenedAgain:         happenedAgainPL,
+	HappenedWaits:         happenedWaitsPL,
 	WhyLost: func(vendor string, read bool) string {
 		of := "dostawcy"
 		if vendor != "" {

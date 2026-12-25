@@ -20,7 +20,7 @@ func TestPostgres_DidThisHappen(t *testing.T) {
 	if _, err := p.Exec(ctx, `DROP SCHEMA IF EXISTS gateway CASCADE; CREATE SCHEMA gateway;
 	 CREATE TABLE gateway.invocations (key text PRIMARY KEY, tenant_id text, agent_id text, tool text, state text,
 	 tool_outcome text, updated_at timestamptz, no_effect_evidence jsonb, probation boolean NOT NULL DEFAULT false, profile_revision bigint, measure jsonb,
-	 arguments jsonb NOT NULL DEFAULT '{"payment": "pi_1/x"}');
+	 arguments jsonb NOT NULL DEFAULT '{"payment": "pi_1/x"}', reasons text[] NOT NULL DEFAULT '{}');
 	 CREATE TABLE gateway.tools (tenant_id text, name text, title text, amount_unit text, amount_scale int);
 	 CREATE TABLE gateway.profiles (tenant_id text, revision bigint, profile jsonb)`); err != nil {
 		t.Fatal(err)
@@ -103,6 +103,26 @@ func TestPostgres_DidThisHappen(t *testing.T) {
 		if c.Vendor != "Stripe" || c.Counterparty == nil || c.Counterparty.Noun != "payment" || c.Counterparty.ID != "pi_1/x" ||
 			c.RecordURL != "https://dashboard.stripe.com/payments/pi_1%2Fx" || !c.HasStatusRead {
 			t.Fatalf("context %+v %+v", c, c.Counterparty)
+		}
+	}
+	// Why the gateway doesn't know the end of a call is read from what it kept: one the app keeps for its owner's approval, and
+	// only while it isn't known.
+	for reasons, want := range map[string]int{"{response_lost}": 0, "{waits_at_app}": 1} {
+		if _, err := p.Exec(ctx, `UPDATE gateway.invocations SET reasons = $1`, reasons); err != nil {
+			t.Fatal(err)
+		}
+		calls, err := o.Unproven(ctx, tenant, "")
+		waits := 0
+		for _, c := range calls {
+			if c.WaitsAtApp {
+				waits++
+			}
+			if c.WaitsAtApp && (c.Proposal != "lost" || c.Status != tooloutcome.Unknown) {
+				t.Fatalf("%s: %+v waits at its app", reasons, c)
+			}
+		}
+		if err != nil || len(calls) != 3 || waits != want {
+			t.Fatalf("%s: %d of %d wait at their app, want %d: %v", reasons, waits, len(calls), want, err)
 		}
 	}
 	// "Not sure" marks the call as being checked for a day; a second mark

@@ -7,7 +7,7 @@ import (
 	"github.com/kiff/cloud/contract"
 )
 
-// A change like one whose answer was lost waits, unsent, until its person says whether the first went through
+// A change like one whose answer was lost, or that waits at its app for its owner's approval, waits, unsent, until its person says whether the first went through
 // (Request.LostBefore). The question is of the first and is answered there ("Did this happen?"), so this hold is no approval:
 // it can't be approved, and a Card changed for it answers nothing.
 //
@@ -18,7 +18,7 @@ import (
 // NoteDoneBefore is what the agent of a call that waited reads once the first turned out to be done.
 const NoteDoneBefore = "the first one went through, so this is done already and wasn't sent a second time"
 
-const lostBeforeWhy = "a call like this one was sent and its answer was lost, so this one waits until the owner says whether that one went through"
+const lostBeforeWhy = "a call like this one was sent and nobody knows yet what became of it, so this one waits until the owner says whether that one went through"
 
 // waitsOnLost says that req is held for what became of an earlier call. What asks nobody, and what KIFF only observes, isn't.
 func (req Request) waitsOnLost() bool {

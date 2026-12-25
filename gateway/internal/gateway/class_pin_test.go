@@ -98,7 +98,8 @@ func TestTheClassTablesMatchWhatPlanquePins(t *testing.T) {
 // goes live before planque has the row, and an agent is handed a link that opens the file for whoever holds it
 // Refused: the list names it only while planque's own code leaves out the same places. It writes that file itself, from what
 // it does and not from these rows, and testdata/planque-links-left-out.tsv is a copy, at the planque commit the record
-// names. So the row goes first, then planque with its pin, then its file here with the list
+// names. So the row goes first, then planque with its pin, then its file here with the list. The same for the operation on
+// the vendor's own page that's the same call (pinned_twins)
 func TestALookWaitsForPlanqueToLeaveItsLinkOut(t *testing.T) {
 	raw, err := os.ReadFile("testdata/planque-links-left-out.tsv")
 	if err != nil {
@@ -148,6 +149,11 @@ func TestALookWaitsForPlanqueToLeaveItsLinkOut(t *testing.T) {
 				In     []string `json:"link_in"`
 				Kept   []string `json:"links_kept"`
 			} `json:"tools"`
+			Twins []struct {
+				Operation string   `json:"operation"`
+				Twin      string   `json:"twin"`
+				Held      []string `json:"held_arguments"`
+			} `json:"pinned_twins"`
 		}
 		b, err := fs.ReadFile(classFiles, "classes/"+e.Name())
 		if err == nil {
@@ -175,15 +181,25 @@ func TestALookWaitsForPlanqueToLeaveItsLinkOut(t *testing.T) {
 			if len(tool.In) == 0 && !tool.Signed {
 				continue
 			}
-			key, now := app+" "+tool.Name, strings.Join(where, ", ")
-			read[key] = true
-			switch look := slices.Contains(table.Only.Tools, tool.Name); {
-			case look && pinned[key] != now:
-				t.Errorf("%s runs with no question, and planque takes its way in out at %q where this row says %q: it goes on the list once planque does", key, pinned[key], now)
-			case same && pinned[key] != now:
-				t.Errorf("%s: planque-links-left-out.tsv says %q, and this table, the same as planque's copy, %q", key, pinned[key], now)
-			case look:
-				held++
+			now, listed := strings.Join(where, ", "), slices.Contains(table.Only.Tools, tool.Name)
+			hold := func(name string, look bool) {
+				key := app + " " + name
+				read[key] = true
+				switch {
+				case look && pinned[key] != now:
+					t.Errorf("%s runs with no question, and planque takes its way in out at %q where this row says %q: it goes on the list once planque does", key, pinned[key], now)
+				case same && pinned[key] != now:
+					t.Errorf("%s: planque-links-left-out.tsv says %q, and this table, the same as planque's copy, %q", key, pinned[key], now)
+				case look:
+					held++
+				}
+			}
+			hold(tool.Name, listed)
+			// The vendor's own operation that's the same call: a look too once its row says what it holds (sameLook).
+			for _, w := range table.Twins {
+				if w.Twin == tool.Name {
+					hold(w.Operation, listed && len(w.Held) > 0)
+				}
 			}
 		}
 	}

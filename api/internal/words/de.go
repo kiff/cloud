@@ -26,6 +26,7 @@ var de = Words{
 	HappenedNotSureDetail: "Coach sieht sich mit dir die Aufzeichnungen des Anbieters an. Die Frage bleibt einen Tag bei dir.",
 	HappenedNoAfter:       "Die Card hat ihren Spielraum zurück. Beim Anbieter wurde nichts rückgängig gemacht: Prüfe dort, ob die Zahlung doch durchgegangen ist, und wenn ja, sag es Coach.",
 	HappenedAgain:         happenedAgainDE,
+	HappenedWaits:         happenedWaitsDE,
 	WhyLost: func(vendor string, read bool) string {
 		of := "des Anbieters"
 		if vendor != "" {

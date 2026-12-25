@@ -80,6 +80,6 @@ func (h *MandatesHandler) refuseWaitsOnLost(w http.ResponseWriter, r *http.Reque
 		return false // no such hold is answered for below
 	}
 	writeJSON(w, http.StatusConflict, map[string]string{"error": "waits_on_lost_call", "proposal": e.Request.LostBefore,
-		"detail": "a call like this one was sent and its answer was lost: say whether that one went through (Did this happen?), and this one goes or ends by it"})
+		"detail": "a call like this one was sent and nobody knows yet what became of it: say whether that one went through (Did this happen?), and this one goes or ends by it"})
 	return true
 }
