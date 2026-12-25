@@ -15,9 +15,9 @@ import (
 // page: asks you first"). What lets something or somebody out is said first, and then
 // whose calls it's about ("Share something, or invite someone or let them in, with Drive · Read a file: can't"). A group or category KIFF has no words for
 // is an error, never a guessed line.
-// revision says the draft is for a taf that holds Cards already, which may send or change by those: what it can't do is then
-// "anything else", as it is wherever a line does more than look.
-func CategoryWords(lines []cardlines.Line, revision bool, w *words.Words) ([]string, error) {
+// beyond says the taf may act past these lines: it holds Cards already, which may send or change by those, or it hands its
+// work on to another agent. What it can't do is then "anything else", as it is wherever a line does more than look.
+func CategoryWords(lines []cardlines.Line, beyond bool, w *words.Words) ([]string, error) {
 	groups := map[string]string{cardlines.GoesAhead: w.GroupGoesAhead, cardlines.AsksFirst: w.GroupAsksFirst, cardlines.HandsToYou: w.GroupHandsToYou, cardlines.Cant: w.GroupCant}
 	out := make([]string, 0, len(lines))
 	for _, l := range lines {
@@ -41,7 +41,7 @@ func CategoryWords(lines []cardlines.Line, revision bool, w *words.Words) ([]str
 			out = append(out, w.LineUnclearAsks)
 		case l.Category == "unclear" && l.Group == cardlines.Cant:
 			out = append(out, w.LineUnclearCant)
-		case l.Category == "closed" && l.Group == cardlines.Cant && OnlyLooks(lines, revision):
+		case l.Category == "closed" && l.Group == cardlines.Cant && OnlyLooks(lines, beyond):
 			out = append(out, w.LineClosedCantAll)
 		case l.Category == "closed" && l.Group == cardlines.Cant:
 			out = append(out, w.LineClosedCant)
@@ -76,13 +76,17 @@ func appended(name string, apps []string) string {
 }
 
 // OnlyLooks says a draft's lines are those of a new taf that only looks: each line reads or searches, and nothing else is on
-// it but what it can't do. A taf that holds Cards already may send by those, so its draft never is.
-func OnlyLooks(lines []cardlines.Line, revision bool) bool {
-	if revision {
+// it but what it can't do, the step it can't tell among it. A step it can't tell that asks first is more than a look, since a
+// yes may let it change something. A taf that holds Cards already, or hands its work on, never only looks (beyond).
+func OnlyLooks(lines []cardlines.Line, beyond bool) bool {
+	if beyond {
 		return false
 	}
 	for _, l := range lines {
-		if l.Category != "read" && l.Category != "search" && l.Category != "closed" {
+		switch {
+		case l.Category == "read" || l.Category == "search":
+		case (l.Category == "closed" || l.Category == "unclear") && l.Group == cardlines.Cant:
+		default:
 			return false
 		}
 	}

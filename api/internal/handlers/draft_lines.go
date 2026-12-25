@@ -333,7 +333,7 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[st
 	if len(lines) == 0 || noticeChanged(lines) {
 		return nil
 	}
-	said, err := cardwords.CategoryWords(lines, d.Revision, w)
+	said, err := cardwords.CategoryWords(lines, d.Revision || len(d.HandsTo) > 0, w)
 	if err != nil {
 		return nil
 	}
