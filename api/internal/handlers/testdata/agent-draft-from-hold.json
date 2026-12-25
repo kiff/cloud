@@ -61,7 +61,7 @@
           "id": "rae-refund",
           "lines": [
             "refund: up to €150 each; more asks you first",
-            "€2,000 in total a day, then it asks you",
+            "€2,000 in total a day, UTC, then it asks you",
             "A call that asks you is refused if you don't answer within 10 minutes"
           ],
           "location": "",
@@ -92,7 +92,7 @@
         "id": "rae-refund",
         "lines": [
           "refund: up to €320 each; more asks you first",
-          "€2,000 in total a day, then it asks you",
+          "€2,000 in total a day, UTC, then it asks you",
           "A call that asks you is refused if you don't answer within 10 minutes"
         ],
         "on_exceed": "owner",
@@ -109,7 +109,7 @@
       {
         "category": "limit",
         "group": "asks_first",
-        "words": "€2,000 in total a day, then it asks you"
+        "words": "€2,000 in total a day, UTC, then it asks you"
       },
       {
         "category": "limit",
@@ -140,7 +140,7 @@
     "terms": {
       "rae-refund": [
         "refund: up to €320 each; more asks you first",
-        "€2,000 in total a day, then it asks you",
+        "€2,000 in total a day, UTC, then it asks you",
         "A call that asks you is refused if you don't answer within 10 minutes"
       ]
     },

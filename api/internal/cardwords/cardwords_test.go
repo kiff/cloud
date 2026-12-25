@@ -112,6 +112,41 @@ func TestLinesForEachWindow(t *testing.T) {
 	}
 }
 
+// A calendar day begins and ends somewhere, so a limit counted by one says where, and one counted by the hours gone by, or
+// once in all, reads the same everywhere and says no place.
+func TestOnlyACalendarDaySaysItsPlace(t *testing.T) {
+	paris, err := time.LoadLocation("Europe/Paris")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ window, amount, count string }{
+		{"calendar_day", "$300 in total a day, Paris time", "20 calls a day, Paris time"},
+		{"rolling_24h", "$300 in any 24 hours", "20 calls in any 24 hours"},
+		{"rolling_1h", "$300 in any hour", "20 calls in any hour"},
+		{"rolling_7d", "$300 in any 7 days", "20 calls in any 7 days"},
+		{"lifetime", "$300 in total", "20 calls in total"},
+	} {
+		got, err := Lines(Card{Zone: paris, Aggregates: []Aggregate{
+			{Quantity: "sum(amount)", Limit: 30000, Window: c.window, Unit: "USD", Scale: 2},
+			{Quantity: "count", Limit: 20, Window: c.window},
+		}}, nil, en)
+		then := ", then calls are refused"
+		if err != nil || !slices.Equal(got, []string{c.amount + then, c.count + then}) {
+			t.Errorf("%s: %q %v, want %q, %q", c.window, got, err, c.amount, c.count)
+		}
+	}
+	buys := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 3000, PerDay: 5000, PerWeek: 10000, PerMonth: 20000, PerDayCount: 3, PerHour: 2, Zone: paris}
+	got, err := PurchaseLine(buys, en)
+	for _, want := range []string{" · up to €50 a day, Paris time · ", " · 3 purchases a day, Paris time · ", " · 2 purchases in any hour · "} {
+		if err != nil || !strings.Contains(got, want) {
+			t.Errorf("%q isn't in %q (%v)", want, got, err)
+		}
+	}
+	if n := strings.Count(got, "Paris"); n != 2 {
+		t.Errorf("the place is said %d times: %q", n, got)
+	}
+}
+
 // A Card that holds for the owner says, for each limit, that past it the
 // call asks them; a Card that refuses says the call is refused.
 func TestLinesOnACardThatAsks(t *testing.T) {

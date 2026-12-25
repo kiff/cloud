@@ -65,13 +65,13 @@ func TestARightToLeftEmailIsMarkedWhereWebmailKeepsIt(t *testing.T) {
 		if strings.Contains(pages["code"], `lang="`+l+`"`) && !strings.Contains(pages["code"], `<td dir="ltr"`) {
 			t.Errorf("%s code: the code isn't left to right", l)
 		}
-		// The subject and the zone's city keep their Latin names isolated.
+		// KIFF in the subject and the zone's city are isolated, the city in the reader's own language.
 		ndSubject, _, _, _ := renderNewDevice(nd)
 		if strings.Contains(pages["new device"], `lang="`+l+`"`) {
 			if !strings.Contains(ndSubject, "\u2068KIFF\u2069") {
 				t.Errorf("%s new device: KIFF isn't isolated in the subject %q", l, ndSubject)
 			}
-			if !strings.Contains(ndText, "\u2068Paris\u2069") {
+			if paris := map[string]string{"ar": "باريس", "he": "פריז", "ur": "پیرس", "dv": "Paris"}[l]; paris == "" || !strings.Contains(ndText, "\u2068"+paris+"\u2069") {
 				t.Errorf("%s new device: the zone's city isn't isolated:\n%s", l, ndText)
 			}
 		}

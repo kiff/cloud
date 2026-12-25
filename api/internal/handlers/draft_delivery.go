@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
@@ -183,7 +184,7 @@ func withoutTheirs(v map[string]any, also ...mandate.Mandate) map[string]any {
 }
 
 // ofBuying is a line for each marked figure of what a Card buys: the Card has them all on one line.
-func (m markedRules) ofBuying(held cardrules.Held, card string, w *words.Words) []cardTerm {
+func (m markedRules) ofBuying(held cardrules.Held, card string, zone *time.Location, w *words.Words) []cardTerm {
 	var out []cardTerm
 	scale, _ := currency.Exponent(held.Buys.Currency)
 	for _, l := range held.Buys.Limits {
@@ -196,7 +197,7 @@ func (m markedRules) ofBuying(held cardrules.Held, card string, w *words.Words) 
 		case l.Of == cardrules.Count && l.Window == string(mandate.WindowRollingHour):
 			said = w.PurchasesAnHour(l.Most)
 		case l.Of == cardrules.Count:
-			said = w.PurchasesADay(l.Most)
+			said = w.PurchasesADay(l.Most) + cardwords.DayIn(l.Window, zone, w)
 		case l.Window == cardrules.Each && l.Past == cardrules.PastAsks:
 			said = w.BuysAloneUpTo(money)
 		case l.Window == cardrules.Each:
@@ -206,7 +207,7 @@ func (m markedRules) ofBuying(held cardrules.Held, card string, w *words.Words) 
 		case l.Window == cardrules.Month:
 			said = w.PerMonthBuys(money)
 		default:
-			said = w.PerDayBuys(money)
+			said = w.PerDayBuys(money) + cardwords.DayIn(l.Window, zone, w)
 		}
 		out = append(out, cardTerm{Said: cardwords.Said{Words: mark.said(said, w), Action: held.Tool, Figure: true}, card: card, suggested: mark.suggested})
 	}
