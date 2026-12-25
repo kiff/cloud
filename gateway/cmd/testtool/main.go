@@ -82,10 +82,12 @@ type refunds struct {
 	lost sync.Map
 }
 
-// addsLabel names a tool from -tools that puts a label on a record: a plain change that reaches nobody.
-func addsLabel(name string) bool { return strings.HasSuffix(name, "_ADD_LABEL") }
+// ofLabels names a tool from -tools that puts a label on a record, a plain change that reaches nobody, or that looks for one.
+func ofLabels(name string) bool {
+	return strings.HasSuffix(name, "_ADD_LABEL") || strings.HasSuffix(name, "_FIND_LABEL")
+}
 
-// losesAnswer says that this call does its work and its answer is lost: the first label on a record whose id starts with how.
+// losesAnswer says that this call does its work and its answer is lost: the first of a label on a record whose id starts with how.
 // "lost-said-…" is answered as a relay says that its app's answer was lost, "lost-waits-…" as it says that the app keeps the
 // call for its owner's approval, and "lost-cut-…" by a connection that closes.
 func (r *refunds) losesAnswer(name, how string, args json.RawMessage) bool {
@@ -93,7 +95,7 @@ func (r *refunds) losesAnswer(name, how string, args json.RawMessage) bool {
 		ID string `json:"id"`
 	}
 	_ = json.Unmarshal(args, &a)
-	if !addsLabel(name) || !strings.HasPrefix(a.ID, how) {
+	if !ofLabels(name) || !strings.HasPrefix(a.ID, how) {
 		return false
 	}
 	_, before := r.lost.LoadOrStore(a.ID, true)
@@ -383,7 +385,7 @@ func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage)
 		// A tool error that quotes the control transport it was called with.
 		return nil, &mcp.RPCError{Code: -32000, Message: "the call carried " + r.transport}
 	}
-	if addsLabel(name) {
+	if ofLabels(name) {
 		log.Printf("%s %s", name, args)
 		for how, code := range map[string]string{"lost-said-": contract.CodeAnswerLost, "lost-waits-": contract.CodeWaitsAtApp} {
 			if r.losesAnswer(name, how, args) {
