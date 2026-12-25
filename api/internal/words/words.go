@@ -275,6 +275,8 @@ type Words struct {
 	HappenedNo, HappenedNoDetail           string
 	HappenedNotSure, HappenedNotSureDetail string
 	HappenedNoAfter                        string
+	// The same question of a call no amount was counted for, asked because a second one like it waits for the answer (Again).
+	HappenedAgain HappenedAgain
 	// Why KIFF can't tell what became of a call: it was sent and its
 	// answer lost, or the vendor refused it without saying; and whether
 	// KIFF's reads of the vendor's records haven't settled it (read) or

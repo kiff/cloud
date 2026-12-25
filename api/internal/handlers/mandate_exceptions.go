@@ -429,6 +429,10 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		if status != "" && p.Status != status && p.Status != mandate.ExceptionUnavailable {
 			continue
 		}
+		// One that waits to hear what became of another is asked about there ("Did this happen?"): one question, in one place.
+		if p.Exception.WaitsOnLost() && p.Status == mandate.ExceptionHeld {
+			continue
+		}
 		projections = append(projections, p)
 		fresh = append(fresh, p.Exception)
 	}
@@ -585,6 +589,9 @@ func (h *MandatesHandler) answerException(answer string) http.HandlerFunc {
 		// hold on it is answered once or refused, never by changing it:
 		// refused here, before any signature, room or revision is touched.
 		if answer == "change-card" && !h.changeCardMayWrite(w, r, tenantID, id) {
+			return
+		}
+		if answer != "reject" && h.refuseWaitsOnLost(w, r, tenantID, id) {
 			return
 		}
 		device, ok := h.checkDeviceSignature(w, r, ident, tenantID, id, answer, refusal, body.Signature, now)

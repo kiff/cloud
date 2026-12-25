@@ -146,10 +146,12 @@ KIFF asks before every call: `lets_somebody_in` (each answer carries what lets
 whoever holds it in), `not_known` (KIFF doesn't know what it does),
 `no_currency` (it's about money, and says no amount in a currency KIFF
 knows), `moves_money` or `cant_be_undone`. `needs` is what would let it run by
-itself, inside it: a `total` of its amount over a time, or a `count` of its
-calls. Empty, nothing does: ask the person for no figure. `unused` are the
-figures of its rule that open nothing. They're on no Card, so tell whoever
-gave one. A figure past which a call is refused still holds, and stays.
+itself, inside it: a `total` of its amount over a time, a `count` of its
+calls over a time, or `count_alone`: such a count and no other figure, so
+don't ask again for one that was given. Empty, no figure does: ask the person
+for none. For `not_known`, their saying what the tool does may. `unused` are
+the figures of its rule that are on no Card, since past them it would ask and
+it asks already. Tell whoever gave one. A figure past which a call is refused still holds, and stays.
 
 **What was the assistant's idea is said by the person's side.** A draft an
 agent submits answers `missing: ["suggested"]`, and isn't confirmed or tried

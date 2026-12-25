@@ -40,4 +40,16 @@ on the phone ([Device signatures](/docs/reference-device-signatures)):
 
 The first Yes or No stands.
 
+**A change that isn't money** (a message, an order, an update) is asked about only when a taf is about to
+make the same change again while the first one's answer is still lost. The second waits, unsent, and the list
+names the taf that waits in `waits_by`:
+
+- **Yes:** the second isn't sent, and its taf is told that the first was done.
+- **No:** the second is decided by its Card, as any call.
+- **No answer:** the second ends unsent when its wait runs out.
+
+A second payment or refund like a lost one waits for the same answer. The waiting call itself can be refused,
+but not approved: `approve-once` and `change-card` answer 409 `waits_on_lost_call`, with the `proposal` to
+answer for.
+
 See also: [Connect apps](/docs/tafs-connect-apps).

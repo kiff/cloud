@@ -81,6 +81,10 @@ type Request struct {
 	// invoice and the call's recipients, subject and message, so the hold is
 	// worded with them in the reader's language (words.Words.OwnerAskText).
 	OwnerAskValues map[string]string `json:",omitempty"`
+	// LostBefore is an earlier call like this one that was sent, whose answer was lost, and of which nobody has said yet whether
+	// it went through. While it stands, nothing of this one is authorized: it waits for that answer (AnswerLost), whatever its
+	// Cards say. What refuses it still does.
+	LostBefore string `json:",omitempty"`
 	// CaseRead: the call is a refund case's own read, KIFF reading the
 	// charge for a refund it then decides, its answer never reaching the
 	// agent (apps/api takes it only from a call the gateway signed). It is

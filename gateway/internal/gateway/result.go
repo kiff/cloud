@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/mcp"
 )
@@ -651,6 +652,23 @@ func connectionRefusal(t Tool, relays []string, tenant string, res json.RawMessa
 		return ""
 	}
 	return code
+}
+
+// connectionLost says that res is a planque connection's word that it sent the call and got no answer
+// (contract.CodeAnswerLost): nobody knows whether the app did it. Read as connectionRefusal is, from the same connections.
+func connectionLost(t Tool, relays []string, tenant string, res json.RawMessage) bool {
+	if connectionGrant(t, relays, tenant) == "" || toolError(res) == "" {
+		return false
+	}
+	var r struct {
+		Structured struct {
+			RefusedBy string          `json:"refused_by"`
+			Code      string          `json:"code"`
+			Sent      json.RawMessage `json:"sent"`
+		} `json:"structuredContent"`
+	}
+	return json.Unmarshal(res, &r) == nil && r.Structured.RefusedBy == contract.RefusedByConnection &&
+		r.Structured.Code == contract.CodeAnswerLost && strings.TrimSpace(string(r.Structured.Sent)) == `"`+contract.SentUnknown+`"`
 }
 
 // connectionHeld is the connection's code when res says it held the call's

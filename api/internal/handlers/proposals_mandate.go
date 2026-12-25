@@ -297,6 +297,7 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 		OwnerAskWhy: ownerAskWhyFrom(ctx),
 		// An invoice's ask is worded from what the gateway read of it.
 		OwnerAskValues: ownerAskValuesFrom(ctx),
+		LostBefore:     lostBeforeFrom(ctx),
 		Subject:        subject,
 		TrialDraft:     trial,
 		AsksNoOne:      asksNoOne(ctx),

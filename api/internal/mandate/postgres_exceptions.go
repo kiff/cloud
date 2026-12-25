@@ -503,6 +503,31 @@ func (s *PostgresStore) Withdraw(ctx context.Context, tenantID, id, agent string
 	return s.answer(ctx, tenantID, id, now, func(_ pgx.Tx, e *Exception) error { return withdraw(e, agent, now) })
 }
 
+// AnswerLost implements ExceptionStore.
+func (s *PostgresStore) AnswerLost(ctx context.Context, tenantID, proposal string, happened bool, by string, now time.Time) ([]Exception, error) {
+	rows, err := s.pool.Query(ctx, `SELECT id FROM cloud_meta.mandate_exceptions
+		WHERE tenant_id = $1 AND status = 'held' AND request->>'LostBefore' = $2 ORDER BY created_at`, tenantID, proposal)
+	if err != nil {
+		return nil, fmt.Errorf("calls held for a lost one: %w", err)
+	}
+	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, fmt.Errorf("calls held for a lost one: %w", err)
+	}
+	var out []Exception
+	for _, id := range ids {
+		e, err := s.answer(ctx, tenantID, id, now, func(_ pgx.Tx, e *Exception) error { return answerLost(e, proposal, happened, by, now) })
+		if notWaiting(err) {
+			continue
+		}
+		if err != nil {
+			return out, err
+		}
+		out = append(out, e)
+	}
+	return out, nil
+}
+
 func (s *PostgresStore) AskAgain(ctx context.Context, tenantID, id, agent, askedBy string, now time.Time) (Exception, error) {
 	return s.answer(ctx, tenantID, id, now, func(_ pgx.Tx, e *Exception) error { return askAgain(e, agent, askedBy, now) })
 }
