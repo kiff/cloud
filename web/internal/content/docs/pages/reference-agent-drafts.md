@@ -48,6 +48,19 @@ approval key ([Device signatures](/docs/reference-device-signatures)).
 The answer's `hold.status` is `approved` when the call was approved;
 any other status means answer the hold the usual way.
 
+When another service puts the version at work, a phone can sign that
+service's request and this confirm together. Add `"after_with": true` to the
+confirm: it then counts only after KIFF has checked the other request for
+that service, in the same session. Send the other request first.
+
+- `403 signed_together_required`: the confirm was signed alone.
+- `409 other_request_first`: KIFF hasn't checked the other request, or it was
+  refused. Nothing was confirmed. Sign the two again.
+- `503 signature_check_unavailable`: KIFF couldn't look. Sign the two again.
+
+`after_with` goes with a plain confirm. With `"as": "trial"` or a `hold` it's
+a `400`.
+
 ## From rules, in place of Cards
 
 A draft, or a preview, can take `rules`: what the person agreed, one rule
