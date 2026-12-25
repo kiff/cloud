@@ -9,8 +9,11 @@ import (
 	"testing"
 	"time"
 
+	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
+
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/contract"
 )
 
 // The question of a change no amount was counted for says what comes of the second one, never of a Card's room; the answer ends
@@ -115,4 +118,19 @@ func TestWhichLostCallHoldsAnother(t *testing.T) {
 		}
 	}
 	_ = tooloutcome.Unknown
+}
+
+// Only KIFF's own gateway says that a call like this one was lost. Whoever else sends the word loses it, and it never reaches
+// what's kept or decided.
+func TestOnlyTheGatewayNamesALostCall(t *testing.T) {
+	sent := map[string]any{contract.ParamLostBefore: []any{"tc-1", "", "own"}, "amount": 5}
+	for _, in := range []bool{true, false} {
+		keys, prop := takeLostBefore(in, kiffproposal.ActionProposal{ID: "own", Parameters: sent})
+		if (len(keys) == 1 && keys[0] == "tc-1") != in || len(keys) > 1 {
+			t.Errorf("from the gateway %v: %v", in, keys)
+		}
+		if _, left := prop.Parameters[contract.ParamLostBefore]; left || prop.Parameters["amount"] != 5 || len(sent) != 2 {
+			t.Errorf("from the gateway %v: %v, and the caller's %v", in, prop.Parameters, sent)
+		}
+	}
 }

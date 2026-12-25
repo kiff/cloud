@@ -1,7 +1,9 @@
 package gateway
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"testing"
 
 	"github.com/kiff/cloud/contract"
@@ -100,5 +102,66 @@ func TestOnlyTheConnectionSaysAnAnswerWasLost(t *testing.T) {
 	}
 	if contract.CodeAnswerLost != "answer_lost" {
 		t.Error("the code is on the wire")
+	}
+}
+
+// lostStore answers Lost alone, and keeps what it was asked.
+type lostStore struct {
+	Store
+	keys  []string
+	err   error
+	tools []string
+	asked int
+}
+
+func (s *lostStore) Lost(_ context.Context, _ invocation.Invocation, tools []string, _ invocation.Alike) ([]string, error) {
+	s.asked++
+	s.tools = tools
+	return s.keys, s.err
+}
+
+type toolsOf []Tool
+
+func (c toolsOf) Tools(context.Context, string) ([]Tool, error) { return c, nil }
+
+// Invariant: KIFF is told of every call like this one whose answer was lost, before it decides it
+// Category: money, sends
+// Attack: a refund whose answer was lost is asked for again, by another taf or on a connection made again
+// Refused: it reaches KIFF naming the lost one, which holds it; where nobody can look, it isn't sent on a guess
+func TestAChangeReachesKIFFWithTheLostOnesLikeIt(t *testing.T) {
+	refund := Tool{Name: "refund_1", App: "stripe", VendorTool: "create_refund"}
+	again := Tool{Name: "refund_2", App: "stripe", VendorTool: "create_refund"}
+	catalog := toolsOf{refund, again, {Name: "list_1", App: "stripe", VendorTool: "list_charges"}}
+	for name, c := range map[string]struct {
+		tool  Tool
+		trial string
+		named bool
+	}{
+		"a change":                {tool: refund, named: true},
+		"a look":                  {tool: Tool{Name: "list_1", App: "stripe", VendorTool: "list_charges", ReadOnly: true}},
+		"a case's own read":       {tool: Tool{Name: "read_1", App: "stripe", VendorTool: "read_charge", caseRead: true}},
+		"a pay, which has a case": {tool: Tool{Name: "browse_pay_1", UpstreamTool: "browse_pay"}},
+		"a practice run":          {tool: refund, trial: "trial-1"},
+	} {
+		store := &lostStore{keys: []string{"tc-lost"}}
+		a := &agent{g: &Gateway{Store: store, Catalog: catalog}, trial: c.trial}
+		sent := map[string]any{"amount": 500}
+		got, err := a.withLostBefore(context.Background(), c.tool, invocation.Invocation{Arguments: json.RawMessage(`{"amount":500}`)}, sent)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if keys, _ := got[contract.ParamLostBefore].([]string); (len(keys) == 1 && keys[0] == "tc-lost") != c.named || (store.asked == 1) != c.named {
+			t.Errorf("%s: KIFF is sent %v, looked %d times", name, got, store.asked)
+		}
+		if c.named && (len(store.tools) != 2 || store.tools[0] != "refund_1" || store.tools[1] != "refund_2") {
+			t.Errorf("%s: looked among %v, want its operation on both connections", name, store.tools)
+		}
+		if len(sent) != 1 {
+			t.Errorf("%s: the caller's own parameters were changed: %v", name, sent)
+		}
+	}
+	a := &agent{g: &Gateway{Store: &lostStore{err: errors.New("no database")}, Catalog: catalog}}
+	if _, err := a.withLostBefore(context.Background(), refund, invocation.Invocation{Arguments: json.RawMessage(`{}`)}, nil); err == nil {
+		t.Error("a change went on where nobody could look for a lost one")
 	}
 }
