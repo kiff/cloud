@@ -657,10 +657,10 @@ func connectionRefusal(t Tool, relays []string, tenant string, res json.RawMessa
 
 // connectionLost is why nobody knows the end of a call, when res is a planque connection's word that it sent it: no answer
 // came (contract.CodeAnswerLost), or the app keeps it for its owner's approval there (contract.CodeWaitsAtApp). "" for
-// anything else, and for a look: nothing of it is held or asked about, so its taf hears the connection's own words, with what the
-// app answered. Read as connectionRefusal is, from the same connections.
-func connectionLost(t Tool, relays []string, tenant string, res json.RawMessage) string {
-	if t.ReadOnly || connectionGrant(t, relays, tenant) == "" || toolError(res) == "" {
+// anything else, and for a look by its class (changesNothing): nothing of it is held or asked about, so its taf hears the
+// connection's own words, with what the app answered. Read as connectionRefusal is, from the same connections.
+func connectionLost(t Tool, class string, relays []string, tenant string, res json.RawMessage) string {
+	if changesNothing(class) || connectionGrant(t, relays, tenant) == "" || toolError(res) == "" {
 		return ""
 	}
 	var r struct {

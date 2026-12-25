@@ -22,11 +22,16 @@ const LostBeforeParam = contract.ParamLostBefore
 // ReasonLostUnread: KIFF couldn't look whether a call like this one was lost, so it sent nothing.
 const ReasonLostUnread = "lost_calls_unread"
 
+// changesNothing says that a call of class, as KIFF gave it when the call came, only looks: whatever became of one, it can be
+// asked again. The vendor's mark alone doesn't say so: KIFF doesn't take it for a tool that's also marked destructive or whose
+// answer hands over access, and a call kept with no class counts as a change.
+func changesNothing(class string) bool { return class == string(ClassRead) }
+
 // withLostBefore is params with the keys of the account's calls like in whose answer was lost, by whichever of its tafs. A
 // look is never held by one, and nor is a call KIFF makes no such question of: a trial's, a case's own read, a pay, whose
 // purchase has its own record of what became of it.
 func (a *agent) withLostBefore(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any) (map[string]any, error) {
-	if t.ReadOnly || t.caseRead || a.trial != "" || isPay(t) {
+	if changesNothing(in.KiffClass) || t.caseRead || a.trial != "" || isPay(t) {
 		return params, nil
 	}
 	tools, err := a.g.tools(ctx, a.me.TenantID)
@@ -40,7 +45,7 @@ func (a *agent) withLostBefore(ctx context.Context, t Tool, in invocation.Invoca
 			names = append(names, x.Name)
 		}
 	}
-	keys, err := a.g.Store.Lost(ctx, in, names, t.alike(in.Arguments))
+	keys, err := a.g.Store.Lost(ctx, in, names, t.alike(in.KiffClass, in.Arguments))
 	if err != nil {
 		return nil, err
 	}
@@ -79,12 +84,12 @@ func sameOperation(a, b Tool) bool {
 
 // alike is what tells that another call of t's operation asks for the change args do: the arguments, compared as data; and
 // where an amount is counted on a record, the record and amount, whatever else is worded otherwise. What KIFF itself puts in
-// a call isn't its sender's, and says nothing of the change. Nothing for a tool that only reads.
-func (t Tool) alike(args json.RawMessage) invocation.Alike {
+// a call isn't its sender's, and says nothing of the change. Nothing for a look.
+func (t Tool) alike(class string, args json.RawMessage) invocation.Alike {
 	var m map[string]any
 	dec := json.NewDecoder(bytes.NewReader(args))
 	dec.UseNumber()
-	if t.ReadOnly || dec.Decode(&m) != nil {
+	if changesNothing(class) || dec.Decode(&m) != nil {
 		return invocation.Alike{}
 	}
 	delete(m, t.IdempotencyArg)

@@ -38,7 +38,7 @@ func TestWhatIsTheSameChange(t *testing.T) {
 		{"inside another field, another amount", nested, `{"payment":{"charge":"ch_1","amount":500}}`, `{"payment":{"charge":"ch_1","amount":501}}`, false},
 		{"an id that KIFF itself sets", keyed, `{"to":"a@x.example","op":"1"}`, `{"to":"a@x.example","op":"2"}`, true},
 	} {
-		if got := one(c.tool.alike(json.RawMessage(c.a)), c.tool.alike(json.RawMessage(c.b))); got != c.want {
+		if got := one(c.tool.alike("", json.RawMessage(c.a)), c.tool.alike("", json.RawMessage(c.b))); got != c.want {
 			t.Errorf("%s: %v", c.name, got)
 		}
 	}
@@ -77,7 +77,10 @@ func TestOnlyTheConnectionSaysAnAnswerWasLost(t *testing.T) {
 	const waits = `{"refused_by":"connection","code":"waits_at_app","sent":"unknown"}`
 	relay := Tool{Mode: ModeRelay, UpstreamURL: "https://planque.example/mcp/t1/grt_1", Audience: "https://planque.example/mcp/t1/grt_1"}
 	look := relay
-	look.ReadOnly = true
+	look.App, look.VendorTool, look.ReadOnly = "acmecrm", "ACMECRM_FIND_LABEL", true
+	// Marked a look, and KIFF doesn't take the mark alone.
+	destroys, handsOver := look, look
+	destroys.DestructiveHint, handsOver.HandOver = true, true
 	other := relay
 	other.UpstreamURL, other.Audience = "https://vendor.example/mcp/t1/grt_1", "https://vendor.example/mcp/t1/grt_1"
 	for _, c := range []struct {
@@ -90,6 +93,8 @@ func TestOnlyTheConnectionSaysAnAnswerWasLost(t *testing.T) {
 		{"the connection's word", relay, "t1", answer(true, lost), ReasonResponseLost},
 		{"the app keeps it for its owner's approval", relay, "t1", answer(true, waits), ReasonWaitsAtApp},
 		{"a look, whose taf hears the connection's words", look, "t1", answer(true, lost), ""},
+		{"a look by its mark, that its vendor also marks destructive", destroys, "t1", answer(true, lost), ReasonResponseLost},
+		{"a look by its mark, whose answer hands over access", handsOver, "t1", answer(true, lost), ReasonResponseLost},
 		{"an answer that isn't an error", relay, "t1", answer(false, lost), ""},
 		{"another account's", relay, "t2", answer(true, lost), ""},
 		{"a vendor's own", other, "t1", answer(true, lost), ""},
@@ -98,7 +103,7 @@ func TestOnlyTheConnectionSaysAnAnswerWasLost(t *testing.T) {
 		{"an app's no", relay, "t1", answer(true, `{"refused_by":"app","code":"answer_lost","sent":"unknown"}`), ""},
 		{"another code", relay, "t1", answer(true, `{"refused_by":"connection","code":"halted","sent":"unknown"}`), ""},
 	} {
-		if got := connectionLost(c.tool, []string{"https://planque.example"}, c.tenant, c.res); got != c.want {
+		if got := connectionLost(c.tool, string(c.tool.Class()), []string{"https://planque.example"}, c.tenant, c.res); got != c.want {
 			t.Errorf("%s: %q", c.name, got)
 		}
 		// A reader from before it reads no refusal in it: the room it drew stays drawn.
@@ -143,8 +148,10 @@ func TestAChangeReachesKIFFWithTheLostOnesLikeIt(t *testing.T) {
 		trial string
 		named bool
 	}{
-		"a change":                {tool: refund, named: true},
-		"a look":                  {tool: Tool{Name: "list_1", App: "stripe", VendorTool: "list_charges", ReadOnly: true}},
+		"a change": {tool: refund, named: true},
+		"a look":   {tool: Tool{Name: "list_1", App: "stripe", VendorTool: "list_charges", ReadOnly: true}},
+		"a look by its mark, that its vendor also marks destructive": {tool: Tool{Name: "refund_1", App: "stripe", VendorTool: "create_refund", ReadOnly: true, DestructiveHint: true}, named: true},
+		"a look by its mark, whose answer hands over access":         {tool: Tool{Name: "refund_1", App: "stripe", VendorTool: "create_refund", ReadOnly: true, HandOver: true}, named: true},
 		"a case's own read":       {tool: Tool{Name: "read_1", App: "stripe", VendorTool: "read_charge", caseRead: true}},
 		"a pay, which has a case": {tool: Tool{Name: "browse_pay_1", UpstreamTool: "browse_pay"}},
 		"a practice run":          {tool: refund, trial: "trial-1"},
@@ -152,7 +159,7 @@ func TestAChangeReachesKIFFWithTheLostOnesLikeIt(t *testing.T) {
 		store := &lostStore{keys: []string{"tc-lost"}}
 		a := &agent{g: &Gateway{Store: store, Catalog: catalog}, trial: c.trial}
 		sent := map[string]any{"amount": 500}
-		got, err := a.withLostBefore(context.Background(), c.tool, invocation.Invocation{Arguments: json.RawMessage(`{"amount":500}`)}, sent)
+		got, err := a.withLostBefore(context.Background(), c.tool, invocation.Invocation{KiffClass: string(c.tool.Class()), Arguments: json.RawMessage(`{"amount":500}`)}, sent)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
