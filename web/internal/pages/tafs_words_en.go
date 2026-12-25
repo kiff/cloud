@@ -43,7 +43,7 @@ var tafsEN = tafsWords{
 		Stickers: []string{"You stay in control", "Proof of everything", "Open code", "Privacy first"}},
 	Price: tafsScreen{Big: "Start small. Go up when you're busy.",
 		Small: "%s a month to start, with %s credits, VAT included. Runs on %s.", Idx: "What it costs",
-		Ring: "credits never expire · no surprise bills ·", Stickers: []string{"Top up", "from %s", "Heavy use", "~€160 / month"}},
+		Ring: "packs never expire · no surprise bills ·", Stickers: []string{"Top up", "from %s", "Heavy use", "~€160 / month"}},
 	Get: tafsScreen{Big: "On Google Play and the App Store.", Small: "Android: on Google Play in 110 countries and regions. iPhone and iPad: on the App Store.", Giant: "get it.", Idx: "Get it",
 		Stickers: []string{"We believe in open code. Read it on GitHub.", "For your computer: macOS, Windows and Linux →"}},
 	GetSoon: tafsLines{Big: "On Google Play now.", Small: "Android: on Google Play in 110 countries and regions. iPhone and iPad: coming to the App Store."},

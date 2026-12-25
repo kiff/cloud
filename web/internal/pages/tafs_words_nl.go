@@ -59,7 +59,7 @@ var tafsNL = tafsWords{
 		Stickers: []string{"Jij houdt de controle", "Bewijs van alles", "Open code", "Privacy voorop"}},
 	Price: tafsScreen{Big: "Begin klein. Schaal op als het druk is.",
 		Small: "%s per maand om te beginnen, met %s credits, inclusief btw. Draait op %s.", Idx: "Wat het kost",
-		Ring: "credits verlopen nooit · geen verrassingen op de rekening ·", Stickers: []string{"Bijkopen", "vanaf %s", "Veel gebruik", "~€ 160 / maand"}},
+		Ring: "pakketten verlopen nooit · geen verrassingen op de rekening ·", Stickers: []string{"Bijkopen", "vanaf %s", "Veel gebruik", "~€ 160 / maand"}},
 	Get: tafsScreen{Big: "Nu op Google Play en in de App Store.", Small: "Android: op Google Play in 110 landen en regio's. iPhone en iPad: in de App Store.", Giant: "haal 'm.", Idx: "Download",
 		Stickers: []string{"Wij geloven in open code. Lees hem op GitHub.", "Voor je computer: macOS, Windows en Linux →"}},
 	GetSoon: tafsLines{Big: "Nu op Google Play.", Small: "Android: op Google Play in 110 landen en regio's. iPhone en iPad: binnenkort in de App Store."},

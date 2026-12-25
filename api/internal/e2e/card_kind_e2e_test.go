@@ -35,7 +35,10 @@ import (
 //	    read then), which only the per-call floor can catch;
 //	(d) ACMECRM_SEND_EMAIL, which its vendor marks as a look, on a grant that
 //	    signed the kind write: nothing says who it reaches, so it's held for
-//	    its owner, whatever its mark says.
+//	    its owner, whatever its mark says;
+//	(e) the same call asked twice, with no id of its own: STRIPE_CREATE_CUSTOMER,
+//	    a change its vendor marks as a look, is made once, and its agent is told
+//	    that the second is a repeat; DROPBOX_FILES_SEARCH, a look, is made twice.
 //
 // Category: authority
 // Attack: a Card signs a reviewed or link-handing tool as a plain write so its calls run unasked
@@ -59,9 +62,10 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
 	const label, query, send = "ACMECRM_ADD_LABEL", "QUICKBOOKS_QUERY_INVOICES", "ACMECRM_SEND_EMAIL"
+	const create, search = "STRIPE_CREATE_CUSTOMER", "DROPBOX_FILES_SEARCH"
 	tools := filepath.Join(t.TempDir(), "tools.json")
 	schema := `{"type":"object","properties":{"query":{"type":"string"},"label":{"type":"string"},"op":{"type":"string"}}}`
-	if err := os.WriteFile(tools, []byte(`[{"name":"`+label+`","inputSchema":`+schema+`},{"name":"`+query+`","inputSchema":`+schema+`},{"name":"`+send+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"to":{"type":"string"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
+	if err := os.WriteFile(tools, []byte(`[{"name":"`+label+`","inputSchema":`+schema+`},{"name":"`+query+`","inputSchema":`+schema+`},{"name":"`+create+`","readOnlyHint":true,"inputSchema":`+schema+`},{"name":"`+search+`","readOnlyHint":true,"inputSchema":`+schema+`},{"name":"`+send+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"to":{"type":"string"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	relay, verified := freeAddr(t), freeAddr(t)
@@ -94,9 +98,11 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 		{"label_plain", label, "acmecrm", "relay", relayURL},
 		{"qb_query_relay", query, "quickbooks", "relay", relayURL}, {"qb_query_verify", query, "quickbooks", "verify", verifiedURL},
 		{"send_relay", send, "acmecrm", "relay", relayURL}, {"send_verify", send, "acmecrm", "verify", verifiedURL},
+		{"create_relay", create, "stripe", "relay", relayURL}, {"create_verify", create, "stripe", "verify", verifiedURL},
+		{"search_relay", search, "dropbox", "relay", relayURL}, {"search_verify", search, "dropbox", "verify", verifiedURL},
 	} {
 		body := map[string]any{"name": c.name, "url": c.url, "tool": c.tool, "vendor_tool": c.tool, "mode": c.mode, "audience": c.url,
-			"idempotency_argument": "op", "app": c.app, "read_only": c.tool == send}
+			"idempotency_argument": "op", "app": c.app, "read_only": c.tool == send || c.tool == create || c.tool == search}
 		if c.mode == "relay" {
 			body["credential"] = relayToken
 		}
@@ -111,6 +117,8 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 				{"action": "label_relay", "kind": "write", "kind_from": "person"}, {"action": "label_verify", "kind": "write", "kind_from": "person"},
 				{"action": "label_plain"},
 				{"action": "send_relay", "kind": "write", "kind_from": "person"}, {"action": "send_verify", "kind": "write", "kind_from": "person"},
+				{"action": "create_relay"}, {"action": "create_verify"},
+				{"action": "search_relay", "opens": irreversible}, {"action": "search_verify", "opens": irreversible},
 				{"action": "qb_query_relay", "kind": "write", "opens": irreversible}, {"action": "qb_query_verify", "kind": "write", "opens": irreversible}},
 			"aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}
 	}
@@ -157,10 +165,9 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 		return reachedAt(t, relay) + reachedAt(t, verified)
 	}
 	n := 0
-	try := func(tool string, args map[string]any) (map[string]any, string, bool) {
+	ask := func(tool string, args map[string]any) (map[string]any, string, bool) {
 		t.Helper()
 		n++
-		args["op"] = fmt.Sprintf("op-kind-%d", n)
 		before := calls()
 		code, out := call(t, http.MethodPost, gw+"/mcp", agent, map[string]any{"jsonrpc": "2.0", "id": n, "method": "tools/call",
 			"params": map[string]any{"name": tool, "arguments": args}})
@@ -172,6 +179,11 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 			t.Fatalf("%s: %d %s", tool, code, raw)
 		}
 		return kiff, string(raw), calls() > before
+	}
+	try := func(tool string, args map[string]any) (map[string]any, string, bool) {
+		t.Helper()
+		args["op"] = fmt.Sprintf("op-kind-%d", n+1)
+		return ask(tool, args)
 	}
 
 	// (a) A name-guessed write signed as write: runs on the Card, both ways.
@@ -188,6 +200,15 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 	for _, tool := range []string{"send_relay", "send_verify"} {
 		if kiff, raw, reached := try(tool, map[string]any{"to": "eve@shop.example"}); reached || kiff["state"] != "held" || kiff["sent"] != "no" {
 			t.Errorf("(d) %s, signed write: not held: %s", tool, raw)
+		}
+	}
+	// (e) Asked twice with no id: a change marked as a look is made once and told as a repeat, a look is made each time.
+	for tool, look := range map[string]bool{"create_relay": false, "create_verify": false, "search_relay": true, "search_verify": true} {
+		if _, raw, reached := ask(tool, map[string]any{"query": "Ana"}); !reached {
+			t.Errorf("(e) %s, the first: not sent on the Card: %s", tool, raw)
+		}
+		if kiff, raw, reached := ask(tool, map[string]any{"query": "Ana"}); reached != look || (kiff["repeat"] == true) == look {
+			t.Errorf("(e) %s, asked again: reached the tool = %v, repeat = %v: %s", tool, reached, kiff["repeat"], raw)
 		}
 	}
 	// (c) A reviewed link-handing read signed write: the floor holds it, held every call.
