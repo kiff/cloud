@@ -40,7 +40,7 @@ func (b buysBy) ToBuy(_ context.Context, _ string, req mandate.Request, texts []
 func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 	now := time.Date(2026, 12, 25, 9, 0, 0, 0, time.UTC)
 	card := func(mode string, alone int64) mandate.Mandate {
-		return mandate.Mandate{ID: "c1", Subject: "shop", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour),
+		return mandate.Mandate{ID: "c1", Subject: "shop", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Aggregates: []mandate.Aggregate{mandate.KIFFGuard()},
 			Grants: []mandate.Grant{{Action: "browse_pay_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassMoney}}, Purchase: &mandate.PurchaseRule{Mode: mode, Currency: "EUR", AloneUpTo: alone, PerWeek: 10000,
 				Categories: []string{"stationery"}, DeliverTo: &mandate.DeliveryAddress{Line1: "1 rue de l'Exemple", PostalCode: "75001", City: "Paris", Country: "FR"}}},
 				{Action: "browse_act_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}}}

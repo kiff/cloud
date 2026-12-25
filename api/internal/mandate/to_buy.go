@@ -24,9 +24,9 @@ func (g Grant) FillsIn() string {
 }
 
 // FillsToBuy says whether m holds action as what its purchases need: granted beside the pay it's for, with no limit or kind of
-// its own, and open to what can't be undone, so that what a purchase doesn't need asks and isn't refused.
+// its own but KIFF's ceiling, and open to what can't be undone, so that what a purchase doesn't need asks and isn't refused.
 func (m Mandate) FillsToBuy(action string) bool {
-	if action == "" || len(m.Aggregates) > 0 || !slices.ContainsFunc(m.Grants, func(g Grant) bool { return g.FillsIn() == action }) {
+	if action == "" || slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool { return !a.Guard() }) || !slices.ContainsFunc(m.Grants, func(g Grant) bool { return g.FillsIn() == action }) {
 		return false
 	}
 	held := false

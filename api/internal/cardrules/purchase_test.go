@@ -235,7 +235,7 @@ func TestThePagesOfAPurchaseGoUnderItsYes(t *testing.T) {
 		Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, PerWeek: 10000, Ways: buy.Purchase.Ways, Categories: buy.Purchase.Categories}}
 	open := []mandate.Opening{{Class: mandate.ClassIrreversible}}
 	for action, want := range map[string]bool{"browse_act_k3x9": true, "browse_act_q1q1": false, "send_mail": false} {
-		held, ok := HeldBy(mandate.Mandate{ID: "c9", OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{pay, {Action: action, Opens: open}}})
+		held, ok := HeldBy(mandate.Mandate{ID: "c9", OnExceed: mandate.OnExceedOwner, Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}, Grants: []mandate.Grant{pay, {Action: action, Opens: open}}})
 		if ok != want || want && held[0].Buys.FillsIn != action {
 			t.Errorf("read back with %s: %v %+v", action, ok, held)
 		}
