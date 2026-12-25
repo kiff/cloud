@@ -125,7 +125,22 @@ func TestUpToAFigureByItselfIsSignedOnlyWhereItsPaid(t *testing.T) {
 	if _, own := draft(map[string]any{"tool": "buy", "limit": 0}); !strings.Contains(own, "Coach's suggestion: Buys up to €30 a purchase without asking you") {
 		t.Errorf("the figure it buys alone up to, where it was Coach's idea: %s", own)
 	}
+	// The kinds of shop a Card must name, picked by Coach, are said as its suggestion, and nothing else is.
+	const kinds = "Coach's suggestion: only these kinds of shop: stationery shops"
+	if d, own := draft(map[string]any{"tool": "buy", "kinds": true}); !strings.Contains(own, kinds) || strings.Count(own, "Coach's suggestion") != strings.Count(own, kinds) {
+		t.Errorf("the kinds of shop, where they were Coach's idea: %s", own)
+	} else if mustJSON(t, jsonObjects(d["holds"])[0]["suggested"]) != "null" {
+		t.Errorf("the pay itself is held as Coach's idea: %s", mustJSON(t, d["holds"]))
+	}
 	d, drawn := draft(map[string]any{"tool": "buy", "limit": 1})
+	if strings.Contains(drawn, "Coach's suggestion: only these kinds") {
+		t.Errorf("kinds of shop its owner named read as Coach's: %s", drawn)
+	}
+	for _, bad := range []map[string]any{{"tool": "buy", "kinds": true, "limit": 1}, {"tool": "buy", "kinds": true, "words": "pens"}} {
+		if code := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/complete", map[string]any{"version": d["version"], "suggested": []any{bad}}).Code; code == http.StatusOK {
+			t.Errorf("taken: %v", bad)
+		}
+	}
 	for _, want := range []string{"Buys up to €30 a purchase without asking you", "up to €200 in any 30 days", "past any of these limits, asks you each time", "Coach's suggestion: up to €200 in any 30 days"} {
 		if !strings.Contains(drawn, want) {
 			t.Errorf("%q isn't on the lines they sign: %s", want, drawn)

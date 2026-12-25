@@ -25,6 +25,9 @@ type ruleMark struct {
 	On    string `json:"on,omitempty"`
 	Limit *int   `json:"limit,omitempty"`
 	Words string `json:"words,omitempty"`
+	// Kinds says that the kinds of shop a purchase may be at were the assistant's: a Card that buys names some, so where its owner
+	// said none, the assistant picked them.
+	Kinds bool `json:"kinds,omitempty"`
 }
 
 // maxQuote is how much of what somebody typed stands beside a limit.
@@ -47,6 +50,12 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 				return "the rule for " + strconv.Quote(m.Tool) + " has no limit " + strconv.Itoa(*m.Limit)
 			}
 			key += "\x00" + strconv.Itoa(*m.Limit)
+		}
+		if m.Kinds {
+			if rules[i].Purchase == nil || m.Limit != nil || m.Words != "" {
+				return "kinds is of a rule that buys, and goes with no limit or words"
+			}
+			key += "\x00kinds"
 		}
 		if seen[key] {
 			return "suggested names " + strconv.Quote(m.Tool) + " twice for the same thing"
@@ -167,8 +176,11 @@ func (h *MandatesHandler) marksUnheld(r *http.Request, tenantID string, d agentd
 				})
 			})
 		}
-		ok := len(of.tools)+len(of.limits) > 0
+		ok := len(of.tools)+len(of.limits)+len(of.kinds) > 0
 		for action := range of.tools {
+			ok = ok && shown(action, nil)
+		}
+		for action := range of.kinds {
 			ok = ok && shown(action, nil)
 		}
 		for action, limits := range of.limits {
@@ -198,6 +210,7 @@ func sameFigure(a, b cardrules.Limit) bool {
 // that were, or that their owner said in words.
 type markedRules struct {
 	tools  map[string]bool // by action, lowercase
+	kinds  map[string]bool // the tools that buy, by action, whose kinds of shop were its idea
 	limits map[string][]markedLimit
 }
 
@@ -251,7 +264,7 @@ func (m figureMark) said(line string, w *words.Words) string {
 
 // marksOf reads d's marks through the tools each of its rules is for.
 func marksOf(d agentdrafts.D) markedRules {
-	out := markedRules{tools: map[string]bool{}, limits: map[string][]markedLimit{}}
+	out := markedRules{tools: map[string]bool{}, kinds: map[string]bool{}, limits: map[string][]markedLimit{}}
 	var marks []ruleMark
 	var rules []cardrules.Rule
 	var actions []cardrules.Action
@@ -264,6 +277,10 @@ func marksOf(d agentdrafts.D) markedRules {
 				continue
 			}
 			action := strings.ToLower(a.Action)
+			if m.Kinds {
+				out.kinds[action] = true
+				continue
+			}
 			if m.Limit == nil {
 				out.tools[action] = true
 				continue
@@ -315,7 +332,7 @@ func markHeld(held []heldTool, marks markedRules) {
 // are from the owner's own words: a marked figure's line says so, on its Card too, and a marked tool with no figure marked of its own has a line that does.
 func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate, d agentdrafts.D, w *words.Words) []cardTerm {
 	marks := marksOf(d)
-	if len(marks.tools) == 0 && len(marks.limits) == 0 {
+	if len(marks.tools)+len(marks.limits)+len(marks.kinds) == 0 {
 		return terms
 	}
 	for _, m := range cards {

@@ -170,7 +170,9 @@ before that's said. On the person's own session,
 `suggested` lists each `tool` (with its `on`), or one `limit` of its rule by
 its place, that they didn't ask for themselves. An empty list says nothing
 was. It's said once, and answers the draft at a new version, whose lines and
-`holds` are marked `suggested`. An agent's key can't call it, and a
+`holds` are marked `suggested`. With
+`kinds: true`, on a rule that buys, it says that the kinds of shop were the
+assistant's pick, and the draft's lines say so. An agent's key can't call it, and a
 `suggested` it sends in a draft is dropped. Someone who may confirm sends
 `suggested` with the draft itself. A mark that none of the draft's Cards
 holds is refused, `422 suggested_not_held`, and named in `unheld`: a limit

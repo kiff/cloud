@@ -975,12 +975,12 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 		}
 		parts = append(parts, w.PriceUpTo(Money(p.PriceUpTo, p.Currency, scale, w), reasons))
 	}
-	shops, err := wordsFor(p.Categories, w.ShopKinds, "a purchase category")
+	shops, err := ShopKinds(p.Categories, w)
 	if err != nil {
 		return "", err
 	}
 	if shops != "" {
-		parts = append(parts, w.AtShops(shops))
+		parts = append(parts, shops)
 	}
 	if p.DeliverTo != "" {
 		parts = append(parts, w.DeliversOnlyTo(p.DeliverTo))
@@ -995,6 +995,15 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 		parts = append(parts, w.TypedNotChecked)
 	}
 	return strings.Join(parts, " · "), nil
+}
+
+// ShopKinds is the kinds of shop a purchase may be at, as its line says them, or "" for none.
+func ShopKinds(kinds []string, w *words.Words) (string, error) {
+	shops, err := wordsFor(kinds, w.ShopKinds, "a purchase category")
+	if err != nil || shops == "" {
+		return "", err
+	}
+	return w.AtShops(shops), nil
 }
 
 // wordsFor is each of keys in its words from m, joined by ", "; a key with no
