@@ -193,9 +193,9 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
-    "10 calls a day, then it asks you",
+    "10 calls a day, UTC, then it asks you",
     "so at most 5,000 (no currency) in total a day",
-    "5,000 (no currency) in total a day, then it asks you",
+    "5,000 (no currency) in total a day, UTC, then it asks you",
     "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
@@ -590,7 +590,7 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
-    "20 calls a day, then it asks you",
+    "20 calls a day, UTC, then it asks you",
     "so at most 10,000 (no currency) in total a day",
     "A call that asks you is refused if you don't answer within 10 minutes"
    ]
@@ -785,7 +785,7 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
-    "5,000 (no currency) in total a day, then it asks you",
+    "5,000 (no currency) in total a day, UTC, then it asks you",
     "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
@@ -978,7 +978,7 @@
     "payout: fee_cents up to 500 (no currency) each",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "5,000 (no currency) in total a day, then it asks you",
+    "5,000 (no currency) in total a day, UTC, then it asks you",
     "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
@@ -1174,7 +1174,7 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "fee_cents 5,000 (no currency) in total a day, then it asks you",
+    "fee_cents 5,000 (no currency) in total a day, UTC, then it asks you",
     "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
@@ -1373,7 +1373,7 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
-    "5 calls a day, then it asks you",
+    "5 calls a day, UTC, then it asks you",
     "so at most 2,500 (no currency) in total a day",
     "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
     "A call that asks you is refused if you don't answer within 10 minutes"
@@ -2159,7 +2159,7 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "0 (no currency) in total a day, then it asks you",
+    "0 (no currency) in total a day, UTC, then it asks you",
     "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }

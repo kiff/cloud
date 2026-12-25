@@ -40,14 +40,14 @@ func TestEachTermOfACardIsReadBeforeItsSigned(t *testing.T) {
 	}
 	agent := agentKey("setup-agent", "")
 	read := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", body)
-	want := []string{"asks_first: refund: up to €150 each; more asks you first", "asks_first: refund: €2,000 in total a day, then it asks you",
+	want := []string{"asks_first: refund: up to €150 each; more asks you first", "asks_first: refund: €2,000 in total a day, UTC, then it asks you",
 		"asks_first: A call that asks you is refused if you don't answer within 2 hours", "goes_ahead: update note · only to: ana@example.com",
-		"goes_ahead: update note: 3 calls a day, then calls are refused"}
+		"goes_ahead: update note: 3 calls a day, UTC, then calls are refused"}
 	if got := limits(read); !slices.Equal(got, want) {
 		t.Fatalf("the preview:\n%q\nwant\n%q", got, want)
 	}
-	const byCard = `{"rae-note":["update note · only to: ana@example.com","update note: 3 calls a day, then calls are refused"],` +
-		`"rae-refund":["refund: up to €150 each; more asks you first","refund: €2,000 in total a day, then it asks you","A call that asks you is refused if you don't answer within 2 hours"]}`
+	const byCard = `{"rae-note":["update note · only to: ana@example.com","update note: 3 calls a day, UTC, then calls are refused"],` +
+		`"rae-refund":["refund: up to €150 each; more asks you first","refund: €2,000 in total a day, UTC, then it asks you","A call that asks you is refused if you don't answer within 2 hours"]}`
 	if by, _ := json.Marshal(read["terms"]); string(by) != byCard {
 		t.Fatalf("the preview's terms by Card: %s", by)
 	}
@@ -102,10 +102,10 @@ func TestMoneyIsSaidOnceWithItsFigure(t *testing.T) {
 		want    []string
 		kind    bool
 	}{
-		"past it, it asks":                 {[]any{of("refund", "owner", day), of("payout", "owner", day)}, false, []string{"goes_ahead: refund: €20 in total a day, then it asks you", "goes_ahead: payout: €20 in total a day, then it asks you"}, false},
-		"past it, it's refused":            {[]any{of("refund", "refuse", day), of("payout", "refuse", day)}, false, []string{"goes_ahead: refund: €20 in total a day, then calls are refused"}, false},
-		"alone, its total names no tool":   {[]any{of("refund", "owner", day)}, false, []string{"goes_ahead: €20 in total a day, then it asks you"}, true},
-		"one says its figure, one doesn't": {[]any{of("payout", "owner", day), of("refund", "owner", map[string]any{"quantity": "count", "limit": 5, "window": "calendar_day"})}, true, []string{"goes_ahead: payout: €20 in total a day, then it asks you", "goes_ahead: refund: 5 calls a day, then it asks you"}, true},
+		"past it, it asks":                 {[]any{of("refund", "owner", day), of("payout", "owner", day)}, false, []string{"goes_ahead: refund: €20 in total a day, UTC, then it asks you", "goes_ahead: payout: €20 in total a day, UTC, then it asks you"}, false},
+		"past it, it's refused":            {[]any{of("refund", "refuse", day), of("payout", "refuse", day)}, false, []string{"goes_ahead: refund: €20 in total a day, UTC, then calls are refused"}, false},
+		"alone, its total names no tool":   {[]any{of("refund", "owner", day)}, false, []string{"goes_ahead: €20 in total a day, UTC, then it asks you"}, true},
+		"one says its figure, one doesn't": {[]any{of("payout", "owner", day), of("refund", "owner", map[string]any{"quantity": "count", "limit": 5, "window": "calendar_day"})}, true, []string{"goes_ahead: payout: €20 in total a day, UTC, then it asks you", "goes_ahead: refund: 5 calls a day, UTC, then it asks you"}, true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := newDraftRigOn(t, stubDomainSource{yaml: payoutYAML}, WithMandatesToolTitles(classedTools{"refund": eur, "payout": eur}))
