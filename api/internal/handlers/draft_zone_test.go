@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -194,4 +195,34 @@ func linesOf(d map[string]any) []string {
 		out = append(out, jsonStr(l["words"]))
 	}
 	return out
+}
+
+// A draft that leaves a Card's place out keeps the one in force, so its line says that one, never the account's; and the
+// place kept for its lines is served by no draft.
+func TestADraftThatLeavesThePlaceOutSaysTheCardsOwn(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesTenants(&oneAccount{account: tenant.Tenant{ID: "t1", Metadata: map[string]any{tenant.MetadataKeyTimeZone: "America/Bogota"}}}))
+	daily := func(most int) map[string]any {
+		return map[string]any{"id": "rae-posts", "subject": "rae", "domain": gatewayDomain, "grants": []any{map[string]any{"action": "post_message"}},
+			"aggregates": []any{map[string]any{"quantity": "count", "limit": most, "window": "calendar_day"}}}
+	}
+	c := daily(3)
+	c["location"] = "Europe/Paris"
+	if code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{c}}); code != http.StatusCreated || d["status"] != "confirmed" {
+		t.Fatalf("start rae: %d %v", code, d)
+	}
+	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{daily(5)}})
+	if code != http.StatusCreated || d["revision"] != true {
+		t.Fatalf("revision: %d %v", code, d)
+	}
+	shown := d["cards"].([]any)[0].(map[string]any)
+	if lines := fmt.Sprint(shown["lines"]); !strings.Contains(lines, "a day, Paris time") || strings.Contains(lines, "Bogota") {
+		t.Errorf("its lines: %s", lines)
+	}
+	if _, ok := shown[zoneKeptKey]; ok {
+		t.Errorf("the draft serves %s: %v", zoneKeptKey, shown)
+	}
+	_, d = r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "bo", "cards": []any{func() map[string]any { n := daily(3); n["id"], n["subject"] = "bo-posts", "bo"; return n }()}})
+	if lines := fmt.Sprint(d["cards"].([]any)[0].(map[string]any)["lines"]); !strings.Contains(lines, "a day, Bogota time") {
+		t.Errorf("a new Card's lines: %s", lines)
+	}
 }
