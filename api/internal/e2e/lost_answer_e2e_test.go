@@ -21,7 +21,9 @@ import (
 //   - the second, asked by another taf on another connection of the same app, waits, and reaches nothing;
 //   - the person is asked once, of the first, and a yes to the second itself is refused;
 //   - after a No the second goes once; after a Yes it never does, and its taf is told that it's done;
-//   - another change goes at once, and so does the same one asked for once the first is known.
+//   - another change goes at once, and so does the same one asked for once the first is known;
+//   - a look holds nothing and asks nobody, and its taf hears what the relay said of it; but a tool that's only marked as one,
+//     which KIFF takes for a change, is held as any change.
 func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -40,9 +42,10 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
 	// A change that reaches nobody, so that its Card lets it go.
-	const label = "ACMECRM_ADD_LABEL"
+	const label, look = "ACMECRM_ADD_LABEL", "ACMECRM_FIND_LABEL"
 	tools := filepath.Join(t.TempDir(), "tools.json")
-	if err := os.WriteFile(tools, []byte(`[{"name":"`+label+`","inputSchema":{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"},"amount":{"type":"integer"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
+	if err := os.WriteFile(tools, []byte(`[{"name":"`+label+`","inputSchema":{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"},"amount":{"type":"integer"},"op":{"type":"string"}}}},
+		{"name":"`+look+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"id":{"type":"string"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	relay, other := freeAddr(t), freeAddr(t)
@@ -84,10 +87,23 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 			"mode": "relay", "credential": relayToken, "audience": url, "idempotency_argument": "op", "app": "acmecrm", "amount_argument": "amount", "resource_argument": "id"}); code != http.StatusCreated {
 			t.Fatalf("connect the one with an amount: %d %v", code, out)
 		}
+		for name, c := range map[string]map[string]any{
+			"looksaid_": {"url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmecrm"},
+			"lookcut_":  {"url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othercrm"},
+			// Marked a look, and destructive too: KIFF takes it for a change, and each call asks.
+			"marked_": {"url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmecrm", "destructive_hint": true},
+		} {
+			c["name"], c["tool"], c["vendor_tool"], c["idempotency_argument"], c["read_only"] = name+a, look, look, "op", true
+			if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, c); code != http.StatusCreated {
+				t.Fatalf("connect %s: %d %v", name, code, out)
+			}
+		}
 		// The person says that it's an ordinary change, as they read it on its Card.
 		id := "card-" + a
 		card := map[string]any{"id": id, "subject": a, "domain": "gateway",
-			"grants":     []map[string]any{{"action": "said_" + a, "kind": "write", "kind_from": "person"}, {"action": "cut_" + a, "kind": "write", "kind_from": "person"}, {"action": "counted_" + a, "kind": "write", "kind_from": "person"}},
+			"grants": []map[string]any{{"action": "said_" + a, "kind": "write", "kind_from": "person"}, {"action": "cut_" + a, "kind": "write", "kind_from": "person"}, {"action": "counted_" + a, "kind": "write", "kind_from": "person"},
+				{"action": "looksaid_" + a, "kind": "read", "kind_from": "person"}, {"action": "lookcut_" + a, "kind": "read", "kind_from": "person"},
+				{"action": "marked_" + a, "opens": []map[string]any{{"class": "irreversible"}}}},
 			"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 		card["kinds_said"] = kindsSaidOf(t, ctx, pool, tenantID, id, card)
 		if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
@@ -222,5 +238,47 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 		if state, _, text := change("agt_first", c.tool, op+"-3", args); state != "forwarded" || reached(c.addr) != before+1 {
 			t.Fatalf("%s: a second change is %q: %s", c.tool, state, text)
 		}
+	}
+
+	// A look whose answer was lost. The relay's own words reach its taf, and where nobody said anything KIFF says to ask again.
+	for _, c := range []struct{ tool, addr, id, state, says string }{
+		{"looksaid", relay, "lost-said-look", "forwarded", "Sent, and its end isn't known: answer_lost."},
+		{"lookcut", other, "lost-cut-look", "unknown", "It only reads, so ask again"},
+	} {
+		args := map[string]any{"id": c.id}
+		if state, _, text := change("agt_first", c.tool, c.tool+"-1", args); state != c.state || !strings.Contains(text, c.says) {
+			t.Fatalf("%s: a lost look is %q: %s", c.tool, state, text)
+		}
+		before := reached(c.addr)
+		if state, _, text := change("agt_first", c.tool, c.tool+"-2", args); state != "forwarded" || !strings.Contains(text, "Labelled") || reached(c.addr) != before+1 {
+			t.Fatalf("%s: the look asked for again is %q: %s", c.tool, state, text)
+		}
+		if asked := list("/v1/me/did-this-happen", "calls"); len(asked) != 0 {
+			t.Fatalf("%s: asked of a look: %v", c.tool, asked)
+		}
+	}
+
+	// Its mark says that it only looks, and KIFF doesn't take the mark alone. The first got its yes and its answer was lost, so
+	// the second is asked as "Did this happen?", and no yes to it can send it twice.
+	args := map[string]any{"id": "lost-said-marked"}
+	state, hold, text := change("agt_first", "marked", "marked-1", args)
+	if state != "held" || hold == "" {
+		t.Fatalf("a tool that its vendor marks destructive is %q: %s", state, text)
+	}
+	if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+hold+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+		t.Fatalf("its yes: %d %v", code, out)
+	}
+	if state, _, text = change("agt_first", "marked", "marked-1", args); state != "unknown" || strings.Contains(text, "only reads") {
+		t.Fatalf("its lost answer is kept as %q: %s", state, text)
+	}
+	before := reached(relay)
+	if state, hold, text = change("agt_second", "marked", "marked-2", args); state != "held" || hold == "" {
+		t.Fatalf("a second one like it is %q: %s", state, text)
+	}
+	if asked := list("/v1/me/did-this-happen", "calls"); len(asked) != 1 || asked[0]["agent"] != "agt_first" {
+		t.Fatalf("its question: %v", asked)
+	}
+	if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+hold+"/approve-once", owner, map[string]any{}); code != http.StatusConflict || reached(relay) != before {
+		t.Fatalf("a yes to the second itself: %d %v, and the tool has %d calls, not %d", code, out, reached(relay), before)
 	}
 }

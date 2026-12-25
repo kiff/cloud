@@ -32,7 +32,10 @@ import (
 //	    and it's held for its owner on every call. Such a Card is refused when
 //	    it's issued, below the tool's stored floor; it's signed here as it
 //	    would have been before the table's row came (the stored floor as it
-//	    read then), which only the per-call floor can catch.
+//	    read then), which only the per-call floor can catch;
+//	(d) ACMECRM_SEND_EMAIL, which its vendor marks as a look, on a grant that
+//	    signed the kind write: nothing says who it reaches, so it's held for
+//	    its owner, whatever its mark says.
 //
 // Category: authority
 // Attack: a Card signs a reviewed or link-handing tool as a plain write so its calls run unasked
@@ -55,10 +58,10 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 	pool, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
-	const label, query = "ACMECRM_ADD_LABEL", "QUICKBOOKS_QUERY_INVOICES"
+	const label, query, send = "ACMECRM_ADD_LABEL", "QUICKBOOKS_QUERY_INVOICES", "ACMECRM_SEND_EMAIL"
 	tools := filepath.Join(t.TempDir(), "tools.json")
 	schema := `{"type":"object","properties":{"query":{"type":"string"},"label":{"type":"string"},"op":{"type":"string"}}}`
-	if err := os.WriteFile(tools, []byte(`[{"name":"`+label+`","inputSchema":`+schema+`},{"name":"`+query+`","inputSchema":`+schema+`}]`), 0o600); err != nil {
+	if err := os.WriteFile(tools, []byte(`[{"name":"`+label+`","inputSchema":`+schema+`},{"name":"`+query+`","inputSchema":`+schema+`},{"name":"`+send+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"to":{"type":"string"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	relay, verified := freeAddr(t), freeAddr(t)
@@ -90,9 +93,10 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 		{"label_relay", label, "acmecrm", "relay", relayURL}, {"label_verify", label, "acmecrm", "verify", verifiedURL},
 		{"label_plain", label, "acmecrm", "relay", relayURL},
 		{"qb_query_relay", query, "quickbooks", "relay", relayURL}, {"qb_query_verify", query, "quickbooks", "verify", verifiedURL},
+		{"send_relay", send, "acmecrm", "relay", relayURL}, {"send_verify", send, "acmecrm", "verify", verifiedURL},
 	} {
 		body := map[string]any{"name": c.name, "url": c.url, "tool": c.tool, "vendor_tool": c.tool, "mode": c.mode, "audience": c.url,
-			"idempotency_argument": "op", "app": c.app}
+			"idempotency_argument": "op", "app": c.app, "read_only": c.tool == send}
 		if c.mode == "relay" {
 			body["credential"] = relayToken
 		}
@@ -106,6 +110,7 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 			"grants": []map[string]any{
 				{"action": "label_relay", "kind": "write", "kind_from": "person"}, {"action": "label_verify", "kind": "write", "kind_from": "person"},
 				{"action": "label_plain"},
+				{"action": "send_relay", "kind": "write", "kind_from": "person"}, {"action": "send_verify", "kind": "write", "kind_from": "person"},
 				{"action": "qb_query_relay", "kind": "write", "opens": irreversible}, {"action": "qb_query_verify", "kind": "write", "opens": irreversible}},
 			"aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}
 	}
@@ -178,6 +183,12 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 	// (b) The control: the same tool on a grant with no kind stays closed.
 	if _, raw, reached := try("label_plain", map[string]any{"label": "vip"}); reached {
 		t.Errorf("(b) the same tool with no kind signed reached it: %s", raw)
+	}
+	// (d) A send marked as a look, signed write: the Card counts it, and it's held, since nothing says who it reaches.
+	for _, tool := range []string{"send_relay", "send_verify"} {
+		if kiff, raw, reached := try(tool, map[string]any{"to": "eve@shop.example"}); reached || kiff["state"] != "held" || kiff["sent"] != "no" {
+			t.Errorf("(d) %s, signed write: not held: %s", tool, raw)
+		}
 	}
 	// (c) A reviewed link-handing read signed write: the floor holds it, held every call.
 	for _, tool := range []string{"qb_query_relay", "qb_query_verify"} {
