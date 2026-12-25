@@ -238,6 +238,9 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 				}
 			}
 			out.Cards = append(out.Cards, buyingCard(f, r, idFor(func(h Held) bool { return h.Buys != nil }, "buys"), waitOf(r, wait), to, fills))
+			if anyway := asksAnyway(f, r); anyway != nil {
+				out.AsksAnyway = append(out.AsksAnyway, *anyway)
+			}
 			continue
 		}
 		if fillsToBuy(f, rules, r) {
@@ -653,6 +656,10 @@ const (
 	WhyMoney   = "moves_money"
 	WhyNoMoney = "no_currency" // it's about money, and says no amount, or none in a currency KIFF knows
 	WhyLasting = "cant_be_undone"
+	// Of a purchase, which goes by itself up to a figure inside a total, and only where KIFF pays it so.
+	WhyBuys    = "buys"           // one of the two is missing, or they don't go together
+	WhyPaid    = "not_paid_alone" // KIFF pays no purchase here that its owner didn't approve
+	WhyRefuses = "refused_past"   // a total or a count past which it's refused: with one, each purchase asks
 )
 
 // What would let it run, by itself, inside it.
@@ -662,6 +669,8 @@ const (
 	// NeedsCountAlone is a count too, and the rule has a figure that keeps one from being enough: of something else, or apart
 	// for each item. What's missing is that it's the only one, so nobody is asked for a count they gave.
 	NeedsCountAlone = "count_alone"
+	// NeedsEach is what one purchase may cost, past which it asks.
+	NeedsEach = "each"
 )
 
 // AsksAnyway is one of them: why, and what would let it run, which is no figure where Needs is empty. Unused are the figures of
@@ -682,10 +691,13 @@ func (a AsksAnyway) onNoCard(l Limit) bool {
 	return l.Past == PastAsks && (l.Window == Each || len(a.Needs) == 0 && len(l.With) == 0)
 }
 
-// asksAnyway is r as one of them, or nil. A purchase isn't: its own rule says when it asks.
+// asksAnyway is r as one of them, or nil.
 func asksAnyway(f From, r Rule) *AsksAnyway {
+	if r.Purchase != nil {
+		return buysAsking(f, r)
+	}
 	tc := classOf(f, r.action)
-	if r.EachCall != Runs || r.Purchase != nil || sharedOf(r, tc) != Asks {
+	if r.EachCall != Runs || sharedOf(r, tc) != Asks {
 		return nil
 	}
 	a := AsksAnyway{Tool: r.Tool, On: r.On, Action: r.action, Needs: []string{}}

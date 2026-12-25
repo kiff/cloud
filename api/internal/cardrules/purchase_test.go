@@ -244,3 +244,67 @@ func TestThePagesOfAPurchaseGoUnderItsYes(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: where every purchase asks though its rule says it runs, KIFF says why, what would let it run, and each figure of
+// theirs that is on no Card; and given what's missing, it runs
+// Category: money, truth
+// Attack: "30 euros by yourself, 100 a week" on an account KIFF pays nothing alone for: the Card asks each time and holds no
+// figure, and its person is told that both are on it
+// Refused: each such figure is named, and none that a Card does hold
+func TestAPurchaseThatAsksAnywayNamesTheFiguresOnNoCard(t *testing.T) {
+	money := func(most int64, window, past string) Limit {
+		return Limit{Of: Total, Most: most, Currency: "EUR", Window: window, Past: past}
+	}
+	each, week, day := money(3000, Each, PastAsks), money(10000, "rolling_7d", PastAsks), money(9000, "calendar_day", PastRefused)
+	paid := func(string) bool { return true }
+	for name, c := range map[string]struct {
+		paid   func(string) bool
+		limits []Limit
+		why    string // "": it isn't one of them
+		needs  []string
+		unused []Limit
+	}{
+		"KIFF pays none alone here":             {nil, []Limit{each, week}, WhyPaid, nil, []Limit{each, week}},
+		"the same, with one that refuses":       {nil, []Limit{each, day}, WhyPaid, nil, []Limit{each}},
+		"no total":                              {paid, []Limit{each}, WhyBuys, []string{NeedsTotal}, []Limit{each}},
+		"no figure for each":                    {paid, []Limit{week}, WhyBuys, []string{NeedsEach}, []Limit{week}},
+		"no figure":                             {paid, nil, WhyBuys, []string{NeedsEach, NeedsTotal}, nil},
+		"one for each over the total":           {paid, []Limit{money(20000, Each, PastAsks), week}, WhyBuys, []string{NeedsEach}, []Limit{money(20000, Each, PastAsks), week}},
+		"a day's total past which it's refused": {paid, []Limit{each, week, day}, WhyRefuses, nil, []Limit{each, week}},
+		"up to a figure, inside a total":        {paid, []Limit{each, week}, "", nil, nil},
+	} {
+		f := buyingFrom()
+		f.PaysAlone = c.paid
+		w, problems := write(f, buyRule(c.limits...))
+		if len(problems) != 0 || len(w.Cards) != 1 {
+			t.Fatalf("%s: %+v", name, problems)
+		}
+		if asks := w.Cards[0].Grants[0].Purchase.Mode == mandate.PurchaseAskEachTime; asks != (c.why != "") || (c.why == "") != (len(w.AsksAnyway) == 0) {
+			t.Errorf("%s: asks %v, and said %+v", name, asks, w.AsksAnyway)
+			continue
+		}
+		if c.why == "" {
+			continue
+		}
+		a := w.AsksAnyway[0]
+		if len(w.AsksAnyway) != 1 || a.Tool != "pay" || a.Why != c.why || !slices.Equal(a.Needs, c.needs) || !slices.EqualFunc(a.Unused, c.unused, func(x, y Limit) bool { return Order(x, y) == 0 }) {
+			t.Errorf("%s: said %+v", name, a)
+		}
+		if len(a.Needs) == 0 {
+			continue
+		}
+		// Given that, it runs.
+		given := slices.DeleteFunc(slices.Clone(c.limits), func(l Limit) bool { return l.Window == Each && slices.Contains(a.Needs, NeedsEach) })
+		for _, n := range a.Needs {
+			given = append(given, map[string]Limit{NeedsEach: each, NeedsTotal: week}[n])
+		}
+		if w, _ := write(f, buyRule(given...)); len(w.AsksAnyway) != 0 {
+			t.Errorf("%s: given what it needs, still %+v", name, w.AsksAnyway)
+		}
+	}
+	asking := buyRule(each, week)
+	asking.EachCall = Asks
+	if w, _ := write(buyingFrom(), asking); len(w.AsksAnyway) != 0 {
+		t.Errorf("said to ask by its owner: %+v", w.AsksAnyway)
+	}
+}
