@@ -17,6 +17,7 @@ type Phrases struct {
 	OpensPages              string // title, vendor (the sites)
 	Batch                   string // title
 	AskEachCall             string // title
+	AskUnlessCardBuys       string // title
 	CompletesLater          string // title, vendor
 	DraftsOutside           string // title
 	Outside                 string // title
@@ -67,6 +68,7 @@ var phrases = map[string]Phrases{
 		OpensPages:              "%[1]s: opens pages on %[2]s.",
 		Batch:                   "%[1]s: can act on several at once.",
 		AskEachCall:             "%[1]s: every call waits for your approval, whatever a Card allows.",
+		AskUnlessCardBuys:       "%[1]s: each purchase waits for your approval, unless the Card you signed for this taf lets it buy by itself, up to the figure on it.",
 		CompletesLater:          "%[1]s: its outcome comes later from %[2]s, and the taf waits for it.",
 		DraftsOutside:           "%[1]s: its drafts can reach people outside your company once sent.",
 		Outside:                 "%[1]s: can reach people outside your company.",
