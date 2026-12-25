@@ -24,6 +24,7 @@ func TestWhichCallsAreMadeAfresh(t *testing.T) {
 		"a look at a payment, by the operation it pins":  {pinned("GetPaymentIntents"), ClassMoney, true},
 		"a look its row says answers people":             {marked("dropbox", "DROPBOX_FILES_SEARCH"), ClassIrreversible, true},
 		"a look whose answer carries a link":             {marked("stripe", "STRIPE_RETRIEVE_CHARGE"), ClassMoney, true},
+		"a reviewed look, named for a link too":          {marked("stripe", "STRIPE_GET_PAYMENT_LINK"), ClassMoney, true},
 		"a tool nobody knows, the person's to say reads": {marked("acme", "ACME_PING_SERVER"), ClassIrreversible, true},
 		"a step that reads the page":                     {marked("", "browse_read"), ClassIrreversible, false},
 

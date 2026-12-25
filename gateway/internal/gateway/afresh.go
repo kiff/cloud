@@ -28,10 +28,10 @@ func (t Tool) looksAfresh(params map[string]any) bool {
 }
 
 // answersRecords says somebody read the tool and found that it answers records and changes none, whatever class its row
-// keeps it at. A row speaks for the whole tool, so for none that pins an operation of a broader one.
+// keeps it at.
 func (t Tool) answersRecords() bool {
 	row, ok := tableEntry(t.App, t.rowName())
-	return ok && t.pinnedOperation() == "" && (row.does == "held" || row.does == "read")
+	return ok && (row.does == "held" || row.does == "read")
 }
 
 // namedALook says what the tool is named for is a look: the operation it pins, where it pins one, whatever the tool that
@@ -44,7 +44,6 @@ func (t Tool) namedALook() bool {
 		return (hasPrefix(n, readVerbs) || hasPrefix(n, universalReadVerbs)) && (reviewed || !holdsAVerb(rest))
 	}
 	if op := t.pinnedOperation(); op != "" {
-		reviewed = false
 		return looks(snake(op))
 	}
 	name := strings.ToLower(camelWords(t.classedName()))

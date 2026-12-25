@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/gateway/internal/gateway"
 )
@@ -239,6 +240,31 @@ func TestLookupsNeverCallEachOtherInALoop(t *testing.T) {
 	r.tool.currency = map[string]string{"o-1": "eur"}
 	if got := r.call(t, "agent-key", orderCall(50, "o-1", "op-unit-loop")); !got.isError || !strings.Contains(got.text, "has a lookup of its own") {
 		t.Fatalf("unit: %+v", got)
+	}
+}
+
+// Invariant: a call refused for its amount, asked again with no id of its own, is a repeat of the first where it changes
+// something, whatever its connection marks the tool, and is read again where it only looks.
+// Category: money
+// Attack: a change marked read-only, asked twice while its amount can't be read
+// Refused: both, and the owner's record has the change blocked once
+func TestACallRefusedForItsAmountIsARepeatByItsClass(t *testing.T) {
+	for name, want := range map[string]int{"STRIPE_UPDATE_DISPUTE": 1, "STRIPE_RETRIEVE_CHARGE": 2} {
+		r := newRig(t)
+		tool := disputeAnswer
+		tool.VendorTool, tool.App, tool.ReadOnly = name, "stripe", true
+		r.gw.Catalog = catalog{tool, orderDetails}
+		ask := disputeCall("o-1", "")
+		delete(ask, gateway.OperationArg)
+		for i := 0; i < 2; i++ {
+			if got := r.call(t, "agent-key", ask); !strings.Contains(got.text, "couldn't read this call's amount") {
+				t.Fatalf("%s: %+v", name, got)
+			}
+			*r.now = r.now.Add(time.Minute)
+		}
+		if n := unread(r); n != want || answers(r) != 0 {
+			t.Errorf("%s: blocked %d times in the record, want %d; made %d", name, n, want, answers(r))
+		}
 	}
 }
 
