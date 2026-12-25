@@ -1462,7 +1462,7 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 		}
 		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: reasons}, nil)
 	}
-	if t.saysCurrency(in.Arguments) {
+	if a.knowsCurrency(t, in.Arguments) {
 		params[AmountCurrencyParam] = t.AmountUnit
 	}
 	// An invoice's finalise or send asks its owner with what KIFF read of the

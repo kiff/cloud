@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"slices"
 	"testing"
+
+	"github.com/kiff/cloud/gateway/internal/thune"
 )
 
 // Invariant: an amount is counted only in its Card's own currency: a call that names another is never decided on the Card
@@ -102,6 +104,30 @@ func TestACurrencyIsKnownOnlyFromTheCall(t *testing.T) {
 		// Said by every call only because KIFF sends back one that doesn't.
 		if missing := c.tool.missingCurrency(json.RawMessage(c.args)); (missing != "") != (c.every && !c.call) {
 			t.Errorf("%s: sent back for %q", name, missing)
+		}
+	}
+	// A refund with a reviewed case: its charge's currency is read, and any other refused, before it's decided. A look has none.
+	refund := with(func(t *Tool) { t.Case = &CaseProfile{} })
+	look := with(func(t *Tool) { t.Case, t.ReadOnly = &CaseProfile{}, true })
+	unnamed := with(func(t *Tool) { t.Case, t.AmountUnit = &CaseProfile{}, "" })
+	governed, plain := &agent{g: &Gateway{Thune: &thune.Store{}}}, &agent{g: &Gateway{}}
+	for name, c := range map[string]struct {
+		a           *agent
+		tool        Tool
+		call, every bool
+	}{
+		"a refund's case":                    {governed, refund, true, true},
+		"one whose case nothing reads":       {plain, refund, false, true},
+		"no case":                            {governed, none, false, false},
+		"a look":                             {governed, look, false, false},
+		"a refund that counts no currency":   {governed, unnamed, false, false},
+		"no case, and the call says it does": {plain, optional, true, false},
+	} {
+		if got := c.a.knowsCurrency(c.tool, json.RawMessage(`{"amount":2000,"currency":"eur"}`)); got != c.call {
+			t.Errorf("%s: this call's known %v, want %v", name, got, c.call)
+		}
+		if got := c.tool.ClassRecord().UnitSaid; got != c.every {
+			t.Errorf("%s: every call's known %v, want %v", name, got, c.every)
 		}
 	}
 	if reasons, _, unit := (&agent{}).checkUnit(t.Context(), fixedTo(optional, `{"currency":"eur"}`), nil, json.RawMessage(`{"amount":2000,"currency_code":"USD"}`)); !slices.Equal(reasons, []string{ReasonUnitMismatch}) || unit != "USD" {
