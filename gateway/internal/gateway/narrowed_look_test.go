@@ -24,7 +24,7 @@ func TestANarrowedToolLooksWhereTheNamedOneDoes(t *testing.T) {
 	SetPlanqueURLs([]string{testPlanque})
 	t.Cleanup(func() { SetPlanqueURLs(nil) })
 	link := func(name string) string {
-		return `{"name": "` + name + `", "class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": ["page_url", "way_in.token"], "why": "Its answer carries a page that opens with no sign-in."}`
+		return `{"name": "` + name + `", "class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": ["page_url", "way_in.client_secret"], "why": "Its answer carries a page that opens with no sign-in."}`
 	}
 	if err := withTables(t, map[string]string{"acme.json": `{"app": "acme", "only_looks": {"read": "Read on a day.", "tools": ["ACME_LIST_PAYMENTS"]},
 		"tools": [` + link("ACME_LIST_PAYMENTS") + `, ` + link("ACME_LIST_PAGES") + `],
@@ -40,8 +40,8 @@ func TestANarrowedToolLooksWhereTheNamedOneDoes(t *testing.T) {
 
 	for why, tl := range map[string]Tool{
 		"as it's registered": look,
-		"its answer's shape has the link its row leaves out, and a token there": with(func(t *Tool) {
-			t.OutputSchema = json.RawMessage(`{"type":"object","properties":{"page_url":{"type":"string"},"way_in":{"type":"object","properties":{"token":{"type":"string"}}}}}`)
+		"its answer's shape has the link its row leaves out, and a secret there": with(func(t *Tool) {
+			t.OutputSchema = json.RawMessage(`{"type":"object","properties":{"page_url":{"type":"string"},"way_in":{"type":"object","properties":{"client_secret":{"type":"string"}}}}}`)
 		}),
 	} {
 		if c, by := tl.ClassBy(); c != ClassRead || by != "" || tl.ClassRecord().Floor != string(ClassRead) {
@@ -71,6 +71,9 @@ func TestANarrowedToolLooksWhereTheNamedOneDoes(t *testing.T) {
 		"the operation named again, another way": {"Stripe_Api_Operation_Id": "GetPages"},
 	} {
 		asks(why, look, args)
+		if c, _ := look.CallClass(args); c != ClassMoney {
+			t.Errorf("%s: %s, want money, as its name says it", why, c)
+		}
 	}
 	for why, tl := range map[string]Tool{
 		"spelled another way":                   narrowed("acme", "acme_api_read", "getPayments", inputs),
@@ -95,6 +98,9 @@ func TestANarrowedToolLooksWhereTheNamedOneDoes(t *testing.T) {
 		}),
 	} {
 		asks(why, tl, map[string]any{"limit": 5})
+		if c, _ := tl.ClassBy(); c == ClassRead {
+			t.Errorf("%s: the tool is a read", why)
+		}
 	}
 	if c, _ := with(func(t *Tool) { t.Money = true }).ClassBy(); c != ClassMoney {
 		t.Errorf("marked money: %s", c)
