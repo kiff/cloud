@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/testdb"
 )
@@ -169,7 +170,10 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 			t.Fatalf("%s: a yes to the second itself: %d %v", c.tool, code, out)
 		}
 		proposal := asked[0]["proposal"].(string)
-		for range 2 { // answered again, the first answer stands
+		for again := range 2 { // answered again, the first answer stands
+			if again > 0 {
+				time.Sleep(1100 * time.Millisecond) // a request signed in the same second is the same request
+			}
 			if code, out := approved(t, api, owner, tenantID, "/v1/me/did-this-happen/"+proposal, map[string]any{"happened": c.happened}); code != http.StatusOK {
 				t.Fatalf("%s: the answer: %d %v", c.tool, code, out)
 			}
