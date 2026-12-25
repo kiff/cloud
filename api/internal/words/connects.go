@@ -135,3 +135,16 @@ func (w *Words) Connects(own, app, account, tools string) string {
 	}
 	return strings.NewReplacer("{app}", own, "{account}", account, "{tools}", tools).Replace(line)
 }
+
+// noAccount takes the account out of a line, with the brackets it stands in.
+var noAccount = strings.NewReplacer(" ({account})", "", "({account})", "", "（{account}）", "")
+
+// ConnectsSites is w's line for a browser that opens sites, or "" as Connects has it. A site isn't an app that keeps who's
+// signed in to itself: nobody is signed in anywhere by this yes, so no account is said, nor that one is missing.
+func (w *Words) ConnectsSites(sites, tools string) string {
+	line := heldLine(connects, connectsVariant, w)
+	if sites = w.inMarks(sites); line == "" || sites == "" || tools == "" {
+		return ""
+	}
+	return strings.NewReplacer("{app}", sites, "{tools}", tools).Replace(noAccount.Replace(line))
+}
