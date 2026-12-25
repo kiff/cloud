@@ -1429,6 +1429,10 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 		// them with the job: the same yes gives them (draft_coach.go). Absent,
 		// the yes is to the job alone.
 		Coach string `json:"coach"`
+		// AfterWith: this confirm counts only after the other request of its
+		// signature was taken (confirm_after.go). The person signs it here, so
+		// whoever sends the two can't take it out.
+		AfterWith bool `json:"after_with"`
 	}
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
 	if err == nil {
@@ -1445,6 +1449,16 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 	if body.Coach != "" && body.As == asTrial {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "a trial gives Coach no tools: they come with the job's own yes"})
 		return
+	}
+	if body.AfterWith {
+		if body.As == asTrial || body.Hold != nil {
+			writeJSON(w, http.StatusBadRequest, draftError("after_with goes with a plain confirm: a trial, or the answer to a held call, is signed on its own"))
+			return
+		}
+		if status, refusal := h.otherFirst(r); status != 0 {
+			writeJSON(w, status, refusal)
+			return
+		}
 	}
 	picks, why := pickedKinds(body.Kinds, body.KindsSaid)
 	if why == "" && picks != nil && body.As == asTrial {
