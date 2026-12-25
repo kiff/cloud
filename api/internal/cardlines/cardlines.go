@@ -239,6 +239,8 @@ type Tool struct {
 	Deletes    bool   // a change that takes something away
 	Held, Shut bool
 	Pay        bool
+	// AsksUnclear: it goes ahead, but for a call whose doing KIFF can't tell, which asks.
+	AsksUnclear bool
 }
 
 // Delete is the Act of a change that takes something away.
@@ -297,6 +299,9 @@ func Draw(tools []Tool) ([]Line, error) {
 	}
 	unclear, shut := Cant, []string(nil)
 	for _, t := range tools {
+		if t.AsksUnclear {
+			unclear = AsksFirst
+		}
 		if t.Category != "unclear" {
 			continue
 		}

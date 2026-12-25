@@ -2,16 +2,21 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"net/http"
 	"strings"
 	"testing"
 	"time"
 
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 )
 
@@ -118,5 +123,73 @@ func TestAPurchaseSaysWhatItDoesOnTheShopsPages(t *testing.T) {
 	p.Mode, p.AloneUpTo, p.FillsIn = mandate.PurchaseAskEachTime, 0, true
 	if line, _ := cardwords.PurchaseLine(p, words.Of(words.EN)); strings.Contains(line, "fills in") {
 		t.Errorf("one that asks each time: %q", line)
+	}
+}
+
+// The draft a person reads and signs, whole: one Card with the pay and its page tool, lines that say what goes and what asks, and
+// what KIFF answers that each tool holds, which whoever takes the yes compares with the rules: the page tool runs, with no
+// figure of the purchase's on it.
+func TestADraftThatBuysHoldsItsPagesAsAgreed(t *testing.T) {
+	pages := browserPayYAML[strings.Index(browserPayYAML, "  - name: browse_checkout_vqdf"):strings.Index(browserPayYAML, "  - name: browse_pay_vqdf")]
+	r := newDraftRigOn(t, gatewayDomainSource{stubDomainSource{yaml: strings.Replace(browserPayYAML, pages, pages+strings.ReplaceAll(pages, "browse_checkout", "browse_act"), 1)}},
+		WithMandatesPurchaseCountry(func(context.Context, string) (purchase.Availability, error) {
+			return purchase.Availability{Available: true, Country: "FR"}, nil
+		}),
+		WithMandatesCardPays(func(tenant, currency string) bool { return tenant == admin().Tenant && currency == "EUR" }),
+		WithMandatesToolTitles(classedTools{"browse_pay_vqdf": tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true},
+			"browse_act_vqdf": tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true}}))
+	coach := agentKey(auth.SetupAgentID, "")
+	coach.Roles = append(coach.Roles, auth.RoleSetupReader)
+	money := func(most int, window string) map[string]any {
+		return map[string]any{"of": "sum(total)", "most": most, "currency": "EUR", "window": window, "past": "asks"}
+	}
+	send := func(id auth.Identity, path string, body map[string]any) map[string]any {
+		t.Helper()
+		rr := do(t, r.mux, id, http.MethodPost, path, body)
+		var d map[string]any
+		if err := json.Unmarshal(rr.Body.Bytes(), &d); err != nil || rr.Code/100 != 2 {
+			t.Fatalf("%s: %d %s", path, rr.Code, rr.Body)
+		}
+		return d
+	}
+	d := send(coach, "/v1/me/agent-drafts", map[string]any{"agent_id": "shop", "label": "Shop",
+		"actions": []any{map[string]any{"tool": "buy", "action": "browse_pay_vqdf"}, map[string]any{"tool": "pages", "action": "browse_act_vqdf"}},
+		"rules": []any{map[string]any{"tool": "pages", "each_call": "runs"},
+			map[string]any{"tool": "buy", "each_call": "runs", "limits": []any{money(3000, "each"), money(10000, "rolling_7d")},
+				"purchase": map[string]any{"currency": "EUR", "ways": []any{"card_on_page"}, "categories": []any{"stationery_stores_office_and_school_supply_stores"}}}}})
+	if asks := mustJSON(t, d["asks_anyway"]); strings.Contains(asks, "browse_act") || strings.Contains(asks, "pages") {
+		t.Errorf("said to ask anyway: %s", asks)
+	}
+	d = send(admin(), "/v1/me/agent-drafts/"+d["id"].(string)+"/complete", map[string]any{"version": d["version"], "suggested": []any{},
+		"deliver_to": map[string]any{"line1": "14 Rue des Lilas", "postal_code": "69003", "city": "Lyon", "country": "FR"}})
+	if n := len(jsonObjects(d["cards"])); n != 1 {
+		t.Fatalf("%d Cards: %s", n, mustJSON(t, d["cards"]))
+	}
+	held := map[string]map[string]any{}
+	for _, h := range jsonObjects(d["holds"]) {
+		held[h["action"].(string)] = h
+	}
+	page, pay := held["browse_act_vqdf"], held["browse_pay_vqdf"]
+	if page == nil || page["each_call"] != "runs" || len(jsonObjects(page["limits"])) != 0 || page["purchase"] != nil {
+		t.Errorf("the page tool holds %s", mustJSON(t, page))
+	}
+	if pay == nil || pay["each_call"] != "runs" || len(jsonObjects(pay["limits"])) != 2 || pay["purchase"] == nil {
+		t.Errorf("the pay holds %s", mustJSON(t, pay))
+	}
+	drawn := mustJSON(t, d["category_lines"])
+	if !strings.Contains(drawn, "it fills in and clicks on the shop's pages by itself, but a form that asks for your details asks you") {
+		t.Errorf("the lines: %s", drawn)
+	}
+	if !strings.Contains(drawn, "If it can't tell what a step would do, it asks you first.") {
+		t.Errorf("a step it can't tell, by the lines: %s", drawn)
+	}
+	for _, untrue := range []string{"Coach's suggestion", "it doesn't do it", "each call asks", "Each call asks"} {
+		if strings.Contains(drawn, untrue) {
+			t.Errorf("a line says %q: %s", untrue, drawn)
+		}
+	}
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]any{"version": d["version"]})
+	if rr.Code != http.StatusOK {
+		t.Fatalf("the yes: %d %s", rr.Code, rr.Body)
 	}
 }
