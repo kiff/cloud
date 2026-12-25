@@ -5,12 +5,18 @@ import (
 	"testing"
 
 	"github.com/kiff/cloud/contract"
+	"github.com/kiff/cloud/gateway/internal/invocation"
 )
 
 // What's one change, on data and never on wording, for a mail and for a refund.
 func TestWhatIsTheSameChange(t *testing.T) {
+	// As the database compares them (invocation.Store.Lost).
+	one := func(a, b invocation.Alike) bool {
+		return a.Change == b.Change || a.Record != "" && a.Record == b.Record && (a.Amount == "" || b.Amount == "" || a.Amount == b.Amount)
+	}
 	mail := Tool{Name: "send"}
 	refund := Tool{Name: "refund", AmountArg: "amount", ResourceArg: "charge"}
+	keyed := Tool{Name: "send", IdempotencyArg: "op"}
 	nested := Tool{Name: "refund", AmountArg: "amount", AmountPath: "payment.amount", ResourceArg: "charge", ResourcePath: "payment.charge"}
 	for _, c := range []struct {
 		name string
@@ -28,9 +34,9 @@ func TestWhatIsTheSameChange(t *testing.T) {
 		{"no charge named", refund, `{"amount":500}`, `{"amount":500,"reason":"late"}`, false},
 		{"inside another field", nested, `{"payment":{"charge":"ch_1","amount":500},"note":"a"}`, `{"payment":{"charge":"ch_1","amount":500},"note":"b"}`, true},
 		{"inside another field, another amount", nested, `{"payment":{"charge":"ch_1","amount":500}}`, `{"payment":{"charge":"ch_1","amount":501}}`, false},
-		{"what can't be read isn't known to be another", mail, `{"to":`, `{"to":"a@x.example"}`, true},
+		{"an id that KIFF itself sets", keyed, `{"to":"a@x.example","op":"1"}`, `{"to":"a@x.example","op":"2"}`, true},
 	} {
-		if got := c.tool.sameChange(json.RawMessage(c.a), json.RawMessage(c.b)); got != c.want {
+		if got := one(c.tool.alike(json.RawMessage(c.a)), c.tool.alike(json.RawMessage(c.b))); got != c.want {
 			t.Errorf("%s: %v", c.name, got)
 		}
 	}

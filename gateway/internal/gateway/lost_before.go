@@ -29,30 +29,20 @@ func (a *agent) withLostBefore(ctx context.Context, t Tool, in invocation.Invoca
 	if t.ReadOnly || t.caseRead || a.trial != "" || isPay(t) {
 		return params, nil
 	}
-	lost, err := a.g.Store.Lost(ctx, a.me.TenantID)
-	if err != nil || len(lost) == 0 {
-		return params, err
-	}
 	tools, err := a.g.tools(ctx, a.me.TenantID)
 	if err != nil {
 		return nil, err
 	}
-	byName := make(map[string]Tool, len(tools))
+	// A connection made again has a new name for the tool, and what was lost under the old one is found while it's connected.
+	names := []string{t.Name}
 	for _, x := range tools {
-		byName[x.Name] = x
+		if x.Name != t.Name && sameOperation(x, t) {
+			names = append(names, x.Name)
+		}
 	}
-	var keys []string
-	for _, l := range lost {
-		if l.Key == in.Key {
-			continue
-		}
-		of, connected := byName[l.Tool]
-		if l.Tool != t.Name && !(connected && sameOperation(of, t)) {
-			continue
-		}
-		if t.sameChange(l.Arguments, in.Arguments) {
-			keys = append(keys, l.Key)
-		}
+	keys, err := a.g.Store.Lost(ctx, in, names, t.alike(in.Arguments))
+	if err != nil {
+		return nil, err
 	}
 	if len(keys) == 0 {
 		return params, nil
@@ -83,35 +73,23 @@ func sameOperation(a, b Tool) bool {
 	return a.App != "" && strings.EqualFold(a.App, b.App) && strings.EqualFold(a.classedName(), b.classedName())
 }
 
-// sameChange says that two calls of t's operation ask for one change: the same arguments, compared as data; and where an
-// amount is counted on a record, the same record and amount, whatever else is worded otherwise. A record with an amount that
-// one of the two leaves out is taken for the same: what's left out is the app's to fill.
-func (t Tool) sameChange(a, b json.RawMessage) bool {
-	x, errX := invocation.CanonicalJSON(a)
-	y, errY := invocation.CanonicalJSON(b)
-	if errX != nil || errY != nil {
-		return true // what can't be compared isn't known to be another
-	}
-	if bytes.Equal(x, y) {
-		return true
-	}
-	if t.AmountArg == "" || t.ResourceArg == "" {
-		return false
-	}
-	at := func(raw []byte, path string) string { return textAt([]any{decoded(raw)}, path) }
-	rx, ry := at(x, t.resourcePath()), at(y, t.resourcePath())
-	if rx == "" || rx != ry {
-		return false
-	}
-	ax, ay := at(x, t.amountPath()), at(y, t.amountPath())
-	return ax == "" || ay == "" || ax == ay
-}
-
-// decoded is raw as data, its numbers as written; nil when it can't be read.
-func decoded(raw []byte) any {
-	var v any
-	dec := json.NewDecoder(bytes.NewReader(raw))
+// alike is what tells that another call of t's operation asks for the change args do: the arguments, compared as data; and
+// where an amount is counted on a record, the record and amount, whatever else is worded otherwise. What KIFF itself puts in
+// a call isn't its sender's, and says nothing of the change. Nothing for a tool that only reads.
+func (t Tool) alike(args json.RawMessage) invocation.Alike {
+	var m map[string]any
+	dec := json.NewDecoder(bytes.NewReader(args))
 	dec.UseNumber()
-	_ = dec.Decode(&v)
-	return v
+	if t.ReadOnly || dec.Decode(&m) != nil {
+		return invocation.Alike{}
+	}
+	delete(m, t.IdempotencyArg)
+	whole, _ := json.Marshal(m)
+	out := invocation.Alike{Change: string(whole)}
+	if t.AmountArg != "" && t.ResourceArg != "" {
+		if out.Record = textAt([]any{m}, t.resourcePath()); out.Record != "" {
+			out.Amount = textAt([]any{m}, t.amountPath())
+		}
+	}
+	return out
 }

@@ -502,7 +502,7 @@ type Store interface {
 	Begin(ctx context.Context, c invocation.Call) (invocation.Invocation, bool, error)
 	Get(ctx context.Context, key string) (invocation.Invocation, error)
 	Waiting(ctx context.Context, c invocation.Call) ([]invocation.Invocation, error)
-	Lost(ctx context.Context, tenant string) ([]invocation.Invocation, error)
+	Lost(ctx context.Context, in invocation.Invocation, tools []string, a invocation.Alike) ([]string, error)
 	Join(ctx context.Context, c invocation.Call, in invocation.Invocation) error
 	Transition(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update) (bool, error)
 	BindExecution(ctx context.Context, key string, binding json.RawMessage) (bool, error)
@@ -1384,7 +1384,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	c := invocation.Call{
 		TenantID: a.me.TenantID, CredentialID: a.credentialID, AgentID: a.me.AgentID,
 		Tool: name, OperationID: op, Arguments: argsJSON, ReadOnly: t.ReadOnly, ProfileRevision: t.ProfileRevision,
-		Measure: measureOf(t), KiffClass: classSent(params),
+		Measure: measureOf(t), KiffClass: classSent(params), Alike: t.alike(argsJSON),
 	}
 	joined, key, err := a.joinWaiting(ctx, t, c, params)
 	if joined != nil || err != nil {

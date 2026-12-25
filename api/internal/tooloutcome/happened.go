@@ -104,9 +104,7 @@ const unprovenSelect = `SELECT i.key, i.agent_id, i.tool,
 	LEFT JOIN cloud_meta.happened_checking c ON c.tenant_id = i.tenant_id AND c.proposal_id = i.key AND c.until_at > $4
 	CROSS JOIN LATERAL (SELECT COALESCE((SELECT e.subject FROM cloud_meta.mandate_exceptions e WHERE e.tenant_id = i.tenant_id AND e.status = 'held'
 	    AND e.request->>'LostBefore' = i.key AND (e.expires_at IS NULL OR e.expires_at > $4) ORDER BY e.created_at DESC LIMIT 1), '') AS waits_by) w
-	WHERE i.tenant_id = $1
-	  AND (d.proposal_id IS NOT NULL OR i.state = 'unknown' AND (w.waits_by <> ''
-	       OR $3 AND EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key)))`
+	WHERE i.tenant_id = $1`
 
 // unprovenRest is the rest of unprovenQuery's filter, after its tenant.
 const unprovenRest = `
@@ -116,6 +114,8 @@ const unprovenRest = `
 	      AND r.proposal_id = d.proposal_id AND r.quantity_key = d.quantity_key)
 	  AND NOT EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key)))
 	  AND ($2 = '' OR i.key = $2)
+	  AND (d.proposal_id IS NOT NULL OR i.state = 'unknown' AND (w.waits_by <> ''
+	       OR $3 AND EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key)))
 	ORDER BY i.updated_at DESC
 	LIMIT 100`
 
