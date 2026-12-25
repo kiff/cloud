@@ -429,10 +429,10 @@ func TestMe_SaysWhetherCardsThatBuyAreAvailable(t *testing.T) {
 		err  error
 		want map[string]any
 	}{
-		"a business in France":      {a: purchase.Availability{Available: true, Country: "FR"}, want: map[string]any{"available": true}},
-		"a business in Switzerland": {a: purchase.Availability{Country: "CH", Why: purchase.WhyCountryNotServed}, want: map[string]any{"available": false, "words": "Cards that buy aren't available yet for your business's country (Switzerland)."}},
-		"a country not known yet":   {a: purchase.Availability{Why: purchase.WhyCountryUnknown}, want: map[string]any{"available": false, "words": "Cards that buy aren't available for this account yet."}},
-		"KIFF couldn't read it":     {err: errors.New("down"), want: map[string]any{"available": false, "words": "Cards that buy aren't available for this account yet."}},
+		"a business in France":      {a: purchase.Availability{Available: true, Country: "FR"}, want: map[string]any{"available": true, "card_pays": []any{}}},
+		"a business in Switzerland": {a: purchase.Availability{Country: "CH", Why: purchase.WhyCountryNotServed}, want: map[string]any{"available": false, "card_pays": []any{}, "words": "Cards that buy aren't available yet for your business's country (Switzerland)."}},
+		"a country not known yet":   {a: purchase.Availability{Why: purchase.WhyCountryUnknown}, want: map[string]any{"available": false, "card_pays": []any{}, "words": "Cards that buy aren't available for this account yet."}},
+		"KIFF couldn't read it":     {err: errors.New("down"), want: map[string]any{"available": false, "card_pays": []any{}, "words": "Cards that buy aren't available for this account yet."}},
 	} {
 		rig := newMeRig(t, nil, handlers.WithMePurchases(func(context.Context, string) (purchase.Availability, error) { return c.a, c.err }))
 		if got := driveGetMe(t, rig)["purchases"]; !reflect.DeepEqual(got, c.want) {
@@ -441,6 +441,30 @@ func TestMe_SaysWhetherCardsThatBuyAreAvailable(t *testing.T) {
 	}
 	if _, ok := driveGetMe(t, newMeRig(t, nil))["purchases"]; ok {
 		t.Error("purchases not served: still said")
+	}
+}
+
+// /v1/me says in which currencies the account's Card may buy by itself, for that account alone, and none where it can't
+// have a Card that buys, though it's listed: an assistant that reads it promises no more than KIFF signs.
+func TestMe_SaysWhatACardMayBuyByItself(t *testing.T) {
+	t.Parallel()
+	for name, c := range map[string]struct {
+		pays      func(string) []string
+		available bool
+		want      []any
+	}{
+		"its Card may, in euros":        {func(string) []string { return []string{"EUR"} }, true, []any{"EUR"}},
+		"another account's may":         {func(tenant string) []string { return map[string][]string{"another": {"EUR"}}[tenant] }, true, []any{}},
+		"listed, and it can't have one": {func(string) []string { return []string{"EUR"} }, false, []any{}},
+		"nobody's may":                  {nil, true, []any{}},
+	} {
+		rig := newMeRig(t, nil, handlers.WithMeCardPays(c.pays), handlers.WithMePurchases(func(context.Context, string) (purchase.Availability, error) {
+			return purchase.Availability{Available: c.available}, nil
+		}))
+		p, _ := driveGetMe(t, rig)["purchases"].(map[string]any)
+		if got := p["card_pays"]; !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: %v, want %v", name, got, c.want)
+		}
 	}
 }
 

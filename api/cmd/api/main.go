@@ -2130,7 +2130,7 @@ func newRouter(deps routerDeps) http.Handler {
 			meOpts = append(meOpts, handlers.WithMeDevices(deps.deviceStore))
 		}
 		if available := purchaseAvailability(deps); available != nil {
-			meOpts = append(meOpts, handlers.WithMePurchases(available))
+			meOpts = append(meOpts, handlers.WithMePurchases(available), handlers.WithMeCardPays(cardPaysIn(os.Getenv)))
 			if deps.pool != nil {
 				// The captures the owner must see (card exceptions), as codes and facts for tafs cloud's Needs you.
 				meOpts = append(meOpts, handlers.WithMeCardExceptions((&purchase.Store{Pool: deps.pool}).OpenExceptions, ownUse))
@@ -5128,11 +5128,20 @@ func receiptsFor(store *purchase.Store, logger *slog.Logger) *handlers.PurchaseR
 // stop for a day counts in. In another, every purchase would ask, whatever the
 // Card says.
 func paysByCard(getenv func(string) string) func(tenant, currency string) bool {
+	in := cardPaysIn(getenv)
+	return func(tenant, currency string) bool { return slices.Contains(in(tenant), currency) }
+}
+
+// cardPaysIn is the currencies in which an account's Card may buy by itself; none for most.
+func cardPaysIn(getenv func(string) string) func(tenant string) []string {
 	pays, err := cardPays(getenv)
 	live := strings.TrimSpace(getenv(envPurchasesLive)) == "on"
 	tenants, _ := purchase.Scope(live, getenv(envPurchaseTenants))
-	return func(tenant, currency string) bool {
-		return err == nil && currency == pays.Ceiling.Currency && tenants.Allows(tenant) && pays.Tenants.Allows(tenant)
+	return func(tenant string) []string {
+		if err != nil || pays.Ceiling.Currency == "" || !tenants.Allows(tenant) || !pays.Tenants.Allows(tenant) {
+			return nil
+		}
+		return []string{pays.Ceiling.Currency}
 	}
 }
 
