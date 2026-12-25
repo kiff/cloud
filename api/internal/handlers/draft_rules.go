@@ -276,6 +276,8 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 			}
 		}
 	}
+	// That its owner said where is the most it may say: what buys is then drafted with no address, for their own session to give.
+	from.Redelivers = body.Delivers && from.DeliverTo == nil
 	// Nor where its person is, which a new Card counts its day by: its taf's other Cards' first, so one taf has one day.
 	zone := ""
 	if theirs {
@@ -309,16 +311,11 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	var cards []json.RawMessage
 	for _, c := range written.Cards {
 		if cur, ok := inForce[c.ID]; ok {
-			c.Location = cur.Location
-			next, err := draftMandate(c, tenantID)
+			stands, err := h.stands(r, tenantID, c, cur)
 			if err != nil {
 				return r, nil, nil, refuseRules(http.StatusBadRequest, "card_unread", err.Error())
 			}
-			if c.HoldExpiry == "" {
-				next.HoldExpiry = cur.HoldExpiry // left out, it's kept
-			}
-			cur.HoldExpiry = cur.HoldFor()
-			if next.HoldExpiry = next.HoldFor(); sameTerms(withoutCeiling(h.signedNow(r, tenantID, next)), withoutCeiling(cur)) {
+			if stands {
 				continue
 			}
 			c.Location = cur.Loc().String() // said even where it was UTC unsaid, so no place said later moves its day
@@ -331,13 +328,52 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	switch buys, unsaid := buysIn(cards); {
 	case kept.suggested != nil && unsaid:
 		return r, nil, nil, refuseRules(http.StatusBadRequest, "deliver_to_missing", "these rules buy, so where it's delivered goes with suggested: deliver_to")
-	case from.DeliverTo != nil && !buys:
+	case (from.DeliverTo != nil || from.Redelivers) && !buys:
 		return r, nil, nil, refuseRules(http.StatusBadRequest, "deliver_to_unread", errNothingDelivered)
 	}
 	if len(cards) == 0 && len(written.Ends) == 0 {
-		return r, nil, nil, refuseRules(http.StatusConflict, "nothing_to_sign", "these rules are the ones already in force")
+		return r, nil, nil, refuseRules(http.StatusConflict, errNothingToSign, "these rules are the ones already in force")
 	}
 	return withRules(r, kept), cards, written.Ends, nil
+}
+
+const errNothingToSign = "nothing_to_sign"
+
+// stands says whether c, written for the Card in force cur, says what cur does: nothing of it is signed again.
+func (h *MandatesHandler) stands(r *http.Request, tenantID string, c contract.Card, cur mandate.Mandate) (bool, error) {
+	c.Location = cur.Location
+	next, err := draftMandate(c, tenantID)
+	if err != nil {
+		return false, err
+	}
+	if c.HoldExpiry == "" {
+		next.HoldExpiry = cur.HoldExpiry // left out, it's kept
+	}
+	cur.HoldExpiry, next.HoldExpiry = cur.HoldFor(), next.HoldFor()
+	return sameTerms(withoutCeiling(h.signedNow(r, tenantID, next)), withoutCeiling(cur)), nil
+}
+
+// allStand says whether d, with cards, changes nothing of what's in force: said once its address is, since a draft that
+// waited for one was drafted without knowing that it's the one signed already.
+func (h *MandatesHandler) allStand(r *http.Request, tenantID string, d agentdrafts.D, cards json.RawMessage) (bool, error) {
+	var drafted []contract.Card
+	if !d.Revision || len(d.Retires) > 0 || json.Unmarshal(cards, &drafted) != nil {
+		return false, nil
+	}
+	existing, err := h.store.List(r.Context(), tenantID)
+	if err != nil {
+		return false, err
+	}
+	for _, c := range drafted {
+		i := slices.IndexFunc(existing, func(m mandate.Mandate) bool { return m.ID == c.ID && m.Active(h.now()) })
+		if i < 0 {
+			return false, nil
+		}
+		if stands, err := h.stands(r, tenantID, c, existing[i]); err != nil || !stands {
+			return false, err
+		}
+	}
+	return true, nil
 }
 
 // leftOut is each figure in force that the rules sent leave out (cardrules.LeftOut), then each tool that goes ahead by itself

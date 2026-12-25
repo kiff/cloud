@@ -181,7 +181,13 @@ others again without it.
 `missing: ["suggested", "deliver_to"]`, and `/complete` takes `deliver_to`, one
 address (`name`, `line1`, `line2`, `postal_code`, `city`, `region`,
 `country`), in full on the line the person signs. Once signed, it stays on
-the Card until another is said. An agent's key can't send it, and reads
+the Card until another is said. When the person says another in a chat, the
+agent sends `"delivers": true` beside the rules: that they said where, and
+never where. The Card that buys is then drafted with no address, `missing`
+names `deliver_to`, and the one in force stands until the yes. If `/complete`
+gives the address signed already and nothing else changes, it answers
+`409 nothing_to_sign`: discard the draft. An agent's key can't send the
+address, and reads
 "the address you saved" in its place, in a draft and in another agent's Card. A
 Card's `buyer` and `invoice` read "the details you saved" there.
 

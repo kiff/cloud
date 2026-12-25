@@ -154,6 +154,9 @@ type From struct {
 	PaysAlone func(currency string) bool
 	// DeliverTo is where what it buys goes, where its owner said so on their own session. Unsaid, the Card in force keeps its own.
 	DeliverTo *contract.CardAddress
+	// Redelivers is that their owner has just said where, and this isn't their session: the Card is written with none, so it
+	// waits for theirs, and never keeps the one it had as if nothing was said.
+	Redelivers bool
 }
 
 // placed is one limit of a rule, on the Card it goes on.
@@ -244,7 +247,7 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 			}
 			if at := slices.IndexFunc(left, func(h Held) bool { return h.Buys != nil }); at >= 0 {
 				wait = left[at].Wait
-				if a := left[at].Buys.DeliverTo; to == nil && a != nil {
+				if a := left[at].Buys.DeliverTo; to == nil && a != nil && !f.Redelivers {
 					to = &contract.CardAddress{Name: a.Name, Line1: a.Line1, Line2: a.Line2, PostalCode: a.PostalCode, City: a.City, Region: a.Region, Country: a.Country}
 				}
 			}
