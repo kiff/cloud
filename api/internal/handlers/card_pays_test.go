@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardrules"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -136,11 +137,17 @@ func TestUpToAFigureByItselfIsSignedOnlyWhereItsPaid(t *testing.T) {
 	if strings.Contains(drawn, "Coach's suggestion: only these kinds") {
 		t.Errorf("kinds of shop its owner named read as Coach's: %s", drawn)
 	}
-	for _, bad := range []map[string]any{{"tool": "buy", "kinds": true, "limit": 1}, {"tool": "buy", "kinds": true, "words": "pens"}} {
-		if code := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/complete", map[string]any{"version": d["version"], "suggested": []any{bad}}).Code; code == http.StatusOK {
-			t.Errorf("taken: %v", bad)
+	rules := []cardrules.Rule{{Tool: "buy", Purchase: &cardrules.Purchase{Currency: "EUR"}, Limits: []cardrules.Limit{{}}}, {Tool: "look"}}
+	first := 0
+	for _, bad := range []ruleMark{{Tool: "buy", Kinds: true, Limit: &first}, {Tool: "buy", Kinds: true, Words: "pens"}, {Tool: "look", Kinds: true}} {
+		if marksRefusal([]ruleMark{bad}, rules) == "" {
+			t.Errorf("taken: %+v", bad)
 		}
 	}
+	if why := marksRefusal([]ruleMark{{Tool: "buy", Kinds: true}, {Tool: "buy"}, {Tool: "buy", Limit: &first}}, rules); why != "" {
+		t.Errorf("a purchase's tool, a figure of it and its kinds of shop, each marked: %s", why)
+	}
+
 	for _, want := range []string{"Buys up to €30 a purchase without asking you", "up to €200 in any 30 days", "past any of these limits, asks you each time", "Coach's suggestion: up to €200 in any 30 days"} {
 		if !strings.Contains(drawn, want) {
 			t.Errorf("%q isn't on the lines they sign: %s", want, drawn)
