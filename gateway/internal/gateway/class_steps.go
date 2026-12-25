@@ -353,13 +353,42 @@ func sendsNothingWritten(v any) bool {
 	return getForm(m)
 }
 
-// toBuy is stepsToBuy of a call of the browser's page tool, whose class rests on its steps.
-func (t Tool) toBuy(args map[string]any) ([]string, bool) {
-	tt, ok := tableEntry(t.App, t.rowName())
-	if !ok || tt.condition == nil || !tt.condition.Steps {
-		return nil, false
+// browseAct is planque's tool that fills in and clicks on a page, by its own name (contract.ActBesidePay), and actSteps is
+// the argument with what it does there.
+const (
+	browseAct = "browse_act"
+	actSteps  = "steps"
+)
+
+// toBuy is stepsToBuy of a call of the browser's page tool, and byWords whether it's so only by the marks of the person's own
+// words, which KIFF takes on a run it checked and on no other (ClassWordsParam). The tool is known as the pay is: by its own
+// name on one of planque's grants, with no word from the connection about an app. Its class is another matter, and stays what
+// it is. A mark of the person's records that's on none of the fields filled in here is about something KIFF can't place, so
+// the call isn't one a purchase needs.
+func (t Tool) toBuy(args map[string]any) (typed []string, byWords, ok bool) {
+	if t.classedName() != browseAct || !onPlanqueGrant(t) {
+		return nil, false, false
 	}
-	return stepsToBuy(args[tt.condition.Argument], t.marks)
+	steps := args[actSteps]
+	for ref, m := range t.marks {
+		if m == MarkRecords && !fills(steps, ref) {
+			return nil, false, false
+		}
+	}
+	if typed, ok = stepsToBuy(steps, t.marks); !ok {
+		return nil, false, false
+	}
+	bare, asBare := stepsToBuy(steps, nil)
+	return typed, !asBare || !slices.Equal(bare, typed), true
+}
+
+// fills says whether a step of steps fills in the field ref.
+func fills(steps any, ref string) bool {
+	list, _ := steps.([]any)
+	return slices.ContainsFunc(list, func(raw any) bool {
+		st, _ := raw.(map[string]any)
+		return ref != "" && st["fill"] == ref
+	})
 }
 
 // markName says whether name is a field's name as a mark may carry it: not
