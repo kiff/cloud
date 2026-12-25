@@ -245,6 +245,7 @@ const (
 	ReasonCredentialUnreadable = "credential_unreadable"
 	ReasonToolUnreachable      = "tool_unreachable"
 	ReasonResponseLost         = "response_lost"
+	ReasonWaitsAtApp           = contract.CodeWaitsAtApp
 	// ReasonPermitMissing: the connection is in verify or relay mode and
 	// apps/api allowed the call without its execution permit, so
 	// it was not sent: the tool would refuse it.
@@ -654,11 +655,12 @@ func connectionRefusal(t Tool, relays []string, tenant string, res json.RawMessa
 	return code
 }
 
-// connectionLost says that res is a planque connection's word that it sent the call and got no answer
-// (contract.CodeAnswerLost): nobody knows whether the app did it. Read as connectionRefusal is, from the same connections.
-func connectionLost(t Tool, relays []string, tenant string, res json.RawMessage) bool {
+// connectionLost is why nobody knows the end of a call, when res is a planque connection's word that it sent it: no answer
+// came (contract.CodeAnswerLost), or the app keeps it for its owner's approval there (contract.CodeWaitsAtApp). "" for
+// anything else. Read as connectionRefusal is, from the same connections.
+func connectionLost(t Tool, relays []string, tenant string, res json.RawMessage) string {
 	if connectionGrant(t, relays, tenant) == "" || toolError(res) == "" {
-		return false
+		return ""
 	}
 	var r struct {
 		Structured struct {
@@ -667,8 +669,17 @@ func connectionLost(t Tool, relays []string, tenant string, res json.RawMessage)
 			Sent      json.RawMessage `json:"sent"`
 		} `json:"structuredContent"`
 	}
-	return json.Unmarshal(res, &r) == nil && r.Structured.RefusedBy == contract.RefusedByConnection &&
-		r.Structured.Code == contract.CodeAnswerLost && strings.TrimSpace(string(r.Structured.Sent)) == `"`+contract.SentUnknown+`"`
+	if json.Unmarshal(res, &r) != nil || r.Structured.RefusedBy != contract.RefusedByConnection ||
+		strings.TrimSpace(string(r.Structured.Sent)) != `"`+contract.SentUnknown+`"` {
+		return ""
+	}
+	switch r.Structured.Code {
+	case contract.CodeAnswerLost:
+		return ReasonResponseLost
+	case contract.CodeWaitsAtApp:
+		return ReasonWaitsAtApp
+	}
+	return ""
 }
 
 // connectionHeld is the connection's code when res says it held the call's

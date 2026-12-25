@@ -294,6 +294,52 @@ func TestDidThisHappenCarriesItsContext(t *testing.T) {
 	}
 }
 
+// Invariant: a call that waits at its app for its owner's approval is said as waiting, and the "No" is "I declined it there"
+// Category: money, truth
+// Attack: its answer is called lost, or its room is given back while the app can still do it and nothing says so
+// Refused: in every language KIFF asks in, the call's line, its why and the "No" name the wait and the app
+func TestACallThatWaitsAtItsAppIsSaidAsWaiting(t *testing.T) {
+	t.Parallel()
+	r := newHappenedRig(t)
+	lost := map[string]map[string]any{}
+	langs := []string{"en", "de", "fr", "es", "it", "pt", "nl", "pl"}
+	for _, l := range langs {
+		lost[l] = r.calls(t, l)[0]
+	}
+	detail := func(c map[string]any) string { return c["answers"].([]any)[1].(map[string]any)["detail"].(string) }
+	no := func(c map[string]any) string { return c["answers"].([]any)[1].(map[string]any)["words"].(string) }
+	r.fake.calls[0].WaitsAtApp = true
+	for _, l := range langs {
+		c := r.calls(t, l)[0]
+		if c["status"] != "unknown" || c["status_words"] == lost[l]["status_words"] || c["why"] == lost[l]["why"] || !strings.Contains(c["status_words"].(string), "Stripe") {
+			t.Errorf("%s: %v / %v", l, c["status_words"], c["why"])
+		}
+		if first, ok := strings.CutSuffix(detail(c), " "+detail(lost[l])); !ok || !strings.Contains(first, "Stripe") {
+			t.Errorf("%s: the No says %q", l, detail(c))
+		}
+		if no(c) == no(lost[l]) || !strings.Contains(no(c), "Stripe") {
+			t.Errorf("%s: the No is %q", l, no(c))
+		}
+		if l != "en" && c["status_words"] == r.calls(t, "en")[0]["status_words"] {
+			t.Errorf("%s: it's English", l)
+		}
+	}
+	en := r.calls(t, "en")[0]
+	if en["status_words"] != "It waits for your approval at Stripe. Once you approve it there, it's done. Look in Stripe for what became of it." ||
+		no(en) != "I declined it at Stripe" ||
+		detail(en) != "Only once it's declined there: until then it can still be approved at Stripe, by you or a colleague. "+detail(lost["en"]) {
+		t.Errorf("en: %q, and the No %q, %q", en["status_words"], no(en), detail(en))
+	}
+	// Asked because a second one like it waits, with nothing counted for it.
+	r.fake.calls[0].Uncounted, r.fake.calls[0].WaitsBy = true, "agent-a"
+	for _, l := range langs {
+		c := r.calls(t, l)[0]
+		if said := c["status_words"].(string); !strings.Contains(said, "Refunds 4") || !strings.Contains(said, "Stripe") || !strings.Contains(no(c), "Stripe") || !strings.Contains(detail(c), "Stripe") {
+			t.Errorf("%s: a second one waits, and it says %q, and the No %q, %q", l, said, no(c), detail(c))
+		}
+	}
+}
+
 // A call the vendor refused says so, and what to check, in every language: never "can't confirm that no
 // money moved".
 func TestDidThisHappenStatusSaysWhatIsKnown(t *testing.T) {

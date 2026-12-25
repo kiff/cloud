@@ -100,8 +100,16 @@ func (h *MandatesHandler) happenedViews(r *http.Request, tenantID string, calls 
 			amount = ""
 			c.StatusWords, c.Words = again.Why(names[c.WaitsBy]), c.Title+"."
 			answers[0].Detail, answers[1].Detail, answers[2].Detail = again.YesDetail(names[c.WaitsBy]), again.NoDetail(c.Vendor), again.NotSureDetail(c.Vendor)
+			if c.WaitsAtApp {
+				c.StatusWords = wordsIn(lang).Waits().Again(names[c.WaitsBy], c.Vendor)
+			}
 		case c.Title != "":
 			c.Words = c.Title + ": " + amount + "."
+		}
+		if c.WaitsAtApp {
+			// A "No" gives the room back now, so it's said of what its person did at the app, which could still do the call.
+			waits := wordsIn(lang).Waits()
+			answers[1].Words, answers[1].Detail = waits.No(c.Vendor), waits.NoDetail(c.Vendor)+" "+answers[1].Detail
 		}
 		out = append(out, happenedCall{
 			Unproven:    c,
@@ -174,12 +182,15 @@ func whenWords(at, now time.Time, loc *time.Location, lang string) string {
 }
 
 // happenedStatus is c's status line in lang: what is known (the vendor
-// refused it, or its answer was lost, or it's one of a new connection's first
+// refused it, its answer was lost, it waits there for its owner's approval, or it's one of a new connection's first
 // calls) and what to check, never a double negative.
 func happenedStatus(c tooloutcome.Unproven, lang string) string {
 	in := wordsIn(lang)
 	switch c.Status {
 	case tooloutcome.Unknown:
+		if c.WaitsAtApp {
+			return in.Waits().Status(c.Vendor)
+		}
 		return in.StatusLost(c.Vendor)
 	case tooloutcome.Probation:
 		return in.StatusProbation
@@ -194,6 +205,9 @@ func happenedWhy(c tooloutcome.Unproven, lang string) string {
 	in := wordsIn(lang)
 	switch c.Status {
 	case tooloutcome.Unknown:
+		if c.WaitsAtApp {
+			return in.Waits().Status(c.Vendor)
+		}
 		return in.WhyLost(c.Vendor, c.HasStatusRead)
 	case tooloutcome.Probation:
 		return in.WhyProbation
