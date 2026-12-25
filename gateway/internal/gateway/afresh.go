@@ -14,7 +14,7 @@ import "strings"
 //   - a marked look KIFF classes higher for what it shows and not for what it changes: a payment, a colleague, a link in
 //     its answer. It's marked, nothing says it destroys or moves money, and its row or what it's named for says a look.
 //
-// The browser's steps that read a page (browseWrites) aren't among them: each opens the page, so each is a write.
+// The browser's steps that read a page (browseWrites) aren't among them: each opens the page, which can act on a site.
 func (t Tool) looksAfresh(params map[string]any) bool {
 	class := Class(classSent(params))
 	by, _ := params[ClassByParam].(string)
