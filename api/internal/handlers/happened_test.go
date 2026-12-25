@@ -282,7 +282,7 @@ func TestDidThisHappenCarriesItsContext(t *testing.T) {
 	}
 	es := r.calls(t, "es")[0]
 	if es["amount_words"] != "400,00 EUR" || es["when_words"] != "hoy 10:14" || !strings.HasPrefix(es["why"].(string), "Se envió, pero su respuesta se perdió, y en los registros de Stripe") ||
-		es["answers"].([]any)[2].(map[string]any)["words"] != "No estoy seguro, ayúdame a comprobarlo" {
+		es["answers"].([]any)[2].(map[string]any)["words"] != "No lo sé, ayúdame a comprobarlo" {
 		t.Fatalf("es: %v", es)
 	}
 	// The status line and the call's line are in the reader's language too: what's known and what to check.

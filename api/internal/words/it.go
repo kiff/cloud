@@ -20,7 +20,7 @@ var it = Words{
 	HappenedYesDetail:     "Resta conteggiata sulla Card.",
 	HappenedNo:            "No, non è andata",
 	HappenedNoDetail:      "La Card recupera il suo margine. Presso il fornitore non viene annullato nulla.",
-	HappenedNotSure:       "Non sono sicuro, aiutami a verificare",
+	HappenedNotSure:       "Non lo so, aiutami a verificare",
 	HappenedNotSureDetail: "Coach controlla con te lo storico del fornitore. La domanda resta a te per un giorno.",
 	HappenedNoAfter:       "La Card ha recuperato il suo margine. Presso il fornitore non è stato annullato nulla: controlla lì se il pagamento è andato a buon fine e, se sì, dillo a Coach.",
 	HappenedAgain:         happenedAgainIT,
