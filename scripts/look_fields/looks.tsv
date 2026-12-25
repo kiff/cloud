@@ -103,8 +103,10 @@ SQUARE_GET_REFUND	https://raw.githubusercontent.com/square/connect-api-specifica
 SQUARE_LIST_CARDS	https://raw.githubusercontent.com/square/connect-api-specification/master/api.json	GET	/v2/cards
 STRIPE_GET_FILES_FILE	https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json	GET	/v1/files/{file}
 STRIPE_GET_INVOICES_INVOICE	https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json	GET	/v1/invoices/{invoice}
+STRIPE_LIST_CHARGES	https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json	GET	/v1/charges
 STRIPE_LIST_FILES	https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json	GET	/v1/files
 STRIPE_LIST_INVOICES	https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json	GET	/v1/invoices
+STRIPE_SEARCH_CHARGES	https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json	GET	/v1/charges/search
 STRIPE_SEARCH_INVOICES	https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json	GET	/v1/invoices/search
 YNAB_GET_PAYEE_BY_ID	https://api.ynab.com/papi/open_api_spec.yaml	GET	/plans/{plan_id}/payees/{payee_id}
 YNAB_LIST_PAYEES	https://api.ynab.com/papi/open_api_spec.yaml	GET	/plans/{plan_id}/payees

@@ -60,7 +60,7 @@ func TestThePinnedChargeReadIsARead(t *testing.T) {
 	if c, _ := named.ClassBy(); c != ClassMoney || named.ownerAsk() != OwnerAskEachCall {
 		t.Errorf("STRIPE_RETRIEVE_CHARGE: %s, asks %q; want money, each call", c, named.ownerAsk())
 	}
-	// The charges list and search answer whole charges, receipt_url included: they still ask as their twins do.
+	// Off planque's grants the charges list and search answer whole charges, receipt_url included: they ask as their twins do.
 	for op, twin := range map[string]string{"GetCharges": "STRIPE_LIST_CHARGES", "GetChargesSearch": "STRIPE_SEARCH_CHARGES"} {
 		pinnedLinkAsks(t, op, twin)
 	}

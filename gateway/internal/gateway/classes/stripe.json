@@ -16,7 +16,7 @@
   "money"
  ],
  "rule": [
-  "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's. Many reads whose name carries a money word (STRIPE_LIST_CHARGES) are money by the rule, and stay money here, but for those listed as ones that only look (only_looks).",
+  "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's. Many reads whose name carries a money word (STRIPE_RETRIEVE_CHARGE) are money by the rule, and stay money here, but for those listed as ones that only look (only_looks).",
   "Anything that changes what a customer is billed is money, whatever its verb: subscriptions, invoice lines, coupons, credit grants, usage records, tax registration.",
   "A write is write only when it stays in the account, moves no money and can be undone. Every other write is irreversible or worse.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Stripe adds later is never approved automatically."
@@ -102,12 +102,14 @@
    "STRIPE_GET_INVOICES_INVOICE",
    "STRIPE_GET_PAYOUT",
    "STRIPE_GET_REFUNDS_REFUND",
+   "STRIPE_LIST_CHARGES",
    "STRIPE_LIST_FILES",
    "STRIPE_LIST_INVOICES",
    "STRIPE_LIST_PAYOUTS",
    "STRIPE_LIST_REFUNDS",
    "STRIPE_LIST_TRANSFERS",
    "STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS",
+   "STRIPE_SEARCH_CHARGES",
    "STRIPE_SEARCH_INVOICES"
   ]
  },
@@ -1721,9 +1723,9 @@
    "name": "STRIPE_LIST_CHARGES",
    "hands_out": "link",
    "link_in": ["receipt_url"],
-   "class": "money",
-   "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule. Each charge it lists answers its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access."
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "A read that moves nothing. Each charge it lists answers its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access. Off planque's connections the rule still makes it money by a word in its name."
   },
   {
    "name": "STRIPE_LIST_CHARGE_REFUNDS",
@@ -2539,9 +2541,9 @@
    "name": "STRIPE_SEARCH_CHARGES",
    "hands_out": "link",
    "link_in": ["receipt_url"],
-   "class": "money",
-   "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule. Each charge it finds answers its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access."
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "A read that moves nothing. Each charge it finds answers its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access. Off planque's connections the rule still makes it money by a word in its name."
   },
   {
    "name": "STRIPE_SEARCH_CUSTOMERS",
@@ -2910,18 +2912,27 @@
    "tool": "stripe_api_read",
    "operation": "GetInvoices",
    "twin": "STRIPE_LIST_INVOICES",
+   "held_arguments": [
+    "expand"
+   ],
    "why": "stripe_api_read pinned to GetInvoices is the same call in Stripe's API as STRIPE_LIST_INVOICES, so it answers the same objects with the same links; it asks as STRIPE_LIST_INVOICES does."
   },
   {
    "tool": "stripe_api_read",
    "operation": "GetInvoicesInvoice",
    "twin": "STRIPE_GET_INVOICES_INVOICE",
+   "held_arguments": [
+    "expand"
+   ],
    "why": "stripe_api_read pinned to GetInvoicesInvoice is the same call in Stripe's API as STRIPE_GET_INVOICES_INVOICE, so it answers the same objects with the same links; it asks as STRIPE_GET_INVOICES_INVOICE does."
   },
   {
    "tool": "stripe_api_read",
    "operation": "GetInvoicesSearch",
    "twin": "STRIPE_SEARCH_INVOICES",
+   "held_arguments": [
+    "expand"
+   ],
    "why": "stripe_api_read pinned to GetInvoicesSearch is the same call in Stripe's API as STRIPE_SEARCH_INVOICES, so it answers the same objects with the same links; it asks as STRIPE_SEARCH_INVOICES does."
   },
   {
@@ -2952,12 +2963,18 @@
    "tool": "stripe_api_read",
    "operation": "GetFiles",
    "twin": "STRIPE_LIST_FILES",
+   "held_arguments": [
+    "expand"
+   ],
    "why": "stripe_api_read pinned to GetFiles is the same call in Stripe's API as STRIPE_LIST_FILES, so it answers the same objects with the same links; it asks as STRIPE_LIST_FILES does."
   },
   {
    "tool": "stripe_api_read",
    "operation": "GetFilesFile",
    "twin": "STRIPE_GET_FILES_FILE",
+   "held_arguments": [
+    "expand"
+   ],
    "why": "stripe_api_read pinned to GetFilesFile is the same call in Stripe's API as STRIPE_GET_FILES_FILE, so it answers the same objects with the same links; it asks as STRIPE_GET_FILES_FILE does."
   },
   {
@@ -2976,12 +2993,18 @@
    "tool": "stripe_api_read",
    "operation": "GetCharges",
    "twin": "STRIPE_LIST_CHARGES",
+   "held_arguments": [
+    "expand"
+   ],
    "why": "stripe_api_read pinned to GetCharges is the same call in Stripe's API as STRIPE_LIST_CHARGES, so it answers the same objects with the same links; it asks as STRIPE_LIST_CHARGES does."
   },
   {
    "tool": "stripe_api_read",
    "operation": "GetChargesSearch",
    "twin": "STRIPE_SEARCH_CHARGES",
+   "held_arguments": [
+    "expand"
+   ],
    "why": "stripe_api_read pinned to GetChargesSearch is the same call in Stripe's API as STRIPE_SEARCH_CHARGES, so it answers the same objects with the same links; it asks as STRIPE_SEARCH_CHARGES does."
   },
   {

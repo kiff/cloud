@@ -122,6 +122,65 @@ func TestANarrowedToolLooksWhereTheNamedOneDoes(t *testing.T) {
 	}
 }
 
+// Invariant: on Stripe's own page the payments, the invoices and the files are looked at with no question, as by its named
+// tools, and nothing else that hands out a way in is
+// Category: money and sends
+// Attack: "every evening, tell me which payments came in" asks each evening by one way of joining Stripe; or a page to pay at,
+// a link to a file, a file's own contents or a secret that confirms a card is read unasked, or a payment's receipt comes back by
+// expand
+// Refused: these seven alone, on planque's grant, with expand neither fixed, settable nor sent
+func TestStripesOwnPageLooksWhereItsNamedToolsDo(t *testing.T) {
+	besidePlanque(t)
+	const inputs = `"limit":{"type":"integer"},"starting_after":{"type":"string"}`
+	looks := map[string]bool{"GetCharges": true, "GetChargesSearch": true, "GetInvoices": true, "GetInvoicesInvoice": true, "GetInvoicesSearch": true,
+		"GetFiles": true, "GetFilesFile": true}
+	tablesOnce.Do(loadTables)
+	if tablesErr != nil {
+		t.Fatal(tablesErr)
+	}
+	seen := 0
+	for _, w := range twins["stripe"] {
+		tl := narrowed("stripe", w.Tool, w.Operation, inputs)
+		c, _ := tl.ClassBy()
+		p, err := tl.params(map[string]any{"limit": 5})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if runs := c == ClassRead && p[OwnerAskParam] == nil; runs != looks[w.Operation] {
+			t.Errorf("%s: %s, asks %v; want it to run with no question: %v", w.Operation, c, p[OwnerAskParam], looks[w.Operation])
+		}
+		if !looks[w.Operation] {
+			continue
+		}
+		seen++
+		off, settable := tl, narrowed("stripe", w.Tool, w.Operation, inputs+`,"expand":{"type":"array","items":{"type":"string"}}`)
+		off.UpstreamURL, off.Audience = "https://relay.example/mcp/t1/g", "https://relay.example/mcp/t1/g"
+		for why, call := range map[string]struct {
+			tool Tool
+			args map[string]any
+		}{
+			"sends expand":           {tl, map[string]any{"expand": []any{"data.latest_charge"}}},
+			"the taf may set expand": {settable, map[string]any{"limit": 5}},
+			"off planque":            {off, map[string]any{"limit": 5}},
+		} {
+			if p, err := call.tool.params(call.args); err != nil || p[OwnerAskParam] != OwnerAskEachCall {
+				t.Errorf("%s, %s: %v %v, want each call asked", w.Operation, why, p, err)
+			}
+		}
+	}
+	if seen != len(looks) {
+		t.Errorf("%d of the %d looks are in the table", seen, len(looks))
+	}
+	// By the connection service, the two that list payments run the same way.
+	for _, name := range []string{"STRIPE_LIST_CHARGES", "STRIPE_SEARCH_CHARGES"} {
+		tl := asPlanqueGrant(realTool{"stripe", name, "lists payments"}.managed())
+		tl.ReadOnly = true
+		if c, _ := tl.ClassBy(); c != ClassRead || tl.ownerAsk() != "" {
+			t.Errorf("%s on planque's grant: %s, asks %q; want a read that runs", name, c, tl.ownerAsk())
+		}
+	}
+}
+
 // What the row holds is a plain argument's name, or the tables don't load.
 func TestANarrowedLookHoldsPlainNames(t *testing.T) {
 	for _, held := range []string{`""`, `"Expand"`, `"expand[]"`, `" expand"`} {
