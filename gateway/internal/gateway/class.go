@@ -1225,7 +1225,7 @@ type tableTool struct {
 	// looks is how we know which vendor call the tool makes (looks, practice.go),
 	// or "" when nobody read what it does.
 	looks string
-	// looksInputs are the inputs its row was read with, nil when it doesn't say.
+	// looksInputs are the inputs its row was read with.
 	looksInputs []string
 }
 

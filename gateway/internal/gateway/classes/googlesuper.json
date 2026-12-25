@@ -685,7 +685,18 @@
    "looks": {
     "call": "GET /v4/spreadsheets/{spreadsheetId}/values/{range}",
     "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "date_time_render_option",
+     "end_row",
+     "major_dimension",
+     "max_response_bytes",
+     "next_page_token",
+     "range",
+     "spreadsheet_id",
+     "start_row",
+     "value_render_option"
+    ]
    }
   },
   {
@@ -697,7 +708,15 @@
    "looks": {
     "call": "GET /v4/spreadsheets/{spreadsheetId}/values:batchGet",
     "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "dateTimeRenderOption",
+     "empty_strings_filtered",
+     "majorDimension",
+     "ranges",
+     "spreadsheet_id",
+     "valueRenderOption"
+    ]
    }
   },
   {
@@ -709,7 +728,14 @@
    "looks": {
     "call": "GET /v4/spreadsheets/{spreadsheetId}/values:batchGet",
     "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "date_time_render_option",
+     "major_dimension",
+     "ranges",
+     "spreadsheet_id",
+     "value_render_option"
+    ]
    }
   },
   {
@@ -721,7 +747,14 @@
    "looks": {
     "call": "POST /v4/spreadsheets/{spreadsheetId}/values:batchGetByDataFilter",
     "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGetByDataFilter",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "dataFilters",
+     "dateTimeRenderOption",
+     "majorDimension",
+     "spreadsheetId",
+     "valueRenderOption"
+    ]
    }
   },
   {
@@ -740,7 +773,15 @@
    "looks": {
     "call": "GET /calendar/v3/users/me/calendarList",
     "page": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "max_results",
+     "min_access_role",
+     "page_token",
+     "show_deleted",
+     "show_hidden",
+     "sync_token"
+    ]
    }
   },
   {
@@ -752,7 +793,10 @@
    "looks": {
     "call": "GET /calendar/v3/calendars/{calendarId}",
     "page": "https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "calendar_id"
+    ]
    }
   },
   {

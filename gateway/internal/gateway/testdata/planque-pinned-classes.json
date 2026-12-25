@@ -4,7 +4,16 @@
  "links_left_out_at": "2b357a74d9d00d1c9a788a8fd80c607017be1cb2",
  "awaiting_pin": [
   "bexio.json",
+  "freshdesk.json",
+  "gmail.json",
+  "googlecalendar.json",
+  "googledrive.json",
+  "googlesheets.json",
+  "googlesuper.json",
   "lexoffice.json",
+  "outlook.json",
+  "salesforce.json",
+  "slack.json",
   "stripe.json"
  ],
  "tables": [
@@ -126,7 +135,7 @@
   {
    "file": "freshdesk.json",
    "sha256":
-    "91ba252a799053ac8eef7ce2f9017f2b4c7aa1a24950da4320406251d089049c"
+    "9cdf7b744ab0752c8273b684fae2a89ea4211f694d9d220ccd3a9132e2fb3804"
   },
   {
    "file": "github.json",
@@ -141,7 +150,7 @@
   {
    "file": "gmail.json",
    "sha256":
-    "f4b1c912d9cb27d5cb8535a660f975df1404c82a111860ad26f5448561077937"
+    "531c76edfa657adacb61bc55b65ef4d997780d454adc5e6506ac36e5b9d01c0c"
   },
   {
    "file": "google-adsense.json",
@@ -166,7 +175,7 @@
   {
    "file": "googlecalendar.json",
    "sha256":
-    "09bad902361c85b531fb33a5af98dfdf1dd40e60e99ea236e2ef1398cd4b5a13"
+    "7cf1c4284f07ad341b82bc3d38ed0c845e1398b5df8a57e609609a66bef9800d"
   },
   {
    "file": "googledocs.json",
@@ -176,7 +185,7 @@
   {
    "file": "googledrive.json",
    "sha256":
-    "72c1066131324a20896d8c0aad8dfc168c5fc404c966378a17a67bda1332132a"
+    "a7e54887705037bdc2c3eefc7387d59805addc5e9b8229ee649e8052df74cd4c"
   },
   {
    "file": "googlemeet.json",
@@ -191,12 +200,12 @@
   {
    "file": "googlesheets.json",
    "sha256":
-    "f373261b16fb8a53444bdc432c589e687e7947c8abb016cfd8e4d1f1b137d82a"
+    "d18c7583c6b1b7a180004592082856fbe04c1ca7b982f07085b7527bf1ddf1d3"
   },
   {
    "file": "googlesuper.json",
    "sha256":
-    "46e980c4bd5a6c6908788368f247c3d67991567ee0f9ce388b4dee65a5674ddc"
+    "6cff6eddd79b9ddf9cec65367b2efea0898d5d28f0816956b7d955cdd880c733"
   },
   {
    "file": "gorgias.json",
@@ -306,7 +315,7 @@
   {
    "file": "outlook.json",
    "sha256":
-    "3104498732907fdbc544e1bf7dddd77d69cf70646425429df1cda834b66f39b1"
+    "1e71b0ad34b14fc93ed43dcd9c39537811ae8d3f0489574224070d851695795f"
   },
   {
    "file": "phone.json",
@@ -336,7 +345,7 @@
   {
    "file": "salesforce.json",
    "sha256":
-    "4407e4b6505e1707e30ea3a77c0f564664bcbce37475e7bcbf28095d4a8cb3c7"
+    "4c36f39be16a527bf9862e4eedf7f96c4648526b5a426fce4fc8a4460dbd1480"
   },
   {
    "file": "sentry.json",
@@ -366,7 +375,7 @@
   {
    "file": "slack.json",
    "sha256":
-    "e93244e4a3e016c4831884bdbeb8d86075588c38068f74b7643ad8d523ee7e37"
+    "7471cba955dab06bc29f3ace0b7383e91783a8be8c940a5a451da2ecc85b0ff7"
   },
   {
    "file": "slackbot.json",

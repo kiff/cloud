@@ -1581,6 +1581,7 @@
      "received_date_time_gt",
      "received_date_time_le",
      "received_date_time_lt",
+     "response_detail",
      "search",
      "select",
      "sent_date_time_gt",

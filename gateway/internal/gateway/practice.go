@@ -42,7 +42,7 @@ func (t Tool) surelyReads(params map[string]any) bool {
 // none.
 func (t Tool) howLookIsKnown() string {
 	row, ok := tableEntry(t.App, t.rowName())
-	if !ok || row.class != ClassRead || row.looksInputs != nil && !t.takesOnly(row.looksInputs) {
+	if !ok || row.class != ClassRead || !t.takesOnly(row.looksInputs) {
 		return ""
 	}
 	return row.looks
@@ -101,7 +101,7 @@ type looks struct {
 	Known string `json:"known"`
 	// Published is the version of the vendor's own description of its API the row
 	// was held to, for an app whose vendor publishes one, and Inputs the tool's
-	// inputs as they were read. A tool that takes another as it runs is no look
+	// inputs as they were read ([] for one that takes none). A tool that takes another as it runs is no look
 	// (takesOnly) until somebody reads its row again.
 	Published string   `json:"published,omitempty"`
 	Inputs    []string `json:"inputs,omitempty"`
@@ -138,6 +138,8 @@ func (l looks) fault(class Class) string {
 		return "names no page of the vendor's"
 	case !contract.ValidPractice(l.Known):
 		return "doesn't say how we know the tool makes that call"
+	case l.Inputs == nil:
+		return "names no inputs: a look is the tool that was read, with what it takes ([] for one that takes none)"
 	}
 	return ""
 }
