@@ -345,7 +345,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	// it leaves them, and here each text typed is a line of the address they signed for this purchase, or a quantity. Where the
 	// Cards can't be read it isn't a yes.
 	records := req.OwnerAsk == words.OwnerAskEachCall && c.eachCallWhy == eachCallWhyRecords
-	if br, ok := h.mandates.(buyReader); ok && c.toBuy && !unread && (req.Class == mandate.ClassIrreversible || len(c.texts) > 0 || records) {
+	if br, ok := h.mandates.(buyReader); ok && c.toBuy && !unread && (req.Class == mandate.ClassIrreversible || len(c.texts) > 0) {
 		goes, held, err := br.ToBuy(ctx, tenant, *req, c.texts)
 		switch {
 		case err == nil && goes:
