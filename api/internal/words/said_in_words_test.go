@@ -3,6 +3,7 @@ package words
 import (
 	"strings"
 	"testing"
+	"unicode"
 )
 
 // Invariant: a figure its owner gave in words stands beside those words, as a quote and as no part of what KIFF says
@@ -39,5 +40,34 @@ func TestAFigureSaidInWordsStandsBesideThem(t *testing.T) {
 	}
 	if got, want := Of("ja").SaidInWords("一日三回まで", term), "あなたの言葉「一日三回まで」："+term; got != want {
 		t.Errorf("%q; want %q", got, want)
+	}
+}
+
+// Invariant: a figure its owner typed in money is said back as they typed it, sign and all, and no other sign with it
+// Category: truth
+// Attack: a quote brings a sign that a line stands between, or one that reads as a part of KIFF's sentence
+// Refused: of the signs a name has none of, a currency's alone stays in the quote, and in a name not even that
+func TestAQuoteKeepsItsCurrencysSign(t *testing.T) {
+	const term = "€410 in total a day, then calls are refused"
+	for said, want := range map[string]string{
+		"never more than €410 a day in all": `Your words "never more than €410 a day in all": ` + term,
+		"nie mehr als 200 €":                `Your words "nie mehr als 200 €": ` + term,
+		"$5\u202e at “most”; (£3)":          `Your words "$5 at most £3": ` + term,
+	} {
+		if got := Of(EN).SaidInWords(said, term); got != want {
+			t.Errorf("%q; want %q", got, want)
+		}
+	}
+	if got := Of(EN).SaidInWords("€", term); got != "" {
+		t.Errorf("a sign alone says %q", got)
+	}
+	for r := rune(0); r <= unicode.MaxRune; r++ {
+		keeps := Of(EN).SaidInWords("a"+string(r)+"b", "x") != Of(EN).SaidInWords("a b", "x") && Of(EN).SaidInWords("a"+string(r)+"b", "x") != Of(EN).SaidInWords("ab", "x")
+		if keeps && named("a"+string(r)+"b") != "a"+string(r)+"b" && !unicode.Is(unicode.Sc, r) && !strings.ContainsRune("’ʼʻ׳", r) {
+			t.Errorf("%U stays in a quote", r)
+		}
+	}
+	if got := named("€uro shop"); got != "uro shop" {
+		t.Errorf("a name keeps %q", got)
 	}
 }
