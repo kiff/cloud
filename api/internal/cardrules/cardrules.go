@@ -121,6 +121,8 @@ type Kind struct{ Kind, From string }
 type Written struct {
 	Cards []contract.Card
 	Ends  []string
+	// AsksAnyway are the rules that say their tool runs, where KIFF asks before every call of it.
+	AsksAnyway []AsksAnyway
 }
 
 // From is who the Cards are for and what KIFF knows when it writes them.
@@ -234,9 +236,14 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 			out.Cards = append(out.Cards, buyingCard(f, r, idFor(func(h Held) bool { return h.Buys != nil }, "buys"), waitOf(r, wait), to))
 			continue
 		}
+		anyway := asksAnyway(f, r)
+		if anyway != nil {
+			out.AsksAnyway = append(out.AsksAnyway, *anyway)
+		}
 		for i, l := range r.Limits {
-			// Every call asks already, so a figure for each past which it asks says nothing more.
-			if l.Window == Each && l.Past == PastAsks && sharedOf(r, classOf(f, r.action)) == Asks {
+			// Every call asks already, so a figure for each past which it asks says nothing more. Nor does any other, where no
+			// figure would let the tool run: on a Card it would read as one that counts.
+			if l.Window == Each && l.Past == PastAsks && sharedOf(r, classOf(f, r.action)) == Asks || anyway != nil && anyway.opensNothing(l) {
 				continue
 			}
 			all = append(all, &placed{Rule: r, at: i, l: l, wait: mandate.DefaultHoldExpiry})
@@ -623,7 +630,7 @@ func grantOf(f From, r Rule, asks bool) contract.CardGrant {
 // that refuse alone, the question would come back to its agent as a refusal.
 func sharedOf(r Rule, tc tooloutcome.ToolClass) string {
 	switch {
-	case r.EachCall == Asks, tc.Unknown, tc.Class == mandate.ClassMoney && !bounded(r, tc),
+	case r.EachCall == Asks, tc.Unknown, tc.HandsOutEvery && mandate.GatedClass(tc.Class), tc.Class == mandate.ClassMoney && !bounded(r, tc),
 		(tc.Class == mandate.ClassIrreversible || tc.Class == mandate.ClassDelete) && !counted(r):
 		return Asks
 	case len(r.holding()) > 0:
@@ -632,16 +639,73 @@ func sharedOf(r Rule, tc tooloutcome.ToolClass) string {
 	return Runs
 }
 
-// bounded says whether r's figures let its tool move money without asking, as KIFF decides it (mandate.MoneyBounded): a
-// total in the amount, and a bound on each payment, which that total is by itself where KIFF knows the currency.
-func bounded(r Rule, tc tooloutcome.ToolClass) bool {
-	total, each := false, false
-	for _, l := range r.holding() {
-		if _, sum := sumOf(l.Of); sum && l.Per == "" {
-			total, each = total || l.Window != Each, each || l.Window == Each
+// Why KIFF asks before every call of a tool whose rule says that it runs.
+const (
+	WhyLetsIn  = "lets_somebody_in" // each answer carries what lets whoever holds it in
+	WhyUnknown = "not_known"        // KIFF doesn't know what it does
+	WhyMoney   = "moves_money"
+	WhyNoMoney = "no_currency" // it's about money, and says no amount, or none in a currency KIFF knows
+	WhyLasting = "cant_be_undone"
+)
+
+// What would let it run, by itself, inside it.
+const (
+	NeedsTotal = "total" // of its amount, over a time
+	NeedsCount = "count" // of its calls, over a time, and no other figure
+)
+
+// AsksAnyway is one of them: why, and what would let it run, which is nothing where Needs is empty. Unused are the figures of
+// its rule that open nothing, and so aren't on a Card. Whoever drafts asks the owner for no figure but one that Needs says,
+// and tells them of each that was theirs.
+type AsksAnyway struct {
+	Tool   string   `json:"tool"`
+	On     string   `json:"on,omitempty"`
+	Action string   `json:"action"`
+	Why    string   `json:"why"`
+	Needs  []string `json:"needs"`
+	Unused []Limit  `json:"unused,omitempty"`
+}
+
+// opensNothing says that l, past which its tool asks, changes nothing of a tool that no figure lets run. One that counts
+// other tools too may hold them, and stays.
+func (a AsksAnyway) opensNothing(l Limit) bool {
+	return len(a.Needs) == 0 && l.Past == PastAsks && len(l.With) == 0
+}
+
+// asksAnyway is r as one of them, or nil. A purchase isn't: its own rule says when it asks.
+func asksAnyway(f From, r Rule) *AsksAnyway {
+	tc := classOf(f, r.action)
+	if r.EachCall != Runs || r.Purchase != nil || sharedOf(r, tc) != Asks {
+		return nil
+	}
+	a := AsksAnyway{Tool: r.Tool, On: r.On, Action: r.action, Needs: []string{}}
+	switch {
+	case tc.HandsOutEvery:
+		a.Why = WhyLetsIn
+	case tc.Unknown:
+		a.Why = WhyUnknown
+	case tc.Class == mandate.ClassMoney && (tc.Amount == "" || tc.AmountUnit == ""):
+		a.Why = WhyNoMoney
+	case tc.Class == mandate.ClassMoney:
+		a.Why, a.Needs = WhyMoney, []string{NeedsTotal}
+	default:
+		a.Why, a.Needs = WhyLasting, []string{NeedsCount}
+	}
+	for _, l := range r.Limits {
+		if a.opensNothing(l) {
+			a.Unused = append(a.Unused, l)
 		}
 	}
-	return total && (each || tc.AmountUnit != "")
+	return &a
+}
+
+// bounded says whether r's figures let its tool move money without asking, as KIFF decides it (mandate.MoneyBounded): a
+// total in the amount, where KIFF knows its currency. In one it doesn't know, each payment asks, whatever its figures.
+func bounded(r Rule, tc tooloutcome.ToolClass) bool {
+	return tc.AmountUnit != "" && slices.ContainsFunc(r.holding(), func(l Limit) bool {
+		_, sum := sumOf(l.Of)
+		return sum && l.Per == "" && l.Window != Each
+	})
 }
 
 // inAll is why l can't count its other tools together with r's, or "".
