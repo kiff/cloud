@@ -271,7 +271,7 @@ func TestToolListShowsTheCardInTheAmountUnit(t *testing.T) {
 	r.api.card.Cards = []kiffapi.Card{card}
 	got := descriptions(t, r)
 	want := "Refund an order\n\nYour KIFF Card: Card mdt-refunds covers this tool: up to 10.00 EUR per call; " +
-		"a total of 50.00 EUR today; a total of 20 calls in the last hour, shared by every tool this Card covers and by none of your others. " +
+		"a total of 50.00 EUR today; a total of 20 calls in the last hour, of this tool alone: calls to your other tools don't count. " +
 		"A per-action breach can be held for review. Approval still counts fully; a cumulative ceiling needs an explicit Card revision. What is used and left of each total: kiff_card."
 	if got["issue_refund"] != want {
 		t.Errorf("issue_refund:\n got %q\nwant %q", got["issue_refund"], want)
