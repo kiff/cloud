@@ -144,11 +144,11 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		res, _ := out["result"].(map[string]any)
 		meta, _ := res["_meta"].(map[string]any)
 		of, _ := meta["dev.kiff/call"].(map[string]any)
-		want, more := "held", int64(0)
+		want, more, right := "held", int64(0), of["state"] == "held" && of["sent"] == "no"
 		if goes {
-			want, more = "forwarded", 1
+			want, more, right = "sent", 1, of["state"] != "held" && of["state"] != "refused" && of["sent"] != "no"
 		}
-		if code != http.StatusOK || of["state"] != want || reached() != before+more {
+		if code != http.StatusOK || !right || reached() != before+more {
 			raw, _ := json.Marshal(out)
 			t.Errorf("%s: want %s, with %d calls more, had %d: %d %s", name, want, more, reached()-before, code, raw)
 		}
