@@ -154,7 +154,8 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 					deletes[strings.ToLower(g.Action)] = g.Kind == string(mandate.ClassDelete)
 				}
 			}
-			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay")
+			// One its Card may decide hands no checkout to its person.
+			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay") && !g.Purchase.DecidesAlone()
 			// On a Card that doesn't come home, KIFF's ask is a breach it
 			// refuses, unless a Card beside it that comes home covers the call
 			// (withOwnerAsk): then the ask is held. The Card's own count of 0

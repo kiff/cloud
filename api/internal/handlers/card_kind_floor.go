@@ -317,7 +317,7 @@ func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes ma
 			// KIFF's (gate_limit: guard) rather than pointing at a count the
 			// Card doesn't draw.
 			delete(g, "gate_limit")
-			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && decoded && m.OnlyGuardCountsFor(action) {
+			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && decoded && m.OnlyGuardCountsFor(action) && !m.Grants[i].Purchase.DecidesAlone() {
 				g["gate_limit"] = gateLimitGuard
 			}
 			if gv.limit != "" {

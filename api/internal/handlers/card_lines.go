@@ -334,6 +334,7 @@ func withInForceLines(v map[string]any, self *mandate.Mandate, unproved cardTool
 	if json.Unmarshal(b, &shown) != nil {
 		return
 	}
+	askingWhereUnpaid(shown, unproved.unpaid)
 	withKindFloorsBeside(shown, self, classes, beside, now)
 	withOwnLines(shown, unproved, w)
 	dropHomeBeside(shown)
@@ -346,6 +347,24 @@ func withInForceLines(v map[string]any, self *mandate.Mandate, unproved cardTool
 	}
 	gs, _ := v["grants"].([]map[string]any)
 	withShownGrants(gs, jsonObjects(shown["grants"]))
+}
+
+// askingWhereUnpaid words a Card in force that buys by itself, on an account KIFF doesn't pay such a purchase for any more, as
+// what it does now: every purchase asks. The figures that bound only what it decides alone say nothing then, and what its owner
+// signed stands as it is in the Card's own terms.
+func askingWhereUnpaid(shown map[string]any, unpaid func(currency string) bool) {
+	for _, g := range jsonObjects(shown["grants"]) {
+		p, ok := g["purchase"].(map[string]any)
+		if !ok || unpaid == nil || !unpaid(jsonStr(p["currency"])) {
+			continue
+		}
+		if jsonStr(p["mode"]) == mandate.PurchaseAsksAbove {
+			for _, k := range []string{"alone_up_to", "per_day", "per_week", "per_month", "per_hour", "per_day_count"} {
+				delete(p, k)
+			}
+		}
+		p["mode"] = mandate.PurchaseAskEachTime
+	}
 }
 
 // withShownGrants puts each shown grant's display fields (inForceGrantKeys)

@@ -248,7 +248,10 @@ the rule for a computer that no phone paired (below), and that phone says which
 computer asks. Its first yes makes it the computer's phone. A new pairing
 chooses again. Where the approver's sign-in ran out by its time, the computer
 stays with it and gets `403 no_phone_to_ask` with `phone_name`: its person signs
-in again there. A computer paired by another computer, or whose person has no
+in again there. Where somebody signed that phone out, and the person has no other
+that can answer, `phone_name` says which one it was, beside `go_on: add_phone`: to
+sign in again there is the shorter way. A phone that was removed is never named, nor
+is another person's. A computer paired by another computer, or whose person has no
 phone that can answer, gets `403 no_phone_to_ask`.
 
 **What a refusal says about going on.** To a device's session, KIFF's `403` for want of

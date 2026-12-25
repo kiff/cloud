@@ -51,15 +51,44 @@ var buyCounts = map[string]func(*contract.CardPurchase) *int{
 	string(mandate.WindowRollingHour): func(p *contract.CardPurchase) *int { return &p.PerHour },
 }
 
-// buyingCard is the one Card r buys by. Every purchase on it asks, whatever r says of each call: a purchase is paid only on
-// its owner's approval of that one (handlers.PurchaseExec), so one the Card's figures decided would be approved and never
-// paid. And KIFF refuses a purchase past a figure of its rule, always, so a figure past which they're asked is on no Card.
-// The lines say both before they agree.
+// aloneUpTo is the most a purchase of r may cost to go ahead without asking, or 0 where every one asks: they said it runs, up
+// to a figure past which it asks, inside a total over a time, and KIFF pays such a purchase on this account. Past such a Card's
+// totals and counts a purchase asks too, so with one of them said to refuse, every purchase asks and that one is held.
+func aloneUpTo(f From, r Rule) int64 {
+	if r.EachCall != Runs || f.PaysAlone == nil || !f.PaysAlone(r.Purchase.Currency) {
+		return 0
+	}
+	var alone, never, total int64
+	for _, l := range r.Limits {
+		switch {
+		case l.Of == Total && l.Window == Each && l.Past == PastAsks:
+			alone = l.Most
+		case l.Of == Total && l.Window == Each:
+			never = l.Most
+		case l.Past != PastAsks:
+			return 0
+		case l.Of == Total && (total == 0 || l.Most < total):
+			total = l.Most
+		}
+	}
+	if alone > total || never > 0 && never <= alone {
+		return 0
+	}
+	return alone
+}
+
+// buyingCard is the one Card r buys by. It buys by itself only as aloneUpTo says; otherwise every purchase on it asks,
+// whatever r says of each call: one the Card's figures decided would be approved and never paid. And where every purchase
+// asks, KIFF refuses one past a figure of its rule, so a figure past which they're asked is on no such Card. The lines say
+// all of it before they agree.
 func buyingCard(f From, r Rule, id string, wait time.Duration, deliverTo *contract.CardAddress) contract.Card {
 	p := &contract.CardPurchase{Mode: mandate.PurchaseAskEachTime, Currency: r.Purchase.Currency, Ways: slices.Clone(r.Purchase.Ways),
 		Categories: slices.Clone(r.Purchase.Categories), DeliverTo: deliverTo}
+	if p.AloneUpTo = aloneUpTo(f, r); p.AloneUpTo > 0 {
+		p.Mode = mandate.PurchaseAsksAbove
+	}
 	for _, l := range r.Limits {
-		if l.Past == PastAsks {
+		if l.Past == PastAsks && (p.AloneUpTo == 0 || l.Window == Each) {
 			continue
 		}
 		if at := buyCounts[l.Window]; l.Of == Count && at != nil {
@@ -75,23 +104,29 @@ func buyingCard(f From, r Rule, id string, wait time.Duration, deliverTo *contra
 }
 
 // buysOf reads a Card that buys, or says no rule makes it: one with a figure beside its purchase rule's own, another tool,
-// or a term no rule has (a price rule, more addresses, a buyer, an invoice, who it buys as, buying without asking).
+// or a term no rule has (a price rule, more addresses, a buyer, an invoice, who it buys as, buying inside its totals with no
+// figure past which it asks).
 func buysOf(m mandate.Mandate, totals int) (Held, bool) {
 	if len(m.Grants) != 1 || totals > 0 || !m.ComesHome() {
 		return Held{}, false
 	}
 	g := m.Grants[0]
 	p := g.Purchase
-	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" || p.DecidesAlone() || p.AloneUpTo != 0 {
+	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" || (p.Mode != mandate.PurchaseAskEachTime && p.Mode != mandate.PurchaseAsksAbove) || (p.Mode == mandate.PurchaseAsksAbove) != (p.AloneUpTo > 0) {
 		return Held{}, false
 	}
 	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo}
+	past := PastRefused
 	add := func(of, window, currency string, most int64) {
 		if most > 0 {
-			b.Limits = append(b.Limits, Limit{Of: of, Most: most, Currency: currency, Window: window, Past: PastRefused})
+			b.Limits = append(b.Limits, Limit{Of: of, Most: most, Currency: currency, Window: window, Past: past})
 		}
 	}
 	add(Total, Each, p.Currency, p.PerPurchase)
+	if p.AloneUpTo > 0 {
+		past = PastAsks // past its totals and its counts too (mandate.PurchaseAsksAbove)
+		add(Total, Each, p.Currency, p.AloneUpTo)
+	}
 	add(Total, string(mandate.WindowCalendarDay), p.Currency, p.PerDay)
 	add(Total, string(mandate.WindowRollingWeek), p.Currency, p.PerWeek)
 	add(Total, Month, p.Currency, p.PerMonth)

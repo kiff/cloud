@@ -140,6 +140,9 @@ func isUnproved(unproved map[string]bool, action string) bool {
 type cardTools struct {
 	unproved map[string]bool
 	amounts  map[string]string
+	// unpaid says that KIFF doesn't pay what a Card of the account decides by itself in a currency. Nil where the Card at hand
+	// can't say that it buys alone (prepareCard).
+	unpaid func(currency string) bool
 }
 
 // toolsOf is cardTools from the account's classes, read or not: unread, every

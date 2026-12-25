@@ -112,6 +112,10 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 	pay := mandate.Amount{Arg: tc.Amount, Unit: tc.AmountUnit}
 	if class == mandate.ClassMoney && (v.gate == gateAsks || v.gate == gateLimits) {
 		switch {
+		case g.Purchase.DecidesAlone():
+			// Its purchase rule decides, and not the opening: inside its
+			// figures a purchase goes by itself, and its line says when one asks.
+			v.gate = gateLimits
 		case mandate.MoneyBounded(m, g, pay, beside, now, false):
 			v.gate = gateLimits
 		case mandate.MoneyBounded(m, g, pay, beside, now, true):
@@ -424,6 +428,9 @@ func shownMandate(card map[string]any) (mandate.Mandate, bool) {
 				return mandate.Mandate{}, false
 			}
 			gr.PerAction = append(gr.PerAction, mandate.PerActionLimit{Quantity: q, Max: int64(jsonNumber(p["max"]))})
+		}
+		if p, ok := g["purchase"].(map[string]any); ok {
+			gr.Purchase = &mandate.PurchaseRule{Mode: jsonStr(p["mode"])} // who decides its calls
 		}
 		m.Grants = append(m.Grants, gr)
 	}

@@ -50,6 +50,33 @@ func TestTheFirstPurchaseAtAShopAsks(t *testing.T) {
 	}
 }
 
+// Invariant: a Card decides by itself up to the figure its owner signed, and one over it waits for them
+// Category: money
+// Attack: a purchase of one cent more than its figure, at a shop bought from before and inside every other limit
+// Refused: held for its owner, asked alone and as it's decided, with nothing approved; the figure itself is decided
+func TestACardDecidesUpToItsFigureAndNotACentMore(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	for name, c := range map[string]struct {
+		under int64 // how far the figure is under what the purchase may charge
+		want  error
+	}{"over": {1, ErrOutsideLimits}, "at": {0, nil}} {
+		one := newCase(t, "pc_"+name)
+		limits := Limits{AloneUpTo: one.Price.Max - c.under}
+		if err := s.Alone(ctx, one, limits); !errors.Is(err, c.want) {
+			t.Errorf("%s its figure, asked: %v, want %v", name, err, c.want)
+		}
+		err := s.Decide(ctx, one.Tenant, one.CaseID, 1, open(t, s, one), Decision{By: ByCardLimits, Card: one.Card, Limits: limits})
+		var state string
+		if q := s.Pool.QueryRow(ctx, `SELECT state FROM purchase.cases WHERE case_id = $1`, one.CaseID).Scan(&state); q != nil {
+			t.Fatal(q)
+		}
+		if !errors.Is(err, c.want) || (state == "approved") != (c.want == nil) {
+			t.Errorf("%s its figure, decided: %v and %s, want %v", name, err, state, c.want)
+		}
+	}
+}
+
 // Invariant: what Cards decide in a day stays inside KIFF's own stop, an account's and everybody's, and past it the owner is asked
 // Category: money
 // Attack: two purchases at once for the last of the day, on two Cards or two accounts; a purchase in another currency

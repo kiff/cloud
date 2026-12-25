@@ -901,6 +901,11 @@ func cardChangedCode(err error) string {
 	return "card_revised"
 }
 
+// unpaidFor says in which currencies KIFF doesn't pay what a Card of tenantID decides by itself.
+func (h *MandatesHandler) unpaidFor(tenantID string) func(currency string) bool {
+	return func(currency string) bool { return h.cardPays == nil || !h.cardPays(tenantID, currency) }
+}
+
 // prepareCard turns a Card body into the Card to issue, checked as
 // issuing checks it: its terms, its holder, and the domain's action
 // contracts. It returns the status and message of a refusal. Issuing and
@@ -917,7 +922,7 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 		return mandate.Mandate{}, http.StatusBadRequest, "a total for some actions (actions) isn't taken yet: send the total for every call"
 	}
 	for _, g := range m.Grants {
-		if g.Purchase.DecidesAlone() && (h.cardPays == nil || !h.cardPays(tenantID, g.Purchase.Currency)) {
+		if g.Purchase.DecidesAlone() && h.unpaidFor(tenantID)(g.Purchase.Currency) {
 			return mandate.Mandate{}, http.StatusBadRequest, g.Action + "'s purchase rule: mode " + g.Purchase.Mode +
 				" buys without asking, and KIFF doesn't pay such a purchase in " + g.Purchase.Currency + " yet, so no Card says it; send mode " + mandate.PurchaseAskEachTime
 		}
@@ -1300,6 +1305,7 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 		// totals. The apps and Coach read the Card the owner signed from these,
 		// never from the raw terms alone.
 		// Read beside the account's other Cards in force, as a call is decided.
+		unproved.unpaid = h.unpaidFor(tenantID)
 		withInForceLines(v, &m, unproved, classes, wordsIn(replyLanguage(r)), ms, now)
 		v["counted"] = h.counted(r, tenantID, profiles, v["grants"].([]map[string]any))
 		if withUse {
@@ -1719,7 +1725,9 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		// The Card as the owner signed it, in KIFF's words: its purchase rule
 		// included, which its limits alone don't say.
 		shown := mandateView(m, now)
-		withInForceLines(shown, &m, toolsOf(classes, classesRead), classes, wordsIn(replyLanguage(r)), ms, now)
+		read := toolsOf(classes, classesRead)
+		read.unpaid = h.unpaidFor(tenantID)
+		withInForceLines(shown, &m, read, classes, wordsIn(replyLanguage(r)), ms, now)
 		if l, ok := shown["lines"]; ok {
 			card["lines"] = l
 		}
