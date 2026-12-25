@@ -752,9 +752,13 @@ func recipientBound(m Mandate, req Request, now time.Time) bool {
 // day's total, bounds it as one Card holding both would. Then a money call
 // runs within those bounds on its own, as the Cards say, and over either it
 // is outside them. A call count alone never bounds money: it says nothing of
-// how much. No covering Card is
-// false.
+// how much, and neither does a figure in a currency nobody knows the call to
+// be in (Request.AmountUnit): 50 of another isn't the 50 they signed. No
+// covering Card is false.
 func BoundedMoney(ms []Mandate, req Request, now time.Time) bool {
+	if req.AmountUnit == "" {
+		return false
+	}
 	n, perAction, total := 0, false, false
 	for _, m := range ms {
 		if !appliesTo(m, req) || !m.Active(now) {

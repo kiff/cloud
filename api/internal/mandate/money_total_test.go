@@ -94,6 +94,17 @@ func TestAWeeksTotalLetsPaymentsRunInsideIt(t *testing.T) {
 	if !mandate.BoundedMoney(one(both), moneyAsk(2000), base) {
 		t.Error("ten a day and €200 a week: not bounded")
 	}
+	// Nor does a limit on each payment, beside a total or a count, bound one in a currency nobody knows.
+	for name, more := range map[string]mandate.Aggregate{"a total": both.Aggregates[0], "a count": {Quantity: count, Limit: 10, Window: mandate.WindowCalendarDay}} {
+		each := weekly("c", home, 0, total(more), func(m *mandate.Mandate) {
+			m.Grants[0].PerAction = []mandate.PerActionLimit{{Quantity: both.Aggregates[0].Quantity, Max: 5000}}
+		})
+		for unit, want := range map[string]bool{"EUR": true, "": false} {
+			if got := mandate.BoundedMoney(one(each), in(unit), base); got != want {
+				t.Errorf("€50 each beside %s, the payment in %q: bounded %v, want %v", name, unit, got, want)
+			}
+		}
+	}
 	for name, req := range map[string]mandate.Request{"can't be read": unread, "isn't on the payment": none} {
 		if mandate.BoundedMoney(one(both), req, base) {
 			t.Errorf("an amount that %s is bounded by the count beside the total", name)

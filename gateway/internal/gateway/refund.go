@@ -313,6 +313,12 @@ func (a *agent) gate(t Tool) *thune.Gate {
 	return &thune.Gate{Store: a.g.Thune, Reader: caseReader{a: a, t: t}, Calls: ThuneCalls{Store: a.g.Store}, Lease: a.g.lease()}
 }
 
+// knowsCurrency says whether a call checkUnit let through is known to be in its Card's currency: it says so (saysCurrency), or it's
+// a refund that goes through thune, whose case reads its charge's and refuses any other before anything is decided.
+func (a *agent) knowsCurrency(t Tool, callArgs json.RawMessage) bool {
+	return t.saysCurrency(callArgs) || a.governsRefund(t) && t.AmountUnit != ""
+}
+
 // caseIdentity is the refund's identity and ask, from the call and the
 // processor; why says what couldn't be read.
 func (a *agent) caseIdentity(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any) (thune.Identity, thune.Ask, string) {

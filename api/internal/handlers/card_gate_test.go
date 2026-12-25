@@ -764,12 +764,18 @@ func TestAMoneyGateNamesTheOwnersMissingFigure(t *testing.T) {
 		if v := gate(money, c[0], c[1:]...); v.gate != gateLimits || v.why != "" {
 			t.Errorf("a total alone %s, signed now: %+v, want limits", why, v)
 		}
-		// The connection names no currency for the amount: each asks, and a limit on each payment is what's missing.
+		// The connection names no currency for the amount: each asks, and no figure is missing, since none would bound it.
 		unnamed := money
 		unnamed.AmountUnit = ""
-		if v := gate(unnamed, c[0], c[1:]...); v.gate != gateAsks || v.why != gateWhyNoOwnerFigures || v.limit != gateLimitPerCall {
-			t.Errorf("a total alone %s, no currency known: %+v, want asks, per_call", why, v)
+		if v := gate(unnamed, c[0], c[1:]...); v.gate != gateAsks || v.why != "" || v.limit != "" {
+			t.Errorf("a total alone %s, no currency known: %+v, want asks", why, v)
 		}
+	}
+	// Nor does a limit on each payment beside the total: 50 of a currency nobody read isn't the 50 they signed.
+	unnamed := money
+	unnamed.AmountUnit = ""
+	if v := gate(unnamed, card("c", true, true, total("refund"))); v.gate != gateAsks || v.why != "" || v.limit != "" || v.within != nil {
+		t.Errorf("both limits, no currency known: %+v, want asks", v)
 	}
 	if v := gate(money, card("c", true, true, total("refund"))); v.gate != gateLimits || v.why != "" || v.limit != "" {
 		t.Errorf("a total for this action: %+v", v)

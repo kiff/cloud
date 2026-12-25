@@ -189,11 +189,12 @@ func (t Tool) saysCurrency(callArgs json.RawMessage) bool {
 
 // EveryCallSaysCurrency says whether each of the tool's calls is known to be in
 // the Card's currency (gateway.tools.amount_unit_said): a lookup reads it, the
-// connection fixes it, or the tool requires it, which KIFF holds each call to
-// (missingCurrency). Only then does a total in money read, before it's signed,
-// as enough by itself.
+// connection fixes it, a refund's case reads its charge's (knowsCurrency), or the
+// tool requires it, which KIFF holds each call to (missingCurrency). Only then
+// does a payment read, before it's signed, as one that runs within a Card's
+// figures.
 func (t Tool) EveryCallSaysCurrency() bool {
-	return t.saysCurrency(nil) || t.requiredCurrency() != ""
+	return t.saysCurrency(nil) || t.requiredCurrency() != "" || t.Case != nil && !t.ReadOnly && t.AmountArg != "" && t.AmountUnit != ""
 }
 
 // missingCurrency is the currency argument t requires and a call leaves out, or

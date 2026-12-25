@@ -313,8 +313,7 @@ func (m Mandate) HoldsCallsOf(action string) bool {
 // the call would run within its figures once signed again under those words
 // (the served reason signed_before_within).
 func MoneyBounded(card Mandate, g Grant, pay Amount, beside []Mandate, now time.Time, assumeWithin bool) bool {
-	b := MoneyBoundsOf(card, g, pay, beside, now, assumeWithin)
-	return b.Opens && b.PerCall && b.Total
+	return MoneyBoundsOf(card, g, pay, beside, now, assumeWithin).bound(pay)
 }
 
 // MoneyBounds is what MoneyBoundsOf read: whether every Card covering the
@@ -324,6 +323,10 @@ func MoneyBounded(card Mandate, g Grant, pay Amount, beside []Mandate, now time.
 type MoneyBounds struct {
 	Opens, PerCall, Total bool
 }
+
+// bound says whether b holds a payment carried as pay: opened, with both bounds, in a currency that's known, as BoundedMoney
+// asks of a call.
+func (b MoneyBounds) bound(pay Amount) bool { return b.Opens && b.PerCall && b.Total && pay.Unit != "" }
 
 // MoneyBoundsOf is MoneyBounded's one read, kept whole: it says which bound
 // is missing (the served reason no_owner_figures), from the same Cards and
@@ -340,8 +343,7 @@ func MoneyOpeningBounded(card Mandate, g Grant, o Opening, pay Amount, beside []
 	if o.Argument != "" {
 		call.ClassArgs = map[string]string{o.Argument: o.Value}
 	}
-	b := moneyBoundsFor(card, g, []Request{call}, pay, beside, now, false)
-	return b.Opens && b.PerCall && b.Total
+	return moneyBoundsFor(card, g, []Request{call}, pay, beside, now, false).bound(pay)
 }
 
 // moneyBoundsFor is MoneyBoundsOf for the given calls of g's action.
