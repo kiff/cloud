@@ -38,9 +38,15 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 	pool, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
+	// A change that reaches nobody, so that its Card lets it go.
+	const label = "ACMECRM_ADD_LABEL"
+	tools := filepath.Join(t.TempDir(), "tools.json")
+	if err := os.WriteFile(tools, []byte(`[{"name":"`+label+`","inputSchema":{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	relay, other := freeAddr(t), freeAddr(t)
-	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken)
-	start(t, toolBin, nil, "http://"+other+"/calls", "-addr", other)
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", tools)
+	start(t, toolBin, nil, "http://"+other+"/calls", "-addr", other, "-tools", tools)
 	base := "http://" + relay + "/mcp/" + tenantID + "/"
 
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
@@ -64,12 +70,12 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 		agents[a] = key(map[string]any{"label": a, "agent_id": a, "roles": []string{"gateway_agent"}})
 		// Each taf has a connection of its own to the relay's app, and one to the other server's.
 		url := base + "grt_" + a
-		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "said_" + a, "url": url, "tool": "update_client",
-			"mode": "relay", "credential": relayToken, "audience": url, "idempotency_argument": "idempotency_key", "app": "said"}); code != http.StatusCreated {
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "said_" + a, "url": url, "tool": label, "vendor_tool": label,
+			"mode": "relay", "credential": relayToken, "audience": url, "idempotency_argument": "op", "app": "acmecrm"}); code != http.StatusCreated {
 			t.Fatalf("connect the relay's: %d %v", code, out)
 		}
-		if code, out := call(t, http.MethodPost, gw+"/v1/connections", owner, map[string]any{"name": "cut_" + a, "url": "http://" + other + "/", "tool": "update_client",
-			"mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "idempotency_key", "app": "cut"}); code != http.StatusCreated {
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", owner, map[string]any{"name": "cut_" + a, "url": "http://" + other + "/", "tool": label, "vendor_tool": label,
+			"mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "op", "app": "othercrm"}); code != http.StatusCreated {
 			t.Fatalf("connect the other's: %d %v", code, out)
 		}
 		// The person says that it's an ordinary change, as they read it on its Card.
@@ -131,7 +137,7 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 		tool, addr string
 		happened   bool
 	}{{"said", relay, false}, {"cut", other, true}} {
-		args := map[string]any{"id": "lost-" + c.tool + "-1", "email": "a@example.com"}
+		args := map[string]any{"id": "lost-" + c.tool + "-1", "label": "vip"}
 		if state, _, text := change("agt_first", c.tool, c.tool+"-1", args); state != "unknown" {
 			t.Fatalf("%s: the first is kept as %q: %s", c.tool, state, text)
 		}
@@ -140,7 +146,7 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 			t.Fatalf("%s: asked of a change nobody asked for again: %v", c.tool, waiting)
 		}
 		// Another change goes at once.
-		if state, _, text := change("agt_second", c.tool, c.tool+"-other", map[string]any{"id": args["id"], "email": "b@example.com"}); state != "forwarded" {
+		if state, _, text := change("agt_second", c.tool, c.tool+"-other", map[string]any{"id": args["id"], "label": "late"}); state != "forwarded" {
 			t.Fatalf("%s: another change is %q: %s", c.tool, state, text)
 		}
 		before++

@@ -78,18 +78,21 @@ type refunds struct {
 	// process, each with its KIFF-Sealed-Release ("" if none came).
 	fillsMu sync.Mutex
 	fills   []string
-	// lost are the clients whose update already lost its answer once (losesAnswer).
+	// lost are the records whose label already lost its answer once (losesAnswer).
 	lost sync.Map
 }
 
-// losesAnswer says that this call does its work and its answer is lost: the first update of a client whose id starts with how.
+// addsLabel names a tool from -tools that puts a label on a record: a plain change that reaches nobody.
+func addsLabel(name string) bool { return strings.HasSuffix(name, "_ADD_LABEL") }
+
+// losesAnswer says that this call does its work and its answer is lost: the first label on a record whose id starts with how.
 // "lost-said-…" is answered as a relay says that its app's answer was lost, and "lost-cut-…" by a connection that closes.
 func (r *refunds) losesAnswer(name, how string, args json.RawMessage) bool {
 	var a struct {
 		ID string `json:"id"`
 	}
 	_ = json.Unmarshal(args, &a)
-	if name != "update_client" || !strings.HasPrefix(a.ID, how) {
+	if !addsLabel(name) || !strings.HasPrefix(a.ID, how) {
 		return false
 	}
 	_, before := r.lost.LoadOrStore(a.ID, true)
@@ -358,13 +361,6 @@ func (r *refunds) invoiceTool(name string, args json.RawMessage) (json.RawMessag
 		return read(clients), true
 	case "update_client":
 		log.Printf("update_client %s", args)
-		if r.losesAnswer(name, "lost-said-", args) {
-			out, _ := json.Marshal(map[string]any{
-				"content": []any{map[string]any{"type": "text", "text": "Sent, but its answer was lost."}}, "isError": true,
-				"structuredContent": map[string]any{"refused_by": contract.RefusedByConnection, "code": contract.CodeAnswerLost, "sent": contract.SentUnknown},
-			})
-			return out, true
-		}
 		return mcp.TextResult("Updated "+a.ID, false), true
 	case "send_client_invoice", "change_client_invoice_status":
 		n := r.sent.Add(1)
@@ -385,6 +381,17 @@ func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage)
 	if name == "get_transport_echo" {
 		// A tool error that quotes the control transport it was called with.
 		return nil, &mcp.RPCError{Code: -32000, Message: "the call carried " + r.transport}
+	}
+	if addsLabel(name) {
+		log.Printf("%s %s", name, args)
+		if r.losesAnswer(name, "lost-said-", args) {
+			out, _ := json.Marshal(map[string]any{
+				"content": []any{map[string]any{"type": "text", "text": "Sent, but its answer was lost."}}, "isError": true,
+				"structuredContent": map[string]any{"refused_by": contract.RefusedByConnection, "code": contract.CodeAnswerLost, "sent": contract.SentUnknown},
+			})
+			return out, nil
+		}
+		return mcp.TextResult("Labelled.", false), nil
 	}
 	if out, ok := r.invoiceTool(name, args); ok {
 		return out, nil
