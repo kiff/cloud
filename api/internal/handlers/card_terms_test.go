@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"slices"
@@ -8,8 +9,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
@@ -157,5 +160,63 @@ func TestTheTermsOfADraftAreSaidByCard(t *testing.T) {
 	none := map[string]any{}
 	if withTermsByCard(none, cards, terms); none["terms"] != nil {
 		t.Errorf("nothing drawn: %v", none["terms"])
+	}
+}
+
+// Invariant: a line marked as the assistant's idea stands where its tool's calls go, whatever KIFF knows of the tool
+// Category: truth, and the yes
+// Attack: the tools of a connection that waits for its yes aren't in KIFF yet, or each call of one hands out access, and a taf
+// that asks before each click, or before it pays past a figure, reads "Can't: Coach's suggestion: Fill in and click on a page"
+// Refused: what asks says that it asks; only what's refused stands under "Can't"
+func TestAMarkedToolThatAsksIsNeverUnderCant(t *testing.T) {
+	t.Parallel()
+	yaml := strings.Replace(browserPayYAML, "  - name: browse_pay_vqdf\n", "  - name: browse_act_vqdf\n    allowed_states: [requested]\n    required_permissions: [tools.call]\n    risk: low\n    approval: never\n    executor: cloud.proxy\n  - name: browse_pay_vqdf\n", 1)
+	pay := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true}
+	act := tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true}
+	every := tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true}
+	unknown := tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
+	money := func(most int, window string) map[string]any {
+		return map[string]any{"of": "sum(total)", "most": most, "currency": "EUR", "window": window, "past": "asks"}
+	}
+	for name, classes := range map[string]classedTools{
+		"known": {"browse_act_vqdf": act, "browse_pay_vqdf": pay}, "of no kind KIFF knows": {"browse_act_vqdf": unknown, "browse_pay_vqdf": pay}, "each call hands out": {"browse_act_vqdf": every, "browse_pay_vqdf": pay},
+	} {
+		r := newDraftRigOn(t, gatewayDomainSource{stubDomainSource{yaml: yaml}}, WithMandatesToolTitles(classes),
+			WithMandatesPurchaseCountry(func(context.Context, string) (purchase.Availability, error) {
+				return purchase.Availability{Available: true, Country: "FR"}, nil
+			}),
+			WithMandatesCardPays(func(_, currency string) bool { return currency == "EUR" }))
+		send := func(id auth.Identity, path string, body map[string]any) map[string]any {
+			t.Helper()
+			rr := do(t, r.mux, id, http.MethodPost, path, body)
+			var d map[string]any
+			if err := json.Unmarshal(rr.Body.Bytes(), &d); err != nil || rr.Code/100 != 2 {
+				t.Fatalf("%s: %s: %d %s", name, path, rr.Code, rr.Body)
+			}
+			return d
+		}
+		d := send(agentKey("setup-agent", ""), "/v1/me/agent-drafts", map[string]any{"agent_id": "shop", "label": "Shop",
+			"actions": []any{map[string]any{"tool": "act", "action": "browse_act_vqdf"}, map[string]any{"tool": "buy", "action": "browse_pay_vqdf"}},
+			"rules": []any{map[string]any{"tool": "act", "each_call": "asks"},
+				map[string]any{"tool": "buy", "each_call": "runs", "limits": []any{money(3000, "each"), money(20000, "rolling_7d")},
+					"purchase": map[string]any{"currency": "EUR", "ways": []any{"card_on_page"}, "categories": []any{"stationery_stores_office_and_school_supply_stores"}}}}})
+		d = send(admin(), "/v1/me/agent-drafts/"+fmtAny(d["id"])+"/complete", map[string]any{"version": d["version"],
+			"suggested":  []any{map[string]any{"tool": "act"}, map[string]any{"tool": "buy", "limit": 1}},
+			"deliver_to": map[string]any{"line1": "14 Rue des Lilas", "postal_code": "69003", "city": "Lyon", "country": "FR"}})
+		marked := 0
+		for _, l := range jsonObjects(d["category_lines"]) {
+			if l["category"] == "limit" {
+				t.Logf("%s: %s: %s", name, l["group"], l["words"])
+			}
+			if l["suggested"] == true {
+				marked++
+				if l["group"] == "cant" {
+					t.Errorf("%s: %q stands under what it can't do", name, l["words"])
+				}
+			}
+		}
+		if marked != 2 {
+			t.Errorf("%s: %d marked lines, want the tool's and the week's: %v", name, marked, d["category_lines"])
+		}
 	}
 }

@@ -161,7 +161,7 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 				}
 				t.Limits = append(t.Limits, one)
 			}
-			if b := holds[0].Buys; b != nil {
+			if b := holds[0].Buys; b != nil && g.Purchase != nil {
 				p := b.Purchase
 				t.Purchase = &p
 				if b.DeliverTo != nil {

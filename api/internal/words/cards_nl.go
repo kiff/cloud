@@ -133,6 +133,7 @@ func init() {
 		PerDayBuys:            func(amount string) string { return "tot " + amount + " per dag" },
 		PerWeekBuys:           func(amount string) string { return "tot " + amount + " in elke periode van 7 dagen" },
 		PerMonthBuys:          func(amount string) string { return "tot " + amount + " in elke periode van 30 dagen" },
+		FillsInToBuy:          "om te kopen vult hij zelf velden in en klikt hij op de pagina's van de winkel, maar bij een formulier dat om je gegevens vraagt, vraagt hij het je",
 		BuysAloneUpTo:         func(amount string) string { return "Koopt tot " + amount + " per aankoop zonder het je te vragen" },
 		PurchasePastAsks:      "boven een van deze grenzen vraagt het je elke keer",
 		PurchaseNewShop:       "de eerste keer bij een winkel waar je nog niet hebt gekocht, vraagt het je",

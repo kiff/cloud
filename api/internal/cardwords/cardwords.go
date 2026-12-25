@@ -140,6 +140,9 @@ type Purchase struct {
 	// invoices say, each one line as typed (BuyerLine, InvoiceLine); empty
 	// when the rule has none.
 	Buyer, Invoice string
+	// FillsIn: the Card holds the tool that fills in and clicks on the shop's pages under this purchase's yes
+	// (mandate.Grant.FillsIn).
+	FillsIn bool
 	// Ways are the ways the rule lets a purchase be paid, in the owner's
 	// order (mandate.PurchaseWays' names); empty when it names none.
 	Ways []string
@@ -910,6 +913,9 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 	switch p.Mode {
 	case mandate.PurchaseAsksAbove:
 		parts = append(parts, w.BuysAloneUpTo(money(p.AloneUpTo)))
+		if p.FillsIn {
+			parts = append(parts, w.FillsInToBuy)
+		}
 	case mandate.PurchaseAskEachTime:
 		parts = append(parts, w.BuysAsks)
 	case mandate.PurchaseWithinLimits:

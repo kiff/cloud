@@ -1,0 +1,94 @@
+package mandate
+
+import (
+	"context"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/kiff/cloud/contract"
+)
+
+// A purchase that goes by itself needs the shop's pages first: something is chosen and put in a cart. A Card whose owner lets
+// it buy up to a figure may hold that beside its pay, for the pages of that pay's own connection. So it ends with the Card, and
+// where the Card asks for each purchase, each of those calls asks too.
+
+// FillsIn is the tool whose calls go under g's purchase, or "": the one that fills in and clicks on the pages of the
+// connection g pays by, where g lets any purchase go without its owner.
+func (g Grant) FillsIn() string {
+	if !g.Purchase.DecidesAlone() {
+		return ""
+	}
+	return contract.ActBesidePay(g.Action)
+}
+
+// FillsToBuy says whether m holds action as what its purchases need: granted beside the pay it's for, with no limit or kind of
+// its own but KIFF's ceiling, and open to what can't be undone, so that what a purchase doesn't need asks and isn't refused.
+func (m Mandate) FillsToBuy(action string) bool {
+	if action == "" || slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool { return !a.Guard() }) || !slices.ContainsFunc(m.Grants, func(g Grant) bool { return g.FillsIn() == action }) {
+		return false
+	}
+	held := false
+	for _, g := range m.Grants {
+		if g.Action != action {
+			continue
+		}
+		if held = g.OpensClass(ClassIrreversible); !held || len(g.PerAction) > 0 || g.Kind != "" || g.Purchase != nil {
+			return false
+		}
+	}
+	return held
+}
+
+// ToBuy says whether req, a call that does no more than a purchase needs and types texts, goes under a purchase's yes: every
+// Card in force for it holds it so, and each text is of the delivery address that Card's owner signed. held says whether any
+// of them does: there a text that isn't of it asks, whatever else would let the call go.
+func ToBuy(ms []Mandate, req Request, texts []string, now time.Time) (goes, held bool) {
+	goes = true
+	for _, m := range ms {
+		if !appliesTo(m, req) || !m.Active(now) {
+			continue
+		}
+		fills := m.FillsToBuy(req.Action)
+		held = held || fills
+		goes = goes && fills && !slices.ContainsFunc(texts, func(t string) bool { return !m.deliversTo(t) })
+	}
+	return goes && held, held
+}
+
+// deliversTo says whether text is one line of an address m's purchases go to, compared whole.
+func (m Mandate) deliversTo(text string) bool {
+	plain := func(s string) string { return strings.Join(strings.Fields(s), " ") }
+	if text = plain(text); text == "" {
+		return false
+	}
+	for _, g := range m.Grants {
+		if g.FillsIn() == "" {
+			continue
+		}
+		to := g.Purchase.DeliverAlso
+		if g.Purchase.DeliverTo != nil {
+			to = append([]DeliveryAddress{*g.Purchase.DeliverTo}, to...)
+		}
+		for _, a := range to {
+			if slices.ContainsFunc([]string{a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region, a.Country}, func(s string) bool { return strings.EqualFold(plain(s), text) }) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// ToBuy is ToBuy over the Cards of req's subject. An error is never a yes.
+func (a *Authorizer) ToBuy(ctx context.Context, tenantID string, req Request, texts []string) (goes, held bool, err error) {
+	if a == nil {
+		return false, false, nil
+	}
+	ms, err := a.store.ForSubject(ctx, tenantID, req.Subject)
+	if err != nil {
+		return false, false, fmt.Errorf("%w: load mandates: %v", ErrUsageUnavailable, err)
+	}
+	goes, held = ToBuy(ms, req, texts, a.now())
+	return goes, held, nil
+}

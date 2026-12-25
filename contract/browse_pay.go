@@ -1,6 +1,9 @@
 package contract
 
-import "regexp"
+import (
+	"regexp"
+	"strings"
+)
 
 // BrowsePay is the connection server's call that pays a checkout, by its own
 // name. A hosted browser's grant serves it as BrowsePay alone or with the
@@ -25,6 +28,15 @@ var (
 // never described, opened no case, and was held as a plain money call).
 func IsBrowsePay(tool string) bool {
 	return browsePayName.MatchString(tool)
+}
+
+// ActBesidePay is the tool that fills in and clicks on the pages of the browser connection pay is of: the grant's mark at the
+// end of both is one connection's. "" for a pay that names none.
+func ActBesidePay(pay string) string {
+	if !IsBrowsePay(pay) {
+		return ""
+	}
+	return "browse_act" + strings.TrimPrefix(pay, BrowsePay)
 }
 
 // LooksBrowsePay says tool is named like the browser's pay ("browse_pay", or

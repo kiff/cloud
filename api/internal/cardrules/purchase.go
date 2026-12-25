@@ -27,6 +27,19 @@ type Buys struct {
 	Purchase
 	Limits    []Limit
 	DeliverTo *mandate.DeliveryAddress
+	// FillsIn is the tool that fills in and clicks on the shop's pages under its purchases' yes, or "" (mandate.Grant.FillsIn).
+	FillsIn string
+}
+
+// fillsToBuy says whether r goes under a purchase of rules: it runs, with no figure or kind of its own, and is the page tool
+// of the very connection a purchase pays by, where that one goes by itself. Anything else KIFF doesn't know asks, as ever.
+func fillsToBuy(f From, rules []Rule, r Rule) bool {
+	if _, said := f.Kinds[r.action]; said || r.EachCall != Runs || r.Purchase != nil || len(r.holding()) > 0 {
+		return false
+	}
+	return slices.ContainsFunc(rules, func(p Rule) bool {
+		return p.Purchase != nil && contract.ActBesidePay(p.action) == r.action && aloneUpTo(f, p) > 0
+	})
 }
 
 // Month is the longest time a total on buying is over: the last 30 days. No other limit has it.
@@ -81,7 +94,9 @@ func aloneUpTo(f From, r Rule) int64 {
 // whatever r says of each call: one the Card's figures decided would be approved and never paid. And where every purchase
 // asks, KIFF refuses one past a figure of its rule, so a figure past which they're asked is on no such Card. The lines say
 // all of it before they agree.
-func buyingCard(f From, r Rule, id string, wait time.Duration, deliverTo *contract.CardAddress) contract.Card {
+//
+// fills is the rule of the page tool that goes under its yes, or nil.
+func buyingCard(f From, r Rule, id string, wait time.Duration, deliverTo *contract.CardAddress, fills *Rule) contract.Card {
 	p := &contract.CardPurchase{Mode: mandate.PurchaseAskEachTime, Currency: r.Purchase.Currency, Ways: slices.Clone(r.Purchase.Ways),
 		Categories: slices.Clone(r.Purchase.Categories), DeliverTo: deliverTo}
 	if p.AloneUpTo = aloneUpTo(f, r); p.AloneUpTo > 0 {
@@ -100,22 +115,31 @@ func buyingCard(f From, r Rule, id string, wait time.Duration, deliverTo *contra
 			}
 		}
 	}
-	return newCard(f, id, PastAsks, wait, []contract.CardGrant{{Action: r.action, Opens: []contract.CardOpening{{Class: mandate.ClassMoney}}, Purchase: p}})
+	grants := []contract.CardGrant{{Action: r.action, Opens: []contract.CardOpening{{Class: mandate.ClassMoney}}, Purchase: p}}
+	if fills != nil {
+		grants = append(grants, grantOf(f, *fills, true)) // open as one that asks: what a purchase doesn't need does
+	}
+	return newCard(f, id, PastAsks, wait, grants)
 }
 
 // buysOf reads a Card that buys, or says no rule makes it: one with a figure beside its purchase rule's own, another tool,
 // or a term no rule has (a price rule, more addresses, a buyer, an invoice, who it buys as, buying inside its totals with no
 // figure past which it asks).
 func buysOf(m mandate.Mandate, totals int) (Held, bool) {
-	if len(m.Grants) != 1 || totals > 0 || !m.ComesHome() {
+	at := slices.IndexFunc(m.Grants, func(g mandate.Grant) bool { return g.Purchase != nil })
+	g := m.Grants[at]
+	fills := g.FillsIn()
+	if totals > 0 || !m.ComesHome() || len(m.Grants) > 2 || len(m.Grants) == 2 && !m.FillsToBuy(m.Grants[1-at].Action) {
 		return Held{}, false
 	}
-	g := m.Grants[0]
+	if len(m.Grants) == 1 {
+		fills = ""
+	}
 	p := g.Purchase
 	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" || (p.Mode != mandate.PurchaseAskEachTime && p.Mode != mandate.PurchaseAsksAbove) || (p.Mode == mandate.PurchaseAsksAbove) != (p.AloneUpTo > 0) {
 		return Held{}, false
 	}
-	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo}
+	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo, FillsIn: fills}
 	past := PastRefused
 	add := func(of, window, currency string, most int64) {
 		if most > 0 {

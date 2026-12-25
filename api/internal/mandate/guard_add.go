@@ -35,7 +35,8 @@ func KIFFGuard() Aggregate {
 //  4. a browser pay's Card, held or refused: at least one grant buys
 //     (Grant.Purchase, opening money for every call and nothing else), and
 //     every other grant opens nothing on a tool classed read (the
-//     checkout's describe). The purchase rule bounds what each purchase
+//     checkout's describe), or is what a purchase that goes by itself needs
+//     on the shop's pages (FillsToBuy). The purchase rule bounds what each purchase
 //     spends; the ceiling only stops a loop.
 //
 // The ceiling only narrows: it never answers an ask (OwnerCountsFor and
@@ -121,6 +122,9 @@ func payAndReads(card Mandate, classOf func(string) string) bool {
 			if len(g.Opens) != 1 || !g.OpensEveryCall(ClassMoney) {
 				return false
 			}
+			continue
+		}
+		if len(g.Opens) == 1 && g.OpensEveryCall(ClassIrreversible) && card.FillsToBuy(g.Action) {
 			continue
 		}
 		if len(g.Opens) > 0 || classOf == nil || classOf(g.Action) != ClassRead {

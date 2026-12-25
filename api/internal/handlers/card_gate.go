@@ -107,6 +107,18 @@ func gateOf(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass) gateVi
 // signed_before_within: signed again under them, it would run within its
 // figures. beside nil reads m alone.
 func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) gateView {
+	v := toolGate(m, g, tc, beside, now)
+	// What its purchases need on the shop's pages goes under their yes (mandate.ToBuy), and the purchase's line says so, and
+	// what still asks. Only where every Card read for the call holds it so.
+	if v.gate == gateAsks && v.why == "" && m.FillsToBuy(g.Action) &&
+		!slices.ContainsFunc(mandate.CoveringBeside(m, g, beside, now), func(b mandate.Mandate) bool { return !b.FillsToBuy(g.Action) }) {
+		v.gate = gateLimits
+	}
+	return v
+}
+
+// toolGate is gateOfBeside by the tool's class alone.
+func toolGate(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) gateView {
 	class, provedBy := gateClassOf(tc, g.Kind)
 	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc.Amount)}
 	pay := mandate.Amount{Arg: tc.Amount, Unit: tc.AmountUnit}

@@ -11,6 +11,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 )
 
 // Card lines: the words the owner reads before
@@ -58,6 +59,12 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 			gr.Resources = &cardwords.Resources{Parameter: jsonStr(r["parameter"]), Values: jsonStrings(r["values"])}
 		}
 		c.Grants = append(c.Grants, gr)
+	}
+	for i, g := range c.Grants {
+		if g.Purchase != nil && g.Purchase.Mode != mandate.PurchaseAskEachTime {
+			pages := contract.ActBesidePay(g.Action)
+			c.Grants[i].Purchase.FillsIn = pages != "" && slices.ContainsFunc(c.Grants, func(o cardwords.Grant) bool { return o.Action == pages })
+		}
 	}
 	for _, a := range jsonObjects(shown["aggregates"]) {
 		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"]), Actions: jsonStrings(a["actions"]), Origin: jsonStr(a["origin"]),

@@ -104,6 +104,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	units := map[string]string{} // and the currency of its amounts
 	apps := map[string]string{}  // and its app, as its people know it
 	deletes := map[string]bool{} // and whether what it does is a delete
+	fills := map[string]bool{}   // and whether it goes under a purchase's yes (mandate.FillsToBuy)
 	var keys []key
 	add := func(k key, held, shut, pay bool) {
 		c := merged[k]
@@ -153,6 +154,10 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 					c = cardlines.CategoryOf(g.Action, g.Kind, false, false)
 					deletes[strings.ToLower(g.Action)] = g.Kind == string(mandate.ClassDelete)
 				}
+			}
+			if gv.gate == gateLimits && m.FillsToBuy(g.Action) {
+				c = cardlines.CategoryOf(g.Action, "", false, false) // known by what it's for: the purchase's own line says it
+				fills[strings.ToLower(g.Action)] = true
 			}
 			// One its Card may decide hands no checkout to its person.
 			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay") && !g.Purchase.DecidesAlone()
@@ -215,7 +220,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	at := map[key]int{}
 	for _, k := range keys {
 		c := merged[k]
-		t := cardlines.Tool{Category: k.category, Action: k.action, Name: called[k.action], Unit: units[k.action], App: apps[k.action], Deletes: k.category == "change" && deletes[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
+		t := cardlines.Tool{Category: k.category, Action: k.action, Name: called[k.action], Unit: units[k.action], App: apps[k.action], Deletes: k.category == "change" && deletes[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay, AsksUnclear: fills[k.action] && !c.shut}
 		one := key{category: k.category, action: k.action}
 		i, ok := at[one]
 		if !ok {

@@ -19,3 +19,12 @@ func TestTheBrowsersPayIsReadByItsServedName(t *testing.T) {
 		}
 	}
 }
+
+// The page tool beside a pay is the one of its own connection, by the grant's mark both end in.
+func TestActBesidePayIsOfTheSameConnection(t *testing.T) {
+	for pay, act := range map[string]string{"browse_pay": "browse_act", "browse_pay_k3x9": "browse_act_k3x9", "browse_pay_K3X9": "", "browse_payment": "", "refund": "", "": ""} {
+		if got := ActBesidePay(pay); got != act {
+			t.Errorf("%q: %q, want %q", pay, got, act)
+		}
+	}
+}
