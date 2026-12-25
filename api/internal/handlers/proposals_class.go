@@ -341,13 +341,19 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	}
 	// What a purchase needs on the shop's pages goes under the yes to the purchase: a change like any other, that asks nobody
 	// again. A text it types that isn't of the signed address asks, the job's own words included: a page's next submit could
-	// send them. An ask its own tool makes stays (Request.OwnerAsk), and where the Cards can't be read it isn't a yes.
+	// send them. An ask its own tool makes stays (Request.OwnerAsk), but for one: a value out of the person's records asks since
+	// it leaves them, and here each text typed is a line of the address they signed for this purchase, or a quantity. Where the
+	// Cards can't be read it isn't a yes.
+	records := req.OwnerAsk == words.OwnerAskEachCall && c.eachCallWhy == eachCallWhyRecords
 	if br, ok := h.mandates.(buyReader); ok && c.toBuy && !unread && (req.Class == mandate.ClassIrreversible || len(c.texts) > 0) {
 		goes, held, err := br.ToBuy(ctx, tenant, *req, c.texts)
 		switch {
 		case err == nil && goes:
 			req.Class, req.ClassFloor = mandate.ClassWrite, mandate.ClassWrite
 			req.ReachesUnbound, req.ReachesBy = false, ""
+			if records {
+				req.OwnerAsk, req.OwnerAskWhy = "", ""
+			}
 		case err != nil || held:
 			req.Class, req.ClassFloor = mandate.ClassIrreversible, mandate.ClassIrreversible
 			c.by, c.reviewed, byKind = mandate.ClassByUnknown, false, false // no count answers it

@@ -45,6 +45,11 @@ func TestWhatGoesUnderAPurchasesYes(t *testing.T) {
 		"the address and a message": {[]mandate.Mandate{card(nil)}, []string{"75001", "call me"}, false},
 		"no Card":                   {nil, nil, false},
 		"a Card that ended":         {[]mandate.Mandate{card(func(m *mandate.Mandate) { m.ValidUntil = now.Add(-time.Minute) })}, nil, false},
+		"the street of the version before": {[]mandate.Mandate{card(func(m *mandate.Mandate) {
+			was := now.Add(-time.Minute)
+			m.ID, m.RevokedAt = "c0", &was
+			m.Grants[0].Purchase.DeliverTo = &mandate.DeliveryAddress{Line1: "9 old street", PostalCode: "75002", City: "Paris", Country: "FR"}
+		}), card(nil)}, []string{"9 old street"}, false},
 		"asks for each purchase now": {[]mandate.Mandate{card(func(m *mandate.Mandate) {
 			m.Grants[0].Purchase.Mode, m.Grants[0].Purchase.AloneUpTo = mandate.PurchaseAskEachTime, 0
 		})}, nil, false},

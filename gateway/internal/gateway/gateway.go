@@ -1247,8 +1247,11 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 			params[ReachesByParam] = by
 		}
 	}
-	if typed, ok := t.toBuy(args); ok {
+	if typed, byWords, ok := t.toBuy(args); ok {
 		params[contract.ParamToBuy] = append([]string{}, typed...)
+		if byWords {
+			params[ClassWordsParam] = true
+		}
 	}
 	if t.caseRead {
 		params[CaseReadParam] = true

@@ -59,8 +59,10 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 		card  mandate.Mandate
 		toBuy any
 		err   error
-		out   bool // not from KIFF's gateway
-		plain bool // it sends nothing: a write by its steps
+		out   bool   // not from KIFF's gateway
+		plain bool   // it sends nothing: a write by its steps
+		ask   string // the tool's own ask, and why
+		why   string
 		want  mandate.Outcome
 	}{
 		"in the cart":             {card: alone, toBuy: []any{}, want: goes},
@@ -75,6 +77,12 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 		"where each purchase asks":                          {card: each, toBuy: []any{}, want: asks},
 		"Cards nobody can read":                             {card: alone, toBuy: []any{}, err: errors.New("no database"), want: asks},
 		"said by somebody else":                             {card: alone, toBuy: []any{}, out: true},
+		"their address, out of their records":               {card: alone, toBuy: []any{"1 rue de l'Exemple"}, ask: words.OwnerAskEachCall, why: eachCallWhyRecords, want: goes},
+		"how many, out of their records":                    {card: alone, toBuy: []any{}, ask: words.OwnerAskEachCall, why: eachCallWhyRecords, want: goes},
+		"another street, out of their records":              {card: alone, toBuy: []any{"1 rue de l'Exemple", "2 rue"}, ask: words.OwnerAskEachCall, why: eachCallWhyRecords, want: asks},
+		"their address where each purchase asks":            {card: each, toBuy: []any{"75001"}, ask: words.OwnerAskEachCall, why: eachCallWhyRecords, want: asks},
+		"their address, and another ask of the tool's":      {card: alone, toBuy: []any{"75001"}, ask: words.OwnerAskEachCall, why: eachCallWhyHandsOut, want: asks},
+		"their address, and an ask of its run's":            {card: alone, toBuy: []any{"75001"}, ask: words.OwnerAskRunRecord, why: eachCallWhyRecords, want: asks},
 	} {
 		params := map[string]any{GatewayClassParam: "irreversible", GatewayClassByParam: "unknown", GatewayReachesUnboundParam: true}
 		if c.plain {
@@ -82,6 +90,9 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 		}
 		if c.toBuy != nil {
 			params[GatewayToBuyParam] = c.toBuy
+		}
+		if c.why != "" {
+			params[GatewayEachCallWhyParam] = c.why
 		}
 		ctx := context.Background()
 		if !c.out {
@@ -98,7 +109,7 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 			continue
 		}
 		h := &ProposalsHandler{mandates: buysBy{cards: []mandate.Mandate{c.card}, at: now, err: c.err}}
-		req := mandate.Request{Subject: "shop", Domain: gatewayDomain, Action: "browse_act_k3x9"}
+		req := mandate.Request{Subject: "shop", Domain: gatewayDomain, Action: "browse_act_k3x9", OwnerAsk: c.ask}
 		h.classInto(withClass(ctx, class), "t1", &req)
 		d, err := mandate.Trial([]mandate.Mandate{c.card}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
 		if err != nil || d.Outcome != c.want {
