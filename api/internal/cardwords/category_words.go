@@ -15,7 +15,9 @@ import (
 // page: asks you first"). What lets something or somebody out is said first, and then
 // whose calls it's about ("Share something, or invite someone or let them in, with Drive · Read a file: can't"). A group or category KIFF has no words for
 // is an error, never a guessed line.
-func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
+// revision says the draft is for a taf that holds Cards already, which may send or change by those: what it can't do is then
+// "anything else", as it is wherever a line does more than look.
+func CategoryWords(lines []cardlines.Line, revision bool, w *words.Words) ([]string, error) {
 	groups := map[string]string{cardlines.GoesAhead: w.GroupGoesAhead, cardlines.AsksFirst: w.GroupAsksFirst, cardlines.HandsToYou: w.GroupHandsToYou, cardlines.Cant: w.GroupCant}
 	out := make([]string, 0, len(lines))
 	for _, l := range lines {
@@ -39,6 +41,10 @@ func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 			out = append(out, w.LineUnclearAsks)
 		case l.Category == "unclear" && l.Group == cardlines.Cant:
 			out = append(out, w.LineUnclearCant)
+		case l.Category == "closed" && l.Group == cardlines.Cant && OnlyLooks(lines, revision):
+			out = append(out, w.LineClosedCantAll)
+		case l.Category == "closed" && l.Group == cardlines.Cant:
+			out = append(out, w.LineClosedCant)
 		default:
 			name := Kind(l.Category, l.Act, l.Apps, w)
 			if name == "" {
@@ -54,7 +60,7 @@ func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 // no words for it.
 func Kind(category, act string, apps []string, w *words.Words) string {
 	name := map[string]string{"read": w.CatRead, "search": w.CatSearch, "change": w.CatChange, "send": w.CatSend,
-		cardlines.Identity: w.CatIdentity, cardlines.DataOut: w.CatDataOut, "money": w.CatMoney, "closed": w.CatClosed}[category]
+		cardlines.Identity: w.CatIdentity, cardlines.DataOut: w.CatDataOut, "money": w.CatMoney}[category]
 	if name == "" {
 		return ""
 	}
@@ -67,4 +73,24 @@ func appended(name string, apps []string) string {
 		return name
 	}
 	return name + " · " + strings.Join(apps, ", ")
+}
+
+// OnlyLooks says a draft's lines are those of a new taf that only looks: each line reads or searches, and nothing else is on
+// it but what it can't do. A taf that holds Cards already may send by those, so its draft never is.
+func OnlyLooks(lines []cardlines.Line, revision bool) bool {
+	if revision {
+		return false
+	}
+	for _, l := range lines {
+		if l.Category != "read" && l.Category != "search" && l.Category != "closed" {
+			return false
+		}
+	}
+	return true
+}
+
+// Folded says a line stands under Details on the card before a yes, on the same card and word for word: the step it can't
+// tell, which is what a person would expect. A line on money, a change, a send, a share or what's closed never is.
+func Folded(l cardlines.Line) bool {
+	return l.Category == "unclear" && l.Group == cardlines.Cant
 }

@@ -486,7 +486,7 @@ func TestALineOnDataLeavingSaysWhatLeaves(t *testing.T) {
 	_, said := groupsOf(t, out)
 	want := []string{"Read or navigate, results pages included: goes ahead", "Data leaving · " + cardwords.Name("mystery_tool", "") + ": asks you first"}
 	if len(said) < 3 || !slices.Equal(said[:2], want) || strings.Contains(strings.Join(said[2:], " "), "Data leaving") ||
-		said[len(said)-1] != "Anything else that changes something, sends or shares data: can't" {
+		said[len(said)-1] != "It can't send, change or share anything else." {
 		t.Errorf("said %q, want %q first, and what can't last", said, want)
 	}
 }

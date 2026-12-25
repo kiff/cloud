@@ -57,23 +57,26 @@ type Cards struct {
 	// person reads it under a Card. A group line is a category's name
 	// labelled with its group's words ("Money: asks you first"); the four
 	// groups and the seven categories are the apps' own words for them.
-	// CatClosed names every other change, send or share, under GroupCant.
+	// What a Card can't do is one sentence under GroupCant: LineClosedCantAll,
+	// "anything", where every line of a new taf's draft is a look, else
+	// LineClosedCant, "anything else".
 	// An unclear step reads LineUnclearAsks where a Card holds such calls,
 	// else LineUnclearCant. None of these carries a figure.
-	GroupGoesAhead  string
-	GroupAsksFirst  string
-	GroupHandsToYou string
-	GroupCant       string
-	CatRead         string
-	CatSearch       string
-	CatChange       string
-	CatSend         string
-	CatIdentity     string
-	CatDataOut      string
-	CatMoney        string
-	CatClosed       string
-	LineUnclearAsks string
-	LineUnclearCant string
+	GroupGoesAhead    string
+	GroupAsksFirst    string
+	GroupHandsToYou   string
+	GroupCant         string
+	CatRead           string
+	CatSearch         string
+	CatChange         string
+	CatSend           string
+	CatIdentity       string
+	CatDataOut        string
+	CatMoney          string
+	LineUnclearAsks   string
+	LineUnclearCant   string
+	LineClosedCant    string
+	LineClosedCantAll string
 	// A grant whose signed kind is below its tool's class says so on a line
 	// of its own, so the owner signs it in words: KindYouSaidUndoable for a
 	// write, KindYouSaidNoDelete for a delete lowered to irreversible,

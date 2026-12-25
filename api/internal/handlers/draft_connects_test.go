@@ -542,7 +542,7 @@ func TestALookIsntTitledByWhatAFewOfItsCallsCouldDo(t *testing.T) {
 	}
 	const leaves = "Share something, or invite someone or let them in, with Outlook"
 	for _, want := range []string{"Connects Outlook (ana@example.com), to use: Read this week's emails, Make a link (Data leaving)", "Read in Outlook: goes ahead",
-		leaves + " · Make a link: asks you first", "Anything else that changes something, sends or shares data: can't"} {
+		leaves + " · Make a link: asks you first", "It can't send, change or share anything else."} {
 		if !slices.Contains(said, want) {
 			t.Errorf("they read %q, without %q", said, want)
 		}

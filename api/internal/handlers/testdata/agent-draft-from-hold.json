@@ -62,7 +62,7 @@
           "lines": [
             "refund: up to €150 each; more asks you first",
             "€2,000 in total a day, UTC, then it asks you",
-            "A call that asks you is refused if you don't answer within 10 minutes"
+            "If you don't answer within 10 minutes, nothing is done"
           ],
           "location": "",
           "on_exceed": "owner",
@@ -93,7 +93,7 @@
         "lines": [
           "refund: up to €320 each; more asks you first",
           "€2,000 in total a day, UTC, then it asks you",
-          "A call that asks you is refused if you don't answer within 10 minutes"
+          "If you don't answer within 10 minutes, nothing is done"
         ],
         "on_exceed": "owner",
         "revises": "rae-refund",
@@ -114,17 +114,18 @@
       {
         "category": "limit",
         "group": "asks_first",
-        "words": "A call that asks you is refused if you don't answer within 10 minutes"
+        "words": "If you don't answer within 10 minutes, nothing is done"
       },
       {
         "category": "unclear",
+        "folded": true,
         "group": "cant",
         "words": "If it can't tell what a step would do, it doesn't do it."
       },
       {
         "category": "closed",
         "group": "cant",
-        "words": "Anything else that changes something, sends or shares data: can't"
+        "words": "It can't send, change or share anything else."
       }
     ],
     "confirm_key": "critical",
@@ -141,7 +142,7 @@
       "rae-refund": [
         "refund: up to €320 each; more asks you first",
         "€2,000 in total a day, UTC, then it asks you",
-        "A call that asks you is refused if you don't answer within 10 minutes"
+        "If you don't answer within 10 minutes, nothing is done"
       ]
     },
     "version": "41e0facb834a98ce1b4e41a9d452a0a2768b38fed1c583540c86dfe1ff687122",

@@ -33,21 +33,21 @@ func init() {
 		EachCallRefused:   "Chaque appel est refusé",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de 1 minute"
+				return "Sans réponse de votre part sous 1 minute, rien n'est fait"
 			}
-			return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de " + fr.Count(n) + " minutes"
+			return "Sans réponse de votre part sous " + fr.Count(n) + " minutes, rien n'est fait"
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de 1 heure"
+				return "Sans réponse de votre part sous 1 heure, rien n'est fait"
 			}
-			return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de " + fr.Count(n) + " heures"
+			return "Sans réponse de votre part sous " + fr.Count(n) + " heures, rien n'est fait"
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de 1 jour"
+				return "Sans réponse de votre part sous 1 jour, rien n'est fait"
 			}
-			return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de " + fr.Count(n) + " jours"
+			return "Sans réponse de votre part sous " + fr.Count(n) + " jours, rien n'est fait"
 		},
 		GroupGoesAhead:       "agit sans demander",
 		GroupAsksFirst:       "vous demande d'abord",
@@ -60,9 +60,10 @@ func init() {
 		CatIdentity:          "Connexion ou identité",
 		CatDataOut:           "Données qui sortent",
 		CatMoney:             "Argent",
-		CatClosed:            "Tout le reste qui modifie quelque chose, envoie ou partage des données",
 		LineUnclearAsks:      "S'il ne peut pas savoir ce que ferait une étape, il vous demande d'abord.",
 		LineUnclearCant:      "S'il ne peut pas savoir ce que ferait une étape, il ne la fait pas.",
+		LineClosedCant:       "Il ne peut rien envoyer, modifier ni partager d'autre.",
+		LineClosedCantAll:    "Il ne peut rien envoyer, modifier ni partager.",
 		KindYouSaidUndoable:  func(tool string) string { return "Vous avez dit que « " + tool + " » peut se défaire." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Vous avez dit que « " + tool + " » ne fait que lire." },
 		KindYouSaidNoDelete: func(tool string) string {
@@ -100,8 +101,8 @@ func init() {
 		OverCalls: func(limit int64, ordinal string) string {
 			return "Au-delà de sa limite de " + fr.Count(limit) + " appels : ce serait le " + ordinal
 		},
-		KiffStopAsks:    "KIFF garde aussi sa propre limite de sécurité : si cela s'exécute un très grand nombre de fois dans une même journée, chaque appel suivant attend d'abord votre accord.",
-		KiffStopRefused: "KIFF garde aussi sa propre limite de sécurité : si cela s'exécute un très grand nombre de fois dans une même journée, chaque appel suivant est refusé.",
+		KiffStopAsks:    "Si un jour il s'exécute bien plus souvent que d'habitude, KIFF vous demande d'abord.",
+		KiffStopRefused: "Si un jour il s'exécute bien plus souvent que d'habitude, KIFF l'arrête.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			return "Au-delà du plafond de sécurité de KIFF (" + fr.Count(limit) + " appels par jour) : ce serait le " + ordinal
 		},
