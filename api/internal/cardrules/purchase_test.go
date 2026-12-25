@@ -220,6 +220,9 @@ func TestThePagesOfAPurchaseGoUnderItsYes(t *testing.T) {
 			for _, g := range card.Grants {
 				if g.Action == page {
 					under, apart = under || buys, apart || !buys
+					if buys && (len(g.Opens) != 1 || g.Opens[0].Class != mandate.ClassIrreversible) {
+						t.Errorf("%s: what a purchase doesn't need is refused there, and never asked: %+v", name, g)
+					}
 				}
 			}
 		}
