@@ -149,9 +149,15 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 		// The same amount on the same record is one change, whatever else is worded otherwise.
 		{"counted", relay, map[string]any{"id": "lost-said-2", "amount": 500, "label": "broken"}, map[string]any{"id": "lost-said-2", "amount": 500, "label": "it came broken"},
 			map[string]any{"id": "lost-said-2", "amount": 600, "label": "broken"}, false},
+		// The app keeps it until its owner approves it there: a second one like it waits, whatever became of the first.
+		{"said", relay, map[string]any{"id": "lost-waits-1", "label": "vip"}, map[string]any{"id": "lost-waits-1", "label": "vip"}, map[string]any{"id": "lost-waits-1", "label": "late"}, false},
+		{"counted", relay, map[string]any{"id": "lost-waits-2", "amount": 500, "label": "broken"}, map[string]any{"id": "lost-waits-2", "amount": 500, "label": "it came broken"},
+			map[string]any{"id": "lost-waits-2", "amount": 600, "label": "broken"}, true},
 	} {
 		args := c.args
-		if state, _, text := change("agt_first", c.tool, c.tool+"-1", args); state != "unknown" {
+		op := c.tool + "-" + args["id"].(string)
+		waits := strings.HasPrefix(args["id"].(string), "lost-waits-")
+		if state, _, text := change("agt_first", c.tool, op+"-1", args); state != "unknown" || strings.Contains(text, "waits for its owner's approval") != waits {
 			t.Fatalf("%s: the first is kept as %q: %s", c.tool, state, text)
 		}
 		before := reached(c.addr)
@@ -159,16 +165,16 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 			t.Fatalf("%s: asked of a change nobody asked for again: %v", c.tool, waiting)
 		}
 		// Another change goes at once.
-		if state, _, text := change("agt_second", c.tool, c.tool+"-other", c.another); state != "forwarded" {
+		if state, _, text := change("agt_second", c.tool, op+"-other", c.another); state != "forwarded" {
 			t.Fatalf("%s: another change is %q: %s", c.tool, state, text)
 		}
 		before++
 		args = c.again
-		state, hold, text := change("agt_second", c.tool, c.tool+"-2", args)
+		state, hold, text := change("agt_second", c.tool, op+"-2", args)
 		if state != "held" || hold == "" {
 			t.Fatalf("%s: one like it is %q: %s", c.tool, state, text)
 		}
-		if state, _, _ := change("agt_second", c.tool, c.tool+"-2", args); state != "held" || reached(c.addr) != before {
+		if state, _, _ := change("agt_second", c.tool, op+"-2", args); state != "held" || reached(c.addr) != before {
 			t.Fatalf("%s: its retry is %q, and the tool has %d calls, not %d", c.tool, state, reached(c.addr), before)
 		}
 		// One question, of the first.
@@ -178,6 +184,9 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 		asked := list("/v1/me/did-this-happen", "calls")
 		if len(asked) != 1 || asked[0]["agent"] != "agt_first" || asked[0]["amount_words"] != "" || strings.Contains(asked[0]["words"].(string), ":") {
 			t.Fatalf("%s: the question: %v", c.tool, asked)
+		}
+		if said := asked[0]["status_words"].(string); strings.Contains(said, "waits for your approval at") != waits || strings.Contains(said, "lost") == waits {
+			t.Fatalf("%s: where the first one is: %q", c.tool, said)
 		}
 		if code, out := approved(t, api, owner, tenantID, "/v1/me/card-exceptions/"+hold+"/approve-once", map[string]any{}); code != http.StatusConflict {
 			t.Fatalf("%s: a yes to the second itself: %d %v", c.tool, code, out)
@@ -201,7 +210,7 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 			before++
 		}
 		for range 2 {
-			state, _, text = change("agt_second", c.tool, c.tool+"-2", args)
+			state, _, text = change("agt_second", c.tool, op+"-2", args)
 			if state != want || reached(c.addr) != before {
 				t.Fatalf("%s: after the answer it's %q, and the tool has %d calls, not %d: %s", c.tool, state, reached(c.addr), before, text)
 			}
@@ -210,7 +219,7 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 			t.Fatalf("%s: its taf isn't told that it's done: %s", c.tool, text)
 		}
 		// The first is known: asking again is a second change.
-		if state, _, text := change("agt_first", c.tool, c.tool+"-3", args); state != "forwarded" || reached(c.addr) != before+1 {
+		if state, _, text := change("agt_first", c.tool, op+"-3", args); state != "forwarded" || reached(c.addr) != before+1 {
 			t.Fatalf("%s: a second change is %q: %s", c.tool, state, text)
 		}
 	}

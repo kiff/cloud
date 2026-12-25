@@ -23,7 +23,7 @@ func TestAPracticeRunReadsForReal(t *testing.T) {
 		x.Name, x.App, x.VendorTool, x.UpstreamTool, x.ReadOnly = name, app, vendor, vendor, readOnly
 		x.AmountArg, x.AmountUnit, x.AmountScale, x.IdempotencyArg, x.ResourceArg = "", "", 0, "", ""
 		x.Mode, x.UpstreamURL, x.Audience = gateway.ModeRelay, planque+"/mcp/t1/grt_1", planque+"/mcp/t1/grt_1"
-		x.InputSchema = json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}}}`)
+		x.InputSchema = json.RawMessage(`{"type":"object","properties":{"query":{"type":"string"}}}`)
 		return x
 	}
 	tools := catalog{relayed("fetch_emails", "gmail", "GMAIL_FETCH_EMAILS", true),
@@ -55,7 +55,7 @@ func TestAPracticeRunReadsForReal(t *testing.T) {
 			if c.set != nil {
 				c.set(r.api)
 			}
-			got := r.trialCall(t, c.key, c.header, c.tool, map[string]any{"id": "1"})
+			got := r.trialCall(t, c.key, c.header, c.tool, map[string]any{"query": "1"})
 			if r.tool.count() != c.sent {
 				t.Fatalf("sent %d, want %d: %+v", r.tool.count(), c.sent, got)
 			}
@@ -88,7 +88,7 @@ func TestAPracticeRunReadsForReal(t *testing.T) {
 	// At work, the same read is no practice.
 	r := newRig(t)
 	r.gw.Catalog = tools
-	if got := r.trialCall(t, "agent-key", "", "fetch_emails", map[string]any{"id": "1"}); got.isError || r.tool.count() != 1 {
+	if got := r.trialCall(t, "agent-key", "", "fetch_emails", map[string]any{"query": "1"}); got.isError || r.tool.count() != 1 {
 		t.Fatalf("at work: %+v", got)
 	}
 	for id, practice := range r.api.practices {

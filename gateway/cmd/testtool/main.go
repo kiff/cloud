@@ -86,7 +86,8 @@ type refunds struct {
 func addsLabel(name string) bool { return strings.HasSuffix(name, "_ADD_LABEL") }
 
 // losesAnswer says that this call does its work and its answer is lost: the first label on a record whose id starts with how.
-// "lost-said-…" is answered as a relay says that its app's answer was lost, and "lost-cut-…" by a connection that closes.
+// "lost-said-…" is answered as a relay says that its app's answer was lost, "lost-waits-…" as it says that the app keeps the
+// call for its owner's approval, and "lost-cut-…" by a connection that closes.
 func (r *refunds) losesAnswer(name, how string, args json.RawMessage) bool {
 	var a struct {
 		ID string `json:"id"`
@@ -384,12 +385,14 @@ func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage)
 	}
 	if addsLabel(name) {
 		log.Printf("%s %s", name, args)
-		if r.losesAnswer(name, "lost-said-", args) {
-			out, _ := json.Marshal(map[string]any{
-				"content": []any{map[string]any{"type": "text", "text": "Sent, but its answer was lost."}}, "isError": true,
-				"structuredContent": map[string]any{"refused_by": contract.RefusedByConnection, "code": contract.CodeAnswerLost, "sent": contract.SentUnknown},
-			})
-			return out, nil
+		for how, code := range map[string]string{"lost-said-": contract.CodeAnswerLost, "lost-waits-": contract.CodeWaitsAtApp} {
+			if r.losesAnswer(name, how, args) {
+				out, _ := json.Marshal(map[string]any{
+					"content": []any{map[string]any{"type": "text", "text": "Sent, and its end isn't known: " + code + "."}}, "isError": true,
+					"structuredContent": map[string]any{"refused_by": contract.RefusedByConnection, "code": code, "sent": contract.SentUnknown},
+				})
+				return out, nil
+			}
 		}
 		return mcp.TextResult("Labelled.", false), nil
 	}

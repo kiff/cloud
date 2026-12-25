@@ -124,7 +124,18 @@
    "looks": {
     "call": "GET /gmail/v1/users/{userId}/messages",
     "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "ids_only",
+     "include_payload",
+     "include_spam_trash",
+     "label_ids",
+     "max_results",
+     "page_token",
+     "query",
+     "user_id",
+     "verbose"
+    ]
    }
   },
   {
@@ -136,7 +147,12 @@
    "looks": {
     "call": "GET /gmail/v1/users/{userId}/messages/{id}",
     "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "format",
+     "message_id",
+     "user_id"
+    ]
    }
   },
   {
@@ -148,7 +164,12 @@
    "looks": {
     "call": "GET /gmail/v1/users/{userId}/threads/{id}",
     "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/get",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "page_token",
+     "thread_id",
+     "user_id"
+    ]
    }
   },
   {
@@ -190,7 +211,12 @@
    "looks": {
     "call": "GET /gmail/v1/users/{userId}/drafts/{id}",
     "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/get",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "draft_id",
+     "format",
+     "user_id"
+    ]
    }
   },
   {
@@ -209,7 +235,11 @@
    "looks": {
     "call": "GET /gmail/v1/users/{userId}/labels/{id}",
     "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/get",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "id",
+     "user_id"
+    ]
    }
   },
   {
@@ -235,7 +265,10 @@
    "looks": {
     "call": "GET /gmail/v1/users/{userId}/profile",
     "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "user_id"
+    ]
    }
   },
   {
@@ -282,7 +315,13 @@
    "looks": {
     "call": "GET /gmail/v1/users/{userId}/drafts",
     "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/list",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "max_results",
+     "page_token",
+     "user_id",
+     "verbose"
+    ]
    }
   },
   {
@@ -315,7 +354,11 @@
    "looks": {
     "call": "GET /gmail/v1/users/{userId}/labels",
     "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/list",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "include_details",
+     "user_id"
+    ]
    }
   },
   {
@@ -341,7 +384,14 @@
    "looks": {
     "call": "GET /gmail/v1/users/{userId}/threads",
     "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/list",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "max_results",
+     "page_token",
+     "query",
+     "user_id",
+     "verbose"
+    ]
    }
   },
   {

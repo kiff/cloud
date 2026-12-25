@@ -353,10 +353,14 @@ func (t Tool) answerHandsOut() bool {
 	return t.HandOver || key || link && !t.linksLeftOut()
 }
 
-// rowLeavesOut are the fields t's reviewed row says a way in is in (link_in), each a path of names. The relay leaves them
+// rowLeavesOut are the fields t's reviewed row, or that of the named tool its pinned operation is the same call as, says a way
+// in is in (link_in), each a path of names. The relay leaves them
 // out of a look's answer; whether this answer is one is linksLeftOut's to say, and where it isn't, they hold as links do.
 func (t Tool) rowLeavesOut() [][]string {
-	row, _ := tableEntry(t.App, t.rowName())
+	row, ok := twinEntry(t.App, t.classedName(), t.pinnedOperation())
+	if !ok {
+		row, _ = tableEntry(t.App, t.rowName())
+	}
 	var out [][]string
 	for _, field := range row.linkIn {
 		path := strings.Split(field, ".")
@@ -375,13 +379,14 @@ func (t Tool) rowLeavesOut() [][]string {
 //     says it only looks, for every app, read from the link itself;
 //   - the permit says so of a tool the rules class a read (apps/api
 //     callClass.does), and nothing raises one call of it above that: no
-//     reviewed condition, and no vendor operation it pins.
+//     reviewed condition, and no vendor operation it pins, but for one that's
+//     a look somebody read (sameLook).
 //
 // A tool whose reviewed row says it hands out a link is its row's (handsOut),
 // and planque passes its answer on whole, unless somebody read it and found that
 // it only looks (onlyLooksAt, rowHolds).
 func (t Tool) linksLeftOut() bool {
-	if !t.asked && !onPlanqueGrant(t) || t.Conditioned() || t.pinnedOperation() != "" {
+	if !t.asked && !onPlanqueGrant(t) || t.Conditioned() || t.pinnedOperation() != "" && !t.narrowedLook() {
 		return false
 	}
 	c, _ := ClassifyBy(t.classedTool())

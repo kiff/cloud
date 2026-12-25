@@ -83,7 +83,7 @@ var stripePlainWrites = []string{
 // retrieve, moved from read to irreversible (hands_out credential): each
 // answers its client_secret, which with the public publishable key confirms
 // the SetupIntent or starts the session's account linking.
-var stripeClassCounts = map[Class]int{ClassRead: 151, ClassWrite: 28, ClassIrreversible: 69, ClassDelete: 17, ClassMoney: 163}
+var stripeClassCounts = map[Class]int{ClassRead: 151, ClassWrite: 28, ClassIrreversible: 71, ClassDelete: 17, ClassMoney: 161}
 
 // stripeReviewed are rows the reviewer classed above what the rules alone
 // give, one or more per class, with what the call does that its name

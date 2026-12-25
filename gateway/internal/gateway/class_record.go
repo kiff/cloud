@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"slices"
+	"strings"
 )
 
 // ClassRecord is what gateway.tools keeps of a tool's class (K4), for
@@ -109,7 +110,7 @@ func (c PostgresCatalog) RecordClasses(ctx context.Context) (int, error) {
 	return n, nil
 }
 
-// rowsHeld counts, for each reviewed row that lowers a class on conditions (operationRow, describerRow), the connected tools it
+// rowsHeld counts, for each reviewed row that lowers a class on conditions (operationRow, describerRow, pinnedTwin), the connected tools it
 // names that it holds on, and those it doesn't.
 type rowsHeld map[string]struct{ held, missed int }
 
@@ -126,6 +127,9 @@ func (r rowsHeld) count(tools []Tool) {
 	for _, t := range tools {
 		if row, ok := t.operationRow(); ok {
 			add(t.App+" "+row.Tool+" "+row.Operation, reviewedRead(t.classedTool()))
+		}
+		if w := twins[strings.ToLower(t.App)][twinKey(t.classedName(), t.pinnedOperation())]; len(w.HeldArgs) > 0 && listedLook(t.App, w.Twin) {
+			add(t.App+" "+w.Tool+" "+w.Operation, t.narrowedLook())
 		}
 		if row, ok := t.describerRow(); ok {
 			add(t.App+" "+row.Tool, reviewedDescriber(t.classedTool()))
