@@ -124,8 +124,9 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 			v.gate = gateAsks
 			// Asks because the owner set no figure that bounds it: which
 			// one is missing, from the same read, for a tool that carries an
-			// amount (a lookup has none to bound).
-			if b := mandate.MoneyBoundsOf(m, g, pay, beside, now, true); tc.Amount != "" && b.Opens {
+			// amount (a lookup has none to bound). Where nobody knows the
+			// currency, no figure would bound it, so none is named as missing.
+			if b := mandate.MoneyBoundsOf(m, g, pay, beside, now, true); tc.Amount != "" && tc.AmountUnit != "" && b.Opens {
 				v.why, v.limit = gateWhyNoOwnerFigures, missingFigures(b)
 			}
 		}
