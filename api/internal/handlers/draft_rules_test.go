@@ -1034,3 +1034,102 @@ func TestAFigureOnEachOfTwoCardsIsTwoLines(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a tool whose rule says it runs, and that asks before every call, is said with why and with what would let it run;
+// and what's said is so: given that, it runs, and where nothing is said, no figure lets it
+// Category: authority
+// Attack: "tell me each evening which payments came in" is a look KIFF asks about whatever is signed; its person is asked for a
+// number, gives "10 a day", and it goes on a second Card, where it reads as if it counted, and every evening still waits
+// Refused: KIFF says that nothing opens it and which figure of theirs is unused, and writes no Card for that figure
+func TestAToolThatAsksAnywayIsSaidWithWhatWouldLetItRun(t *testing.T) {
+	t.Parallel()
+	count := map[string]any{"of": "count", "most": 10, "window": "calendar_day", "past": "asks"}
+	sum := func(window string) map[string]any {
+		return map[string]any{"of": "sum(amount)", "most": 2000, "currency": "EUR", "window": window, "past": "asks"}
+	}
+	bare := func(window string) map[string]any {
+		l := sum(window)
+		delete(l, "currency")
+		return l
+	}
+	give := map[string]map[string]any{"total": sum("calendar_day"), "count": count}
+	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"}
+	noUnit := money
+	noUnit.AmountUnit = ""
+	for name, c := range map[string]struct {
+		class  tooloutcome.ToolClass // of the tool with an amount, or of the one with none where it says none
+		limits []any
+		why    string // "": it isn't one of them
+		needs  []string
+		unused int
+		cards  int
+	}{
+		"a list whose answers let somebody in, ten a day": {tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true}, []any{count}, "lets_somebody_in", nil, 1, 1},
+		"a link made on every call, ten a day":            {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true}, []any{count}, "lets_somebody_in", nil, 1, 1},
+		"one KIFF doesn't know, ten a day":                {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}, []any{count}, "not_known", nil, 1, 1},
+		"a look at money, ten a day":                      {tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true}, []any{count}, "no_currency", nil, 1, 1},
+		"a payment with no figure":                        {money, nil, "moves_money", []string{"total"}, 0, 1},
+		"a payment, ten a day":                            {money, []any{count}, "moves_money", []string{"total"}, 0, 2},
+		"a payment in a currency nobody knows":            {noUnit, []any{bare("calendar_day"), bare("each")}, "no_currency", nil, 2, 1},
+		"one that can't be undone":                        {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true}, nil, "cant_be_undone", []string{"count"}, 0, 1},
+		"a payment inside a total":                        {money, []any{sum("calendar_day")}, "", nil, 0, 1},
+		"a plain look":                                    {tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true}, nil, "", nil, 0, 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			tool := "refund_charge"
+			if c.class.Amount == "" {
+				tool = "read_charge"
+			}
+			r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{tool: c.class}))
+			preview := func(limits []any) (d struct {
+				Cards []json.RawMessage `json:"cards"`
+				Holds []struct {
+					EachCall string `json:"each_call"`
+				} `json:"holds"`
+				Asks []cardrules.AsksAnyway `json:"asks_anyway"`
+			}) {
+				t.Helper()
+				rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae",
+					"actions": []any{map[string]any{"tool": tool, "action": tool}},
+					"rules":   []any{map[string]any{"tool": tool, "each_call": "runs", "limits": limits}}})
+				if err := json.Unmarshal(rr.Body.Bytes(), &d); err != nil || rr.Code != http.StatusOK || len(d.Holds) != 1 {
+					t.Fatalf("preview: %d %s", rr.Code, rr.Body)
+				}
+				return d
+			}
+			d := preview(c.limits)
+			if (d.Holds[0].EachCall == "asks") != (c.why != "") {
+				t.Fatalf("each call %s, said why: %+v", d.Holds[0].EachCall, d.Asks)
+			}
+			if len(d.Cards) != c.cards {
+				t.Errorf("%d Cards, want %d: %s", len(d.Cards), c.cards, d.Cards)
+			}
+			if c.why == "" {
+				if d.Asks != nil {
+					t.Errorf("it runs, and is said to ask: %+v", d.Asks)
+				}
+				return
+			}
+			if len(d.Asks) != 1 || d.Asks[0].Why != c.why || !slices.Equal(d.Asks[0].Needs, c.needs) || len(d.Asks[0].Unused) != c.unused || d.Asks[0].Tool != tool {
+				t.Fatalf("said %+v, want why %s, needs %v and %d unused", d.Asks, c.why, c.needs, c.unused)
+			}
+			if len(c.needs) == 0 {
+				all := []any{count}
+				if c.class.Amount != "" {
+					all = append(all, bare("calendar_day"), bare("each"))
+				}
+				if got := preview(all).Holds[0].EachCall; got != "asks" {
+					t.Errorf("nothing is said to open it, and every figure there is makes it %s", got)
+				}
+				return
+			}
+			var given []any
+			for _, n := range c.needs {
+				given = append(given, give[n])
+			}
+			if after := preview(given); after.Holds[0].EachCall != "runs" || after.Asks != nil {
+				t.Errorf("given what it needs, %v, each call is %s: %+v", c.needs, after.Holds[0].EachCall, after.Asks)
+			}
+		})
+	}
+}
