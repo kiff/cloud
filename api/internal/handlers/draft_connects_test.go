@@ -487,7 +487,7 @@ func TestAConnectedToolIsReadByItsTitleOrItsKind(t *testing.T) {
 // Invariant: beside a tool's title stands what the tool does, and not what a few of its calls could
 // Category: words
 // Attack: an inbox's messages can carry a link that lets somebody in, so "Read this week's emails (Data leaving)" goes ahead on the card that says it changes nothing
-// Refused: a look is its title alone, and the few calls have a line of their own; a tool whose every call lets somebody in says so beside its title
+// Refused: a look is its title alone, and no line on what leaves names it; a tool whose every call lets somebody in says so beside its title
 func TestALookIsntTitledByWhatAFewOfItsCallsCouldDo(t *testing.T) {
 	t.Parallel()
 	const mails, link = "OUTLOOK_LIST_MESSAGES_ab12", "OUTLOOK_MAKE_LINK_ab12"
@@ -512,10 +512,13 @@ func TestALookIsntTitledByWhatAFewOfItsCallsCouldDo(t *testing.T) {
 	}
 	const leaves = "Share something, or invite someone or let them in, with Outlook"
 	for _, want := range []string{"Connects Outlook (ana@example.com), to use: Read this week's emails, Make a link (Data leaving)", "Read in Outlook: goes ahead",
-		leaves + " · Read this week's emails: can't", leaves + " · Make a link: asks you first"} {
+		leaves + " · Make a link: asks you first", "Anything else that changes something, sends or shares data: can't"} {
 		if !slices.Contains(said, want) {
 			t.Errorf("they read %q, without %q", said, want)
 		}
+	}
+	if slices.ContainsFunc(said, func(l string) bool { return strings.HasPrefix(l, leaves) && strings.Contains(l, "emails") }) {
+		t.Errorf("the look reads as one that lets something out: %q", said)
 	}
 }
 

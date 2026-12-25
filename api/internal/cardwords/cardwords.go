@@ -298,8 +298,11 @@ type Said struct {
 	ByKind bool
 	// Action is the tool it's about, "" for the whole Card.
 	Action string
-	// Figure is whether it says a cap or a total of its owner's.
-	Figure bool
+	// Counts are the tools whose calls a total counts; none for a line that isn't one.
+	Counts []string
+	// Figure is whether it says a cap or a total of its owner's, and Money whether it says, of tools it names, how much
+	// money: neither a count of calls nor another number a call carries.
+	Figure, Money bool
 }
 
 // Say is Lines, each with what it's about.
@@ -344,11 +347,13 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 		money := slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.Class == mandate.ClassMoney })
 		caps := make([]string, 0, len(g.PerAction))
 		var side []string
+		ofMoney := false
 		for _, p := range g.PerAction {
 			switch {
 			case IsSum(p.Quantity) && money && (g.Amount == "" || !strings.EqualFold(sumParameter(p.Quantity), g.Amount)):
 				side = append(side, Escaped(sumParameter(p.Quantity))+" "+w.UpToEach(Money(p.Max, p.Unit, p.Scale, w)))
 			case IsSum(p.Quantity):
+				ofMoney = money
 				caps = append(caps, w.UpToEach(Money(p.Max, p.Unit, p.Scale, w)))
 			default:
 				caps = append(caps, w.UpToEach(strconv.FormatInt(p.Max, 10)))
@@ -379,7 +384,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 		case isPhone:
 			term(phone, g.Action)
 		case len(caps) > 0 || len(side) > 0 || g.Resources != nil:
-			out = append(out, Said{Words: action, Action: g.Action, Figure: len(caps) > 0 || len(side) > 0})
+			out = append(out, Said{Words: action, Action: g.Action, Figure: len(caps) > 0 || len(side) > 0, Money: ofMoney})
 		default:
 			byKind(action)
 		}
@@ -448,18 +453,20 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 		}
 		// A total for some actions starts with their names, so it never
 		// reads as a total of every call: "Refund: 3 calls a day".
-		of := func(line string) string { return line }
+		of, counts := func(line string) string { return line }, a.Actions
+		if len(a.Actions) == 0 {
+			counts = make([]string, len(c.Grants))
+			for i, g := range c.Grants {
+				counts[i] = g.Action
+			}
+		}
 		if len(a.Actions) > 0 {
 			names := actionNames(c, a.Actions, alike, w)
 			of = func(line string) string { return labelled(names, line, w) }
 		}
 		total := of
 		if len(a.Actions) == 0 && c.Together {
-			all := make([]string, len(c.Grants))
-			for i, g := range c.Grants {
-				all[i] = g.Action
-			}
-			names := actionNames(c, all, alike, w)
+			names := actionNames(c, counts, alike, w)
 			total = func(line string) string { return labelled(names, line, w) }
 		}
 		if IsSum(a.Quantity) {
@@ -467,7 +474,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			if sideTotal(c, a) {
 				line = Escaped(sumParameter(a.Quantity)) + " " + line
 			}
-			out = append(out, Said{Words: total(line), Figure: true})
+			out = append(out, Said{Words: total(line), Counts: counts, Figure: true, Money: !sideTotal(c, a) && (len(a.Actions) > 0 || c.Together)})
 			continue
 		}
 		if a.Limit == 0 && a.Per == "" && (asks || len(a.Actions) > 0 && !a.Room) {
@@ -482,9 +489,9 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			byKind(of(said))
 			continue
 		}
-		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + then), Figure: true})
+		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + then), Counts: counts, Figure: true})
 		if most, unit, scale, ok := moneyMost(c, a); ok {
-			term(total(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])), "")
+			out = append(out, Said{Words: total(w.AtMost(Money(most, unit, scale, w) + " " + w.WindowAmount[a.Window])), Counts: counts})
 		}
 	}
 	// KIFF's own stop, once, with what happens past it on this Card.

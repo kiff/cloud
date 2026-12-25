@@ -20,8 +20,8 @@ type Line struct {
 	Category string `json:"category"`
 	// Tool is the one tool the line is about, by its name for people, where
 	// the category's tools don't all do the same (Draw); "" for a line that
-	// speaks for its whole category. On a line about what leaves it's every
-	// tool whose calls it's about.
+	// speaks for its whole category. A draft kept before may name several on a
+	// line about what leaves.
 	Tool string `json:"tool,omitempty"`
 	// Apps are the apps whose tools the line speaks for, as their people know
 	// them, sorted; none where KIFF doesn't know one's name.
@@ -96,17 +96,6 @@ func drawKind(tools []Tool) []Line {
 			together[groupOf(ts[0])] = append(together[groupOf(ts[0])], ts...)
 			continue
 		}
-		if ts[0].Category == DataOut {
-			// It's about a few calls of each tool, and no tool's own kind: said once for a group, with the tools it's of.
-			for _, g := range groups {
-				if in := slices.DeleteFunc(slices.Clone(ts), func(t Tool) bool { return groupOf(t) != g }); len(in) > 0 {
-					l := lineOf(in)
-					l.Tool = namesOf(in)
-					out = append(out, l)
-				}
-			}
-			continue
-		}
 		for _, t := range ts {
 			l := lineOf([]Tool{t})
 			l.Tool = t.Name
@@ -119,6 +108,34 @@ func drawKind(tools []Tool) []Line {
 	slices.SortFunc(out, func(a, b Line) int {
 		return cmp.Or(cmp.Compare(slices.Index(groups, a.Group), slices.Index(groups, b.Group)), cmp.Compare(a.Tool, b.Tool), cmp.Compare(a.Actions[0], b.Actions[0]))
 	})
+	return out
+}
+
+// drawDataOut is the lines on what lets something or somebody out. Of a tool with a line of its own, they're about a few of
+// its calls: they name its app and not the tool, which would read as said of the tool, and what's refused of them has no
+// line, as the closed line says that of everything not listed. It never says of any that it goes ahead (live). A tool that
+// has no other calls has its line by its name, as nothing else on the card names it.
+func drawDataOut(all []Tool) []Line {
+	var few, every []Tool
+	for _, t := range all {
+		switch {
+		case t.Category != DataOut:
+		case !slices.ContainsFunc(all, func(o Tool) bool { return o.Category != DataOut && strings.EqualFold(o.Action, t.Action) }):
+			every = append(every, t)
+		case groupOf(t) != Cant:
+			few = append(few, t)
+		}
+	}
+	var out []Line
+	if len(few) > 0 {
+		out = append(out, lineOf(few))
+	}
+	for _, t := range every {
+		l := lineOf([]Tool{t})
+		l.Tool = t.Name
+		out = append(out, l)
+	}
+	slices.SortStableFunc(out, func(a, b Line) int { return cmp.Compare(slices.Index(groups, a.Group), slices.Index(groups, b.Group)) })
 	return out
 }
 
@@ -142,16 +159,6 @@ func lineOf(tools []Tool) Line {
 		l.Apps = nil
 	}
 	return l
-}
-
-// namesOf are tools by their names for people, each once, in one order.
-func namesOf(tools []Tool) string {
-	var names []string
-	for _, t := range tools {
-		names = append(names, t.Name)
-	}
-	slices.Sort(names)
-	return strings.Join(slices.Compact(names), ", ")
 }
 
 // CategoryOf is the category a grant opens, from structure: a browser
@@ -255,7 +262,8 @@ func groupOf(t Tool) string {
 // category whose tools all do the same has one line, in the group the Cards
 // make true (groupOf). Where they don't, no one line is true of them all: an
 // app whose own tools do the same is told by its name, with the others in that
-// group, and in one whose tools differ each tool has its own line. So a person
+// group, and in one whose tools differ each tool has its own line (what leaves
+// is told apart: drawDataOut). So a person
 // told that reading goes ahead is never asked before a page opens. Then the
 // unclear line (asks_first where a Card holds such calls, else cant), then the
 // closed line, last under cant.
@@ -269,7 +277,11 @@ func Draw(tools []Tool) ([]Line, error) {
 					of = append(of, t)
 				}
 			}
-			for _, l := range drawKind(of) {
+			drawn := drawKind(of)
+			if c == DataOut && act == "" {
+				drawn = drawDataOut(tools)
+			}
+			for _, l := range drawn {
 				l.Category, l.Act = c, act
 				out = append(out, l)
 			}

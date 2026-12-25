@@ -147,7 +147,7 @@ func TestAPaymentReadAsAskingIsNeverSignedToRun(t *testing.T) {
 		says   string                // what they read of it
 		mark   string
 	}{
-		"both name their currency":           {named, "Money: goes ahead", "EUR"},
+		"both name their currency":           {named, "payout: €200 in any 7 days, then it asks you", "EUR"},
 		"its currency named after they read": {money, "payout: asks you first", ""},
 		"its class known after they read":    {tooloutcome.ToolClass{Class: "irreversible", Unknown: true, HandsOutRead: true}, "If it can't tell what a step would do, it asks you first.", ""},
 	} {

@@ -142,7 +142,11 @@ func renderLang(p Profile, version, lang string) Words {
 		if o.Shape == "batch" {
 			add(o.Tool, KindDoes, ph.Batch, t)
 		}
-		if o.Kind == "write" && o.AskEachCall {
+		switch {
+		case o.Kind != "write" || !o.AskEachCall:
+		case o.CardMayBuy:
+			add(o.Tool, KindDoes, ph.AskUnlessCardBuys, t)
+		default:
 			add(o.Tool, KindDoes, ph.AskEachCall, t)
 		}
 		if o.Kind == "write" && o.Completes != nil {
