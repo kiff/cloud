@@ -25,7 +25,7 @@ func TestAgentDraftSaysItsCardsLines(t *testing.T) {
 		t.Fatalf("submit: %d %v", code, d)
 	}
 	// A new Card holds for the owner past its limits: each line says it asks.
-	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, then it asks you", "20 calls a day, then it asks you", "A call that asks you is refused if you don't answer within 10 minutes"}
+	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, UTC, then it asks you", "20 calls a day, UTC, then it asks you", "A call that asks you is refused if you don't answer within 10 minutes"}
 	check := func(where string, v map[string]any) {
 		t.Helper()
 		if v["card_title"] != "Stripe refunds' Card" {
@@ -96,7 +96,7 @@ func TestCardLinesTellAlikeToolsApart(t *testing.T) {
 	if got := a["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · refund: up to $40 each; more is refused"}) {
 		t.Errorf("first: %q", got)
 	}
-	if got := b["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · capture", "Write Stripe API data · capture: 1 call a day, then calls are refused"}) {
+	if got := b["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · capture", "Write Stripe API data · capture: 1 call a day, UTC, then calls are refused"}) {
 		t.Errorf("second: %q", got)
 	}
 	if got := a["current"].(map[string]any)["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · refund"}) {
@@ -284,7 +284,7 @@ func TestAnUnchangedTotalReadsTheSameBeforeAndAfter(t *testing.T) {
 	changed, beside := terms(), map[string]any{"grants": []any{map[string]any{"action": "add_note", "title": "Add a note"}}}
 	changed["current"] = terms()
 	withLines([]map[string]any{changed, beside}, cardTools{}, false, wordsIn(langEN))
-	want := []string{"Refund", "Refund: 3 calls a day, then calls are refused"}
+	want := []string{"Refund", "Refund: 3 calls a day, UTC, then calls are refused"}
 	if now, was := changed["lines"].([]string), changed["current"].(map[string]any)["lines"].([]string); !slices.Equal(now, want) || !slices.Equal(was, want) {
 		t.Errorf("now %q, was %q", now, was)
 	}

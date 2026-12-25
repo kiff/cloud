@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -271,6 +272,17 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 			}
 		}
 	}
+	// Nor where its person is, which a new Card counts its day by: its taf's other Cards' first, so one taf has one day.
+	zone := ""
+	if theirs {
+		var refusal *rulesRefusal
+		if zone, refusal = h.newCardsZone(r, tenantID, body.TimeZone); refusal != nil {
+			return r, nil, nil, refusal
+		}
+	}
+	if ids := slices.Sorted(maps.Keys(inForce)); len(ids) > 0 {
+		zone = inForce[ids[0]].Loc().String()
+	}
 	written, problems := cardrules.Write(from, body.Rules, body.Actions)
 	if len(problems) > 0 {
 		return r, nil, nil, &rulesRefusal{status: http.StatusUnprocessableEntity, body: map[string]any{"error": "rules_not_held", "problems": problems,
@@ -305,6 +317,9 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 			if next.HoldExpiry = next.HoldFor(); sameTerms(withoutCeiling(h.signedNow(r, tenantID, next)), withoutCeiling(cur)) {
 				continue
 			}
+			c.Location = cur.Loc().String() // said even where it was UTC unsaid, so no place said later moves its day
+		} else {
+			c.Location = zone
 		}
 		b, _ := json.Marshal(c)
 		cards = append(cards, b)

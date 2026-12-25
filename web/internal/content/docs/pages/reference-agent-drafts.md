@@ -162,6 +162,14 @@ the Card until another is said. An agent's key can't send it, and reads
 "the address you saved" in its place, in a draft and in another agent's Card. A
 Card's `buyer` and `invoice` read "the details you saved" there.
 
+**So is where the person is.** `/complete` takes `time_zone`, an IANA name such
+as `Europe/Paris`, and so does a body with `rules` on their own session. A new
+Card counts its day there. Left out, it's the account's time zone, and UTC where
+the account has none. A line with a limit for a calendar day says which: "3 calls
+a day, Paris time". A Card in force keeps its own time zone whatever is said, and
+a new Card of the same agent takes that one. An agent's key can't send it: in a
+draft it's dropped. A name KIFF doesn't know is refused, `400 time_zone_unread`.
+
 `rules_digest` is SHA-256 over `kiff.rules.v1`, a line break, and the rules
 as canonical JSON (RFC 8785): sorted by `tool`, then `on`; each rule's
 limits by `of`, `per`, `window`, `past`, `most`, `with`, and a `with` by

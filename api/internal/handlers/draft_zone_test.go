@@ -1,0 +1,197 @@
+package handlers
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tenant"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
+)
+
+// Invariant: a limit for a day is counted where its person is, the line they sign says where, and it stays there
+// Category: authority, truth
+// Attack: the assistant says the place; a place said later moves a signed Card's day, so that a second day's limit starts
+// Refused: from an agent's key it's dropped; a Card in force keeps its own, and a new one beside it takes that; a name that is no
+// time zone is a 400
+func TestACardsDayIsWhereItsPersonIs(t *testing.T) {
+	tenants := &oneAccount{account: tenant.Tenant{ID: "t1"}}
+	opts := []MandatesOption{WithMandatesTenants(tenants), WithMandatesToolTitles(classedTools{
+		"refund_charge": tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"},
+		"read_charge":   tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true},
+		"post_message":  tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true},
+	})}
+	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, opts...)
+	coach := agentKey(auth.SetupAgentID, "")
+	coach.Roles = append(coach.Roles, auth.RoleSetupReader)
+	send := func(id auth.Identity, path string, body any) (int, map[string]any, string) {
+		t.Helper()
+		rr := doApproved(t, r.mux, id, http.MethodPost, path, body)
+		var out map[string]any
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return rr.Code, out, rr.Body.String()
+	}
+	total := func(most int) map[string]any {
+		return map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{
+			map[string]any{"of": "sum(amount)", "most": most, "currency": "EUR", "window": "calendar_day", "past": "refused"}}}
+	}
+	posts := map[string]any{"tool": "post_message", "each_call": "runs", "limits": []any{
+		map[string]any{"of": "count", "most": 3, "window": "calendar_day", "past": "refused"},
+		map[string]any{"of": "count", "most": 2, "window": "rolling_1h", "past": "refused"}}}
+	draft := func(agent, zone string, rules ...any) map[string]any {
+		b := map[string]any{"agent_id": agent, "label": "Rae", "rules": rules}
+		actions := []any{}
+		for _, x := range rules {
+			tool := x.(map[string]any)["tool"]
+			actions = append(actions, map[string]any{"tool": tool, "action": tool})
+		}
+		b["actions"] = actions
+		if zone != "" {
+			b["time_zone"] = zone
+		}
+		return b
+	}
+	// signed takes a draft of the assistant's through its person's own session, which says zone, and answers the lines signed.
+	signed := func(zone string, body map[string]any) []string {
+		t.Helper()
+		code, d, raw := send(coach, "/v1/me/agent-drafts", body)
+		if code != http.StatusCreated {
+			t.Fatalf("submitted: %d %s", code, raw)
+		}
+		path := "/v1/me/agent-drafts/" + fmtAny(d["id"])
+		said := map[string]any{"version": d["version"], "suggested": []any{}}
+		said["time_zone"] = "Paris"
+		if code, out, raw := send(admin(), path+"/complete", said); code != http.StatusBadRequest || out["error"] != "time_zone_unread" {
+			t.Errorf("no time zone: %d %s", code, raw)
+		}
+		if delete(said, "time_zone"); zone != "" {
+			said["time_zone"] = zone
+		}
+		code, done, raw := send(admin(), path+"/complete", said)
+		if code != http.StatusOK {
+			t.Fatalf("completed: %d %s", code, raw)
+		}
+		if code, _, raw := send(admin(), path+"/confirm", map[string]any{"version": done["version"]}); code != http.StatusOK {
+			t.Fatalf("confirmed: %d %s", code, raw)
+		}
+		return linesOf(done)
+	}
+	places := func(agent string) []string {
+		t.Helper()
+		ms, err := r.store.List(t.Context(), "t1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, m := range ms {
+			if m.Active(r.now) && m.Subject == agent {
+				out = append(out, m.Location)
+			}
+		}
+		slices.Sort(out)
+		return slices.Compact(out)
+	}
+	says := func(lines []string, want string) {
+		t.Helper()
+		if !slices.ContainsFunc(lines, func(l string) bool { return strings.Contains(l, want) }) {
+			t.Errorf("%q isn't on the lines they sign: %q", want, lines)
+		}
+	}
+
+	// The assistant's own word for the place is nobody's: with none of the person's, it's the account's, UTC where it has none.
+	lines := signed("", draft("unsaid", "Asia/Tokyo", total(20000)))
+	says(lines, "€200 in total a day, UTC, then calls are refused")
+	if got := places("unsaid"); !slices.Equal(got, []string{"UTC"}) {
+		t.Errorf("counted in %v", got)
+	}
+	tenants.account.Metadata = map[string]any{tenant.MetadataKeyTimeZone: "America/Bogota"}
+	says(signed("", draft("account", "Asia/Tokyo", total(20000))), "€200 in total a day, Bogota time")
+
+	// The person's own.
+	lines = signed("Europe/Paris", draft("rae", "", total(20000), posts))
+	says(lines, "€200 in total a day, Paris time, then calls are refused")
+	says(lines, "3 calls a day, Paris time")
+	for _, l := range lines {
+		if strings.Contains(l, "hour") && strings.Contains(l, "Paris") {
+			t.Errorf("an hour is counted the same everywhere: %q", l)
+		}
+	}
+	if got := places("rae"); !slices.Equal(got, []string{"Europe/Paris"}) {
+		t.Errorf("counted in %v", got)
+	}
+
+	// From Tokyo, a day later: the figure changes, and the day stays where it was signed, on a new tool's Card too.
+	lines = signed("Asia/Tokyo", draft("rae", "", total(30000), posts, map[string]any{"tool": "read_charge", "each_call": "runs", "limits": []any{
+		map[string]any{"of": "count", "most": 9, "window": "calendar_day", "past": "refused"}}}))
+	says(lines, "€300 in total a day, Paris time")
+	says(lines, "9 calls a day, Paris time")
+	if got := places("rae"); !slices.Equal(got, []string{"Europe/Paris"}) {
+		t.Errorf("a signed day moved: %v", got)
+	}
+
+	// Beside the rules, on their own session.
+	body := draft("own", "Europe/Paris", total(20000))
+	body["suggested"] = []any{}
+	code, shown, raw := send(admin(), "/v1/me/agent-drafts/preview", body)
+	if code != http.StatusOK {
+		t.Fatalf("preview: %d %s", code, raw)
+	}
+	says(linesOf(shown), "€200 in total a day, Paris time")
+	body["time_zone"] = "Mars/Olympus"
+	if code, out, raw := send(admin(), "/v1/me/agent-drafts/preview", body); code != http.StatusBadRequest || out["error"] != "time_zone_unread" {
+		t.Errorf("no time zone: %d %s", code, raw)
+	}
+
+	// Where the account can't be read, nothing is guessed: the draft waits as it was.
+	tenants.err = errors.New("down")
+	delete(body, "time_zone")
+	if code, out, raw := send(admin(), "/v1/me/agent-drafts/preview", body); code != http.StatusServiceUnavailable || out["error"] != "time_zone_unread" {
+		t.Errorf("an account that can't be read: %d %s", code, raw)
+	}
+	tenants.err = nil
+
+	// A Card from before a place was kept counts in UTC, and goes on so, with a new one beside it.
+	ms, _ := r.store.List(t.Context(), "t1")
+	r = newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, opts...)
+	for _, m := range ms {
+		if m.Active(r.now) && m.Subject == "unsaid" {
+			m.Location = ""
+			if err := r.store.Issue(t.Context(), m, "alice"); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if got := places("unsaid"); !slices.Equal(got, []string{""}) {
+		t.Fatalf("the old Card says %q", got)
+	}
+	lines = signed("Asia/Tokyo", draft("unsaid", "", total(30000), posts))
+	says(lines, "€300 in total a day, UTC")
+	says(lines, "3 calls a day, UTC")
+	if got := places("unsaid"); !slices.Equal(got, []string{"UTC"}) {
+		t.Errorf("a day counted in UTC moved: %v", got)
+	}
+}
+
+// oneAccount is the draft rig's own account.
+type oneAccount struct {
+	tenant.Store
+	account tenant.Tenant
+	err     error
+}
+
+func (o *oneAccount) Get(context.Context, string) (tenant.Tenant, error) { return o.account, o.err }
+
+// linesOf is what a draft's owner reads.
+func linesOf(d map[string]any) []string {
+	var out []string
+	for _, l := range jsonObjects(d["category_lines"]) {
+		out = append(out, jsonStr(l["words"]))
+	}
+	return out
+}

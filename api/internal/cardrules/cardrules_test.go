@@ -226,7 +226,7 @@ func TestEveryFieldOfACardIsReadOrRefused(t *testing.T) {
 		"Mandate.ValidFrom":       "only a Card in force is read, and a revision keeps its start",
 		"Mandate.RevokedAt":       "only a Card in force is read",
 		"Mandate.ArchivedAt":      "only a Card in force is read",
-		"Mandate.Location":        "kept as it's written again (cardsFromRules)",
+		"Mandate.Location":        "kept as it's written again, and the account's or the person's place on a new one (cardsFromRules, newCardsZone)",
 		"Mandate.DefaultLocation": "never stored",
 		"Mandate.Revision":        "KIFF's count of its revisions",
 		"Mandate.Title":           "its owner's name for it, kept by the store",

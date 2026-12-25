@@ -143,6 +143,8 @@ type Purchase struct {
 	// Ways are the ways the rule lets a purchase be paid, in the owner's
 	// order (mandate.PurchaseWays' names); empty when it names none.
 	Ways []string
+	// Zone is where its day begins and ends, as its Card's (Card.Zone).
+	Zone *time.Location
 }
 
 // AddressesLine is every address a rule delivers to, each an AddressLine,
@@ -234,6 +236,17 @@ type Card struct {
 	// Together is whether its owner reads it among other Cards, or among rules: then each total of all its calls starts with
 	// the tools it counts, as one of some of them does. "€410 in total a day" on two Cards would read as one €410 for both.
 	Together bool
+	// Zone is where a calendar day of the Card's begins and ends (mandate.Mandate.Loc), which each limit counted by one says.
+	// Nil is a Card whose place isn't known here, and says none.
+	Zone *time.Location
+}
+
+// DayIn is what a limit counted by a calendar day in zone says after it (", Paris time"), "" for any other window.
+func DayIn(window string, zone *time.Location, w *words.Words) string {
+	if zone == nil || window != string(mandate.WindowCalendarDay) {
+		return ""
+	}
+	return w.ListSep + w.ZoneTime(zone)
 }
 
 // IsSum reports whether quantity adds an amount up ("sum(amount)"), not a count.
@@ -463,7 +476,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			total = func(line string) string { return labelled(names, line, w) }
 		}
 		if IsSum(a.Quantity) {
-			line := Money(a.Limit, a.Unit, a.Scale, w) + " " + w.WindowAmount[a.Window] + each + then
+			line := Money(a.Limit, a.Unit, a.Scale, w) + " " + w.WindowAmount[a.Window] + each + DayIn(a.Window, c.Zone, w) + then
 			if sideTotal(c, a) {
 				line = Escaped(sumParameter(a.Quantity)) + " " + line
 			}
@@ -482,7 +495,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			byKind(of(said))
 			continue
 		}
-		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + then), Figure: true})
+		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + DayIn(a.Window, c.Zone, w) + then), Figure: true})
 		if most, unit, scale, ok := moneyMost(c, a); ok {
 			term(total(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])), "")
 		}
@@ -914,7 +927,7 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 		parts = append(parts, w.PerPurchase(money(p.PerPurchase)))
 	}
 	if p.PerDay > 0 {
-		parts = append(parts, w.PerDayBuys(money(p.PerDay)))
+		parts = append(parts, w.PerDayBuys(money(p.PerDay))+DayIn(string(mandate.WindowCalendarDay), p.Zone, w))
 	}
 	if p.PerWeek > 0 {
 		parts = append(parts, w.PerWeekBuys(money(p.PerWeek)))
@@ -923,7 +936,7 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 		parts = append(parts, w.PerMonthBuys(money(p.PerMonth)))
 	}
 	if p.PerDayCount > 0 {
-		parts = append(parts, w.PurchasesADay(p.PerDayCount))
+		parts = append(parts, w.PurchasesADay(p.PerDayCount)+DayIn(string(mandate.WindowCalendarDay), p.Zone, w))
 	}
 	if p.PerHour > 0 {
 		parts = append(parts, w.PurchasesAnHour(p.PerHour))

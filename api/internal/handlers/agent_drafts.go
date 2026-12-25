@@ -135,6 +135,8 @@ type agentDraftBody struct {
 	Suggested *[]ruleMark `json:"suggested,omitempty"`
 	// DeliverTo is where what these rules buy is delivered, said on its owner's own session with suggested.
 	DeliverTo *contract.CardAddress `json:"deliver_to,omitempty"`
+	// TimeZone is where its person is ("Europe/Paris"), for the day its new Cards count by, said on their own session too.
+	TimeZone string `json:"time_zone,omitempty"`
 	// NoTools asks for an agent that holds no Card (kiff/agents#91): the
 	// setup agent, which acts through planque and drafts, never through an
 	// account's tools. Confirming it mints its key and issues nothing. A
@@ -1100,6 +1102,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	}
 	picked := map[string]bool{}
 	out := make([]any, 0, len(cards))
+	zone := "" // the account's, read once, where a Card needs it
 	together := h.readTogether(r, tenantID, d, cards, picks, domains)
 	for i, raw := range cards {
 		var body mandateBody
@@ -1128,6 +1131,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			if strings.TrimSpace(body.HoldExpiry) == "" {
 				shown[holdKeptKey] = int64(cur.HoldFor() / time.Second)
 			}
+			shown[zoneKeptKey] = cur.Loc().String()
 			var now map[string]any
 			b, _ := json.Marshal(mandateView(cur, h.now()))
 			if json.Unmarshal(b, &now) == nil {
@@ -1147,6 +1151,12 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			} else {
 				withRoomKept(shown, mandate.Mandate{}, cur)
 			}
+		}
+		if _, ok := shown[zoneKeptKey]; !ok && strings.TrimSpace(body.Location) == "" {
+			if zone == "" {
+				zone = h.tenantZone(r.Context(), tenantID).String()
+			}
+			shown[zoneKeptKey] = zone
 		}
 		// Each grant's class, floor and gate, read once the Card's policy is
 		// settled above: a count of 0 asks or refuses by it (gateOfBeside).
@@ -1169,6 +1179,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	for _, c := range shownCards {
 		dropRoomKept(c)
 		delete(c, holdKeptKey)
+		delete(c, zoneKeptKey)
 	}
 	v["cards"] = out
 	drawn := d.Lines

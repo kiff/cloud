@@ -37,14 +37,14 @@ func TestEachTermOfACardIsReadBeforeItsSigned(t *testing.T) {
 	}
 	agent := agentKey("setup-agent", "")
 	read := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", body)
-	want := []string{"asks_first: refund: up to €150 each; more asks you first", "asks_first: refund: €2,000 in total a day, then it asks you",
+	want := []string{"asks_first: refund: up to €150 each; more asks you first", "asks_first: refund: €2,000 in total a day, UTC, then it asks you",
 		"asks_first: A call that asks you is refused if you don't answer within 2 hours", "goes_ahead: update note · only to: ana@example.com",
-		"cant: update note: 3 calls a day, then calls are refused"}
+		"cant: update note: 3 calls a day, UTC, then calls are refused"}
 	if got := limits(read); !slices.Equal(got, want) {
 		t.Fatalf("the preview:\n%q\nwant\n%q", got, want)
 	}
-	const byCard = `{"rae-note":["update note · only to: ana@example.com","update note: 3 calls a day, then calls are refused"],` +
-		`"rae-refund":["refund: up to €150 each; more asks you first","refund: €2,000 in total a day, then it asks you","A call that asks you is refused if you don't answer within 2 hours"]}`
+	const byCard = `{"rae-note":["update note · only to: ana@example.com","update note: 3 calls a day, UTC, then calls are refused"],` +
+		`"rae-refund":["refund: up to €150 each; more asks you first","refund: €2,000 in total a day, UTC, then it asks you","A call that asks you is refused if you don't answer within 2 hours"]}`
 	if by, _ := json.Marshal(read["terms"]); string(by) != byCard {
 		t.Fatalf("the preview's terms by Card: %s", by)
 	}
