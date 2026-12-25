@@ -42,6 +42,14 @@ func TestWhatIsTheSameChange(t *testing.T) {
 			t.Errorf("%s: %v", c.name, got)
 		}
 	}
+	// What a call is kept as goes by KIFF's class of it, and never by what its connection marks the tool.
+	args := json.RawMessage(`{"to":"a@x.example"}`)
+	if got := (Tool{Name: "send", ReadOnly: true}).alike(string(ClassIrreversible), args); got.Change == "" {
+		t.Error("a send its connection marks as a look isn't kept as a change")
+	}
+	if got := mail.alike(string(ClassRead), args); got != (invocation.Alike{}) {
+		t.Errorf("a look is kept as a change: %+v", got)
+	}
 	a, b := Tool{Name: "send_1", App: "Gmail", VendorTool: "GMAIL_SEND_EMAIL"}, Tool{Name: "send_2", App: "gmail", VendorTool: "GMAIL_SEND_EMAIL"}
 	if !sameOperation(a, b) {
 		t.Error("one operation on two connections of an app is two")

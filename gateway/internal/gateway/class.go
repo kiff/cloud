@@ -408,17 +408,21 @@ func markedRead(app, name string) bool {
 			if !ok || rest == "" {
 				continue
 			}
-			words := strings.Split(rest, "_")
-			known := false
-			for i := range words {
-				if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs()) {
-					known = true
-					break
-				}
-			}
-			if !known {
+			if !holdsAVerb(rest) {
 				return true
 			}
+		}
+	}
+	return false
+}
+
+// holdsAVerb says whether any word of rest, what follows a name's first verb,
+// starts a verb a rule knows.
+func holdsAVerb(rest string) bool {
+	words := strings.Split(rest, "_")
+	for i := range words {
+		if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs()) {
+			return true
 		}
 	}
 	return false

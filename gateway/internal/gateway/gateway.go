@@ -88,8 +88,9 @@ type Tool struct {
 	// HandOver: the tool is a read's second form, whose answer comes with the
 	// links and codes that let somebody in (contract.Registration.HandOver).
 	HandOver bool
-	// ReadOnly: the owner declared the tool only reads. Its calls are
-	// decided as any other, but never treated as retries.
+	// ReadOnly: its connection says the tool only reads. What KIFF makes of a
+	// call is its own to say (Class), and so is whether one asked again is a
+	// look made afresh (looksAfresh).
 	ReadOnly bool
 	// VendorTool is the tool's own name at its vendor, when its connector
 	// gave one, and App the app it belongs to (K4): what its class is
@@ -1384,7 +1385,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 
 	c := invocation.Call{
 		TenantID: a.me.TenantID, CredentialID: a.credentialID, AgentID: a.me.AgentID,
-		Tool: name, OperationID: op, Arguments: argsJSON, ReadOnly: t.ReadOnly, ProfileRevision: t.ProfileRevision,
+		Tool: name, OperationID: op, Arguments: argsJSON, Afresh: t.looksAfresh(params), ProfileRevision: t.ProfileRevision,
 		Measure: measureOf(t), KiffClass: classSent(params), Alike: t.alike(classSent(params), argsJSON),
 	}
 	joined, key, err := a.joinWaiting(ctx, t, c, params)
@@ -1945,7 +1946,7 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 		return a.decided(ctx, t, in, params, []invocation.State{invocation.StateHeld})
 	}
 	out, cur, err := a.replayed(ctx, in.Key)
-	if err != nil || in.OperationID != "" || t.ReadOnly {
+	if err != nil || in.OperationID != "" || t.looksAfresh(params) {
 		return out, err
 	}
 	// Without an operation id this may have been a deliberate second
