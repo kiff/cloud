@@ -2381,6 +2381,10 @@ func newRouter(deps routerDeps) http.Handler {
 				propOpts = append(propOpts, handlers.WithProposalsToolProfiles(tooloutcome.NewPostgres(deps.pool)))
 			}
 		}
+		// A change like one whose answer was lost waits until its person says what became of that one.
+		if deps.pool != nil {
+			propOpts = append(propOpts, handlers.WithProposalsLostCalls(tooloutcome.NewPostgres(deps.pool)))
+		}
 		// Live decision events → dashboard SSE (best-effort; nil-safe).
 		if deps.broker != nil {
 			propOpts = append(propOpts, handlers.WithProposalsEventPublisher(deps.broker))

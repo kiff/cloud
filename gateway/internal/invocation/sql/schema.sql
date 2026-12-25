@@ -435,3 +435,10 @@ CREATE INDEX IF NOT EXISTS joined_operations_tenant ON gateway.joined_operations
 -- The held calls an identical call is looked for among.
 CREATE INDEX IF NOT EXISTS invocations_held_same
     ON gateway.invocations (credential_id, tool, args_hash) WHERE state = 'held';
+
+-- What tells that two calls ask for one change, as hashes: a finished call keeps no arguments (invocation.Alike).
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS alike jsonb;
+
+-- What was sent and whose answer was lost, by account and tool: looked for before each change is sent (Store.Lost).
+CREATE INDEX IF NOT EXISTS invocations_lost
+    ON gateway.invocations (tenant_id, tool) WHERE state = 'unknown';

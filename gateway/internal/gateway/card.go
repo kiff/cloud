@@ -317,8 +317,12 @@ func cardLineWith(card kiffapi.AgentCard, t Tool, live bool, lookups map[string]
 			}
 			// A count is of calls to every tool the Card covers (or the
 			// tools it lists), not this tool's own budget.
-			num, unit, shared := func(n int64) string { return strconv.FormatInt(n, 10) }, "calls", ", shared by every tool this Card covers"
+			// Said with where it ends: an agent has several Cards and takes them for one, so "every tool" was every tool it has.
+			num, unit, shared := func(n int64) string { return strconv.FormatInt(n, 10) }, "calls", ", shared by every tool this Card covers and by none of your others"
 			every := " (as it does every tool this Card covers)"
+			if len(c.Grants) == 1 {
+				shared, every = ", of this tool alone: calls to your other tools don't count", ""
+			}
 			if len(l.Actions) > 0 {
 				shared, every = "", ""
 				if len(l.Actions) > 1 {

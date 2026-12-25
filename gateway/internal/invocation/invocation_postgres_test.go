@@ -417,6 +417,58 @@ func TestFinishedCallsDropArguments(t *testing.T) {
 	}
 }
 
+// A lost call is found by one that asks for the same change, though its arguments are dropped: whole, or by its record and
+// amount. Not by another change, another account's, another tool's, itself, or once what became of it is another state.
+func TestALostCallIsFoundByOneLikeIt(t *testing.T) {
+	s, _ := newStore(t)
+	ctx := context.Background()
+	begin := func(tenant, tool, op string, a invocation.Alike, to invocation.State) invocation.Invocation {
+		t.Helper()
+		c := call("cred-lost", op, `{"op":"`+op+`"}`)
+		c.TenantID, c.Tool, c.Alike = tenant, tool, a
+		in, created, err := s.Begin(ctx, c)
+		if err != nil || !created {
+			t.Fatal(created, err)
+		}
+		if to != "" {
+			if ok, err := s.Transition(ctx, in.Key, []invocation.State{invocation.StateDeciding}, to, invocation.Update{}); !ok || err != nil {
+				t.Fatal(ok, err)
+			}
+		}
+		return in
+	}
+	a := invocation.Alike{Change: "whole", Record: "ch_1", Amount: "500"}
+	lost := begin("t-lost", "refund", "l1", a, invocation.StateUnknown)
+	begin("t-lost", "refund", "l2", a, invocation.StateForwarded)
+	begin("t-else", "refund", "l3", a, invocation.StateUnknown)
+	if got, err := s.Get(ctx, lost.Key); err != nil || string(got.Arguments) != "{}" {
+		t.Fatalf("it kept its arguments: %s %v", got.Arguments, err)
+	}
+	in := begin("t-lost", "refund", "new", invocation.Alike{}, "")
+	for name, c := range map[string]struct {
+		in    invocation.Invocation
+		tools []string
+		a     invocation.Alike
+		found bool
+	}{
+		"the same change":                  {in, []string{"refund"}, invocation.Alike{Change: "whole"}, true},
+		"on another connection of the app": {in, []string{"refund_2", "refund"}, invocation.Alike{Change: "whole"}, true},
+		"its record and amount":            {in, []string{"refund"}, invocation.Alike{Change: "other", Record: "ch_1", Amount: "500"}, true},
+		"its record, no amount":            {in, []string{"refund"}, invocation.Alike{Change: "other", Record: "ch_1"}, true},
+		"another amount":                   {in, []string{"refund"}, invocation.Alike{Change: "other", Record: "ch_1", Amount: "501"}, false},
+		"another record":                   {in, []string{"refund"}, invocation.Alike{Change: "other", Record: "ch_2", Amount: "500"}, false},
+		"another change of no record":      {in, []string{"refund"}, invocation.Alike{Change: "other"}, false},
+		"another tool":                     {in, []string{"send"}, a, false},
+		"itself":                           {lost, []string{"refund"}, a, false},
+		"nothing to compare":               {in, []string{"refund"}, invocation.Alike{}, false},
+	} {
+		got, err := s.Lost(ctx, c.in, c.tools, c.a)
+		if err != nil || (len(got) == 1 && got[0] == lost.Key) != c.found || !c.found && len(got) != 0 {
+			t.Errorf("%s: %v %v", name, got, err)
+		}
+	}
+}
+
 // The tool's result is kept for retries, then dropped.
 func TestPurgeResults(t *testing.T) {
 	s, now := newStore(t)
