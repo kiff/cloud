@@ -1239,7 +1239,8 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	// (unproved). A person's kind never reaches the gateway, so it can't take
 	// the mark off, and KIFF decides on the mark whatever the class
 	// (mandate.reachBound).
-	if class == ClassIrreversible && t.reachesUnbound() && !t.boundByRecord(args) {
+	// A tool the person may say only reads isn't marked, and nothing else its vendor calls a look is let off.
+	if class == ClassIrreversible && !t.PersonMaySayRead(class, by) && t.reachesUnbound() && !t.boundByRecord(args) {
 		params[ReachesUnboundParam] = true
 		if by := t.addressResource(args); by != "" {
 			params[ReachesByParam] = by
@@ -1390,7 +1391,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	c := invocation.Call{
 		TenantID: a.me.TenantID, CredentialID: a.credentialID, AgentID: a.me.AgentID,
 		Tool: name, OperationID: op, Arguments: argsJSON, ReadOnly: t.ReadOnly, ProfileRevision: t.ProfileRevision,
-		Measure: measureOf(t), KiffClass: classSent(params), Alike: t.alike(argsJSON),
+		Measure: measureOf(t), KiffClass: classSent(params), Alike: t.alike(classSent(params), argsJSON),
 	}
 	joined, key, err := a.joinWaiting(ctx, t, c, params)
 	if joined != nil || err != nil {
@@ -1734,7 +1735,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		}
 		// The connection's word that the app's answer was lost, or that the app keeps the call for its owner's approval, is no
 		// answer: looked for at the app first, then kept as not known, as an answer lost between KIFF and the connection is.
-		if why := connectionLost(t, a.g.Relays, a.me.TenantID, answered); why != "" {
+		if why := connectionLost(t, in.KiffClass, a.g.Relays, a.me.TenantID, answered); why != "" {
 			return a.lost(ctx, t, in, forwarding, why, nil)
 		}
 		// The vendor's error, with nothing proving no effect and not the
@@ -1813,7 +1814,7 @@ func (a *agent) lost(ctx context.Context, t Tool, in invocation.Invocation, from
 	case reason == ReasonWaitsAtApp:
 		msg = "Sent to the app, where it waits for its owner's approval: neither refused nor done. Once it's approved there, the app does it by itself. " +
 			"KIFF will not send it again. Tell the person to approve or decline it in the app. The same change asked for again waits until they say what became of this one."
-	case t.ReadOnly:
+	case changesNothing(in.KiffClass):
 		msg = "Its response was lost. It only reads, so ask again with a new " + OperationArg + "."
 	}
 	return a.finish(ctx, in.Key, from, invocation.StateUnknown, invocation.Update{Message: msg, Reasons: []string{reason}}, cause)

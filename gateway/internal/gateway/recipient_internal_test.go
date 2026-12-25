@@ -104,7 +104,7 @@ func TestNoOneRidesBesideTheOneWhoWroteIn(t *testing.T) {
 // Category: authority
 // Attack: a send tool connected with no recipient lookup, on a Card that opens irreversible on the person's count,
 // writes to anyone unasked; or a send named by an address argument alone
-// Refused: the call carries kiff_reaches_unbound; a lookup, recipients on file (Qonto's invoice send), a read, or a
+// Refused: the call carries kiff_reaches_unbound; a lookup, recipients on file (Qonto's invoice send), or a
 // tool that reaches no one (close_dispute) carry nothing, so the owner's counted opening still answers them
 func TestAToolThatReachesSomeoneUnboundIsMarked(t *testing.T) {
 	plain := json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"note":{"type":"string"}}}`)
@@ -122,7 +122,6 @@ func TestAToolThatReachesSomeoneUnboundIsMarked(t *testing.T) {
 		"an address argument, any name":        {Tool{Name: "notify", UpstreamTool: "notify", InputSchema: withTo}, true},
 		"a send with a recipient lookup":       {Tool{Name: "send_message", UpstreamTool: "send_message", InputSchema: withTo, RecipientLookup: &RecipientLookup{RecipientArg: "to"}}, false},
 		"an invoice's recipients on file":      {Tool{Name: "send_client_invoice", UpstreamTool: "send_client_invoice", App: "qonto", InputSchema: plain}, false},
-		"a read":                               {Tool{Name: "send_log", UpstreamTool: "send_log", ReadOnly: true, InputSchema: plain}, false},
 		"an irreversible tool reaching no one": {Tool{Name: "close_dispute", UpstreamTool: "close_dispute", InputSchema: plain}, false},
 	} {
 		if got := c.tool.reachesUnbound(); got != c.want {
@@ -134,6 +133,22 @@ func TestAToolThatReachesSomeoneUnboundIsMarked(t *testing.T) {
 	p, err := send.params(map[string]any{"to": "eve@shop.example", "body": "hi"})
 	if err != nil || p[ReachesUnboundParam] != true || p[ClassParam] != string(ClassIrreversible) {
 		t.Fatalf("a send with no lookup: %v %v", p, err)
+	}
+	// Its vendor's word that it only looks lets off no send: only a look by KIFF's class, and a tool that nothing but that
+	// word speaks of, which its person may say only reads.
+	for name, c := range map[string]struct {
+		tool  string
+		class Class
+		want  any
+	}{
+		"a send marked as a look":        {"send_message", ClassIrreversible, true},
+		"a look":                         {"find_message", ClassRead, nil},
+		"a tool nobody knows, so marked": {"peek_message", ClassIrreversible, nil},
+	} {
+		p, err := Tool{Name: c.tool, UpstreamTool: c.tool, ReadOnly: true, InputSchema: withTo}.params(map[string]any{"to": "eve@shop.example"})
+		if err != nil || p[ClassParam] != string(c.class) || p[ReachesUnboundParam] != c.want {
+			t.Errorf("%s: class %v, marked %v, %v: want %v, %v", name, p[ClassParam], p[ReachesUnboundParam], err, c.class, c.want)
+		}
 	}
 }
 
