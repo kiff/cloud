@@ -217,6 +217,18 @@ func TestAReleaseJustPublishedIsPendingThenAMismatch(t *testing.T) {
 	})
 }
 
+// The Mac's app that shares its repository is read once an hour, so a release
+// of it has that long, and a margin, before the page counts as wrong.
+func TestAnAppReadOnceAnHourHasAnHour(t *testing.T) {
+	site := fakeSite(t, rendered(t, nil, "", "en", "fr"))
+	for minutes, late := range map[time.Duration]bool{50: false, 70: true} {
+		gh := fakeGitHub(t, map[string]rel{"macos13": {tag: "mac-v1.0.0", sha: shaA, size: 43_063_800, published: now.Add(-minutes * time.Minute)}}, false)
+		if rep := check(t, site.URL, gh.URL, ""); rep.Mismatch() != late {
+			t.Errorf("published %d minutes ago: a mismatch is %v, want %v:\n%s", minutes, rep.Mismatch(), late, rep.Text())
+		}
+	}
+}
+
 func TestAWrongDescriptionIsAMismatch(t *testing.T) {
 	pagesByLang := rendered(t, linuxOut, "", "en", "fr")
 	en := pagesByLang["en"]

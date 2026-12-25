@@ -1242,15 +1242,20 @@ func TestForwardedResultCannotSpeakForKIFF(t *testing.T) {
 	}
 }
 
-// Two identical calls to a read-only tool without an operation id, inside
-// the window, reach the tool twice and are both decided, with no repeat
-// note. TestIdenticalCallsWithoutIDsForwardOnce still holds for
-// tools that act.
-func TestReadOnlyToolIsCalledEveryTime(t *testing.T) {
+// chargeLook is a look at a payment: money to KIFF, though it only reads.
+func chargeLook() gateway.Tool {
+	look := refundTool
+	look.VendorTool, look.App = "STRIPE_RETRIEVE_CHARGE", "stripe"
+	look.ReadOnly = true
+	return look
+}
+
+// Two identical looks at a payment without an operation id, inside the
+// window, reach the tool twice and are both decided, with no repeat note:
+// money to KIFF, and what became of a payment is asked to be told now.
+func TestALookAtAPaymentIsMadeEveryTime(t *testing.T) {
 	r := newRig(t)
-	balance := refundTool
-	balance.ReadOnly = true
-	r.gw.Catalog = catalog{balance}
+	r.gw.Catalog = catalog{chargeLook()}
 	first := r.call(t, "agent-key", amount(500, ""))
 	*r.now = t0.Add(2 * time.Minute)
 	second := r.call(t, "agent-key", amount(500, ""))
@@ -1265,6 +1270,29 @@ func TestReadOnlyToolIsCalledEveryTime(t *testing.T) {
 	}
 }
 
+// A refund its connection marks as only reading is a change to KIFF: the
+// same one asked twice without an operation id, inside the window, is made
+// once, and its taf is told so and how to ask for a second.
+func TestAChangeMarkedAsALookIsMadeOnce(t *testing.T) {
+	r := newRig(t)
+	refund := refundTool
+	refund.VendorTool, refund.App, refund.ReadOnly = "STRIPE_CREATE_REFUND", "stripe", true
+	r.gw.Catalog = catalog{refund}
+	r.call(t, "agent-key", amount(500, ""))
+	*r.now = t0.Add(2 * time.Minute)
+	second := r.call(t, "agent-key", amount(500, ""))
+	if r.tool.count() != 1 || !strings.Contains(second.text, "treated this as a repeat of the identical call made at 2026-10-01T12:00:00Z") ||
+		!strings.Contains(second.text, "call again with a new "+gateway.OperationArg) {
+		t.Fatalf("tool calls = %d, want 1; second %q", r.tool.count(), second.text)
+	}
+	if _, draws := r.api.totalDrawn(); draws != 1 {
+		t.Fatalf("decisions = %d, want 1", draws)
+	}
+	if again := r.call(t, "agent-key", amount(500, "second-refund")); r.tool.count() != 2 || strings.Contains(again.text, "repeat") {
+		t.Fatalf("a second refund with an id of its own: tool calls = %d, %q", r.tool.count(), again.text)
+	}
+}
+
 // A review's probe: a read-only call without an operation id
 // that is held keeps its Needs you item when retried, and after Approve
 // once the retry collects the answer and forwards it exactly once, also
@@ -1272,9 +1300,7 @@ func TestReadOnlyToolIsCalledEveryTime(t *testing.T) {
 // start a new call.
 func TestReadOnlyHeldCallIsCollectedByRetry(t *testing.T) {
 	r := newRig(t)
-	balance := refundTool
-	balance.ReadOnly = true
-	r.gw.Catalog = catalog{balance}
+	r.gw.Catalog = catalog{chargeLook()}
 	first := r.call(t, "agent-key", amount(5000, ""))
 	link := first.text[strings.Index(first.text, "https://"):]
 	link = link[:strings.Index(link, " ")]
