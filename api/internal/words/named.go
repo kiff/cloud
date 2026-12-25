@@ -10,6 +10,31 @@ import (
 // nothing to read in it.
 func named(name string) string { return written(name, func(rune) bool { return false }) }
 
+// timesColon stands for a time's colon while a quote is written. It reads as one, and no person's own is taken for it.
+const timesColon = '\u2236'
+
+// asTyped is what a person typed, as a line writes it: a name's signs and a figure's, which are a currency's and a
+// percent's; every dash as the one a name has; and a colon only between two digits, as in a time.
+func asTyped(said string) string {
+	typed := []rune(said)
+	digit := func(i int) bool { return i >= 0 && i < len(typed) && unicode.IsDigit(typed[i]) }
+	for i, r := range typed {
+		switch {
+		case unicode.Is(unicode.Pd, r) || r == '\u2212':
+			typed[i] = '-'
+		case strings.ContainsRune(":：\u2236", r):
+			typed[i] = ' '
+			if digit(i-1) && digit(i+1) {
+				typed[i] = timesColon
+			}
+		}
+	}
+	figures := func(r rune) bool {
+		return unicode.Is(unicode.Sc, r) || strings.ContainsRune("%％﹪٪‰", r) || r == timesColon
+	}
+	return strings.ReplaceAll(written(string(typed), figures), string(timesColon), ":")
+}
+
 // written is text from outside KIFF as a line writes it, of what a name may hold and of the signs also takes.
 func written(name string, also func(rune) bool) string {
 	name = strings.Join(strings.Fields(strings.Map(func(r rune) rune {
@@ -103,10 +128,10 @@ func (w *Words) between(name string) string {
 
 // SaidInWords is term, whose figure its owner gave in words, beside those words. They're the owner's text and stand as a name
 // does, between the language's own marks and with none of theirs, so they read as a quote and as no part of what KIFF says.
-// They keep a currency's sign, which no name has: "never more than €410" said back as "410" isn't what they typed.
+// They keep the signs of a figure, which no name has: "never more than 10%" said back as "10" says another thing.
 // "" when there's nothing to read in them.
 func (w *Words) SaidInWords(words, term string) string {
-	quote := w.between(written(words, func(r rune) bool { return unicode.Is(unicode.Sc, r) }))
+	quote := w.between(asTyped(words))
 	if quote == "" {
 		return ""
 	}

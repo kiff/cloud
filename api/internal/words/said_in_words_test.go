@@ -46,12 +46,17 @@ func TestAFigureSaidInWordsStandsBesideThem(t *testing.T) {
 // Invariant: a figure its owner typed in money is said back as they typed it, sign and all, and no other sign with it
 // Category: truth
 // Attack: a quote brings a sign that a line stands between, or one that reads as a part of KIFF's sentence
-// Refused: of the signs a name has none of, a currency's alone stays in the quote, and in a name not even that
+// Refused: of the signs a name has none of, a currency's and a percent's alone stay in the quote, with a colon between two
+// digits; and in a name none of them
 func TestAQuoteKeepsItsCurrencysSign(t *testing.T) {
 	const term = "€410 in total a day, then calls are refused"
 	for said, want := range map[string]string{
 		"never more than €410 a day in all": `Your words "never more than €410 a day in all": ` + term,
 		"nie mehr als 200 €":                `Your words "nie mehr als 200 €": ` + term,
+		"never more than 10% a day":         `Your words "never more than 10% a day": ` + term,
+		"€400–€500 a day":                   `Your words "€400-€500 a day": ` + term,
+		"not between 22:30 and 07：00: ask":  `Your words "not between 22:30 and 07:00 ask": ` + term,
+		"at 5: x, a∶b":                      `Your words "at 5 x, a b": ` + term,
 		"$5\u202e at “most”; (£3)":          `Your words "$5 at most £3": ` + term,
 	} {
 		if got := Of(EN).SaidInWords(said, term); got != want {
@@ -63,7 +68,7 @@ func TestAQuoteKeepsItsCurrencysSign(t *testing.T) {
 	}
 	for r := rune(0); r <= unicode.MaxRune; r++ {
 		keeps := Of(EN).SaidInWords("a"+string(r)+"b", "x") != Of(EN).SaidInWords("a b", "x") && Of(EN).SaidInWords("a"+string(r)+"b", "x") != Of(EN).SaidInWords("ab", "x")
-		if keeps && named("a"+string(r)+"b") != "a"+string(r)+"b" && !unicode.Is(unicode.Sc, r) && !strings.ContainsRune("’ʼʻ׳", r) {
+		if keeps && named("a"+string(r)+"b") != "a"+string(r)+"b" && !unicode.Is(unicode.Sc, r) && !unicode.Is(unicode.Pd, r) && !strings.ContainsRune("’ʼʻ׳%％﹪٪‰\u2212", r) {
 			t.Errorf("%U stays in a quote", r)
 		}
 	}
