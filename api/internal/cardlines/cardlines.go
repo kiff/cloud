@@ -35,6 +35,9 @@ type Line struct {
 	// Units are the currencies those tools' amounts were read in, by action,
 	// where KIFF knew one. Never drawn, like Actions.
 	Units map[string]string `json:"units,omitempty"`
+	// Shut are, on the one line about the tools KIFF doesn't know, those whose calls are refused though the line says that they
+	// ask: one that asks shares it with them. Never drawn, like Actions.
+	Shut []string `json:"shut,omitempty"`
 	// Notice is the version of the callers' notice (cardwords.PhoneNotice) read
 	// with the draft, on the line of a tool that claims a phone number. Never
 	// drawn, like Actions: it's in the draft's version, so what callers must be
@@ -195,18 +198,23 @@ func CategoryOf(action, class string, unknown, readOnly bool) string {
 	return "unclear"
 }
 
+// browserTools are the browser's own tools, by their names without a grant's suffix.
+var browserTools = []string{"browse_open", "browse_read", "browse_find", "browse_view", "browse_look", "browse_product", "browse_product_data",
+	"browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result"}
+
 func browserTool(action string) string {
 	if !strings.HasPrefix(action, "browse_") {
 		return ""
 	}
-	if i := strings.LastIndexByte(action, '_'); i > len("browse") && len(action)-i-1 == 4 {
-		switch action[:i] {
-		case "browse_open", "browse_read", "browse_find", "browse_view", "browse_look", "browse_product", "browse_product_data",
-			"browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result":
-			return action[:i]
-		}
+	if i := strings.LastIndexByte(action, '_'); len(action)-i-1 == 4 && slices.Contains(browserTools, action[:i]) {
+		return action[:i]
 	}
 	return action
+}
+
+// Browser reports whether action is one of the browser's own tools, as CategoryOf reads them: what it opens is a site.
+func Browser(action string) bool {
+	return slices.Contains(browserTools, browserTool(strings.ToLower(strings.TrimSpace(action))))
 }
 
 // The categories, in the order their lines are drawn; closed and unclear
@@ -231,6 +239,8 @@ type Tool struct {
 	Deletes    bool   // a change that takes something away
 	Held, Shut bool
 	Pay        bool
+	// AsksUnclear: it goes ahead, but for a call whose doing KIFF can't tell, which asks.
+	AsksUnclear bool
 }
 
 // Delete is the Act of a change that takes something away.
@@ -287,10 +297,16 @@ func Draw(tools []Tool) ([]Line, error) {
 			}
 		}
 	}
-	unclear := Cant
+	unclear, shut := Cant, []string(nil)
 	for _, t := range tools {
+		if t.AsksUnclear {
+			unclear = AsksFirst
+		}
 		if t.Category != "unclear" {
 			continue
+		}
+		if t.Shut {
+			shut = append(shut, strings.ToLower(t.Action))
 		}
 		if !t.Held && !t.Shut {
 			return nil, ErrUnclearUnheld
@@ -299,7 +315,10 @@ func Draw(tools []Tool) ([]Line, error) {
 			unclear = AsksFirst
 		}
 	}
-	out = append(out, Line{Group: unclear, Category: "unclear"})
+	if unclear == Cant {
+		shut = nil // as the line says
+	}
+	out = append(out, Line{Group: unclear, Category: "unclear", Shut: shut})
 	// Last of every cant line, so "anything else" follows all that's
 	// listed. It's true whatever the Cards' policy: an action no Card covers
 	// is refused on the gateway, never held (every gateway action requires

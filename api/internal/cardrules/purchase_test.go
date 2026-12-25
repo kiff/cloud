@@ -168,3 +168,79 @@ func TestABuyingRuleGoesAloneOnlyUpToTheirFigure(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: where a purchase goes by itself, the page tool of that very connection stands on the same Card, under the same yes;
+// everywhere else it asks at each call
+// Category: authority
+// Attack: a taf that asks before each purchase, or one on an account KIFF doesn't pay for, clicks by itself; the clicks of
+// another shop, or of another connection, go under this one's yes; or a figure the person gave for the clicks is dropped
+// Refused: each stays on the Card that asks, and the Card that buys is read back as it was written
+func TestThePagesOfAPurchaseGoUnderItsYes(t *testing.T) {
+	buy := Rule{Tool: "browse_pay_k3x9", EachCall: Runs, Purchase: buyRule().Purchase, Limits: []Limit{
+		{Of: Total, Most: 3000, Currency: "EUR", Window: Each, Past: PastAsks}, {Of: Total, Most: 10000, Currency: "EUR", Window: "rolling_7d", Past: PastAsks}}}
+	act := Rule{Tool: "browse_act_k3x9", EachCall: Runs}
+	from := func(change func(*From)) From {
+		page := tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true}
+		f := From{Agent: "rae", Domain: "gateway", Pays: contract.IsBrowsePay, PaysAlone: func(c string) bool { return c == "EUR" },
+			Classes: map[string]tooloutcome.ToolClass{"browse_pay_k3x9": {Class: mandate.ClassMoney}, "browse_act_k3x9": page, "browse_act_q1q1": page}}
+		if change != nil {
+			change(&f)
+		}
+		return f
+	}
+	asksEach, counted, other := buy, act, act
+	asksEach.EachCall = Asks
+	counted.Limits = []Limit{{Of: Count, Most: 20, Window: "calendar_day", Past: PastAsks}}
+	other.Tool = "browse_act_q1q1"
+	theirs := act
+	theirs.EachCall = Asks
+	for name, c := range map[string]struct {
+		from  From
+		rules []Rule
+		under bool
+	}{
+		"beside its purchase":                {from(nil), []Rule{buy, act}, true},
+		"a purchase that asks each time":     {from(nil), []Rule{asksEach, act}, false},
+		"an account KIFF doesn't pay for":    {from(func(f *From) { f.PaysAlone = nil }), []Rule{buy, act}, false},
+		"another connection's":               {from(nil), []Rule{buy, other}, false},
+		"with no purchase":                   {from(nil), []Rule{act}, false},
+		"said to ask":                        {from(nil), []Rule{buy, theirs}, false},
+		"with a figure of its own":           {from(nil), []Rule{buy, counted}, false},
+		"with a kind its person signed once": {from(func(f *From) { f.Kinds = map[string]Kind{"browse_act_k3x9": {Kind: "read", From: "person"}} }), []Rule{buy, act}, false},
+	} {
+		w, problems := write(c.from, c.rules...)
+		if len(problems) != 0 {
+			t.Errorf("%s: %+v", name, problems)
+			continue
+		}
+		page := c.rules[len(c.rules)-1].Tool
+		under, apart := false, false
+		for _, card := range w.Cards {
+			buys := slices.ContainsFunc(card.Grants, func(g contract.CardGrant) bool { return g.Purchase != nil })
+			for _, g := range card.Grants {
+				if g.Action == page {
+					under, apart = under || buys, apart || !buys
+					if buys && (len(g.Opens) != 1 || g.Opens[0].Class != mandate.ClassIrreversible) {
+						t.Errorf("%s: what a purchase doesn't need is refused there, and never asked: %+v", name, g)
+					}
+				}
+			}
+		}
+		if under != c.under || apart == c.under {
+			t.Errorf("%s: on the Card that buys %v, on another %v", name, under, apart)
+		}
+		if c.under && (len(w.Cards) != 1 || len(w.AsksAnyway) != 0) {
+			t.Errorf("%s: %d Cards, and said to ask: %+v", name, len(w.Cards), w.AsksAnyway)
+		}
+	}
+	// Read back it's one Card that buys, with its pages; and with anything else beside the pay it's no Card a rule makes.
+	pay := mandate.Grant{Action: "browse_pay_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassMoney}},
+		Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, PerWeek: 10000, Ways: buy.Purchase.Ways, Categories: buy.Purchase.Categories}}
+	open := []mandate.Opening{{Class: mandate.ClassIrreversible}}
+	for action, want := range map[string]bool{"browse_act_k3x9": true, "browse_act_q1q1": false, "send_mail": false} {
+		held, ok := HeldBy(mandate.Mandate{ID: "c9", OnExceed: mandate.OnExceedOwner, Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}, Grants: []mandate.Grant{pay, {Action: action, Opens: open}}})
+		if ok != want || want && held[0].Buys.FillsIn != action {
+			t.Errorf("read back with %s: %v %+v", action, ok, held)
+		}
+	}
+}

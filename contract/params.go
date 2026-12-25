@@ -68,4 +68,8 @@ const (
 	// the platform by it, it reaches and charges no one, and it deletes
 	// nothing, so a taf makes it with no Card.
 	ParamOwnList = "kiff_own_list"
+	// ParamToBuy is there for a browser's call whose steps do no more than a purchase needs: they choose, click, search, set a
+	// quantity, or send a form with no field a person writes in. Its value is each text they type beside those, which only the
+	// Card that buys can say is its person's own delivery address. Without it, or on any other Card, the call asks.
+	ParamToBuy = "kiff_to_buy"
 )
