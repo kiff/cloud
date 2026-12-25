@@ -1,0 +1,1 @@
+{"v":"kiff.profile.v1","vendor":"shop.example","transport":"mcp","pin":{"kind":"none"},"source":"catalog","catalog_entry":"shop@1","test_proven":false,"operations":[{"tool":"refund","title":"Refund a payment","kind":"write","effect":"moves_money","shape":"single","amount":{"arg":"amount","format":"integer_minor","scale":2,"unit":"EUR"},"ask_each_call":true,"card_may_buy":true}]}
