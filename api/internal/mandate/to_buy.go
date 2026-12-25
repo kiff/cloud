@@ -42,19 +42,19 @@ func (m Mandate) FillsToBuy(action string) bool {
 }
 
 // ToBuy says whether req, a call that does no more than a purchase needs and types texts, goes under a purchase's yes: every
-// Card in force for it holds it so, and each text is of the delivery address that Card's owner signed.
-func ToBuy(ms []Mandate, req Request, texts []string, now time.Time) bool {
-	n := 0
+// Card in force for it holds it so, and each text is of the delivery address that Card's owner signed. held says whether any
+// of them does: there a text that isn't of it asks, whatever else would let the call go.
+func ToBuy(ms []Mandate, req Request, texts []string, now time.Time) (goes, held bool) {
+	goes = true
 	for _, m := range ms {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
 		}
-		if !m.FillsToBuy(req.Action) || slices.ContainsFunc(texts, func(t string) bool { return !m.deliversTo(t) }) {
-			return false
-		}
-		n++
+		fills := m.FillsToBuy(req.Action)
+		held = held || fills
+		goes = goes && fills && !slices.ContainsFunc(texts, func(t string) bool { return !m.deliversTo(t) })
 	}
-	return n > 0
+	return goes && held, held
 }
 
 // deliversTo says whether text is one line of an address m's purchases go to, compared whole.
@@ -72,7 +72,7 @@ func (m Mandate) deliversTo(text string) bool {
 			to = append([]DeliveryAddress{*g.Purchase.DeliverTo}, to...)
 		}
 		for _, a := range to {
-			if slices.ContainsFunc([]string{a.Line1, a.Line2, a.PostalCode, a.City, a.Region, a.Country}, func(s string) bool { return strings.EqualFold(plain(s), text) }) {
+			if slices.ContainsFunc([]string{a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region, a.Country}, func(s string) bool { return strings.EqualFold(plain(s), text) }) {
 				return true
 			}
 		}
@@ -81,13 +81,14 @@ func (m Mandate) deliversTo(text string) bool {
 }
 
 // ToBuy is ToBuy over the Cards of req's subject. An error is never a yes.
-func (a *Authorizer) ToBuy(ctx context.Context, tenantID string, req Request, texts []string) (bool, error) {
+func (a *Authorizer) ToBuy(ctx context.Context, tenantID string, req Request, texts []string) (goes, held bool, err error) {
 	if a == nil {
-		return false, nil
+		return false, false, nil
 	}
 	ms, err := a.store.ForSubject(ctx, tenantID, req.Subject)
 	if err != nil {
-		return false, fmt.Errorf("%w: load mandates: %v", ErrUsageUnavailable, err)
+		return false, false, fmt.Errorf("%w: load mandates: %v", ErrUsageUnavailable, err)
 	}
-	return ToBuy(ms, req, texts, a.now()), nil
+	goes, held = ToBuy(ms, req, texts, a.now())
+	return goes, held, nil
 }

@@ -218,7 +218,7 @@ func textsOf(v any) ([]string, bool) {
 
 // buyReader reads whether a call goes under a purchase its Card's owner signed (mandate.Authorizer.ToBuy).
 type buyReader interface {
-	ToBuy(ctx context.Context, tenantID string, req mandate.Request, texts []string) (bool, error)
+	ToBuy(ctx context.Context, tenantID string, req mandate.Request, texts []string) (goes, held bool, err error)
 }
 
 // kindReader reads the owner's signed kinds over the Cards covering a call
@@ -340,11 +340,17 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 		}
 	}
 	// What a purchase needs on the shop's pages goes under the yes to the purchase: a change like any other, that asks nobody
-	// again. An ask its own tool makes stays (Request.OwnerAsk), and where the Cards can't be read it isn't one.
-	if br, ok := h.mandates.(buyReader); ok && c.toBuy && !unread && req.Class == mandate.ClassIrreversible {
-		if yes, err := br.ToBuy(ctx, tenant, *req, c.texts); err == nil && yes {
+	// again. A text it types that isn't of the signed address asks, the job's own words included: a page's next submit could
+	// send them. An ask its own tool makes stays (Request.OwnerAsk), and where the Cards can't be read it isn't a yes.
+	if br, ok := h.mandates.(buyReader); ok && c.toBuy && !unread && (req.Class == mandate.ClassIrreversible || len(c.texts) > 0) {
+		goes, held, err := br.ToBuy(ctx, tenant, *req, c.texts)
+		switch {
+		case err == nil && goes:
 			req.Class, req.ClassFloor = mandate.ClassWrite, mandate.ClassWrite
 			req.ReachesUnbound, req.ReachesBy = false, ""
+		case err != nil || held:
+			req.Class, req.ClassFloor = mandate.ClassIrreversible, mandate.ClassIrreversible
+			c.by, c.reviewed, byKind = mandate.ClassByUnknown, false, false // no count answers it
 		}
 	}
 	// A purchase's card was decided with its case (the owner's fingerprint,

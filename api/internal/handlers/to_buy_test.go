@@ -27,8 +27,9 @@ func (b buysBy) KindClass(_ context.Context, _ string, req mandate.Request) (str
 	return mandate.KindClass(b.cards, req, b.at), nil
 }
 
-func (b buysBy) ToBuy(_ context.Context, _ string, req mandate.Request, texts []string) (bool, error) {
-	return b.err == nil && mandate.ToBuy(b.cards, req, texts, b.at), b.err
+func (b buysBy) ToBuy(_ context.Context, _ string, req mandate.Request, texts []string) (goes, held bool, err error) {
+	goes, held = mandate.ToBuy(b.cards, req, texts, b.at)
+	return b.err == nil && goes, b.err == nil && held, b.err
 }
 
 // Invariant: under a Card that buys by itself, what a purchase needs on the shop's pages goes, and everything else there asks its
@@ -46,25 +47,34 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 				{Action: "browse_act_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}}}
 	}
 	alone, each := card(mandate.PurchaseAsksAbove, 3000), card(mandate.PurchaseAskEachTime, 0)
+	plainCard := card(mandate.PurchaseAsksAbove, 3000)
+	plainCard.Grants = plainCard.Grants[1:]
 	const goes, asks = mandate.OutcomeWithinLimit, mandate.OutcomeOwnerRequired
 	for name, c := range map[string]struct {
 		card  mandate.Mandate
 		toBuy any
 		err   error
 		out   bool // not from KIFF's gateway
+		plain bool // it sends nothing: a write by its steps
 		want  mandate.Outcome
 	}{
-		"in the cart":                           {card: alone, toBuy: []any{}, want: goes},
-		"the address they signed":               {card: alone, toBuy: []any{"1 rue de l'Exemple", "75001"}, want: goes},
-		"a newsletter":                          {card: alone, toBuy: []any{"a@b.example"}, want: asks},
-		"a message":                             {card: alone, toBuy: []any{"Where is my order?"}, want: asks},
-		"a form the gateway couldn't vouch for": {card: alone, want: asks},
-		"a word KIFF can't read":                {card: alone, toBuy: "yes", want: asks},
-		"where each purchase asks":              {card: each, toBuy: []any{}, want: asks},
-		"Cards nobody can read":                 {card: alone, toBuy: []any{}, err: errors.New("no database"), want: asks},
-		"said by somebody else":                 {card: alone, toBuy: []any{}, out: true},
+		"in the cart":             {card: alone, toBuy: []any{}, want: goes},
+		"the address they signed": {card: alone, toBuy: []any{"1 rue de l'Exemple", "75001"}, want: goes},
+		"a newsletter":            {card: alone, toBuy: []any{"a@b.example"}, want: asks},
+		"a message left in a field, in the job's own words": {card: alone, toBuy: []any{"Where is my order?"}, plain: true, want: asks},
+		"the same on a Card that doesn't buy":               {card: plainCard, toBuy: []any{"Where is my order?"}, plain: true, want: goes},
+		"their address, left in its fields":                 {card: alone, toBuy: []any{"75001"}, plain: true, want: goes},
+		"a message":                                         {card: alone, toBuy: []any{"Where is my order?"}, want: asks},
+		"a form the gateway couldn't vouch for":             {card: alone, want: asks},
+		"a word KIFF can't read":                            {card: alone, toBuy: "yes", want: asks},
+		"where each purchase asks":                          {card: each, toBuy: []any{}, want: asks},
+		"Cards nobody can read":                             {card: alone, toBuy: []any{}, err: errors.New("no database"), want: asks},
+		"said by somebody else":                             {card: alone, toBuy: []any{}, out: true},
 	} {
 		params := map[string]any{GatewayClassParam: "irreversible", GatewayClassByParam: "unknown", GatewayReachesUnboundParam: true}
+		if c.plain {
+			params = map[string]any{GatewayClassParam: "write"}
+		}
 		if c.toBuy != nil {
 			params[GatewayToBuyParam] = c.toBuy
 		}

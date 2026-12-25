@@ -337,6 +337,25 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 			t.Errorf("%s: KIFF is told %v", name, params[contract.ParamToBuy])
 		}
 	}
+	// The runtime marks the job's own words, as it does on every call: they're a search by GET, and a message by POST.
+	marked := browserAct()
+	marked.marks = map[string]string{"f8": MarkRequest}
+	words := map[string]any{"fill": "f8", "value": "Where is my order?", "label": "Search", "submits": false}
+	search := map[string]any{"click": "c2", "label": "Go", "submits": true, "form": map[string]any{"method": "get", "action": "https://shop.example/search"}}
+	if typed, ok := marked.toBuy(steps(words, search)); !ok || len(typed) != 0 {
+		t.Errorf("a search in the job's own words: %v %q", ok, typed)
+	}
+	for name, args := range map[string]map[string]any{
+		"left in a field for a later call":  steps(words),
+		"typed after the search":            steps(search, words),
+		"a message":                         steps(words, map[string]any{"click": "c5", "label": "Send", "submits": true, "form": post("https://shop.example/contact")}),
+		"a message, sent before it's typed": steps(map[string]any{"click": "c5", "label": "Send", "submits": true, "form": post("https://shop.example/contact")}, words),
+		"a message beside a search":         steps(words, search, map[string]any{"click": "c5", "label": "Send", "submits": true, "form": post("https://shop.example/contact")}),
+	} {
+		if typed, ok := marked.toBuy(args); !ok || !slices.Equal(typed, []string{"Where is my order?"}) {
+			t.Errorf("%s in the job's own words: told %q", name, typed)
+		}
+	}
 	// Another tool with a list called steps is no page.
 	if _, ok := (Tool{Name: "run_steps", App: "acme", VendorTool: "run_steps"}).toBuy(steps(add)); ok {
 		t.Error("another app's steps are read as a page's")

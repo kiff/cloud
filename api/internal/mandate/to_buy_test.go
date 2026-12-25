@@ -38,7 +38,8 @@ func TestWhatGoesUnderAPurchasesYes(t *testing.T) {
 		"nothing typed":             {[]mandate.Mandate{card(nil)}, nil, true},
 		"the address they signed":   {[]mandate.Mandate{card(nil)}, []string{"1 Rue de l'Exemple ", "75001", "paris"}, true},
 		"a mail address":            {[]mandate.Mandate{card(nil)}, []string{"a@b.example"}, false},
-		"their name":                {[]mandate.Mandate{card(nil)}, []string{"Test Buyer"}, false},
+		"the name on that address":  {[]mandate.Mandate{card(nil)}, []string{"Test Buyer"}, true},
+		"another name":              {[]mandate.Mandate{card(nil)}, []string{"Test"}, false},
 		"half of the address":       {[]mandate.Mandate{card(nil)}, []string{"rue de l'Exemple"}, false},
 		"nothing, as a text":        {[]mandate.Mandate{card(nil)}, []string{""}, false},
 		"the address and a message": {[]mandate.Mandate{card(nil)}, []string{"75001", "call me"}, false},
@@ -54,7 +55,7 @@ func TestWhatGoesUnderAPurchasesYes(t *testing.T) {
 		})}, nil, false},
 		"a kind of its own": {[]mandate.Mandate{card(func(m *mandate.Mandate) { m.Grants[1].Kind = "read" })}, nil, false},
 	} {
-		if got := mandate.ToBuy(c.cards, call, c.texts, now); got != c.want {
+		if got, _ := mandate.ToBuy(c.cards, call, c.texts, now); got != c.want {
 			t.Errorf("%s: %v", name, got)
 		}
 	}

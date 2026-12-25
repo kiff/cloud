@@ -267,16 +267,23 @@ func markFields(v any) bool {
 //
 // A form goes only with the page's mark of what it sends, by GET or POST: the connection gives one to no form that holds a
 // password, a card, a code, a file, or a field for a person's email, name, phone or address, and holds the request to it. So
-// what's put in a cart goes, and a message, a newsletter, a sign-up or an account's settings don't. Paying, placing an order
+// what's put in a cart goes, and a message, a newsletter, a sign-up or an account's settings don't. The job's own words are a
+// search only where this call sends them by GET and sends nothing by POST: left in a field, the next call could send them as a
+// message, so they're told like any other text. Paying, placing an order
 // and typing into a password, card or code field are refused at the page whatever a Card says.
 func stepsToBuy(steps any, marks map[string]string) (typed []string, ok bool) {
 	list, _ := steps.([]any)
 	if len(list) == 0 {
 		return nil, false
 	}
-	for _, raw := range list {
+	searched := lastSearch(list)
+	for i, raw := range list {
 		st, _ := raw.(map[string]any)
-		if stepSubmitsNothing(st, marks) {
+		of := marks
+		if i > searched {
+			of = nil
+		}
+		if stepSubmitsNothing(st, of) {
 			continue
 		}
 		kinds := 0
@@ -317,6 +324,23 @@ func stepsToBuy(steps any, marks map[string]string) (typed []string, ok bool) {
 func quantity(v string) bool {
 	n, err := strconv.Atoi(v)
 	return err == nil && n >= 0 && len(v) <= 3 && v == strconv.Itoa(n)
+}
+
+// lastSearch is where list last sends a form by GET, or -1 where it doesn't or sends one by anything else.
+func lastSearch(list []any) int {
+	last := -1
+	for i, raw := range list {
+		st, _ := raw.(map[string]any)
+		form, sends := st["form"].(map[string]any)
+		if !sends {
+			continue
+		}
+		if method, _ := form["method"].(string); !strings.EqualFold(method, "get") {
+			return -1
+		}
+		last = i
+	}
+	return last
 }
 
 // sendsNothingWritten says whether v is a page's mark of a form it sends by GET or POST to an https address.

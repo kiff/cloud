@@ -1,6 +1,7 @@
 package e2e
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/base64"
@@ -65,6 +66,15 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		}
 		return out["plaintext"].(string)
 	}
+	// The agent is one of the account's, so its owner's run of it carries a grant KIFF signs, and the runtime's marks count.
+	if code, out := call(t, http.MethodPost, api+"/v1/me/agents", owner, map[string]any{"id": "agt_shop"}); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("add the agent: %d %v", code, out)
+	}
+	granted, run := call(t, http.MethodPost, api+"/v1/me/run-grants", owner, map[string]any{"agent": "agt_shop"})
+	runGrant, _ := run["grant"].(string)
+	if granted != http.StatusOK || runGrant == "" {
+		t.Fatalf("the owner's run grant: %d %v", granted, run)
+	}
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_shop", "roles": []string{"gateway_agent"}})
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
 	for _, name := range []string{"browse_act_k3x9", "browse_act_q1q1"} {
@@ -80,7 +90,7 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	open := []map[string]any{{"class": "irreversible"}}
 	buys := map[string]any{"id": "card-buys", "subject": "agt_shop", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{
 		{"action": "browse_pay_k3x9", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "within_limits", "currency": "EUR", "per_purchase": 3000, "per_day": 10000,
-			"deliver_to": map[string]any{"line1": "1 rue de l'Exemple", "postal_code": "75001", "city": "Paris", "country": "FR"},
+			"deliver_to": map[string]any{"name": "Test Buyer", "line1": "1 rue de l'Exemple", "postal_code": "75001", "city": "Paris", "country": "FR"},
 			"categories": []string{"stationery_stores_office_and_school_supply_stores"}, "ways": []string{"card_on_page"}}},
 		{"action": "browse_act_k3x9", "opens": open}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"}}}
@@ -112,8 +122,20 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	try := func(name, tool, op string, goes bool, steps ...any) {
 		t.Helper()
 		before := reached()
-		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": "https://shop.example/paper", "steps": steps, "op": op}}})
+		body, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": tool,
+			"arguments": map[string]any{"url": "https://shop.example/paper", "steps": steps, "op": op}, "_meta": map[string]any{"dev.kiff/provenance": map[string]any{"w1": "request"}}}})
+		req, _ := http.NewRequest(http.MethodPost, gw+"/mcp", bytes.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+agentKey)
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("KIFF-Run-Grant", runGrant)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out map[string]any
+		_ = json.NewDecoder(resp.Body).Decode(&out)
+		_ = resp.Body.Close()
+		code := resp.StatusCode
 		res, _ := out["result"].(map[string]any)
 		meta, _ := res["_meta"].(map[string]any)
 		of, _ := meta["dev.kiff/call"].(map[string]any)
@@ -130,6 +152,13 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	try("the address on the Card", "browse_act_k3x9", "op-address", true, typed("f5", "1 rue de l'Exemple", "Street", true), typed("f6", "75001", "Postal code", true))
 	try("a newsletter", "browse_act_k3x9", "op-news", false, typed("f7", "a@b.example", "Your email", false), cart)
 	try("a message to the shop", "browse_act_k3x9", "op-message", false, typed("f8", "Where is my order?", "Message", false), cart)
+	// The job's own words, as the runtime marks them: a search by GET, and never what the next form sends.
+	words := typed("w1", "Where is my order?", "Search", false)
+	search := map[string]any{"press": "w1", "key": "Enter", "label": "Search", "submits": true, "form": map[string]any{"method": "get", "action": "https://shop.example/search"}}
+	try("a search in the job's own words", "browse_act_k3x9", "op-search", true, words, search)
+	try("a message in the job's own words", "browse_act_k3x9", "op-words", false, words, cart)
+	try("the same, left for the next call to send", "browse_act_k3x9", "op-left", false, words)
+	try("the name on their address", "browse_act_k3x9", "op-name", true, typed("f9", "Test Buyer", "Full name", false))
 	try("a form the page didn't vouch for", "browse_act_k3x9", "op-form", false, map[string]any{"click": "c9", "label": "Sign up", "submits": true})
 	try("another connection's pages", "browse_act_q1q1", "op-other", false, cart)
 	try("a server that isn't a relay", "act_direct", "op-direct", false, cart)
