@@ -502,6 +502,7 @@ type Store interface {
 	Begin(ctx context.Context, c invocation.Call) (invocation.Invocation, bool, error)
 	Get(ctx context.Context, key string) (invocation.Invocation, error)
 	Waiting(ctx context.Context, c invocation.Call) ([]invocation.Invocation, error)
+	Lost(ctx context.Context, tenant string) ([]invocation.Invocation, error)
 	Join(ctx context.Context, c invocation.Call, in invocation.Invocation) error
 	Transition(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update) (bool, error)
 	BindExecution(ctx context.Context, key string, binding json.RawMessage) (bool, error)
@@ -1510,6 +1511,10 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 // same proposal never draws twice.
 func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, from []invocation.State) (json.RawMessage, error) {
 	body := forwardArgs(t, in)
+	params, err := a.withLostBefore(ctx, t, in, params)
+	if err != nil {
+		return a.lostUnread(ctx, in, from, err)
+	}
 	d, err := a.g.API.Decide(ctx, a.key, a.proposal(ctx, t, in, params, body))
 	if err == nil && t.caseRead && slices.Contains(d.Reasons, ReasonCaseReadUnasked) {
 		if n := caseNoteFrom(ctx); n != nil {
@@ -1721,6 +1726,11 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		if held != "" {
 			noEffect, refusal = nil, ""
 		}
+		// The connection's word that the app's answer was lost is no answer: looked for at the app first, then kept as not known,
+		// as an answer lost between KIFF and the connection is.
+		if connectionLost(t, a.g.Relays, a.me.TenantID, answered) {
+			return a.lost(ctx, t, in, forwarding, nil)
+		}
 		// The vendor's error, with nothing proving no effect and not the
 		// connection's own refusal: looked for at the vendor first.
 		if te != "" && len(noEffect) == 0 && refusal == "" && held == "" && a.checks(t) {
@@ -1769,13 +1779,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 			Reasons: []string{ReasonToolUnreachable},
 		}, logged)
 	case errors.As(err, &ce):
-		if ev := a.lostCheck(ctx, t, in); ev != nil {
-			return a.found(ctx, in.Key, forwarding, ev, "")
-		}
-		return a.finish(ctx, in.Key, forwarding, invocation.StateUnknown, invocation.Update{
-			Message: "Sent to the tool, but its response was lost. KIFF will not send it again; check the tool before retrying with a new " + OperationArg + ".",
-			Reasons: []string{ReasonResponseLost},
-		}, logged)
+		return a.lost(ctx, t, in, forwarding, logged)
 	case errors.As(err, &rpc):
 		// The tool answered with an error: delivered, and its answer.
 		msg := secret.Redact(rpc.Message, credential, a.g.ControlTransport)
@@ -1787,14 +1791,21 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		return a.finish(ctx, in.Key, forwarding, invocation.StateForwarded, invocation.Update{
 			Result: mcp.TextResult("The tool returned an error: "+msg, true), ToolError: toolErrorText(msg), ToolOutcome: "error"}, nil)
 	default:
-		if ev := a.lostCheck(ctx, t, in); ev != nil {
-			return a.found(ctx, in.Key, forwarding, ev, "")
-		}
-		return a.finish(ctx, in.Key, forwarding, invocation.StateUnknown, invocation.Update{
-			Message: "Sent to the tool, but its response was lost. KIFF will not send it again; check the tool before retrying with a new " + OperationArg + ".",
-			Reasons: []string{ReasonResponseLost},
-		}, logged)
+		return a.lost(ctx, t, in, forwarding, logged)
 	}
+}
+
+// lost ends a call that was sent and whose answer didn't come: done where its status read finds it at the app, else not known.
+func (a *agent) lost(ctx context.Context, t Tool, in invocation.Invocation, from []invocation.State, cause error) (json.RawMessage, error) {
+	if ev := a.lostCheck(ctx, t, in); ev != nil {
+		return a.found(ctx, in.Key, from, ev, "")
+	}
+	msg := "Sent to the tool, but its response was lost, so nobody knows whether it was done. KIFF will not send it again. Tell the person, and check in the tool. " +
+		"The same change asked for again waits until they say whether this one went through."
+	if t.ReadOnly {
+		msg = "Its response was lost. It only reads, so ask again with a new " + OperationArg + "."
+	}
+	return a.finish(ctx, in.Key, from, invocation.StateUnknown, invocation.Update{Message: msg, Reasons: []string{ReasonResponseLost}}, cause)
 }
 
 func (a *agent) finish(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update, cause error) (json.RawMessage, error) {

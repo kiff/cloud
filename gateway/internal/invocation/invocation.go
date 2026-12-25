@@ -431,6 +431,29 @@ func (s *Store) Waiting(ctx context.Context, c Call) ([]Invocation, error) {
 	return out, rows.Err()
 }
 
+// maxLost bounds what Lost answers. Past it the oldest aren't looked at: an account with that many calls nobody answered for
+// has another trouble than one sent twice.
+const maxLost = 200
+
+// Lost is the account's calls that were sent and whose answer was lost, newest first, whichever agent made them.
+func (s *Store) Lost(ctx context.Context, tenant string) ([]Invocation, error) {
+	rows, err := s.pool.Query(ctx, `SELECT `+cols+` FROM gateway.invocations
+		WHERE tenant_id = $1 AND state = 'unknown' ORDER BY updated_at DESC, key DESC LIMIT $2`, tenant, maxLost)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Invocation
+	for rows.Next() {
+		in, err := scan(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, in)
+	}
+	return out, rows.Err()
+}
+
 // Join keeps that c, by its operation id, is the call in: every later try of
 // it answers with that call's, so what runs asked for twice is done once.
 func (s *Store) Join(ctx context.Context, c Call, in Invocation) error {

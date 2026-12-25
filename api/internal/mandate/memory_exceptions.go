@@ -197,6 +197,29 @@ func (s *MemoryStore) Withdraw(ctx context.Context, tenantID, id, agent string, 
 	return s.answer(ctx, tenantID, id, now, func(e *Exception) error { return withdraw(e, agent, now) })
 }
 
+// AnswerLost implements ExceptionStore.
+func (s *MemoryStore) AnswerLost(ctx context.Context, tenantID, proposal string, happened bool, by string, now time.Time) ([]Exception, error) {
+	held, err := s.Exceptions(ctx, tenantID, ExceptionHeld)
+	if err != nil {
+		return nil, err
+	}
+	var out []Exception
+	for _, h := range held {
+		if h.Request.LostBefore != proposal {
+			continue
+		}
+		e, err := s.answer(ctx, tenantID, h.ID, now, func(e *Exception) error { return answerLost(e, proposal, happened, by, now) })
+		if notWaiting(err) {
+			continue
+		}
+		if err != nil {
+			return out, err
+		}
+		out = append(out, e)
+	}
+	return out, nil
+}
+
 func (s *MemoryStore) AskAgain(ctx context.Context, tenantID, id, agent, askedBy string, now time.Time) (Exception, error) {
 	return s.answer(ctx, tenantID, id, now, func(e *Exception) error { return askAgain(e, agent, askedBy, now) })
 }

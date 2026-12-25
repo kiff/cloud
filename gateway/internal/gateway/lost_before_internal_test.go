@@ -1,0 +1,84 @@
+package gateway
+
+import (
+	"encoding/json"
+	"testing"
+
+	"github.com/kiff/cloud/contract"
+)
+
+// What's one change, on data and never on wording, for a mail and for a refund.
+func TestWhatIsTheSameChange(t *testing.T) {
+	mail := Tool{Name: "send"}
+	refund := Tool{Name: "refund", AmountArg: "amount", ResourceArg: "charge"}
+	nested := Tool{Name: "refund", AmountArg: "amount", AmountPath: "payment.amount", ResourceArg: "charge", ResourcePath: "payment.charge"}
+	for _, c := range []struct {
+		name string
+		tool Tool
+		a, b string
+		want bool
+	}{
+		{"the same mail, its fields in another order", mail, `{"to":"a@x.example","text":"Hello"}`, `{"text":"Hello","to":"a@x.example"}`, true},
+		{"other words", mail, `{"to":"a@x.example","text":"Hello"}`, `{"to":"a@x.example","text":"Hello again"}`, false},
+		{"another recipient", mail, `{"to":"a@x.example","text":"Hello"}`, `{"to":"b@x.example","text":"Hello"}`, false},
+		{"the same refund for another reason", refund, `{"charge":"ch_1","amount":500,"reason":"broken"}`, `{"charge":"ch_1","amount":500,"reason":"late"}`, true},
+		{"another amount", refund, `{"charge":"ch_1","amount":500}`, `{"charge":"ch_1","amount":600}`, false},
+		{"another charge", refund, `{"charge":"ch_1","amount":500}`, `{"charge":"ch_2","amount":500}`, false},
+		{"the amount left for the app to fill", refund, `{"charge":"ch_1","amount":500}`, `{"charge":"ch_1"}`, true},
+		{"no charge named", refund, `{"amount":500}`, `{"amount":500,"reason":"late"}`, false},
+		{"inside another field", nested, `{"payment":{"charge":"ch_1","amount":500},"note":"a"}`, `{"payment":{"charge":"ch_1","amount":500},"note":"b"}`, true},
+		{"inside another field, another amount", nested, `{"payment":{"charge":"ch_1","amount":500}}`, `{"payment":{"charge":"ch_1","amount":501}}`, false},
+		{"what can't be read isn't known to be another", mail, `{"to":`, `{"to":"a@x.example"}`, true},
+	} {
+		if got := c.tool.sameChange(json.RawMessage(c.a), json.RawMessage(c.b)); got != c.want {
+			t.Errorf("%s: %v", c.name, got)
+		}
+	}
+	a, b := Tool{Name: "send_1", App: "Gmail", VendorTool: "GMAIL_SEND_EMAIL"}, Tool{Name: "send_2", App: "gmail", VendorTool: "GMAIL_SEND_EMAIL"}
+	if !sameOperation(a, b) {
+		t.Error("one operation on two connections of an app is two")
+	}
+	for name, x := range map[string]Tool{"another app's": {App: "Outlook", VendorTool: "GMAIL_SEND_EMAIL"}, "another operation": {App: "Gmail", VendorTool: "GMAIL_CREATE_DRAFT"}, "of no known app": {VendorTool: "GMAIL_SEND_EMAIL"}} {
+		if sameOperation(a, x) || sameOperation(x, x) && x.App == "" {
+			t.Errorf("%s is the same operation", name)
+		}
+	}
+}
+
+// Only a planque connection of this account says that an app's answer was lost, and only in its own fields.
+func TestOnlyTheConnectionSaysAnAnswerWasLost(t *testing.T) {
+	answer := func(isError bool, structured string) json.RawMessage {
+		b, _ := json.Marshal(map[string]any{"content": []any{map[string]any{"type": "text", "text": "Sent, but its answer was lost."}}, "isError": isError, "structuredContent": json.RawMessage(structured)})
+		return b
+	}
+	const lost = `{"refused_by":"connection","code":"answer_lost","sent":"unknown"}`
+	relay := Tool{Mode: ModeRelay, UpstreamURL: "https://planque.example/mcp/t1/grt_1", Audience: "https://planque.example/mcp/t1/grt_1"}
+	other := relay
+	other.UpstreamURL, other.Audience = "https://vendor.example/mcp/t1/grt_1", "https://vendor.example/mcp/t1/grt_1"
+	for _, c := range []struct {
+		name   string
+		tool   Tool
+		tenant string
+		res    json.RawMessage
+		want   bool
+	}{
+		{"the connection's word", relay, "t1", answer(true, lost), true},
+		{"an answer that isn't an error", relay, "t1", answer(false, lost), false},
+		{"another account's", relay, "t2", answer(true, lost), false},
+		{"a vendor's own", other, "t1", answer(true, lost), false},
+		{"refused before it was sent", relay, "t1", answer(true, `{"refused_by":"connection","code":"answer_lost","sent":false}`), false},
+		{"an app's no", relay, "t1", answer(true, `{"refused_by":"app","code":"answer_lost","sent":"unknown"}`), false},
+		{"another code", relay, "t1", answer(true, `{"refused_by":"connection","code":"halted","sent":"unknown"}`), false},
+	} {
+		if got := connectionLost(c.tool, []string{"https://planque.example"}, c.tenant, c.res); got != c.want {
+			t.Errorf("%s: %v", c.name, got)
+		}
+		// A reader from before it reads no refusal in it: the room it drew stays drawn.
+		if c.want && connectionRefusal(c.tool, []string{"https://planque.example"}, c.tenant, c.res) != "" {
+			t.Errorf("%s: read as a refusal that sent nothing", c.name)
+		}
+	}
+	if contract.CodeAnswerLost != "answer_lost" {
+		t.Error("the code is on the wire")
+	}
+}

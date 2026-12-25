@@ -42,6 +42,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/mcp"
 )
 
@@ -77,6 +78,22 @@ type refunds struct {
 	// process, each with its KIFF-Sealed-Release ("" if none came).
 	fillsMu sync.Mutex
 	fills   []string
+	// lost are the clients whose update already lost its answer once (losesAnswer).
+	lost sync.Map
+}
+
+// losesAnswer says that this call does its work and its answer is lost: the first update of a client whose id starts with how.
+// "lost-said-…" is answered as a relay says that its app's answer was lost, and "lost-cut-…" by a connection that closes.
+func (r *refunds) losesAnswer(name, how string, args json.RawMessage) bool {
+	var a struct {
+		ID string `json:"id"`
+	}
+	_ = json.Unmarshal(args, &a)
+	if name != "update_client" || !strings.HasPrefix(a.ID, how) {
+		return false
+	}
+	_, before := r.lost.LoadOrStore(a.ID, true)
+	return !before
 }
 
 // call is one request's handler: describe is its KIFF-Checkout-Describe,
@@ -341,6 +358,13 @@ func (r *refunds) invoiceTool(name string, args json.RawMessage) (json.RawMessag
 		return read(clients), true
 	case "update_client":
 		log.Printf("update_client %s", args)
+		if r.losesAnswer(name, "lost-said-", args) {
+			out, _ := json.Marshal(map[string]any{
+				"content": []any{map[string]any{"type": "text", "text": "Sent, but its answer was lost."}}, "isError": true,
+				"structuredContent": map[string]any{"refused_by": contract.RefusedByConnection, "code": contract.CodeAnswerLost, "sent": contract.SentUnknown},
+			})
+			return out, true
+		}
 		return mcp.TextResult("Updated "+a.ID, false), true
 	case "send_client_invoice", "change_client_invoice_status":
 		n := r.sent.Add(1)
@@ -474,6 +498,22 @@ func (r *refunds) loseResponse(next http.Handler, token string) http.Handler {
 							Operation string `json:"idempotency_key"`
 						} `json:"arguments"`
 					} `json:"params"`
+				}
+				var sent struct {
+					Method string `json:"method"`
+					Params struct {
+						Name      string          `json:"name"`
+						Arguments json.RawMessage `json:"arguments"`
+					} `json:"params"`
+				}
+				if json.Unmarshal(body, &sent) == nil && sent.Method == "tools/call" && r.losesAnswer(sent.Params.Name, "lost-cut-", sent.Params.Arguments) {
+					r.received.Add(1)
+					if hijacker, ok := w.(http.Hijacker); ok {
+						if conn, _, err := hijacker.Hijack(); err == nil {
+							_ = conn.Close()
+							return
+						}
+					}
 				}
 				if json.Unmarshal(body, &call) == nil && call.Method == "tools/call" && call.Params.Name == "refund" && strings.HasPrefix(call.Params.Arguments.Order, "unknown-no-effect-") {
 					r.n.Add(1)
