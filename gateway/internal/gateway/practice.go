@@ -101,8 +101,8 @@ type looks struct {
 	Known string `json:"known"`
 	// Published is the version of the vendor's own description of its API the row
 	// was held to, for an app whose vendor publishes one, and Inputs the tool's
-	// inputs as they were read ([] for one that takes none). A tool that takes another as it runs is no look
-	// (takesOnly) until somebody reads its row again.
+	// inputs as they were read ([] for one that takes none). A tool that takes
+	// another as it runs is no look (takesOnly) until somebody reads its row again.
 	Published string   `json:"published,omitempty"`
 	Inputs    []string `json:"inputs,omitempty"`
 }
