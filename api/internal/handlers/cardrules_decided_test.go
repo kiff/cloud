@@ -406,9 +406,9 @@ func TestALimitIsHeldInItsCurrencysOwnPlaces(t *testing.T) {
 		line     string
 		calls    []int64 // each runs but the second and the last
 	}{
-		{"TND", 99500, "TND 99.500 in total a day, then calls are refused", []int64{60000, 50000, 39500, 1}},
-		{"KWD", 1005, "KWD 1.005 in total a day, then calls are refused", []int64{1000, 6, 5, 1}},
-		{"JPY", 60500, "¥60,500 in total a day, then calls are refused", []int64{48000, 12501, 12500, 1}},
+		{"TND", 99500, "TND 99.500 in total a day, UTC, then calls are refused", []int64{60000, 50000, 39500, 1}},
+		{"KWD", 1005, "KWD 1.005 in total a day, UTC, then calls are refused", []int64{1000, 6, 5, 1}},
+		{"JPY", 60500, "¥60,500 in total a day, UTC, then calls are refused", []int64{48000, 12501, 12500, 1}},
 	} {
 		t.Run(c.currency, func(t *testing.T) {
 			r := newRuled(t)

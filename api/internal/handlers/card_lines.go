@@ -24,7 +24,7 @@ import (
 // when their classes can't be read): their irreversible openings read that
 // the app doesn't say what they do.
 func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
-	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"]), HoldFor: shownHold(shown)}
+	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"]), HoldFor: shownHold(shown), Zone: shownZone(shown)}
 	for _, g := range jsonObjects(shown["grants"]) {
 		gr := cardwords.Grant{Action: jsonStr(g["action"]), Title: jsonStr(g["title"])}
 		gr.Amount = unproved.amounts[gr.Action]
@@ -52,7 +52,9 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.
 		gr.Kind, gr.Class = jsonStr(g["kind"]), jsonStr(g["tool_class"])
-		gr.Purchase = shownPurchase(g["purchase"])
+		if gr.Purchase = shownPurchase(g["purchase"]); gr.Purchase != nil {
+			gr.Purchase.Zone = c.Zone
+		}
 		if r, ok := g["resources"].(map[string]any); ok {
 			gr.Resources = &cardwords.Resources{Parameter: jsonStr(r["parameter"]), Values: jsonStrings(r["values"])}
 		}
@@ -535,6 +537,26 @@ func unworded(card json.RawMessage) string {
 // seconds. It is taken off before the terms are shown: a Card body can't
 // carry it.
 const holdKeptKey = "hold_kept_seconds"
+
+// zoneKeptKey marks, for its lines alone, where the day of a Card that names no location will be counted: the Card in
+// force's, which leaving it out keeps, else the account's (tenant.TimeZoneFor), as issuing it writes (issue). It is
+// taken off with holdKeptKey.
+const zoneKeptKey = "location_kept"
+
+// shownZone is where a shown Card's day begins and ends: its own location, else zoneKeptKey's, else UTC, as a Card with
+// none counts it (mandate.Mandate.Loc).
+func shownZone(shown map[string]any) *time.Location {
+	for _, name := range []string{jsonStr(shown["location"]), jsonStr(shown[zoneKeptKey])} {
+		if name = strings.TrimSpace(name); name == "" {
+			continue
+		}
+		if loc, err := time.LoadLocation(name); err == nil {
+			return loc
+		}
+		return time.UTC
+	}
+	return time.UTC
+}
 
 // shownHold is how long a shown Card's held calls wait for the owner: a
 // Card in force serves it as hold_expiry_seconds (mandateView), a draft's

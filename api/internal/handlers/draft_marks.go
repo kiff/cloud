@@ -60,8 +60,8 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 }
 
 // completeDraft serves POST /v1/me/agent-drafts/{id}/complete: what a draft of rules can't say from its agent's key, said
-// on its owner's own session. It takes the draft, the version read, suggested, and deliver_to where it buys, and answers the
-// draft at a new version: the one read before is confirmed no more. It confirms nothing.
+// on its owner's own session. It takes the draft, the version read, suggested, deliver_to where it buys, and time_zone, where
+// its person is, and answers the draft at a new version: the one read before is confirmed no more. It confirms nothing.
 func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
@@ -75,11 +75,12 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		Version   string                `json:"version"`
 		Suggested *[]ruleMark           `json:"suggested"`
 		DeliverTo *contract.CardAddress `json:"deliver_to"`
+		TimeZone  string                `json:"time_zone"`
 	}
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&body); err != nil || body.Version == "" || body.Suggested == nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the body is {version, suggested, deliver_to}: the version read, what was the assistant's idea, an empty list where nothing was, and where a draft that buys has it delivered"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the body is {version, suggested, deliver_to, time_zone}: the version read, what was the assistant's idea (an empty list where nothing was), where a draft that buys has it delivered, and its person's time zone"})
 		return
 	}
 	d, err := h.drafts.Get(r.Context(), tenantID, r.PathValue("id"))
@@ -112,6 +113,18 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 	if why != "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": why})
 		return
+	}
+	zone, refusal := h.newCardsZone(r, tenantID, body.TimeZone)
+	if refusal != nil {
+		writeJSON(w, refusal.status, refusal.body)
+		return
+	}
+	delivered := cards
+	if delivered == nil {
+		delivered = d.Cards
+	}
+	if counted := countedIn(delivered, zone); counted != nil {
+		cards = counted
 	}
 	raw, _ := json.Marshal(*body.Suggested)
 	if refusal := h.marksUnheld(r, tenantID, d.Marked(raw, cards)); refusal != nil {
@@ -311,7 +324,7 @@ func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate
 			continue
 		}
 		if holds[0].Buys != nil {
-			terms = append(terms, marks.ofBuying(holds[0], m.ID, w)...)
+			terms = append(terms, marks.ofBuying(holds[0], m.ID, shownZoneOf(shown, m.ID), w)...)
 			continue
 		}
 		// Its lines with a figure are its tool's own, which says each figure for one call, and then one for each total, in

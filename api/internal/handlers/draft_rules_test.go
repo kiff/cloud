@@ -388,7 +388,7 @@ func TestWhoseIdeaARuleWasIsSaidBeforeItsSigned(t *testing.T) {
 		}
 	}
 	slices.Sort(lines)
-	if want := []string{"Coach's suggestion: post message", "Coach's suggestion: refund charge: €200 in total a day, then calls are refused"}; !slices.Equal(lines, want) {
+	if want := []string{"Coach's suggestion: post message", "Coach's suggestion: refund charge: €200 in total a day, UTC, then calls are refused"}; !slices.Equal(lines, want) {
 		t.Errorf("the lines marked: %q, want %q", lines, want)
 	}
 	// Every term said by Card is among the lines drawn still, a marked one in its marked words.
@@ -483,7 +483,7 @@ func TestAFigureSaidInWordsIsSignedBesideThem(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("said: %d %v", code, said)
 	}
-	want := `Your words "never over two hundred a day": refund charge: €200 in total a day, then calls are refused`
+	want := `Your words "never over two hundred a day": refund charge: €200 in total a day, UTC, then calls are refused`
 	if got := lines(said); !slices.Contains(got, want) {
 		t.Errorf("the lines: %q; want %q among them", got, want)
 	}
@@ -503,7 +503,7 @@ func TestAFigureSaidInWordsIsSignedBesideThem(t *testing.T) {
 	code, both := say(other, words(0, "fifty by yourself"), words(1, "a hundred at most"))
 	got := lines(both)
 	for _, want := range []string{`Your words "fifty by yourself": refund charge: up to €50 each; more asks you first`,
-		`Your words "a hundred at most": refund charge: up to €100 each; more is refused`, "refund charge: €200 in total a day, then calls are refused"} {
+		`Your words "a hundred at most": refund charge: up to €100 each; more is refused`, "refund charge: €200 in total a day, UTC, then calls are refused"} {
 		if code != http.StatusOK || !slices.Contains(got, want) {
 			t.Errorf("%d, the lines: %q; want %q among them", code, got, want)
 		}
@@ -562,8 +562,8 @@ func TestAQuoteStandsBesideItsOwnLimitAlone(t *testing.T) {
 				}
 			}
 			slices.Sort(said)
-			if want := []string{"Coach's suggestion: refund charge, send invoice: €50 in total a day, then calls are refused",
-				`Your words "never over fifty a day": refund charge: €50 in total a day, then calls are refused`}; !slices.Equal(said, want) {
+			if want := []string{"Coach's suggestion: refund charge, send invoice: €50 in total a day, UTC, then calls are refused",
+				`Your words "never over fifty a day": refund charge: €50 in total a day, UTC, then calls are refused`}; !slices.Equal(said, want) {
 				t.Errorf("own first %v, quote first %v: %q", ownFirst, quoteFirst, said)
 			}
 			for _, h := range out.Holds {
@@ -656,12 +656,12 @@ func TestWhatTheCardsHoldIsSaidAsKIFFDecides(t *testing.T) {
 		}
 	}
 	for name, c := range map[string]struct{ rule, want string }{
-		"money, and no figure":            {`{"tool":"refund_charge","each_call":"runs"}`, `asks []`},
-		"ask me before every payment":     {`{"tool":"refund_charge","each_call":"asks"}`, `asks []`},
-		"up to 50 alone, and no total":    {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":5000,"currency":"EUR","window":"each","past":"asks"}]}`, `asks []`},
-		"200 a week, by yourself":         {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":20000,"currency":"EUR","window":"rolling_7d","past":"refused"}]}`, `runs [{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"rolling_7d"}]`},
-		"each asks, never past 200 a day": {`{"tool":"refund_charge","each_call":"asks","limits":[{"of":"sum(amount)","most":20000,"currency":"EUR","window":"calendar_day","past":"refused"}]}`, `asks [{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"calendar_day"}]`},
-		"three posts a day, then ask":     {`{"tool":"post_message","each_call":"runs","limits":[{"of":"count","most":3,"window":"calendar_day","past":"asks"}]}`, `runs [{"most":3,"of":"count","past":"asks","wait_seconds":86400,"window":"calendar_day"}]`},
+		"money, and no figure":             {`{"tool":"refund_charge","each_call":"runs"}`, `asks []`},
+		"ask me before every payment":      {`{"tool":"refund_charge","each_call":"asks"}`, `asks []`},
+		"up to 50 alone, and no total":     {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":5000,"currency":"EUR","window":"each","past":"asks"}]}`, `asks []`},
+		"200 a week, by yourself":          {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":20000,"currency":"EUR","window":"rolling_7d","past":"refused"}]}`, `runs [{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"rolling_7d"}]`},
+		"each asks, never past 200 a day":  {`{"tool":"refund_charge","each_call":"asks","limits":[{"of":"sum(amount)","most":20000,"currency":"EUR","window":"calendar_day","past":"refused"}]}`, `asks [{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"calendar_day"}]`},
+		"three posts a day, UTC, then ask": {`{"tool":"post_message","each_call":"runs","limits":[{"of":"count","most":3,"window":"calendar_day","past":"asks"}]}`, `runs [{"most":3,"of":"count","past":"asks","wait_seconds":86400,"window":"calendar_day"}]`},
 		"up to 50 alone, 200 a day, one a week for each": {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":5000,"currency":"EUR","window":"each","past":"asks"},{"of":"count","most":1,"window":"rolling_7d","past":"refused","per":"customer"},{"of":"sum(amount)","most":20000,"currency":"EUR","window":"calendar_day","past":"refused"}]}`,
 			`runs [{"most":1,"of":"count","past":"refused","per":"customer","window":"rolling_7d"},{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"calendar_day"},{"currency":"EUR","most":5000,"of":"sum(amount)","past":"asks","wait_seconds":86400,"window":"each"}]`},
 		"one a week for each customer":         {`{"tool":"refund_charge","each_call":"asks","limits":[{"of":"count","most":1,"window":"rolling_7d","past":"refused","per":"customer"}]}`, `asks [{"most":1,"of":"count","past":"refused","per":"customer","window":"rolling_7d"}]`},
@@ -906,7 +906,7 @@ func TestATotalInAllNamesItsTools(t *testing.T) {
 		cards = out.Cards
 		return mustJSON(t, out.Lines), out.Holds
 	}
-	const named = "refund charge, send invoice: €410 in total a day, then calls are refused"
+	const named = "refund charge, send invoice: €410 in total a day, UTC, then calls are refused"
 	// Whoever takes the yes holds each of a Card's own lines against the lines drawn, and signs none that isn't there.
 	sameOnTheCard := func(words string) {
 		t.Helper()
@@ -953,7 +953,7 @@ func TestAFigureInAllOverTwoAccountsNamesBoth(t *testing.T) {
 	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
 		t.Fatalf("%d %s", rr.Code, rr.Body)
 	}
-	if lines := mustJSON(t, out.Lines); !strings.Contains(lines, `"List charges · Demo Shop, List charges · Second Shop: 3 calls a day, then calls are refused"`) {
+	if lines := mustJSON(t, out.Lines); !strings.Contains(lines, `"List charges · Demo Shop, List charges · Second Shop: 3 calls a day, UTC, then calls are refused"`) {
 		t.Errorf("its person reads %s", lines)
 	}
 	if len(out.Cards) != 1 || len(out.Cards[0]["grants"].([]any)) != 2 || len(out.Cards[0]["aggregates"].([]any)) != 1 {
@@ -1019,7 +1019,7 @@ func TestAFigureOnEachOfTwoCardsIsTwoLines(t *testing.T) {
 		return map[string]any{"id": id, "subject": "rae", "domain": "gateway", "on_exceed": "refuse", "grants": grants,
 			"aggregates": []any{map[string]any{"quantity": "sum(amount)", "limit": 41000, "window": "calendar_day"}}}
 	}
-	const total = "€410 in total a day, then calls are refused"
+	const total = "€410 in total a day, UTC, then calls are refused"
 	two := []string{"refund charge: " + total, "send invoice: " + total}
 	for name, c := range map[string]struct {
 		body map[string]any
