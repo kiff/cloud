@@ -1,0 +1,128 @@
+package gateway
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+)
+
+// narrowed is a broad tool on one of planque's grants, pinned to op, that takes these inputs.
+func narrowed(app, tool, op, inputs string) Tool {
+	u := testPlanque + "/mcp/t1/grt_1"
+	return Tool{Name: "r_x1", App: app, UpstreamTool: tool, VendorTool: tool, ReadOnly: true, Mode: ModeRelay, UpstreamURL: u, Audience: u,
+		FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"` + op + `","livemode":false}`),
+		InputSchema: json.RawMessage(`{"type":"object","properties":{` + inputs + `},"additionalProperties":false}`)}
+}
+
+// Invariant: a broad tool narrowed to one operation looks where the named tool it's the same call as does, and nowhere else
+// Category: authority
+// Attack: the same list of payments goes ahead by one way of joining an app and asks each evening by the other; or, opened too
+// wide, an operation spelled another way, one that takes an argument that brings more back, one whose named tool nobody read,
+// or one off planque, whose answer comes whole, runs with no question
+// Refused: the row says which arguments it holds, and each of these asks as it did
+func TestANarrowedToolLooksWhereTheNamedOneDoes(t *testing.T) {
+	SetPlanqueURLs([]string{testPlanque})
+	t.Cleanup(func() { SetPlanqueURLs(nil) })
+	link := func(name string) string {
+		return `{"name": "` + name + `", "class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": ["page_url", "way_in.token"], "why": "Its answer carries a page that opens with no sign-in."}`
+	}
+	if err := withTables(t, map[string]string{"acme.json": `{"app": "acme", "only_looks": {"read": "Read on a day.", "tools": ["ACME_LIST_PAYMENTS"]},
+		"tools": [` + link("ACME_LIST_PAYMENTS") + `, ` + link("ACME_LIST_PAGES") + `],
+		"pinned_twins": [
+			{"tool": "acme_api_read", "operation": "GetPayments", "twin": "ACME_LIST_PAYMENTS", "held_arguments": ["expand"], "why": "The same call."},
+			{"tool": "acme_api_read", "operation": "GetPaymentsAgain", "twin": "ACME_LIST_PAYMENTS", "why": "The same call, and nobody said what it holds."},
+			{"tool": "acme_api_read", "operation": "GetPages", "twin": "ACME_LIST_PAGES", "held_arguments": ["expand"], "why": "The same call, and nobody read it as a look."}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	const inputs = `"limit":{"type":"integer"},"created":{"type":"object","properties":{"gte":{"type":"integer"}},"additionalProperties":false}`
+	look := narrowed("acme", "acme_api_read", "GetPayments", inputs)
+	with := func(f func(*Tool)) Tool { tl := look; f(&tl); return tl }
+
+	for why, tl := range map[string]Tool{
+		"as it's registered": look,
+		"its answer's shape has the link its row leaves out, and a token there": with(func(t *Tool) {
+			t.OutputSchema = json.RawMessage(`{"type":"object","properties":{"page_url":{"type":"string"},"way_in":{"type":"object","properties":{"token":{"type":"string"}}}}}`)
+		}),
+	} {
+		if c, by := tl.ClassBy(); c != ClassRead || by != "" || tl.ClassRecord().Floor != string(ClassRead) {
+			t.Errorf("%s: %s by %q, recorded %+v; want a read", why, c, by, tl.ClassRecord())
+		}
+		for _, args := range []map[string]any{{"limit": 5}, {"created": map[string]any{"gte": 1}}, {"limit": 5, "expand": nil}} {
+			if p, err := tl.params(args); err != nil || p[OwnerAskParam] != nil || p[ClassParam] != string(ClassRead) {
+				t.Errorf("%s, %v: %v %v, want no ask", why, args, p, err)
+			}
+		}
+	}
+
+	asks := func(why string, tl Tool, args map[string]any) {
+		t.Helper()
+		if c, _ := tl.CallClass(args); c.rank() < ClassIrreversible.rank() {
+			t.Errorf("%s: %s", why, c)
+		}
+		if p, err := tl.params(args); err != nil || p[OwnerAskParam] != OwnerAskEachCall {
+			t.Errorf("%s: %v %v, want each call asked", why, p, err)
+		}
+	}
+	for why, args := range map[string]map[string]any{
+		"a call that sends what the row holds":   {"expand": []any{"data.customer"}},
+		"spelled as a form sends it":             {"expand[]": "data.customer"},
+		"inside another":                         {"created": map[string]any{"expand": "x"}},
+		"an argument its grant doesn't name":     {"starting_after": "x"},
+		"the operation named again, another way": {"Stripe_Api_Operation_Id": "GetPages"},
+	} {
+		asks(why, look, args)
+	}
+	for why, tl := range map[string]Tool{
+		"spelled another way":                   narrowed("acme", "acme_api_read", "getPayments", inputs),
+		"with a mark no eye sees":               narrowed("acme", "acme_api_read", "GetPayments\u200b", inputs),
+		"its row says nothing of what it holds": narrowed("acme", "acme_api_read", "GetPaymentsAgain", inputs),
+		"nobody read the named tool as a look":  narrowed("acme", "acme_api_read", "GetPages", inputs),
+		"the taf may set what the row holds":    narrowed("acme", "acme_api_read", "GetPayments", inputs+`,"expand":{"type":"array","items":{"type":"string"}}`),
+		"its grant fixes what the row holds": with(func(t *Tool) {
+			t.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":"GetPayments","expand":["data.customer"]}`)
+		}),
+		"it takes arguments it doesn't name": with(func(t *Tool) {
+			t.InputSchema = json.RawMessage(`{"type":"object","properties":{"limit":{"type":"integer"}}}`)
+		}),
+		"its inputs can't be read": with(func(t *Tool) { t.InputSchema = nil }),
+		"off planque": with(func(t *Tool) {
+			t.UpstreamURL, t.Audience = "https://relay.example/mcp/t1/g", "https://relay.example/mcp/t1/g"
+		}),
+		"not marked read-only": with(func(t *Tool) { t.ReadOnly = false }),
+		"marked destructive":   with(func(t *Tool) { t.DestructiveHint = true }),
+		"its answer holds a key its row doesn't name": with(func(t *Tool) {
+			t.OutputSchema = json.RawMessage(`{"type":"object","properties":{"api_key":{"type":"string"}}}`)
+		}),
+	} {
+		asks(why, tl, map[string]any{"limit": 5})
+	}
+	if c, _ := with(func(t *Tool) { t.Money = true }).ClassBy(); c != ClassMoney {
+		t.Errorf("marked money: %s", c)
+	}
+	// Were its named tool's row to say a key, the key would hold it still.
+	if !look.rowHolds(HandsOutCredential) || look.rowHolds(HandsOutLink) {
+		t.Error("a narrowed look: a key's row must hold it, and a link's must not")
+	}
+
+	// A row that opens on none of the tools connected by it is said (rowsHeld): what was read isn't what's registered.
+	held := rowsHeld{}
+	held.count([]Tool{narrowed("acme", "acme_api_read", "GetPayments", inputs+`,"expand":{"type":"string"}`), narrowed("acme", "acme_api_read", "GetPages", inputs)})
+	if got := held.nowhere(); len(got) != 1 || got[0] != "acme acme_api_read GetPayments" {
+		t.Errorf("the rows that hold on none: %v", got)
+	}
+	held.count([]Tool{look})
+	if got := held.nowhere(); len(got) != 0 {
+		t.Errorf("one holds, and still said: %v", got)
+	}
+}
+
+// What the row holds is a plain argument's name, or the tables don't load.
+func TestANarrowedLookHoldsPlainNames(t *testing.T) {
+	for _, held := range []string{`""`, `"Expand"`, `"expand[]"`, `" expand"`} {
+		err := withTables(t, map[string]string{"acme.json": `{"app": "acme", "tools": [{"name": "ACME_LIST_PAYMENTS", "class": "irreversible", "kind": "hands_out", "hands_out": "link", "why": "A page."}],
+			"pinned_twins": [{"tool": "acme_api_read", "operation": "GetPayments", "twin": "ACME_LIST_PAYMENTS", "held_arguments": [` + held + `], "why": "The same call."}]}`})
+		if err == nil || !strings.Contains(err.Error(), "plain lower-case name") {
+			t.Errorf("%s: %v, want the tables refused", held, err)
+		}
+	}
+}

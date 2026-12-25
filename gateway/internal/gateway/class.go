@@ -1059,7 +1059,8 @@ type ClassTable struct {
 	Nouns []nounRow `json:"nouns"`
 	// Twins are the app's pinned operations of a broad tool that answer what
 	// a reviewed named tool of the same table answers (pinnedTwin): they take
-	// that tool's class and hands_out, and only ever raise.
+	// that tool's class and hands_out, and one whose row says which arguments it
+	// holds is a look where that tool is one (sameLook).
 	Twins      []pinnedTwin `json:"pinned_twins"`
 	Categories map[string]struct {
 		Opens []struct {
@@ -1257,8 +1258,8 @@ var (
 	// appNouns are each app's reviewed noun rows (nounRow), by app.
 	appNouns map[string][]nounRow
 	// twins are each app's pinned twins, by tool and operation
-	// (operationKey): the named tool each one answers as.
-	twins map[string]map[string]string
+	// (twinKey).
+	twins map[string]map[string]pinnedTwin
 	// looksOnly are each app's looks somebody read (onlyLooks), by app.
 	looksOnly map[string][]string
 	tablesErr error
@@ -1272,7 +1273,7 @@ func loadTables() {
 	operations = map[string]map[string]operationRow{}
 	describers = map[string]map[string]describerRow{}
 	appNouns = map[string][]nounRow{}
-	twins = map[string]map[string]string{}
+	twins = map[string]map[string]pinnedTwin{}
 	looksOnly = map[string][]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
@@ -1481,14 +1482,14 @@ func loadTables() {
 				return
 			}
 			if twins[app] == nil {
-				twins[app] = map[string]string{}
+				twins[app] = map[string]pinnedTwin{}
 			}
 			k := twinKey(w.Tool, w.Operation)
 			if _, twice := twins[app][k]; twice {
 				tablesErr = fmt.Errorf("classes/%s: pinned twin %s %s has two rows", e.Name(), w.Tool, w.Operation)
 				return
 			}
-			twins[app][k] = w.Twin
+			twins[app][k] = w
 		}
 	}
 }
@@ -1567,8 +1568,13 @@ func (t Tool) ruleHolds(what string) bool { return what != HandsOutLink || !t.li
 // one of its app's hands_out_when rules names an argument the call sends,
 // and that argument's value names one of the rule's fields, or isn't text
 // or a list of text KIFF can read. A rule about a link counts for nothing on a
-// look whose links are left out of its answer (ruleHolds).
+// look whose links are left out of its answer (ruleHolds). A call of a narrowed
+// look that sends more than its grant names isn't that look (sameLook), and
+// hands out what its twin does.
 func (t Tool) handsOutOnCall(callArgs map[string]any) bool {
+	if t.narrowedLook() && t.sendsUnnamed(callArgs) {
+		return true
+	}
 	tablesOnce.Do(loadTables)
 	app := strings.ToLower(t.raiseApp())
 	if tablesErr != nil || app == "" {
@@ -1676,9 +1682,10 @@ func (t Tool) handsOut() bool {
 		return true
 	}
 	// A pinned operation hands out what its reviewed twin hands out
-	// (pinnedTwin): the same answer, the same link. A refund case's own read
-	// hands nothing out: its answer never reaches the agent.
-	if tt, ok := twinEntry(app, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" && !t.caseRead {
+	// (pinnedTwin): the same answer, the same link, left out where it's the
+	// twin's look (rowHolds). A refund case's own read hands nothing out: its
+	// answer never reaches the agent.
+	if tt, ok := twinEntry(app, t.classedName(), t.pinnedOperation()); ok && t.rowHolds(tt.handsOut) && !t.caseRead {
 		return true
 	}
 	// A pinned read whose row holds only by planque's cut hands out a link
@@ -1755,9 +1762,11 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 	// row weren't there. KIFF doesn't check the call against the closed input
 	// the row relied on, so it holds here whatever reaches the tool.
 	// So is a call of a reviewed describing tool that sends an argument
-	// its grant doesn't name, or anything but the row's own (describerRow.asks).
+	// its grant doesn't name, or anything but the row's own (describerRow.asks),
+	// and one of a narrowed look that does (sameLook).
 	details, describes := t.describerRow()
-	if row, ok := t.operationRow(); ok && (sendsAny(callArgs, row.HeldArgs) || t.sendsUnnamed(callArgs)) || describes && (!details.asks(callArgs) || t.sendsUnnamed(callArgs)) {
+	row, reviewed := t.operationRow()
+	if (reviewed || describes || t.narrowedLook()) && t.sendsUnnamed(callArgs) || reviewed && sendsAny(callArgs, row.HeldArgs) || describes && !details.asks(callArgs) {
 		ct := t.classedTool()
 		ct.Settable = nil
 		if uc, uby := ClassifyBy(ct); uc.rank() > c.rank() {
