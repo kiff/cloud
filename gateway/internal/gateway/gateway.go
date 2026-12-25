@@ -1239,7 +1239,8 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	// (unproved). A person's kind never reaches the gateway, so it can't take
 	// the mark off, and KIFF decides on the mark whatever the class
 	// (mandate.reachBound).
-	if class == ClassIrreversible && t.reachesUnbound() && !t.boundByRecord(args) {
+	// A tool the person may say only reads isn't marked, and nothing else its vendor calls a look is let off.
+	if class == ClassIrreversible && !t.PersonMaySayRead(class, by) && t.reachesUnbound() && !t.boundByRecord(args) {
 		params[ReachesUnboundParam] = true
 		if by := t.addressResource(args); by != "" {
 			params[ReachesByParam] = by

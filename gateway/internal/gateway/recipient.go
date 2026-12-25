@@ -107,7 +107,7 @@ var sendVerbs = []string{"send_", "reply_", "forward_"}
 // file (an invoice's send, invoice_ask.go). Such an irreversible call asks
 // its owner even on a counted opening.
 func (t Tool) reachesUnbound() bool {
-	if t.RecipientLookup != nil || t.ReadOnly {
+	if t.RecipientLookup != nil {
 		return false
 	}
 	if tt, ok := tableEntry(t.App, t.rowName()); ok && tt.invoiceAsk != nil {
