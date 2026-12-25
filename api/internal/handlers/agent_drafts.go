@@ -727,6 +727,9 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	ruled := rulesFrom(r)
 	d.Rules, d.RulesDigest, d.RuleActions, d.Suggested = ruled.raw, ruled.digest, ruled.actions, ruled.suggested
 	full := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
+	if d.Status, d.ExpiresAt = agentdrafts.Draft, h.now().Add(time.Minute); h.changeUnread(d, full) {
+		return nil, http.StatusServiceUnavailable, errCardsInForce
+	}
 	v := map[string]any{"agent_id": agentID, "label": label, "card_title": full["card_title"], "cards": full["cards"], "openings_digest": openings}
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
@@ -1013,14 +1016,15 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		v["trial"] = t // its latest trial (kiff/tafs#173)
 	}
 	cards, _ := v["cards"].([]json.RawMessage)
+	if domains == nil {
+		domains = domainReads{}
+	}
+	// With the id of its domain, as a Card in force has: without it none is read beside another, and a payment that both bound
+	// together reads as one that asks. One that can't be read so is left out, and nothing is said of what they hold.
 	var drafted []mandate.Mandate
 	for _, raw := range cards {
-		var body mandateBody
-		if json.Unmarshal(raw, &body) != nil {
-			continue
-		}
-		if m, err := draftMandate(body, tenantID); err == nil {
-			drafted = append(drafted, asRead(d, h.signedNow(r, tenantID, m)))
+		if one, ok := h.asDrafted(r, tenantID, []json.RawMessage{raw}, domains); ok {
+			drafted = append(drafted, asRead(d, h.signedNow(r, tenantID, one[0])))
 		}
 	}
 	if d.RulesDigest != "" {
@@ -1056,16 +1060,6 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			v["confirm_key"] = "critical" // it connects an app: the fingerprint, never a tap
 		}
 	}
-	if len(cards) == 0 {
-		if picks != nil {
-			return v, picks.missing(nil)
-		}
-		return v, ""
-	}
-	picked := map[string]bool{}
-	if domains == nil {
-		domains = domainReads{}
-	}
 	// A revision draft's Cards say which Card each revises and how it
 	// reads now, so the owner sees now → after before confirming, and
 	// each Card it retires reads as it is now (kiff/tafs#107).
@@ -1098,6 +1092,13 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			}
 		}
 	}
+	if len(cards) == 0 {
+		if picks != nil {
+			return v, picks.missing(nil)
+		}
+		return v, ""
+	}
+	picked := map[string]bool{}
 	out := make([]any, 0, len(cards))
 	together := h.readTogether(r, tenantID, d, cards, picks, domains)
 	for i, raw := range cards {
@@ -1117,7 +1118,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		if policy != "" {
 			shown["on_exceed"] = policyView(policy)
 		}
-		if cur, ok := current[body.ID]; ok {
+		if cur, ok := current[strings.TrimSpace(body.ID)]; ok { // as toMandate reads it
 			if policy == "" {
 				shown["on_exceed"] = policyView(cur.OnExceed)
 			}
@@ -1350,6 +1351,9 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusConflict, draftError(errConnectsUnworded))
 		return
 	}
+	if h.refuseUnreadChange(w, d, v) {
+		return
+	}
 	v = h.asReadBy(r, tenantID, v)
 	// coach=1: from an app that draws the line of Coach's own tools beside the job (draft_coach.go).
 	if r.URL.Query().Get("coach") == "1" {
@@ -1388,6 +1392,9 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 			continue
 		}
 		v := h.draftViewFor(r, tenantID, d, domains, titles)
+		if h.refuseUnreadChange(w, d, v) { // left out, the list would say that nothing waits
+			return
+		}
 		if h.connectsUnread(d, v) { // nobody could read what they'd approve: read alone, it says so
 			h.logger.WarnContext(r.Context(), "agent drafts: one that connects an app has no words", slog.String("tenant", tenantID), slog.String("draft", d.ID))
 			continue
