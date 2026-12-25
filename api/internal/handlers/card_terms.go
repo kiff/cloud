@@ -23,8 +23,12 @@ type cardTerm struct {
 // them in place of the Cards' own lines, so a term that isn't here is one its person signs unread.
 //
 // A tool's term stands in the group of the tool's own calls (drawn, the lines as KIFF stores them), since it says how
-// far they go. One of the whole Card stands where its calls go once it's reached. The terms come before what KIFF says
+// far they go. So does a total, with the calls it counts: where any of them goes ahead, there. One of the whole Card,
+// such as how long a question waits, stands where its calls go once it's reached. The terms come before what KIFF says
 // of everything else. They're worded from the Cards, which the draft's version holds. With no lines there are none.
+//
+// That money goes ahead isn't said by kind where each of the line's tools has a term there with its figure of that
+// money: the term says it, and how far. What the draft keeps is as it was (cardlines.Says).
 func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 	lines, _ := v["category_lines"].([]map[string]any)
 	if len(lines) == 0 || len(terms) == 0 {
@@ -34,15 +38,24 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 	_ = json.Unmarshal(drawn, &byKind)
 	said := make([]map[string]any, 0, len(terms))
 	seen := map[[2]string]bool{}
+	var bounded []cardTerm // the terms that say how much money goes ahead
 	for _, t := range terms {
 		group := cardlines.Cant
 		if t.asks {
 			group = cardlines.AsksFirst
 		}
-		if i := slices.IndexFunc(byKind, func(l cardlines.Line) bool {
-			return t.Action != "" && l.Category != cardlines.DataOut && slices.Contains(l.Actions, strings.ToLower(t.Action))
-		}); i >= 0 {
-			group = byKind[i].Group
+		// The lines are in their groups' order within a kind and not across them, so what goes ahead is looked for first.
+		for _, ahead := range []bool{true, false} {
+			i := slices.IndexFunc(byKind, func(l cardlines.Line) bool {
+				return l.Category != cardlines.DataOut && (!ahead || l.Group == cardlines.GoesAhead) && slices.ContainsFunc(l.Actions, t.of)
+			})
+			if i >= 0 {
+				group = byKind[i].Group
+				break
+			}
+		}
+		if group == cardlines.GoesAhead && t.Money {
+			bounded = append(bounded, t)
 		}
 		if one := [2]string{group, t.Words}; !seen[one] {
 			seen[one] = true
@@ -53,11 +66,42 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 			said = append(said, line)
 		}
 	}
+	lines = withoutMoneySaid(lines, byKind, bounded)
 	at := slices.IndexFunc(lines, func(l map[string]any) bool { return l["category"] == "unclear" || l["category"] == "closed" })
 	if at < 0 {
 		at = len(lines)
 	}
 	v["category_lines"] = slices.Insert(slices.Clone(lines), at, said...)
+}
+
+// of is whether t is about action's calls: its tool's term, or a total that counts them.
+func (t cardTerm) of(action string) bool {
+	same := func(a string) bool { return strings.EqualFold(a, action) }
+	return t.Action != "" && same(t.Action) || slices.ContainsFunc(t.Counts, same)
+}
+
+// withoutMoneySaid is lines, drawn from byKind in its order, without the one that money goes ahead where bounded has a
+// term for each of its tools.
+func withoutMoneySaid(lines []map[string]any, byKind []cardlines.Line, bounded []cardTerm) []map[string]any {
+	money := func(group, category any) bool { return group == cardlines.GoesAhead && category == "money" }
+	var drawn []cardlines.Line
+	for _, l := range byKind {
+		if money(l.Group, l.Category) {
+			drawn = append(drawn, l)
+		}
+	}
+	at := -1
+	return slices.DeleteFunc(slices.Clone(lines), func(v map[string]any) bool {
+		if !money(v["group"], v["category"]) {
+			return false
+		}
+		if at++; at >= len(drawn) || len(drawn[at].Actions) == 0 {
+			return false
+		}
+		return !slices.ContainsFunc(drawn[at].Actions, func(a string) bool {
+			return !slices.ContainsFunc(bounded, func(t cardTerm) bool { return t.of(a) })
+		})
+	})
 }
 
 // withTermsByCard puts "terms" on a draft's view: for each of its Cards, by id,

@@ -30,6 +30,22 @@ func groupsOf(t *testing.T, v map[string]any) (map[string]string, []string) {
 	return out, said
 }
 
+// moneyGroup is the group a draft's person reads its payments in: the kind's line, or where each of its tools says its own
+// figure, that figure's.
+func moneyGroup(t *testing.T, v map[string]any) string {
+	t.Helper()
+	groups, _ := groupsOf(t, v)
+	if groups["money"] != "" {
+		return groups["money"]
+	}
+	for _, l := range jsonObjects(v["category_lines"]) {
+		if l["category"] == "limit" && strings.Contains(l["words"].(string), "€") {
+			return l["group"].(string)
+		}
+	}
+	return ""
+}
+
 // KIFF draws the lines a draft's owner reads from what it enforces for the
 // draft's Cards: kept with the draft, named by its version, served in the
 // reader's words. Lines Coach still sends are never read or shown.
@@ -172,8 +188,8 @@ func TestADraftsLinesDrawAHandOutAsDataLeaving(t *testing.T) {
 		t.Errorf("every call hands out: %v", groups)
 	}
 	_, out = some.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{share}})
-	if groups, _ := groupsOf(t, out); groups["data_out"] != "cant" || groups["change"] != "goes_ahead" {
-		t.Errorf("some calls hand out: %v", groups)
+	if groups, _ := groupsOf(t, out); groups["data_out"] != "" || groups["change"] != "goes_ahead" || groups["closed"] != "cant" {
+		t.Errorf("some calls hand out, and are refused with everything not listed: %v", groups)
 	}
 	// An irreversible tool whose every call already asks, and that hands out
 	// on some calls: gate_why is empty (the gates agree), and data leaving
@@ -316,8 +332,8 @@ func TestADraftsMoneyLineReadsTheCallBesideTheOtherCards(t *testing.T) {
 		if code != http.StatusCreated {
 			t.Fatalf("%s: %d %v", name, code, out)
 		}
-		if groups, _ := groupsOf(t, out); groups["money"] != c.want {
-			t.Errorf("%s: money is %q, want %q (%v)", name, groups["money"], c.want, groups)
+		if got := moneyGroup(t, out); got != c.want {
+			t.Errorf("%s: money is %q, want %q", name, got, c.want)
 		}
 	}
 }
@@ -358,8 +374,8 @@ func TestADraftsMoneyCallsAreMergedAcrossTheirCards(t *testing.T) {
 		if code != http.StatusCreated {
 			t.Fatalf("%s: %d %v", name, code, out)
 		}
-		if groups, _ := groupsOf(t, out); groups["money"] != c.want {
-			t.Errorf("%s: money is %q, want %q (%v)", name, groups["money"], c.want, groups)
+		if got := moneyGroup(t, out); got != c.want {
+			t.Errorf("%s: money is %q, want %q", name, got, c.want)
 		}
 	}
 }
@@ -447,11 +463,11 @@ func (t titledTools) ToolTitles(context.Context, string) (map[string]string, err
 	return t.titles, nil
 }
 
-// Invariant: a line about data leaving says so, by the tool's name too
+// Invariant: a line about data leaving says so, by the name of a tool that has no other calls and of no other
 // Category: words
 // Attack: a taf reads the mail and adds an event; only the mail read's rarer calls would hand out a link, and none of them is
 // open: "Read the mail: can't", beside "Read or navigate: goes ahead", and its person thinks that it can't read their mail
-// Refused: the line names the tool and what's about it, in every language KIFF has
+// Refused: the mail's rarer calls have no line, and the last one says of everything not listed that it can't
 func TestALineOnDataLeavingSaysWhatLeaves(t *testing.T) {
 	t.Parallel()
 	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{
@@ -468,10 +484,10 @@ func TestALineOnDataLeavingSaysWhatLeaves(t *testing.T) {
 		t.Fatalf("%d %v", code, out)
 	}
 	_, said := groupsOf(t, out)
-	mail, event := cardwords.Name("update_note", ""), cardwords.Name("mystery_tool", "")
-	want := []string{"Read or navigate, results pages included: goes ahead", "Data leaving · " + event + ": asks you first", "Data leaving · " + mail + ": can't"}
-	if len(said) < 3 || !slices.Equal(said[:3], want) {
-		t.Errorf("said %q, want %q first", said, want)
+	want := []string{"Read or navigate, results pages included: goes ahead", "Data leaving · " + cardwords.Name("mystery_tool", "") + ": asks you first"}
+	if len(said) < 3 || !slices.Equal(said[:2], want) || strings.Contains(strings.Join(said[2:], " "), "Data leaving") ||
+		said[len(said)-1] != "Anything else that changes something, sends or shares data: can't" {
+		t.Errorf("said %q, want %q first, and what can't last", said, want)
 	}
 }
 

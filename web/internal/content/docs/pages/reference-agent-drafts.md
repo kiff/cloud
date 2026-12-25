@@ -217,15 +217,21 @@ each. A change that takes something away is a line of its own, with `act`
 `delete`. Apps whose tools the Cards treat differently are told apart, and
 where one app's own tools differ, each tool has its line. A `data_out`
 line is about the few calls of a tool that would let something or
-somebody out: it says that first, and then the tools it's about. KIFF draws
+somebody out, and names their app alone, since the tool has a line of its
+own. Where they're refused there's none: the last line, `closed`, says that
+of everything not listed. A tool with no other calls is always named. KIFF draws
 each category the Cards open in the one group they make true, from the
 class it enforces for each tool and its own gate, read beside the
 agent's other Cards and the Cards in force, so no line says more or less
 than the Cards. Each limit a Card holds is a line too, `limit`, in the
 Card's own words: a cap on a call, a total, a count, what a tool is kept
 to, an opening for one value alone, a purchase's rule with where it
-delivers, how long a question waits, KIFF's own stop. A tool's limit stands in the group of the tool's calls, and a Card's own in
-the one its calls go to past it. `terms` says which of them each Card's
+delivers, how long a question waits, KIFF's own stop. A tool's limit stands in the
+group of the tool's calls, a total with the calls it counts (`goes_ahead`
+where any of them does), and what's said of the whole Card in the group its
+calls go to past it. Where each tool of the `money` line that goes ahead has
+a limit there that says how much money, by its name, that line isn't shown.
+`terms` says which of them each Card's
 person must have read: by the Card's `id`, the `words` of each of its
 terms, as drawn (two Cards that say the same share one line, and each
 lists it). Hold every one of them as drawn before you take a yes. A Card

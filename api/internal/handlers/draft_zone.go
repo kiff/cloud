@@ -19,7 +19,8 @@ func (h *MandatesHandler) newCardsZone(r *http.Request, tenantID, said string) (
 	if said != "" {
 		zone, ok := tenant.ParseTimeZone(said)
 		if !ok {
-			return "", refuseRules(http.StatusBadRequest, "time_zone_unread", "time_zone is the name of a time zone, as Europe/Paris; leave it out and the account's is used")
+			return "", refuseRules(http.StatusBadRequest, "time_zone_unread",
+				"time_zone is the name of a time zone, as Europe/Paris; leave it out and the account's is used")
 		}
 		return zone, nil
 	}

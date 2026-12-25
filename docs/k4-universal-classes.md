@@ -674,8 +674,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     (`request`), their records (`records`) or `unknown`. A `browse_act` or `browse_open` call with any value marked
     `records`, on a person's run or not, is data leaving: it is irreversible and asks its owner every call (`each_call`),
     as a hand-out does, whatever a Card opens or counts, so no count answers it. Its Card is served `gate_why: "access"`
-    for those calls (above), and the card lines draw them as data leaving, asked first. Such a line says what
-    leaves first, and then whose calls it's about ("Data leaving · Read a file: can't"), since their other calls have a line of their own. The job's own words typed into
+    for those calls (above), and the card lines draw them as data leaving, asked first. Such a line names
+    the app and not the tool, since the tool's other calls have a line of their own; where these are refused, the last line
+    says it of everything not listed. The job's own words typed into
     a site's own search box still go ahead (a write), and a fill with no mark keeps its class. Held by
     `TestACallCarryingARecordAsksEveryCall` and, through the gateway, permitGate and decide,
     `TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts`.

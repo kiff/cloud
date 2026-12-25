@@ -60,8 +60,8 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 }
 
 // completeDraft serves POST /v1/me/agent-drafts/{id}/complete: what a draft of rules can't say from its agent's key, said
-// on its owner's own session. It takes the draft, the version read, suggested, deliver_to where it buys, and time_zone, where its person is, and answers the
-// draft at a new version: the one read before is confirmed no more. It confirms nothing.
+// on its owner's own session. It takes the draft, the version read, suggested, deliver_to where it buys, and time_zone, where
+// its person is, and answers the draft at a new version: the one read before is confirmed no more. It confirms nothing.
 func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
@@ -80,7 +80,7 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&body); err != nil || body.Version == "" || body.Suggested == nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the body is {version, suggested, deliver_to, time_zone}: the version read, what was the assistant's idea, an empty list where nothing was, where a draft that buys has it delivered, and the time zone its person is in"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the body is {version, suggested, deliver_to, time_zone}: the version read, what was the assistant's idea (an empty list where nothing was), where a draft that buys has it delivered, and its person's time zone"})
 		return
 	}
 	d, err := h.drafts.Get(r.Context(), tenantID, r.PathValue("id"))

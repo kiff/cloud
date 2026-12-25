@@ -6,8 +6,11 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
 // Invariant: every figure, address and scope a Card holds is a line among those the apps draw in place of the Card's own
@@ -39,7 +42,7 @@ func TestEachTermOfACardIsReadBeforeItsSigned(t *testing.T) {
 	read := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", body)
 	want := []string{"asks_first: refund: up to €150 each; more asks you first", "asks_first: refund: €2,000 in total a day, UTC, then it asks you",
 		"asks_first: A call that asks you is refused if you don't answer within 2 hours", "goes_ahead: update note · only to: ana@example.com",
-		"cant: update note: 3 calls a day, UTC, then calls are refused"}
+		"goes_ahead: update note: 3 calls a day, UTC, then calls are refused"}
 	if got := limits(read); !slices.Equal(got, want) {
 		t.Fatalf("the preview:\n%q\nwant\n%q", got, want)
 	}
@@ -75,6 +78,66 @@ func TestEachTermOfACardIsReadBeforeItsSigned(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// Invariant: a tool's money is said once, with its figure and what happens past it, where its calls go
+// Category: money
+// Attack: "refund up to €20 a day by yourself, and above that ask me" reads "Money: goes ahead" with no figure, and the €20
+// under "Asks you first"; "never more than €20 a day" reads under "Can't"; or the money line goes, and a tool with no figure goes unsaid
+// Refused: each total stands with the calls it counts and says what's past it; the money line goes only where each of its
+// tools says how much, by its name; and what the draft keeps still says that they go ahead
+func TestMoneyIsSaidOnceWithItsFigure(t *testing.T) {
+	t.Parallel()
+	eur := tooloutcome.ToolClass{Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: "EUR"}
+	of := func(action, past string, aggs ...map[string]any) map[string]any {
+		return map[string]any{"id": "rae-" + action, "subject": "rae", "domain": "gateway", "on_exceed": past, "aggregates": aggs,
+			"grants": []map[string]any{{"action": action, "opens": []map[string]any{{"class": "money", "within": true}}}}}
+	}
+	day := map[string]any{"quantity": "sum(amount_cents)", "limit": 2000, "window": "calendar_day"}
+	const kind = "goes_ahead: Money: goes ahead"
+	for name, c := range map[string]struct {
+		cards   []any
+		inForce bool // the refund's figure is on a Card in force, and not on the draft
+		want    []string
+		kind    bool
+	}{
+		"past it, it asks":                 {[]any{of("refund", "owner", day), of("payout", "owner", day)}, false, []string{"goes_ahead: refund: €20 in total a day, UTC, then it asks you", "goes_ahead: payout: €20 in total a day, UTC, then it asks you"}, false},
+		"past it, it's refused":            {[]any{of("refund", "refuse", day), of("payout", "refuse", day)}, false, []string{"goes_ahead: refund: €20 in total a day, UTC, then calls are refused"}, false},
+		"alone, its total names no tool":   {[]any{of("refund", "owner", day)}, false, []string{"goes_ahead: €20 in total a day, UTC, then it asks you"}, true},
+		"one says its figure, one doesn't": {[]any{of("payout", "owner", day), of("refund", "owner", map[string]any{"quantity": "count", "limit": 5, "window": "calendar_day"})}, true, []string{"goes_ahead: payout: €20 in total a day, UTC, then it asks you", "goes_ahead: refund: 5 calls a day, UTC, then it asks you"}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newDraftRigOn(t, stubDomainSource{yaml: payoutYAML}, WithMandatesToolTitles(classedTools{"refund": eur, "payout": eur}))
+			if c.inForce {
+				sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}
+				if err := r.store.Issue(t.Context(), mandate.Mandate{ID: "rae-old", TenantID: "t1", Subject: "rae", Domain: "gateway", DomainID: "gateway", OnExceed: mandate.OnExceedOwner,
+					ValidFrom: r.now.Add(-time.Hour), ValidUntil: r.now.Add(24 * time.Hour), Grants: []mandate.Grant{{Action: "refund", Opens: []mandate.Opening{{Class: mandate.ClassMoney, Within: true, Total: "EUR"}}}},
+					Aggregates: []mandate.Aggregate{{Quantity: sum, Limit: 2000, Window: mandate.WindowCalendarDay}}}, "alice"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": c.cards})
+			if code != http.StatusCreated {
+				t.Fatalf("%d %v", code, d)
+			}
+			var said []string
+			for _, l := range jsonObjects(d["category_lines"]) {
+				said = append(said, l["group"].(string)+": "+l["words"].(string))
+			}
+			for _, want := range c.want {
+				if !slices.Contains(said, want) {
+					t.Errorf("they read %q, without %q", said, want)
+				}
+			}
+			if slices.Contains(said, kind) != c.kind {
+				t.Errorf("they read %q; that money goes ahead by its kind: want %v", said, c.kind)
+			}
+			kept, err := r.drafts.Get(t.Context(), "t1", d["id"].(string))
+			if err != nil || !saidMoneyRuns(kept.Lines)("refund", "EUR") {
+				t.Errorf("the draft doesn't keep that refunds go ahead: %s %v", kept.Lines, err)
+			}
+		})
 	}
 }
 
