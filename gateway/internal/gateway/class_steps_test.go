@@ -4,9 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/kiff/cloud/contract"
 )
 
 func browserAct() Tool {
@@ -272,5 +275,70 @@ func TestAGetFormMarkMayNameItsFieldsAndNothingElse(t *testing.T) {
 		if c, _ := browserAct().CallClass(args); c != ClassIrreversible {
 			t.Errorf("%s: %s, want irreversible", name, c)
 		}
+	}
+}
+
+// Invariant: what goes under a purchase's yes is what a purchase needs, read from the steps' structure: a choice, a click, a
+// quantity, a search, a form with no field a person writes in; every other text is named to KIFF, which holds it to the Card
+// Category: authority, what leaves
+// Attack: under "buy up to 30 euros by yourself" a taf sends the shop a message, signs its person up for a newsletter, opens
+// an account, or types a sign-in
+// Refused: each reaches KIFF without the word that it's to buy, or with the text it typed, and asks
+func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
+	post := func(action string) map[string]any { return map[string]any{"method": "post", "action": action} }
+	add := map[string]any{"click": "c4", "label": "Add to cart", "submits": true, "form": post("https://shop.example/cart/add")}
+	with := func(st map[string]any, k string, v any) map[string]any {
+		out := map[string]any{k: v}
+		for key, x := range st {
+			if _, set := out[key]; !set {
+				out[key] = x
+			}
+		}
+		if v == nil {
+			delete(out, k)
+		}
+		return out
+	}
+	for name, c := range map[string]struct {
+		args  map[string]any
+		ok    bool
+		typed []string
+	}{
+		"in the cart":                        {steps(add), true, nil},
+		"two of the blue one, in the cart":   {steps(map[string]any{"select": "f1", "option": "Blue", "label": "Colour", "submits": false}, map[string]any{"fill": "f2", "value": "2", "label": "How many", "submits": false}, add), true, nil},
+		"the next page":                      {steps(map[string]any{"click": "l1", "label": "Next", "to": "shop.example", "submits": false}), true, nil},
+		"the address":                        {steps(map[string]any{"fill": "f5", "value": "1 rue de l'Exemple", "label": "Street", "submits": true}, map[string]any{"fill": "f6", "value": "75001", "label": "Postal code", "submits": true}), true, []string{"1 rue de l'Exemple", "75001"}},
+		"a newsletter":                       {steps(map[string]any{"fill": "f7", "value": "a@b.example", "label": "Your email", "submits": true}, map[string]any{"click": "c5", "label": "Subscribe", "submits": true}), false, nil},
+		"a newsletter's plain box":           {steps(map[string]any{"fill": "f7", "value": "a@b.example", "label": "Your email", "submits": false}, with(add, "label", "Subscribe")), true, []string{"a@b.example"}},
+		"a message to the shop":              {steps(map[string]any{"fill": "f8", "value": "Where is my order?", "label": "Message", "submits": false}, with(add, "label", "Send")), true, []string{"Where is my order?"}},
+		"a form the page couldn't vouch for": {steps(with(add, "form", nil)), false, nil},
+		"a form sent with no encryption":     {steps(with(add, "form", post("http://shop.example/cart/add"))), false, nil},
+		"a dialog":                           {steps(with(add, "form", map[string]any{"method": "dialog", "action": "https://shop.example/"})), false, nil},
+		"a click that says nothing":          {steps(with(add, "submits", nil)), false, nil},
+		"a sign-in kept on a phone":          {steps(map[string]any{"saved": []any{map[string]any{"ref": "f1", "part": "password"}}}), false, nil},
+		"a sealed value":                     {steps(map[string]any{"fill": "f1", "value": "x", "label": "Name", "submits": false, "sealed": "h"}), false, nil},
+		"typed key by key":                   {steps(map[string]any{"fill": "f1", "value": "x", "label": "Name", "submits": false, "keys": true}), false, nil},
+		"Enter":                              {steps(map[string]any{"press": "f1", "key": "Enter", "label": "Search", "submits": true}), false, nil},
+		"a key KIFF doesn't know":            {steps(with(add, "then", "pay")), false, nil},
+		"two things in one step":             {steps(with(add, "fill", "f1")), false, nil},
+		"a long number":                      {steps(map[string]any{"fill": "f2", "value": "0612345678", "label": "How many", "submits": false}), true, []string{"0612345678"}},
+		"no steps":                           {steps(), false, nil},
+		"steps that aren't a list":           {map[string]any{"steps": "all"}, false, nil},
+	} {
+		typed, ok := browserAct().toBuy(c.args)
+		if ok != c.ok || !slices.Equal(typed, c.typed) {
+			t.Errorf("%s: %v %q, want %v %q", name, ok, typed, c.ok, c.typed)
+		}
+		params, err := browserAct().params(c.args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, sent := params[contract.ParamToBuy]; sent != c.ok {
+			t.Errorf("%s: KIFF is told %v", name, params[contract.ParamToBuy])
+		}
+	}
+	// Another tool with a list called steps is no page.
+	if _, ok := (Tool{Name: "run_steps", App: "acme", VendorTool: "run_steps"}).toBuy(steps(add)); ok {
+		t.Error("another app's steps are read as a page's")
 	}
 }

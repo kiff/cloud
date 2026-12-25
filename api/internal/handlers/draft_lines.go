@@ -154,6 +154,9 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 					deletes[strings.ToLower(g.Action)] = g.Kind == string(mandate.ClassDelete)
 				}
 			}
+			if gv.gate == gateLimits && m.FillsToBuy(g.Action) {
+				c = cardlines.CategoryOf(g.Action, "", false, false) // known by what it's for: the purchase's own line says it
+			}
 			// One its Card may decide hands no checkout to its person.
 			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay") && !g.Purchase.DecidesAlone()
 			// On a Card that doesn't come home, KIFF's ask is a breach it

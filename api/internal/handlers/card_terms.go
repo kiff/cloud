@@ -40,20 +40,7 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 	seen := map[[2]string]bool{}
 	var bounded []cardTerm // the terms that say how much money goes ahead
 	for _, t := range terms {
-		group := cardlines.Cant
-		if t.asks {
-			group = cardlines.AsksFirst
-		}
-		// The lines are in their groups' order within a kind and not across them, so what goes ahead is looked for first.
-		for _, ahead := range []bool{true, false} {
-			i := slices.IndexFunc(byKind, func(l cardlines.Line) bool {
-				return l.Category != cardlines.DataOut && (!ahead || l.Group == cardlines.GoesAhead) && slices.ContainsFunc(l.Actions, t.of)
-			})
-			if i >= 0 {
-				group = byKind[i].Group
-				break
-			}
-		}
+		group := t.group(byKind)
 		if group == cardlines.GoesAhead && t.Money {
 			bounded = append(bounded, t)
 		}
@@ -72,6 +59,37 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 		at = len(lines)
 	}
 	v["category_lines"] = slices.Insert(slices.Clone(lines), at, said...)
+}
+
+// group is where t stands: with its own tool's calls, whichever line of byKind is about them. What goes ahead is looked for
+// first, since the lines are in their groups' order within a kind and not across them; then one whose every call lets something
+// out; then a tool KIFF doesn't know, whose line may hold others that do otherwise. With no line it asks: nobody reads "can't"
+// of what no line says is refused. A term of the whole Card, or one past which its calls ask, is where they go once it's
+// reached.
+func (t cardTerm) group(byKind []cardlines.Line) string {
+	for _, about := range []func(cardlines.Line) bool{
+		func(l cardlines.Line) bool { return l.Category != cardlines.DataOut && l.Group == cardlines.GoesAhead },
+		func(l cardlines.Line) bool { return l.Category != cardlines.DataOut },
+	} {
+		if i := slices.IndexFunc(byKind, func(l cardlines.Line) bool { return about(l) && slices.ContainsFunc(l.Actions, t.of) }); i >= 0 {
+			return byKind[i].Group
+		}
+	}
+	if i := slices.IndexFunc(byKind, func(l cardlines.Line) bool { return slices.ContainsFunc(l.Actions, t.of) }); i >= 0 {
+		return byKind[i].Group
+	}
+	if t.asks {
+		return cardlines.AsksFirst
+	}
+	if t.Action == "" && len(t.Counts) == 0 {
+		return cardlines.Cant
+	}
+	if i := slices.IndexFunc(byKind, func(l cardlines.Line) bool { return l.Category == "unclear" }); i >= 0 && !slices.ContainsFunc(byKind[i].Shut, t.of) {
+		return byKind[i].Group
+	} else if i >= 0 {
+		return cardlines.Cant
+	}
+	return cardlines.AsksFirst
 }
 
 // of is whether t is about action's calls: its tool's term, or a total that counts them.

@@ -35,6 +35,9 @@ type Line struct {
 	// Units are the currencies those tools' amounts were read in, by action,
 	// where KIFF knew one. Never drawn, like Actions.
 	Units map[string]string `json:"units,omitempty"`
+	// Shut are, on the one line about the tools KIFF doesn't know, those whose calls are refused though the line says that they
+	// ask: one that asks shares it with them. Never drawn, like Actions.
+	Shut []string `json:"shut,omitempty"`
 	// Notice is the version of the callers' notice (cardwords.PhoneNotice) read
 	// with the draft, on the line of a tool that claims a phone number. Never
 	// drawn, like Actions: it's in the draft's version, so what callers must be
@@ -287,10 +290,13 @@ func Draw(tools []Tool) ([]Line, error) {
 			}
 		}
 	}
-	unclear := Cant
+	unclear, shut := Cant, []string(nil)
 	for _, t := range tools {
 		if t.Category != "unclear" {
 			continue
+		}
+		if t.Shut {
+			shut = append(shut, strings.ToLower(t.Action))
 		}
 		if !t.Held && !t.Shut {
 			return nil, ErrUnclearUnheld
@@ -299,7 +305,10 @@ func Draw(tools []Tool) ([]Line, error) {
 			unclear = AsksFirst
 		}
 	}
-	out = append(out, Line{Group: unclear, Category: "unclear"})
+	if unclear == Cant {
+		shut = nil // as the line says
+	}
+	out = append(out, Line{Group: unclear, Category: "unclear", Shut: shut})
 	// Last of every cant line, so "anything else" follows all that's
 	// listed. It's true whatever the Cards' policy: an action no Card covers
 	// is refused on the gateway, never held (every gateway action requires

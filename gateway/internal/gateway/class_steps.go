@@ -2,8 +2,10 @@ package gateway
 
 import (
 	"encoding/json"
+	"maps"
 	"math"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -257,6 +259,83 @@ func markFields(v any) bool {
 		total += len(name)
 	}
 	return total <= maxMarkNames
+}
+
+// stepsToBuy says whether steps do no more than a purchase needs, by their structure and never by a word on the page, and
+// gives each text they type that isn't a search or a quantity: only the Card that buys can say those are its person's own
+// address. ok is false for anything KIFF can't read whole, as stepsSubmitNothing is.
+//
+// A form goes only with the page's mark of what it sends, by GET or POST: the connection gives one to no form that holds a
+// password, a card, a code, a file, or a field for a person's email, name, phone or address, and holds the request to it. So
+// what's put in a cart goes, and a message, a newsletter, a sign-up or an account's settings don't. Paying, placing an order
+// and typing into a password, card or code field are refused at the page whatever a Card says.
+func stepsToBuy(steps any, marks map[string]string) (typed []string, ok bool) {
+	list, _ := steps.([]any)
+	if len(list) == 0 {
+		return nil, false
+	}
+	for _, raw := range list {
+		st, _ := raw.(map[string]any)
+		if stepSubmitsNothing(st, marks) {
+			continue
+		}
+		kinds := 0
+		for k := range st {
+			if !stepKeys[k] {
+				return nil, false
+			}
+			if slices.Contains(stepKinds, k) {
+				kinds++
+			}
+		}
+		if kinds != 1 || st["sealed"] != nil || st["saved"] != nil || st["keys"] != nil {
+			return nil, false
+		}
+		switch {
+		case st["fill"] != nil:
+			ref, _ := st["fill"].(string)
+			value, isText := st["value"].(string)
+			if _, says := st["submits"].(bool); ref == "" || !isText || !says || st["form"] != nil {
+				return nil, false
+			}
+			if st["submits"] == false && quantity(value) {
+				continue
+			}
+			typed = append(typed, value)
+		case st["click"] != nil:
+			if ref, _ := st["click"].(string); ref == "" || st["submits"] != true || !sendsNothingWritten(st["form"]) {
+				return nil, false
+			}
+		default:
+			return nil, false
+		}
+	}
+	return typed, true
+}
+
+// quantity says whether v is how many of a thing: a whole number of at most three digits.
+func quantity(v string) bool {
+	n, err := strconv.Atoi(v)
+	return err == nil && n >= 0 && len(v) <= 3 && v == strconv.Itoa(n)
+}
+
+// sendsNothingWritten says whether v is a page's mark of a form it sends by GET or POST to an https address.
+func sendsNothingWritten(v any) bool {
+	m, _ := v.(map[string]any)
+	if method, _ := m["method"].(string); strings.EqualFold(method, "post") {
+		m = maps.Clone(m)
+		m["method"] = "get"
+	}
+	return getForm(m)
+}
+
+// toBuy is stepsToBuy of a call of the browser's page tool, whose class rests on its steps.
+func (t Tool) toBuy(args map[string]any) ([]string, bool) {
+	tt, ok := tableEntry(t.App, t.rowName())
+	if !ok || tt.condition == nil || !tt.condition.Steps {
+		return nil, false
+	}
+	return stepsToBuy(args[tt.condition.Argument], t.marks)
 }
 
 // markName says whether name is a field's name as a mark may carry it: not

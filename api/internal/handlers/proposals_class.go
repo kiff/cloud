@@ -78,6 +78,10 @@ const (
 	// GatewayOwnListParam marks a call on the calling taf's own list, which
 	// needs no Card (ownListCall).
 	GatewayOwnListParam = contract.ParamOwnList
+
+	// GatewayToBuyParam marks a browser's call that does no more than a
+	// purchase needs, with each text it types (callClass.toBuy).
+	GatewayToBuyParam = contract.ParamToBuy
 )
 
 // The values of GatewayEachCallWhyParam KIFF words; any other reads as none.
@@ -120,6 +124,10 @@ type callClass struct {
 	// (GatewayAmountCurrencyParam), or "".
 	amountUnit string
 	ownList    bool
+	// toBuy: the call does no more than a purchase needs, and types texts
+	// (GatewayToBuyParam): the Card that buys says whether it goes under its yes.
+	toBuy bool
+	texts []string
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -144,13 +152,14 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	reaches, okReaches := prop.Parameters[GatewayReachesUnboundParam]
 	reachesBy, okBy2 := prop.Parameters[GatewayReachesByParam]
 	ownList, okOwn := prop.Parameters[GatewayOwnListParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOwn && !okUnit {
+	toBuy, okBuy := prop.Parameters[GatewayToBuyParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOwn && !okUnit && !okBuy {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam {
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayToBuyParam {
 			params[k] = p
 		}
 	}
@@ -171,6 +180,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.reachesBy, _ = reachesBy.(string)
 	out.amountUnit, _ = amountUnit.(string)
 	out.ownList, _ = ownList.(bool)
+	out.texts, out.toBuy = textsOf(toBuy)
 	if w, _ := wroteAt.(string); out.recipientChecked && w != "" {
 		// An answer KIFF can't read is "never wrote in".
 		out.recipientWroteAt, _ = time.Parse(time.RFC3339, w)
@@ -187,6 +197,28 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 		}
 	}
 	return out, prop
+}
+
+// textsOf is v as a list of texts, and whether it's one: a value of another shape, or with anything else in it, isn't.
+func textsOf(v any) ([]string, bool) {
+	list, ok := v.([]any)
+	if !ok {
+		return nil, false
+	}
+	out := make([]string, 0, len(list))
+	for _, x := range list {
+		s, ok := x.(string)
+		if !ok {
+			return nil, false
+		}
+		out = append(out, s)
+	}
+	return out, true
+}
+
+// buyReader reads whether a call goes under a purchase its Card's owner signed (mandate.Authorizer.ToBuy).
+type buyReader interface {
+	ToBuy(ctx context.Context, tenantID string, req mandate.Request, texts []string) (bool, error)
 }
 
 // kindReader reads the owner's signed kinds over the Cards covering a call
@@ -305,6 +337,14 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 			// who sees it isn't (mandate.Request.ReachUnsaid).
 			req.ReachUnsaid = k == mandate.ClassWrite && mandate.ClassRank(k) < mandate.ClassRank(req.Class)
 			req.Class, byKind = k, true
+		}
+	}
+	// What a purchase needs on the shop's pages goes under the yes to the purchase: a change like any other, that asks nobody
+	// again. An ask its own tool makes stays (Request.OwnerAsk), and where the Cards can't be read it isn't one.
+	if br, ok := h.mandates.(buyReader); ok && c.toBuy && !unread && req.Class == mandate.ClassIrreversible {
+		if yes, err := br.ToBuy(ctx, tenant, *req, c.texts); err == nil && yes {
+			req.Class, req.ClassFloor = mandate.ClassWrite, mandate.ClassWrite
+			req.ReachesUnbound, req.ReachesBy = false, ""
 		}
 	}
 	// A purchase's card was decided with its case (the owner's fingerprint,

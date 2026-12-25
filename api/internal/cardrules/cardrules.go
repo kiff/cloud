@@ -192,7 +192,7 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 		}
 		grants, waits := map[time.Duration][]contract.CardGrant{}, []time.Duration{}
 		for _, r := range rules {
-			if r.Purchase != nil || sharedOf(r, classOf(f, r.action)) != shared {
+			if r.Purchase != nil || fillsToBuy(f, rules, r) || sharedOf(r, classOf(f, r.action)) != shared {
 				continue
 			}
 			w := waitOf(r, unsaid)
@@ -227,14 +227,21 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 		if r.Purchase != nil {
 			// One Card buys for an agent, so its figures are on that one, and it keeps its id whatever changes on it.
 			wait, to := mandate.DefaultHoldExpiry, f.DeliverTo
+			var fills *Rule
+			if at := slices.IndexFunc(rules, func(o Rule) bool { return contract.ActBesidePay(r.action) == o.action && fillsToBuy(f, rules, o) }); at >= 0 {
+				fills = &rules[at]
+			}
 			if at := slices.IndexFunc(left, func(h Held) bool { return h.Buys != nil }); at >= 0 {
 				wait = left[at].Wait
 				if a := left[at].Buys.DeliverTo; to == nil && a != nil {
 					to = &contract.CardAddress{Name: a.Name, Line1: a.Line1, Line2: a.Line2, PostalCode: a.PostalCode, City: a.City, Region: a.Region, Country: a.Country}
 				}
 			}
-			out.Cards = append(out.Cards, buyingCard(f, r, idFor(func(h Held) bool { return h.Buys != nil }, "buys"), waitOf(r, wait), to))
+			out.Cards = append(out.Cards, buyingCard(f, r, idFor(func(h Held) bool { return h.Buys != nil }, "buys"), waitOf(r, wait), to, fills))
 			continue
+		}
+		if fillsToBuy(f, rules, r) {
+			continue // on the Card that buys
 		}
 		anyway := asksAnyway(f, r)
 		if anyway != nil {
