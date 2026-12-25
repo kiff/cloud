@@ -38,7 +38,7 @@ func TestAChangeThatWaitsOnALostOneIsOneQuestion(t *testing.T) {
 		if words != "Refund a payment." || c["amount_words"] != "" || !strings.HasPrefix(status, "Refunds 4 is about to do this again.") || strings.Contains(status+words, "Card") {
 			t.Errorf("the question: %q %q %v", words, status, c["amount_words"])
 		}
-		for i, want := range []string{"The second isn't sent. Refunds 4 is told the first was done.", "The second goes, once, as its Card allows. Nothing is undone at Stripe."} {
+		for i, want := range []string{"The second isn't sent. Refunds 4 is told the first was done.", "The second goes, once, as its Card allows. Nothing is undone at Stripe.", "Coach reads Stripe's records with you. If nobody answers in time, the second isn't sent."} {
 			if got := c["answers"].([]any)[i].(map[string]any)["detail"]; got != want {
 				t.Errorf("answer %d: %q", i, got)
 			}

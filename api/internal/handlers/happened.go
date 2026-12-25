@@ -99,7 +99,7 @@ func (h *MandatesHandler) happenedViews(r *http.Request, tenantID string, calls 
 			again := wordsIn(lang).Again()
 			amount = ""
 			c.StatusWords, c.Words = again.Why(names[c.WaitsBy]), c.Title+"."
-			answers[0].Detail, answers[1].Detail = again.YesDetail(names[c.WaitsBy]), again.NoDetail(c.Vendor)
+			answers[0].Detail, answers[1].Detail, answers[2].Detail = again.YesDetail(names[c.WaitsBy]), again.NoDetail(c.Vendor), again.NotSureDetail(c.Vendor)
 		case c.Title != "":
 			c.Words = c.Title + ": " + amount + "."
 		}

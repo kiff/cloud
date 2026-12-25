@@ -6,6 +6,8 @@ package words
 type HappenedAgain struct {
 	Why, YesDetail       func(taf string) string
 	NoDetail, AfterTheNo func(vendor string) string
+	// NotSureDetail says what comes of the second one where nobody answers: its hold runs out, and it ends unsent.
+	NotSureDetail func(vendor string) string
 }
 
 var happenedAgainEN = HappenedAgain{
@@ -17,6 +19,9 @@ var happenedAgainEN = HappenedAgain{
 	},
 	NoDetail: func(vendor string) string {
 		return "The second goes, once, as its Card allows. Nothing is undone at " + orSaid(vendor, "the app") + "."
+	},
+	NotSureDetail: func(vendor string) string {
+		return "Coach reads " + orSaid(vendor, "the app") + "'s records with you. If nobody answers in time, the second isn't sent."
 	},
 	AfterTheNo: func(vendor string) string {
 		return "The second goes, once, as its Card allows. If the first went through after all, it will have happened twice: check in " + orSaid(vendor, "the app") + ", and tell Coach."

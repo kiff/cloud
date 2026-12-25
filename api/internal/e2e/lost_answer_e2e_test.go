@@ -42,7 +42,7 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 	// A change that reaches nobody, so that its Card lets it go.
 	const label = "ACMECRM_ADD_LABEL"
 	tools := filepath.Join(t.TempDir(), "tools.json")
-	if err := os.WriteFile(tools, []byte(`[{"name":"`+label+`","inputSchema":{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
+	if err := os.WriteFile(tools, []byte(`[{"name":"`+label+`","inputSchema":{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"},"amount":{"type":"integer"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	relay, other := freeAddr(t), freeAddr(t)
@@ -79,10 +79,15 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 			"mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "op", "app": "othercrm"}); code != http.StatusCreated {
 			t.Fatalf("connect the other's: %d %v", code, out)
 		}
+		// The same app's, where KIFF counts an amount on a record.
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "counted_" + a, "url": url, "tool": label, "vendor_tool": label,
+			"mode": "relay", "credential": relayToken, "audience": url, "idempotency_argument": "op", "app": "acmecrm", "amount_argument": "amount", "resource_argument": "id"}); code != http.StatusCreated {
+			t.Fatalf("connect the one with an amount: %d %v", code, out)
+		}
 		// The person says that it's an ordinary change, as they read it on its Card.
 		id := "card-" + a
 		card := map[string]any{"id": id, "subject": a, "domain": "gateway",
-			"grants":     []map[string]any{{"action": "said_" + a, "kind": "write", "kind_from": "person"}, {"action": "cut_" + a, "kind": "write", "kind_from": "person"}},
+			"grants":     []map[string]any{{"action": "said_" + a, "kind": "write", "kind_from": "person"}, {"action": "cut_" + a, "kind": "write", "kind_from": "person"}, {"action": "counted_" + a, "kind": "write", "kind_from": "person"}},
 			"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 		card["kinds_said"] = kindsSaidOf(t, ctx, pool, tenantID, id, card)
 		if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
@@ -135,10 +140,17 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 	}
 
 	for _, c := range []struct {
-		tool, addr string
-		happened   bool
-	}{{"said", relay, false}, {"cut", other, true}} {
-		args := map[string]any{"id": "lost-" + c.tool + "-1", "label": "vip"}
+		tool, addr           string
+		args, again, another map[string]any // the first, one like it, and another change
+		happened             bool
+	}{
+		{"said", relay, map[string]any{"id": "lost-said-1", "label": "vip"}, map[string]any{"id": "lost-said-1", "label": "vip"}, map[string]any{"id": "lost-said-1", "label": "late"}, false},
+		{"cut", other, map[string]any{"id": "lost-cut-1", "label": "vip"}, map[string]any{"id": "lost-cut-1", "label": "vip"}, map[string]any{"id": "lost-cut-1", "label": "late"}, true},
+		// The same amount on the same record is one change, whatever else is worded otherwise.
+		{"counted", relay, map[string]any{"id": "lost-said-2", "amount": 500, "label": "broken"}, map[string]any{"id": "lost-said-2", "amount": 500, "label": "it came broken"},
+			map[string]any{"id": "lost-said-2", "amount": 600, "label": "broken"}, false},
+	} {
+		args := c.args
 		if state, _, text := change("agt_first", c.tool, c.tool+"-1", args); state != "unknown" {
 			t.Fatalf("%s: the first is kept as %q: %s", c.tool, state, text)
 		}
@@ -147,10 +159,11 @@ func TestAChangeWhoseAnswerWasLostIsntSentTwice(t *testing.T) {
 			t.Fatalf("%s: asked of a change nobody asked for again: %v", c.tool, waiting)
 		}
 		// Another change goes at once.
-		if state, _, text := change("agt_second", c.tool, c.tool+"-other", map[string]any{"id": args["id"], "label": "late"}); state != "forwarded" {
+		if state, _, text := change("agt_second", c.tool, c.tool+"-other", c.another); state != "forwarded" {
 			t.Fatalf("%s: another change is %q: %s", c.tool, state, text)
 		}
 		before++
+		args = c.again
 		state, hold, text := change("agt_second", c.tool, c.tool+"-2", args)
 		if state != "held" || hold == "" {
 			t.Fatalf("%s: one like it is %q: %s", c.tool, state, text)
