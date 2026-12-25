@@ -334,6 +334,51 @@ func TestPairingClaim(t *testing.T) {
 	}
 }
 
+// Invariant: a yes KIFF took before a code's end always adds its computer
+// Category: a person's own computer, and who may be let in
+// Attack: the yes comes in the code's last second and the computer asks after it; then a claim long after, one with another
+// key, a second one, and a yes past the end
+// Refused: each of those four; the first is let in
+func TestAYesInACodesLastSecondAddsItsComputer(t *testing.T) {
+	t.Parallel()
+	lastSecond := func() (*pairRig, map[string]any) {
+		r := newPairRig(t)
+		q := r.qr()
+		r.now = r.now.Add(5*time.Minute - time.Second)
+		if code, out := r.approve(q); code != http.StatusCreated {
+			t.Fatalf("a yes one second before the end: %d %v", code, out)
+		}
+		return r, q
+	}
+	r, q := lastSecond()
+	nonce := q["nonce"].(string)
+	r.now = r.now.Add(4 * time.Second)
+	otherKey, otherDER := p256(t)
+	if code, out := r.claim(nonce, otherDER, otherKey); code != http.StatusForbidden || out["error"] != "invalid_proof" {
+		t.Errorf("another key's claim past the end: %d %v", code, out)
+	}
+	if code, out := r.claim(nonce, r.pcDER, r.pcKey); code != http.StatusOK || out["access_token"] == nil {
+		t.Fatalf("the claim a few seconds past the end: %d %v", code, out)
+	}
+	if code, out := r.claim(nonce, r.pcDER, r.pcKey); code != http.StatusBadRequest || out["error"] != "expired_token" {
+		t.Errorf("a second claim: %d %v", code, out)
+	}
+	r, q = lastSecond()
+	r.now = r.now.Add(auth.ClaimAfterYes + time.Second)
+	if code, out := r.claim(q["nonce"].(string), r.pcDER, r.pcKey); code != http.StatusBadRequest || out["error"] != "expired_token" {
+		t.Errorf("a claim more than a minute after the yes: %d %v", code, out)
+	}
+	r = newPairRig(t)
+	q = r.qr()
+	r.now = r.now.Add(5*time.Minute + time.Second)
+	if code, out := r.approve(q); code != http.StatusBadRequest || out["error"] != "pairing_expired" || out["words"] == nil {
+		t.Errorf("a yes one second late: %d %v", code, out)
+	}
+	if code, out := r.claim(q["nonce"].(string), r.pcDER, r.pcKey); code != http.StatusBadRequest || out["error"] != "authorization_pending" {
+		t.Errorf("a claim after a late yes: %d %v", code, out)
+	}
+}
+
 // A stolen phone approves a computer, and its owner removes the phone before
 // the computer claims: the claim is refused, and the pairing is gone.
 func TestPairingClaimRefusedOnceTheApprovingPhoneIsRemoved(t *testing.T) {

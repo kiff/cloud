@@ -574,7 +574,7 @@ func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request)
 	case err != nil:
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not read the pairing"})
 		return
-	case now.After(p.Expires) || p.ClaimedAt != nil:
+	case now.After(p.ClaimableUntil()) || p.ClaimedAt != nil:
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "expired_token"})
 		return
 	}
