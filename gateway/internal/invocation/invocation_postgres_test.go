@@ -242,7 +242,7 @@ func TestReadOnlyCallsJoinOnlyUnfinished(t *testing.T) {
 	ctx := context.Background()
 	ro := func(op string) invocation.Call {
 		c := call("cred-ro", op, `{"account":"a-1"}`)
-		c.Tool, c.ReadOnly = "get_balance", true
+		c.Tool, c.Afresh = "get_balance", true
 		return c
 	}
 	var created atomic.Int32
@@ -317,10 +317,10 @@ func TestConcurrentFirstCallsShareOneCallRealClock(t *testing.T) {
 	s.SetClock(time.Now)
 	ctx := context.Background()
 	run := time.Now().UnixNano() // tables persist across -count runs
-	for _, readOnly := range []bool{true, false} {
+	for _, afresh := range []bool{true, false} {
 		for round := 0; round < 20; round++ {
-			c := call(fmt.Sprintf("cred-real-%v-%d", readOnly, run), "", fmt.Sprintf(`{"account":"a-%d"}`, round))
-			c.ReadOnly = readOnly
+			c := call(fmt.Sprintf("cred-real-%v-%d", afresh, run), "", fmt.Sprintf(`{"account":"a-%d"}`, round))
+			c.Afresh = afresh
 			start := make(chan struct{})
 			var created atomic.Int32
 			keys := make(chan string, 10)
@@ -349,7 +349,7 @@ func TestConcurrentFirstCallsShareOneCallRealClock(t *testing.T) {
 				distinct[k] = true
 			}
 			if created.Load() != 1 || len(distinct) != 1 {
-				t.Fatalf("read_only=%v round %d: created %d, %d distinct keys; want 1 and 1", readOnly, round, created.Load(), len(distinct))
+				t.Fatalf("afresh=%v round %d: created %d, %d distinct keys; want 1 and 1", afresh, round, created.Load(), len(distinct))
 			}
 		}
 	}
@@ -361,7 +361,7 @@ func TestReadOnlyTakeoverKeyDiffersAtSameInstant(t *testing.T) {
 	s, _ := newStore(t)
 	ctx := context.Background()
 	c := call("cred-same", "", `{"account":"a-1"}`)
-	c.ReadOnly = true
+	c.Afresh = true
 	first, _, _ := s.Begin(ctx, c)
 	if ok, err := s.Transition(ctx, first.Key, []invocation.State{invocation.StateDeciding}, invocation.StateForwarded, invocation.Update{}); !ok || err != nil {
 		t.Fatal(ok, err)

@@ -1,9 +1,8 @@
 // Package stores says where tafs's apps stand in the app stores, from data: the
 // file stores.json that kiff/tafs's store-state workflow writes from Google
 // Play's and App Store Connect's own answers, read only, and attaches to the
-// fixed prerelease "store-state". The site reads it every 10 minutes, as it
-// reads the computers' releases (package desktop), so a store's change reaches
-// the page with no code change and no deploy.
+// fixed prerelease "store-state". The site reads it every 10 minutes, so a
+// store's change reaches the page with no code change and no deploy.
 //
 // Until a first good read, nothing is known (Known is false) and the page says
 // nothing a store could make wrong: no "soon", no country count. A read that
@@ -17,7 +16,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"regexp"
 	"strings"
 	"sync"
@@ -152,14 +150,15 @@ func Reset() {
 
 // Source reads stores.json and keeps the state current.
 type Source struct {
-	// API is GitHub's API root; empty is https://api.github.com.
-	API string
+	// GitHub is GitHub's own site; empty is https://github.com. The file is
+	// read from its download link there, whose address is fixed and names the
+	// repository and the tag, so no read of GitHub's API, which has a limit for
+	// each hour, is spent on it.
+	GitHub string
 	// Client reads it; nil is a client with a 5-second timeout.
 	Client *http.Client
 	// Every is how often it's read again; 0 is 10 minutes.
 	Every time.Duration
-	// Token, when set, is sent to GitHub's API for its higher rate limit.
-	Token string
 	// Logf reports a read that failed; nil is silent.
 	Logf func(format string, args ...any)
 	// Now is the clock; nil is time.Now.
@@ -174,29 +173,21 @@ func (s *Source) now() time.Time {
 	return time.Now()
 }
 
-func (s *Source) api() string {
-	if api := strings.TrimRight(s.API, "/"); api != "" {
-		return api
+// get is the file at its download link.
+func (s *Source) get(ctx context.Context) ([]byte, error) {
+	root := strings.TrimRight(s.GitHub, "/")
+	if root == "" {
+		root = "https://github.com"
 	}
-	return "https://api.github.com"
-}
-
-func (s *Source) get(ctx context.Context, u, accept string) ([]byte, error) {
 	client := s.Client
 	if client == nil {
 		client = &http.Client{Timeout: 5 * time.Second}
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, root+"/"+Repo+"/releases/download/"+Tag+"/"+File, nil)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Accept", accept)
 	req.Header.Set("User-Agent", "kiff.dev")
-	if s.Token != "" {
-		// Go drops it on a redirect to another host, so the file's storage
-		// host never sees it.
-		req.Header.Set("Authorization", "Bearer "+s.Token)
-	}
 	res, err := client.Do(req)
 	if err != nil {
 		return nil, err
@@ -218,53 +209,16 @@ func (s *Source) get(ctx context.Context, u, accept string) ([]byte, error) {
 // Read reads stores.json once. A good read becomes the state; anything else
 // is an error and the last good state stands.
 func (s *Source) Read(ctx context.Context) error {
-	api := s.api()
-	raw, err := s.get(ctx, api+"/repos/"+Repo+"/releases/tags/"+Tag, "application/vnd.github+json")
+	raw, err := s.get(ctx)
 	if err != nil {
-		return fmt.Errorf("stores: the %s release: %w", Tag, err)
+		return fmt.Errorf("stores: %s: %w", File, err)
 	}
-	var rel struct {
-		TagName    string `json:"tag_name"`
-		Prerelease bool   `json:"prerelease"`
-		Draft      bool   `json:"draft"`
-		Assets     []struct {
-			Name string `json:"name"`
-			URL  string `json:"url"`
-			Size int64  `json:"size"`
-		} `json:"assets"`
-	}
-	if err := json.Unmarshal(raw, &rel); err != nil {
-		return fmt.Errorf("stores: the %s release: %w", Tag, err)
-	}
-	if rel.TagName != Tag || !rel.Prerelease || rel.Draft {
-		return fmt.Errorf("stores: %s isn't the prerelease it should be", Tag)
-	}
-	base, err := url.Parse(api)
+	st, err := Decode(raw, s.now())
 	if err != nil {
-		return err
+		return fmt.Errorf("stores: %w", err)
 	}
-	for _, a := range rel.Assets {
-		if a.Name != File {
-			continue
-		}
-		u, err := url.Parse(a.URL)
-		// The file must be this repository's own asset, on the API's own host.
-		if err != nil || u.Scheme != base.Scheme || u.Host != base.Host || u.User != nil ||
-			!strings.HasPrefix(u.Path, base.Path+"/repos/"+Repo+"/releases/assets/") || a.Size <= 0 || a.Size > maxIn {
-			return fmt.Errorf("stores: %s's link isn't the repository's own", File)
-		}
-		body, err := s.get(ctx, a.URL, "application/octet-stream")
-		if err != nil {
-			return fmt.Errorf("stores: %s: %w", File, err)
-		}
-		st, err := Decode(body, s.now())
-		if err != nil {
-			return fmt.Errorf("stores: %w", err)
-		}
-		Hold(st, s.now())
-		return nil
-	}
-	return fmt.Errorf("stores: %s has no %s", Tag, File)
+	Hold(st, s.now())
+	return nil
 }
 
 // Start reads now, then every Every until ctx ends. It returns after the
