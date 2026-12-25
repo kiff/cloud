@@ -135,6 +135,11 @@ func TestACardsDayIsWhereItsPersonIs(t *testing.T) {
 	if got := places("rae"); !slices.Equal(got, []string{"Europe/Paris"}) {
 		t.Errorf("a signed day moved: %v", got)
 	}
+	// From New York, where that day would start again six hours later.
+	says(signed("America/New_York", draft("rae", "", total(40000), posts)), "€400 in total a day, Paris time")
+	if got := places("rae"); !slices.Equal(got, []string{"Europe/Paris"}) {
+		t.Errorf("a signed day moved: %v", got)
+	}
 
 	// Beside the rules, on their own session.
 	body := draft("own", "Europe/Paris", total(20000))
@@ -176,6 +181,27 @@ func TestACardsDayIsWhereItsPersonIs(t *testing.T) {
 	says(lines, "3 calls a day, UTC")
 	if got := places("unsaid"); !slices.Equal(got, []string{"UTC"}) {
 		t.Errorf("a day counted in UTC moved: %v", got)
+	}
+
+	// Two Cards of one taf that were signed in two places: each keeps its own, never the other's.
+	two := map[string]string{"refund_charge": "Asia/Tokyo", "post_message": "America/Bogota"}
+	for _, m := range ms {
+		if zone, ok := two[m.Grants[0].Action]; ok && m.Active(r.now) && m.Subject == "rae" {
+			m.Location = zone
+			if err := r.store.Issue(t.Context(), m, "alice"); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if got := places("rae"); !slices.Equal(got, []string{"America/Bogota", "Asia/Tokyo"}) {
+		t.Fatalf("signed in %v", got)
+	}
+	posts["limits"].([]any)[0].(map[string]any)["most"] = 4
+	lines = signed("Europe/Paris", draft("rae", "", total(50000), posts))
+	says(lines, "€500 in total a day, Tokyo time")
+	says(lines, "4 calls a day, Bogota time")
+	if got := places("rae"); !slices.Equal(got, []string{"America/Bogota", "Asia/Tokyo"}) {
+		t.Errorf("one Card's day moved to the other's: %v", got)
 	}
 }
 

@@ -33,6 +33,16 @@ func TestAZonesPlaceIsNamedInTheReadersLanguage(t *testing.T) {
 		{FR, zone("Europe/London"), "heure de Londres"},
 		{PL, zone("Europe/Warsaw"), "czas lokalny: Warszawa"},
 		{"ja", zone("Asia/Tokyo"), "東京 時間"},
+		// The city stands alone where the language would decline it.
+		{"lt", zone("Europe/Paris"), "laikas: Paryžius"},
+		{"et", zone("Europe/Paris"), "aeg: Pariis"},
+		{"ka", zone("Europe/Paris"), "დრო: პარიზი"},
+		{"hy", zone("Europe/Paris"), "ժամանակ՝ Փարիզ"},
+		{"el", zone("Europe/Paris"), "ώρα: Παρίσι"},
+		{"sq", zone("Europe/London"), "ora: Londër"},
+		{"hu", zone("Europe/Paris"), "idő: Párizs"},
+		{"ro", zone("Europe/London"), "ora: Londra"},
+		{"mn", zone("Europe/Paris"), "цаг: Парис"},
 		{"ar", zone("Europe/Paris"), "توقيت \u2068باريس\u2069"},
 	} {
 		if got := Of(c.lang).ZoneTime(c.zone); got != c.want {
