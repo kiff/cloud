@@ -51,9 +51,7 @@ func (h *MandatesHandler) HeldCallWords(ctx context.Context, tenantID, exception
 	units := h.amountUnits(r, tenantID)
 	v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, found),
 		h.toolOutcomes(r, tenantID, one), e), args, argsOK, e), e), h.nextSteps(r, tenantID, one), e)
-	if t := h.toolTitles(r, tenantID)[e.Action]; t != "" {
-		v["title"] = t
-	}
+	titleHeld(v, e, h.signedNames(r, tenantID), h.toolTitles(r, tenantID), h.vendorTools(r, tenantID)) // as the apps say it
 	if vt := h.vendorTools(r, tenantID)[e.Action]; vt != "" {
 		v["vendor_tool"] = vt
 	}
