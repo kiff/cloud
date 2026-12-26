@@ -13,13 +13,7 @@ the tafs Privacy Policy.
 | Your account and devices | To make your account, sign you in, check approvals | Performance of the contract (V) |
 | What you write to Coach and your tafs, files, what your apps return | To do the jobs you hand to tafs | Performance of the contract (V); for the AI, also your consent (I), asked in the app |
 | Billing details | To charge a paid plan | Performance of the contract (V); legal obligation (II) for tax records |
-| Request logs | Security and abuse prevention; access logs kept as Brazil's Internet Civil Framework requires | Legitimate interest (IX); legal obligation (II) for access logs |
-
-**Access records.** As Brazil's Internet Civil Framework (Marco Civil, Art. 15) requires, when you reach KIFF or tafs
-from Brazil we keep a record of the access: your account and who was signed in, the date and time, and the IP address
-and port you came from, at most one record an hour for each connection. We keep these records for six months (184
-days), apart from everything else and used for nothing else. They're given out only on a court order, and they're
-deleted automatically when the period ends. **[ops]** Served only once these records are built and read back.
+| Request logs | Security and abuse prevention | Legitimate interest (IX) |
 
 ## 2. Age
 

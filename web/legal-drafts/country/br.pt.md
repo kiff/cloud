@@ -13,13 +13,7 @@ Privacidade da KIFF e da Política de Privacidade do tafs.
 | Sua conta e seus dispositivos | Criar sua conta, fazer seu login e verificar aprovações | Execução de contrato (V) |
 | O que você escreve para o Coach e seus tafs, arquivos e o que seus apps retornam | Fazer as tarefas que você confia ao tafs | Execução de contrato (V); para a IA, também o seu consentimento (I), pedido no app |
 | Dados de cobrança | Cobrar um plano pago | Execução de contrato (V); obrigação legal (II) para registros fiscais |
-| Registros de acesso | Segurança e prevenção de abusos; registros de acesso guardados como exige o Marco Civil da Internet | Legítimo interesse (IX); obrigação legal (II) para os registros de acesso |
-
-**Registros de acesso.** Como exige o Marco Civil da Internet (art. 15), quando você acessa o KIFF ou o tafs a partir
-do Brasil, guardamos um registro do acesso: sua conta e quem estava conectado, a data e a hora, e o endereço IP e a porta
-de origem, no máximo um registro por hora para cada conexão. Guardamos esses registros por seis meses (184 dias),
-separados de todo o resto e sem nenhum outro uso. Eles só são fornecidos mediante ordem judicial e são eliminados
-automaticamente ao fim do prazo.
+| Registros de solicitações | Segurança e prevenção de abusos | Legítimo interesse (IX) |
 
 ## 2. Idade
 

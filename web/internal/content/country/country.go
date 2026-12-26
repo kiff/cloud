@@ -67,6 +67,7 @@ var Served = map[string][]string{
 	"mx":    {"en", "es"},
 	"ch":    {"en", "de", "fr", "it"},
 	"ca":    {"en", "fr"},
+	"br":    {"en", "pt"},
 }
 
 // Notice is a legal notice served from these drafts outside the "Your
@@ -85,7 +86,7 @@ var Notices = map[string]Notice{
 }
 
 // Names are each served country's name in English, for the index.
-var Names = map[string]string{"bn": "Brunei", "lk": "Sri Lanka", "tj": "Tajikistan", "cm": "Cameroon", "kr": "Korea", "mc": "Monaco", "ni": "Nicaragua", "sm": "San Marino", "sv": "El Salvador", "tr": "Türkiye", "id": "Indonesia", "th": "Thailand", "vn": "Vietnam", "tw": "Taiwan", "sa": "Saudi Arabia", "ae": "United Arab Emirates", "qa": "Qatar", "bh": "Bahrain", "eg": "Egypt", "om": "Oman", "jo": "Jordan", "lb": "Lebanon", "mr": "Mauritania", "md": "Moldova", "rs": "Serbia", "al": "Albania", "us": "United States", "sg": "Singapore", "au-nz": "Australia and New Zealand", "pe": "Peru", "in": "India", "mx": "Mexico", "ch": "Switzerland", "ca": "Canada"}
+var Names = map[string]string{"br": "Brazil", "bn": "Brunei", "lk": "Sri Lanka", "tj": "Tajikistan", "cm": "Cameroon", "kr": "Korea", "mc": "Monaco", "ni": "Nicaragua", "sm": "San Marino", "sv": "El Salvador", "tr": "Türkiye", "id": "Indonesia", "th": "Thailand", "vn": "Vietnam", "tw": "Taiwan", "sa": "Saudi Arabia", "ae": "United Arab Emirates", "qa": "Qatar", "bh": "Bahrain", "eg": "Egypt", "om": "Oman", "jo": "Jordan", "lb": "Lebanon", "mr": "Mauritania", "md": "Moldova", "rs": "Serbia", "al": "Albania", "us": "United States", "sg": "Singapore", "au-nz": "Australia and New Zealand", "pe": "Peru", "in": "India", "mx": "Mexico", "ch": "Switzerland", "ca": "Canada"}
 
 var (
 	once     sync.Once
