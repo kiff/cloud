@@ -151,12 +151,21 @@ func TestAToolsTitleCantSpeakAsKIFF(t *testing.T) {
 // Invariant: nobody signs two tools that read the same
 // Category: authority
 // Attack: two connections of one app whose account nobody named, or named alike
-// Refused: the draft, with their name and what to do, at the preview and at the submit
+// Refused: the draft, with their name and what to do, at the preview and at the submit. On one account the way on is one tool
+// fewer, and never a title with the account in it: with that, a person read each line twice
 func TestTwoToolsThatReadAlikeArentSigned(t *testing.T) {
 	t.Parallel()
-	for name, on := range map[string][]string{"no account said": {"Stripe", "Stripe · Demo Shop"}, "one account twice": {"Stripe · Demo Shop", "Stripe · demo shop"}} {
+	for name, c := range map[string]struct {
+		on      []string
+		way, no string
+	}{
+		"no account said":   {[]string{"Stripe", "Stripe · Demo Shop"}, "Ask them which is which", "Leave one of them out"},
+		"one account twice": {[]string{"Stripe · Demo Shop", "Stripe · demo shop"}, "both are for one account", "which is which"},
+	} {
 		r := newDraftRigOn(t, namedGateway{stubDomainSource{yaml: shopsYAML()}}, WithMandatesToolTitles(twoShops()))
-		if code, out := signShops(t, r, on...); code != http.StatusUnprocessableEntity || !strings.Contains(fmtAny(out["error"]), `both read "List charges" of Stripe`) {
+		code, out := signShops(t, r, c.on...)
+		why := fmtAny(out["error"])
+		if code != http.StatusUnprocessableEntity || !strings.Contains(why, `both read "List charges" of Stripe`) || !strings.Contains(why, c.way) || strings.Contains(why, c.no) {
 			t.Errorf("%s: %d %v", name, code, out)
 		}
 	}
