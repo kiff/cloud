@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardrules"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -28,6 +29,9 @@ type ruleMark struct {
 	// Kinds says that the kinds of shop a purchase may be at were the assistant's: a Card that buys names some, so where its owner
 	// said none, the assistant picked them.
 	Kinds bool `json:"kinds,omitempty"`
+	// For is the rule's tool that this one was chosen for: a refund, for the look that finds its payment. Its line says that it's
+	// needed for what its owner asked, and only where that's so by what KIFF knows itself (needed); else it's an idea like any other.
+	For *cardrules.Other `json:"for,omitempty"`
 }
 
 // maxQuote is how much of what somebody typed stands beside a limit.
@@ -56,6 +60,14 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 				return "kinds is of a rule that buys, and goes with no limit or words"
 			}
 			key += "\x00kinds"
+		}
+		if m.For != nil {
+			if m.Limit != nil || m.Words != "" || m.Kinds {
+				return "for is of a tool, and goes with no limit, words or kinds"
+			}
+			if m.For.Tool == m.Tool && m.For.On == m.On || !slices.ContainsFunc(rules, func(r cardrules.Rule) bool { return r.Tool == m.For.Tool && r.On == m.For.On }) {
+				return strconv.Quote(m.Tool) + " is said to be for " + strconv.Quote(m.For.Tool) + ", and no other rule is for that"
+			}
 		}
 		if seen[key] {
 			return "suggested names " + strconv.Quote(m.Tool) + " twice for the same thing"
@@ -220,8 +232,9 @@ func sameFigure(a, b cardrules.Limit) bool {
 // markedRules is what a draft's marks say of the account's own tools: the tools that were the assistant's idea, and the limits
 // that were, or that their owner said in words.
 type markedRules struct {
-	tools  map[string]bool // by action, lowercase
-	kinds  map[string]bool // the tools that buy, by action, whose kinds of shop were its idea
+	tools  map[string]bool     // by action, lowercase
+	needs  map[string][]string // of those, by action, the tools its owner asked for that it was chosen for
+	kinds  map[string]bool     // the tools that buy, by action, whose kinds of shop were its idea
 	limits map[string][]markedLimit
 }
 
@@ -275,7 +288,7 @@ func (m figureMark) said(line string, w *words.Words) string {
 
 // marksOf reads d's marks through the tools each of its rules is for.
 func marksOf(d agentdrafts.D) markedRules {
-	out := markedRules{tools: map[string]bool{}, kinds: map[string]bool{}, limits: map[string][]markedLimit{}}
+	out := markedRules{tools: map[string]bool{}, needs: map[string][]string{}, kinds: map[string]bool{}, limits: map[string][]markedLimit{}}
 	var marks []ruleMark
 	var rules []cardrules.Rule
 	var actions []cardrules.Action
@@ -294,6 +307,11 @@ func marksOf(d agentdrafts.D) markedRules {
 			}
 			if m.Limit == nil {
 				out.tools[action] = true
+				for _, b := range actions {
+					if m.For != nil && b.Tool == m.For.Tool && (m.For.On == "" || b.On == m.For.On) {
+						out.needs[action] = append(out.needs[action], strings.ToLower(b.Action))
+					}
+				}
 				continue
 			}
 			for _, r := range rules {
@@ -314,6 +332,14 @@ func marksOf(d agentdrafts.D) markedRules {
 		}
 	}
 	return out
+}
+
+// needed is whether what its owner asked for needs action's tool: it only looks, by the lines KIFF drew of it, and each tool it
+// was chosen for is on this card (granted) and is no idea of the assistant's. Nothing here is taken on the assistant's word but
+// which tool it's for, and what KIFF can't say of a tool isn't so.
+func (m markedRules) needed(action string, granted map[string]bool, lines []cardlines.Line) bool {
+	return len(m.needs[action]) > 0 && cardlines.OnlyLooked(lines, action) &&
+		!slices.ContainsFunc(m.needs[action], func(a string) bool { return !granted[a] || m.tools[a] })
 }
 
 // of is what's said of l, a figure read from a Card that counts tools: of that figure over those tools, and of no other.
@@ -398,13 +424,25 @@ func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate
 			}
 		}
 	}
-	said := map[string]bool{}
+	granted, said := map[string]bool{}, map[string]bool{}
+	for _, c := range shown {
+		for _, g := range jsonObjects(c["grants"]) {
+			granted[strings.ToLower(jsonStr(g["action"]))] = true
+		}
+	}
+	var lines []cardlines.Line
+	_ = json.Unmarshal(d.Lines, &lines)
 	for _, c := range shown {
 		for _, g := range jsonObjects(c["grants"]) {
 			action := jsonStr(g["action"])
 			if key := strings.ToLower(action); marks.tools[key] && !said[key] {
 				said[key] = true
-				terms = append(terms, cardTerm{Said: cardwords.Said{Words: w.Suggested(cardwords.Name(action, jsonStr(g["title"]))), Action: action}, card: jsonStr(c["id"]), suggested: true})
+				name, needed := cardwords.Name(action, jsonStr(g["title"])), marks.needed(key, granted, lines)
+				line := w.Suggested(name)
+				if needed {
+					line = w.Needed(name)
+				}
+				terms = append(terms, cardTerm{Said: cardwords.Said{Words: line, Action: action}, card: jsonStr(c["id"]), suggested: !needed})
 			}
 		}
 	}
