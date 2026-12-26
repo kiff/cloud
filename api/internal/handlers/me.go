@@ -416,7 +416,12 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	limits := tenant.PlanFor(t)
-	email := h.email(r, id)
+	// email=no: the caller shows no address and tells nobody by one, as most calls of our own servers don't, so nothing is
+	// asked of the sign-in provider. The account then reads as anybody but its maker sees it: its name, else Unnamed.
+	email, viewer := "", ""
+	if r.URL.Query().Get("email") != "no" {
+		email, viewer = h.email(r, id), id.Subject
+	}
 	caps, sod := h.capabilities(r.Context(), id, t.ID)
 	deviceID, platform := h.device(r.Context(), id)
 	writeJSON(w, http.StatusOK, MeResponse{
@@ -424,7 +429,7 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		Email:       email,
 		TenantID:    t.ID,
 		TenantSlug:  t.Slug,
-		DisplayName: h.accountName(r.Context(), t, id.Subject, email),
+		DisplayName: h.accountName(r.Context(), t, viewer, email),
 		ShownName:   tenant.ShownNameFor(t),
 		APIKey:      id.APIKey,
 		// Roles are surfaced so the dashboard's onboarding mint
