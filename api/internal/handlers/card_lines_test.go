@@ -25,7 +25,7 @@ func TestAgentDraftSaysItsCardsLines(t *testing.T) {
 		t.Fatalf("submit: %d %v", code, d)
 	}
 	// A new Card holds for the owner past its limits: each line says it asks.
-	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, UTC, then it asks you", "20 calls a day, UTC, then it asks you", "If you don't answer within 10 minutes, nothing is done"}
+	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, UTC, then it asks you", "20 calls a day, UTC, then it asks you", "If you don't answer within 10 minutes, nothing is done."}
 	check := func(where string, v map[string]any) {
 		t.Helper()
 		if v["card_title"] != "Stripe refunds' Card" {
@@ -68,7 +68,7 @@ func TestAgentDraftSaysKIFFsSafetyStopInWords(t *testing.T) {
 	for _, l := range shown["lines"].([]any) {
 		got = append(got, l.(string))
 	}
-	want := []string{"refund: up to €150 each; more asks you first", words.Of(words.EN).KiffStopAsks, "If you don't answer within 10 minutes, nothing is done"}
+	want := []string{"refund: up to €150 each; more asks you first", words.Of(words.EN).KiffStopAsks, "If you don't answer within 10 minutes, nothing is done."}
 	if !slices.Equal(got, want) {
 		t.Errorf("lines = %q, want %q", got, want)
 	}

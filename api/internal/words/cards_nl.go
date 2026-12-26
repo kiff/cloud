@@ -32,21 +32,21 @@ func init() {
 		EachCallRefused:   "Elke aanroep wordt geweigerd",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "Als je niet binnen 1 minuut antwoordt, gebeurt er niets"
+				return "Als je niet binnen 1 minuut antwoordt, gebeurt er niets."
 			}
-			return "Als je niet binnen " + nl.Count(n) + " minuten antwoordt, gebeurt er niets"
+			return "Als je niet binnen " + nl.Count(n) + " minuten antwoordt, gebeurt er niets."
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "Als je niet binnen 1 uur antwoordt, gebeurt er niets"
+				return "Als je niet binnen 1 uur antwoordt, gebeurt er niets."
 			}
-			return "Als je niet binnen " + nl.Count(n) + " uur antwoordt, gebeurt er niets"
+			return "Als je niet binnen " + nl.Count(n) + " uur antwoordt, gebeurt er niets."
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "Als je niet binnen 1 dag antwoordt, gebeurt er niets"
+				return "Als je niet binnen 1 dag antwoordt, gebeurt er niets."
 			}
-			return "Als je niet binnen " + nl.Count(n) + " dagen antwoordt, gebeurt er niets"
+			return "Als je niet binnen " + nl.Count(n) + " dagen antwoordt, gebeurt er niets."
 		},
 		GroupGoesAhead:       "gaat door zonder te vragen",
 		GroupAsksFirst:       "vraagt het je eerst",

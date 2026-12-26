@@ -36,21 +36,21 @@ func init() {
 		EachCallRefused:   "Each call is refused",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "If you don't answer within 1 minute, nothing is done"
+				return "If you don't answer within 1 minute, nothing is done."
 			}
-			return "If you don't answer within " + en.Count(n) + " minutes, nothing is done"
+			return "If you don't answer within " + en.Count(n) + " minutes, nothing is done."
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "If you don't answer within 1 hour, nothing is done"
+				return "If you don't answer within 1 hour, nothing is done."
 			}
-			return "If you don't answer within " + en.Count(n) + " hours, nothing is done"
+			return "If you don't answer within " + en.Count(n) + " hours, nothing is done."
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "If you don't answer within 1 day, nothing is done"
+				return "If you don't answer within 1 day, nothing is done."
 			}
-			return "If you don't answer within " + en.Count(n) + " days, nothing is done"
+			return "If you don't answer within " + en.Count(n) + " days, nothing is done."
 		},
 		GroupGoesAhead:       "goes ahead",
 		GroupAsksFirst:       "asks you first",
