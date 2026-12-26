@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
@@ -94,7 +95,8 @@ func (h *MandatesHandler) resumeBuying(w http.ResponseWriter, r *http.Request) {
 	case !isMandateManagement(id):
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "what a Card buys by itself is its owner's to let go on"})
 		return
-	case b.Card == purchase.AllCards && !id.ManagesAccount():
+	case b.Card == purchase.AllCards && id.MemberRole == membership.RoleEditor:
+		// Editors change their own tafs' Cards, as mayChangeCard holds for one.
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "every Card's buying is for who manages the account to let go on"})
 		return
 	case b.Card != purchase.AllCards && !h.mayChangeCard(w, r, id, tenantID, b.Card):
