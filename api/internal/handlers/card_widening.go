@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kiff/cloud/contract"
 	"net/http"
 	"slices"
 	"strings"
@@ -340,6 +341,18 @@ func (h *MandatesHandler) categoryWords(r *http.Request, tenantID string, ws []c
 	seen := map[[2]string]bool{}
 	out := make([]cardWidening, 0, len(ws))
 	for _, w := range ws {
+		// Whose record a look reads is what's opened, whatever else is known of its tool: said once on a Card.
+		if o := w.Opening; o != nil && o.Class == mandate.ClassIrreversible && o.Argument == contract.ClassArgAbout {
+			if line := wordsIn(replyLanguage(r)).OthersRecord(o.Value); line != "" {
+				key := [2]string{w.Card, contract.ClassArgAbout + " " + o.Value}
+				if seen[key] {
+					continue
+				}
+				seen[key], w.Words = true, line
+			}
+			out = append(out, w)
+			continue
+		}
 		// A tool whose write no review proves, or any tool when the classes
 		// can't be read: its opening says the app doesn't say what it does,
 		// never only that it can't be undone.

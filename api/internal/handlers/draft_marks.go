@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"net/http"
 	"slices"
 	"strconv"
@@ -80,6 +81,31 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 	return ""
 }
 
+// errOpenedByAnother: a look at somebody else's record that the assistant would open.
+const errOpenedByAnother = "opened_by_its_owner"
+
+// lookSuggested is why marks can't be said of these rules' looks, or "": one at somebody else's pay, ids, bank or health runs
+// where its owner opened it, and never as the assistant's idea. It may say why it's needed, and lets it ask till then.
+func lookSuggested(marks []ruleMark, rules []cardrules.Rule, actions []cardrules.Action, classes map[string]tooloutcome.ToolClass) string {
+	for _, m := range marks {
+		if m.Limit != nil || m.Kinds {
+			continue
+		}
+		for _, r := range rules {
+			for _, a := range actions {
+				if r.Tool != m.Tool || r.On != m.On || a.Tool != r.Tool || r.On != "" && a.On != r.On {
+					continue
+				}
+				if tc, _ := toolClassOf(classes, a.Action); cardrules.OpensLook(r, tc) != "" {
+					return strconv.Quote(m.Tool) + " reads somebody else's record (" + strings.ReplaceAll(tc.About(), " ", ", ") +
+						"), so it isn't an idea of the assistant's that it runs: its rule asks before each call, until its owner says that it may go by itself"
+				}
+			}
+		}
+	}
+	return ""
+}
+
 // completeDraft serves POST /v1/me/agent-drafts/{id}/complete: what a draft of rules can't say from its agent's key, said
 // on its owner's own session. It takes the draft, the version read, suggested, deliver_to where it buys, and time_zone, where
 // its person is, and answers the draft at a new version: the one read before is confirmed no more. It confirms nothing.
@@ -128,6 +154,17 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 	_ = json.Unmarshal(d.Rules, &rules)
 	if why := marksRefusal(*body.Suggested, rules); why != "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": why})
+		return
+	}
+	var ruled []cardrules.Action
+	_ = json.Unmarshal(d.RuleActions, &ruled)
+	classes, read := h.toolClassesRead(r, tenantID)
+	if !read {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "tools_unread", "message": "KIFF couldn't read what these tools do; try again"})
+		return
+	}
+	if why := lookSuggested(*body.Suggested, rules, ruled, classes); why != "" {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": errOpenedByAnother, "message": why})
 		return
 	}
 	cards, why := deliveredTo(d.Cards, body.DeliverTo)

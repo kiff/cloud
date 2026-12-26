@@ -2908,6 +2908,10 @@
    "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
   }
  ],
+ "called": [
+  {"method": "POST", "address": "api.stripe.com/v1/customers", "class": "write", "kind": "write", "why": "Stripe's API reference, create a customer: the same call as STRIPE_CREATE_CUSTOMER. Creates a record that nobody is told of and nobody is charged by; it can be edited and deleted."},
+  {"method": "POST", "address": "api.stripe.com/v1/invoices", "class": "write", "kind": "write", "only_fixed": {"auto_advance": "false"}, "why": "Stripe's API reference, create an invoice: it makes a draft, which stays one until it's finalized, can be edited and deleted, and is neither sent nor charged. auto_advance controls whether Stripe finalizes and collects it by itself, so the row holds only where the connection fixes it at false. Any other way of making one bills a customer (STRIPE_CREATE_INVOICE), and asks as before."}
+ ],
  "pinned_acts": [
   {
    "tool": "stripe_api_write",

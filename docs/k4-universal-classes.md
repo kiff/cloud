@@ -266,7 +266,7 @@ the alias, unknown and closed. Nothing stored changes.
    that shows a plain read leaving the link out is what would relax it. Held by
    `TestAOneDriveReadThatSelectsTheDownloadURLAsksEveryCall`, `TestAOneDriveItemReadHandsOutTheLinkUnlessItsSelectLeavesItOut`
    and `TestAOneDriveReadThatLeavesTheLinkOutKeepsItsCount`.
-   Every row also says what its call does, its `kind` (`read`, `hands_out`, `write`, `irreversible`, `delete` or `money`;
+   Every row also says what its call does, its `kind` (`read`, `hands_out`, `others_record`, `write`, `irreversible`, `delete` or `money`;
    design/class-by-kind.md in the work repository), and the loader refuses a row whose kind disagrees with its class and
    `hands_out`: `hands_out` only on a row that hands out a credential or a link, classed `irreversible` or `delete`;
    `money` on a money row, which may hand out too; otherwise the class's own name, on a row that hands out nothing. A
@@ -966,3 +966,41 @@ below the table, unless the vendor is told to insert them.
 - **Today:** `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND`, with `insertDataOption` held at `INSERT_ROWS`, and
   `valueInputOption` at `RAW`: text a taf copies from a mail is stored as text, never as a formula that could send the
   sheet's other cells away.
+
+## A look at somebody else's record
+
+An employee's pay, their id numbers, their bank or their health: that person never met the agent. A look that answers one starts
+closed. It asks, until its owner opens it on their Card by a line that says what it reads; then it runs like any look.
+
+- **The reviewed row says so:** `"class": "irreversible", "kind": "others_record"`, with `about`, one or more of `pay`, `ids`,
+  `bank` and `health`, from the vendor's page or a real answer. Nothing said, one twice, or another word, and the gateway doesn't
+  start. No name of a tool or a field stands in for it. A person's own pay, a pay scale, and a staff list with a name and a work
+  address stay ordinary looks.
+- **The opening names it whole:** `{"class": "irreversible", "argument": "about", "value": "pay health"}`. One for pay doesn't
+  open an answer with health in it, two apart don't make one, and the class opened with no argument opens none
+  (`mandate.Opened`). It needs no count. KIFF works out `about` from the row, and never from what a call says.
+- **Its owner opens it.** No draft is filled with this opening. From a rule that lets the look run, KIFF writes it, and its line
+  reads "Reads other people's pay" (`words.OthersRecord`). Marked as the assistant's idea, such a rule is refused
+  (`opened_by_its_owner`): it asks, until the person says that it may go by itself.
+- **It opens nothing else:** what was read goes on only by a send or a change with a line of its own.
+
+Held by `TestALookAtSomebodyElsesRecordRunsOnlyByItsOwnOpening`, `TestALookAtSomebodyElsesRecordIsOpenedByItsOwner`,
+`TestTheReviewedLooksAtSomebodyElsesRecord` and `TestSomebodyElsesRecordIsReadOnlyByItsOwnOpening`.
+
+## A call on a person's own key
+
+With a key, a tool is one call on the vendor's API, and its name is only what a description calls it. KIFF knows such a call by
+where it goes.
+
+- **The relay says it** in `calls`, when it registers the tool: `{"method": "POST", "address": "api.example.com/v1/notes/{}"}`,
+  the host and path as they're sent, `{}` for each whole part that a call fills in. An address that could be read two ways is
+  refused, so is one said by any key but the relay's own (`connector`), and one in an update: what a signed Card asks about never stops asking because a row was found.
+- **The row is found by that alone** (`called` in the app's table, `gateway/internal/gateway/vendor_call.go`), part for part. The
+  nearest one is never taken, and an address with no row is as unknown as before, so it asks.
+- **`only_fixed`** are the arguments the row was read with. It holds only where the connection fixes each at that text, and
+  nothing else the tool takes could set it. Making an invoice is a plain change with `auto_advance` fixed at `false`, since the
+  draft then stays one; left to the agent, it asks.
+- **A mark that speaks against it wins:** one the vendor calls destructive, or a profile calls money, keeps that.
+
+Held by `TestACallOnAPersonsKeyIsKnownByWhereItGoes`, `TestWhereACallGoesIsSaidOnceByItsRelay`,
+`TestEveryAddressPlanqueSaysIsOneKIFFReads` and `TestACallOnAPersonsKeyRunsByWhereItGoes`.

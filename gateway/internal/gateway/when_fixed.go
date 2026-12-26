@@ -42,11 +42,14 @@ const rowWhenFixed = " when fixed"
 // fixing are the arguments a row's when_fixed fixes, by app and tool.
 var fixing = map[string]map[string]any{}
 
-// rowName is the name t's reviewed row is under: its name at the vendor, or that of its row with arguments fixed. That
+// rowName is the name t's reviewed row is under: where its calls go (calledName), its name at the vendor, or that of its row with arguments fixed. That
 // one only where KIFF can fix them and know that the vendor gets them: the tool's own schema lists each at that value,
 // its relay says that what's sent is what the vendor gets (VendorArgs), and nothing the relay sets, no mark of the
 // vendor's and nothing the connection fixes itself speaks against the row.
 func (t Tool) rowName() string {
+	if at := t.calledName(); at != "" {
+		return at
+	}
 	name := t.classedName()
 	if !t.VendorArgs || t.DestructiveHint || t.Money || t.HandOver || len(t.VendorPins) > 0 || len(t.FixedArgs) > 0 && string(t.FixedArgs) != "null" {
 		return name

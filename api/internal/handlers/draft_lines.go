@@ -155,6 +155,9 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 					deletes[strings.ToLower(g.Action)] = g.Kind == string(mandate.ClassDelete)
 				}
 			}
+			if tc.About() != "" {
+				c = cardlines.CategoryOf(g.Action, mandate.ClassRead, false, true) // a look: whose record it is, its opening's line says
+			}
 			if gv.gate == gateLimits && m.FillsToBuy(g.Action) {
 				c = cardlines.CategoryOf(g.Action, "", false, false) // known by what it's for: the purchase's own line says it
 				fills[strings.ToLower(g.Action)] = true

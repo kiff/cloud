@@ -22,6 +22,8 @@ func TestOnlyALookReadsAsNeededForWhatWasAsked(t *testing.T) {
 	look := tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true}
 	lets := look
 	lets.HandsOut, lets.HandsOutEvery = true, true
+	some := look
+	some.HandsOut = true
 	const forRefund = `{"tool":"%","for":{"tool":"refund"}}`
 	for name, c := range map[string]struct {
 		read   tooloutcome.ToolClass
@@ -32,6 +34,7 @@ func TestOnlyALookReadsAsNeededForWhatWasAsked(t *testing.T) {
 		"a look for a refund they asked for":         {read: look, tool: "read", needed: true},
 		"a look for a refund that was an idea too":   {read: look, tool: "read", marks: `,{"tool":"refund"}`},
 		"a look whose every call lets something out": {read: lets, tool: "read"},
+		"one that this card lets look, and no more":  {read: some, tool: "read", needed: true},
 		"a tool KIFF doesn't know":                   {read: tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}, tool: "read"},
 		"a message":                                  {read: look, tool: "post"},
 		"a change":                                   {read: look, tool: "move"},
@@ -101,6 +104,46 @@ func TestOnlyALookReadsAsNeededForWhatWasAsked(t *testing.T) {
 			json.RawMessage(`{"version":`+mustJSON(t, d["version"])+`,"suggested":[`+bad+`]}`)); rr.Code != http.StatusBadRequest {
 			t.Errorf("%s: %d %s", bad, rr.Code, rr.Body.String())
 		}
+	}
+}
+
+// Invariant: "needed" is worked out for each card from what that card lets its tool do, and stays with none
+// Category: truth, and the yes
+// Attack: a tool that only looked on the card its owner knows lets something out on the next one, and is called needed there still
+// Refused: it reads as the assistant's suggestion on that one, though the same mark is sent for it
+func TestNeededIsSaidAnewOnEachCard(t *testing.T) {
+	some := tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOut: true, HandsOutRead: true}
+	tools := classedTools{
+		"refund_charge": tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"},
+		"post_message":  tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true},
+		"move_stock":    tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true},
+		"read_charge":   some,
+	}
+	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(tools))
+	read := func() string {
+		d := draftOfFour(t, r, "runs")
+		rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+fmtAny(d["id"])+"/complete",
+			json.RawMessage(`{"version":`+mustJSON(t, d["version"])+`,"suggested":[{"tool":"read","for":{"tool":"refund"}}]}`))
+		var out map[string]any
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("completed: %d %v", rr.Code, out)
+		}
+		return mustJSON(t, []any{out["category_lines"], out["terms"]})
+	}
+	const needed, suggested = "Needed for what you asked: read charge", "Coach's suggestion: read charge"
+	if said := read(); !strings.Contains(said, needed) || strings.Contains(said, suggested) {
+		t.Fatalf("the card that refuses what lets something out: %s", said)
+	}
+	lets := some
+	lets.HandsOutEvery = true
+	tools["read_charge"] = lets
+	if said := read(); strings.Contains(said, needed) || !strings.Contains(said, suggested) {
+		t.Errorf("the next card, where each call does: %s", said)
+	}
+	tools["read_charge"] = some
+	if said := read(); !strings.Contains(said, needed) || strings.Contains(said, suggested) {
+		t.Errorf("and one after it, where it only looks again: %s", said)
 	}
 }
 

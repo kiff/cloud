@@ -87,6 +87,10 @@ type Registration struct {
 	// that reads it lower that call (gateway Tool.sheds). Kept only for a relay's
 	// tool, as App is.
 	VendorArgs bool `json:"vendor_args,omitempty"`
+	// Calls is where the tool's calls go, for one on a person's own key: KIFF finds its reviewed row by that (VendorCall). Said when
+	// the tool is made and never after, so nothing that a signed Card asks about stops asking. Left out, KIFF knows nothing of the
+	// call. Kept only for a relay's tool, as App is.
+	Calls *VendorCall `json:"calls,omitempty"`
 	// ReadOnly declares the tool only reads; default false keeps the safe
 	// behaviour (identical calls within the window are one). They're one too
 	// where KIFF knows the call changes something, whatever this says.
