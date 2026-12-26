@@ -22,6 +22,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/contract"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
@@ -109,6 +110,9 @@ type fakeOpener struct {
 	alone    error
 	// unsettled is an earlier pay of the same with no known end.
 	unsettled *purchase.Unsettled
+	// settled are the pays their owner said ordered nothing.
+	settled    []contract.SettledPay
+	settledErr error
 }
 
 // OverCard holds the per-purchase limit as the store does; the counts and the
@@ -164,6 +168,10 @@ func (f *fakeOpener) Latest(_ context.Context, _, caseID string) (purchase.Row, 
 }
 func (f *fakeOpener) UnsettledBefore(context.Context, purchase.Case) (*purchase.Unsettled, error) {
 	return f.unsettled, nil
+}
+
+func (f *fakeOpener) NotOrdered(context.Context, string) ([]contract.SettledPay, error) {
+	return f.settled, f.settledErr
 }
 
 func (f *fakeOpener) KeepOpening(_ context.Context, _, caseID string, _ int, checkout json.RawMessage, page purchase.PayPage) error {
@@ -303,6 +311,21 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 	f.unsettled = &purchase.Unsettled{Call: "tc-first", Asks: true}
 	if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block); !stop || o != nil || resp.Reasons[0] != reasonPurchaseUnsettled {
 		t.Errorf("an earlier yes beside a lost one: %+v %+v", o, resp)
+	}
+
+	// What their owner said ordered nothing goes on the permit of a pay's describe, and of no other call; unread, none is told.
+	f.settled = []contract.SettledPay{{Op: "tc-first", Outcome: contract.PayNotOrdered}}
+	h.purchaseOpening.tenants = purchase.ParseTenants("t1")
+	told := func(id string) int {
+		ctx := h.withSettledPays(context.Background(), "t1", pay(aud), id)
+		return len(permit.SettledPaysOf(ctx))
+	}
+	if told("op-pay:describe") != 1 || told("op-pay:describe:2") != 1 || told("op-pay") != 0 {
+		t.Errorf("told: %d, %d, %d", told("op-pay:describe"), told("op-pay:describe:2"), told("op-pay"))
+	}
+	f.settledErr = errors.New("unread")
+	if told("op-pay:describe") != 0 {
+		t.Error("told what couldn't be read")
 	}
 
 	h, f = rig(within, false)

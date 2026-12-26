@@ -1,0 +1,12 @@
+[
+  {"id": "one earlier pay, and its person said that nothing was ordered", "claim": [{"op": "tc-first", "outcome": "not_ordered"}], "lifts": ["tc-first"]},
+  {"id": "two of them", "claim": [{"op": "tc-first", "outcome": "not_ordered"}, {"op": "tc-other", "outcome": "not_ordered"}], "lifts": ["tc-first", "tc-other"]},
+  {"id": "a permit that says none", "lifts": []},
+  {"id": "an empty list", "claim": [], "lifts": []},
+  {"id": "an outcome nobody named", "claim": [{"op": "tc-first", "outcome": "ordered"}], "lifts": []},
+  {"id": "the outcome written another way", "claim": [{"op": "tc-first", "outcome": "Not_Ordered"}], "lifts": []},
+  {"id": "no outcome", "claim": [{"op": "tc-first"}], "lifts": []},
+  {"id": "no operation", "claim": [{"op": "", "outcome": "not_ordered"}], "lifts": []},
+  {"id": "one that can be read beside one that can't", "claim": [{"op": "tc-other", "outcome": "unknown"}, {"op": "tc-first", "outcome": "not_ordered"}], "lifts": ["tc-first"]},
+  {"id": "not a list", "claim": {"op": "tc-first", "outcome": "not_ordered"}, "lifts": []}
+]

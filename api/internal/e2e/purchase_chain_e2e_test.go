@@ -446,6 +446,19 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 			!said.happened && (c["purchases"] != before["purchases"]+1 || by != said.by) {
 			t.Fatalf("after %v: %q %s, planque got %v after %v", said.happened, by, text, c, before)
 		}
+		if said.happened {
+			continue
+		}
+		// The one that's bought now tells the connection server so: the first one's own call, and that nothing was ordered.
+		var tok string
+		if err := pool.QueryRow(ctx, `SELECT m.permit FROM purchase.minted m JOIN purchase.cases k ON k.tenant_id = m.tenant_id AND m.op = k.lease_holder || ':pay'
+			WHERE m.tenant_id = $1 AND k.state = 'executing'`, tenantID).Scan(&tok); err != nil {
+			t.Fatal(err)
+		}
+		raw, _ := base64.RawURLEncoding.DecodeString(strings.Split(tok, ".")[1])
+		if want := fmt.Sprintf(`"settled_pays":[{"op":%q,"outcome":"not_ordered"}]`, ask["proposal"]); !strings.Contains(string(raw), want) {
+			t.Errorf("the pay's permit: %s, want %s", raw, want)
+		}
 	}
 	// Its owner pauses the Card's buying: the next one asks.
 	if _, err := pool.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, 'card-e2e-ask', 'owner', '', now())`, tenantID); err != nil {

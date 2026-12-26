@@ -1319,6 +1319,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	// A relay's pay opens its purchase's case first (purchase_open.go): with
 	// purchases on, a pay without planque's signed checkout is refused, never
 	// decided as a plain call.
+	ctx = h.withSettledPays(ctx, id.Tenant, req.Permit, prop.ID)
 	var opened *openedCase
 	if h.purchaseOpening != nil && h.purchaseOpening.tenants.Allows(id.Tenant) && isPay(req.Permit, prop.ID) {
 		o, refusal, stop := h.openPurchase(ctx, id, prop, req.Permit, req.BrowserBlock)

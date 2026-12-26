@@ -61,6 +61,8 @@ type PurchaseOpener interface {
 	// UnsettledBefore is a pay with no known end for the same things at the
 	// same shop, or nil.
 	UnsettledBefore(ctx context.Context, c purchase.Case) (*purchase.Unsettled, error)
+	// NotOrdered are the pays whose person said that they ordered nothing.
+	NotOrdered(ctx context.Context, tenant string) ([]contract.SettledPay, error)
 	// TakeNonce takes a v2 block's nonce for the pay op at its release;
 	// another op's is purchase.ErrNonceTaken.
 	TakeNonce(ctx context.Context, tenant, nonce, op string) error
@@ -258,6 +260,37 @@ func isPay(req *permit.Request, proposalID string) bool {
 	// permit is checked against that case (permitGate), never opened anew.
 	_, executes := purchaseArgOf(req.Arguments)
 	return !executes
+}
+
+// withSettledPays is ctx for the describe of a pay, whose permit tells the
+// connection server which earlier pays its person said ordered nothing. Where
+// they can't be read none is told, and what it holds back stays held.
+func (h *ProposalsHandler) withSettledPays(ctx context.Context, tenant string, req *permit.Request, proposalID string) context.Context {
+	po := h.purchaseOpening
+	if po == nil || !po.tenants.Allows(tenant) || req == nil || !contract.IsBrowsePay(req.Tool) || !contract.IsDescribeID(proposalID) {
+		return ctx
+	}
+	return settledPaysInto(ctx, po.cases, h.logger, tenant)
+}
+
+// settledPaysInto is ctx with the pays their person said ordered nothing, as
+// store knows them.
+func settledPaysInto(ctx context.Context, store any, logger *slog.Logger, tenant string) context.Context {
+	s, ok := store.(interface {
+		NotOrdered(ctx context.Context, tenant string) ([]contract.SettledPay, error)
+	})
+	if !ok {
+		return ctx
+	}
+	pays, err := s.NotOrdered(ctx, tenant)
+	if err != nil {
+		logger.WarnContext(ctx, "purchase: pays their owner spoke of not read", slog.String("tenant", tenant), slog.String("err", err.Error()))
+		return ctx
+	}
+	if len(pays) == 0 {
+		return ctx
+	}
+	return permit.WithSettledPays(ctx, pays)
 }
 
 // relayGrant is the planque account and grant a relay's audience names:

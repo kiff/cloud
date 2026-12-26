@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/kiff/cloud/contract"
 )
 
 // Ceiling is KIFF's own stop on what Cards decide by themselves in one UTC day, an account's and everybody's, in Currency's
@@ -151,4 +152,37 @@ func (s *Store) PaidWithNoEnd(ctx context.Context, tenant string) (map[string]Pa
 		out[call] = p
 	}
 	return out, rows.Err()
+}
+
+// SettledFor is how long a person's word that a pay ordered nothing is told to the connection server: as long as it keeps the
+// question of a purchase, and what it holds back beside one.
+const SettledFor = 7 * 24 * time.Hour
+
+// NotOrdered are the calls of the account's pays that their person said ordered nothing (OwnerSaid), in the last SettledFor.
+func (s *Store) NotOrdered(ctx context.Context, tenant string) ([]contract.SettledPay, error) {
+	rows, err := s.Pool.Query(ctx, `SELECT proposal_id FROM cloud_meta.happened_answers
+		WHERE tenant_id = $1 AND NOT happened AND answered_at > $2 ORDER BY answered_at DESC LIMIT 100`, tenant, s.now().Add(-SettledFor))
+	if err != nil {
+		return nil, err
+	}
+	calls, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil || len(calls) == 0 {
+		return nil, err
+	}
+	cases := make([]string, len(calls))
+	for i, call := range calls {
+		cases[i] = CaseIDFor(tenant, call)
+	}
+	states, err := s.States(ctx, tenant, cases)
+	if err != nil {
+		return nil, err
+	}
+	var out []contract.SettledPay
+	for i, call := range calls {
+		// A call that no purchase was paid by isn't a pay, and one that was ordered after all isn't said not to be.
+		if state, ok := states[cases[i]]; ok && state != StateDone && state != StateUnknown && state != StateExecuting {
+			out = append(out, contract.SettledPay{Op: call, Outcome: contract.PayNotOrdered})
+		}
+	}
+	return out, nil
 }

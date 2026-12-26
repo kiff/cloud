@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 )
 
-//go:embed testdata/registrations.json testdata/cards.json testdata/checkouts.json testdata/permits.json
+//go:embed testdata/registrations.json testdata/cards.json testdata/checkouts.json testdata/permits.json testdata/settled-pays.json
 var vectorFiles embed.FS
 
 // Vector is one case of the registration contract: what the probe lists, the
