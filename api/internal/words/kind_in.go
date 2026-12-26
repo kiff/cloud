@@ -30,20 +30,10 @@ func kindsOf(w *Words) kindIn {
 	if k, ok := kindsIn[w]; ok {
 		return k
 	}
-	for v, base := range variantBase {
-		if Of(v) == w {
-			if k, ok := kindsInLang[v]; ok {
-				return k
-			}
-			return kindsIn[catalogs[base]]
-		}
+	if k, ok := kindsInLang[w.lang]; ok {
+		return k
 	}
-	for v, k := range kindsInLang {
-		if Of(v) == w {
-			return k
-		}
-	}
-	return kindIn{}
+	return kindsIn[catalogs[variantBase[w.lang]]]
 }
 
 type kindIn struct {

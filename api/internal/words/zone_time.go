@@ -50,20 +50,10 @@ func (w *Words) ZoneTime(loc *time.Location) string {
 	return w.NewDeviceZone(apart(strings.ReplaceAll(name[i+1:], "_", " ")))
 }
 
-// zoneLangs keeps what zoneLang found: a language's words are made once, and every Card is worded in several.
-var zoneLangs sync.Map // *Words → Lang
-
 // zoneLang is the language w's words are in, "" for one with no cities of its own.
 func (w *Words) zoneLang() Lang {
-	if l, ok := zoneLangs.Load(w); ok {
-		return l.(Lang)
+	if _, ok := zoneCities()[w.lang]; !ok {
+		return ""
 	}
-	for l := range zoneCities() {
-		if of := Of(l); of == w && (l == EN || of != catalogs[EN]) {
-			zoneLangs.Store(w, l)
-			return l
-		}
-	}
-	zoneLangs.Store(w, Lang(""))
-	return ""
+	return w.lang
 }

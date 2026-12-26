@@ -28,3 +28,37 @@ func TestWhoseRecordIsReadIsSaid(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a language's words are made once, and what a waiting call is drawn with is looked up
+// Category: availability
+// Attack: a list of waiting calls, in any language, where each call's line works out again what a language holds
+// Refused: no line of a call builds one, so a long list costs no more than its own words
+func TestALanguagesWordsAreMadeOnce(t *testing.T) {
+	langs := []Lang{EN}
+	for l := range othersRecord {
+		langs = append(langs, l)
+	}
+	for l := range EmailMore {
+		langs = append(langs, Lang(l))
+	}
+	for l := range variantBase {
+		langs = append(langs, l)
+	}
+	for _, l := range langs {
+		w := Of(l)
+		if n := testing.AllocsPerRun(10, func() { Of(l) }); n > 2 {
+			t.Errorf("%s: its words are made again at each call: %v allocations", l, n)
+		}
+		// Each line that's read from a table by language, as a list of waiting calls and a Card ask for them.
+		for name, line := range map[string]func(){
+			"no such look": func() { w.OthersRecord("") }, "somebody else's record": func() { w.OthersRecord("bank health") },
+			"an install": func() { w.HeldInstall() }, "a page's form": func() { w.HeldFormSentTo("https://a.example", "https://b.example") },
+			"a category": func() { w.KindIn("read", "", []string{"Outlook"}) }, "Coach's tools": func() { w.CoachTools() },
+			"an hour's place": func() { w.zoneLang() },
+		} {
+			if n := testing.AllocsPerRun(10, line); n > 60 {
+				t.Errorf("%s: %s costs %v allocations", l, name, n)
+			}
+		}
+	}
+}

@@ -241,6 +241,10 @@ var catalogs = map[Lang]*Words{EN: &en, DE: &de, FR: &fr, ES: &es, IT: &it, PT: 
 // Words are KIFF's lines for people in one language. Every field is set
 // in every language (TestEveryLanguageHasEveryLine).
 type Words struct {
+	// lang is the language they're in, so a table by language is read by it. Of makes some languages' words when they're first
+	// asked for: looking through them for one's own made all of them.
+	lang Lang
+
 	// DecimalComma: amounts are written 150,00 rather than 150.00.
 	DecimalComma bool
 
