@@ -1099,7 +1099,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	// each Card it retires reads as it is now (kiff/tafs#107).
 	current := map[string]mandate.Mandate{}
 	if d.Revision && (len(d.Revises) > 0 || len(d.Retires) > 0) {
-		if ms, err := h.store.List(r.Context(), tenantID); err == nil {
+		if ms, err := h.accountCards(r.Context(), tenantID); err == nil {
 			for _, m := range ms {
 				if d.RevisesCard(m.ID) || d.RetiresCard(m.ID) {
 					current[m.ID] = m
@@ -1377,6 +1377,7 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	r = withAccountRead(r)
 	d, err := h.drafts.Get(r.Context(), tenantID, r.PathValue("id"))
 	// An agent's key reads only its own agent's drafts: tafs cloud
 	// finishes a version switch from the draft's status without the
@@ -1430,6 +1431,7 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
+	r = withAccountRead(r)
 	if !mayConfirm(id) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "listing drafts waiting for confirmation needs the rights to confirm them: issue Cards and give keys"})
 		return

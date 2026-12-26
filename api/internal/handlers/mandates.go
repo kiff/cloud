@@ -304,7 +304,9 @@ func (h *MandatesHandler) toolTitles(r *http.Request, tenantID string) map[strin
 	var m map[string]string
 	if h.titles != nil {
 		var err error
-		if m, err = h.titles.ToolTitles(r.Context(), tenantID); err != nil {
+		if m, err = readOnce(r.Context(), "titles of "+tenantID, func() (map[string]string, error) {
+			return h.titles.ToolTitles(r.Context(), tenantID)
+		}); err != nil {
 			h.logger.WarnContext(r.Context(), "mandates: tool titles unread", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 			m = nil
 		}
@@ -2167,15 +2169,22 @@ func (h *MandatesHandler) actionsFor(r *http.Request, tenantID, domainID string)
 		}
 		return o.actions, id, nil
 	}
-	td, err := h.domains.LoadByDomain(r.Context(), tenantID, domainID)
-	if err != nil {
-		return nil, "", err
+	type read struct {
+		actions []domain.ActionSpec
+		id      string
 	}
-	parsed, err := domain.ParseAndBuild(td.YAML, nil)
-	if err != nil {
-		return nil, "", err
-	}
-	return parsed.Spec.Actions, td.DomainID, nil
+	d, err := readOnce(r.Context(), "domain "+domainID+" of "+tenantID, func() (read, error) {
+		td, err := h.domains.LoadByDomain(r.Context(), tenantID, domainID)
+		if err != nil {
+			return read{}, err
+		}
+		parsed, err := domain.ParseAndBuild(td.YAML, nil)
+		if err != nil {
+			return read{}, err
+		}
+		return read{parsed.Spec.Actions, td.DomainID}, nil
+	})
+	return d.actions, d.id, err
 }
 
 // currentDomainNames maps each of the tenant's domain ids to its current
