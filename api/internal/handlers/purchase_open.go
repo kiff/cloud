@@ -234,13 +234,14 @@ const payWayHere = mandate.WayCardOnPage
 var waysThatFit = []string{mandate.WayCardOnPage, mandate.WayShopPage}
 
 // isPay says the permit request is a relay's pay (browse_pay), not its
-// describe. The gateway sends a describe as the proposal "<call>:describe"
+// describe. The gateway sends a describe as a proposal of its own name
+// (contract.DescribeID), a late answer's describe again among them
 // (planque answers it from the checkout it kept, under its
 // KIFF-Checkout-Describe header, and acts on nothing). A call's own id is
 // the gateway's "tc-<hex>", so a taf can't name a pay as a describe; no
 // argument is read, since each relay names its operation argument its way.
 func isPay(req *permit.Request, proposalID string) bool {
-	if req == nil || !contract.IsBrowsePay(req.Tool) || strings.HasSuffix(proposalID, ":describe") {
+	if req == nil || !contract.IsBrowsePay(req.Tool) || contract.IsDescribeID(proposalID) {
 		return false
 	}
 	// A pay that carries a purchase executes a case already decided: its

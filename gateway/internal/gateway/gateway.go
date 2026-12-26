@@ -1930,6 +1930,11 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 		// checkout again), whose total apps/api compares with the case's.
 		// One that can't be described again ends the pay, nothing sent.
 		if a.describesPay(t) {
+			if blockExpired(in.CheckoutBlock, a.g.now()) {
+				if out, done, err := a.heldPayAnswered(ctx, in); done || err != nil {
+					return out, err
+				}
+			}
 			if block, why := a.heldPayBlock(ctx, t, in); why != "" {
 				return a.payNotDescribed(ctx, in, []invocation.State{invocation.StateHeld}, why)
 			} else {

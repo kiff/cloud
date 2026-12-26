@@ -11,8 +11,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/gateway"
 	"github.com/kiff/cloud/gateway/internal/invocation"
+	"github.com/kiff/cloud/gateway/internal/kiffapi"
 )
 
 var browsePayTool = gateway.Tool{Name: "browse_pay", Description: "Pay a checkout",
@@ -322,6 +324,31 @@ func TestALateReleaseIsDescribedAgain(t *testing.T) {
 		t.Fatalf("the fresh block isn't kept: %s", in.CheckoutBlock)
 	}
 
+	// Past the expiry, with nothing to pay yet: its owner hasn't answered, so it waits on; and a no ends it in the no's words, with
+	// what they said to do instead. Neither reads the checkout again.
+	for status, want := range map[string]string{"held": "held", "rejected": "refused"} {
+		rh := payRig(t, true)
+		rh.api.holdPays = true
+		describing(rh, block(*rh.now))
+		call := rh.callNamed(t, "browse_pay", args)
+		held, _ := call["invocation"].(string)
+		in, err := rh.store.Get(t.Context(), held)
+		if err != nil || in.ExceptionID == "" {
+			t.Fatalf("its hold: %+v %v", in, err)
+		}
+		*rh.now = rh.now.Add(20 * time.Minute)
+		rh.api.holds = map[string]kiffapi.Hold{in.ExceptionID: {ExceptionID: in.ExceptionID, Status: status, Note: "buy the blue ones"}}
+		rh.tool.payDescribed = nil
+		call = rh.callNamed(t, "browse_pay", args)
+		in, _ = rh.store.Get(t.Context(), held)
+		if call["state"] != want || len(rh.tool.payDescribes) != 1 {
+			t.Fatalf("%s, past the expiry: %v, described %d times", status, call, len(rh.tool.payDescribes))
+		}
+		if status == "rejected" && (!slices.Contains(toStrings(call["reasons"]), "mandate_owner_rejected") || !strings.Contains(in.Message, "buy the blue ones") || strings.Contains(in.Message, "checkout")) {
+			t.Fatalf("a late no: %v %q", call, in.Message)
+		}
+	}
+
 	// Past the expiry with no fresh read: planque refuses the describe, and the pay ends unsent.
 	r2 := payRig(t, true)
 	r2.api.holdPays = true
@@ -380,19 +407,26 @@ func TestKIFFsDescribesArePlanquesDescribeOps(t *testing.T) {
 	}
 	made := map[string]bool{}
 	for n := 1; n <= invocation.MaxDescribes; n++ {
-		made[gateway.DescribeID(v.Pay.Op, n)] = true
+		made[contract.DescribeID(v.Pay.Op, n)] = true
 	}
 	for _, id := range v.DescribeOps.Valid {
+		if !contract.IsDescribeID(id) {
+			t.Errorf("the API reads %q as a pay", id)
+		}
 		if !made[id] {
 			t.Errorf("planque takes %q, which KIFF never names", id)
 		}
 	}
 	for _, id := range v.DescribeOps.Refused {
+		// One of another call is a describe, and refused as that call's.
+		if strings.HasPrefix(id, v.Pay.Op+":") && contract.IsDescribeID(id) {
+			t.Errorf("the API reads %q as a describe", id)
+		}
 		if made[id] {
 			t.Errorf("KIFF names %q, which planque refuses", id)
 		}
 	}
-	if past := gateway.DescribeID(v.Pay.Op, invocation.MaxDescribes+1); !slices.Contains(v.DescribeOps.Refused, past) {
+	if past := contract.DescribeID(v.Pay.Op, invocation.MaxDescribes+1); !slices.Contains(v.DescribeOps.Refused, past) {
 		t.Errorf("the n after KIFF's cap, %q, isn't one planque refuses", past)
 	}
 }

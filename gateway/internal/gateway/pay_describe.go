@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/kiff/cloud/gateway/internal/secret"
 	"log/slog"
 	"strconv"
 	"time"
@@ -13,6 +12,7 @@ import (
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
 	"github.com/kiff/cloud/gateway/internal/mcp"
+	"github.com/kiff/cloud/gateway/internal/secret"
 )
 
 // A pay's describe (Thune). KIFF opens a purchase's case from planque's
@@ -104,7 +104,7 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 		}
 		credential = c
 	}
-	id := DescribeID(in.Key, n)
+	id := contract.DescribeID(in.Key, n)
 	// checkout_describe binds the describe in its permit: planque's describe
 	// requires it equal to the header, and a planque without one refuses it
 	// as an argument it doesn't know, so a describe is never run as a pay.
@@ -170,17 +170,6 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	return out.Structured.Block, ""
 }
 
-// DescribeID names a pay's nth describe, each its own decision under its own
-// permit: the first "<call>:describe", each describe again (a held pay whose
-// block expired) "<call>:describe:<n>", n counted on the call from 2 to
-// invocation.MaxDescribes. planque takes exactly these.
-func DescribeID(call string, n int) string {
-	if n <= 1 {
-		return call + ":describe"
-	}
-	return call + ":describe:" + strconv.Itoa(n)
-}
-
 // payNotDescribed refuses a pay whose checkout couldn't be read back.
 func (a *agent) payNotDescribed(ctx context.Context, in invocation.Invocation, from []invocation.State, why string) (json.RawMessage, error) {
 	if why == whyCredentialUnreadable {
@@ -226,6 +215,41 @@ func checkoutPins(signed json.RawMessage) []VendorPin {
 	}
 	return []VendorPin{{Path: PinCheckoutTotal, Value: strconv.FormatInt(*s.Block.TotalMinor, 10)}, {Path: PinCheckoutCurrency, Value: s.Block.Currency}}
 }
+
+// heldPayAnswered answers a held pay's retry, its checkout's read run out, from its hold alone, where that is all there is to
+// say: its owner said no, which
+// ends it in the no's words, or hasn't answered yet, so it waits on. Neither needs the checkout, and a read of it that fails would
+// end a pay its owner is still being asked about, or tell a no as a read that went wrong. done is false for a yes, for a hold
+// that ended another way, and where KIFF's answer can't be read: the pay is then decided again, as any held call.
+func (a *agent) heldPayAnswered(ctx context.Context, in invocation.Invocation) (out json.RawMessage, done bool, err error) {
+	if in.ExceptionID == "" {
+		return nil, false, nil
+	}
+	holds, err := a.g.API.Holds(ctx, a.key, []string{in.ExceptionID})
+	if err != nil || len(holds) != 1 || holds[0].ExceptionID != in.ExceptionID {
+		return nil, false, nil
+	}
+	switch h := holds[0]; h.Status {
+	case "held":
+		return a.heldResult(ctx, in), true, nil
+	case "rejected":
+		msg := "the card's owner rejected this action; nothing was authorized"
+		if h.NextStep != "" {
+			msg += "; the owner chose the next step " + h.NextStep
+		}
+		if h.Note != "" {
+			msg += "; the owner's note: " + strconv.Quote(h.Note)
+		}
+		reasons := []string{reasonOwnerRejected}
+		out, err = a.finish(ctx, in.Key, []invocation.State{invocation.StateHeld}, invocation.StateRefused, invocation.Update{
+			Message: refusalMessage("blocked", reasons, msg), Reasons: reasons}, nil)
+		return out, true, err
+	}
+	return nil, false, nil
+}
+
+// reasonOwnerRejected is apps/api's reason for a call its owner refused.
+const reasonOwnerRejected = "mandate_owner_rejected"
 
 // heldPayBlock is the checkout block a held pay is decided again with: the
 // one kept on the call while it holds, else a fresh describe, kept in its
