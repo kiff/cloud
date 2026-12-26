@@ -538,6 +538,13 @@ func TestADeadLeaseHolderLeavesTheCaseUnknown(t *testing.T) {
 // Refused: with no permit ever minted for its pay it ends as not bought, its room back, and the same things can be bought; one
 // minted, one submitted, or one with money on its card is never ended so
 func TestAPurchaseWhosePayNeverWentOutIsOver(t *testing.T) {
+	// Either pass may come first, and each knows by itself which are its own.
+	t.Run("the sweep first", func(t *testing.T) { payNeverWentOut(t, true) })
+	t.Run("the ending first", func(t *testing.T) { payNeverWentOut(t, false) })
+}
+
+func payNeverWentOut(t *testing.T, sweepFirst bool) {
+	t.Helper()
 	s, now := testStore(t)
 	ctx := context.Background()
 	leased := func(id string) Case {
@@ -559,30 +566,26 @@ func TestAPurchaseWhosePayNeverWentOutIsOver(t *testing.T) {
 	if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET authorized = 100 WHERE case_id = 'pc_money'`); err != nil {
 		t.Fatal(err)
 	}
-	pass := func() (int, int) {
+	run := func(what string, f func(context.Context) (int, error), want int) {
 		t.Helper()
-		unknown, err := s.SweepLeases(ctx)
-		if err != nil {
-			t.Fatal(err)
+		if n, err := f(ctx); err != nil || n != want {
+			t.Fatalf("%s: %d, %v; want %d", what, n, err, want)
 		}
-		ended, err := s.EndUnsent(ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return unknown, ended
 	}
-	if u, e := pass(); u != 0 || e != 0 {
-		t.Fatalf("within its lease: %d unknown, %d ended", u, e)
-	}
+	run("the sweep within their lease", s.SweepLeases, 0)
+	run("ended within their lease", s.EndUnsent, 0)
 	// Just past its lease a permit asked for in time may still be on its way.
 	*now = now.Add(ValidFor*time.Second + time.Minute)
-	if u, e := pass(); u != 2 || e != 0 {
-		t.Fatalf("a minute past its lease: %d unknown, %d ended; want the two that may have paid, and none ended", u, e)
-	}
+	run("ended a minute past their lease", s.EndUnsent, 0)
 	*now = now.Add(2 * time.Minute)
-	if u, e := pass(); u != 0 || e != 2 {
-		t.Fatalf("later: %d unknown, %d ended; want the two whose pay never went", u, e)
+	if sweepFirst {
+		run("the sweep, of the two that may have been paid", s.SweepLeases, 2)
 	}
+	run("ended, whose pay never went", s.EndUnsent, 2)
+	if !sweepFirst {
+		run("the sweep, of the two that may have been paid", s.SweepLeases, 2)
+	}
+	run("ended again", s.EndUnsent, 0)
 	for _, c := range []struct {
 		c     Case
 		state string
