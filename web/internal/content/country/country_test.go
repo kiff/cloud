@@ -166,3 +166,22 @@ func TestThePoliciesSayNoSaleInEachLanguage(t *testing.T) {
 		}
 	}
 }
+
+// A law's number is written as it's cited, "124/2024", never as a fraction:
+// every served section, in every language.
+func TestALawsNumberIsNeverAFraction(t *testing.T) {
+	if got := string(render([]byte("Law no. 124/2024 and Law 13.709/2018."))); strings.Contains(got, "frasl") || !strings.Contains(got, "124/2024") || !strings.Contains(got, "13.709/2018") {
+		t.Fatalf("a law's number came out as a fraction: %s", got)
+	}
+	for c, langs := range Served {
+		for _, l := range langs {
+			s, ok, err := Get(c, l)
+			if err != nil || !ok {
+				t.Fatalf("%s/%s: %v", c, l, err)
+			}
+			if strings.Contains(string(s.HTML), "frasl") {
+				t.Errorf("%s/%s shows a number as a fraction", c, l)
+			}
+		}
+	}
+}
