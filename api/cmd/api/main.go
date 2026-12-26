@@ -2908,8 +2908,8 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.tenantStore != nil {
 		policed = (&personlang.Recorder{Tenants: deps.tenantStore, Logger: deps.logger}).Wrap(policed)
 	}
-	mux.Handle("/v1/", mw.Wrap(policed))
-	mux.Handle("/v1", mw.Wrap(policed))
+	mux.Handle("/v1/", requestlog.Asked(authed, mw.Wrap(policed)))
+	mux.Handle("/v1", requestlog.Asked(authed, mw.Wrap(policed)))
 
 	return mux
 }

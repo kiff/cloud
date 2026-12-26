@@ -4,7 +4,8 @@
 // pattern a ServeMux matched ("GET /v1/agents/{id}"), never the path, so no
 // id, tenant, subject, header or body is ever in the line. Before it, KIFF's
 // log had a line for each gateway call and none for the apps' own reads, so
-// what KIFF answered a phone's draft read couldn't be told.
+// what KIFF answered a phone's draft read couldn't be told. A request turned
+// away at the door also says which route it asked for (Asked).
 package requestlog
 
 import (
@@ -26,8 +27,8 @@ var quiet = map[string]bool{"GET /healthz": true}
 
 type ctxKey struct{}
 
-// holder carries the route out of the mux nearest the handler.
-type holder struct{ route string }
+// holder carries the route out of the mux nearest the handler, and the one a request turned away before it asked for.
+type holder struct{ route, asked string }
 
 // Wrap logs each request h answers. The route is what the mux nearest the
 // handler matched (Mark), else what h's own mux matched.
@@ -59,10 +60,25 @@ func Wrap(h http.Handler, logger *slog.Logger) http.Handler {
 		if tr.Parent != "" {
 			attrs = append(attrs, slog.String("parent", tr.Parent))
 		}
+		if held.asked != "" {
+			attrs = append(attrs, slog.String("asked", held.asked))
+		}
 		logger.LogAttrs(r.Context(), slog.LevelInfo, Msg, append(attrs,
 			slog.String("route", route),
 			slog.Int("status", status),
 			slog.Int64("duration_ms", time.Since(start).Milliseconds()))...)
+	})
+}
+
+// Asked has the line of a request that next turned away before mux say which of mux's routes it asked for ("asked"), as its
+// pattern: "/v1/" alone is all such a line had. A request that mux served has its route, and one that mux has no route for
+// says nothing more.
+func Asked(mux *http.ServeMux, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r)
+		if held, ok := r.Context().Value(ctxKey{}).(*holder); ok && held.route == "" {
+			_, held.asked = mux.Handler(r)
+		}
 	})
 }
 
