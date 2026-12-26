@@ -368,7 +368,6 @@ func (h *PurchaseExec) pay(w http.ResponseWriter, r *http.Request) {
 			if perr != nil {
 				why = "the pay's amount can't be signed"
 			} else {
-				r = r.WithContext(settledPaysInto(r.Context(), h.Store, h.Logger, tenant))
 				tok, why = h.mint(r, tenant, row, purchase.PayOp(b.Holder), approval, permit.Binding{Tool: page.PayTool(), ArgsSHA256: sum, Audience: page.Audience, Pins: pins})
 			}
 		}
