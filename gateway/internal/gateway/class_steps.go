@@ -367,7 +367,7 @@ const (
 // asks here, whatever planque would do with it. A mark of the person's records that's on none of the fields filled in here is about something KIFF can't place, so
 // the call isn't one a purchase needs.
 func (t Tool) toBuy(args map[string]any) (typed []string, byWords, ok bool) {
-	if t.classedName() != browseAct || !onPlanqueGrant(t) || t.ProfileRevision == nil {
+	if t.classedName() != browseAct || !onPlanqueGrant(t) {
 		return nil, false, false
 	}
 	steps := args[actSteps]
