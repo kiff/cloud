@@ -159,14 +159,14 @@ func TafsPrivacyDV() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>ތިބާގެ taf ތަކުގެ މަސައްކަތް:</strong> ކޮންމެ taf އެއްގެ ރަނާތައް، ބަހުސްތައް، ރިޕޯޓްތައް، މެމޯރީ ނޯޓުތައް އަދި އެ ހަވާލުކުރާ ފައިލްތައް، ޕްރޮސެސަރެއްގެ ގޮތުގައި ބަހައްޓަވާފައިވެއެވެ. ތިބާގެ އެކައުންޓުގައިވާ ހުރިހާ މީހުންނަށް ތިބާގެ taf ތަކުން ހަވާލުކުރާ ފައިލްތައް ފެންނާނެއެވެ.</li><li id=\"items\"><strong>ތިބާގެ taf ތަކުގެ އައިޓަމްތައް:</strong> taf އެއް ތިބާއަށްޓަކައި ހަދައި އަޕްޑޭޓްކޮށް ބަހައްޓާ އެއްޗެހި، މިސާލަކަށް ގަތުމެއް، މައްސަލައެއް، ނަތީޖާއެއް ނުވަތަ ފައިލެއް، ޕްރޮސެސަރެއްގެ ގޮތުގައި ބަހައްޓަވާފައިވެއެވެ. taf އެއް ހިންގާ މީހުންނަށް އޭގެ ހުރިހާ އައިޓަމްތަކެއް ފެނެއެވެ. taf ގެ ޞަފްޙާ ފެންނަ އެހެން ކޮންމެ މީހަކަށް އައިޓަމެއް ފެންނާނީ، އެ އައިޓަމް ލިޔުނު ކޮންމެ ފަހަރަކު taf ކިޔާފައިވަނީ ހަމައެކަނި ތިބާގެ އަމިއްލަ އެކައުންޓުގެ ޑޭޓާ ނަމަ، އަދި އެ އައިޓަމުގައި އެހެން އެއްވެސް މީހެއްގެ ބަސް ނަޤުލުކޮށްފައި ނުވާނަމައެވެ.</li><li><strong>ދޮރުތައް:</strong> މީހުންނަށް އީމެއިލް، Slack ނުވަތަ Telegram އިން taf އަކަށް ލިޔުމަށް ދޮރެއް ހުޅުވާއިރު، tafs ޚިދުމަތުން ތިބާ ގުޅާ ކޮންމެ ފޮނުވާ މީހަކު، އެމީހުންގެ އީމެއިލް އެޑްރެސް، Slack މެމްބަރ ID ނުވަތަ Telegram ޔޫޒަރ ID އިން (WhatsApp ދޮރަކަށް ފޯނު ނަންބަރު)، ތިބާ ދޭ ނަމާއެކު، ދޮރު ނުވަތަ taf ފޮހެލާހާ ހިނދަކު ރައްކާކުރެއެވެ. ތިބާ ނުގުޅާ މީހެއްގެ މެސެޖު، ލިޔުނީ ކާކުކަމާއި އޭގައި ބުނާ ގޮތާއެކު، ޓަކިއެއް ގޮތުގައި، އެންމެ ފަހުގެ ޓަކިއަށް ފަހު 30 ދުވަހާ ހަމައަށް ތިބާއަށް އިންތިޒާރުކުރެއެވެ. ގުޅާފައިވާ ފޮނުވާ މީހެއްގެ މެސެޖު taf ގެ ޗެޓަށް ވަދެ، ޗެޓުގެ ބާކީ ބައި ފަދައިން ރައްކާކުރެވެއެވެ. Slack އާއި Telegram އިން މެސެޖުތައް ގެންދަނީ އެ ފަރާތްތަކުގެ އަމިއްލަ ޝަރުތުތަކުގެ ދަށުންނެވެ. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>ތިބާގެ taf ތަކުގެ މަސައްކަތް:</strong> ކޮންމެ taf އެއްގެ ރަނާތައް، ބަހުސްތައް، ރިޕޯޓްތައް، މެމޯރީ ނޯޓުތައް އަދި އެ ހަވާލުކުރާ ފައިލްތައް، ޕްރޮސެސަރެއްގެ ގޮތުގައި ބަހައްޓަވާފައިވެއެވެ. ތިބާގެ އެކައުންޓުގައިވާ ހުރިހާ މީހުންނަށް ތިބާގެ taf ތަކުން ހަވާލުކުރާ ފައިލްތައް ފެންނާނެއެވެ.</li><li><strong>taf އެއްގެ އަމިއްލަ ޑެލިވަރީ އެޑްރެސް:</strong> ތިޔަބައިމީހާގެ އެކައުންޓުގެ ގަތުމުގެ ޕްރޮފައިލްގައި އެޑްރެހެއް ނެތްނަމަ، ގަންނަ taf އެއް ޑެލިވަރކުރާނީ ކޮންތާކަށްތޯ Coach ސުވާލުކުރާނެއެވެ. އެ އެޑްރެސް ރައްކާކުރެވެނީ އެ taf އަށް ތިޔަބައިމީހާ އެއްބަސްވި ކަންތައްތަކާއެކު، އޭގެ އެންމެ އާ ތިން ވާޝަނަށް، ޕްރޮސެސަރެއްގެ ގޮތުގައެވެ. taf ނައްތާލުމުން އެ ފޮހެލެވޭނެއެވެ. އެ ބޭނުންކުރެވެނީ އެ taf ގެ ގަތުންތަކަށް އެކަނިއެވެ.</li><li id=\"items\"><strong>ތިބާގެ taf ތަކުގެ އައިޓަމްތައް:</strong> taf އެއް ތިބާއަށްޓަކައި ހަދައި އަޕްޑޭޓްކޮށް ބަހައްޓާ އެއްޗެހި، މިސާލަކަށް ގަތުމެއް، މައްސަލައެއް، ނަތީޖާއެއް ނުވަތަ ފައިލެއް، ޕްރޮސެސަރެއްގެ ގޮތުގައި ބަހައްޓަވާފައިވެއެވެ. taf އެއް ހިންގާ މީހުންނަށް އޭގެ ހުރިހާ އައިޓަމްތަކެއް ފެނެއެވެ. taf ގެ ޞަފްޙާ ފެންނަ އެހެން ކޮންމެ މީހަކަށް އައިޓަމެއް ފެންނާނީ، އެ އައިޓަމް ލިޔުނު ކޮންމެ ފަހަރަކު taf ކިޔާފައިވަނީ ހަމައެކަނި ތިބާގެ އަމިއްލަ އެކައުންޓުގެ ޑޭޓާ ނަމަ، އަދި އެ އައިޓަމުގައި އެހެން އެއްވެސް މީހެއްގެ ބަސް ނަޤުލުކޮށްފައި ނުވާނަމައެވެ.</li><li><strong>ދޮރުތައް:</strong> މީހުންނަށް އީމެއިލް، Slack ނުވަތަ Telegram އިން taf އަކަށް ލިޔުމަށް ދޮރެއް ހުޅުވާއިރު، tafs ޚިދުމަތުން ތިބާ ގުޅާ ކޮންމެ ފޮނުވާ މީހަކު، އެމީހުންގެ އީމެއިލް އެޑްރެސް، Slack މެމްބަރ ID ނުވަތަ Telegram ޔޫޒަރ ID އިން (WhatsApp ދޮރަކަށް ފޯނު ނަންބަރު)، ތިބާ ދޭ ނަމާއެކު، ދޮރު ނުވަތަ taf ފޮހެލާހާ ހިނދަކު ރައްކާކުރެއެވެ. ތިބާ ނުގުޅާ މީހެއްގެ މެސެޖު، ލިޔުނީ ކާކުކަމާއި އޭގައި ބުނާ ގޮތާއެކު، ޓަކިއެއް ގޮތުގައި، އެންމެ ފަހުގެ ޓަކިއަށް ފަހު 30 ދުވަހާ ހަމައަށް ތިބާއަށް އިންތިޒާރުކުރެއެވެ. ގުޅާފައިވާ ފޮނުވާ މީހެއްގެ މެސެޖު taf ގެ ޗެޓަށް ވަދެ، ޗެޓުގެ ބާކީ ބައި ފަދައިން ރައްކާކުރެވެއެވެ. Slack އާއި Telegram އިން މެސެޖުތައް ގެންދަނީ އެ ފަރާތްތަކުގެ އަމިއްލަ ޝަރުތުތަކުގެ ދަށުންނެވެ. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesText("dv"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 54, Col: 1249}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 55, Col: 1249}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -175,7 +175,7 @@ func TafsPrivacyDV() templ.Component {
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("dv"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 54, Col: 1272}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 55, Col: 1272}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
@@ -193,7 +193,7 @@ func TafsPrivacyDV() templ.Component {
 				var templ_7745c5c3_Var12 string
 				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("dv").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 57, Col: 49}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 58, Col: 49}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
@@ -206,7 +206,7 @@ func TafsPrivacyDV() templ.Component {
 				var templ_7745c5c3_Var13 string
 				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("dv").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 57, Col: 91}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 58, Col: 91}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 				if templ_7745c5c3_Err != nil {
@@ -237,7 +237,7 @@ func TafsPrivacyDV() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("dv").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 82, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 83, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -256,7 +256,7 @@ func TafsPrivacyDV() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("dv").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 85, Col: 41}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 86, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -274,7 +274,7 @@ func TafsPrivacyDV() templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("dv"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 103, Col: 609}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 104, Col: 609}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -292,7 +292,7 @@ func TafsPrivacyDV() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("dv").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 107, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 108, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func TafsPrivacyDV() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("dv").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 110, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 111, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func TafsPrivacyDV() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("dv").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 113, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 114, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -348,7 +348,7 @@ func TafsPrivacyDV() templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("dv"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 124, Col: 979}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 125, Col: 979}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -449,7 +449,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 168, Col: 235}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 169, Col: 235}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -468,7 +468,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 171, Col: 181}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 172, Col: 181}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -487,7 +487,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 				var templ_7745c5c3_Var24 string
 				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 175, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 176, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
@@ -496,7 +496,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 				var templ_7745c5c3_Var25 string
 				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("dv"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 175, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 176, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
@@ -505,7 +505,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("dv").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 175, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 176, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -518,7 +518,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("dv").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 176, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 177, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -536,7 +536,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 179, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 180, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
@@ -549,7 +549,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 179, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 180, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 				var templ_7745c5c3_Var30 string
 				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 214, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 215, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 				if templ_7745c5c3_Err != nil {
@@ -646,7 +646,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 					var templ_7745c5c3_Var31 string
 					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 217, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 218, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 					if templ_7745c5c3_Err != nil {
@@ -659,7 +659,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 					var templ_7745c5c3_Var32 string
 					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 217, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dv_tafs_privacy.templ`, Line: 218, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 					if templ_7745c5c3_Err != nil {
