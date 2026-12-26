@@ -192,6 +192,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      older: ${{ steps.older.outputs.older }}
     steps:
       - name: test.yml passed on this commit
         env:
@@ -212,10 +214,31 @@ jobs:
             sleep 30
           done
           echo "::error::test.yml didn't finish on $SHA within 40 minutes: nothing is deployed"; exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      # A commit that main has moved past while its tests ran leaves here, and asks nobody for an approval: the newer
+      # one's run deploys both. One that can't be told goes on: the deploy asks again after the approval, and that check
+      # is the one that holds.
+      - name: Older than main's head
+        id: older
+        run: |
+          set -euo pipefail
+          verdict=deploy
+          if git fetch --quiet --filter=blob:none origin main; then
+            verdict=$(bash scripts/deploy-newest.sh "$GITHUB_SHA" FETCH_HEAD) || verdict=deploy
+          fi
+          if [ "$verdict" != deploy ]; then
+            echo "older=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::no approval asked: $verdict"
+            echo "- no approval asked: $verdict" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   deploy:
     needs: [dry-run, tested]
-    if: github.event_name == 'push' && vars.KIFF_DEPLOY == 'on' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && vars.KIFF_DEPLOY == 'on' && github.ref == 'refs/heads/main' && needs.tested.outputs.older != 'true'
     # One deploy at a time, in merge order: two overlapping would race the slot
     # swap on the box.
     concurrency:

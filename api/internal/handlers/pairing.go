@@ -754,7 +754,7 @@ func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request)
 // it for a reason of its own; false leaves the caller's already_paired.
 //
 // Four conditions: (a) only for the device the claimed pairing
-// made, never used, and only while that pairing's own code would still be valid; past
+// made, never used, and only while that pairing could still be claimed (ClaimableUntil); past
 // that, KIFF revokes the device itself, so the next code pairs anew as one
 // device; (b) once, marked on the pairing; (c) the device key's own proof,
 // the same account, never a revoked device; (d) logged as pair_claim_late,
@@ -787,7 +787,7 @@ func (h *DeviceAuthHandler) lateClaim(w http.ResponseWriter, r *http.Request, re
 	if p.LateClaimedAt != nil {
 		return false
 	}
-	if now.After(p.Expires) {
+	if now.After(p.ClaimableUntil()) {
 		// Too late to be the lost answer: the device no computer can use is
 		// ended here, so the person never has to remove it.
 		h.revokeDevice(r, d.ID, now)

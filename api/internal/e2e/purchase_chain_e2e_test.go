@@ -215,8 +215,13 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		t.Helper()
 		a := auth.Answer{TenantID: tenantID, ExceptionID: excID, Answer: answer, AccountingVersion: accounting,
 			SignedAt: time.Now().UTC().Format(time.RFC3339), Purchase: purchase.AnswerLine(caseID, version, digest)}
+		// A yes is its approval key's; a no takes nothing on, and is its device key's.
+		key := phoneKey
+		if answer == "approve-once" {
+			key = approvalKey
+		}
 		sum := sha256.Sum256(a.Message())
-		sig, _ := ecdsa.SignASN1(rand.Reader, approvalKey, sum[:])
+		sig, _ := ecdsa.SignASN1(rand.Reader, key, sum[:])
 		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+excID+"/"+answer, phone,
 			map[string]any{"signature": map[string]any{"signed_at": a.SignedAt, "value": base64.StdEncoding.EncodeToString(sig)}}); code != http.StatusOK {
 			t.Fatalf("the phone's %s: %d %v", answer, code, out)

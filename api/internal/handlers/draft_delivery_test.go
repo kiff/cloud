@@ -242,6 +242,16 @@ func TestARuleForBuyingIsOneCardDeliveredWhereTheySaid(t *testing.T) {
 	if now := bought(); now.ID != first.ID || now.Grants[0].Purchase.DeliverTo.Line1 != "1 Rue de Test" || now.Grants[0].Purchase.Mode != mandate.PurchaseAskEachTime {
 		t.Errorf("moved: %s %+v", now.ID, now.Grants[0].Purchase)
 	}
+	// So is a tool they no longer give it, whose Card ends with this one yes: that isn't nothing.
+	fewer := draft("runs", same...)
+	fewer["delivers"] = true
+	fewer["actions"], fewer["rules"] = fewer["actions"].([]any)[:1], fewer["rules"].([]any)[1:]
+	if code, d, raw = send(coach, http.MethodPost, "/v1/me/agent-drafts", fewer); code != http.StatusCreated || count(d["retires"]) != 1 {
+		t.Fatalf("a tool taken away, and the address: %d %s", code, raw)
+	}
+	if code, _, raw := send(admin(), http.MethodPost, "/v1/me/agent-drafts/"+fmtAny(d["id"])+"/complete", complete(there)); code != http.StatusOK {
+		t.Errorf("a tool taken away, delivered where it was: %d %s", code, raw)
+	}
 	// Another change beside the address signed already is still signed.
 	both := draft("asks", limit("sum(total)", 2000, "each", "refused"))
 	both["delivers"] = true
