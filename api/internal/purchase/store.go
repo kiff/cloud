@@ -710,7 +710,7 @@ func (s *Store) PayRefused(ctx context.Context, tenant, caseID string, version i
 		return ErrNotExecuting
 	}
 	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET pay_refused = $6, updated_at = $7
-		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'executing' AND lease_holder = $4 AND digest = $5 AND pay_assignment = '' AND pay_refused IN ('', $6)`,
+		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'executing' AND lease_holder = $4 AND digest = $5 AND pay_refused IN ('', $6)`,
 		tenant, caseID, version, holder, digest, code, s.now())
 	if err != nil {
 		return err
