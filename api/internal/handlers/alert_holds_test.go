@@ -168,6 +168,7 @@ func TestAHoldsAlertNamesItsToolByItsTitle(t *testing.T) {
 	}{
 		"its title":                   {fakeTitles{action: "Draft an email", "other": "Another"}, "Draft an email"},
 		"a title nobody can see":      {fakeTitles{action: " \u202e "}, ""},
+		"a title longer than a line":  {fakeTitles{action: "Draft an email " + strings.Repeat("a", 100)}, "Draft an email " + strings.Repeat("a", 84) + "…"},
 		"another tool's alone":        {fakeTitles{"other": "Another"}, ""},
 		"the titles couldn't be read": {unreadTitles{}, ""},
 		"no titles wired":             {nil, ""},

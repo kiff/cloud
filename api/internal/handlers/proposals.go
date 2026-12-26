@@ -36,7 +36,6 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
 	"github.com/kiff/cloud/api/internal/callabout"
-	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/halts"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -51,6 +50,7 @@ import (
 	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/usage"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // ProposalsHandler exposes the cloud's pre-execution decision
@@ -1459,8 +1459,9 @@ func isGovernedOperation(oc string) bool {
 // rather than waiting.
 const heldAlertRead = 500 * time.Millisecond
 
-// heldTitle is what people call a held call's tool, or "" when KIFF knows no
-// title for it or can't read it (alert.Hold.Title).
+// heldTitle is what people call a held call's tool, written as a Card's lines
+// write it, or "" when KIFF knows no title for it or can't read it
+// (alert.Hold.Title).
 func (h *ProposalsHandler) heldTitle(ctx context.Context, tenantID, action string) string {
 	if h.toolTitles == nil || action == "" {
 		return ""
@@ -1472,7 +1473,7 @@ func (h *ProposalsHandler) heldTitle(ctx context.Context, tenantID, action strin
 		h.logger.WarnContext(ctx, "proposals: a held call's title unread", slog.String("err", err.Error()))
 		return ""
 	}
-	return cardwords.Title(titles[action])
+	return words.Named(titles[action], maxToolRead)
 }
 
 // heldEffect is the held call's operation's effect when approved, from the
