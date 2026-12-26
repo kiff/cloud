@@ -1094,22 +1094,15 @@ func Name(action, title string) string {
 	return ToolWords(action)
 }
 
-// visible is a vendor's tool title as a line shows it, as a held call's lines
-// do: no direction mark (U+202A-U+202E, U+2066-U+2069, U+200E, U+200F,
-// U+061C), so a title can't reorder the scope after it on the line, and any
-// other control character a space.
+// visible is a vendor's tool title as a line shows it: one line of what a person sees. A character nobody sees is left out,
+// a direction mark among them, and a control character or any gap is one space.
 func visible(s string) string {
-	var b strings.Builder
-	for _, r := range s {
-		switch {
-		case (r >= 0x202A && r <= 0x202E) || (r >= 0x2066 && r <= 0x2069) || r == 0x200E || r == 0x200F || r == 0x061C:
-		case unicode.IsControl(r):
-			b.WriteByte(' ')
-		default:
-			b.WriteRune(r)
+	return strings.Join(strings.FieldsFunc(strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Cf, r) {
+			return -1
 		}
-	}
-	return b.String()
+		return r
+	}, s), func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }), " ")
 }
 
 var grantPrefix = regexp.MustCompile(`^[a-z0-9]*[0-9][a-z0-9]*_`)
