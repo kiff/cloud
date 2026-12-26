@@ -77,7 +77,7 @@ func keepException(ctx context.Context, tx pgx.Tx, tenant, code, card, caseID, a
 // lockPauses has one transaction at a time pause tenant's buying or let it go on: a charge that comes as its person resumes is
 // either among those they're asked to have read, or pauses it again after.
 func lockPauses(ctx context.Context, tx pgx.Tx, tenant string) error {
-	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('purchase-paused|' || $1))`, tenant)
+	_, err := tx.Exec(ctx, `SELECT hashtext('purchase-paused|' || $1)`, tenant)
 	return err
 }
 
