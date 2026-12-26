@@ -14,6 +14,7 @@ Privacidade da KIFF e da Política de Privacidade do tafs.
 | O que você escreve para o Coach e seus tafs, arquivos e o que seus apps retornam | Fazer as tarefas que você confia ao tafs | Execução de contrato (V); para a IA, também o seu consentimento (I), pedido no app |
 | Dados de cobrança | Cobrar um plano pago | Execução de contrato (V); obrigação legal (II) para registros fiscais |
 | Registros de solicitações | Segurança e prevenção de abusos | Legítimo interesse (IX) |
+| Registros de acesso: a hora em que você usou o tafs e o endereço IP de onde veio | A lei brasileira exige que os guardemos | Cumprimento de obrigação legal (II) |
 
 ## 2. Idade
 
@@ -37,6 +38,14 @@ desse tipo sobre você. Escreva para privacy@kiff.dev. Respondemos em até 15 di
 
 O diretor-geral (managing director), Kiff Agents OÜ, privacy@kiff.dev.
 
-## 6. Onde reclamar
+## 6. Registros de acesso
+
+O Marco Civil da Internet (Lei 12.965/2014, art. 15) exige que guardemos um registro do seu uso do tafs: para cada hora
+em que você o usou, a partir de cada endereço IP, uma linha com a hora, a sua conta e esse endereço. Abrir o app,
+escrever para um taf e responder a ele por uma notificação ou por um relógio são, cada um, um uso. Nada do que você
+escreveu ou fez está nele. Nós o guardamos por seis meses, à parte e sob sigilo, e não o entregamos a ninguém sem ordem de
+um juiz brasileiro. Depois, ele é apagado.
+
+## 7. Onde reclamar
 
 Fale conosco primeiro. Você também pode contatar a Agência Nacional de Proteção de Dados (ANPD): gov.br/anpd.

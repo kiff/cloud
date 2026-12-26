@@ -14,6 +14,7 @@ the tafs Privacy Policy.
 | What you write to Coach and your tafs, files, what your apps return | To do the jobs you hand to tafs | Performance of the contract (V); for the AI, also your consent (I), asked in the app |
 | Billing details | To charge a paid plan | Performance of the contract (V); legal obligation (II) for tax records |
 | Request logs | Security and abuse prevention | Legitimate interest (IX) |
+| Access records: the hour you used tafs and the IP address you came from | Brazilian law asks us to keep them | Legal obligation (II) |
 
 ## 2. Age
 
@@ -36,6 +37,14 @@ by automated processing. tafs makes no such decision about you. Write to privacy
 
 The managing director, Kiff Agents OÜ, privacy@kiff.dev.
 
-## 6. Where to complain
+## 6. Access records
+
+The Brazilian Civil Rights Framework for the Internet (Marco Civil da Internet, Law 12.965/2014, Art. 15) asks us to
+keep a record of your use of tafs: for each hour you used it, from each IP address, one line with the hour, your account
+and that address. Opening the app, writing to a taf and answering one from a notice or a watch are each a use. Nothing of
+what you wrote or did is in it. We keep it for six months, apart and under secrecy, and give it to nobody without a
+Brazilian court's order. Then it's deleted.
+
+## 7. Where to complain
 
 Write to us first. You can also contact the National Data Protection Agency (Agência Nacional de Proteção de Dados, ANPD): gov.br/anpd.
