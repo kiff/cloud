@@ -48,10 +48,20 @@ func TestAPageToolIsWhatItsRowSaysBeforeAndAfterItsYes(t *testing.T) {
 	if len(tables["browser"]) != len(browseWrites)+1 {
 		t.Errorf("%d rows for %d page tools and browse_act", len(tables["browser"]), len(browseWrites))
 	}
-	// What acts and what pays keep their own.
-	act := Tool{Name: "browse_act", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser"}
-	if c := act.Class(); c != ClassIrreversible {
-		t.Errorf("browse_act: %s", c)
+	// What acts and what pays keep their own. A click that submits nothing goes as a write, counted and not asked, and it waits for
+	// its connection's yes as the others do. What a Card says of it is the same before and after.
+	act := Tool{Name: "browse_act", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser", Mode: ModeRelay}
+	click := map[string]any{"url": "https://shop.example/pens", "steps": []any{map[string]any{"click": "e4", "label": "Blue", "submits": false}}}
+	if c, _, by := act.CallClassBy(click); c != ClassIrreversible || by != ClassByUnproved {
+		t.Errorf("a click while its connection waits: %s (%q)", c, by)
+	}
+	before, beforeBy := act.ClassBy()
+	act.ReviewedEffect = true
+	if c, _, by := act.CallClassBy(click); c != ClassWrite || by != "" {
+		t.Errorf("a click once it's approved: %s (%q)", c, by)
+	}
+	if after, by := act.ClassBy(); before != ClassIrreversible || after != before || by != beforeBy {
+		t.Errorf("browse_act on a Card: %s (%q) before, %s (%q) after", before, beforeBy, after, by)
 	}
 	pay := Tool{Name: "browse_pay", UpstreamTool: "browse_pay", VendorTool: "browse_pay", App: "browser"}
 	if c := pay.Class(); c != ClassMoney {

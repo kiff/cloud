@@ -1783,13 +1783,14 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 	return c, args, by
 }
 
-// pageWaits says whether t is a page tool of planque's browser whose
+// pageWaits says whether t is a page tool of planque's browser, the one that
+// fills in and clicks (browse_act) among them, whose
 // connection has no reviewed profile in force: nobody approved it yet. What
 // the tool does is known from its row, so a Card can be drafted for the one
 // yes over both; whether a call of it may run by itself waits for that yes,
 // here too and not only at planque, which refuses the call.
 func (t Tool) pageWaits() bool {
-	return strings.EqualFold(t.App, "browser") && !t.ReviewedEffect && slices.Contains(browseWrites, t.classedName())
+	return strings.EqualFold(t.App, "browser") && !t.ReviewedEffect && (slices.Contains(browseWrites, t.classedName()) || t.classedName() == "browse_act")
 }
 
 // namesMoney says whether a call's arguments, at any depth, carry money:
