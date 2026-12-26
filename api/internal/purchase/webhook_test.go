@@ -182,16 +182,12 @@ func TestMoneyEventsSettleTheCaseAndAForceCapturePausesTheCard(t *testing.T) {
 	if err := s.Decide(ctx, next.Tenant, next.CaseID, 1, digest, within); !errors.Is(err, ErrOutsideLimits) {
 		t.Fatalf("within limits while paused: %v", err)
 	}
-	if err := s.Resume(ctx, c.Tenant, c.Card.ID); err != nil {
-		t.Fatal(err)
-	}
+	letGoOn(t, s, c.Tenant, c.Card.ID)
 	// The Card's own pause is lifted, the account's still holds.
 	if err := s.Decide(ctx, next.Tenant, next.CaseID, 1, digest, within); !errors.Is(err, ErrOutsideLimits) {
 		t.Fatalf("within limits with the account paused: %v", err)
 	}
-	if err := s.Resume(ctx, c.Tenant, AllCards); err != nil {
-		t.Fatal(err)
-	}
+	letGoOn(t, s, c.Tenant, AllCards)
 	if x, _ := s.OpenExceptions(ctx, c.Tenant); len(x) != 0 {
 		t.Fatalf("open once resumed: %+v", x)
 	}

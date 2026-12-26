@@ -37,6 +37,10 @@ type payResponse struct {
 	// Ended is, for a pay its case ended not bought, the step it ended at
 	// (purchase.PayStatus.Ended): a step's name from a fixed list, or absent.
 	Ended string `json:"ended,omitempty"`
+	// Charged is what was taken all the same for a pay that ended with nothing bought, and ChargedWords says it whole, in the
+	// reader's language. Where they stand, nothing says that nothing was paid.
+	Charged      *payPaid `json:"charged,omitempty"`
+	ChargedWords string   `json:"charged_words,omitempty"`
 }
 
 // maxShopName is as much of a shop's name as is said, in characters.
@@ -112,6 +116,10 @@ func (h *ControlsHandler) pay(w http.ResponseWriter, r *http.Request) {
 		if shop := words.Named(p.Shop, maxShopName); shop != "" {
 			out.Paid = &payPaid{Amount: p.Total, Scale: purchase.Exponent(p.Currency), Currency: p.Currency, Shop: shop}
 		}
+	}
+	if c := st.Charged; c != nil {
+		said, shop := lateCharge(replyLanguage(r), *c)
+		out.Charged, out.ChargedWords = &payPaid{Amount: c.Amount, Scale: c.Scale, Currency: c.Currency, Shop: shop}, said
 	}
 	writeJSON(w, http.StatusOK, out)
 }

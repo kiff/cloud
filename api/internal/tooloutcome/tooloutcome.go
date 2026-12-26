@@ -75,8 +75,19 @@ type Outcome struct {
 	// the day's limit. Absent otherwise: a call that counts, one KIFF can't
 	// tell, and any row from before this field. Never set from the tool's own
 	// words, only from a release written on trusted no-effect evidence.
-	Counted *bool     `json:"counted,omitempty"`
+	Counted *bool `json:"counted,omitempty"`
+	// Charged is money that was taken all the same for a purchase that ended with nothing bought. Where it stands, nothing says
+	// that nothing was paid.
+	Charged *Charge   `json:"charged,omitempty"`
 	At      time.Time `json:"at"`
+}
+
+// Charge is a sum in its currency's smallest unit, with how many decimals that has, and the shop that took it.
+type Charge struct {
+	Amount   int64  `json:"amount"`
+	Scale    int    `json:"scale"`
+	Currency string `json:"currency"`
+	Shop     string `json:"shop"`
 }
 
 // ForReader is the outcome as a person reads it, on every page and receipt

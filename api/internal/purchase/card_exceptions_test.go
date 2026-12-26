@@ -77,9 +77,7 @@ func TestACaptureOnACardNoCaseIssuedPausesTheAccountAndIsKeptForTheOwner(t *test
 	if err := s.Decide(ctx, next.Tenant, next.CaseID, 1, digest, within); !errors.Is(err, ErrOutsideLimits) {
 		t.Fatalf("within limits while the account is paused: %v", err)
 	}
-	if err := s.Resume(ctx, "t_acme", AllCards); err != nil {
-		t.Fatal(err)
-	}
+	letGoOn(t, s, "t_acme", AllCards)
 	if x, _ := s.OpenExceptions(ctx, "t_acme"); len(x) != 0 {
 		t.Fatalf("open once resumed: %+v", x)
 	}
@@ -136,9 +134,7 @@ func TestACaptureOnAPurchaseThatDidntGoThroughPausesItsCard(t *testing.T) {
 	if p, _ := s.PausedCard(ctx, nb.Tenant, nb.Card.ID); p.Reason != MoneyForceCapture || p.CaseID != nb.CaseID {
 		t.Fatalf("the Card's pause: %+v", p)
 	}
-	if err := s.Resume(ctx, nb.Tenant, nb.Card.ID); err != nil {
-		t.Fatal(err)
-	}
+	letGoOn(t, s, nb.Tenant, nb.Card.ID)
 	if x, _ := s.OpenExceptions(ctx, nb.Tenant); len(x) != 0 {
 		t.Fatalf("open once its Card resumed: %+v", x)
 	}

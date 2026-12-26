@@ -144,3 +144,23 @@ func TestTheContractsReceiptShowsWhatItsCaseShowed(t *testing.T) {
 		t.Fatalf("no tax said included: %s", b)
 	}
 }
+
+// A purchase with nothing bought says "nothing was charged" only where nothing was: otherwise what was taken, and whether it came back.
+func TestAReceiptOfNothingBoughtSaysWhatWasTaken(t *testing.T) {
+	c := Case{Merchant: Merchant{Name: "Test Pens"}, Currency: "EUR", Price: Price{Total: 1500, Max: 1500}}
+	for name, w := range map[string]struct {
+		captured, refunded int64
+		want               string
+	}{
+		"nothing":    {0, 0, "Not bought: Test Pens · €15.00. Nothing was charged."},
+		"a charge":   {1200, 0, "Not bought: Test Pens · €15.00. €12.00 was charged after it was over."},
+		"part back":  {1200, 200, "Not bought: Test Pens · €15.00. €10.00 was charged after it was over."},
+		"given back": {1200, 1200, "Not bought: Test Pens · €15.00. €12.00 was charged after it was over, and given back."},
+	} {
+		rc := Receipt{}
+		rc.Amounts.Captured, rc.Amounts.Refunded = w.captured, w.refunded
+		if got := receiptWords(c, Row{State: StateNotBought}, rc, Decision{})["line"]; got != w.want {
+			t.Errorf("%s: %q, want %q", name, got, w.want)
+		}
+	}
+}
