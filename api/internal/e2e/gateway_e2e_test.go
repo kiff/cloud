@@ -115,6 +115,12 @@ func start(t *testing.T, bin string, env []string, health string, args ...string
 // call sends one JSON request and decodes the answer.
 func call(t *testing.T, method, url, bearer string, body any) (int, map[string]any) {
 	t.Helper()
+	return callInRun(t, method, url, bearer, "", body)
+}
+
+// callInRun is call, naming the run it's made in as an agent's runtime does ("" names none).
+func callInRun(t *testing.T, method, url, bearer, run string, body any) (int, map[string]any) {
+	t.Helper()
 	var buf bytes.Buffer
 	if body != nil {
 		_ = json.NewEncoder(&buf).Encode(body)
@@ -122,6 +128,9 @@ func call(t *testing.T, method, url, bearer string, body any) (int, map[string]a
 	req, _ := http.NewRequest(method, url, &buf)
 	req.Header.Set("Authorization", "Bearer "+bearer)
 	req.Header.Set("Content-Type", "application/json")
+	if run != "" {
+		req.Header.Set("KIFF-Run", run)
+	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)

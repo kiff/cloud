@@ -20,6 +20,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/testdb"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // noMail has the API ready to send email, as it must be before a Card pays by itself: the key is nobody's, and these people
@@ -150,9 +151,9 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		t.Fatalf("device token: %d %v", code, tok)
 	}
 
-	checkoutAt := "https://shop.example/checkout"
+	checkoutAt, inRun := "https://shop.example/checkout", ""
 	payAt := func(tool, ref, op string) (map[string]any, string) {
-		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+		code, out := callInRun(t, http.MethodPost, gw+"/mcp", agentKey, inRun, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
 			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": checkoutAt, "ref": ref, "kiff_operation_id": op}}})
 		res, _ := out["result"].(map[string]any)
 		if code != http.StatusOK || res == nil {
@@ -461,6 +462,32 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		if want := fmt.Sprintf(`"settled_pays":[{"op":%q,"outcome":"not_ordered"}]`, ask["proposal"]); !strings.Contains(string(raw), want) {
 			t.Errorf("the pay's permit: %s, want %s", raw, want)
 		}
+	}
+	// What was asked for once is bought once by itself: in one run the same things ask the second time, with a reason of its own to
+	// the taf and to its person, inside the figure too. A later run is another request.
+	up["per_month"] = 100000
+	signed(5000, 100000)
+	inRun = "run_e2e_1"
+	if by, text := decidedBy("op-run-first"); by != "card_limits executing" {
+		t.Fatalf("the first of a run: %q %s", by, text)
+	}
+	if by, text := decidedBy("op-run-second"); by != " held" || !strings.Contains(text, "another purchase of this run") {
+		t.Fatalf("the same again in one run: %q %s", by, text)
+	}
+	asked("the same again in one run")
+	var second string
+	if err := pool.QueryRow(ctx, `SELECT exception_id FROM purchase.cases WHERE tenant_id = $1 AND state = 'held' ORDER BY created_at DESC LIMIT 1`, tenantID).Scan(&second); err != nil {
+		t.Fatal(err)
+	}
+	_, v := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+second, owner, nil)
+	order, _ := v["purchase"].(map[string]any)
+	orderSays, _ := order["words"].(map[string]any)
+	if want := words.Of(words.EN).HoldReasonAgain; orderSays["reason"] != want {
+		t.Errorf("why its person is asked: %v, want %q", orderSays["reason"], want)
+	}
+	inRun = "run_e2e_2"
+	if by, text := decidedBy("op-run-later"); by != "card_limits executing" {
+		t.Fatalf("in a later run: %q %s", by, text)
 	}
 	// Its owner pauses the Card's buying: the next one asks.
 	if _, err := pool.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, 'card-e2e-ask', 'owner', '', now())`, tenantID); err != nil {

@@ -539,13 +539,13 @@ func TestAHoldNamesItsCase(t *testing.T) {
 	ctx := context.Background()
 	c := newCase(t, "pc_hold")
 	digest := open(t, s, c)
-	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1"); err != nil {
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1", false); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1"); err != nil {
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1", false); err != nil {
 		t.Fatalf("the same hold said again: %v", err)
 	}
-	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_2"); !errors.Is(err, ErrNotHeld) {
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_2", false); !errors.Is(err, ErrNotHeld) {
 		t.Fatalf("a second hold: %v", err)
 	}
 	r, err := s.ByException(ctx, c.Tenant, "exc_1")

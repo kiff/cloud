@@ -161,7 +161,9 @@ type Row struct {
 	LeaseHolder  string
 	Outcome      string
 	IssuedCard   string
-	roomDay      time.Time
+	// AsksAgain says it waits because its taf bought the same in this run already.
+	AsksAgain bool
+	roomDay   time.Time
 }
 
 // Open records a case's version as held, waiting for its decision. A
@@ -324,6 +326,9 @@ func (s *Store) withinLimits(ctx context.Context, tx Querier, c Case, l Limits, 
 	// card; the amounts and counts are checked either way.
 	if len(l.Categories) > 0 && c.Merchant.Category != "" && !oneOf(c.Merchant.Category, l.Categories) {
 		return fmt.Errorf("%w: a category the Card doesn't open", ErrOutsideLimits)
+	}
+	if err := s.boughtInThisRun(ctx, tx, c, now); err != nil {
+		return err
 	}
 	if l.AloneUpTo > 0 {
 		if c.Price.Max > l.AloneUpTo {
@@ -631,10 +636,10 @@ func (s *Store) AttachCard(ctx context.Context, tenant, caseID string, version i
 
 // Hold records the hold KIFF opened for a held case version, which the
 // owner answers: once, and only while the case is held. The same hold said
-// again is no error.
-func (s *Store) Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error {
-	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET exception_id = $4, updated_at = $5
-		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'held' AND exception_id IN ('', $4)`, tenant, caseID, version, exceptionID, s.now())
+// again is no error. again says why it waits (Row.AsksAgain).
+func (s *Store) Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string, again bool) error {
+	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET exception_id = $4, updated_at = $5, asks_again = $6
+		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'held' AND exception_id IN ('', $4)`, tenant, caseID, version, exceptionID, s.now(), again)
 	if err != nil {
 		return err
 	}
@@ -662,13 +667,13 @@ func (s *Store) Get(ctx context.Context, tenant, caseID string, version int) (Ro
 	return scanRow(s.Pool.QueryRow(ctx, `SELECT `+rowCols+` FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`, tenant, caseID, version))
 }
 
-const rowCols = `body, digest, state, ended, reserved, valid_until, approved_once, authorized, lease_holder, outcome, issued_card, room_day`
+const rowCols = `body, digest, state, ended, reserved, valid_until, approved_once, authorized, lease_holder, outcome, issued_card, room_day, asks_again`
 
 func scanRow(row pgx.Row) (Row, error) {
 	var r Row
 	var body []byte
 	var until, day *time.Time
-	err := row.Scan(&body, &r.Digest, &r.State, &r.Ended, &r.Reserved, &until, &r.ApprovedOnce, &r.Authorized, &r.LeaseHolder, &r.Outcome, &r.IssuedCard, &day)
+	err := row.Scan(&body, &r.Digest, &r.State, &r.Ended, &r.Reserved, &until, &r.ApprovedOnce, &r.Authorized, &r.LeaseHolder, &r.Outcome, &r.IssuedCard, &day, &r.AsksAgain)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Row{}, ErrNoCase
 	}

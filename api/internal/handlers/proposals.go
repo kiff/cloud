@@ -581,7 +581,8 @@ type proposalRequest struct {
 
 	// AgentRun is the run making the call, sent by the gateway from the
 	// call's KIFF-Run header. KIFF signs it into the call's permit as
-	// "run", so the tool can tell which run asked; it decides nothing.
+	// "run", so the tool can tell which run asked. It gives nothing: a purchase
+	// is kept with it, and the same bought twice in one run asks its owner.
 	// Only a key bound to the agent may send one.
 	AgentRun string `json:"agent_run,omitempty"`
 

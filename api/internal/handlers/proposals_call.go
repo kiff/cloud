@@ -307,10 +307,11 @@ func takeOwnerAsk(spec domain.Spec, prop kiffproposal.ActionProposal) (string, k
 // (words.OwnerAskRunRecord).
 const runRecordWhy = "this call waits for the owner's approval"
 
-// purchaseEachWhy and purchaseOutsideWhy are the agent's English for a
+// purchaseEachWhy, purchaseOutsideWhy and purchaseAgainWhy are the agent's English for a
 // purchase that waits (words.OwnerAskPurchase), by its Card's rule.
 const (
 	purchaseEachWhy    = "this buys something, and its Card asks its owner before each purchase"
+	purchaseAgainWhy   = "this buys the same things as another purchase of this run, for the same address, so its owner is asked before a second one"
 	purchaseOutsideWhy = "this buys something, and it's outside what its Card buys by itself, so its owner is asked"
 )
 
@@ -326,9 +327,12 @@ func ownerAskWhyFrom(ctx context.Context) string {
 		// agent is told only that the call waits, never that it went.
 		return runRecordWhy
 	} else if pc, ok := ctx.Value(purchaseCaseKey{}).(purchaseCase); ok && code == words.OwnerAskPurchase {
-		// Its Card's rule says which of the two it is, and the taf passes it on.
-		if pc.mode == mandate.PurchaseAskEachTime {
+		// Its Card's rule says which of them it is, and the taf passes it on.
+		switch {
+		case pc.mode == mandate.PurchaseAskEachTime:
 			return purchaseEachWhy
+		case pc.again:
+			return purchaseAgainWhy
 		}
 		return purchaseOutsideWhy
 	} else if code != "" {

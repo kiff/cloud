@@ -105,7 +105,7 @@ func TestACasesOwnerApproval(t *testing.T) {
 	ctx := context.Background()
 	c := newCase(t, "pc_appr")
 	d := open(t, s, c)
-	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1"); err != nil {
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1", false); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, d, owner); err != nil {

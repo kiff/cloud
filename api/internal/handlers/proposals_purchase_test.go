@@ -320,6 +320,19 @@ func TestAPurchaseThatWaitsSaysWhichOfTheTwoItIs(t *testing.T) {
 			}
 		}
 	}
+	// Inside its figure, and the same as another of its run: the third reason, and never of a Card that asks each time.
+	row := contractRow(t, purchase.StateHeld, time.Time{})
+	row.Case.Mode, row.AsksAgain = mandate.PurchaseWithinLimits, true
+	if got, want := purchase.WhyItAsks(row, words.Of(words.ES)), words.Of(words.ES).HoldReasonAgain; got != want || want == "" {
+		t.Errorf("the same again: %q, want %q", got, want)
+	}
+	if got := purchase.ApprovalOf(row).Words.Reason; got != words.Of(words.EN).HoldReasonAgain {
+		t.Errorf("on the order: %q", got)
+	}
+	row.Case.Mode = mandate.PurchaseAskEachTime
+	if got := purchase.WhyItAsks(row, words.Of(words.EN)); got != words.Of(words.EN).HoldReasonAsksEachTime {
+		t.Errorf("a Card that asks each time: %q", got)
+	}
 	// A hold with no case beside it keeps the line it had.
 	if got := ownerAskWhyFrom(withOwnerAsk(context.Background(), words.OwnerAskPurchase)); got != words.Of(words.EN).OwnerAsks[words.OwnerAskPurchase] {
 		t.Errorf("with no case: %q", got)
