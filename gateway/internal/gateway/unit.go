@@ -123,7 +123,7 @@ func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, ca
 // and a held one stays held, with its owner's answer.
 func (a *agent) withCurrency(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, from []invocation.State) (out json.RawMessage, ended bool, err error) {
 	reasons, msg, unit := a.checkUnit(ctx, t, params, in.Arguments)
-	if len(reasons) == 0 {
+	if len(reasons) == 0 || in.State == invocation.StateHeld && !slices.Contains(reasons, ReasonUnitUnverified) {
 		if a.knowsCurrency(t, in.Arguments) {
 			params[AmountCurrencyParam] = t.AmountUnit
 		}
