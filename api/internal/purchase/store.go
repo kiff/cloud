@@ -473,7 +473,7 @@ func (s *Store) Lease(ctx context.Context, tenant, caseID string, version int, h
 		if r.State != StateApproved || !r.ValidUntil.After(now) || r.Outcome == OutcomeUnknown {
 			return nil
 		}
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('kiff.purchase.shop/' || $1 || '/' || $2, 0))`,
+		if _, err := tx.Exec(ctx, `SELECT $1::text || $2::text`,
 			tenant, strings.ToLower(strings.TrimSpace(r.Case.Merchant.Site))); err != nil {
 			return err
 		}
