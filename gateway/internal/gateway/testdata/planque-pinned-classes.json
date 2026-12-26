@@ -4,6 +4,7 @@
  "links_left_out_at": "ed336f27ca8664ebe6fd16d523449055fd1a7192",
  "awaiting_pin": [
   "bexio.json",
+  "browser.json",
   "freshdesk.json",
   "gmail.json",
   "googlecalendar.json",
@@ -60,7 +61,7 @@
   {
    "file": "browser.json",
    "sha256":
-    "fb07ef76ae39ef686a348fee7b4c40204bacdc03ee4bb48b000f75080d262a24"
+    "cc2405f118b4f71ce11aa2f865d2a708b5a029a941fda1b280b052e102db3def"
   },
   {
    "file": "cal.json",
