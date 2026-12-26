@@ -4,6 +4,8 @@ import "fmt"
 
 // Italian (tu), in the glossary's terms.
 var it = Words{
+	lang: IT,
+
 	DecimalComma: true,
 
 	WindowNextApproval:     "La tua impronta o il tuo volto alla prossima approvazione",

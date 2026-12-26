@@ -36,10 +36,6 @@ var coachTools = func() map[Lang]CoachToolWords {
 
 // CoachTools are w's words for Coach's tools, false in a language that has none.
 func (w *Words) CoachTools() (CoachToolWords, bool) {
-	for l, c := range coachTools {
-		if (l == EN || catalogs[EN] != Of(l)) && Of(l) == w {
-			return c, true
-		}
-	}
-	return CoachToolWords{}, false
+	c, ok := coachTools[w.lang]
+	return c, ok
 }

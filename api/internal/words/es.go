@@ -4,6 +4,8 @@ import "fmt"
 
 // Spanish (tú), neutral, in the glossary's terms.
 var es = Words{
+	lang: ES,
+
 	DecimalComma: true,
 
 	WindowNextApproval:     "Tu huella o tu cara en la próxima aprobación",

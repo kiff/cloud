@@ -4,6 +4,8 @@ import "fmt"
 
 // French (vous), in the glossary's terms.
 var fr = Words{
+	lang: FR,
+
 	DecimalComma: true,
 
 	WindowNextApproval:     "Votre empreinte ou votre visage à la prochaine approbation",

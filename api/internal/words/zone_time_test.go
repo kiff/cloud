@@ -68,8 +68,8 @@ func TestEveryLanguageHasItsZonesCities(t *testing.T) {
 			t.Errorf("%s: no row in zone_cities.json; run scripts/zone_cities.js with it", l)
 			continue
 		}
-		if w := Of(l); (l == EN || w != catalogs[EN]) && w.zoneLang() != l {
-			t.Errorf("%s: its words are taken for %q's", l, w.zoneLang())
+		if w := Of(l); (l == EN || w != catalogs[EN]) && w.lang != l {
+			t.Errorf("%s: its words are taken for %q's", l, w.lang)
 		}
 	}
 	known := map[string]error{}

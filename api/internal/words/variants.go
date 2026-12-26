@@ -39,6 +39,7 @@ func variantWords(l Lang) *Words {
 		return w
 	}
 	w := *catalogs[base] // a copy: the base's own lines stay the base's
+	w.lang = l
 	setEmailLines(&w, string(l), EmailVariants[string(l)])
 	moreWords[string(l)] = &w
 	return &w

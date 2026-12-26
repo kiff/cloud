@@ -515,16 +515,17 @@ var yearFirstDate = map[string]DatePattern{
 // emailWordsFor is English with lang's email lines laid over it, when lang has all of the core: an entry with a
 // core line missing is read as none, so an email is never half in a language and half in English.
 func emailWordsFor(lang Lang) (*Words, bool) {
+	moreMu.Lock()
+	defer moreMu.Unlock()
+	if w, ok := moreWords[string(lang)]; ok {
+		return w, true // checked when it was made
+	}
 	lines, ok := EmailMore[string(lang)]
 	if !ok || !groupComplete(lines, groupCore) {
 		return nil, false
 	}
-	moreMu.Lock()
-	defer moreMu.Unlock()
-	if w, ok := moreWords[string(lang)]; ok {
-		return w, true
-	}
 	w := en // a copy: English's own lines stay English
+	w.lang = lang
 	// Each group is laid over only when it is whole: the notices' sentences need the core as well.
 	use := EmailLines{}
 	whole := map[string]bool{groupCore: true, groupNotices: groupComplete(lines, groupNotices), groupCards: groupComplete(lines, groupCards),

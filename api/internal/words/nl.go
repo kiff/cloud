@@ -4,6 +4,8 @@ import "fmt"
 
 // Dutch (je), in the glossary's terms.
 var nl = Words{
+	lang: NL,
+
 	DecimalComma: true,
 
 	WindowNextApproval:     "Je vingerafdruk of gezicht bij de volgende goedkeuring",

@@ -25,13 +25,8 @@ var othersRecord = func() map[Lang]map[string]string {
 // OthersRecord is the line for about, "" for one KIFF doesn't have. In a language with no words of its own yet it's English, as
 // a Card's other lines are: a line that isn't said would hide whose record is read.
 func (w *Words) OthersRecord(about string) string {
-	said, own := map[string]string(nil), false
-	for l, m := range othersRecord {
-		if (l == EN || catalogs[EN] != Of(l)) && Of(l) == w {
-			said, own = m, true
-		}
-	}
-	if !own {
+	said, ok := othersRecord[w.lang]
+	if !ok {
 		said, w = othersRecord[EN], Of(EN)
 	}
 	var parts []string

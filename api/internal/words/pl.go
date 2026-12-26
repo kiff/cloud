@@ -4,6 +4,8 @@ import "fmt"
 
 // Polish (Ty), in the glossary's terms.
 var pl = Words{
+	lang: PL,
+
 	DecimalComma: true,
 
 	WindowNextApproval:     "Twój odcisk palca lub twarz przy następnym zatwierdzeniu",
