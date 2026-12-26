@@ -19,7 +19,6 @@ CREATE TABLE IF NOT EXISTS cloud_meta.halts (
 DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'cloud_meta' AND table_name = 'halts' AND column_name = 'resume_told_at') THEN
         ALTER TABLE cloud_meta.halts ADD COLUMN resume_told_at TIMESTAMPTZ NULL;
-        UPDATE cloud_meta.halts SET resume_told_at = resumed_at WHERE resumed_at IS NOT NULL;
     END IF;
 END $$;
 CREATE INDEX IF NOT EXISTS halts_resume_owed ON cloud_meta.halts (resumed_at) WHERE NOT halted AND resume_told_at IS NULL;
