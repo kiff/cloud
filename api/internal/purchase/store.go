@@ -596,7 +596,7 @@ func (s *Store) EndUnsent(ctx context.Context) (int, error) {
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
 		var err error
 		n, err = endAll(ctx, tx, StateNotBought, now, `SELECT c.tenant_id, c.case_id, c.version FROM purchase.cases c
-			WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND c.authorized = 0 AND NOT `+payPermit+` FOR UPDATE OF c SKIP LOCKED`, now.Add(-unsentAfter))
+			WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND c.authorized = 0 FOR UPDATE OF c SKIP LOCKED`, now.Add(-unsentAfter))
 		return err
 	})
 	return n, err
