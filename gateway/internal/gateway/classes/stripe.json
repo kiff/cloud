@@ -2908,6 +2908,29 @@
    "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
   }
  ],
+ "pinned_acts": [
+  {
+   "tool": "stripe_api_write",
+   "operation": "PostInvoicesInvoiceFinalize",
+   "as": "STRIPE_FINALIZE_INVOICE",
+   "unless_fixed": {
+    "parameters.auto_advance": false
+   },
+   "why": "Stripe's API reference, finalize an invoice: auto_advance controls whether Stripe performs automatic collection of the invoice. With it false the invoice's state doesn't advance without an explicit action, so nobody is charged; left out, the reference doesn't say, so it's money."
+  },
+  {
+   "tool": "stripe_api_write",
+   "operation": "PostInvoicesInvoiceMarkUncollectible",
+   "as": "STRIPE_MARK_INVOICE_UNCOLLECTIBLE",
+   "why": "The same call in Stripe's API: it decides on money owed."
+  },
+  {
+   "tool": "stripe_api_write",
+   "operation": "PostBillingCreditGrantsIdVoid",
+   "as": "STRIPE_POST_BILLING_CREDIT_GRANTS_VOID_CREDIT_GRANT",
+   "why": "The same call in Stripe's API: it changes what the customer is billed."
+  }
+ ],
  "pinned_twins": [
   {
    "tool": "stripe_api_read",

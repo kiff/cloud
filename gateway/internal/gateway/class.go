@@ -83,6 +83,9 @@ type ClassedTool struct {
 	// operation row (operationRow) lowers a class only when none of its
 	// held arguments is settable, so an unknown set lowers nothing.
 	Settable map[string]bool
+	// Fixed are the arguments its connection fixes, by their paths, for what a
+	// reviewed act rests on (pinnedAct).
+	Fixed map[string]any
 	// Own is the argument among them that KIFF sets itself on every call, lower-cased (Tool.IdempotencyArg): no agent is shown
 	// it, and what one sends there goes nowhere.
 	Own string
@@ -164,6 +167,11 @@ func ClassifyBy(t ClassedTool) (Class, string) {
 		if tc.rank() > ClassWrite.rank() {
 			unknown = false
 		}
+		c = worse(c, tc)
+	}
+	// One that does what a reviewed named tool does takes its class (pinnedAct).
+	if tc, ok := actClass(t); ok {
+		unknown = false
 		c = worse(c, tc)
 	}
 	if dc, ok := draftEntry(t.App, t.Name); ok {
@@ -822,7 +830,8 @@ func (t Tool) draftFixed() bool {
 
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	return ClassedTool{App: t.App, Name: t.classedName(), Row: t.rowName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Own: argName(t.IdempotencyArg), Planque: t.asked || onPlanqueGrant(t), DraftFixed: t.draftFixed()}
+	fixed, _ := t.fixedArgs() // unreadable: none is held
+	return ClassedTool{Fixed: fixed, App: t.App, Name: t.classedName(), Row: t.rowName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Own: argName(t.IdempotencyArg), Planque: t.asked || onPlanqueGrant(t), DraftFixed: t.draftFixed()}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:
@@ -1065,7 +1074,10 @@ type ClassTable struct {
 	// a reviewed named tool of the same table answers (pinnedTwin): they take
 	// that tool's class and hands_out, and one whose row says which arguments it
 	// holds is a look where that tool is one (sameLook).
-	Twins      []pinnedTwin `json:"pinned_twins"`
+	Twins []pinnedTwin `json:"pinned_twins"`
+	// Acts are the app's pinned operations of a broad tool that do what a
+	// reviewed named tool of the same table does (pinnedAct).
+	Acts       []pinnedAct `json:"pinned_acts"`
 	Categories map[string]struct {
 		Opens []struct {
 			Name      string          `json:"name"`
@@ -1278,6 +1290,7 @@ func loadTables() {
 	describers = map[string]map[string]describerRow{}
 	appNouns = map[string][]nounRow{}
 	twins = map[string]map[string]pinnedTwin{}
+	acts = map[string]map[string]pinnedAct{}
 	looksOnly = map[string][]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
@@ -1494,6 +1507,21 @@ func loadTables() {
 				return
 			}
 			twins[app][k] = w
+		}
+		for _, a := range t.Acts {
+			if msg := a.fault(m, operations[app], twins[app]); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: pinned act %s %s %s", e.Name(), a.Tool, a.Operation, msg)
+				return
+			}
+			if acts[app] == nil {
+				acts[app] = map[string]pinnedAct{}
+			}
+			k := twinKey(a.Tool, a.Operation)
+			if _, twice := acts[app][k]; twice {
+				tablesErr = fmt.Errorf("classes/%s: pinned act %s %s has two rows", e.Name(), a.Tool, a.Operation)
+				return
+			}
+			acts[app][k] = a
 		}
 	}
 }
