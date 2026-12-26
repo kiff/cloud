@@ -421,7 +421,7 @@ func (p PostgresPayOutcomes) unproven(ctx context.Context, tenantID, proposal st
 	for i, u := range calls {
 		if at, ok := paid[u.Proposal]; ok {
 			// What it was for is its case's: the shop, and what the order came to.
-			calls[i].Status, calls[i].Amount, calls[i].Unit, calls[i].Scale, calls[i].Uncounted = tooloutcome.Unknown, at.Total, at.Currency, 2, false
+			calls[i].Status, calls[i].Amount, calls[i].Unit, calls[i].Scale, calls[i].Uncounted = tooloutcome.Unknown, at.Total, at.Currency, Exponent(at.Currency), false
 			calls[i].Vendor, calls[i].StatusWords = at.Shop, "It was sent, but its answer was lost, so KIFF can't tell whether it happened."
 			calls[i].Words = u.Title + ": " + Money(at.Total, at.Currency) + "."
 		}
