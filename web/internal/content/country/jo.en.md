@@ -30,4 +30,4 @@ KIFF and tafs are not for anyone under 16.
 
 ## 7. Where to complain
 
-You can complain to the authority that Jordan's Personal Data Protection Law names for personal data, and to the Ministry of Digital Economy and Entrepreneurship.
+You can complain to the Personal Data Protection Council, which the Minister of Digital Economy and Entrepreneurship chairs, through the Ministry's Personal Data Protection Unit (modee.gov.jo).

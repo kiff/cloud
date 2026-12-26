@@ -26,4 +26,4 @@ Data protection contact, who acts as our delegado de protección de datos for El
 
 ## 6. Where to complain
 
-You can complain to the authority that supervises the Personal Data Protection Law. We will name it here once it is set up. Until then, write to us first at privacy@kiff.dev.
+Write to us first, at privacy@kiff.dev. You can also complain to the State Cybersecurity Agency (Agencia de Ciberseguridad del Estado), which supervises the Personal Data Protection Law.

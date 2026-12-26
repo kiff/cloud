@@ -30,4 +30,4 @@ KIFF and tafs are not for anyone under 16.
 
 ## 7. Where to complain
 
-You can complain to the personal data protection authority of Mauritania.
+You can complain to Mauritania's Personal Data Protection Authority (Autorité de protection des données à caractère personnel, APD): apd.mr.
