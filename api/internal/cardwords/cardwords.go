@@ -1088,10 +1088,15 @@ func KnownWindow(window string) bool {
 // Name is what the owner reads for an action: its tool's title, else the
 // action in words.
 func Name(action, title string) string {
-	if t := strings.TrimSpace(visible(title)); t != "" {
+	if t := Title(title); t != "" {
 		return t
 	}
 	return ToolWords(action)
+}
+
+// Title is a tool's title as it's shown, "" where nothing of it can be read.
+func Title(title string) string {
+	return strings.TrimSpace(visible(title))
 }
 
 // visible is a vendor's tool title as a line shows it, as a held call's lines

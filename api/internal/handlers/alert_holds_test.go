@@ -155,6 +155,41 @@ func TestAHoldsAlertSaysWhetherItMovesMoneyAndCanWait(t *testing.T) {
 	}
 }
 
+// A held call's alert names its tool as people do, and leaves the title out
+// when KIFF knows none or can't read it, so nobody reads a tool's name in
+// KIFF. The name its person signed it by, which can hold an account's, stays
+// out of it.
+func TestAHoldsAlertNamesItsToolByItsTitle(t *testing.T) {
+	const action = "outlook_create_draft_ab12"
+	held := proposalResponse{Outcome: string(outcomeOwnerRequired), Exception: &exceptionHandle{ID: "exc-1", Status: "held"}}
+	for name, c := range map[string]struct {
+		titles GatewayToolTitles
+		want   string
+	}{
+		"its title":                   {fakeTitles{action: "Draft an email", "other": "Another"}, "Draft an email"},
+		"a title nobody can see":      {fakeTitles{action: " \u202e "}, ""},
+		"another tool's alone":        {fakeTitles{"other": "Another"}, ""},
+		"the titles couldn't be read": {unreadTitles{}, ""},
+		"no titles wired":             {nil, ""},
+	} {
+		rec := &holdAlerts{}
+		h := &ProposalsHandler{alerter: rec, logger: testLogger(), now: func() time.Time { return time.Unix(0, 0) }, toolTitles: c.titles}
+		prop := propForTest("agent-1")
+		prop.ActionName = action
+		h.maybeAlert(context.Background(), owner(), prop, held)
+		b, _ := json.Marshal(rec.got[0].Hold)
+		if got := rec.got[0].Hold.Title; got != c.want || strings.Contains(string(b), `"title"`) != (c.want != "") {
+			t.Errorf("%s: %q, want %q: %s", name, got, c.want, b)
+		}
+	}
+}
+
+type unreadTitles struct{}
+
+func (unreadTitles) ToolTitles(context.Context, string) (map[string]string, error) {
+	return map[string]string{"outlook_create_draft_ab12": "Draft an email"}, context.DeadlineExceeded
+}
+
 func show(b *bool) string {
 	if b == nil {
 		return "left out"

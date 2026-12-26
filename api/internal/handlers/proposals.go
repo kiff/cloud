@@ -36,6 +36,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
 	"github.com/kiff/cloud/api/internal/callabout"
+	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/halts"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -206,6 +207,8 @@ type ProposalsHandler struct {
 	// held call's alert says whether it moves money and whether it may wait
 	// (alert.Hold.MoneyOut, alert.Hold.CanWait); nil leaves both out.
 	toolProfiles GatewayToolProfiles
+	// toolTitles names a held call's tool in its alert; optional.
+	toolTitles GatewayToolTitles
 	// purchases reads purchase cases, so issue_card's permit is signed
 	// only for the exact case KIFF approved and is executing. Nil: no
 	// purchase card is ever allowed.
@@ -415,6 +418,16 @@ func WithProposalsToolProfiles(p GatewayToolProfiles) ProposalsOption {
 	return func(h *ProposalsHandler) {
 		if p != nil {
 			h.toolProfiles = p
+		}
+	}
+}
+
+// WithProposalsToolTitles lets a held call's alert name its tool as people do
+// (alert.Hold.Title). nil is ignored: the alert leaves the title out.
+func WithProposalsToolTitles(t GatewayToolTitles) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		if t != nil {
+			h.toolTitles = t
 		}
 	}
 }
@@ -1441,9 +1454,26 @@ func isGovernedOperation(oc string) bool {
 	}
 }
 
-// heldEffectRead bounds the profile read a held call's alert makes: past
-// it, the alert goes without MoneyOut and CanWait rather than waiting.
-const heldEffectRead = 500 * time.Millisecond
+// heldAlertRead bounds each read a held call's alert makes, its tool's
+// profile and its title: past it, the alert goes without what was asked
+// rather than waiting.
+const heldAlertRead = 500 * time.Millisecond
+
+// heldTitle is what people call a held call's tool, or "" when KIFF knows no
+// title for it or can't read it (alert.Hold.Title).
+func (h *ProposalsHandler) heldTitle(ctx context.Context, tenantID, action string) string {
+	if h.toolTitles == nil || action == "" {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(ctx, heldAlertRead)
+	defer cancel()
+	titles, err := h.toolTitles.ToolTitles(ctx, tenantID)
+	if err != nil {
+		h.logger.WarnContext(ctx, "proposals: a held call's title unread", slog.String("err", err.Error()))
+		return ""
+	}
+	return cardwords.Title(titles[action])
+}
 
 // heldEffect is the held call's operation's effect when approved, from the
 // tool's owner-approved profile, and whether KIFF knows it: not when there's
@@ -1453,7 +1483,7 @@ func (h *ProposalsHandler) heldEffect(ctx context.Context, tenantID, action stri
 	if h.toolProfiles == nil || action == "" {
 		return "", false
 	}
-	ctx, cancel := context.WithTimeout(ctx, heldEffectRead)
+	ctx, cancel := context.WithTimeout(ctx, heldAlertRead)
 	defer cancel()
 	profiles, err := h.toolProfiles.ToolProfiles(ctx, tenantID)
 	if err != nil {
@@ -1540,6 +1570,7 @@ func (h *ProposalsHandler) maybeAlert(ctx context.Context, id auth.Identity, pro
 	if x := resp.Exception; x != nil && resp.Outcome == string(outcomeOwnerRequired) {
 		effect, known := h.heldEffect(ctx, id.Tenant, prop.ActionName)
 		ev.Hold = &alert.Hold{ID: x.ID, Status: x.Status, ReviewURL: x.ReviewURL, ExpiresAt: x.ExpiresAt,
+			Title:    h.heldTitle(ctx, id.Tenant, prop.ActionName),
 			MoneyOut: moneyOut(effect, known), CanWait: canWait(effect, known)}
 		// A person's run asked for it: it goes to those who may answer it,
 		// never to them.
