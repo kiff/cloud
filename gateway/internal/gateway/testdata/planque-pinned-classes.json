@@ -1,7 +1,7 @@
 {
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
  "commit": "20c3466d73dc0b5d1c4cede3cb27f17d847f0624",
- "links_left_out_at": "ed336f27ca8664ebe6fd16d523449055fd1a7192",
+ "links_left_out_at": "3617a36e32533263a62094e1fedaa0e9fae1e06e",
  "awaiting_pin": [
   "bexio.json",
   "browser.json",
@@ -391,7 +391,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "a6678ea1f6a9112c5c11d9478fff6da29253eb14e78f7d812bd88b7eb2ed3888"
+    "c31c43a276e87c2f1a6b4dde4ee28d6bff31a3a10def98704444e9f0c8f761ec"
   },
   {
    "file": "supabase.json",

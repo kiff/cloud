@@ -16,7 +16,7 @@
   "money"
  ],
  "rule": [
-  "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's. Many reads whose name carries a money word (STRIPE_RETRIEVE_CHARGE) are money by the rule, and stay money here, but for those listed as ones that only look (only_looks).",
+  "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's. Many reads whose name carries a money word (STRIPE_LIST_CHARGE_REFUNDS) are money by the rule, and stay money here, but for those listed as ones that only look (only_looks).",
   "Anything that changes what a customer is billed is money, whatever its verb: subscriptions, invoice lines, coupons, credit grants, usage records, tax registration.",
   "A write is write only when it stays in the account, moves no money and can be undone. Every other write is irreversible or worse.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Stripe adds later is never approved automatically."
@@ -66,18 +66,6 @@
     "expand"
    ],
    "why": "A GET in Stripe's own API reference: it reads and moves nothing, and its answer carries no link (a refund or a payout has no hosted page). Its name holds a money word, so the rules alone class it money. expand returns a linked object whole (a refund's charge, with its receipt_url), so a grant that fixes or opens it, or a call that sends it, isn't this read."
-  },
-  {
-   "tool": "stripe_api_read",
-   "operation": "GetChargesCharge",
-   "method": "GET",
-   "path": "/v1/charges/{charge}",
-   "class": "read",
-   "held_arguments": [
-    "expand"
-   ],
-   "planque_cut": true,
-   "why": "A GET in Stripe's own API reference: it reads one charge and moves nothing. Its name holds a money word, so the rules alone class it money. Stripe's charge carries its receipt_url, a hosted receipt page that opens with no sign-in, but planque answers this read on its Stripe grants with only the charge's own fields from an allow-list (id, amounts, currency, status, paid, captured, refunded, disputed, created, livemode, customer, payment_intent, failure_code): no receipt_url, billing details, card or metadata, and an answer it can't read as one charge is withheld. So, on one of planque's grants, it hands out nothing. Anywhere else the answer comes whole, so the row doesn't lower it: it hands out its receipt link and asks every call. expand returns a linked object whole, so a grant that fixes or opens it, or a call that sends it, isn't this read. STRIPE_RETRIEVE_CHARGE, the same call by a managed connector, isn't cut and stays money with its link."
   }
  ],
  "reviewed_describers": [
@@ -92,7 +80,7 @@
   }
  ],
  "only_looks": {
-  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (Stripe's published API description) and its inputs in the connection service's list: each only reads, takes no expand, and what it answers holds no key and no link that lets its holder in.",
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (Stripe's published API description) and its inputs in the connection service's list: each only reads, takes no expand, and what it answers holds no key and no link that lets its holder in. STRIPE_RETRIEVE_CHARGE was read on 26 December 2026: one charge, the object that STRIPE_LIST_CHARGES lists, and nothing more without expand.",
   "tools": [
    "STRIPE_DOWNLOAD_FILE_CONTENTS",
    "STRIPE_DOWNLOAD_QUOTE_PDF",
@@ -109,6 +97,7 @@
    "STRIPE_LIST_REFUNDS",
    "STRIPE_LIST_TRANSFERS",
    "STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS",
+   "STRIPE_RETRIEVE_CHARGE",
    "STRIPE_SEARCH_CHARGES",
    "STRIPE_SEARCH_INVOICES"
   ]
@@ -2503,9 +2492,9 @@
    "name": "STRIPE_RETRIEVE_CHARGE",
    "hands_out": "link",
    "link_in": ["receipt_url"],
-   "class": "money",
-   "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule. It answers the charge with its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access."
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "A read that moves nothing. It answers the charge with its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access. Off planque's connections the rule still makes it money by a word in its name."
   },
   {
    "name": "STRIPE_RETRIEVE_CHECKOUT_SESSION",
@@ -3021,6 +3010,15 @@
     "expand"
    ],
    "why": "stripe_api_read pinned to GetCharges is the same call in Stripe's API as STRIPE_LIST_CHARGES, so it answers the same objects with the same links; it asks as STRIPE_LIST_CHARGES does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetChargesCharge",
+   "twin": "STRIPE_RETRIEVE_CHARGE",
+   "held_arguments": [
+    "expand"
+   ],
+   "why": "stripe_api_read pinned to GetChargesCharge is the same call in Stripe's API as STRIPE_RETRIEVE_CHARGE, so it answers the same object with the same link; it asks as STRIPE_RETRIEVE_CHARGE does."
   },
   {
    "tool": "stripe_api_read",

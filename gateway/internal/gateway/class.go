@@ -1719,12 +1719,6 @@ func (t Tool) handsOut() bool {
 	if tt, ok := twinEntry(app, t.classedName(), t.pinnedOperation()); ok && t.rowHolds(tt.handsOut) && !t.caseRead {
 		return true
 	}
-	// A pinned read whose row holds only by planque's cut hands out a link
-	// wherever the row doesn't lower it: off planque's grants, or with a held
-	// argument open, its answer comes whole (operationRow.PlanqueCut).
-	if o, ok := operationEntry(app, t.classedName(), t.pinnedOperation()); ok && o.PlanqueCut && !t.caseRead && !reviewedRead(t.classedTool()) {
-		return true
-	}
 	// A spelling no twin can be matched to, on a tool that has twins, hands
 	// out as one would (twinUnsure).
 	if !t.caseRead && twinUnsure(app, t.classedName(), t.pinnedOperation()) {

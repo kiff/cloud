@@ -1329,7 +1329,7 @@ STRIPE_LIST_REFUNDS	only looks, at its vendor's page
 STRIPE_LIST_SETUP_INTENTS	opens later: once its link or key is withheld
 STRIPE_LIST_TRANSFERS	only looks, at its vendor's page
 STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS	only looks, at its vendor's page
-STRIPE_RETRIEVE_CHARGE	opens later: once its link or key is withheld
+STRIPE_RETRIEVE_CHARGE	only looks, its link left out
 STRIPE_RETRIEVE_CHECKOUT_SESSION	opens later: once its link or key is withheld
 STRIPE_RETRIEVE_PAYMENT_INTENT	stays: money
 STRIPE_SEARCH_CHARGES	only looks, its link left out
