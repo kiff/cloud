@@ -80,7 +80,8 @@ nothing more by itself until its person says so:
   Money given back is taken off, and with all of it back nothing stands.
 - **On the account:** `GET /v1/me`, `purchases.exceptions`, each with `words`: `title`, `line`, `paused`, `ask` and `resume`. A charge on
   a card that no purchase is tied to is there as well, and pauses every Card of the account.
-- **By mail,** once, to the people who answer for the account, within a day at most and seconds as a rule. It waits for no app.
+- **By mail,** once, to the people who answer for the account, within a day at most and seconds as a rule. It waits for no app. Where a day's
+  mails all fail, KIFF's log says so, once.
 - **Buying goes on again** with `POST /v1/me/purchases/resume` and `{card, exceptions}`, the ids that its person was shown, signed with
   the approval key. A charge that came since refuses it (409 `charge_unseen`), so nobody goes on past one they haven't read. It
   doesn't end the stop that an owner made on a Card themselves. For `*`, every Card, it takes who runs the account.

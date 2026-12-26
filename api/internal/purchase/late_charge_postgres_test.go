@@ -34,7 +34,7 @@ func letGoOn(t *testing.T, s *Store, tenant, card string) {
 // a resume ends the stop its owner made; or money given back still reads as taken
 // Refused: each
 func TestAChargeAfterAPurchasesEndIsSaidToldAndResumedFrom(t *testing.T) {
-	s, _ := testStore(t)
+	s, now := testStore(t)
 	ctx := t.Context()
 	over := executing(t, s, "pc_over", "ic_over")
 	if err := s.Finish(ctx, over.Tenant, over.CaseID, 1, "exe_pc_over", OutcomeNotOrdered, ""); err != nil {
@@ -80,6 +80,17 @@ func TestAChargeAfterAPurchasesEndIsSaidToldAndResumedFrom(t *testing.T) {
 		t.Fatalf("told twice: %v", err)
 	}
 	take("ev_2", EventCapture, 300)
+	// One that nobody could be told of in a day is answered once more, for KIFF's own log, and never again.
+	if never, err := s.NeverTold(ctx); err != nil || len(never) != 0 {
+		t.Fatalf("given up at once: %+v %v", never, err)
+	}
+	*now = now.Add(tellWithin)
+	if never, err := s.NeverTold(ctx); err != nil || len(never) != 1 || never[0].ID != "ev_2" || never[0].Tenant != over.Tenant || never[0].Code != CaptureAfterEnd {
+		t.Fatalf("never told: %+v %v", never, err)
+	}
+	if never, err := s.NeverTold(ctx); err != nil || len(never) != 0 {
+		t.Fatalf("said twice: %+v %v", never, err)
+	}
 	if err := s.ResumeSeen(ctx, over.Tenant, over.Card.ID, []string{"ev_1"}); !errors.Is(err, ErrUnseen) {
 		t.Fatalf("resumed past one unread: %v", err)
 	}

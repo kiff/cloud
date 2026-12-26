@@ -91,15 +91,15 @@ func TestAChargesLinesSayWhatWasTakenAndByWhom(t *testing.T) {
 	}{
 		"in English":       {after, "en", "PAPETERIE amount charged €12.00 after this purchase was over.", 2},
 		"in French":        {after, "fr", "PAPETERIE amount a débité 12,00 € alors que cet achat était terminé.", 2},
-		"with no purchase": {none, "en", "A shop charged ¥500 on a card made for buying, and no purchase goes with it.", 0},
+		"with no purchase": {none, "en", "A shop charged ¥500 on a payment card made for buying, and no purchase goes with it.", 0},
 	} {
 		v := chargeViewOf(c.x, c.lang)
 		if strings.ReplaceAll(v.Words.Line, "\u00a0", " ") != c.line || v.Scale != c.scale || v.Words.Title == "" || v.Words.Paused == "" || v.Words.Ask == "" || v.Words.Resume == "" {
 			t.Errorf("%s: %+v", name, v)
 		}
 	}
-	if one, all := chargeViewOf(after, "en").Words.Paused, chargeViewOf(none, "en").Words.Paused; one == all {
-		t.Errorf("one taf's pause and the account's read alike: %q", one)
+	if one, all := chargeViewOf(after, "en").Words, chargeViewOf(none, "en").Words; one.Paused == all.Paused || one.Resume == all.Resume || strings.Contains(all.Ask, "A shop") {
+		t.Errorf("one taf's pause and the account's read alike, or a shop with no name is asked by one: %+v, %+v", one, all)
 	}
 }
 

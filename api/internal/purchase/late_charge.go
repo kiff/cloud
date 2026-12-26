@@ -153,3 +153,22 @@ func (s *Store) ToldCharge(ctx context.Context, c UntoldCharge) error {
 	_, err := s.Pool.Exec(ctx, `UPDATE purchase.card_exceptions SET told_at = $3 WHERE tenant_id = $1 AND event_id = $2`, c.Tenant, c.ID, s.now())
 	return err
 }
+
+// NeverTold are the charges whose accounts couldn't be told in all of tellWithin, each answered once: nobody tries them again,
+// so whoever runs KIFF has to know.
+func (s *Store) NeverTold(ctx context.Context) ([]UntoldCharge, error) {
+	rows, err := s.Pool.Query(ctx, `UPDATE purchase.card_exceptions SET told_at = 'infinity' WHERE told_at IS NULL AND at <= $1 RETURNING tenant_id, event_id, code`, s.now().Add(-tellWithin))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []UntoldCharge
+	for rows.Next() {
+		var c UntoldCharge
+		if err := rows.Scan(&c.Tenant, &c.ID, &c.Code); err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}

@@ -17,6 +17,13 @@ type fakeStore struct {
 	bought  []purchase.Bought
 	told    []string
 	charges []purchase.UntoldCharge
+	never   []purchase.UntoldCharge
+}
+
+func (f *fakeStore) NeverTold(context.Context) ([]purchase.UntoldCharge, error) {
+	out := f.never
+	f.never = nil
+	return out, nil
 }
 
 func (f *fakeStore) UntoldCharges(context.Context) ([]purchase.UntoldCharge, error) {
@@ -119,5 +126,17 @@ func TestAnAccountIsToldOfAChargeAfterAPurchasesEnd(t *testing.T) {
 	}
 	if c := mail.late[0]; c.Amount != "€12.00" || c.Key != "t1/ev_1" || c.NoPurchase || c.Test || strings.ContainsAny(c.Shop, "”“") {
 		t.Errorf("it says %+v", c)
+	}
+}
+
+// A charge that a day's mails never told anybody of is said in KIFF's own log, once, and as an error.
+func TestAChargeNeverToldIsLogged(t *testing.T) {
+	var log strings.Builder
+	w := &Worker{Store: &fakeStore{never: []purchase.UntoldCharge{{Tenant: "t1", CardException: purchase.CardException{ID: "ev_9", Code: purchase.CaptureAfterEnd}}}},
+		Mailer: &fakeMailer{}, Recipients: people{}, Logger: slog.New(slog.NewTextHandler(&log, nil))}
+	w.Pass(t.Context())
+	w.Pass(t.Context())
+	if got := log.String(); strings.Count(got, "never told") != 1 || !strings.Contains(got, "level=ERROR") || !strings.Contains(got, "ev_9") {
+		t.Errorf("logged %q", got)
 	}
 }

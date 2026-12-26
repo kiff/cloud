@@ -26,6 +26,7 @@ type Store interface {
 	Told(context.Context, purchase.Bought) error
 	UntoldCharges(context.Context) ([]purchase.UntoldCharge, error)
 	ToldCharge(context.Context, purchase.UntoldCharge) error
+	NeverTold(context.Context) ([]purchase.UntoldCharge, error)
 }
 
 type Mailer interface {
@@ -73,6 +74,7 @@ func (w *Worker) Run(ctx context.Context, every time.Duration) {
 // already sent isn't sent twice (notify.Bought.Key).
 func (w *Worker) Pass(ctx context.Context) {
 	w.passCharges(ctx)
+	w.passNeverTold(ctx)
 	bought, err := w.Store.Untold(ctx)
 	if err != nil {
 		w.Logger.WarnContext(ctx, "purchases: what Cards bought couldn't be read", slog.String("err", err.Error()))
@@ -104,6 +106,18 @@ func (w *Worker) passCharges(ctx context.Context) {
 		if err != nil {
 			w.Logger.WarnContext(ctx, "purchases: an account wasn't told of a charge; tried again", slog.String("tenant", c.Tenant), slog.String("err", err.Error()))
 		}
+	}
+}
+
+// passNeverTold says of each charge that its account was never told of it: a day's mails failed, and none follows.
+func (w *Worker) passNeverTold(ctx context.Context) {
+	never, err := w.Store.NeverTold(ctx)
+	if err != nil {
+		w.Logger.WarnContext(ctx, "purchases: whether every charge was told couldn't be read", slog.String("err", err.Error()))
+	}
+	for _, c := range never {
+		w.Logger.ErrorContext(ctx, "purchases: an account was never told of a charge that came after a purchase was over; its account page says it",
+			slog.String("tenant", c.Tenant), slog.String("event", c.ID), slog.String("code", c.Code))
 	}
 }
 
