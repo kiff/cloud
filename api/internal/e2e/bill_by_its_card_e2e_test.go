@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -17,8 +18,8 @@ import (
 // What closes a bill, or can't be taken back, runs only by the Card that names it, through gateway → permitGate → decide. Under a
 // Card for refunds, agreed before any of these could be connected, each of Stripe's acts on an invoice, a credit note or a credit
 // grant reaches nothing, whether it's the vendor's one write tool fixed to the act or a tool of the act's own name. Once a Card
-// opens finalising, that act goes, as many times as it says, and voiding, writing off, paying or deleting the same invoice still
-// reaches nothing.
+// opens finalising, that act asks its owner each time, as every act that KIFF classes by its verb alone, and goes on their yes. Voiding, writing
+// off, paying or deleting the same invoice still reaches nothing.
 func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -156,12 +157,29 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	if code, out := issueCard(t, api, owner, tenantID, finalises); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("a Card that finalises: %d %v", code, out)
 	}
-	try("two a day", "finalize_invoice", "op-first", true)
+	yes := func(op string) {
+		t.Helper()
+		_, out := call(t, http.MethodGet, api+"/v1/me/card-exceptions?status=held", owner, nil)
+		held, _ := out["exceptions"].([]any)
+		for _, h := range held {
+			x, _ := h.(map[string]any)
+			if x["action"] != "finalize_invoice" {
+				continue
+			}
+			if code, got := approved(t, api, owner, tenantID, "/v1/me/card-exceptions/"+fmt.Sprint(x["id"])+"/approve-once", map[string]any{}); code != http.StatusOK {
+				t.Fatalf("their yes to %s: %d %v", op, code, got)
+			}
+			return
+		}
+		t.Fatalf("%s isn't among what waits for its owner: %v", op, out)
+	}
+	try("before their yes", "finalize_invoice", "op-first", false)
+	yes("op-first")
+	try("on their yes", "finalize_invoice", "op-first", true)
 	for _, act := range acts {
 		if act != "finalize_invoice" {
 			try("under a Card that finalises", act, "new-"+act, false)
 		}
 	}
-	try("two a day", "finalize_invoice", "op-second", true)
-	try("past its two a day", "finalize_invoice", "op-third", false)
+	try("another, with no yes of its own", "finalize_invoice", "op-second", false)
 }
