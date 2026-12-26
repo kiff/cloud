@@ -479,9 +479,9 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 func wayPhrase(action, way string) phrase {
 	switch way {
 	case WayShopSystem:
-		return phrase{"Lets %s pay a new way: a card made just for this order, through the shop's own system", []any{action}}
+		return phrase{"Lets %s pay a new way: a payment card made just for this order, through the shop's own system", []any{action}}
 	case WayCardOnPage:
-		return phrase{"Lets %s pay a new way: a card made just for this order, on the shop's page", []any{action}}
+		return phrase{"Lets %s pay a new way: a payment card made just for this order, on the shop's page", []any{action}}
 	case WayChromeReady:
 		return phrase{"Lets %s pay a new way: ready in your Chrome, and you pay with your own card", []any{action}}
 	default:

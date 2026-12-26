@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -123,7 +124,7 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 func TestAPurchaseSaysWhatItDoesOnTheShopsPages(t *testing.T) {
 	p := cardwords.Purchase{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, PerWeek: 10000, FillsIn: true, Categories: []string{"stationery_stores_office_and_school_supply_stores"}}
 	line, err := cardwords.PurchaseLine(p, words.Of(words.EN))
-	const says = "Buys up to €30.00 a purchase without asking you · to buy, it fills in and clicks on the shop's pages by itself, but a form that asks for your details asks you · "
+	const says = "Buys up to €30.00 a purchase without asking you · to buy, it fills in and clicks on the shop's pages by itself · if a shop's form wants your details, it asks you first · "
 	if err != nil || !strings.HasPrefix(line, says) && !strings.HasPrefix(line, strings.Replace(says, "€30.00", "€30", 1)) {
 		t.Errorf("%q %v", line, err)
 	}
@@ -188,8 +189,29 @@ func TestADraftThatBuysHoldsItsPagesAsAgreed(t *testing.T) {
 		t.Errorf("the pay holds %s", mustJSON(t, pay))
 	}
 	drawn := mustJSON(t, d["category_lines"])
-	if !strings.Contains(drawn, "it fills in and clicks on the shop's pages by itself, but a form that asks for your details asks you") {
+	if !strings.Contains(drawn, "it fills in and clicks on the shop's pages by itself · if a shop's form wants your details, it asks you first") {
 		t.Errorf("the lines: %s", drawn)
+	}
+	// The purchase's line has its terms beside it, for an app to lay out: exactly the line, term by term.
+	var beside int
+	for _, l := range jsonObjects(d["category_lines"]) {
+		terms, said := jsonObjects(l["terms"]), []string{}
+		if len(terms) == 0 {
+			continue
+		}
+		beside++
+		for _, term := range terms {
+			said = append(said, term["words"].(string))
+			if term["folded"] == true && term["kind"] != "fills_in" {
+				t.Errorf("folded: %v", term)
+			}
+		}
+		if strings.Join(said, " · ") != l["words"] || !slices.Contains(said, "delivers only to: 14 Rue des Lilas, 69003 Lyon, FR") || l["group"] != "goes_ahead" {
+			t.Errorf("the line %v and its terms %v", l["words"], said)
+		}
+	}
+	if beside != 1 {
+		t.Errorf("%d lines with terms of their own: %s", beside, drawn)
 	}
 	if !strings.Contains(drawn, "If it can't tell what a step would do, it asks you first.") {
 		t.Errorf("a step it can't tell, by the lines: %s", drawn)

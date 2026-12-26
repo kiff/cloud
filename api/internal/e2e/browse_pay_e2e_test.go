@@ -407,7 +407,7 @@ func TestAPayUnderACardWithoutItsWayIsHeldForTheOwnersWay(t *testing.T) {
 		}
 		// The ways that fit, said in KIFF's words for the agent to ask the owner, never by their ids, which the agent
 		// would repeat to the person (the ids stay in the proposal answer's ways_that_fit: the handler's test).
-		if !strings.Contains(text, "which way to pay: a card made just for this order, on the shop's page; or the shop's page, opened for you to pay yourself;") ||
+		if !strings.Contains(text, "which way to pay: a payment card made just for this order, on the shop's page; or the shop's page, opened for you to pay yourself;") ||
 			strings.Contains(text, "card_on_page") || strings.Contains(text, "shop_page") {
 			t.Fatalf("a pay under ways %v: the ways that fit aren't said in words alone: %s", ways, text)
 		}

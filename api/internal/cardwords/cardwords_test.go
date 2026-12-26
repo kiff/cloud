@@ -456,7 +456,7 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 	// a first Card's ways are signed with it, so they're never signed unseen. No ways: no line (every purchase asks).
 	ways := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 500, Ways: []string{"card_on_page", "shop_system"}}
 	if got, err := PurchaseLine(ways, words.Of(words.EN)); err != nil || got != "Buys within these limits without asking you · pays only these ways, in this order: "+
-		"1. a card made just for this order, on the shop's page; 2. a card made just for this order, through the shop's own system · up to €5 a purchase · a purchase over a limit is refused · the first time at a shop where you haven't approved a purchase before, asks you · past KIFF's own safety stop for the day, asks you" {
+		"1. a payment card made just for this order, on the shop's page; 2. a payment card made just for this order, through the shop's own system · up to €5 a purchase · a purchase over a limit is refused · the first time at a shop where you haven't approved a purchase before, asks you · past KIFF's own safety stop for the day, asks you" {
 		t.Errorf("ways: %q %v", got, err)
 	}
 	for _, lang := range []words.Lang{words.EN, words.FR, words.DE, words.ES, words.IT, words.PT, words.NL, words.PL} {

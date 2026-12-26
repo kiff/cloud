@@ -50,6 +50,9 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 			if t.suggested {
 				line["suggested"] = true
 			}
+			if len(t.Terms) > 0 {
+				line["terms"] = termsView(t.Terms)
+			}
 			said = append(said, line)
 		}
 	}
@@ -59,6 +62,19 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 		at = len(lines)
 	}
 	v["category_lines"] = slices.Insert(slices.Clone(lines), at, said...)
+}
+
+// termsView is a line's own terms beside it, for the apps to lay out: the line is exactly their words joined by " · ", and stays
+// what's signed. An app that doesn't know them draws the line whole.
+func termsView(terms []cardwords.Term) []map[string]any {
+	out := make([]map[string]any, len(terms))
+	for i, t := range terms {
+		out[i] = map[string]any{"kind": t.Kind, "words": t.Words}
+		if t.Folded {
+			out[i]["folded"] = true
+		}
+	}
+	return out
 }
 
 // group is where t stands: with its own tool's calls, whichever line of byKind is about them. What goes ahead is looked for

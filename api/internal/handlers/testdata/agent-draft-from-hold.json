@@ -148,6 +148,7 @@
     "version": "41e0facb834a98ce1b4e41a9d452a0a2768b38fed1c583540c86dfe1ff687122",
     "widens": [
       {
+        "action": "refund",
         "card": "rae-refund",
         "kind": "per_action",
         "words": "Raises a limit on refund: up to €150 each → up to €320 each"

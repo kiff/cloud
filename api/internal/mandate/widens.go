@@ -23,9 +23,10 @@ type Widening struct {
 	Kind string `json:"kind"`
 	// Words say it for the owner, such as "Adds the action refund".
 	Words string `json:"words"`
-	// Action and Opening are, for an opening (Kind "opens"), the action it
-	// opens and how, so the API can word a reviewed category's line in the
-	// reader's language.
+	// Action is the action the line is about, "" for a line about the whole
+	// Card or one of its totals: the API says it by its tool's title. Opening
+	// is, for an opening (Kind "opens"), how it opens it, so the API can word
+	// a reviewed category's line in the reader's language.
 	Action  string   `json:"-"`
 	Opening *Opening `json:"-"`
 	// Format and Args are Words before they're put together: the English
@@ -76,6 +77,11 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 	add := func(kind, format string, a ...any) {
 		out = append(out, Widening{Kind: kind, Words: English(format, a), Format: format, Args: a})
 	}
+	// of adds a line about action.
+	of := func(action, kind, format string, a ...any) {
+		add(kind, format, a...)
+		out[len(out)-1].Action = action
+	}
 	// total adds a total's line, with the totals it's about.
 	total := func(was Aggregate, next *Aggregate, format string, a ...any) {
 		add("aggregate", format, a...)
@@ -89,23 +95,23 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 		n := now[action]
 		w, ok := was[action]
 		if !ok {
-			add("action", "Adds the action %s", action)
+			of(action, "action", "Adds the action %s", action)
 			continue
 		}
 		if p := widerSet(w.states, n.states); p != nil {
-			add("entity_states", p.format, append([]any{action}, p.args...)...)
+			of(action, "entity_states", p.format, append([]any{action}, p.args...)...)
 		}
 		for _, q := range sortedKeys(w.perAction) {
 			max, kept := n.perAction[q]
 			switch {
 			case !kept:
-				add("per_action", "Removes the limit of %d on %s for each %s", w.perAction[q], q, action)
+				of(action, "per_action", "Removes the limit of %d on %s for each %s", w.perAction[q], q, action)
 			case max > w.perAction[q]:
-				add("per_action", "Raises the limit on %s for each %s from %d to %d", q, action, w.perAction[q], max)
+				of(action, "per_action", "Raises the limit on %s for each %s from %d to %d", q, action, w.perAction[q], max)
 			}
 		}
 		if p := widerResources(w.resources, n.resources); p != nil {
-			add("resources", p.format, append([]any{action}, p.args...)...)
+			of(action, "resources", p.format, append([]any{action}, p.args...)...)
 		}
 	}
 	// K4: a category opened that wasn't is a widening, on an action kept or
@@ -120,11 +126,13 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 	// Compared state by state, as KindClass decides a call.
 	for _, action := range sortedKeys(now) {
 		if _, kept := was[action]; kept && kindLoweredIn(cur.Grants, next.Grants, action) {
-			add("kind", "Lowers the kind of %s, so it may ask you less", action)
+			of(action, "kind", "Lowers the kind of %s, so it may ask you less", action)
 		}
 	}
 	for _, p := range purchaseWidenings(cur.Grants, next.Grants) {
-		add("purchase", p.format, p.args...)
+		// Each names the tool that buys first.
+		action, _ := p.args[0].(string)
+		of(action, "purchase", p.format, p.args...)
 	}
 	for _, a := range cur.Aggregates {
 		if a.Guard() && !slices.ContainsFunc(next.Aggregates, Aggregate.Guard) {

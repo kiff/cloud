@@ -319,6 +319,8 @@ type Said struct {
 	// Figure is whether it says a cap or a total of its owner's, and Money whether it says, of tools it names, how much
 	// money: neither a count of calls nor another number a call carries.
 	Figure, Money bool
+	// Terms are the line's own, where it says several (PurchaseTerms): Words is exactly their join.
+	Terms []Term
 }
 
 // Say is Lines, each with what it's about.
@@ -438,11 +440,11 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			}
 		}
 		if g.Purchase != nil {
-			line, err := PurchaseLine(*g.Purchase, w)
+			terms, err := PurchaseTerms(*g.Purchase, w)
 			if err != nil {
 				return nil, err
 			}
-			term(line, g.Action)
+			out = append(out, Said{Words: joined(terms), Action: g.Action, Terms: terms})
 		}
 	}
 	guarded := false
@@ -900,28 +902,77 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 // currency, a category or a price rule's reason with no words is an error,
 // never a guessed line: the owner signs these words.
 func PurchaseLine(p Purchase, w *words.Words) (string, error) {
-	var parts []string
+	terms, err := PurchaseTerms(p, w)
+	if err != nil {
+		return "", err
+	}
+	return joined(terms), nil
+}
+
+// Term is one thing a line of several says, so that an app lays them out and never cuts a signed line itself: an address or a
+// shop's name may hold the line's own dot.
+type Term struct {
+	// Kind is what it's about: one of the Term constants.
+	Kind  string
+	Words string
+	// Folded is that it may stand under Details before a yes. Only a term that limits nothing its person decides by: never a
+	// figure, a total, a count, an address, a way to pay, the shops, or anything that asks or is refused.
+	Folded bool
+}
+
+// The kinds of a purchase's terms.
+const (
+	TermBuys     = "buys"      // whether it buys by itself, and up to how much
+	TermFillsIn  = "fills_in"  // what it does by itself on the shop's pages
+	TermWays     = "ways"      // how it's paid
+	TermLimit    = "limit"     // a figure, a total or a count
+	TermAsks     = "asks"      // what asks first
+	TermRefused  = "refused"   // what's refused
+	TermShops    = "shops"     // the kinds of shop
+	TermDelivers = "delivers"  // where it's delivered
+	TermOrderFor = "order_for" // whom the order and the invoice name
+)
+
+// joined is a line of terms: exactly their words, in their order.
+func joined(terms []Term) string {
+	said := make([]string, len(terms))
+	for i, t := range terms {
+		said[i] = t.Words
+	}
+	return strings.Join(said, " · ")
+}
+
+// PurchaseTerms is PurchaseLine term by term.
+func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
+	var parts []Term
+	say := func(kind, line string) { parts = append(parts, Term{Kind: kind, Words: line}) }
 	scale, ok := currency.Exponent(p.Currency)
 	if !ok {
-		return "", fmt.Errorf("a purchase in %q, which isn't a currency KIFF knows", p.Currency)
+		return nil, fmt.Errorf("a purchase in %q, which isn't a currency KIFF knows", p.Currency)
 	}
 	money := func(v int64) string { return Money(v, p.Currency, scale, w) }
 	asksPast := p.Mode == mandate.PurchaseAsksAbove
 	if asksPast != (p.AloneUpTo > 0) {
-		return "", fmt.Errorf("a purchase mode %q with a figure it buys alone up to of %d, which KIFF has no words for", p.Mode, p.AloneUpTo)
+		return nil, fmt.Errorf("a purchase mode %q with a figure it buys alone up to of %d, which KIFF has no words for", p.Mode, p.AloneUpTo)
 	}
 	switch p.Mode {
 	case mandate.PurchaseAsksAbove:
-		parts = append(parts, w.BuysAloneUpTo(money(p.AloneUpTo)))
+		say(TermBuys, w.BuysAloneUpTo(money(p.AloneUpTo)))
 		if p.FillsIn {
-			parts = append(parts, w.FillsInToBuy)
+			// By itself how it buys folds; what asks on the shop's pages never does. Where a language says both in one
+			// sentence, the sentence stays in the open.
+			if fills, asks := w.FillsInApart(); asks != "" {
+				parts = append(parts, Term{Kind: TermFillsIn, Words: fills, Folded: true}, Term{Kind: TermAsks, Words: asks})
+			} else {
+				say(TermFillsIn, w.FillsInToBuy)
+			}
 		}
 	case mandate.PurchaseAskEachTime:
-		parts = append(parts, w.BuysAsks)
+		say(TermBuys, w.BuysAsks)
 	case mandate.PurchaseWithinLimits:
-		parts = append(parts, w.BuysWithin)
+		say(TermBuys, w.BuysWithin)
 	default:
-		return "", fmt.Errorf("a purchase mode %q, which KIFF has no words for", p.Mode)
+		return nil, fmt.Errorf("a purchase mode %q, which KIFF has no words for", p.Mode)
 	}
 	// The ways the owner allows, in their order, right after the mode: they
 	// sign each one, so each is in words, never a name.
@@ -930,71 +981,72 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 		for i, k := range p.Ways {
 			v, ok := w.PayWays[k]
 			if !ok {
-				return "", fmt.Errorf("a way to pay %q, which KIFF has no words for", k)
+				return nil, fmt.Errorf("a way to pay %q, which KIFF has no words for", k)
 			}
 			ways = append(ways, strconv.Itoa(i+1)+". "+v)
 		}
-		parts = append(parts, w.PaysOnly(strings.Join(ways, "; ")))
+		say(TermWays, w.PaysOnly(strings.Join(ways, "; ")))
 	}
 	if p.PerPurchase > 0 && !asksPast {
-		parts = append(parts, w.PerPurchase(money(p.PerPurchase)))
+		say(TermLimit, w.PerPurchase(money(p.PerPurchase)))
 	}
 	if p.PerDay > 0 {
-		parts = append(parts, w.PerDayBuys(money(p.PerDay))+DayIn(string(mandate.WindowCalendarDay), p.Zone, w))
+		say(TermLimit, w.PerDayBuys(money(p.PerDay))+DayIn(string(mandate.WindowCalendarDay), p.Zone, w))
 	}
 	if p.PerWeek > 0 {
-		parts = append(parts, w.PerWeekBuys(money(p.PerWeek)))
+		say(TermLimit, w.PerWeekBuys(money(p.PerWeek)))
 	}
 	if p.PerMonth > 0 {
-		parts = append(parts, w.PerMonthBuys(money(p.PerMonth)))
+		say(TermLimit, w.PerMonthBuys(money(p.PerMonth)))
 	}
 	if p.PerDayCount > 0 {
-		parts = append(parts, w.PurchasesADay(p.PerDayCount)+DayIn(string(mandate.WindowCalendarDay), p.Zone, w))
+		say(TermLimit, w.PurchasesADay(p.PerDayCount)+DayIn(string(mandate.WindowCalendarDay), p.Zone, w))
 	}
 	if p.PerHour > 0 {
-		parts = append(parts, w.PurchasesAnHour(p.PerHour))
+		say(TermLimit, w.PurchasesAnHour(p.PerHour))
 	}
 	// A purchase over any of the figures is refused without asking, but where
 	// the rule asks above one: there past any it asks, and only over a ceiling
 	// its owner set is it refused. The line says which after the last.
 	if asksPast {
-		parts = append(parts, w.PurchasePastAsks)
+		say(TermAsks, w.PurchasePastAsks)
 		if p.PerPurchase > 0 {
-			parts = append(parts, w.PurchaseOverRefusedAt(money(p.PerPurchase)))
+			say(TermRefused, w.PurchaseOverRefusedAt(money(p.PerPurchase)))
 		}
 	} else if p.PerPurchase > 0 || p.PerDay > 0 || p.PerWeek > 0 || p.PerMonth > 0 || p.PerDayCount > 0 || p.PerHour > 0 {
-		parts = append(parts, w.PurchaseOverRefused)
+		say(TermRefused, w.PurchaseOverRefused)
 	}
 	if p.Mode != mandate.PurchaseAskEachTime {
-		parts = append(parts, w.PurchaseNewShop, w.PurchaseOwnStop)
+		say(TermAsks, w.PurchaseNewShop)
+		say(TermAsks, w.PurchaseOwnStop)
 	}
 	if p.PriceUpTo > 0 {
 		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, "a price rule's reason")
 		if err != nil {
-			return "", err
+			return nil, err
 		}
-		parts = append(parts, w.PriceUpTo(Money(p.PriceUpTo, p.Currency, scale, w), reasons))
+		say(TermLimit, w.PriceUpTo(Money(p.PriceUpTo, p.Currency, scale, w), reasons))
 	}
 	shops, err := wordsFor(p.Categories, w.ShopKinds, "a purchase category")
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	if shops != "" {
-		parts = append(parts, w.AtShops(shops))
+		say(TermShops, w.AtShops(shops))
 	}
 	if p.DeliverTo != "" {
-		parts = append(parts, w.DeliversOnlyTo(p.DeliverTo))
+		say(TermDelivers, w.DeliversOnlyTo(p.DeliverTo))
 	}
 	if p.Buyer != "" {
-		parts = append(parts, w.OrdersFor(p.Buyer))
+		say(TermOrderFor, w.OrdersFor(p.Buyer))
 	}
 	if p.Invoice != "" {
-		parts = append(parts, w.InvoicesTo(p.Invoice))
+		say(TermOrderFor, w.InvoicesTo(p.Invoice))
 	}
 	if p.Buyer != "" || p.Invoice != "" {
-		parts = append(parts, w.TypedNotChecked)
+		say(TermOrderFor, w.TypedNotChecked)
 	}
-	return strings.Join(parts, " · "), nil
+	return parts, nil
 }
 
 // wordsFor is each of keys in its words from m, joined by ", "; a key with no
