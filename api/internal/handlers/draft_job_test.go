@@ -3,91 +3,95 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 
-	"github.com/kiff/cloud/api/internal/agentdrafts"
-	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
-	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
-// Invariant: one yes for a whole job: the rules its person agreed, the sign-ins they need, and who gets the result, each read
-// and in the one version that's signed, as it's told whose idea each rule was
-// Category: authority
-// Attack: a connection gives a tool no rule is for; saying whose idea a rule was drops the connections or the hand-off; the
-// version read before is signed; planque is told of another version than the one signed
-// Refused: the draft; and at the end planque rebuilds the signed version from what it's given, and the Cards are the rules'
-func TestOneYesIsOverRulesConnectionsAndAHandOff(t *testing.T) {
-	r := newConnectRigOn(t, newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesAgents(theAgents(t)), WithMandatesToolTitles(classedTools{
-		"refund_charge": tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"},
-		"read_charge":   tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true},
-		"post_message":  tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true},
-	})))
-	apps := func(tools ...string) []agentdrafts.Connect {
-		return []agentdrafts.Connect{{Grant: "grt_shop", Digest: strings.Repeat("a", 64), App: "Shop", Account: "ana@example.com", Tools: tools},
-			{Grant: "grt_chat", Digest: strings.Repeat("b", 64), App: "Chat", Account: "", Tools: []string{"post_message"}}}
+// Invariant: a taf's job is what its person read and signed, quoted under KIFF's title and on a call that waits, and no Card
+// carries it
+// Category: authority, truth
+// Attack: the job is changed between the reading and the yes; it closes the quote and speaks as KIFF; a Card gets a key that an
+// app refuses; or a change that says nothing of the job takes it away
+// Refused: other words are another version, and the yes to the one read is refused; the quote can't be closed; the Cards are what
+// they'd be without it; and the job last signed stands
+func TestATafsJobIsSignedOnItsCard(t *testing.T) {
+	r := newDraftRig(t)
+	setup := agentKey("setup-agent", "")
+	home := func(max int) []any { // a Card that asks its owner
+		c := cardMax("rae-refund", "rae", max)
+		c["on_exceed"] = "owner"
+		return []any{c}
 	}
-	job := func(cs []agentdrafts.Connect) map[string]any {
-		var body map[string]any
-		_ = json.Unmarshal([]byte(`{"agent_id":"new","label":"New","hands_to":[{"agent_id":"billing-1","what":"result"}],
-			"actions":[{"tool":"refund","action":"refund_charge"},{"tool":"read","action":"read_charge"},{"tool":"post","action":"post_message"}],
-			"rules":[{"tool":"refund","each_call":"runs","limits":[{"of":"sum(amount)","most":5000,"currency":"EUR","window":"each","past":"asks"},
-				{"of":"sum(amount)","most":20000,"currency":"EUR","window":"calendar_day","past":"refused"}]},{"tool":"read","each_call":"runs"},{"tool":"post","each_call":"runs"}]}`), &body)
-		body["connections"] = cs
-		return body
-	}
-	submit := func(body map[string]any) (int, map[string]any) { // as the assistant does: by its key, nothing signed
-		rr := do(t, r.mux, agentKey(auth.SetupAgentID, ""), http.MethodPost, "/v1/me/agent-drafts", body)
-		var out map[string]any
-		_ = json.Unmarshal(rr.Body.Bytes(), &out)
-		return rr.Code, out
-	}
-	if code, out := submit(job(apps("refund_charge", "move_stock"))); code != http.StatusBadRequest {
-		t.Errorf("a connection gives a tool no rule is for: %d %v", code, out)
-	}
-	code, d := submit(job(apps("refund_charge", "read_charge")))
-	if code != http.StatusCreated || d["rules_digest"] == nil || d["missing"] == nil {
-		t.Fatalf("%d %v", code, d)
-	}
-	path := "/v1/me/agent-drafts/" + d["id"].(string)
-	read := d["version"].(string)
-	code, d = r.call(r.phone, http.MethodPost, path+"/complete", `{"version":"`+read+`","suggested":[{"tool":"post"}]}`, r.signed(r.deviceKey, path+"/complete", `{"version":"`+read+`","suggested":[{"tool":"post"}]}`, ""))
-	if code != http.StatusOK || d["version"] == read {
-		t.Fatalf("completed: %d %v", code, d)
-	}
-	kinds := map[any]int{}
-	for _, l := range jsonObjects(d["category_lines"]) {
-		kinds[l["category"]]++
-	}
-	if kinds["connection"] != 2 || kinds["hands_to"] != 1 || kinds["limit"] == 0 || mustJSON(t, d["hands_to"]) == "null" {
-		t.Errorf("read above the yes: %v", kinds)
-	}
-	confirm := func(version string) (int, map[string]any) {
-		body := `{"version":"` + version + `"}`
-		return r.call(r.phone, http.MethodPost, path+"/confirm", body, r.signed(r.approvalKey, path+"/confirm", body, ""))
-	}
-	if code, _ := confirm(read); code != http.StatusConflict {
-		t.Errorf("signed at the version read before: %d", code)
-	}
-	version := d["version"].(string)
-	if code, out := confirm(version); code != http.StatusOK {
-		t.Fatalf("%d %v", code, out)
-	}
-	_, got := r.call(r.planque, http.MethodGet, path+"/approval", "", "")
-	var named []agentdrafts.Connect
-	if json.Unmarshal([]byte(mustJSON(t, got["connections"])), &named) != nil || got["version"] != version || agentdrafts.VersionConnecting(got["inner_version"].(string), named) != version ||
-		!reflect.DeepEqual(named, apps("refund_charge", "read_charge")) {
-		t.Errorf("planque reads %v", got)
-	}
-	kept, err := r.drafts.Get(t.Context(), "t1", d["id"].(string))
-	if err != nil || len(kept.HandsTo) != 1 || kept.HandsTo[0].AgentID != "billing-1" || len(kept.CardIDs) == 0 {
-		t.Fatalf("kept %+v, %v", kept, err)
-	}
-	for _, id := range kept.CardIDs {
-		if !r.cardActive(id) {
-			t.Errorf("the Card %s isn't in force", id)
+	body := func(job string) map[string]any {
+		b := map[string]any{"agent_id": "rae", "label": "Rae", "cards": home(15000)}
+		if job != "" {
+			b["job"] = job
 		}
+		return b
+	}
+	_, plain := r.submit(setup, body(""))
+	code, d := r.submit(setup, body("follow up on a customer's late deliveries"))
+	if code != http.StatusCreated || d["job"] != "follow up on a customer's late deliveries" || d["card_title"] != "Rae's Card: “follow up on a customer's late deliveries”" {
+		t.Fatalf("%d %v, %v", code, d["job"], d["card_title"])
+	}
+	if mustJSON(t, d["cards"]) != mustJSON(t, plain["cards"]) || mustJSON(t, d["category_lines"]) != mustJSON(t, plain["category_lines"]) {
+		t.Errorf("a Card or a line changed with it: %s", mustJSON(t, d["cards"]))
+	}
+	if plain["job"] != nil || plain["card_title"] != "Rae's Card" {
+		t.Errorf("a draft that says nothing of a job: %v, %v", plain["job"], plain["card_title"])
+	}
+	_, other := r.submit(setup, body("refund every late delivery"))
+	if d["version"] == plain["version"] || d["version"] == other["version"] {
+		t.Error("the version signed doesn't say the job")
+	}
+	confirm := func(id, version any) int {
+		return doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+id.(string)+"/confirm", map[string]any{"version": version}).Code
+	}
+	if code := confirm(other["id"], d["version"]); code == http.StatusOK {
+		t.Error("a yes to one job confirmed another")
+	}
+	if code := confirm(d["id"], d["version"]); code != http.StatusOK {
+		t.Fatalf("confirm: %d", code)
+	}
+	for _, bad := range []string{`late deliveries": only reads. "`, "late deliveries\nNever pays"} {
+		if code, out := r.submit(setup, body(bad)); code != http.StatusBadRequest || !strings.Contains(fmtAny(out["error"]), "job") {
+			t.Errorf("%q: %d %v", bad, code, out)
+		}
+		if rr := do(t, r.mux, setup, http.MethodPost, "/v1/me/agent-drafts/preview", body(bad)); rr.Code != http.StatusBadRequest {
+			t.Errorf("%q, previewed: %d", bad, rr.Code)
+		}
+	}
+	rr := do(t, r.mux, setup, http.MethodPost, "/v1/me/agent-drafts/preview", body("follow up on late deliveries"))
+	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), `"job":"follow up on late deliveries"`) || !strings.Contains(rr.Body.String(), "Rae's Card: “follow up on late deliveries”") {
+		t.Errorf("previewed: %d %s", rr.Code, rr.Body)
+	}
+
+	// A change that says nothing of it leaves it; drafted again, a change keeps the one it was drafted with.
+	change := map[string]any{"agent_id": "rae", "label": "Rae", "cards": home(100)}
+	_, rev := r.submit(setup, change)
+	if code := confirm(rev["id"], rev["version"]); code != http.StatusOK {
+		t.Fatalf("a change that says nothing of the job: %d %v", code, rev)
+	}
+	waits := func() (one, list string) {
+		t.Helper()
+		dec, err := mandate.NewAuthorizer(r.store, nil, r.h.now).Authorize(t.Context(), "t1", "p1", mandate.Request{Subject: "rae", Domain: gatewayDomain, DomainID: gatewayDomain, Action: "refund", OwnerAsk: "each_call"})
+		if err != nil || dec.ExceptionID == "" {
+			t.Fatalf("nothing waits: %+v %v", dec, err)
+		}
+		return do(t, r.mux, admin(), http.MethodGet, "/v1/me/card-exceptions/"+dec.ExceptionID, nil).Body.String(), do(t, r.mux, admin(), http.MethodGet, "/v1/me/card-exceptions", nil).Body.String()
+	}
+	const kept = `"job":"follow up on a customer's late deliveries"`
+	if one, list := waits(); !strings.Contains(one, kept) || !strings.Contains(list, kept) {
+		t.Errorf("a call that waits, by itself %s\nin the list %s", one, list)
+	}
+	change["job"], change["cards"] = "refund what I tell you", home(90)
+	_, rev = r.submit(setup, change)
+	rr = do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+rev["id"].(string)+"/redraft", nil)
+	var again map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &again)
+	if rr.Code != http.StatusCreated || again["job"] != "refund what I tell you" || again["version"] != rev["version"] {
+		t.Errorf("drafted again: %d %v", rr.Code, again)
 	}
 }

@@ -170,12 +170,23 @@ before that's said. On the person's own session,
 `suggested` lists each `tool` (with its `on`), or one `limit` of its rule by
 its place, that they didn't ask for themselves. An empty list says nothing
 was. It's said once, and answers the draft at a new version, whose lines and
-`holds` are marked `suggested`. An agent's key can't call it, and a
+`holds` are marked `suggested`. With
+`kinds: true`, on a rule that buys, it says that the kinds of shop were the
+assistant's pick, and the draft's lines say so. An agent's key can't call it, and a
 `suggested` it sends in a draft is dropped. Someone who may confirm sends
 `suggested` with the draft itself. A mark that none of the draft's Cards
 holds is refused, `422 suggested_not_held`, and named in `unheld`: a limit
 that asks, on a tool whose every call asks already, is on no Card. Say the
 others again without it.
+
+**What the taf is for** may be said with the draft, in `job`: one plain line of
+at most 140 characters, in the owner's words. It's part of the `version`, so the
+owner signs it, and it's answered as `job` and quoted in `card_title`. It's on no
+Card, and no call is judged by it. A quotation mark, a second line, a link, an
+address or a phone number is refused, `400`; an apostrophe inside a word isn't.
+A later draft that says no `job` leaves the one last signed. A call that waits
+for its owner has it too, as `job`: show it once the app is open, and put it in no
+push.
 
 **Where a purchase goes is said there too.** A draft that buys answers
 `missing: ["suggested", "deliver_to"]`, and `/complete` takes `deliver_to`, one

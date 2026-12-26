@@ -1027,12 +1027,12 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 		}
 		say(TermLimit, w.PriceUpTo(Money(p.PriceUpTo, p.Currency, scale, w), reasons))
 	}
-	shops, err := wordsFor(p.Categories, w.ShopKinds, "a purchase category")
+	shops, err := ShopKinds(p.Categories, w)
 	if err != nil {
 		return nil, err
 	}
 	if shops != "" {
-		say(TermShops, w.AtShops(shops))
+		say(TermShops, shops)
 	}
 	if p.DeliverTo != "" {
 		say(TermDelivers, w.DeliversOnlyTo(p.DeliverTo))
@@ -1047,6 +1047,15 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 		say(TermOrderFor, w.TypedNotChecked)
 	}
 	return parts, nil
+}
+
+// ShopKinds is the kinds of shop a purchase may be at, as its line says them, or "" for none.
+func ShopKinds(kinds []string, w *words.Words) (string, error) {
+	shops, err := wordsFor(kinds, w.ShopKinds, "a purchase category")
+	if err != nil || shops == "" {
+		return "", err
+	}
+	return w.AtShops(shops), nil
 }
 
 // wordsFor is each of keys in its words from m, joined by ", "; a key with no

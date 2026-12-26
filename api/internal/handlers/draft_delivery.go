@@ -211,5 +211,11 @@ func (m markedRules) ofBuying(held cardrules.Held, card string, zone *time.Locat
 		}
 		out = append(out, cardTerm{Said: cardwords.Said{Words: mark.said(said, w), Action: held.Tool, Figure: true}, card: card, suggested: mark.suggested})
 	}
+	if m.kinds[strings.ToLower(held.Tool)] {
+		// A kind with no words has refused the Card's own line already.
+		if kinds, err := cardwords.ShopKinds(held.Buys.Categories, w); err == nil && kinds != "" {
+			out = append(out, cardTerm{Said: cardwords.Said{Words: w.Suggested(kinds), Action: held.Tool}, card: card, suggested: true})
+		}
+	}
 	return out
 }
