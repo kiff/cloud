@@ -104,7 +104,7 @@ func TestAPayWithNoKnownEndHoldsTheSamePurchase(t *testing.T) {
 		state   string
 	}{"it went through": {true, StateDone}, "it didn't": {false, StateNotBought}} {
 		ends(StateUnknown)
-		if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET lease_holder = 'tc-first', valid_until = now() - interval '24 hours' WHERE case_id = $1`, first.CaseID); err != nil {
+		if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET lease_holder = 'tc-first', valid_until = '2000-01-01' WHERE case_id = $1`, first.CaseID); err != nil {
 			t.Fatal(err)
 		}
 		c := first
