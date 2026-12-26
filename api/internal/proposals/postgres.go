@@ -382,7 +382,6 @@ func decodeDecisionRow(row DecisionRow, kind string, actorID *string, dataBytes 
 		row.PrincipalSubject = d.PrincipalSubject
 		row.PrincipalAPIKeyID = d.PrincipalAPIKeyID
 		row.ActorVerified = d.ActorVerified
-		row.OwnLook = d.OwnLook
 		row.ControlID = d.ControlID
 		row.Environment = d.Environment
 		row.ControlVersion = d.ControlVersion
