@@ -157,7 +157,7 @@ func (a *agent) pullLater(ctx context.Context, pa PurchaseAPI, rc RelayCaller, t
 			a.g.Logger.InfoContext(ctx, "gateway: pay pulled", slog.String("case", sub.CaseID), slog.String("assignment", sub.Assignment),
 				slog.String("outcome", p.Outcome), slog.String("ended", p.Ended), slog.String("verdict", verdict))
 		}
-		if err != nil || (verdict != "" && verdict != "wait") {
+		if err != nil || verdict != "" {
 			return
 		}
 	}
