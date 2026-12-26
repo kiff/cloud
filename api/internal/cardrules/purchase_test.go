@@ -17,7 +17,7 @@ func buyingFrom() From {
 }
 
 func buyRule(limits ...Limit) Rule {
-	return Rule{Tool: "pay", EachCall: Runs, Limits: limits, Purchase: &Purchase{Currency: "EUR", Ways: []string{mandate.WayCardOnPage}, Categories: []string{"stationery"}}}
+	return Rule{Tool: "pay", EachCall: Runs, Limits: limits, Purchase: &Purchase{Currency: "EUR", Ways: []string{mandate.WayCardOnPage}, Categories: []string{"stationery_stores_office_and_school_supply_stores"}}}
 }
 
 // Invariant: what a rule says of buying is on the one Card that buys, and a figure is on it only where past it they said refused
@@ -79,7 +79,10 @@ func TestABuyingRuleIsOneCardThatAsks(t *testing.T) {
 		"a tool that pays nothing": {with(func(r *Rule) { r.Tool = "post" }), "purchase", ""},
 		"no way to pay":            {with(func(r *Rule) { r.Purchase.Ways = nil }), "purchase.ways", "card_on_page"},
 		"a way KIFF hasn't":        {with(func(r *Rule) { r.Purchase.Ways = []string{"cash"} }), "purchase.ways", "card_on_page"},
-		"no kind of shop":          {with(func(r *Rule) { r.Purchase.Categories = nil }), "purchase.categories", ""},
+		"no kind of shop":          {with(func(r *Rule) { r.Purchase.Categories = nil }), "purchase.categories", "department_stores"},
+		"a kind KIFF hasn't":       {with(func(r *Rule) { r.Purchase.Categories = []string{"book_stores", "any"} }), "purchase.categories", "department_stores"},
+		"a kind twice":             {with(func(r *Rule) { r.Purchase.Categories = []string{"book_stores", "book_stores"} }), "purchase.categories", "department_stores"},
+		"every kind there is":      {with(func(r *Rule) { r.Purchase.Categories = contract.ShopKindCodes() }), "purchase.categories", "department_stores"},
 		"no currency":              {with(func(r *Rule) { r.Purchase.Currency = "" }), "purchase.currency", ""},
 		"a figure in another":      {with(func(r *Rule) { r.Limits[0].Currency = "USD" }), "limits[0].currency", "EUR"},
 		"an hour's total":          {with(func(r *Rule) { r.Limits[0].Window = "rolling_1h" }), "limits[0].window", Month},

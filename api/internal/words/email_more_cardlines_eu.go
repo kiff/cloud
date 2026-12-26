@@ -113,7 +113,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "книжарници",
 		"ShopKinds.electronics_stores":          "магазини за електроника",
 		"ShopKinds.grocery_stores_supermarkets": "хранителни магазини и супермаркети",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "магазини за офис консумативи и хартия",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "магазини за офис консумативи и хартия",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "магазини за канцеларски материали",
 		// activity
 		"ByYou":                                    "от вас",
@@ -286,7 +286,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "llibreries",
 		"ShopKinds.electronics_stores":          "botigues d'electrònica",
 		"ShopKinds.grocery_stores_supermarkets": "botigues de queviures i supermercats",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "botigues de material d'oficina i paper",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "botigues de material d'oficina i paper",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "papereries",
 		// activity
 		"ByYou":                                    "per tu",
@@ -459,7 +459,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "knihkupectví",
 		"ShopKinds.electronics_stores":          "obchody s elektronikou",
 		"ShopKinds.grocery_stores_supermarkets": "potraviny a supermarkety",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "obchody s kancelářskými potřebami a papírem",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "obchody s kancelářskými potřebami a papírem",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "papírnictví",
 		// activity
 		"ByYou":                                    "vámi",
@@ -632,7 +632,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "βιβλιοπωλεία",
 		"ShopKinds.electronics_stores":          "καταστήματα ηλεκτρονικών",
 		"ShopKinds.grocery_stores_supermarkets": "παντοπωλεία και σούπερ μάρκετ",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "καταστήματα ειδών γραφείου και χαρτιού",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "καταστήματα ειδών γραφείου και χαρτιού",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "χαρτοπωλεία",
 		// activity
 		"ByYou":                                    "από εσένα",
@@ -805,7 +805,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "raamatupoed",
 		"ShopKinds.electronics_stores":          "elektroonikapoed",
 		"ShopKinds.grocery_stores_supermarkets": "toidupoed ja supermarketid",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "kontoritarvete ja paberi poed",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "kontoritarvete ja paberi poed",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "kirjatarvete poed",
 		// activity
 		"ByYou":                                    "sinu poolt",
@@ -978,7 +978,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "knjižare",
 		"ShopKinds.electronics_stores":          "trgovine elektronikom",
 		"ShopKinds.grocery_stores_supermarkets": "trgovine prehranom i supermarketi",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "trgovine uredskim potrepštinama i papirom",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "trgovine uredskim potrepštinama i papirom",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "papirnice",
 		// activity
 		"ByYou":                                    "od vas",
@@ -1151,7 +1151,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "könyvesboltok",
 		"ShopKinds.electronics_stores":          "elektronikai boltok",
 		"ShopKinds.grocery_stores_supermarkets": "élelmiszerboltok és szupermarketek",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "irodaszer- és papírboltok",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "irodaszer- és papírboltok",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "papírboltok",
 		// activity
 		"ByYou":                                    "általad",
@@ -1324,7 +1324,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "knygynai",
 		"ShopKinds.electronics_stores":          "elektronikos parduotuvės",
 		"ShopKinds.grocery_stores_supermarkets": "maisto prekių parduotuvės ir prekybos centrai",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "biuro reikmenų ir popieriaus parduotuvės",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "biuro reikmenų ir popieriaus parduotuvės",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "kanceliarinių prekių parduotuvės",
 		// activity
 		"ByYou":                                    "jūsų",
@@ -1497,7 +1497,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "grāmatnīcas",
 		"ShopKinds.electronics_stores":          "elektronikas veikali",
 		"ShopKinds.grocery_stores_supermarkets": "pārtikas veikali un lielveikali",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "biroja preču un papīra veikali",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "biroja preču un papīra veikali",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "kancelejas preču veikali",
 		// activity
 		"ByYou":                                    "no tavas puses",
@@ -1670,7 +1670,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "librării",
 		"ShopKinds.electronics_stores":          "magazine de electronice",
 		"ShopKinds.grocery_stores_supermarkets": "magazine alimentare și supermarketuri",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "magazine de birotică și hârtie",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "magazine de birotică și hârtie",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "papetării",
 		// activity
 		"ByYou":                                    "de dumneavoastră",
@@ -1843,7 +1843,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "kníhkupectvá",
 		"ShopKinds.electronics_stores":          "obchody s elektronikou",
 		"ShopKinds.grocery_stores_supermarkets": "potraviny a supermarkety",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "obchody s kancelárskymi potrebami a papierom",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "obchody s kancelárskymi potrebami a papierom",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "papiernictvá",
 		// activity
 		"ByYou":                                    "vami",
@@ -2016,7 +2016,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"ShopKinds.book_stores":                 "knjigarne",
 		"ShopKinds.electronics_stores":          "trgovine z elektroniko",
 		"ShopKinds.grocery_stores_supermarkets": "trgovine z živili in supermarketi",
-		"ShopKinds.stationery_office_supplies_printing_and_writing_paper": "trgovine s pisarniškim materialom in papirjem",
+		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "trgovine s pisarniškim materialom in papirjem",
 		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "papirnice",
 		// activity
 		"ByYou":                                    "z vaše strani",

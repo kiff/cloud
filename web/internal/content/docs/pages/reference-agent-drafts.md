@@ -97,7 +97,9 @@ for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
 - **A tool that pays a shop's checkout** (`browse_pay`) has a `purchase` in
   its rule, and no other tool does: `{"currency": "EUR", "ways":
   ["card_on_page"], "categories": [...]}`, the ways to pay in the person's
-  order and the kinds of shop. Its limits are `sum(total)` over `each`,
+  order and the kinds of shop, 1 to 20 of the 42 that KIFF has, by the card
+  issuer's codes; a kind it hasn't is refused, and the answer's `can` lists
+  them all. Its limits are `sum(total)` over `each`,
   `calendar_day`, `rolling_7d` or `rolling_30d`, and `count` over
   `calendar_day` or `rolling_1h`. One Card
   buys for an agent. **Every purchase asks,** whatever `each_call` says, and
