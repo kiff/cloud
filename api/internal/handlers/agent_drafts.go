@@ -1127,6 +1127,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 	}
 	if len(cards) == 0 {
+		h.withWhatChanges(r, tenantID, d, v, drafted, len(cards), domains, titles, classes, unproved)
 		if picks != nil {
 			return v, picks.missing(nil)
 		}
@@ -1220,6 +1221,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	}
 	withTerms(v, drawn, terms)
 	withTermsByCard(v, shownCards, terms)
+	h.withWhatChanges(r, tenantID, d, v, drafted, len(cards), domains, titles, classes, unproved)
 	if picks != nil {
 		return v, picks.missing(picked)
 	}
