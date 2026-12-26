@@ -92,7 +92,7 @@ func (s *Store) unsettledBefore(ctx context.Context, q Querier, c Case) (*Unsett
 	}
 	var u Unsettled
 	err = q.QueryRow(ctx, `SELECT k.lease_holder, k.state = 'unknown' FROM purchase.cases k
-		WHERE k.tenant_id = $1 AND lower(k.body->'merchant'->>'site') = $2 AND k.livemode = $3 AND k.state IN ('executing', 'unknown') AND k.case_id <> $4
+		WHERE k.tenant_id = $1 AND lower(k.body->'merchant'->>'site') = $2 AND k.livemode = $3 AND k.state IN ('executing', 'unknown') AND k.updated_at > now() - interval '24 hours' AND k.case_id <> $4
 		  AND (SELECT jsonb_agg(jsonb_build_object('name', l->'name', 'quantity', l->'quantity') ORDER BY l->>'name', l->>'quantity') FROM jsonb_array_elements(k.body->'lines') l)
 		    = (SELECT jsonb_agg(l ORDER BY l->>'name', l->>'quantity') FROM jsonb_array_elements($5::jsonb) l)
 		ORDER BY k.state = 'executing' DESC, k.updated_at DESC, k.case_id LIMIT 1`,
