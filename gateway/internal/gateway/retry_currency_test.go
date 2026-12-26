@@ -43,3 +43,39 @@ func TestAnApprovedPaymentSentAgainKeepsItsCurrency(t *testing.T) {
 		t.Fatalf("sent %d times, want once", r.tool.count())
 	}
 }
+
+// Invariant: a refund sent again after its owner's yes tells KIFF its charge's currency, as when it was held
+// Category: money
+// Attack: a refund held past a day's total is approved; sent again, KIFF isn't told the currency that its case read
+// Refused: both decisions carry it, and the refund is made once
+func TestAnApprovedRefundSentAgainKeepsItsCurrency(t *testing.T) {
+	r := newRefundRig(t)
+	refund := governedRefund
+	refund.AmountUnit = "EUR"
+	r.gw.Catalog = catalog{refund, readTool("get_account"), readTool("get_charge"), readTool("list_refunds")}
+	r.proc.charges["ch_1"] = 500000
+	told := func(when string) {
+		t.Helper()
+		seen := 0
+		for _, p := range r.api.params {
+			if p["amount_eur"] == nil {
+				continue // the case's own reads
+			}
+			seen++
+			if p[gateway.AmountCurrencyParam] != "EUR" {
+				t.Errorf("%s, KIFF was told the currency %v, want EUR", when, p[gateway.AmountCurrencyParam])
+			}
+		}
+		if seen != 1 {
+			t.Fatalf("%s: %d refunds decided", when, seen)
+		}
+	}
+	r.call(t, "agent-key", caseCall(5000, "ticket-7", "op-1"))
+	told("held")
+	r.api.approveAll()
+	r.call(t, "agent-key", caseCall(5000, "ticket-7", "op-1"))
+	told("sent again after the yes")
+	if r.proc.refundWrites() != 1 {
+		t.Fatalf("%d writes, want one", r.proc.refundWrites())
+	}
+}
