@@ -125,6 +125,38 @@ func TestALateClaimPastTheFirstCodeRevokesTheOrphan(t *testing.T) {
 	}
 }
 
+// Invariant: a computer whose claim came in the minute after a last-second yes, and whose answer was lost, still finishes its pairing with its next code
+// Category: authority
+// Attack: a key copied off the computer claims a session for its device once that minute is over
+// Refused: already_paired with no session, and the device revoked
+func TestALateClaimHasTheMinuteTheYesGave(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		after time.Duration
+		code  int
+	}{{30 * time.Second, http.StatusOK}, {auth.ClaimAfterYes + time.Second, http.StatusConflict}} {
+		r := newPairRig(t)
+		first := r.qr()
+		r.now = r.now.Add(5*time.Minute - time.Second)
+		if code, out := r.approve(first); code != http.StatusCreated {
+			t.Fatalf("a yes one second before the end: %d %v", code, out)
+		}
+		yes := r.now
+		r.now = yes.Add(4 * time.Second)
+		if code, out := r.claim(first["nonce"].(string), r.pcDER, r.pcKey); code != http.StatusOK {
+			t.Fatalf("the claim whose answer is lost: %d %v", code, out)
+		}
+		r.now = yes.Add(c.after)
+		next := r.qr()
+		if code, out := r.approve(next); code != http.StatusOK || out["status"] != "already_paired" {
+			t.Fatalf("the next code's approve: %d %v", code, out)
+		}
+		if code, out := r.claim(next["nonce"].(string), r.pcDER, r.pcKey); code != c.code || (out["access_token"] != nil) != (c.code == http.StatusOK) {
+			t.Errorf("%s after the yes: %d %v, want %d", c.after, code, out, c.code)
+		}
+	}
+}
+
 // Invariant: only a claim proving the device's own key over this code's nonce finishes it; another key, another account or a removed approver gets nothing
 // Category: authority
 // Attack: someone who saw the QR claims with their own key, plants their own account's key, or claims after the approving phone was removed

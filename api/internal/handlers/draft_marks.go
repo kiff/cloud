@@ -114,6 +114,17 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": why})
 		return
 	}
+	if slices.Contains(missingOf(d), "deliver_to") {
+		stands, err := h.allStand(r, tenantID, d, cards)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "cards_unread", "message": "the account's Cards could not be read; try again"})
+			return
+		}
+		if stands {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": errNothingToSign, "message": "it's delivered there already, and nothing else changes; discard this draft"})
+			return
+		}
+	}
 	zone, refusal := h.newCardsZone(r, tenantID, body.TimeZone)
 	if refusal != nil {
 		writeJSON(w, refusal.status, refusal.body)

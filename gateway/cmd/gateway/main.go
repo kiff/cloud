@@ -376,12 +376,13 @@ func run(args []string) error {
 // forwardTimeout bounds one call to a tool (gateway.Gateway.ForwardTimeout);
 // drainTimeout is how long a stopping gateway lets the calls in flight
 // finish: a call forwarded the moment it's told to stop has its whole
-// forward, plus the margin its decide and its record take. systemd waits 90
+// forward, and a pay whose owner answered late has two, its checkout's read
+// and the pay, plus the margin their decides and their record take. systemd waits 90
 // seconds before it kills the process (scripts/systemd/kiff-gateway@.service
 // sets no stop timeout), so this has to stay inside it.
 const (
 	forwardTimeout = 30 * time.Second
-	drainTimeout   = forwardTimeout + 15*time.Second
+	drainTimeout   = 2*forwardTimeout + 15*time.Second
 )
 
 // serve runs srv on ln until ctx ends, then stops taking calls and waits,

@@ -135,6 +135,8 @@ type agentDraftBody struct {
 	Suggested *[]ruleMark `json:"suggested,omitempty"`
 	// DeliverTo is where what these rules buy is delivered, said on its owner's own session with suggested.
 	DeliverTo *contract.CardAddress `json:"deliver_to,omitempty"`
+	// Delivers is that its owner said where, and never where: an agent's key may send it, and the draft waits for the address.
+	Delivers bool `json:"delivers,omitempty"`
 	// TimeZone is where its person is ("Europe/Paris"), for the day its new Cards count by, said on their own session too.
 	TimeZone string `json:"time_zone,omitempty"`
 	// NoTools asks for an agent that holds no Card (kiff/agents#91): the

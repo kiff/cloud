@@ -245,6 +245,22 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		}
 	}
 
+	// How long a question of the Card that refuses would wait was kept on it from before, and rules that refuse say nothing of it: it's
+	// still what's in force, and nothing to sign.
+	kept := 0
+	for id := range inForce() {
+		if m, ok := cardIn(t, r, id); ok && m.OnExceed == mandate.OnExceedRefuse {
+			m.HoldExpiry = 2 * time.Hour
+			if err := r.store.Issue(t.Context(), m, "owner"); err != nil {
+				t.Fatal(err)
+			}
+			kept++
+		}
+	}
+	if code, out := post("/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "rules": all}); kept == 0 || code != http.StatusConflict || !strings.Contains(mustJSON(t, out), "nothing_to_sign") {
+		t.Errorf("the rules in force, with a wait kept on %d Cards: %d %v", kept, code, out)
+	}
+
 	// Drafted by the agent, it waits: the rules are kept as agreed, their digest is in the version signed, and drafted again it's
 	// the same draft. Taking a limit away takes the fingerprint, though nothing new is written.
 	looser := []any{map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{limit(20000, "calendar_day", "refused"), limit(90000, "rolling_7d", "refused")}},

@@ -92,11 +92,12 @@ func TestAStoppingGatewayWaitsNoLongerThanItsDrain(t *testing.T) {
 	}
 }
 
-// The drain covers a whole forward with a margin, and fits inside the time
+// The drain covers two whole forwards with a margin, and fits inside the time
 // systemd gives the unit to stop (90 seconds unless the unit sets its own).
 func TestTheDrainCoversAForwardAndFitsSystemdsStop(t *testing.T) {
-	if drainTimeout < forwardTimeout+10*time.Second {
-		t.Fatalf("drain %v doesn't cover a %v forward with a margin", drainTimeout, forwardTimeout)
+	// Two forwards: a pay answered late reads its checkout again, then pays.
+	if drainTimeout < 2*forwardTimeout+10*time.Second {
+		t.Fatalf("drain %v doesn't cover two forwards of %v with a margin", drainTimeout, forwardTimeout)
 	}
 	unit, err := os.ReadFile("../../../scripts/systemd/kiff-gateway@.service")
 	if err != nil {
