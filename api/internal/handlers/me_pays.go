@@ -10,6 +10,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // PayReader reads one pay as its own taf's runtime may (purchase.PostgresPayOutcomes).
@@ -21,18 +22,36 @@ type PayReader interface {
 // its grant's four-letter mark (profile.browserPayOp).
 var payTool = regexp.MustCompile(`^browse_pay(_[a-z0-9]{4})?$`)
 
-// payResponse is GET /v1/me/pays/{proposal}. It holds no amount, no shop and
-// nothing the call carried: only how it ended, whether the owner was asked,
-// for a done pay whether the money is captured or only authorized, and for a
-// pay not bought the step it ended at, when planque named one on the list.
+// payResponse is GET /v1/me/pays/{proposal}. It holds nothing the call
+// carried: only how it ended, whether the owner was asked, for a done pay
+// whether the money is captured or only authorized, with the sum and the shop,
+// and for a pay not bought the step it ended at, when planque named one on the
+// list.
 type payResponse struct {
 	Proposal string `json:"proposal"`
 	Status   string `json:"status"`
 	Asked    bool   `json:"asked"`
 	Money    string `json:"money,omitempty"`
+	// Paid stands beside a money, and only whole (purchase.PayStatus.Paid).
+	Paid *payPaid `json:"paid,omitempty"`
 	// Ended is, for a pay its case ended not bought, the step it ended at
 	// (purchase.PayStatus.Ended): a step's name from a fixed list, or absent.
 	Ended string `json:"ended,omitempty"`
+}
+
+// maxShopName is as much of a shop's name as is said, in characters.
+const maxShopName = 60
+
+// payPaid is how much went, in the currency's smallest unit with how many
+// decimals that has (250 and 2 for 2.50), by the card's own events, and at
+// which shop, by the name its order was drawn with. That came from the shop's
+// page, so it goes as a name and no more (words.Named): it's shown, and
+// nothing is decided by it.
+type payPaid struct {
+	Amount   int64  `json:"amount"`
+	Scale    int    `json:"scale"`
+	Currency string `json:"currency"`
+	Shop     string `json:"shop"`
 }
 
 // errNoPay is the one answer for a pay the key can't read: none by that id,
@@ -88,5 +107,11 @@ func (h *ControlsHandler) pay(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the pay couldn't be read; try again"})
 		return
 	}
-	writeJSON(w, http.StatusOK, payResponse{Proposal: proposal, Status: string(st.Status), Asked: st.Asked, Money: st.Money, Ended: st.Ended})
+	out := payResponse{Proposal: proposal, Status: string(st.Status), Asked: st.Asked, Money: st.Money, Ended: st.Ended}
+	if p := st.Paid; p != nil {
+		if shop := words.Named(p.Shop, maxShopName); shop != "" {
+			out.Paid = &payPaid{Amount: p.Total, Scale: purchase.Exponent(p.Currency), Currency: p.Currency, Shop: shop}
+		}
+	}
+	writeJSON(w, http.StatusOK, out)
 }

@@ -437,6 +437,11 @@ const (
 	envDeletionTafsURL    = "KIFF_DELETION_TAFS_URL"
 	envDeletionPlanqueURL = "KIFF_DELETION_PLANQUE_URL"
 
+	// A halt that a person lifted by their signature is told to tafs cloud,
+	// which holds a copy: the route the step
+	// goes to, https://<tafs cloud's API host>/v1/kiff-halt. Unset tells nobody.
+	envResumeTafsURL = "KIFF_RESUME_TAFS_URL"
+
 	// The keys the gateway's calls are verified with, "kid:base64url(pub),…"
 	// (gatewaysig): the one it signs with, and during a rotation the next or
 	// the last. Unset refuses every call in the gateway's domain.
@@ -737,6 +742,7 @@ func run() error {
 	}
 	kicks := newDeletionKicks()
 	startSweepExpired(ctx, pool, deletionReceivers(permitIssuer, logger), kicks, logger)
+	resumes := startTellResumes(ctx, pool, haltStore, permitIssuer, logger)
 
 	// Agent records. Same pattern: Postgres when there is a
 	// pool, in memory otherwise.
@@ -1522,6 +1528,7 @@ func run() error {
 		apiKeyStore:              apiKeyStore,
 		agentDrafts:              agentDrafts,
 		halts:                    haltStore,
+		resumed:                  resumes,
 		starts:                   startStore,
 		asks:                     askStore,
 		askHosts:                 askHosts,
@@ -1666,6 +1673,7 @@ type routerDeps struct {
 	// halts are the owner's halts, and planques the planques that confirm
 	// them.
 	halts    halts.Store
+	resumed  func() // told of each halt lifted (startTellResumes)
 	starts   starts.Store
 	planques halts.Confirmer
 	// asks are the computers' asks to their phones, and askHosts the hosts
@@ -1858,6 +1866,11 @@ func newRouter(deps routerDeps) http.Handler {
 		// A dashboard deletion's receivers read the account's state with KIFF's own step for it.
 		if deps.tenantStore != nil {
 			mux.Handle("GET "+handlers.DeletionStepsPath, handlers.DeletionSteps{Tenants: deps.tenantStore, Iss: deps.permitIssuer.Iss,
+				Keys: append([]permit.PublicKey{deps.permitIssuer.Key.Public()}, deps.permitIssuer.Others...)})
+		}
+		// Told that a halt was lifted, tafs cloud reads where it stands with KIFF's own step for it.
+		if deps.halts != nil {
+			mux.Handle("GET "+handlers.ResumeStepsPath, handlers.ResumeSteps{Halts: deps.halts, Iss: deps.permitIssuer.Iss,
 				Keys: append([]permit.PublicKey{deps.permitIssuer.Key.Public()}, deps.permitIssuer.Others...)})
 		}
 	}
@@ -2471,7 +2484,7 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		if deps.halts != nil {
 			propOpts = append(propOpts, handlers.WithProposalsHalts(deps.halts))
-			haltsHandler := handlers.NewHaltsHandler(deps.halts, deps.planques, deps.receiptStore, deps.logger).WithWindows(deps.windows)
+			haltsHandler := handlers.NewHaltsHandler(deps.halts, deps.planques, deps.receiptStore, deps.logger).WithWindows(deps.windows).WithResumed(deps.resumed)
 			haltsHandler.Register(authed)
 			// "Report this payment": halts the payment's taf, through the same halt.
 			if calls := callsReader(deps.decisionsReader); calls != nil && deps.payReports != nil && deps.receiptStore != nil && deps.pool != nil {
@@ -4599,6 +4612,57 @@ func startDeletionSteps(ctx context.Context, pool *pgxpool.Pool, receivers []ten
 			}
 		}
 	}()
+}
+
+// tellResumesEvery is how long after tafs cloud didn't take a resume's word
+// it's sent again.
+const tellResumesEvery = time.Minute
+
+// startTellResumes sends tafs cloud the word of each resume it's owed
+// (halts.TellOwed): when the function it returns is called, right after a
+// resume is stored, and every tellResumesEvery, on one API at a time. With no
+// address, or no permit key to sign with, nobody is told.
+func startTellResumes(ctx context.Context, pool *pgxpool.Pool, store halts.Store, issuer *permit.Issuer, logger *slog.Logger) func() {
+	url := strings.TrimSpace(os.Getenv(envResumeTafsURL))
+	if url == "" || pool == nil {
+		return nil
+	}
+	if issuer == nil {
+		logger.Warn("resumes: nobody is told without the permit key")
+		return nil
+	}
+	to := halts.TafsCloud{URL: url, Key: &issuer.Key, Iss: issuer.Iss}
+	kick := make(chan struct{}, 1)
+	go func() {
+		t := time.NewTicker(tellResumesEvery)
+		defer t.Stop()
+		for {
+			onceAcross(ctx, pool, "kiff.resumes", logger, func() {
+				if _, err := halts.TellOwed(ctx, store, to, time.Now().UTC(), func(h halts.Halt, err error) {
+					attrs := []any{slog.String("tenant", h.TenantID), slog.String("agent", h.AgentID)}
+					if err != nil {
+						logger.Error("resumes: tafs cloud didn't take one; it's sent again", append(attrs, slog.String("err", err.Error()))...)
+						return
+					}
+					logger.Info("resumes: told", attrs...)
+				}); err != nil {
+					logger.Error("resumes: failed", slog.String("err", err.Error()))
+				}
+			})
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+			case <-kick:
+			}
+		}
+	}()
+	return func() {
+		select {
+		case kick <- struct{}{}:
+		default: // one is on its way already
+		}
+	}
 }
 
 // startPrune prunes the accounts in envPruneTenants every hour, the first

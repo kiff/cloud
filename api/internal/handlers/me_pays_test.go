@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -62,7 +63,7 @@ func getPay(t *testing.T, h http.Handler, id string) (int, string) {
 
 var buyerKey = auth.Identity{Tenant: "t1", Subject: "agent_buyer", AgentID: "agent_buyer", APIKey: true, Method: auth.MethodAPIKey}
 
-// Invariant: a taf's key reads only its own pays, and only how each ended: no amount, no shop, nothing the call carried
+// Invariant: a taf's key reads only its own pays, and only how each ended, with what was paid: nothing the call carried
 // Category: authz
 // Attack: a taf's key reads another taf's pay, another account's, or a call that isn't a pay, by guessing its id;
 // or learns from the answer which of those it was
@@ -129,6 +130,35 @@ func TestPays_ANotBoughtPayAnswersItsStep(t *testing.T) {
 	}
 	if code, body := getPay(t, h, "p-pay-marked"); code != 200 || body != `{"proposal":"p-pay-marked","status":"refused_by_tool","asked":false}`+"\n" {
 		t.Fatalf("not bought, no step: %d %s", code, body)
+	}
+}
+
+// Invariant: what was paid stands beside a money, in the currency's own decimals
+// Category: money
+// Attack: 250 read as 250 euros, or 500 yen as 5
+// Refused: the sum goes with how many decimals it has, and a pay with none says no sum
+func TestPays_ADonePayAnswersWhatWasPaid(t *testing.T) {
+	t.Parallel()
+	pays := &fakePays{pays: map[string]purchase.PayStatus{
+		"p-pay":        {Status: tooloutcome.Done, Money: purchase.PayCaptured, Paid: &purchase.Paid{Shop: "Test Pens", Currency: "EUR", Total: 250}},
+		"p-pay-marked": {Status: tooloutcome.Done, Money: purchase.PayAuthorized, Paid: &purchase.Paid{Shop: "Pen Tei", Currency: "JPY", Total: 500}},
+	}}
+	h := paysRig(t, pays, buyerKey)
+	for id, want := range map[string]string{
+		"p-pay":        `{"proposal":"p-pay","status":"done","asked":false,"money":"captured","paid":{"amount":250,"scale":2,"currency":"EUR","shop":"Test Pens"}}`,
+		"p-pay-marked": `{"proposal":"p-pay-marked","status":"done","asked":false,"money":"authorized","paid":{"amount":500,"scale":0,"currency":"JPY","shop":"Pen Tei"}}`,
+	} {
+		if code, body := getPay(t, h, id); code != 200 || body != want+"\n" {
+			t.Errorf("%s: %d %s", id, code, body)
+		}
+	}
+	// A shop's page names it: as a name, on one line, or not at all.
+	for shop, want := range map[string]string{"Test\n\u202ePens\" (https://a.example)": `"shop":"Test Pens https //a.example"`, "\u200b": "",
+		strings.Repeat("a", 90): `"shop":"` + strings.Repeat("a", 59) + `…"`} {
+		pays.pays["p-pay"] = purchase.PayStatus{Status: tooloutcome.Done, Money: purchase.PayCaptured, Paid: &purchase.Paid{Shop: shop, Currency: "EUR", Total: 250}}
+		if _, body := getPay(t, h, "p-pay"); strings.Contains(body, `"paid"`) != (want != "") || !strings.Contains(body, want) || !strings.Contains(body, `"money":"captured"`) {
+			t.Errorf("%q: %s", shop, body)
+		}
 	}
 }
 

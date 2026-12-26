@@ -156,14 +156,22 @@ func (s *Store) Settlement(ctx context.Context, tenant, caseID string, version i
 }
 
 // MoneyOf reads a case's money status, its latest version's, as Settlement
-// does (CaseMoney).
-func (s *Store) MoneyOf(ctx context.Context, tenant, caseID string) (string, error) {
+// does (CaseMoney), and what was paid: the captured sum once there is one,
+// before it the authorized one, by the card's own events.
+func (s *Store) MoneyOf(ctx context.Context, tenant, caseID string) (string, Paid, error) {
 	r, err := s.Latest(ctx, tenant, caseID)
 	if err != nil {
-		return "", err
+		return "", Paid{}, err
 	}
 	out, err := s.Settlement(ctx, tenant, caseID, r.Case.Version)
-	return out.Money, err
+	if err != nil {
+		return "", Paid{}, err
+	}
+	total := out.Captured
+	if total == 0 {
+		total = out.Authorized
+	}
+	return out.Money, Paid{Shop: r.Case.Merchant.Name, Currency: r.Case.Currency, Total: total}, nil
 }
 
 func settleIn(ctx context.Context, tx pgx.Tx, c Case) (Settlement, error) {

@@ -352,6 +352,9 @@ jobs:
       # and an account deleted from the dashboard is erased at KIFF only.
       KIFF_DELETION_TAFS_URL: ${{ vars.KIFF_DELETION_TAFS_URL }}
       KIFF_DELETION_PLANQUE_URL: ${{ vars.KIFF_DELETION_PLANQUE_URL }}
+      # Where KIFF says that a person lifted a halt (docs/a-halt-has-one-keeper.md): tafs cloud's /v1/kiff-halt, an
+      # https URL. Unset or "-": nobody is told, and the app that asked tells tafs cloud itself, as before.
+      KIFF_RESUME_TAFS_URL: ${{ vars.KIFF_RESUME_TAFS_URL }}
       # Purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS (a secret: it names accounts) names
       # the accounts they're on for, or "all" (live phase only); deploy.sh refuses purchases on without it, in either
       # phase. The issuing endpoints' secrets and the accounts' issuing accounts are fields of KIFF's one secret.

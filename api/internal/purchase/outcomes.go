@@ -137,14 +137,16 @@ func (p PayOutcomes) casesOf(ctx context.Context, tenantID string, done []string
 // PayStatus is one pay as its own taf's runtime may read it (GET
 // /v1/me/pays/{proposal}): how it ended, as Activity shows it; whether KIFF
 // asked the owner "Did this happen?"; and, once done, whether the money on
-// the purchase card is captured or only authorized. It holds no amount and
-// no shop.
+// the purchase card is captured or only authorized, with the sum and the shop.
 type PayStatus struct {
 	Status tooloutcome.Status
 	Asked  bool
 	// Money is PayCaptured, PayAuthorized or PayDiffers for a done pay
 	// whose case's money says so; "" otherwise, which says none of them.
 	Money string
+	// Paid is, beside a Money, how much and at which shop, as its order was
+	// drawn: nil where KIFF can't say all of it.
+	Paid *Paid
 	// Ended is, for a pay its case ended not bought, the step planque's pay
 	// task named (contract's list); "" for any other pay, any other reason,
 	// or none. It's read on the same row as the status, never instead of it.
@@ -166,10 +168,10 @@ const (
 	PayDiffers = "differs"
 )
 
-// CaseMoney reads a case's money as KIFF settled it from the card's events.
-// Store is one (MoneyOf).
+// CaseMoney reads a case's money as KIFF settled it from the card's events,
+// and what was paid. Store is one (MoneyOf).
 type CaseMoney interface {
-	MoneyOf(ctx context.Context, tenant, caseID string) (string, error)
+	MoneyOf(ctx context.Context, tenant, caseID string) (string, Paid, error)
 }
 
 // Pay reads one call as a pay. A call with no outcome yet is sending:
@@ -210,11 +212,14 @@ func (p PayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayS
 	if !ok {
 		return st, nil
 	}
-	money, err := m.MoneyOf(ctx, tenantID, caseID)
+	money, paid, err := m.MoneyOf(ctx, tenantID, caseID)
 	if err != nil {
 		return PayStatus{}, err
 	}
 	st.Money = payMoney(money)
+	if st.Money != "" && paid.Total > 0 && paid.Shop != "" && Exponent(paid.Currency) >= 0 {
+		st.Paid = &paid
+	}
 	return st, nil
 }
 
