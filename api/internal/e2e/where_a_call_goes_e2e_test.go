@@ -26,7 +26,7 @@ func TestACallOnAPersonsKeyRunsByWhereItGoes(t *testing.T) {
 			tool["calls"] = map[string]any{"address": "mcp.stripe.com", "tool": "stripe_api_write", "operation": op[1]}
 		}
 	}, look{"PostCustomers", "customer", email}, look{"PostInvoices", "draft", customer}, look{"PostInvoices", "draft_unheld", customer},
-		look{"PostCustomers", "customer_further", email}, look{"PostCustomers", "customer_unsaid", email}, look{"stripe_api_write", "signed_draft", `"customer":{"type":"string"}`}, look{"stripe_api_write", "signed_pay", `"customer":{"type":"string"}`})
+		look{"PostCustomers", "customer_further", email}, look{"PostCustomers", "customer_unsaid", email}, look{"stripe_api_write", "signed_draft", customer + `,"stripe_api_operation_id":{"type":"string"}`}, look{"stripe_api_write", "signed_pay", customer + `,"stripe_api_operation_id":{"type":"string"}`})
 	args := func(action string) map[string]any {
 		if !strings.HasPrefix(action, "customer") {
 			return map[string]any{"customer": "cus_1"}
