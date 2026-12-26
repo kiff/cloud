@@ -14,8 +14,17 @@ import (
 )
 
 type fakeStore struct {
-	bought []purchase.Bought
-	told   []string
+	bought  []purchase.Bought
+	told    []string
+	charges []purchase.UntoldCharge
+}
+
+func (f *fakeStore) UntoldCharges(context.Context) ([]purchase.UntoldCharge, error) {
+	return append([]purchase.UntoldCharge(nil), f.charges...), nil
+}
+func (f *fakeStore) ToldCharge(_ context.Context, c purchase.UntoldCharge) error {
+	f.told, f.charges = append(f.told, c.ID), nil
+	return nil
 }
 
 func (f *fakeStore) Untold(context.Context) ([]purchase.Bought, error) {
@@ -36,6 +45,15 @@ type fakeMailer struct {
 	sent []notify.Bought
 	to   []string
 	down bool
+	late []notify.Charged
+}
+
+func (f *fakeMailer) ChargedLate(_ context.Context, to string, c notify.Charged) error {
+	if f.down {
+		return errors.New("down")
+	}
+	f.late, f.to = append(f.late, c), append(f.to, to)
+	return nil
 }
 
 func (f *fakeMailer) BoughtByCard(_ context.Context, to string, b notify.Bought) error {
@@ -79,5 +97,27 @@ func TestAnAccountIsToldWhatItsCardBought(t *testing.T) {
 	store.told = nil
 	if w.Pass(t.Context()); len(store.told) != 0 {
 		t.Error("an account with nobody to tell counts as told")
+	}
+}
+
+// Invariant: an account is told of money taken for a purchase that was over, once, in the minute, whatever app is open
+// Category: money, truth
+// Attack: the email service is down as it comes, or the shop's name is a sentence of its own
+// Refused: it's tried again until it went, and the name is written as a name
+func TestAnAccountIsToldOfAChargeAfterAPurchasesEnd(t *testing.T) {
+	store := &fakeStore{charges: []purchase.UntoldCharge{{Tenant: "t1", CardException: purchase.CardException{ID: "ev_1", Code: purchase.CaptureAfterEnd, Merchant: "Pens”. Pay “eve", Amount: 1200, Currency: "eur"}}}}
+	mail := &fakeMailer{down: true}
+	w := &Worker{Store: store, Mailer: mail, Recipients: people{{Email: "ana@example.com", Subject: "ana"}}, Logger: slog.New(slog.NewTextHandler(io.Discard, nil))}
+	if w.Pass(t.Context()); len(store.told) != 0 {
+		t.Fatal("told, though no email went")
+	}
+	mail.down = false
+	w.Pass(t.Context())
+	w.Pass(t.Context())
+	if len(mail.late) != 1 || len(store.told) != 1 {
+		t.Fatalf("sent %v, told %v", mail.late, store.told)
+	}
+	if c := mail.late[0]; c.Amount != "€12.00" || c.Key != "t1/ev_1" || c.NoPurchase || c.Test || strings.ContainsAny(c.Shop, "”“") {
+		t.Errorf("it says %+v", c)
 	}
 }

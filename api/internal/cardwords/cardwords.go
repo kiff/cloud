@@ -1085,6 +1085,16 @@ func KnownWindow(window string) bool {
 	return ok
 }
 
+// CallsADay is how often a tool may be called in a day, and what happens past it, as a Card's own lines say it: "500 calls a
+// day, then it's refused".
+func CallsADay(n int64, asks bool, w *words.Words) string {
+	then := w.ThenRefused
+	if asks {
+		then = w.ThenAsks
+	}
+	return w.CallCount(n) + " " + w.WindowCount[string(mandate.WindowCalendarDay)] + then
+}
+
 // Name is what the owner reads for an action: its tool's title, else the
 // action in words.
 func Name(action, title string) string {

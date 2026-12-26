@@ -137,6 +137,16 @@ func TestPays_ANotBoughtPayAnswersItsStep(t *testing.T) {
 // Category: money
 // Attack: 250 read as 250 euros, or 500 yen as 5
 // Refused: the sum goes with how many decimals it has, and a pay with none says no sum
+func TestPays_APayWithNothingBoughtSaysWhatWasTakenAllTheSame(t *testing.T) {
+	t.Parallel()
+	pays := &fakePays{pays: map[string]purchase.PayStatus{"p-pay": {Status: tooloutcome.RefusedByTool, Ended: "checkout_changed",
+		Charged: &tooloutcome.Charge{Amount: 1200, Scale: 2, Currency: "EUR", Shop: "Test Pens"}}}}
+	code, body := getPay(t, paysRig(t, pays, buyerKey), "p-pay")
+	if want := `"charged":{"amount":1200,"scale":2,"currency":"EUR","shop":"Test Pens"},"charged_words":"Test Pens charged €12.00 after this purchase was over."`; code != http.StatusOK || !strings.Contains(body, want) {
+		t.Errorf("%d %s", code, body)
+	}
+}
+
 func TestPays_ADonePayAnswersWhatWasPaid(t *testing.T) {
 	t.Parallel()
 	pays := &fakePays{pays: map[string]purchase.PayStatus{

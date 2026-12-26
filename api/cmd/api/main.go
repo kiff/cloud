@@ -5013,6 +5013,7 @@ func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
 	return func(h *handlers.MandatesHandler) {
 		handlers.WithMandatesPurchaseHolds(store)(h)
 		handlers.WithMandatesAloneStops(store)(h)
+		handlers.WithMandatesChargeResumes(store)(h)
 	}
 }
 

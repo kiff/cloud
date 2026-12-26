@@ -378,11 +378,11 @@ type MePurchases struct {
 	// itself, up to its figure and inside its total. [] is none: each
 	// purchase asks.
 	CardPays []string `json:"card_pays"`
-	// Exceptions are the captures the owner must see that no purchase's
-	// outcome shows, each pausing buying until the owner resumes it: codes
-	// and facts, never words (purchase.CardException). [] when there are
-	// none; absent when they couldn't be read, which is never "none".
-	Exceptions *[]purchase.CardException `json:"exceptions,omitempty"`
+	// Exceptions are the charges the owner must see, each pausing buying
+	// until the owner resumes it: the facts, and KIFF's words for them in the
+	// reader's language (chargeView). [] when there are none; absent when
+	// they couldn't be read, which is never "none".
+	Exceptions *[]chargeView `json:"exceptions,omitempty"`
 }
 
 func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
@@ -516,7 +516,12 @@ func (h *MeHandler) purchasesOf(r *http.Request, id auth.Identity) *MePurchases 
 		out.CardPays = append(out.CardPays, h.cardPays(tenant)...)
 	}
 	if x, ok := h.cardExceptionsFor(r.Context(), id); ok {
-		out.Exceptions = &x
+		lang := replyLanguage(r)
+		said := make([]chargeView, 0, len(x))
+		for _, c := range x {
+			said = append(said, chargeViewOf(c, lang))
+		}
+		out.Exceptions = &said
 	}
 	return out
 }

@@ -73,7 +73,7 @@ func (p PayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs 
 		}
 	}
 	if len(done) == 0 {
-		return found, nil
+		return found, p.charged(ctx, tenantID, found)
 	}
 	sort.Strings(done)
 	caseOf, err := p.casesOf(ctx, tenantID, done)
@@ -97,7 +97,7 @@ func (p PayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs 
 			found[id] = caseOutcome(found[id], state)
 		}
 	}
-	return found, nil
+	return found, p.charged(ctx, tenantID, found)
 }
 
 // casesOf is the case each of the done calls ids executes: the one its lease
@@ -151,6 +151,8 @@ type PayStatus struct {
 	// task named (contract's list); "" for any other pay, any other reason,
 	// or none. It's read on the same row as the status, never instead of it.
 	Ended string
+	// Charged is what was taken all the same for a pay that ended with nothing bought, or nil.
+	Charged *tooloutcome.Charge
 }
 
 // CaseEnded reads why a case ended with nothing bought: its latest version's
@@ -186,7 +188,7 @@ func (p PayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayS
 	if !ok {
 		return PayStatus{Status: tooloutcome.Sending}, nil
 	}
-	st := PayStatus{Status: o.Status, Asked: o.Status == tooloutcome.Unknown}
+	st := PayStatus{Status: o.Status, Asked: o.Status == tooloutcome.Unknown, Charged: o.Charged}
 	if p.Cases != nil && o.Status == tooloutcome.RefusedByTool && o.RefusedBy == RefusedByPurchase {
 		return p.notBought(ctx, tenantID, proposalID, st)
 	}
