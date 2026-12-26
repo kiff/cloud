@@ -5,5 +5,341 @@
   "ids": "ID numbers",
   "bank": "bank details",
   "health": "health information"
+ },
+ "ar": {
+  "line": "يقرأ %s لأشخاص آخرين",
+  "pay": "الرواتب",
+  "ids": "أرقام الهوية",
+  "bank": "البيانات المصرفية",
+  "health": "المعلومات الصحية"
+ },
+ "az": {
+  "line": "Başqalarının %s oxuyur",
+  "pay": "maaşını",
+  "ids": "şəxsiyyət nömrələrini",
+  "bank": "bank məlumatlarını",
+  "health": "sağlamlıq məlumatlarını"
+ },
+ "bg": {
+  "line": "Чете %s на други хора",
+  "pay": "заплатите",
+  "ids": "номерата на документи",
+  "bank": "банковите данни",
+  "health": "здравната информация"
+ },
+ "bn": {
+  "line": "অন্যদের %s পড়ে",
+  "pay": "বেতন",
+  "ids": "পরিচয় নম্বর",
+  "bank": "ব্যাংকের তথ্য",
+  "health": "স্বাস্থ্য তথ্য"
+ },
+ "ca": {
+  "line": "Llegeix %s d'altres persones",
+  "pay": "el sou",
+  "ids": "els números d'identificació",
+  "bank": "les dades bancàries",
+  "health": "la informació de salut"
+ },
+ "cs": {
+  "line": "Čte %s jiných lidí",
+  "pay": "mzdu",
+  "ids": "čísla dokladů",
+  "bank": "bankovní údaje",
+  "health": "zdravotní informace"
+ },
+ "de": {
+  "line": "Liest %s anderer Personen",
+  "pay": "Gehaltsdaten",
+  "ids": "Ausweisnummern",
+  "bank": "Bankdaten",
+  "health": "Gesundheitsdaten"
+ },
+ "dv": {
+  "line": "އެހެން މީހުންގެ %s ކިޔައެވެ",
+  "pay": "މުސާރަ",
+  "ids": "އައިޑީ ނަންބަރު",
+  "bank": "ބޭންކް މަޢުލޫމާތު",
+  "health": "ސިއްޙީ މަޢުލޫމާތު"
+ },
+ "dz": {
+  "line": "མི་གཞན་གྱི་ %s ལྷགཔ་ཨིན།",
+  "pay": "གླ་ཆ་",
+  "ids": "ངོ་རྟགས་ཨང་",
+  "bank": "དངུལ་ཁང་གི་གནད་སྡུད་",
+  "health": "འཕྲོད་བསྟེན་གྱི་བརྡ་དོན་"
+ },
+ "el": {
+  "line": "Διαβάζει %s άλλων ατόμων",
+  "pay": "τις αποδοχές",
+  "ids": "τους αριθμούς ταυτότητας",
+  "bank": "τα τραπεζικά στοιχεία",
+  "health": "τις πληροφορίες υγείας"
+ },
+ "es": {
+  "line": "Lee %s de otras personas",
+  "pay": "el sueldo",
+  "ids": "los números de identificación",
+  "bank": "los datos bancarios",
+  "health": "la información de salud"
+ },
+ "et": {
+  "line": "Loeb teiste inimeste %s",
+  "pay": "palgaandmeid",
+  "ids": "isikukoode",
+  "bank": "pangaandmeid",
+  "health": "terviseandmeid"
+ },
+ "fr": {
+  "line": "Lit %s d'autres personnes",
+  "pay": "le salaire",
+  "ids": "les numéros d'identité",
+  "bank": "les coordonnées bancaires",
+  "health": "les informations de santé"
+ },
+ "he": {
+  "line": "קורא %s של אנשים אחרים",
+  "pay": "את השכר",
+  "ids": "את מספרי הזהות",
+  "bank": "את פרטי הבנק",
+  "health": "את המידע הרפואי"
+ },
+ "hi": {
+  "line": "दूसरों की %s पढ़ता है",
+  "pay": "वेतन जानकारी",
+  "ids": "पहचान संख्याएँ",
+  "bank": "बैंक जानकारी",
+  "health": "स्वास्थ्य जानकारी"
+ },
+ "hr": {
+  "line": "Čita %s drugih ljudi",
+  "pay": "plaće",
+  "ids": "identifikacijske brojeve",
+  "bank": "bankovne podatke",
+  "health": "zdravstvene podatke"
+ },
+ "hu": {
+  "line": "Mások %s olvassa",
+  "pay": "fizetését",
+  "ids": "azonosítószámait",
+  "bank": "banki adatait",
+  "health": "egészségügyi adatait"
+ },
+ "hy": {
+  "line": "Կարդում է այլ մարդկանց %s",
+  "pay": "աշխատավարձը",
+  "ids": "անձնագրային համարները",
+  "bank": "բանկային տվյալները",
+  "health": "առողջական տեղեկությունները"
+ },
+ "id": {
+  "line": "Membaca %s orang lain",
+  "pay": "gaji",
+  "ids": "nomor identitas",
+  "bank": "data bank",
+  "health": "informasi kesehatan"
+ },
+ "it": {
+  "line": "Legge %s di altre persone",
+  "pay": "la retribuzione",
+  "ids": "i numeri di documento",
+  "bank": "i dati bancari",
+  "health": "le informazioni sanitarie"
+ },
+ "ja": {
+  "line": "他の人の%sを読み取ります",
+  "pay": "給与",
+  "ids": "ID番号",
+  "bank": "銀行情報",
+  "health": "健康情報"
+ },
+ "ka": {
+  "line": "კითხულობს სხვების %s",
+  "pay": "ხელფასს",
+  "ids": "პირად ნომრებს",
+  "bank": "საბანკო მონაცემებს",
+  "health": "ჯანმრთელობის ინფორმაციას"
+ },
+ "km": {
+  "line": "អាន%sរបស់អ្នកដទៃ",
+  "pay": "ប្រាក់ខែ",
+  "ids": "លេខអត្តសញ្ញាណ",
+  "bank": "ព័ត៌មានធនាគារ",
+  "health": "ព័ត៌មានសុខភាព"
+ },
+ "ko": {
+  "line": "다른 사람의 %s을(를) 읽습니다",
+  "pay": "급여",
+  "ids": "신분증 번호",
+  "bank": "은행 정보",
+  "health": "건강 정보"
+ },
+ "lo": {
+  "line": "ອ່ານ%sຂອງຄົນອື່ນ",
+  "pay": "ເງິນເດືອນ",
+  "ids": "ເລກບັດປະຈຳຕົວ",
+  "bank": "ຂໍ້ມູນທະນາຄານ",
+  "health": "ຂໍ້ມູນສຸຂະພາບ"
+ },
+ "lt": {
+  "line": "Skaito kitų žmonių %s",
+  "pay": "darbo užmokestį",
+  "ids": "asmens kodus",
+  "bank": "banko duomenis",
+  "health": "sveikatos informaciją"
+ },
+ "lv": {
+  "line": "Lasa citu cilvēku %s",
+  "pay": "algu",
+  "ids": "personas kodus",
+  "bank": "bankas datus",
+  "health": "veselības informāciju"
+ },
+ "mk": {
+  "line": "Чита %s на други луѓе",
+  "pay": "плати",
+  "ids": "лични броеви",
+  "bank": "банкарски податоци",
+  "health": "здравствени информации"
+ },
+ "mn": {
+  "line": "Бусдын %s уншина",
+  "pay": "цалинг",
+  "ids": "регистрийн дугаарыг",
+  "bank": "банкны мэдээллийг",
+  "health": "эрүүл мэндийн мэдээллийг"
+ },
+ "ne": {
+  "line": "अरूको %s पढ्छ",
+  "pay": "तलब",
+  "ids": "परिचय नम्बर",
+  "bank": "बैंक विवरण",
+  "health": "स्वास्थ्य जानकारी"
+ },
+ "nl": {
+  "line": "Leest %s van anderen",
+  "pay": "het salaris",
+  "ids": "de identiteitsnummers",
+  "bank": "de bankgegevens",
+  "health": "de gezondheidsgegevens"
+ },
+ "pl": {
+  "line": "Odczytuje %s innych osób",
+  "pay": "wynagrodzenie",
+  "ids": "numery dokumentów",
+  "bank": "dane bankowe",
+  "health": "informacje o zdrowiu"
+ },
+ "pt": {
+  "line": "Lê %s de outras pessoas",
+  "pay": "o salário",
+  "ids": "os números de identificação",
+  "bank": "os dados bancários",
+  "health": "as informações de saúde"
+ },
+ "pt-BR": {
+  "line": "Lê %s de outras pessoas",
+  "pay": "o salário",
+  "ids": "os números de identificação",
+  "bank": "os dados bancários",
+  "health": "as informações de saúde"
+ },
+ "ro": {
+  "line": "Citește %s altor persoane",
+  "pay": "salariul",
+  "ids": "numerele de identificare",
+  "bank": "datele bancare",
+  "health": "informațiile medicale"
+ },
+ "si": {
+  "line": "වෙනත් අයගේ %s කියවයි",
+  "pay": "වැටුප්",
+  "ids": "හැඳුනුම් අංක",
+  "bank": "බැංකු විස්තර",
+  "health": "සෞඛ්‍ය තොරතුරු"
+ },
+ "sk": {
+  "line": "Číta %s iných ľudí",
+  "pay": "mzdu",
+  "ids": "čísla dokladov",
+  "bank": "bankové údaje",
+  "health": "zdravotné informácie"
+ },
+ "sl": {
+  "line": "Bere %s drugih ljudi",
+  "pay": "plače",
+  "ids": "identifikacijske številke",
+  "bank": "bančne podatke",
+  "health": "zdravstvene podatke"
+ },
+ "sq": {
+  "line": "Lexon %s e të tjerëve",
+  "pay": "pagën",
+  "ids": "numrat e identitetit",
+  "bank": "të dhënat bankare",
+  "health": "informacionin shëndetësor"
+ },
+ "sr": {
+  "line": "Čita %s drugih ljudi",
+  "pay": "plate",
+  "ids": "identifikacione brojeve",
+  "bank": "bankovne podatke",
+  "health": "zdravstvene podatke"
+ },
+ "ta": {
+  "line": "மற்றவர்களின் %s படிக்கிறது",
+  "pay": "சம்பளத்தை",
+  "ids": "அடையாள எண்களை",
+  "bank": "வங்கி விவரங்களை",
+  "health": "சுகாதாரத் தகவலை"
+ },
+ "tg": {
+  "line": "Маълумоти дигаронро мехонад: %s",
+  "pay": "музди меҳнат",
+  "ids": "рақамҳои шахсият",
+  "bank": "маълумоти бонкӣ",
+  "health": "маълумоти саломатӣ"
+ },
+ "th": {
+  "line": "อ่าน%sของผู้อื่น",
+  "pay": "ข้อมูลเงินเดือน",
+  "ids": "เลขประจำตัว",
+  "bank": "ข้อมูลธนาคาร",
+  "health": "ข้อมูลสุขภาพ"
+ },
+ "tk": {
+  "line": "Başgalaryň %s okaýar",
+  "pay": "aýlygyny",
+  "ids": "şahsyýet belgilerini",
+  "bank": "bank maglumatlaryny",
+  "health": "saglyk maglumatlaryny"
+ },
+ "tr": {
+  "line": "Başkalarının %s okur",
+  "pay": "maaşını",
+  "ids": "kimlik numaralarını",
+  "bank": "banka bilgilerini",
+  "health": "sağlık bilgilerini"
+ },
+ "ur": {
+  "line": "دوسروں کی %s پڑھتا ہے",
+  "pay": "تنخواہ",
+  "ids": "شناختی نمبر",
+  "bank": "بینک تفصیلات",
+  "health": "صحت کی معلومات"
+ },
+ "vi": {
+  "line": "Đọc %s của người khác",
+  "pay": "lương",
+  "ids": "số định danh",
+  "bank": "thông tin ngân hàng",
+  "health": "thông tin sức khỏe"
+ },
+ "zh": {
+  "line": "讀取他人的%s",
+  "pay": "薪資",
+  "ids": "身分證號碼",
+  "bank": "銀行資料",
+  "health": "健康資訊"
  }
 }
