@@ -436,7 +436,7 @@ var emailHoldMore = map[string]EmailLines{
 		"HoldNothingUntil":         "Nu se cumpără nimic până nu atingeți Aprobați.",
 		"HoldReasonOutsideLimits":  "Depășește limitele Card-ului dvs.",
 		"HoldReasonAsksEachTime":   "Card-ul dvs. vă întreabă de fiecare dată.",
-		"HoldReasonAgain":          "Este aceeași cumpărare ca alta din această sarcină.",
+		"HoldReasonAgain":          "Este aceeași achiziție ca alta din această sarcină.",
 		"HoldBoughtFor":            "Vândut de {0}, cumpărat pentru dvs. de tafs.",
 		"HoldUnderCard":            "Cu Card-ul dvs. „{0}”.",
 		"HoldStatement":            "Pe extrasul dvs. va apărea „{0}”.",
