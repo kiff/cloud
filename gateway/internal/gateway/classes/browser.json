@@ -5,13 +5,23 @@
   "browse_act is irreversible unless every step it sends is read and none submits: then it's a write, counted on the Card and never asked.",
   "Submitting is decided by the page, as the driver read it, and stated in each step: a step other than scroll needs an explicit submits false, and a press of anything but a key that moves focus or the view, a key-by-key line break, or a sealed fill always submits.",
   "planque and the owner's Chrome refuse a step whose submits isn't the page's, and mark as submitting a button with no type in a form, an image input, a control whose name is a refused word, and a fill into a personal field.",
-  "A step list KIFF can't read is irreversible."
+  "A step list KIFF can't read is irreversible.",
+  "Every other tool of its that opens a page is a write: planque opens the address before anything else, and a GET can act on a shop (add to a cart, unsubscribe, confirm). None submits, pays or lets anybody in. Its row says so and not the connection's approval, so a Card drafted before that approval reads as one drafted after it. None of their calls runs before it: planque refuses each. A value from the person's records still asks at each call."
  ],
  "tools": [
   {
    "name": "browse_act",
    "class": "irreversible", "kind": "irreversible",
    "condition": {"argument": "steps", "steps": true, "then": "write"}
-  }
+  },
+  {"name": "browse_open", "class": "write", "kind": "write", "why": "Opens one address on the sites its owner's connection names, and answers what the page shows. It fills and presses nothing."},
+  {"name": "browse_read", "class": "write", "kind": "write", "why": "Opens the address the same way, and answers the page as a tree or as text. It fills and presses nothing."},
+  {"name": "browse_checkout", "class": "write", "kind": "write", "why": "Opens a checkout's page the same way, and answers its lines and its total. It buys nothing: paying is browse_pay's, which is money."},
+  {"name": "browse_find", "class": "write", "kind": "write", "why": "Opens the address the same way, and answers which elements match. It fills and presses nothing."},
+  {"name": "browse_view", "class": "write", "kind": "write", "why": "Opens the address the same way, and follows a link on those sites, sorts, filters or pages a list. It sends nothing that anybody typed, and planque refuses a control that isn't one of these."},
+  {"name": "browse_hand", "class": "write", "kind": "write", "why": "Opens the address in the owner's Chrome, and shows them one step to do themselves. It types and presses nothing for them."},
+  {"name": "browse_look", "class": "write", "kind": "write", "why": "Opens the address the same way, and answers a picture of the page with its secret fields covered. It presses nothing."},
+  {"name": "browse_product", "class": "write", "kind": "write", "why": "Opens the address the same way, and answers what the page itself says of its product. It fills and presses nothing."},
+  {"name": "browse_product_data", "class": "write", "kind": "write", "why": "Asks for the page once with no browser, and answers what it says of its product. It fills and presses nothing."}
  ]
 }
