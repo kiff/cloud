@@ -698,7 +698,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     sends the two sites as `kiff_form_to` and `kiff_form_from`. apps/api reads them only on the gateway's signed call
     (`takeClass`) and keeps them on the request for display (`FormTo`, `FormFrom`), never in its fingerprint, and the
     hold then says where the form goes. It decides nothing: the step waits exactly as it does without it. A host that
-    couldn't be read (`""`), a mark with any other key, or the same key from any other tool sends neither. Held by
+    couldn't be read (`""`), a mark with any other key, or the same key from any other tool sends neither, and so does a
+    call that sends two forms and doesn't name one and the same other site for both. Held by
     `gateway/internal/gateway/form_sent_to_test.go`, `api/internal/handlers/held_form_sent_to_test.go` and, end to end,
     the clicks of a purchase.
   - **A call that asks every call says why.** Beside `each_call`, the gateway sends `kiff_each_call_why`: `records` for
