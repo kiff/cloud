@@ -8,6 +8,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/profile"
@@ -58,7 +59,13 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 	}
 	title, _ := v["title"].(string)
 	vendor, _ := v["vendor_tool"].(string)
-	name := heldName(e.Action, title, vendor)
+	name := ""
+	if signed, ok := v["title"].(signedTitle); ok {
+		v["title"] = string(signed)
+		name = cardwords.Name(e.Action, string(signed))
+	} else {
+		name = heldName(e.Action, title, vendor)
+	}
 	args, _ := v["arguments"].(json.RawMessage)
 	if len(args) == 0 {
 		v["summary"] = cut(strings.TrimSpace(name+" "+e.EntityID), heldLineMax)
@@ -142,10 +149,47 @@ func heldInstall(action string, arguments any) map[string]any {
 	return map[string]any{"taf": a.Taf, "n": n}
 }
 
-// heldName is what the owner reads for a held call's action: its tool's
-// title, with the action in words unless the title already names it (a
-// vendor's shared label, "Write Stripe API data · refund payment"), so
-// the one call the owner approves says which tool.
+// signedTitle is a held call's title where the name its person signed the
+// tool by says which tool it is: it stands as they signed it, with nothing
+// of the tool's own name after it.
+type signedTitle string
+
+// titleHeld puts on v what a held call's tool is called: the name its person
+// signed it by, else its tool's title. One draft never signs two tools by one
+// name, and two drafts can: there the title stays a plain one, so heldName
+// says which tool, but only where that tells them apart. The same tool of a
+// connection made again reads the same with it, and gets nothing added.
+func titleHeld(v map[string]any, e mandate.Exception, signed agentdrafts.NamesByAgent, titles, vendors map[string]string) {
+	name := signed.Of(e.Subject, e.Action)
+	if name == "" {
+		if t := titles[e.Action]; t != "" {
+			v["title"] = t
+		}
+		return
+	}
+	v["title"] = signedTitle(name)
+	called := func(action string) string { // the signed names' actions are in lower case, the vendors' as they came
+		for a, vendor := range vendors {
+			if strings.EqualFold(a, action) {
+				return heldName(action, name, vendor)
+			}
+		}
+		return heldName(action, name, "")
+	}
+	said := called(e.Action)
+	for other, n := range signed[e.Subject] {
+		if !strings.EqualFold(other, e.Action) && strings.EqualFold(n, name) && called(other) != said {
+			v["title"] = name
+			return
+		}
+	}
+}
+
+// heldName is what the owner reads for a held call's action where no signed
+// name says which tool it is (signedTitle): its tool's title, with the action
+// in words unless the title already names it (a vendor's shared label, "Write
+// Stripe API data · refund payment"), so the one call the owner approves says
+// which tool.
 func heldName(action, title, vendorTool string) string {
 	name := cardwords.Name(action, title)
 	if strings.TrimSpace(title) == "" {
