@@ -11,6 +11,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
@@ -62,7 +63,8 @@ func (h *MandatesHandler) coachOffered(r *http.Request, tenantID string, d agent
 // digest that a yes to it names. In a language that has no words for it there's none, since nobody signs what they can't read.
 func (h *MandatesHandler) coachView(r *http.Request, tenantID string, d agentdrafts.D) map[string]any {
 	given := h.coachOffered(r, tenantID, d)
-	said, ok := wordsIn(replyLanguage(r)).CoachTools()
+	wd := wordsIn(replyLanguage(r))
+	said, ok := wd.CoachTools()
 	if len(given) == 0 || !ok {
 		return nil
 	}
@@ -77,7 +79,8 @@ func (h *MandatesHandler) coachView(r *http.Request, tenantID string, d agentdra
 			asks = append(asks, row)
 			continue
 		}
-		row["a_day"], row["past"] = g.ADay, g.Past
+		// limit is the two in words, on the line that's signed: an app draws it, and words neither itself.
+		row["a_day"], row["past"], row["limit"] = g.ADay, g.Past, cardwords.CallsADay(g.ADay, g.Past == "asks", wd)
 		ahead = append(ahead, row)
 	}
 	return map[string]any{"digest": contract.CoachDigest(given), "line": said.Line, "goes_ahead": ahead, "asks_first": asks}

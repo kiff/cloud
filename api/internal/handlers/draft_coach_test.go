@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -57,6 +58,16 @@ func TestAJobsYesGivesCoachItsTools(t *testing.T) {
 	}
 	if c.Ahead[0]["name"] != "See your tafs" || c.Ahead[0]["a_day"] != 500.0 || c.Asks[0]["a_day"] != nil {
 		t.Errorf("drawn as %v and %v", c.Ahead[0], c.Asks[0])
+	}
+	// How often a day and what's past it, in words, as a Card's own line says them: an app words neither.
+	for _, row := range c.Ahead {
+		past := map[any]string{"asks": ", then it asks you", "refused": ", then calls are refused"}[row["past"]]
+		if want := fmt.Sprintf("%v calls a day%s", row["a_day"], past); past == "" || row["limit"] != want {
+			t.Errorf("%v says %q, want %q", row["tool"], row["limit"], want)
+		}
+	}
+	if c.Asks[0]["limit"] != nil {
+		t.Errorf("one that asks each time has a limit: %v", c.Asks[0])
 	}
 	if offered(admin(), id, "") != nil {
 		t.Error("offered to an app that didn't ask")

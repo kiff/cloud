@@ -468,9 +468,9 @@ func TestMe_SaysWhatACardMayBuyByItself(t *testing.T) {
 	}
 }
 
-// /v1/me's purchases list the account's open card exceptions as codes and facts, for tafs cloud to word: [] when
+// /v1/me's purchases list the account's open card exceptions, the facts with KIFF's words for them: [] when
 // there are none, and absent when they couldn't be read, which is never read as none.
-func TestMe_ListsTheCardExceptionsAsCodesAndFacts(t *testing.T) {
+func TestMe_ListsTheCardExceptionsInFactsAndWords(t *testing.T) {
 	t.Parallel()
 	available := handlers.WithMePurchases(func(context.Context, string) (purchase.Availability, error) {
 		return purchase.Availability{Available: true, Country: "FR"}, nil
@@ -493,11 +493,18 @@ func TestMe_ListsTheCardExceptionsAsCodesAndFacts(t *testing.T) {
 		"one in another currency": {x: []purchase.CardException{{ID: "evt_g", Code: purchase.CaptureNoCase, Card: purchase.AllCards, Merchant: "GADGETS INC",
 			Amount: 4620, Currency: "eur", MerchantAmount: 4990, MerchantCurrency: "usd", At: at}},
 			want: []any{map[string]any{"id": "evt_g", "code": "capture_no_case", "card": "*", "merchant": "GADGETS INC", "amount": float64(4620),
-				"currency": "eur", "merchant_amount": float64(4990), "merchant_currency": "usd", "at": "2026-12-04T11:00:00Z"}}},
+				"currency": "EUR", "merchant_amount": float64(4990), "merchant_currency": "USD", "at": "2026-12-04T11:00:00Z", "scale": float64(2),
+				"words": map[string]any{"title": "GADGETS INC charged €46.20 on a payment card made for buying, and no purchase goes with it.",
+					"line":   "GADGETS INC charged €46.20 on a payment card made for buying, and no purchase goes with it.",
+					"paused": "Every taf asks you before every purchase until you let them buy by themselves again.",
+					"ask":    "If you don't know what it's for, ask GADGETS INC for the money back.", "resume": "Let them buy by themselves again"}}}},
 		"one on a purchase that didn't go through": {x: []purchase.CardException{{ID: "evt_nb", Code: purchase.CaptureAfterEnd, Card: "card_9f2c",
 			Case: "pc_nb", Agent: "agt_supplies", Merchant: "PAPETERIE", Amount: 1200, Currency: "eur", At: at}},
 			want: []any{map[string]any{"id": "evt_nb", "code": "capture_after_end", "card": "card_9f2c", "case": "pc_nb", "agent": "agt_supplies",
-				"merchant": "PAPETERIE", "amount": float64(1200), "currency": "eur", "at": "2026-12-04T11:00:00Z"}}},
+				"merchant": "PAPETERIE", "amount": float64(1200), "currency": "EUR", "at": "2026-12-04T11:00:00Z", "scale": float64(2),
+				"words": map[string]any{"title": "PAPETERIE charged €12.00 after a purchase was over", "line": "PAPETERIE charged €12.00 after this purchase was over.",
+					"paused": "This taf asks you before every purchase until you let it buy by itself again.",
+					"ask":    "If you don't know what it's for, ask PAPETERIE for the money back.", "resume": "Let it buy by itself again"}}}},
 		"KIFF couldn't read them": {err: errors.New("down")},
 	} {
 		rig := newMeRigAs(t, owner, available, handlers.WithMeCardExceptions(func(context.Context, string) ([]purchase.CardException, error) { return c.x, c.err }, nil))

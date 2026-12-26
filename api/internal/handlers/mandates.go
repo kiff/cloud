@@ -64,6 +64,8 @@ type MandatesHandler struct {
 	// aloneStops, when set, keeps which Cards their owner stopped from
 	// buying by themselves (WithMandatesAloneStops).
 	aloneStops aloneStops
+	// chargeResumes ends the pause that a charge put on buying (WithMandatesChargeResumes).
+	chargeResumes chargeResumes
 	// appBaseURL is KIFF's app (https://app.kiff.dev), for the page a held
 	// call is answered on; "" gives the path alone.
 	appBaseURL string
@@ -484,6 +486,7 @@ func (h *MandatesHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/mandates/{id}/revoke", h.revoke)
 	mux.HandleFunc("GET /v1/me/mandates/{id}/buying", h.buying)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/buying/stop", h.stopBuying)
+	mux.HandleFunc("POST /v1/me/purchases/resume", h.resumeBuying)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/move", h.move)
 	mux.HandleFunc("PUT /v1/me/mandates/{id}/holders", h.setHolders)
 	h.registerExceptions(mux)
