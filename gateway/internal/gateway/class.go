@@ -849,7 +849,7 @@ func (t Tool) classReviewed(c Class) bool {
 // does: a subscription bills a saved card, a mail rule forwards every later
 // mail, a deploy key lets someone in, and each is named as a plain write.
 func (t Tool) unproved() bool {
-	if t.ReviewedEffect {
+	if t.ReviewedEffect || t.opensPages() {
 		return false
 	}
 	if t.Control && OnControlHost(t.UpstreamURL) && controlNamed(ClassedTool{Name: t.classedName(), Control: true}) {
@@ -1783,14 +1783,27 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 	return c, args, by
 }
 
-// pageWaits says whether t is a page tool of planque's browser, the one that
-// fills in and clicks (browse_act) among them, whose
-// connection has no reviewed profile in force: nobody approved it yet. What
-// the tool does is known from its row, so a Card can be drafted for the one
-// yes over both; whether a call of it may run by itself waits for that yes,
-// here too and not only at planque, which refuses the call.
+// opensPages says whether t is one of planque's own browser tools that open a
+// page (browseWrites), which their rows in classes/browser.json say of each.
+// planque registers its browser under no app, so the tool is known as a
+// purchase's pay and clicks are: by its own name at the vendor, on one of
+// planque's grants, or under the app itself, which the gateway keeps only on a
+// relay's host. The same name anywhere else is nobody's.
+func (t Tool) opensPages() bool {
+	_, row := tableEntry(browserApp, t.classedName())
+	return row && slices.Contains(browseWrites, t.classedName()) && (strings.EqualFold(t.App, browserApp) || onPlanqueGrant(t))
+}
+
+// browserApp is planque's browser in KIFF's reviewed tables.
+const browserApp = "browser"
+
+// pageWaits says whether t opens a page (opensPages) on a connection with no
+// reviewed profile in force: nobody approved it yet. What the tool does is
+// known from its row, so a Card can be drafted for the one yes over both;
+// whether a call of it may run by itself waits for that yes, here too and not
+// only at planque, which refuses the call.
 func (t Tool) pageWaits() bool {
-	return strings.EqualFold(t.App, "browser") && !t.ReviewedEffect && (slices.Contains(browseWrites, t.classedName()) || t.classedName() == "browse_act")
+	return !t.ReviewedEffect && t.opensPages()
 }
 
 // namesMoney says whether a call's arguments, at any depth, carry money:

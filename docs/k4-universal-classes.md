@@ -787,7 +787,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     can't be undone". The signed Card carries no new key: the line is chosen from the account's tools when it's shown.
     KIFF's 8 Card languages have it; any other reads it in English, like the Card's other lines.
   - The hosted browser's tools are named, so never unknown, but their names prove no effect. What does is their row
-    in `classes/browser.json`, for planque's browser alone (the gateway keeps that app only on a relay's host): a write
+    in `classes/browser.json`, for planque's browser alone, known by the tool's own name on one of planque's grants (planque
+    registers its browser under no app; `opensPages`): a write
     that opens a page and submits nothing. The row holds before the connection's own yes and after it, so a Card drafted
     for one yes over both reads each page tool as it will be. A call waits for that yes: planque refuses it, and KIFF
     classes it unproved while no reviewed profile is in force (`pageWaits`), so it asks whatever a rule says. The

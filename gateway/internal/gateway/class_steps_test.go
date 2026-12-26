@@ -13,7 +13,7 @@ import (
 )
 
 func browserAct() Tool {
-	return Tool{Name: "browse_act_tjog", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser", ReviewedEffect: true}
+	return Tool{Name: "browse_act_tjog", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser"}
 }
 
 // registeredAct is the page tool as planque registers it (the contract's case "browse_act"), on one of its grants: with no app,
