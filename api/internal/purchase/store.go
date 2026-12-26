@@ -589,7 +589,6 @@ const payPermit = `EXISTS (SELECT 1 FROM cloud_meta.permit_bindings b WHERE b.te
 // and the connection server hasn't said that it refused it with nothing sent (PayRefused).
 const mayHaveBeenPaid = `(c.authorized > 0
 	OR EXISTS (SELECT 1 FROM purchase.authorizations a WHERE a.tenant_id = c.tenant_id AND a.case_id = c.case_id AND a.version = c.version)
-	OR EXISTS (SELECT 1 FROM purchase.card_events e WHERE e.tenant_id = c.tenant_id AND e.case_id = c.case_id AND e.version = c.version)
 	OR (c.pay_refused = '' AND ` + payPermit + `))`
 
 // unsentAfter is how long past its lease a case whose pay's permit was never
