@@ -349,6 +349,28 @@ func TestALateReleaseIsDescribedAgain(t *testing.T) {
 		}
 	}
 
+	// Past the expiry, approved, and planque's browser is at work or away: nothing was read, so the yes isn't used up. The same
+	// call goes on once the checkout is read.
+	for _, code := range []string{"browser_busy", "browser_unavailable"} {
+		rb, busy, _ := purchaseRig(t)
+		rb.api.holdPays = true
+		describing(rb, block(*rb.now))
+		call := rb.callNamed(t, "browse_pay", args)
+		held, _ := call["invocation"].(string)
+		*rb.now = rb.now.Add(20 * time.Minute)
+		rb.api.approved[held] = true
+		rb.tool.payDescribed, _ = json.Marshal(map[string]any{"isError": true, "structuredContent": map[string]any{"code": code}})
+		if call = rb.callNamed(t, "browse_pay", args); call["state"] != "held" || call["sent"] != "no" {
+			t.Fatalf("%s: %v", code, call)
+		}
+		describing(rb, block(*rb.now))
+		call = rb.callNamed(t, "browse_pay", args)
+		pulled(t, busy)
+		if call["state"] != "forwarded" {
+			t.Fatalf("%s, then read: %v", code, call)
+		}
+	}
+
 	// Past the expiry with no fresh read: planque refuses the describe, and the pay ends unsent.
 	r2 := payRig(t, true)
 	r2.api.holdPays = true

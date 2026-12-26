@@ -194,7 +194,13 @@ func (f *fakeAPI) Holds(_ context.Context, _ string, ids []string) ([]kiffapi.Ho
 		if h, ok := f.holds[id]; ok {
 			out = append(out, h)
 		} else if strings.HasPrefix(id, "exc-") && !f.pruned[id] {
-			out = append(out, kiffapi.Hold{ExceptionID: id, Status: "held"})
+			h := kiffapi.Hold{ExceptionID: id, Status: "held"}
+			for call, yes := range f.approved {
+				if yes && len(call) >= 8 && "exc-"+call[:8] == id {
+					h.Status = "approved"
+				}
+			}
+			out = append(out, h)
 		}
 	}
 	return out, nil

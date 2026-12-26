@@ -1500,7 +1500,7 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 	// A pay is described before it's decided: its case is built from
 	// planque's read of the checkout (pay_describe.go).
 	if a.describesPay(t) {
-		block, why := a.describePay(ctx, t, in, 1)
+		block, why, _ := a.describePay(ctx, t, in, 1)
 		if why != "" {
 			return a.payNotDescribed(ctx, in, from, why)
 		}
@@ -1935,7 +1935,9 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 					return out, err
 				}
 			}
-			if block, why := a.heldPayBlock(ctx, t, in); why != "" {
+			if block, why, later := a.heldPayBlock(ctx, t, in); later {
+				return payReadLater(in, why), nil
+			} else if why != "" {
 				return a.payNotDescribed(ctx, in, []invocation.State{invocation.StateHeld}, why)
 			} else {
 				in.CheckoutBlock = block

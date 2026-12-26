@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"slices"
 	"strconv"
 	"time"
 
@@ -84,15 +85,21 @@ func (a *agent) describesPay(t Tool) bool {
 	return a.purchases() && isPay(t) && t.needsPermit()
 }
 
+// readLater are planque's codes for a checkout it couldn't read just now: its browser is at work, or away. Nothing was read, so
+// nothing is known of the checkout, and the same read can go through a moment later.
+var readLater = []string{"browser_busy", "browser_unavailable"}
+
 // describePay gets planque's signed checkout block for the pay in, or why it
 // can't be had: then the pay is refused, and nothing is decided or bought.
-func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocation, n int) (json.RawMessage, string) {
+// later says the read itself didn't go through, so nothing is known against
+// the pay: one its owner was asked about waits on (heldPayBlock).
+func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocation, n int) (block json.RawMessage, why string, later bool) {
 	var args struct {
 		URL string `json:"url"`
 		Ref string `json:"ref"`
 	}
 	if json.Unmarshal(in.Arguments, &args) != nil || args.URL == "" || args.Ref == "" {
-		return nil, "a pay names its checkout's page and the control it clicks"
+		return nil, "a pay names its checkout's page and the control it clicks", false
 	}
 	// The describe is a call to planque like the pay's own forward: it carries the relay's transport credential, read
 	// the same way (none in verify mode), or planque refuses it at its door and no pay can ever be described.
@@ -100,7 +107,7 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	if a.g.Credentials != nil && t.Mode != ModeVerify {
 		c, err := a.g.Credentials.Credential(ctx, a.me.TenantID, t.Name)
 		if err != nil {
-			return nil, whyCredentialUnreadable
+			return nil, whyCredentialUnreadable, false
 		}
 		credential = c
 	}
@@ -115,7 +122,7 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	body, _ := json.Marshal(ask)
 	params, err := t.params(map[string]any{"url": args.URL, "ref": args.Ref})
 	if err != nil {
-		return nil, "the checkout couldn't be asked for"
+		return nil, "the checkout couldn't be asked for", false
 	}
 	// A read of planque's kept checkout: it acts on nothing, so it's decided
 	// as a read, never as the pay's money (which would ask the owner for a
@@ -125,17 +132,17 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	delete(params, ClassArgsParam)
 	delete(params, OwnerAskParam)
 	if err := a.g.API.RequestToolCall(ctx, a.key, Domain, id, a.me.AgentID, a.g.now()); err != nil {
-		return nil, "KIFF couldn't record the read of the checkout"
+		return nil, "KIFF couldn't record the read of the checkout", true
 	}
 	p := kiffapi.Proposal{ID: id, Domain: Domain, EntityID: id, EntityType: "ToolCall", ActionName: t.Name, ActorID: a.me.AgentID,
 		Parameters: params, TrialDraft: a.trialDraft, RunGrant: a.runGrant, AgentRun: a.agentRun,
 		Permit: &kiffapi.PermitRequest{Audience: t.Audience, Tool: t.UpstreamTool, Arguments: body}}
 	d, err := a.g.API.Decide(ctx, a.key, p)
 	if err != nil {
-		return nil, "KIFF couldn't decide the read of the checkout"
+		return nil, "KIFF couldn't decide the read of the checkout", true
 	}
 	if d.Outcome != "allowed" || d.Permit == "" {
-		return nil, "the read of the checkout isn't allowed now (" + d.Outcome + ")"
+		return nil, "the read of the checkout isn't allowed now (" + d.Outcome + ")", false
 	}
 	timeout := a.g.ForwardTimeout
 	if timeout <= 0 {
@@ -151,7 +158,7 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 			// The error may echo what was sent: logged, like the forward's, with the credential redacted.
 			a.g.Logger.WarnContext(ctx, "gateway: a pay's checkout wasn't read back", slog.String("invocation", in.Key), slog.String("err", firstLine(secret.Redact(err.Error(), credential, a.g.ControlTransport))))
 		}
-		return nil, "planque couldn't give the checkout it read"
+		return nil, "planque couldn't give the checkout it read", true
 	}
 	var out struct {
 		IsError    bool `json:"isError"`
@@ -165,9 +172,9 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 		if out.Structured.Code != "" && codeShape(out.Structured.Code) {
 			why += " (" + out.Structured.Code + ")"
 		}
-		return nil, why
+		return nil, why, slices.Contains(readLater, out.Structured.Code)
 	}
-	return out.Structured.Block, ""
+	return out.Structured.Block, "", false
 }
 
 // payNotDescribed refuses a pay whose checkout couldn't be read back.
@@ -254,26 +261,31 @@ const reasonOwnerRejected = "mandate_owner_rejected"
 // heldPayBlock is the checkout block a held pay is decided again with: the
 // one kept on the call while it holds, else a fresh describe, kept in its
 // place; or why there's none.
-func (a *agent) heldPayBlock(ctx context.Context, t Tool, in invocation.Invocation) (json.RawMessage, string) {
+func (a *agent) heldPayBlock(ctx context.Context, t Tool, in invocation.Invocation) (block json.RawMessage, why string, later bool) {
 	now := a.g.now()
 	if len(in.CheckoutBlock) > 0 && !blockExpired(in.CheckoutBlock, now) {
-		return in.CheckoutBlock, ""
+		return in.CheckoutBlock, "", false
 	}
 	n, err := a.g.Store.NextDescribe(ctx, in.Key)
 	if errors.Is(err, invocation.ErrDescribesSpent) {
-		return nil, "the checkout was read back for this pay as many times as it can be"
+		return nil, "the checkout was read back for this pay as many times as it can be", false
 	}
 	if err != nil {
-		return nil, "KIFF couldn't count the read of the checkout for this pay"
+		return nil, "KIFF couldn't count the read of the checkout for this pay", true
 	}
-	block, why := a.describePay(ctx, t, in, n)
-	if why != "" {
-		return nil, why
+	if block, why, later = a.describePay(ctx, t, in, n); why != "" {
+		return nil, why, later
 	}
 	if err := a.g.Store.KeepCheckoutBlock(ctx, in.Key, block); err != nil {
-		return nil, "KIFF couldn't keep the checkout's read for this pay"
+		return nil, "KIFF couldn't keep the checkout's read for this pay", true
 	}
-	return block, ""
+	return block, "", false
+}
+
+// payReadLater answers a held pay whose checkout couldn't be read just now: it stays held, with its owner's yes unused.
+func payReadLater(in invocation.Invocation, why string) json.RawMessage {
+	return kiffResult("Not sent yet: "+why+" just now. Nothing was bought, and what the owner answered still stands, so never ask them again. "+
+		"Retry the same call in a few minutes (same "+OperationArg+").", callOf(in))
 }
 
 // blockExpired says a signed block ({block, sig}) no longer holds at now: past
