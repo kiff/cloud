@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -29,6 +31,12 @@ import (
 type cardWidening struct {
 	Card string `json:"card"`
 	mandate.Widening
+	// Tool is the action the line is about, as the Card's own lines name it (cardlines.Line.Actions), and Group and Category
+	// are the line its calls stand on in the draft (placeWidenings): so an app marks that line, and says of a tool that's
+	// added whether it goes ahead or asks. None for a line about the whole Card, or where no line of the draft is about it.
+	Tool     string `json:"action,omitempty"`
+	Group    string `json:"group,omitempty"`
+	Category string `json:"category,omitempty"`
 	// inForce and next are the Card in force and the Card it becomes, for
 	// a change to one; inForce is nil for a new Card. Not sent.
 	inForce, next *mandate.Mandate
@@ -46,7 +54,62 @@ func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards 
 	if ws, err = h.limitWords(r, tenantID, ws); err != nil {
 		return nil, err
 	}
-	return widenWords(replyLanguage(r), h.categoryWords(r, tenantID, ws)), nil
+	ws = h.categoryWords(r, tenantID, ws)
+	if slices.ContainsFunc(ws, func(w cardWidening) bool { return w.Action != "" }) {
+		ws = widensByName(ws, h.toolTitles(r, tenantID), wordsIn(replyLanguage(r)))
+	}
+	return widenWords(replyLanguage(r), ws), nil
+}
+
+// widensByName says the tool of each line by its title, as the Card's own lines do, and a kind of shop by its name, never by
+// KIFF's id for it. A line that has its words already keeps them.
+func widensByName(ws []cardWidening, titles map[string]string, wd *words.Words) []cardWidening {
+	for i, w := range ws {
+		if w.Action == "" {
+			continue
+		}
+		ws[i].Tool = w.Action
+		if w.Format == "" || w.Words != mandate.English(w.Format, w.Args) {
+			continue
+		}
+		args := slices.Clone(w.Args)
+		for j, a := range args {
+			if s, ok := a.(string); ok && s == w.Action {
+				args[j] = cardwords.Name(s, titles[s])
+			} else if kind := wd.ShopKinds[s]; ok && w.Kind == "purchase" && kind != "" {
+				args[j] = kind
+			}
+		}
+		ws[i].Args, ws[i].Words = args, mandate.English(w.Format, args)
+	}
+	return ws
+}
+
+// placeWidenings puts beside each line the line of the draft (drawn, as KIFF stores them) that its tool's calls stand on:
+// what goes ahead first, as a term of the Card stands (cardTerm.group).
+func placeWidenings(ws []cardWidening, drawn json.RawMessage) {
+	var byKind []cardlines.Line
+	if json.Unmarshal(drawn, &byKind) != nil {
+		return
+	}
+	for i, w := range ws {
+		if w.Tool == "" {
+			continue
+		}
+		about := func(l cardlines.Line) bool {
+			return slices.ContainsFunc(l.Actions, func(a string) bool { return strings.EqualFold(a, w.Tool) })
+		}
+		for _, first := range []func(cardlines.Line) bool{
+			func(l cardlines.Line) bool { return l.Category != cardlines.DataOut && l.Group == cardlines.GoesAhead },
+			func(l cardlines.Line) bool { return l.Category != cardlines.DataOut },
+			func(cardlines.Line) bool { return true },
+		} {
+			if at := slices.IndexFunc(byKind, func(l cardlines.Line) bool { return first(l) && about(l) }); at >= 0 {
+				ws[i].Group, ws[i].Category = byKind[at].Group, byKind[at].Category
+				break
+			}
+		}
+	}
 }
 
 // limitWords says each limit line of a change (a total's, a per-call
