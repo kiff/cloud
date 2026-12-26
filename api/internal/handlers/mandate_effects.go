@@ -199,6 +199,11 @@ func answerFirst(ctx context.Context, s happenedStore, rs mandate.EffectReleaseS
 	return kept, true, nil
 }
 
+// purchaseAnswers settles a purchase whose end KIFF never learned by its owner's word.
+type purchaseAnswers interface {
+	OwnerSaid(ctx context.Context, tenant, proposal string, happened bool) error
+}
+
 // refundAnswers settles a governed refund on the owner's "No".
 type refundAnswers interface {
 	OwnerSaidNotSent(ctx context.Context, tenant, key string) error
@@ -253,23 +258,30 @@ func (h *MandatesHandler) unproven(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	calls = h.withoutArchived(r.Context(), tenant, calls)
-	if h.ownUse != nil {
-		scope, err := h.ownUse.Scope(r.Context(), id, tenant)
-		if err != nil {
-			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "your part of the account couldn't be read"})
-			return
-		}
-		if !scope.Whole() {
-			kept := calls[:0]
-			for _, c := range calls {
-				if scope.Hold(c.Agent, "") {
-					kept = append(kept, c)
-				}
-			}
-			calls = kept
-		}
+	if calls, err = h.inTheirPart(r.Context(), id, tenant, calls); err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "your part of the account couldn't be read"})
+		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"calls": h.happenedViews(r, tenant, calls)})
+}
+
+// inTheirPart is calls less those of agents that aren't in id's part of the
+// account: who isn't asked about a call doesn't answer for it either.
+func (h *MandatesHandler) inTheirPart(ctx context.Context, id auth.Identity, tenant string, calls []tooloutcome.Unproven) ([]tooloutcome.Unproven, error) {
+	if h.ownUse == nil {
+		return calls, nil
+	}
+	scope, err := h.ownUse.Scope(ctx, id, tenant)
+	if err != nil || scope.Whole() {
+		return calls, err
+	}
+	kept := make([]tooloutcome.Unproven, 0, len(calls))
+	for _, c := range calls {
+		if scope.Hold(c.Agent, "") {
+			kept = append(kept, c)
+		}
+	}
+	return kept, nil
 }
 
 // answerHappened keeps the owner's signed answer. "No" gives the Card its
@@ -323,6 +335,17 @@ func (h *MandatesHandler) answerHappened(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	proposal := r.PathValue("proposal")
+	// Asked and answered by the same people: an answer gives a Card its room back, and lets a purchase that waits go on.
+	if c, found, err := s.UnprovenCall(r.Context(), tenant, proposal); err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the call couldn't be read"})
+		return
+	} else if theirs, err := h.inTheirPart(r.Context(), id, tenant, []tooloutcome.Unproven{c}); err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "your part of the account couldn't be read"})
+		return
+	} else if !found || len(theirs) == 0 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no call waits for this answer"})
+		return
+	}
 	a, found, err := answerFirst(r.Context(), s, rs, tenant, proposal,
 		tooloutcome.HappenedAnswer{Happened: *req.Happened, AnsweredBy: id.Subject, AnsweredAt: h.now()})
 	switch {
@@ -351,6 +374,14 @@ func (h *MandatesHandler) answerHappened(w http.ResponseWriter, r *http.Request)
 			slog.String("tenant", tenant), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the answer was kept, but a call that waits for it wasn't told yet; answer again to finish it"})
 		return
+	}
+	// Last, since a purchase that's settled holds nothing any more: what waited for this word has it by now.
+	if p, ok := h.outcomes.(purchaseAnswers); ok {
+		if err := p.OwnerSaid(r.Context(), tenant, proposal, a.Happened); err != nil {
+			h.logger.ErrorContext(r.Context(), "did this happen: the purchase wasn't told", slog.String("tenant", tenant), slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the answer was kept, but the purchase wasn't told yet; answer again to finish it"})
+			return
+		}
 	}
 	out := map[string]any{"proposal": proposal, "answer": a}
 	if !*req.Happened {

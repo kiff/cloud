@@ -1,0 +1,45 @@
+# A purchase whose end isn't known
+
+A pay can go out and its answer be lost: the shop may have taken the order, or not. While nobody knows, KIFF lets
+nothing buy the same again (`purchase.UnsettledBefore`).
+
+**The same** is the same names, as many times, at the same shop, on the same account: whatever they cost now, whatever
+address the shop gives the cart, whichever Card or agent bought them, and however long ago. Time says nothing.
+
+| The earlier pay | A new one for the same |
+|---|---|
+| Went out in the last 15 minutes (`executing`): KIFF may still hear of it | Refused, `purchase_unsettled`: look again in 15 minutes. Nobody is asked |
+| Has no known end (`unknown`) | Held and unsent, whatever the Card lets go by itself. The person is asked about the **earlier** one, with its shop and what it came to: "Did this happen?" (`GET /v1/me/did-this-happen`) |
+| Had no known end, and this one was approved before that | Refused, `purchase_unsettled`: that yes wasn't to buying twice |
+
+The person's word is `POST /v1/me/did-this-happen/{proposal}`, signed:
+
+- **It happened:** the earlier purchase is done, and the new one ends. The agent is told that the first one went through.
+- **It didn't:** the earlier one is closed as not bought, for good, with its room back: it never runs again, whatever time it had
+  left. The new one is decided as any purchase: by its Card, or by its person on a hold of its own.
+
+The hold isn't the order's: the order can't be approved on it.
+
+Who answers is who's asked: a member answers for the tafs in their part of the account, as the list shows them.
+
+## Asked again at each step
+
+A purchase can have its yes before the earlier one goes out, and two can be decided in the same moment. So the pay's one
+execution (`Store.Lease`) asks again, one lease of a shop at a time, and so do its card's permit and its pay's: beside another of
+the same that's under way or unknown each is refused, and nothing is sent. The refused one stays approved and runs out in its 15
+minutes, unless the earlier one is settled first.
+
+## What the connection server is told
+
+It holds the same purchase back too. The permit of a pay, and of its describe, names in `settled_pays` the account's pays
+that their person said ordered nothing, in the last seven days: each by its own call (`op`, the case's lease holder) with
+`outcome` `not_ordered`. It lifts the hold for those and for no other. "It happened" is never sent: KIFF ends the second
+one itself. Where KIFF can't read them it tells none, and the hold stays. Both sides test the cases in
+`contract/testdata/settled-pays.json`.
+
+## How its end is known
+
+The gateway asks the connection server 45 seconds, 3 minutes and 12 minutes after a pay goes, until KIFF has its answer: an
+order counts only with the bank's money beside it, and a pay still at work is left at work. The taf's own runtime reads the end
+at `GET /v1/me/pays/{proposal}` with the taf's key, for its own agent's pays alone: `sending`, `done`, `refused_by_tool` or
+`unknown`. Reading settles nothing, and a taf's key never answers "Did this happen?".

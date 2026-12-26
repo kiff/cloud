@@ -189,6 +189,10 @@ the alias, unknown and closed. Nothing stored changes.
    lowers nothing. Its input needn't say that it takes no other, as Stripe's own doesn't: a call that sends anything but
    the row's arguments, by their exact names and as plain values, is classed as without the row. Without it, Setup's own read
    of a charge's fields is `irreversible` (unknown) unpinned and `money` pinned to a charge, so its read Card refuses it.
+   A broad tool's pinned acts (`pinned_acts`, `pinned_act.go`) raise: an operation that does what a named tool of the same
+   table does takes that tool's class, so an act has one class whichever way it's connected. A row may say what that class
+   rests on (`unless_fixed`): finalising an invoice is money, since Stripe may then charge its customer by itself, unless
+   the connection holds `auto_advance` at `false`, where the agent can't set it under any name (`heldArgs`).
    A broad tool's pinned twins (`pinned_twins`, `pinnedTwin` in `operation_rows.go`) raise, but where the named tool is a look
    somebody read (below): a row names the tool, the
    operation pinned in its fixed arguments, and the named tool of the same table that makes the same call

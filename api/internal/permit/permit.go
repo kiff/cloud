@@ -13,6 +13,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // Type is the permit's JOSE typ (RFC 8725 §3.11): verifiers refuse any
@@ -74,6 +76,10 @@ type Detail struct {
 	// it sends against them. Absent when the call's tool has none, or its
 	// account isn't signing pins yet.
 	Pins map[string]any `json:"pins,omitempty"`
+	// SettledPays are, on a pay's describe and on a purchase's pay, the account's earlier pays whose
+	// end was lost and whose person said that nothing was ordered
+	// (contract.PermitSettledPays).
+	SettledPays []contract.SettledPay `json:"settled_pays,omitempty"`
 }
 
 // DecidedByCard: the purchase's own Card decided it, inside the figure and

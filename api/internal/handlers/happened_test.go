@@ -543,6 +543,15 @@ func TestNotSureNeedsToManageTheTaf(t *testing.T) {
 	if code != http.StatusOK || len(calls) != 1 || calls[0].(map[string]any)["proposal"] != "p1" {
 		t.Fatalf("maria's list: %d %v", code, out)
 	}
+	// And she answers for what she's asked, and for nothing else.
+	for _, word := range []string{`{"answer":"no"}`, `{"answer":"yes"}`, `{"happened":false}`} {
+		if code, out := r.do(t, maria, http.MethodPost, "/v1/me/did-this-happen/p2", word, ""); code != http.StatusNotFound {
+			t.Errorf("maria's %s for a call she isn't asked about: %d %v", word, code, out)
+		}
+	}
+	if code, out := r.do(t, maria, http.MethodPost, "/v1/me/did-this-happen/p1", `{"answer":"yes"}`, ""); code != http.StatusOK {
+		t.Errorf("maria's word for one she's asked about: %d %v", code, out)
+	}
 }
 
 // A removed taf's asks leave the list: its agent is archived, its Cards are

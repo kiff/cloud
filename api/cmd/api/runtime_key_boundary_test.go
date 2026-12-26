@@ -198,6 +198,8 @@ func TestRuntimeKeysReachOnlyRuntimeRoutes(t *testing.T) {
 		// stays a person's.
 		{"POST", "/v1/me/handoffs", []string{"runtime-agent", "gateway"}, []string{"runtime-unbound"}},
 		{"GET", "/v1/me/handoffs/ho_1", []string{"runtime-agent", "gateway"}, []string{"runtime-unbound"}},
+		// How one of its own pays ended, so the taf can say it.
+		{"GET", "/v1/me/pays/p-1", []string{"runtime-agent", "gateway"}, []string{"runtime-unbound"}},
 		{"POST", "/v1/me/handoffs/ho_1/check", []string{"runtime-agent", "gateway"}, []string{"runtime-unbound"}},
 		// A run's runtime reports what it used with the key it has, an agent
 		// key or a taf's gateway key; one bound to no agent has no runs.
