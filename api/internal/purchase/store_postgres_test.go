@@ -542,7 +542,12 @@ func TestAPurchaseWhosePayNeverWentOutIsOver(t *testing.T) {
 	ctx := context.Background()
 	leased := func(id string) Case {
 		t.Helper()
-		c := decided(t, s, id)
+		c := newCase(t, id)
+		yes := owner
+		yes.Limits = Limits{PerDay: 100000} // room for all four in one day
+		if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), yes); err != nil {
+			t.Fatal(id, err)
+		}
 		if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_"+id); !ok || err != nil {
 			t.Fatal(id, err)
 		}
