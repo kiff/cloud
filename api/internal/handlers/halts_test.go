@@ -289,6 +289,7 @@ func TestAHaltSaysWhenEachWasResumed(t *testing.T) {
 	if _, a := r.do(t, haltAdmin(), http.MethodPost, one+"resume"); a.OwnResumed == "" || a.AllResumed != "" || told != 1 {
 		t.Fatalf("its own resume: %+v, %d told", a, told)
 	}
+	time.Sleep(2 * time.Millisecond) // the two hours differ on a coarse clock too
 	_, _ = r.do(t, haltAdmin(), http.MethodPost, all+"halt")
 	_, a := r.do(t, haltAdmin(), http.MethodPost, all+"resume")
 	if a.OwnResumed != "" || a.AllResumed == "" || told != 2 {

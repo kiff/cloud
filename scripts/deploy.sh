@@ -373,7 +373,7 @@ if [ "$KIFF_CONTROL_TRANSPORT_ORIGINS" = "-" ]; then KIFF_CONTROL_TRANSPORT_ORIG
 # cloud's https://<tafs cloud's API host>/v1/kiff-deletion, KIFF_DELETION_PLANQUE_URL planque's
 # https://<planque's host>/v1/accounts/{tenant}/kiff-deletion ({tenant} becomes the account). Each step is signed with
 # the permit key. "-" or unset: that service gets no step. The api reads them. KIFF_RESUME_TAFS_URL is where KIFF says
-# that a person lifted a halt (docs/a-halt-has-one-keeper.md): https://<tafs cloud's API host>/v1/kiff-halt.
+# that a person lifted a halt: https://<tafs cloud's API host>/v1/kiff-halt.
 for v in KIFF_DELETION_TAFS_URL KIFF_DELETION_PLANQUE_URL KIFF_RESUME_TAFS_URL; do
 	u="${!v:-}"
 	if [ "$u" = "-" ]; then u=""; fi

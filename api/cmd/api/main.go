@@ -438,7 +438,7 @@ const (
 	envDeletionPlanqueURL = "KIFF_DELETION_PLANQUE_URL"
 
 	// A halt that a person lifted by their signature is told to tafs cloud,
-	// which holds a copy (docs/a-halt-has-one-keeper.md): the route the step
+	// which holds a copy: the route the step
 	// goes to, https://<tafs cloud's API host>/v1/kiff-halt. Unset tells nobody.
 	envResumeTafsURL = "KIFF_RESUME_TAFS_URL"
 
