@@ -1083,7 +1083,9 @@ type ClassTable struct {
 	Twins []pinnedTwin `json:"pinned_twins"`
 	// Acts are the app's pinned operations of a broad tool that do what a
 	// reviewed named tool of the same table does (pinnedAct).
-	Acts       []pinnedAct `json:"pinned_acts"`
+	Acts []pinnedAct `json:"pinned_acts"`
+	// Called are the rows of calls on the vendor's own API, by where each goes (calledRow).
+	Called     []calledRow `json:"called"`
 	Categories map[string]struct {
 		Opens []struct {
 			Name      string          `json:"name"`
@@ -1299,6 +1301,7 @@ func loadTables() {
 	appNouns = map[string][]nounRow{}
 	twins = map[string]map[string]pinnedTwin{}
 	acts = map[string]map[string]pinnedAct{}
+	called = map[string]calledRow{}
 	looksOnly = map[string][]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
@@ -1531,6 +1534,10 @@ func loadTables() {
 			}
 			twins[app][k] = w
 		}
+		if why := takeCalled(t.Called); why != "" {
+			tablesErr = fmt.Errorf("classes/%s: %s", e.Name(), why)
+			return
+		}
 		for _, a := range t.Acts {
 			if msg := a.fault(m, operations[app], twins[app]); msg != "" {
 				tablesErr = fmt.Errorf("classes/%s: pinned act %s %s %s", e.Name(), a.Tool, a.Operation, msg)
@@ -1621,6 +1628,10 @@ func TableNames(app, vendorName string) bool {
 
 func tableEntry(app, name string) (tableTool, bool) {
 	tablesOnce.Do(loadTables)
+	if strings.HasPrefix(name, byCall) {
+		row, ok := called[name]
+		return tableTool{class: row.Class}, ok && tablesErr == nil
+	}
 	if tablesErr != nil || app == "" {
 		return tableTool{}, false
 	}

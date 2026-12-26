@@ -416,7 +416,15 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 		d := *req.DraftFixed
 		draft = &d
 	}
-	return Connection{Name: req.Name, Title: title, Description: desc, URL: u.String(), UpstreamTool: req.Tool,
+	var calls *gateway.VendorCall
+	if h.onRelay(u.String()) && req.Calls != nil {
+		if msg := req.Calls.Fault(); msg != "" {
+			return Connection{}, http.StatusBadRequest, msg
+		}
+		at := *req.Calls
+		calls = &at
+	}
+	return Connection{Calls: calls, Name: req.Name, Title: title, Description: desc, URL: u.String(), UpstreamTool: req.Tool,
 		AmountArg: req.AmountArg, AmountUnit: strings.TrimSpace(req.AmountUnit), AmountScale: scale, AmountFormat: req.AmountFormat,
 		IdempotencyArg: req.IdempotencyArg, ResourceArg: req.ResourceArg, AmountPath: req.AmountPath, ResourcePath: req.ResourcePath, FixedArgs: req.FixedArgs, InputSchema: schema, OutputSchema: keptOutput(remote.OutputSchema), ReadOnly: req.ReadOnly, Mode: mode, Audience: audience, OutcomeContract: req.OutcomeContract, OutcomeLookupTool: req.OutcomeLookupTool,
 		UnitLookup: req.UnitLookup, AmountLookup: req.AmountLookup, RecipientLookup: req.RecipientLookup, HandOver: req.HandOver, CreatedBy: createdBy(c.me), Control: req.Control, VendorTool: h.relayVendorTool(u.String(), req.VendorTool), App: cmp.Or(phoneApp(req.Control, u.String(), req.Tool), h.relayApp(u.String(), req.App)), AppName: h.relayAppName(u.String(), req.AppName), DestructiveHint: req.DestructiveHint && h.onRelay(u.String()), VendorPins: pins, DraftFixed: draft, VendorArgs: req.VendorArgs && h.onRelay(u.String())}, 0, ""

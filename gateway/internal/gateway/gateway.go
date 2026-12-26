@@ -110,6 +110,8 @@ type Tool struct {
 	// VendorArgs: its relay says the arguments it takes are the vendor's own, and
 	// all that's sent (contract.Connection.VendorArgs).
 	VendorArgs bool
+	// Calls is where its calls go, on a person's own key, or nil (contract.Registration.Calls).
+	Calls *VendorCall
 	// PinsSigned: the tenant is on SignPins, so the permit signs
 	// VendorPins (Gateway.tools sets it).
 	PinsSigned bool
@@ -2097,7 +2099,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			   AND i.updated_at > COALESCE(t.resumed_at, '-infinity'::timestamptz)
 			   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 			 ORDER BY i.updated_at DESC LIMIT 1), ''),
-		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over
+		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over, t.calls
 		FROM gateway.tools t WHERE tenant_id = $1 ORDER BY name`, tenantID)
 	if err != nil {
 		return nil, err
@@ -2106,10 +2108,10 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 	var out []Tool
 	for rows.Next() {
 		var t Tool
-		var schema, fixed, unit, amount, profile, pins, draft, output, recipient []byte
+		var schema, fixed, unit, amount, profile, pins, draft, output, recipient, calls []byte
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
 			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &t.VendorArgs, &output,
-			&t.Paused, &profile, &recipient, &t.HandOver); err != nil {
+			&t.Paused, &profile, &recipient, &t.HandOver, &calls); err != nil {
 			return nil, err
 		}
 		if t.VendorPins, err = DecodeVendorPins(pins); err != nil {
@@ -2121,6 +2123,13 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 				return nil, fmt.Errorf("gateway: draft evidence of %s: %w", t.Name, err)
 			}
 			t.DraftFixed = &d
+		}
+		if len(calls) > 0 {
+			var c VendorCall
+			if err := json.Unmarshal(calls, &c); err != nil {
+				return nil, fmt.Errorf("gateway: where %s goes: %w", t.Name, err)
+			}
+			t.Calls = &c
 		}
 		if len(profile) > 0 {
 			f, err := profileOp(profile, t.Name)
