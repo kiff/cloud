@@ -636,6 +636,7 @@ var RuntimeKeyRules = map[string]KeyScope{
 	"POST /v1/purchases/{case_id}/pay":         AgentKeyOnly,
 	"POST /v1/purchases/{case_id}/submitted":   AgentKeyOnly,
 	"POST /v1/purchases/{case_id}/pulled":      AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/refused":     AgentKeyOnly,
 	"GET /v1/purchases/submitted":              AgentKeyOnly,
 	// A draft grants nothing until an owner confirms it, so
 	// an agent or runtime may submit one; it cannot confirm it.
@@ -943,6 +944,7 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/purchases/{case_id}/pay":         membership.CapActionsPropose,
 	"POST /v1/purchases/{case_id}/submitted":   membership.CapActionsPropose,
 	"POST /v1/purchases/{case_id}/pulled":      membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/refused":     membership.CapActionsPropose,
 	"GET /v1/purchases/submitted":              membership.CapActionsPropose,
 	"POST /v1/events/raw":                      membership.CapActionsPropose,
 	"POST /v1/entities/":                       membership.CapActionsPropose,
