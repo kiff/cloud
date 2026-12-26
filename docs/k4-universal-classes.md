@@ -786,8 +786,11 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     for good (`OpensUnproved`), and its widening line the same (`mandate.UnprovedFormat`), never only "May do what
     can't be undone". The signed Card carries no new key: the line is chosen from the account's tools when it's shown.
     KIFF's 8 Card languages have it; any other reads it in English, like the Card's other lines.
-  - The hosted browser's tools are named, so never unknown, but their names prove no effect: they're unproved until
-    planque sends the browser's catalog profile (`opens_pages`) with them.
+  - The hosted browser's tools are named, so never unknown, but their names prove no effect. What does is their row
+    in `classes/browser.json`, for planque's browser alone (the gateway keeps that app only on a relay's host): a write
+    that opens a page and submits nothing. The row holds before the connection's own yes and after it, so a Card drafted
+    for one yes over both reads each page tool as it will be; planque refuses every call of a connection that waits. The
+    same name on any other server is unproved.
 - **A draft's openings** (`draftOpenings`), on every account: KIFF fills `irreversible` for a granted tool its table
   classes so, as the draft is made or previewed, and each is a line the owner reads before the fingerprint. It never
   fills `delete` or `money`: those open only when the grant names them itself, as the owner asked (28 Nov ruling).
