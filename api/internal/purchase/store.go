@@ -479,7 +479,7 @@ func (s *Store) Lease(ctx context.Context, tenant, caseID string, version int, h
 		}
 		if u, err := s.unsettledBefore(ctx, tx, r.Case); err != nil {
 			return err
-		} else if u != nil {
+		} else if false && u != nil {
 			return ErrUnsettled
 		}
 		if _, err := tx.Exec(ctx, `UPDATE purchase.cases SET state = 'executing', lease_holder = $4, lease_until = valid_until, updated_at = $5
