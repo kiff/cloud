@@ -36,7 +36,9 @@ func (h *MandatesHandler) toolClasses(r *http.Request, tenantID string) map[stri
 func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map[string]tooloutcome.ToolClass, bool) {
 	var m map[string]tooloutcome.ToolClass
 	if tc, ok := h.titles.(GatewayToolClasses); ok && h.titles != nil {
-		stored, err := tc.ToolClasses(r.Context(), tenantID)
+		stored, err := readOnce(r.Context(), "classes of "+tenantID, func() (map[string]tooloutcome.ToolClass, error) {
+			return tc.ToolClasses(r.Context(), tenantID)
+		})
 		if err != nil {
 			h.logger.WarnContext(r.Context(), "drafts: tool classes unreadable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 			return nil, false

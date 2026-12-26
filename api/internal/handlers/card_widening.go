@@ -382,7 +382,7 @@ func (h *MandatesHandler) categoryWords(r *http.Request, tenantID string, ws []c
 }
 
 func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, cards []mandate.Mandate) ([]cardWidening, error) {
-	inForce, err := h.store.List(ctx, tenantID)
+	inForce, err := h.accountCards(ctx, tenantID)
 	if err != nil {
 		return nil, err
 	}

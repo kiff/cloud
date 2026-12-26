@@ -146,7 +146,7 @@ func (h *MandatesHandler) tenantZone(ctx context.Context, tenantID string) *time
 	if h.tenants == nil {
 		return time.UTC
 	}
-	t, err := h.tenants.Get(ctx, tenantID)
+	t, err := readOnce(ctx, "account "+tenantID, func() (tenant.Tenant, error) { return h.tenants.Get(ctx, tenantID) })
 	if err != nil {
 		return time.UTC
 	}
