@@ -15,6 +15,8 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/testdb"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func testStore(t *testing.T) (*Store, *time.Time) {
@@ -599,6 +601,57 @@ func payNeverWentOut(t *testing.T, sweepFirst bool) {
 		if u, err := s.UnsettledBefore(ctx, again); err != nil || (u != nil) != (c.state == StateUnknown) {
 			t.Errorf("the same things after %s: %+v %v", c.c.CaseID, u, err)
 		}
+	}
+}
+
+// The ending and the pay's permit meet at the case's own lock. Asked while the ending is under way, StillExecuting waits for it;
+// and a case whose permit was marked after the ending's look at the list isn't ended.
+func TestAnEndingAndAPaysPermitNeverBothGoThrough(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := decided(t, s, "pc_meet")
+	if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_meet"); !ok || err != nil {
+		t.Fatal(err)
+	}
+	if still, err := s.StillExecuting(ctx, c.Tenant, c.CaseID, 1, "exe_meet"); !still || err != nil {
+		t.Fatalf("executing: %v %v", still, err)
+	}
+	if still, _ := s.StillExecuting(ctx, c.Tenant, c.CaseID, 1, "exe_other"); still {
+		t.Fatal("another call's")
+	}
+	payMinted(t, s, c.Tenant, "exe_meet", true)
+	end := func(unless string, before func()) int {
+		n := 0
+		if err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+			var err error
+			// The list as it stood before the mark.
+			n, err = endAll(ctx, tx, StateNotBought, s.now(), `SELECT tenant_id, case_id, version FROM purchase.cases WHERE case_id = 'pc_meet' AND $1::timestamptz IS NOT NULL FOR UPDATE`, s.now(), unless)
+			before()
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if n := end(payPermit, func() {}); n != 0 {
+		t.Fatal("ended with its pay's permit marked")
+	}
+	answer := make(chan bool, 1)
+	if n := end("", func() {
+		go func() {
+			still, err := s.StillExecuting(ctx, c.Tenant, c.CaseID, 1, "exe_meet")
+			answer <- still || err != nil
+		}()
+		select {
+		case <-answer:
+			t.Error("answered while the ending was under way")
+		case <-time.After(300 * time.Millisecond):
+		}
+	}); n != 1 {
+		t.Fatal("not ended")
+	}
+	if <-answer {
+		t.Fatal("still executing, after its end")
 	}
 }
 

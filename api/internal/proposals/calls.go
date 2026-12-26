@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"sort"
 	"time"
-
-	"github.com/kiff/cloud/contract"
 )
 
 // Activity lists calls, not decisions: a call held for its owner
@@ -338,12 +336,11 @@ func pageCalls(calls []CallRow, q CallQuery) ([]CallRow, CallCounts) {
 	return out, counts
 }
 
-// ownLook says whether d is KIFF's own look at a checkout before a pay (contract.IsDescribeID), let through: a decision of its
-// own with no call beside it, so nothing is ever recorded of how it ended. Listed as a call it stood under the pay's name,
-// saying that its answer wasn't recorded, beside the pay that went well. One that was refused stays: it's why there was no pay.
-func ownLook(d DecisionRow) bool {
-	return d.Outcome == CallsAllowed && contract.IsDescribeID(d.ProposalID)
-}
+// ownLook says whether d is KIFF's own look at a checkout before a pay, let through: a decision of its own with no call beside
+// it, so nothing is ever recorded of how it ended. Listed as a call it stood under the pay's name, saying that its answer wasn't
+// recorded, beside the pay that went well. One that was refused stays: it's why there was no pay. It's told by what KIFF kept
+// as it decided (DecisionRow.OwnLook), and never by the call's id, which its caller names.
+func ownLook(d DecisionRow) bool { return d.Outcome == CallsAllowed && d.OwnLook }
 
 // ListCalls implements CallsReader over the appended rows, by the same
 // rules as the Postgres reader.

@@ -190,20 +190,21 @@ func TestCountDecisionsByOutcome_WindowCompleteIgnoresLimit(t *testing.T) {
 // Category: truth of what's said
 // Attack: that look, a decision of its own under the pay's name, stands beside a pay that went well and says its answer wasn't
 // recorded; or its refusal, which is why nothing was paid, is left out with it
-// Refused: the look that was let through is in no list and no count, by itself either; a refused one stays
+// Refused: the look that was let through is in no list and no count, by itself either; a refused one stays. And so does a call
+// whose caller named it as KIFF names its own look
 func TestKIFFsOwnLookBeforeAPayIsNoCall(t *testing.T) {
 	r := proposals.NewMemoryReader()
 	at := time.Date(2030, 1, 2, 3, 0, 0, 0, time.UTC)
 	for i, d := range []proposals.DecisionRow{
-		{ProposalID: "tc-1:describe", Outcome: "allowed"}, {ProposalID: "tc-1:describe:2", Outcome: "allowed"}, {ProposalID: "tc-1", Outcome: "allowed"},
-		{ProposalID: "tc-2:describe", Outcome: "blocked"},
+		{ProposalID: "tc-1:describe", Outcome: "allowed", OwnLook: true}, {ProposalID: "tc-1:describe:2", Outcome: "allowed", OwnLook: true}, {ProposalID: "tc-1", Outcome: "allowed"},
+		{ProposalID: "tc-2:describe", Outcome: "blocked", OwnLook: true}, {ProposalID: "x:describe", Outcome: "allowed"},
 	} {
 		d.ActorID, d.ActionName, d.CreatedAt = "agt_1", "browse_pay_k3x9", at.Add(time.Duration(i)*time.Second)
 		r.Append("t1", d)
 	}
 	page, err := r.ListCalls(context.Background(), "t1", proposals.CallQuery{})
-	if err != nil || len(page.Calls) != 2 || page.Calls[0].ProposalID != "tc-2:describe" || page.Calls[1].ProposalID != "tc-1" || page.Counts.All != 2 || page.Counts.Allowed != 1 {
-		t.Errorf("%+v %v; want the pay, and the look that was refused", page, err)
+	if err != nil || len(page.Calls) != 3 || page.Calls[0].ProposalID != "x:describe" || page.Calls[1].ProposalID != "tc-2:describe" || page.Calls[2].ProposalID != "tc-1" || page.Counts.All != 3 || page.Counts.Allowed != 2 {
+		t.Errorf("%+v %v; want the call its caller named so, the look that was refused, and the pay", page, err)
 	}
 	if page, err := r.ListCalls(context.Background(), "t1", proposals.CallQuery{Proposal: "tc-1:describe"}); err != nil || len(page.Calls) != 0 {
 		t.Errorf("asked for by its id: %+v %v", page.Calls, err)
