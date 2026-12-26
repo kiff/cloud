@@ -172,11 +172,7 @@ the alias, unknown and closed. Nothing stored changes.
    only when planque marks it read-only, its vendor marks it neither destructive nor money, it isn't on the control
    server, and none of the row's held arguments (Stripe's `expand`) is fixed or settable; an input KIFF can't read, or one
    that takes arguments it doesn't name, lowers nothing, and a call that sends a held argument is classed as without the
-   row. A row that holds only by planque's cut (`planque_cut`: Stripe's `GetChargesCharge`, whose answer planque cuts to
-   an allow-list) lowers it only on one of planque's grants (`onPlanqueGrant`): relayed to
-   `<planque>/mcp/<account>/<grant>` on a planque KIFF runs beside (`KIFF_PLANQUE_URLS`), with that address as its
-   permit audience, or on a test stack's planque for the one account it's named with (`KIFF_PLANQUE_TEST_GRANTS`). Anywhere else, a verify-mode or sealed tool on planque's host included, the answer comes whole, so
-   the row lowers nothing and the read hands out its link and asks every call, as it would with `expand` open. A
+   row. A
    reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
    each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.
    A vendor's describing tool (`reviewed_describers` in an app's table, `describerRow` in `operation_rows.go`: Stripe's
@@ -206,9 +202,7 @@ the alias, unknown and closed. Nothing stored changes.
    `GetInvoiceſ` (long s) or `GetＩnvoices` (fullwidth) as `GetInvoices`, which folds to no twin. A reviewed read row, which lowers, still matches only the exact operation, so another
    spelling can raise a call and never lower one. A refund case's own read (`refund.go`, `caseReader`) doesn't hand out what
    its twin hands out: its answer stays in the gateway as the case's facts and never reaches the agent, so it tells KIFF
-   no ask, while the agent's own call of that read asks each call. Its class is the twin's as on any call. (planque's
-   charge read pinned to `GetChargesCharge` has no twin: on planque's grants, planque answers it from an allow-list with
-   no link, so it is a reviewed read there, in the table below, and hands out its link everywhere else.) Nor is a case read held by a Card that asks the owner, whether before
+   no ask, while the agent's own call of that read asks each call. Its class is the twin's as on any call. Nor is a case read held by a Card that asks the owner, whether before
    each call (a count of 0) or past a total or a per-call cap: the gateway marks it `kiff_case_read` (`CaseReadParam`, set only
    from `caseReader`, never from the agent's arguments), apps/api reads the mark only on the gateway's signed call
    (`takeClass`), and the authorizer allows it as `case_read_unasked` after every refusal, drawing nothing on a Card
@@ -389,7 +383,9 @@ the alias, unknown and closed. Nothing stored changes.
    add, set, move, upload, attach and the like) and nothing raised it.
    **Somebody's reading is the other way to two.** A word in a name says nothing of what a call does (`LIST_ISSUES_BY_TEAM_ID`
    lists issues), so an app's table may list its tools that were read, one by one, and only look (`only_looks`, with what was
-   read). On planque's grants, where the vendor marks it read-only, such a tool is `read` whatever its name says
+   read). On one of planque's grants (`onPlanqueGrant`: relayed to `<planque>/mcp/<account>/<grant>` on a planque KIFF runs
+   beside, `KIFF_PLANQUE_URLS`, with that address as its permit audience, or on a test stack's planque for the one account
+   it's named with, `KIFF_PLANQUE_TEST_GRANTS`), where the vendor marks it read-only, such a tool is `read` whatever its name says
    (`onlyLooksAt`). Its row, if it has one, stands everywhere else. Each has its line in
    `scripts/look_fields/looks.tsv`: where its vendor publishes what the call answers, or, where it publishes nothing a program
    reads, the page that two people read. `look_fields.py` prints the fields of that answer that can hold an address or a
@@ -833,11 +829,10 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Qonto | a bank-account write | noun `bank_account` | `irreversible` |
 | Qonto | `show_view` | readOnlyHint, verb `show_` | `read` (two agree) |
 | Stripe | `stripe_api_write` pinned to `PostInvoicesInvoiceVoid` | operation verb `void` | `irreversible` |
-| Stripe | `stripe_api_read` pinned to `GetRefunds`, `GetPayouts` or `GetChargesCharge` | read_only (planque), a reviewed operation row (`reviewed_operations`: GET in Stripe's reference), `expand` neither fixed nor open | `read` (without the row, the nouns `refund`, `payout` and `charge`: `money`) |
+| Stripe | `stripe_api_read` pinned to `GetRefunds` or `GetPayouts` | read_only (planque), a reviewed operation row (`reviewed_operations`: GET in Stripe's reference), `expand` neither fixed nor open | `read` (without the row, the nouns `refund` and `payout`: `money`) |
 | Stripe | the same with `expand` fixed, in its input, an open input, or sent on the call | the row's held argument | as without the row: `money` |
 | Stripe | `stripe_api_details`, pinned to any operation or none | read_only (planque), a reviewed describing row (`reviewed_describers`): it answers parameters, never data; only the operation, `stripe_context` and `livemode` settable, whether or not its input says it takes no other (Stripe's own doesn't), beside the argument KIFF sets itself | `read` (without the row: `irreversible` unknown, or `money` pinned to a charge); any other argument fixed, open or sent: as without the row |
-| Stripe | `stripe_api_read` pinned to `GetChargesCharge` | on one of planque's grants (`planque_cut`), planque answers only the charge's own fields from an allow-list: no `receipt_url`, billing details, card or metadata, so it hands nothing out | `read`, by the row above; anywhere else the answer comes whole, so it hands out its link and asks every call; `STRIPE_RETRIEVE_CHARGE`, by a managed connector whose answer isn't cut, stays `money`, asked every call |
-| Stripe | `stripe_api_read` pinned to `GetCharges`, `GetInvoices`, `GetFiles` or one of the four beside them | on one of planque's grants, a pinned twin that only looks (`STRIPE_LIST_CHARGES`), its links left out, `expand` neither fixed, open nor sent | `read`; anywhere else, or with `expand`, at least `irreversible`, asked every call |
+| Stripe | `stripe_api_read` pinned to `GetCharges`, `GetChargesCharge`, `GetInvoices`, `GetFiles` or one of the four beside them | on one of planque's grants, a pinned twin that only looks (`STRIPE_LIST_CHARGES`), its links left out, `expand` neither fixed, open nor sent | `read`; anywhere else, or with `expand`, at least `irreversible`, asked every call |
 | Stripe | `stripe_api_read` pinned to `GetCheckoutSessions` (and the other ten in `pinned_twins`) | a pinned twin (`STRIPE_LIST_CHECKOUT_SESSIONS`): each open session's `url` | `irreversible`, asked every call |
 | Stripe | `list_customers` | readOnlyHint, verb `list_` | `read` |
 | Composio | `GMAIL_SEND_EMAIL` | app prefix dropped, verb `send_` | `irreversible` |

@@ -38,8 +38,8 @@ func TestTheClassStoredAtConnectIsTheClassACallGets(t *testing.T) {
 	}
 	// Stripe's charge read as planque registers it: stripe_api_read pinned
 	// to GetChargesCharge on planque's grant, its input narrowed to the
-	// charge's id, its answer cut by planque. Its reviewed row makes it a
-	// read, and it's stored as one at connect (stored money, the draft's
+	// charge's id, its receipt's link left out by planque. It's the same call
+	// as a look somebody read, so it's a read, and it's stored as one at connect (stored money, the draft's
 	// openings would put it on a money lookups' Card).
 	charge := Connection{Name: "read_charge", UpstreamTool: "read_charge", VendorTool: "stripe_api_read", App: "stripe", ReadOnly: true,
 		Mode: gateway.ModeRelay, URL: grant, Audience: grant,
