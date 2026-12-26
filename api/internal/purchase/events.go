@@ -119,14 +119,19 @@ func (s *Store) RecordMoney(ctx context.Context, e MoneyEvent) (Settlement, erro
 		if out, err = settleIn(ctx, tx, c); err != nil {
 			return err
 		}
-		if out.Exception {
+		// Only a capture, and only as it comes: a refund, or the same event told again, pauses nothing its owner let go on.
+		captured := tag.RowsAffected() == 1 && e.Kind == EventCapture
+		if out.Exception && captured {
+			if err := lockPauses(ctx, tx, c.Tenant); err != nil {
+				return err
+			}
 			if _, err := tx.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, $2, $3, $4, $5)
 				ON CONFLICT (tenant_id, card_id) DO NOTHING`, c.Tenant, c.Card.ID, out.Money, c.CaseID, now); err != nil {
 				return err
 			}
 		}
 		// A capture on a case KIFF has as not bought: money moved where KIFF's answer was that nothing was bought.
-		if tag.RowsAffected() == 1 && e.Kind == EventCapture && notBought(r.State) {
+		if captured && notBought(r.State) {
 			return keepException(ctx, tx, c.Tenant, CaptureAfterEnd, c.Card.ID, c.CaseID, c.Agent, e, now)
 		}
 		return nil
@@ -228,19 +233,6 @@ func (s *Store) PausedCard(ctx context.Context, tenant, cardID string) (Paused, 
 		return Paused{}, nil
 	}
 	return p, err
-}
-
-// Resume lifts a Card's pause (or the account's, AllCards), and closes the
-// card exceptions that paused it: the owner's to do, after reading why.
-func (s *Store) Resume(ctx context.Context, tenant, cardID string) error {
-	return pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `DELETE FROM purchase.paused WHERE tenant_id = $1 AND card_id = $2`, tenant, cardID); err != nil {
-			return err
-		}
-		_, err := tx.Exec(ctx, `UPDATE purchase.card_exceptions SET resumed_at = $3 WHERE tenant_id = $1 AND card_id = $2 AND resumed_at IS NULL`,
-			tenant, cardID, s.now())
-		return err
-	})
 }
 
 // oneLine is an issuer's word as KIFF keeps it: one line, at most max runes.
