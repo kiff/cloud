@@ -256,7 +256,7 @@ func (r *PostgresReader) ListCalls(ctx context.Context, tenantID string, q CallQ
 			return CallsPage{}, err
 		}
 		c.DecisionRow = row
-		if c.MadeAt.Before(q.Since) || !q.Scope.Keeps(c.ActorID, c.ProposalID) || ownLook(c.DecisionRow) {
+		if c.MadeAt.Before(q.Since) || !q.Scope.Keeps(c.ActorID, c.ProposalID) {
 			continue
 		}
 		all = append(all, c)
