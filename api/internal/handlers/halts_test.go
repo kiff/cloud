@@ -12,12 +12,18 @@ import (
 	"testing"
 	"time"
 
+	"encoding/base64"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/halts"
 	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/receipt"
+	"github.com/kiff/cloud/contract"
+	"maps"
+	"reflect"
+	"slices"
+	"strings"
 )
 
 // planqueFake is a planque that confirms halts once it can.
@@ -340,5 +346,77 @@ func TestAResumeStepReadsWhereItsHaltStands(t *testing.T) {
 	}
 	if _, err := permit.VerifyDeletionStep(step("t1", "one", now), iss, "t1", []permit.PublicKey{key.Public()}, now); err == nil {
 		t.Error("a resume's step passes for a deletion's")
+	}
+}
+
+// KIFF's answers of a halt, and its step's shape, are the shared cases' (contract/testdata/halts.json), which tafs cloud reads too.
+func TestAHaltIsSaidAsTheSharedCasesHaveIt(t *testing.T) {
+	cases, err := contract.Halts()
+	if err != nil || len(cases.Answers) != 6 {
+		t.Fatal(cases, err)
+	}
+	const agt = "agt_1"
+	six := time.Date(2026, 12, 26, 6, 0, 0, 0, time.UTC)
+	at := func(minutes int) time.Time { return six.Add(time.Duration(minutes) * time.Minute) }
+	ctx := context.Background()
+	made := map[string]func(s *halts.MemoryStore){
+		"never halted": func(*halts.MemoryStore) {},
+		"halted by itself": func(s *halts.MemoryStore) {
+			_, _, _ = s.Halt(ctx, "ten_1", agt, six, "o")
+			_ = s.AckPlanque(ctx, "ten_1", agt, six, six)
+		},
+		"halted, and planque hasn't said so yet": func(s *halts.MemoryStore) { _, _, _ = s.Halt(ctx, "ten_1", agt, six, "o") },
+		"resumed": func(s *halts.MemoryStore) {
+			_, _, _ = s.Halt(ctx, "ten_1", agt, six, "o")
+			_, _, _ = s.Resume(ctx, "ten_1", agt, at(30), "o")
+		},
+		"all resumed, and it stays halted by itself": func(s *halts.MemoryStore) {
+			_, _, _ = s.Halt(ctx, "ten_1", agt, six, "o")
+			_ = s.AckPlanque(ctx, "ten_1", agt, six, six)
+			_, _, _ = s.Halt(ctx, "ten_1", halts.Account, at(10), "o")
+			_, _, _ = s.Resume(ctx, "ten_1", halts.Account, at(30), "o")
+		},
+		"the account, resumed": func(s *halts.MemoryStore) {
+			_, _, _ = s.Halt(ctx, "ten_1", halts.Account, at(10), "o")
+			_, _, _ = s.Resume(ctx, "ten_1", halts.Account, at(30), "o")
+		},
+	}
+	_, priv, _ := ed25519.GenerateKey(rand.Reader)
+	key := permit.Key{ID: "k1", Priv: priv}
+	claims := func(agent string) []string {
+		tok, err := key.SignResumeStep("https://kiff.test", "https://tafs.test"+cases.Step.Path, "ten_1", agent, six)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parts := strings.Split(tok, ".")
+		read := func(part string) (m map[string]any) {
+			b, _ := base64.RawURLEncoding.DecodeString(part)
+			_ = json.Unmarshal(b, &m)
+			return m
+		}
+		if typ := read(parts[0])["typ"]; typ != cases.Step.Typ {
+			t.Errorf("the step's typ is %v", typ)
+		}
+		return slices.Sorted(maps.Keys(read(parts[1])))
+	}
+	if one, all := claims(agt), claims(""); !slices.Equal(one, cases.Step.Claims) || !slices.Equal(all, cases.Step.ClaimsForAll) {
+		t.Errorf("the step's claims: %v, and for all of them %v", one, all)
+	}
+	for _, c := range cases.Answers {
+		store := halts.NewMemoryStore()
+		made[c.ID](store)
+		mux := http.NewServeMux()
+		mux.Handle("GET "+handlers.ResumeStepsPath, handlers.ResumeSteps{Halts: store, Iss: "https://kiff.test", Keys: []permit.PublicKey{key.Public()}, Now: func() time.Time { return six }})
+		tok, _ := key.SignResumeStep("https://kiff.test", "https://tafs.test"+cases.Step.Path, "ten_1", c.Agent, six)
+		req := httptest.NewRequest(http.MethodGet, strings.Replace(cases.Step.ReadBack, "{tenant}", "ten_1", 1), nil)
+		req.Header.Set("Authorization", "Bearer "+tok)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		var got, want any
+		_ = json.Unmarshal(rec.Body.Bytes(), &got)
+		_ = json.Unmarshal(c.Answer, &want)
+		if rec.Code != http.StatusOK || !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: %d %s, want %s", c.ID, rec.Code, rec.Body, c.Answer)
+		}
 	}
 }
