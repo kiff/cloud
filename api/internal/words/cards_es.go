@@ -32,21 +32,21 @@ func init() {
 		EachCallRefused:   "Cada llamada se rechaza",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "Si no respondes en 1 minuto, no se hace nada"
+				return "Si no respondes en 1 minuto, no se hace nada."
 			}
-			return "Si no respondes en " + es.Count(n) + " minutos, no se hace nada"
+			return "Si no respondes en " + es.Count(n) + " minutos, no se hace nada."
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "Si no respondes en 1 hora, no se hace nada"
+				return "Si no respondes en 1 hora, no se hace nada."
 			}
-			return "Si no respondes en " + es.Count(n) + " horas, no se hace nada"
+			return "Si no respondes en " + es.Count(n) + " horas, no se hace nada."
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "Si no respondes en 1 día, no se hace nada"
+				return "Si no respondes en 1 día, no se hace nada."
 			}
-			return "Si no respondes en " + es.Count(n) + " días, no se hace nada"
+			return "Si no respondes en " + es.Count(n) + " días, no se hace nada."
 		},
 		GroupGoesAhead:       "sigue sin preguntar",
 		GroupAsksFirst:       "te pregunta primero",
