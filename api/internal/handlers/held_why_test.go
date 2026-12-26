@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/domain"
@@ -50,6 +51,65 @@ func TestAHoldSaysWhichLimitTheCallWentOver(t *testing.T) {
 	h = &ProposalsHandler{mandates: coversOnly{}}
 	if got := h.heldWhy(ctx, "t1", spec, breaches[:1]); !slices.Equal(got, []string{breaches[0].Reason}) {
 		t.Errorf("without Cards, why = %q", got)
+	}
+}
+
+// Invariant: a call that a Card refuses is told its money as one that waits is, and the owner reads the same figures
+// Category: truth of what's said
+// Attack: a Card of 410 euros a day with 120 used is asked for 305 more, and refuses: its agent is told "limit 41000" and passes that on
+// Refused: the agent is told 410.00 EUR, 120.00 EUR and 305.00 EUR, by the refusal, by the hold and by a trial on a Card nobody has
+// signed; the bare count stays in the decision
+func TestARefusalSaysItsMoneyAsAHoldDoes(t *testing.T) {
+	ctx := context.Background()
+	amount := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}
+	card := func(id, per string) mandate.Mandate {
+		q := amount
+		q.Per = per
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "deposits", Grants: []mandate.Grant{{Action: "take"}},
+			Aggregates: []mandate.Aggregate{{Quantity: q, Limit: 41000, Window: mandate.WindowCalendarDay}}}
+	}
+	store := mandate.NewMemoryStore()
+	for _, m := range []mandate.Mandate{card("mdt-day", ""), card("mdt-each", "job")} {
+		if err := store.Issue(ctx, m, "test"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	spec := domain.Spec{Actions: []domain.ActionSpec{{Name: "take", Parameters: []domain.ParameterSpec{{Name: "amount_cents", Type: "int", Unit: "EUR", Scale: 2}}}}}
+	h := &ProposalsHandler{mandates: mandate.NewAuthorizer(store, nil, nil)}
+	const bare = "sum(amount_cents) limit 41000 per calendar_day reached: 12000 used, this action draws 30500"
+	const said = "305.00 EUR would go over the 410.00 EUR limit: 120.00 EUR is used"
+	over := func(id string) mandate.Decision {
+		return mandate.Decision{Outcome: mandate.OutcomeLimitReached, MandateID: id, Quantity: amount, Limit: 41000, Used: 12000, Draw: 30500, Reason: bare}
+	}
+	each := over("mdt-each")
+	each.Quantity.Per = "job"
+	below := over("mdt-day")
+	below.Draw = -5
+	calls := over("mdt-day")
+	calls.Quantity = mandate.Quantity{Kind: mandate.KindCount}
+	for name, c := range map[string]struct {
+		got, want string
+	}{
+		"refused":                                {h.refusedWhy(ctx, "t1", spec, over("mdt-day")), said},
+		"held":                                   {h.heldReason(ctx, "t1", spec, mandate.Decision{Reason: bare, Breaches: []mandate.Breach{{MandateID: "mdt-day", Outcome: mandate.OutcomeLimitReached, Quantity: amount, Limit: 41000, Used: 12000, Draw: 30500, Reason: bare}}}), said},
+		"held, with no limit named":              {h.heldReason(ctx, "t1", spec, mandate.Decision{Reason: "it can't be undone"}), "it can't be undone"},
+		"a total for each job":                   {h.refusedWhy(ctx, "t1", spec, each), said + ", for this job"},
+		"on a Card nobody knows":                 {h.refusedWhy(ctx, "t1", spec, over("mdt-new")), bare},
+		"on a Card nobody signed yet, a trial's": {h.refusedWhy(ctx, "t1", spec, over("mdt-new"), card("mdt-new", "")), said},
+		"an amount below zero":                   {h.refusedWhy(ctx, "t1", spec, below), bare},
+		"a count of calls":                       {h.refusedWhy(ctx, "t1", spec, calls), bare},
+		"in a unit nobody knows":                 {h.refusedWhy(ctx, "t1", domain.Spec{}, over("mdt-day")), bare},
+	} {
+		if c.got != c.want {
+			t.Errorf("%s: %q, want %q", name, c.got, c.want)
+		}
+	}
+	// As its owner reads the same limit, in their own language.
+	view := breachView(mandate.Breach{MandateID: "mdt-day", Outcome: mandate.OutcomeLimitReached, Quantity: amount, Limit: 41000, Used: 12000, Draw: 30500, Reason: bare})
+	for _, figure := range []string{"410,00 EUR", "120,00 EUR", "305,00 EUR"} {
+		if got := reasonInUnit(view, "EUR", 2, langES); !strings.Contains(got, figure) {
+			t.Errorf("in Spanish %q, want %s in it", got, figure)
+		}
 	}
 }
 
