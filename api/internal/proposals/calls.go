@@ -254,7 +254,7 @@ func (r *PostgresReader) ListCalls(ctx context.Context, tenantID string, q CallQ
 			return CallsPage{}, err
 		}
 		c.DecisionRow = row
-		if c.MadeAt.Before(q.Since) || !q.Scope.Keeps(c.ActorID, c.ProposalID) {
+		if c.MadeAt.Before(q.Since) || !q.Scope.Keeps(c.ActorID, c.ProposalID) || ownLook(c.DecisionRow) {
 			continue
 		}
 		all = append(all, c)
@@ -336,6 +336,12 @@ func pageCalls(calls []CallRow, q CallQuery) ([]CallRow, CallCounts) {
 	return out, counts
 }
 
+// ownLook says whether d is KIFF's own look at a checkout before a pay, let through: a decision of its own with no call beside
+// it, so nothing is ever recorded of how it ended. Listed as a call it stood under the pay's name, saying that its answer wasn't
+// recorded, beside the pay that went well. One that was refused stays: it's why there was no pay. It's told by what KIFF kept
+// as it decided (DecisionRow.OwnLook), and never by the call's id, which its caller names.
+func ownLook(d DecisionRow) bool { return d.Outcome == CallsAllowed && d.OwnLook }
+
 // ListCalls implements CallsReader over the appended rows, by the same
 // rules as the Postgres reader.
 func (r *MemoryReader) ListCalls(_ context.Context, tenantID string, q CallQuery) (CallsPage, error) {
@@ -375,7 +381,7 @@ func (r *MemoryReader) ListCalls(_ context.Context, tenantID string, q CallQuery
 	}
 	all := make([]CallRow, 0, len(byCall))
 	for _, c := range byCall {
-		if !c.MadeAt.Before(q.Since) {
+		if !c.MadeAt.Before(q.Since) && !ownLook(c.DecisionRow) {
 			all = append(all, *c)
 		}
 	}

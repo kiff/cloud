@@ -38,6 +38,8 @@ type PurchaseExecStore interface {
 	PageOf(ctx context.Context, tenant, caseID string, version int) (purchase.PayPage, error)
 	OwnerApproval(ctx context.Context, tenant, caseID string, version int) (string, error)
 	CardDecided(ctx context.Context, tenant, caseID string, version int) (bool, error)
+	// StillExecuting is whether the case still executes under holder, read once anything that ends it has.
+	StillExecuting(ctx context.Context, tenant, caseID string, version int, holder string) (bool, error)
 	KeepMinted(ctx context.Context, tenant, op, token string, expires time.Time) error
 	Minted(ctx context.Context, tenant, op string) (string, error)
 	Submission(ctx context.Context, tenant, caseID string, version int, holder, assignment string) (purchase.Submission, error)
@@ -384,6 +386,12 @@ func (h *PurchaseExec) pay(w http.ResponseWriter, r *http.Request) {
 			} else {
 				r = r.WithContext(settledPaysInto(r.Context(), h.Store, h.Logger, tenant))
 				tok, why = h.mint(r, tenant, row, purchase.PayOp(b.Holder), approval, permit.Binding{Tool: page.PayTool(), ArgsSHA256: sum, Audience: page.Audience, Pins: pins})
+				// Marked, and not out yet: a case that ended meanwhile, as one whose pay never went (Store.EndUnsent), is never paid.
+				if why == "" {
+					if still, err := h.Store.StillExecuting(r.Context(), tenant, caseID, b.Version, b.Holder); err != nil || !still {
+						tok, why = "", "the case ended before its pay"
+					}
+				}
 			}
 		}
 	}

@@ -47,7 +47,7 @@ const (
 type PurchaseOpener interface {
 	OpenOnce(ctx context.Context, c purchase.Case) (purchase.Row, error)
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
-	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error
+	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string, again bool) error
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
 	// OverCard says whether a case is over its Card's own limits
 	// (purchase.ErrOverCard), and Refuse ends it then: no decision would let
@@ -180,6 +180,9 @@ type openedCase struct {
 	// knows: this one waits, unsent, until its owner has said what became of
 	// that (mandate.Request.LostBefore).
 	lost string
+	// again says its Card doesn't decide it because the same was bought in
+	// this run already (purchase.ErrAgainInRun).
+	again bool
 }
 
 // purchaseCardTx decides a case in its Card's transaction
@@ -478,7 +481,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	checkout, err := purchase.CheckoutOf(b)
 	if err == nil {
 		err = po.cases.KeepOpening(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, checkout,
-			purchase.PayPage{Audience: pay.Audience, URL: b.URL, Ref: b.Ref, Tool: pay.Tool})
+			purchase.PayPage{Audience: pay.Audience, URL: b.URL, Ref: b.Ref, Tool: pay.Tool, Run: agentRunOf(ctx)})
 	}
 	if err != nil {
 		h.logger.ErrorContext(ctx, "proposals: purchase checkout not kept", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
@@ -560,6 +563,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	if rule.DecidesAlone() {
 		switch err := po.cases.Alone(ctx, row.Case, limits); {
 		case errors.Is(err, purchase.ErrOutsideLimits):
+			o.again = errors.Is(err, purchase.ErrAgainInRun)
 			return o, proposalResponse{}, false // the owner's
 		case err != nil:
 			h.logger.ErrorContext(ctx, "proposals: purchase not checked against what its Card decides", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
@@ -591,6 +595,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		case errors.Is(err, purchase.ErrOutsideLimits), errors.Is(err, purchase.ErrRoomTaken):
 			// A paused Card or a category it doesn't open, or the room just
 			// taken: the owner's.
+			o.again = errors.Is(err, purchase.ErrAgainInRun)
 		default:
 			h.logger.ErrorContext(ctx, "proposals: purchase not decided within limits", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 			return refuse(reasonPurchaseCase, "KIFF couldn't decide this purchase; nothing was bought")
@@ -607,6 +612,10 @@ type purchaseCase struct {
 	most     int64
 	currency string
 	along    func(ctx context.Context, tx mandate.CardTx, d mandate.Decision) error
+	// mode is its Card's rule: whether it asks before each purchase.
+	mode string
+	// again says the same was bought in this run already.
+	again bool
 }
 
 // purchaseCaseInto marks req as a purchase drawn at its case's most, in its
@@ -623,7 +632,7 @@ func purchaseCaseInto(ctx context.Context, req *mandate.Request) {
 // Either is drawn at the case's most (purchaseCaseInto).
 func withPurchaseOpened(ctx context.Context, o *openedCase) context.Context {
 	c := o.row.Case
-	ctx = context.WithValue(ctx, purchaseCaseKey{}, purchaseCase{most: c.Price.Max, currency: c.Currency, along: o.along})
+	ctx = context.WithValue(ctx, purchaseCaseKey{}, purchaseCase{most: c.Price.Max, currency: c.Currency, along: o.along, mode: c.Mode, again: o.again})
 	if o.decided {
 		return withPurchaseDecided(ctx)
 	}
@@ -674,7 +683,7 @@ func (h *ProposalsHandler) afterPurchase(ctx context.Context, tenant string, o *
 	// One that waits for word of an earlier purchase isn't a hold of this order: nobody approves the order on it. Once that word is
 	// in, the order is asked about on a hold of its own.
 	if resp.Outcome == string(outcomeOwnerRequired) && resp.Exception != nil && o.lost == "" {
-		if err := h.purchaseOpening.cases.Hold(ctx, tenant, c.CaseID, c.Version, resp.Exception.ID); err != nil {
+		if err := h.purchaseOpening.cases.Hold(ctx, tenant, c.CaseID, c.Version, resp.Exception.ID, o.again); err != nil {
 			h.logger.ErrorContext(ctx, "proposals: purchase hold not linked", slog.String("tenant", tenant), slog.String("err", err.Error()))
 		}
 	}

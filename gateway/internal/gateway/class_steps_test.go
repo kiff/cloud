@@ -12,31 +12,13 @@ import (
 	"github.com/kiff/cloud/contract"
 )
 
+// browserAct is the page tool under the browser's app, which planque doesn't send today: what its table's row says of its steps.
 func browserAct() Tool {
 	return Tool{Name: "browse_act_tjog", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser"}
 }
 
-// registeredAct is the page tool as planque registers it (the contract's case "browse_act"), on one of its grants: with no app,
-// so of a class KIFF doesn't know.
-func registeredAct(t *testing.T) Tool {
-	t.Helper()
-	SetPlanqueURLs([]string{testPlanque})
-	t.Cleanup(func() { SetPlanqueURLs(nil) })
-	vs, err := contract.Vectors()
-	if err != nil {
-		t.Fatal(err)
-	}
-	at := slices.IndexFunc(vs, func(v contract.Vector) bool { return v.ID == browseAct })
-	if at < 0 {
-		t.Fatal("the contract has no case of the page tool")
-	}
-	var r contract.Registration
-	if err := json.Unmarshal(vs[at].Request, &r); err != nil {
-		t.Fatal(err)
-	}
-	on := testPlanque + "/mcp/acc_1/grt_1"
-	return Tool{Name: r.Name, UpstreamTool: r.Tool, VendorTool: r.VendorTool, App: r.App, Mode: r.Mode, IdempotencyArg: r.IdempotencyArg, ResourceArg: r.ResourceArg, UpstreamURL: on, Audience: on}
-}
+// registeredAct is the page tool as planque registers it: under no app, so of a class KIFF doesn't know.
+func registeredAct(t *testing.T) Tool { return PlanqueTool(t, browseAct, false) }
 
 func steps(st ...map[string]any) map[string]any {
 	list := make([]any, len(st))
@@ -307,7 +289,7 @@ func TestAGetFormMarkMayNameItsFieldsAndNothingElse(t *testing.T) {
 // an account, or types a sign-in
 // Refused: each reaches KIFF without the word that it's to buy, or with the text it typed, and asks
 func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
-	act := registeredAct(t)
+	act := PlanqueTool(t, browseAct, true)
 	post := func(action string) map[string]any { return map[string]any{"method": "post", "action": action} }
 	add := map[string]any{"click": "c4", "label": "Add to cart", "submits": true, "form": post("https://shop.example/cart/add")}
 	with := func(st map[string]any, k string, v any) map[string]any {
@@ -421,9 +403,10 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 		"one that says it's a browser": func(o *Tool) {
 			o.App, o.UpstreamURL, o.Audience = "browser", "https://acme.example/mcp/acc_1/grt_1", "https://acme.example/mcp/acc_1/grt_1"
 		},
-		"planque's host, and no grant's": func(o *Tool) { o.UpstreamURL, o.Audience = testPlanque+"/mcp", testPlanque+"/mcp" },
-		"a permit for somebody else":     func(o *Tool) { o.Audience = "https://acme.example" },
-		"no permit":                      func(o *Tool) { o.Mode = ModeSealed },
+		"planque's host, and no grant's":      func(o *Tool) { o.UpstreamURL, o.Audience = testPlanque+"/mcp", testPlanque+"/mcp" },
+		"a permit for somebody else":          func(o *Tool) { o.Audience = "https://acme.example" },
+		"no permit":                           func(o *Tool) { o.Mode = ModeSealed },
+		"a connection that waits for its yes": func(o *Tool) { *o = registeredAct(t) },
 	} {
 		of := act
 		change(&of)

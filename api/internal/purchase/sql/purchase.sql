@@ -279,3 +279,8 @@ CREATE INDEX IF NOT EXISTS purchase_card_exceptions_open ON purchase.card_except
 -- purchase its owner approved themselves.
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS told_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS purchase_cases_untold ON purchase.cases (decided_at) WHERE told_at IS NULL AND approved_once;
+
+-- The run its taf paid in, as the call's own key said ('' for a call that named none), and whether the case waits because the same
+-- was bought in that run already (Store.boughtInThisRun): why it asks, as its owner reads it.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS agent_run TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS asks_again BOOLEAN NOT NULL DEFAULT false;

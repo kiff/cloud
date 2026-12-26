@@ -48,7 +48,7 @@ func TestTheSheetIsInEachEULanguage(t *testing.T) {
 			"PurchasesNotInCountry": {w.PurchasesNotInCountry("ZZ"), en.PurchasesNotInCountry("ZZ")},
 		}
 		for _, n := range []string{"HoldTotalNote", "HoldShowMore", "HoldShowLess", "HoldBuysNow", "HoldNothingUntil",
-			"HoldReasonOutsideLimits", "HoldReasonAsksEachTime", "HoldStatementUnknown", "HoldShipping", "HoldVATIncluded",
+			"HoldReasonOutsideLimits", "HoldReasonAsksEachTime", "HoldReasonAgain", "HoldStatementUnknown", "HoldShipping", "HoldVATIncluded",
 			"HoldVATOnTop", "HoldAnd", "DeliveryElsewhere", "DeliveryUnread", "DeliveryNoAddress", "PurchasesNotForAccount"} {
 			lines[n] = [2]string{reflect.ValueOf(*w).FieldByName(n).String(), reflect.ValueOf(*en).FieldByName(n).String()}
 		}

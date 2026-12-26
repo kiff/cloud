@@ -43,3 +43,20 @@ The gateway asks the connection server 45 seconds, 3 minutes and 12 minutes afte
 order counts only with the bank's money beside it, and a pay still at work is left at work. The taf's own runtime reads the end
 at `GET /v1/me/pays/{proposal}` with the taf's key, for its own agent's pays alone: `sending`, `done`, `refused_by_tool` or
 `unknown`. Reading settles nothing, and a taf's key never answers "Did this happen?".
+
+## The same twice in one run
+
+A purchase that went through holds nothing back: one more of the same, asked for in another message or by the job's next turn, is
+decided as any other. **In one run it asks:** the same things, at the same shop, for the same address, that the taf has already
+ordered in this run, or has a yes for, wait for the owner, inside the Card's figure too (`Store.boughtInThisRun`). One request is one
+purchase. For another of the Card's addresses it's another purchase.
+
+The run is the one the agent's runtime names (`KIFF-Run`), kept with the case when it's opened. A call that names none is decided as
+before. The hold says this reason and no other, to the agent and on the order.
+
+## A pay that never went out
+
+An execution can stop before its pay: no card could be made, or KIFF gave no permit for the pay. The connection server takes no pay
+without that permit, and KIFF knows whether it gave one. Past its lease such a purchase ends as not bought, with its room back
+(`Store.EndUnsent`): nobody is asked whether it happened, and the same things can be bought. One whose permit was given, or with
+money on its card, has no known end until somebody says.

@@ -123,22 +123,25 @@ type PayPage struct {
 	// bound to it, since the relay checks a permit against the name called.
 	// Empty on a case opened before it was kept: the plain name.
 	Tool string
+	// Run is the run the pay was asked in, as the taf's runtime names it, or
+	// "" (Store.boughtInThisRun).
+	Run string
 }
 
 // KeepOpening keeps, once, what a case version's pay is minted from: the
 // checkout planque signed, and the pay's page.
 func (s *Store) KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page PayPage) error {
-	_, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET checkout = $4, pay_audience = $5, pay_url = $6, pay_ref = $7, pay_tool = $8
+	_, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET checkout = $4, pay_audience = $5, pay_url = $6, pay_ref = $7, pay_tool = $8, agent_run = $9
 		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND checkout IS NULL`,
-		tenant, caseID, version, []byte(checkout), page.Audience, page.URL, page.Ref, page.Tool)
+		tenant, caseID, version, []byte(checkout), page.Audience, page.URL, page.Ref, page.Tool, page.Run)
 	return err
 }
 
 // PageOf is a case version's pay page, as kept at opening.
 func (s *Store) PageOf(ctx context.Context, tenant, caseID string, version int) (PayPage, error) {
 	var p PayPage
-	err := s.Pool.QueryRow(ctx, `SELECT pay_audience, pay_url, pay_ref, pay_tool FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
-		tenant, caseID, version).Scan(&p.Audience, &p.URL, &p.Ref, &p.Tool)
+	err := s.Pool.QueryRow(ctx, `SELECT pay_audience, pay_url, pay_ref, pay_tool, agent_run FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+		tenant, caseID, version).Scan(&p.Audience, &p.URL, &p.Ref, &p.Tool, &p.Run)
 	return p, err
 }
 

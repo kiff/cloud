@@ -21,6 +21,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 type oneCase struct {
@@ -292,6 +293,49 @@ func TestTheOwnersAnswerOnTwoBuyingGrantsTakesTheNarrowestLimits(t *testing.T) {
 	if l.PerPurchase != 500 || l.PerDay != 20000 || l.PerHourCount != 2 || l.PerDayCount != 3 ||
 		len(l.Categories) != 1 || l.Categories[0] != "stationery_office_supplies_printing_and_writing_paper" {
 		t.Fatalf("the owner's approval checked against %+v", l)
+	}
+}
+
+// Invariant: a purchase that waits says why it does, one reason and the right one, to the taf and to its person alike
+// Category: truth of what's said
+// Attack: "its Card asks you each time, or it's outside the Card's limits" is told of a purchase past its figure, and the taf tells its
+// person that their Card asks each time
+// Refused: each reads its own reason, by the Card's rule, in the reader's language; any other hold's line stays as it is
+func TestAPurchaseThatWaitsSaysWhichOfTheTwoItIs(t *testing.T) {
+	for mode, want := range map[string]struct{ taf, english, spanish string }{
+		mandate.PurchaseAskEachTime:  {purchaseEachWhy, words.Of(words.EN).HoldReasonAsksEachTime, words.Of(words.ES).HoldReasonAsksEachTime},
+		mandate.PurchaseWithinLimits: {purchaseOutsideWhy, words.Of(words.EN).HoldReasonOutsideLimits, words.Of(words.ES).HoldReasonOutsideLimits},
+	} {
+		row := contractRow(t, purchase.StateHeld, time.Time{})
+		row.Case.Mode = mode
+		if got := ownerAskWhyFrom(withPurchaseOpened(context.Background(), &openedCase{row: row})); got != want.taf || strings.Contains(got, ", or ") {
+			t.Errorf("%s: the taf reads %q, want %q", mode, got, want.taf)
+		}
+		h := &MandatesHandler{store: mandate.NewMemoryStore(), purchaseHolds: &fakeHolds{row: row}}
+		for lang, line := range map[string]string{langEN: want.english, langES: want.spanish} {
+			e := mandate.Exception{ID: "exc_1", Breaches: []mandate.Breach{{OwnerAsk: words.OwnerAskPurchase, Reason: "kept"}, {OwnerAsk: words.OwnerAskEachCall, Reason: "another"}}}
+			bs := h.withPurchase(context.Background(), "t_acme", lang, exceptionView(e, time.Now()), e)["breaches"].([]map[string]any)
+			if line == "" || bs[0]["reason"] != line || bs[1]["reason"] != "another" {
+				t.Errorf("%s in %s: %q and %q, want %q", mode, lang, bs[0]["reason"], bs[1]["reason"], line)
+			}
+		}
+	}
+	// Inside its figure, and the same as another of its run: the third reason, and never of a Card that asks each time.
+	row := contractRow(t, purchase.StateHeld, time.Time{})
+	row.Case.Mode, row.AsksAgain = mandate.PurchaseWithinLimits, true
+	if got, want := purchase.WhyItAsks(row, words.Of(words.ES)), words.Of(words.ES).HoldReasonAgain; got != want || want == "" {
+		t.Errorf("the same again: %q, want %q", got, want)
+	}
+	if got := purchase.ApprovalOf(row).Words.Reason; got != words.Of(words.EN).HoldReasonAgain {
+		t.Errorf("on the order: %q", got)
+	}
+	row.Case.Mode = mandate.PurchaseAskEachTime
+	if got := purchase.WhyItAsks(row, words.Of(words.EN)); got != words.Of(words.EN).HoldReasonAsksEachTime {
+		t.Errorf("a Card that asks each time: %q", got)
+	}
+	// A hold with no case beside it keeps the line it had.
+	if got := ownerAskWhyFrom(withOwnerAsk(context.Background(), words.OwnerAskPurchase)); got != words.Of(words.EN).OwnerAsks[words.OwnerAskPurchase] {
+		t.Errorf("with no case: %q", got)
 	}
 }
 

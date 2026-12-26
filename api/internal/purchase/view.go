@@ -97,7 +97,7 @@ func ApprovalWith(r Row, x ApprovalExtra) Approval {
 		Grant:        h.HoldGrant(money(c.Price.Max)),
 		BuysNow:      h.HoldBuysNow,
 		NothingUntil: h.HoldNothingUntil,
-		Reason:       reasonFor(c.Mode, h),
+		Reason:       WhyItAsks(r, h),
 		Prompt:       h.HoldOrderAction(money(c.Price.Total)),
 		BoughtFor:    h.HoldBoughtFor(c.Merchant.Name),
 		Statement:    h.HoldStatementUnknown,
@@ -190,11 +190,17 @@ func priceReasons(reasons []string, h *words.Words) string {
 	return strings.Join(out, h.HoldAnd)
 }
 
-func reasonFor(mode string, h *words.Words) string {
-	if mode != mandate.PurchaseAskEachTime {
-		return h.HoldReasonOutsideLimits
+// WhyItAsks is why a purchase waits for its owner: its Card asks before
+// each one, or buys by itself and this one is outside of that, or is the
+// same as another that its taf made in the same run.
+func WhyItAsks(r Row, h *words.Words) string {
+	switch {
+	case r.Case.Mode == mandate.PurchaseAskEachTime:
+		return h.HoldReasonAsksEachTime
+	case r.AsksAgain:
+		return h.HoldReasonAgain
 	}
-	return h.HoldReasonAsksEachTime
+	return h.HoldReasonOutsideLimits
 }
 
 // Money writes minor units in a currency, as the apps show amounts: the

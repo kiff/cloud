@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
@@ -80,21 +79,13 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	}
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_shop", "roles": []string{"gateway_agent"}})
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
-	cases, err := contract.Vectors()
-	if err != nil {
-		t.Fatal(err)
-	}
 	for name, tool := range map[string]string{"browse_act_k3x9": "browse_act", "browse_act_q1q1": "browse_act", "browse_pay_k3x9": "browse_pay"} {
-		at := slices.IndexFunc(cases, func(v contract.Vector) bool { return v.ID == tool })
-		if at < 0 {
-			t.Fatalf("the contract has no case of %s", tool)
-		}
-		var as map[string]any
-		if err := json.Unmarshal(cases[at].Request, &as); err != nil {
+		as, err := contract.Registered(tool, relayURL)
+		if err != nil {
 			t.Fatal(err)
 		}
 		// What names this one grant is the test's; all else is what planque sends.
-		as["name"], as["tool"], as["url"], as["audience"], as["credential"] = name, name, relayURL, relayURL, relayToken
+		as.Name, as.Tool, as.Credential = name, name, relayToken
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, as); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
@@ -170,6 +161,18 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 			raw, _ := json.Marshal(out)
 			t.Errorf("%s: want %s, with %d calls more, had %d: %d %s", name, want, more, reached()-before, code, raw)
 		}
+	}
+	// Its Card is signed and buys by itself, and the shop's connection still waits for its yes: a click asks.
+	try("a click on a connection that waits for its yes", "browse_act_k3x9", "op-waiting", false, cart)
+	profile, _ := json.Marshal(map[string]any{"v": "kiff.profile.v1", "vendor": "Browser", "transport": "mcp", "source": "catalog", "operations": []map[string]any{
+		{"tool": "browse_act_k3x9", "title": "Act on a page", "kind": "write", "effect": "writes", "shape": "single"}, {"tool": "browse_act_q1q1", "title": "Act on a page", "kind": "write", "effect": "writes", "shape": "single"}}})
+	if _, err := pool.Exec(ctx, `INSERT INTO gateway.profiles (tenant_id, revision, profile, profile_sha256, words_sha256, device_id, signed_at, created_by)
+		SELECT $1, coalesce(max(revision), 0) + 1, $2, 'p', 'w', 'd', now(), 'owner' FROM gateway.profiles WHERE tenant_id = $1`, tenantID, profile); err != nil {
+		t.Fatalf("the connection's yes: %v", err)
+	}
+	if tag, err := pool.Exec(ctx, `UPDATE gateway.tools SET profile_revision = (SELECT max(revision) FROM gateway.profiles WHERE tenant_id = $1)
+		WHERE tenant_id = $1 AND name IN ('browse_act_k3x9', 'browse_act_q1q1')`, tenantID); err != nil || tag.RowsAffected() != 2 {
+		t.Fatalf("put its profile in force: %v %v", tag, err)
 	}
 	try("two in the cart", "browse_act_k3x9", "op-cart", true, typed("f2", "2", "How many", false), cart)
 	try("the address on the Card", "browse_act_k3x9", "op-address", true, typed("f5", "1 rue de l'Exemple", "Street", true), typed("f6", "75001", "Postal code", true))

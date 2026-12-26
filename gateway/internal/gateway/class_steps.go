@@ -363,10 +363,11 @@ const (
 // toBuy is stepsToBuy of a call of the browser's page tool, and byWords whether it's so only by the marks of the person's own
 // words, which KIFF takes on a run it checked and on no other (ClassWordsParam). The tool is known as the pay is: by its own
 // name on one of planque's grants, with no word from the connection about an app. Its class is another matter, and stays what
-// it is. A mark of the person's records that's on none of the fields filled in here is about something KIFF can't place, so
+// it is. And its connection has its yes: with no approved profile in force the person hasn't signed where it goes, so the call
+// asks here, whatever planque would do with it. A mark of the person's records that's on none of the fields filled in here is about something KIFF can't place, so
 // the call isn't one a purchase needs.
 func (t Tool) toBuy(args map[string]any) (typed []string, byWords, ok bool) {
-	if t.classedName() != browseAct || !onPlanqueGrant(t) {
+	if t.classedName() != browseAct || !onPlanqueGrant(t) || t.ProfileRevision == nil {
 		return nil, false, false
 	}
 	steps := args[actSteps]

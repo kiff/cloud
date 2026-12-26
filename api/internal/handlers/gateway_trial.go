@@ -242,9 +242,9 @@ func (h *ProposalsHandler) decideTrial(ctx context.Context, id auth.Identity, re
 	case d.Allowed():
 		return gatewayTrialResponse{Decision: "allowed", Message: "KIFF would allow this call"}, http.StatusOK
 	case d.Outcome == mandate.OutcomeOwnerRequired:
-		return gatewayTrialResponse{Decision: "held", Reasons: []string{"mandate_owner_required"}, Message: d.Reason}, http.StatusOK
+		return gatewayTrialResponse{Decision: "held", Reasons: []string{"mandate_owner_required"}, Message: h.heldReason(ctx, id.Tenant, spec, d, draftCards...)}, http.StatusOK
 	default:
-		return trialRefused("mandate_"+string(d.Outcome), mandateMessage(d)), http.StatusOK
+		return trialRefused("mandate_"+string(d.Outcome), mandateMessage(d, h.refusedWhy(ctx, id.Tenant, spec, d, draftCards...))), http.StatusOK
 	}
 }
 

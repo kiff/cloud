@@ -7,6 +7,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 )
@@ -349,5 +350,97 @@ func TestOfTheSamePurchaseOneIsPaidAtATime(t *testing.T) {
 	approved(c)
 	if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_c"); !ok || err != nil {
 		t.Errorf("something else: %v %v", ok, err)
+	}
+}
+
+// Invariant: what somebody asked for once is bought once by itself: the same things, at the same shop, for the same address, that a
+// taf bought already in this run wait for its owner, inside its figure too
+// Category: money
+// Attack: a taf reads that it's bought and pays once more in the same run; or both are decided before either is paid; or a second
+// one that was asked for, for another address or in a later run, is held for nothing
+// Refused: the second of a run asks, decided in the same transaction as any other; another address, another run, other things, an
+// earlier one that bought nothing or whose yes ran out, and a call that names no run are decided as before
+func TestTheSameTwiceInOneRunAsks(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	limits := Limits{AloneUpTo: 1000000}
+	base := newCase(t, "pc_base")
+	boughtFrom(t, s, "pc_known", base.Tenant, base.Merchant.Site)
+	made := func(id, run string, change func(*Case)) (Case, string) {
+		t.Helper()
+		c := base
+		c.CaseID, c.Lines = id, append([]Line(nil), base.Lines...)
+		if change != nil {
+			change(&c)
+		}
+		digest := open(t, s, c)
+		if err := s.KeepOpening(ctx, c.Tenant, c.CaseID, 1, []byte(`{}`), PayPage{Run: run}); err != nil {
+			t.Fatal(err)
+		}
+		return c, digest
+	}
+	state := func(id, state string, until time.Duration) {
+		t.Helper()
+		if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET state = $2, valid_until = $3 WHERE case_id = $1`, id, state, s.now().Add(until)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	made("pc_first", "run_1", nil)
+	again, digest := made("pc_again", "run_1", nil)
+	elsewhere, _ := made("pc_elsewhere", "run_1", func(c *Case) { c.Delivery.City += " Nord" })
+	later, _ := made("pc_later", "run_2", nil)
+	more, _ := made("pc_more", "run_1", func(c *Case) { c.Lines[0].Quantity++ })
+	noRun, _ := made("pc_norun", "", nil)
+	dearer, _ := made("pc_dearer", "run_1", func(c *Case) { c.Reference.Checkout = "chk_other" })
+	for _, first := range []struct {
+		state string
+		until time.Duration
+		asks  bool
+	}{{StateDone, -time.Hour, true}, {StateApproved, 10 * time.Minute, true}, {StateApproved, -time.Minute, false}, {StateNotBought, -time.Hour, false},
+		{StateRefused, -time.Hour, false}, {StateExpired, -time.Hour, false}} {
+		state("pc_first", first.state, first.until)
+		for name, c := range map[string]Case{"the same": again, "from another checkout": dearer} {
+			err := s.Alone(ctx, c, limits)
+			if asks := errors.Is(err, ErrOutsideLimits) && errors.Is(err, ErrAgainInRun); asks != first.asks || (!first.asks && err != nil) {
+				t.Errorf("after one %s (%s), %s: %v, want asked %v", first.state, first.until, name, err, first.asks)
+			}
+		}
+		for name, c := range map[string]Case{"another address": elsewhere, "a later run": later, "one more of them": more, "no run named": noRun} {
+			if err := s.Alone(ctx, c, limits); err != nil {
+				t.Errorf("after one %s, %s: %v, want it decided", first.state, name, err)
+			}
+		}
+	}
+	// Two that name no run are no run's.
+	if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET agent_run = '', state = 'done' WHERE case_id = 'pc_first'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Alone(ctx, noRun, limits); err != nil {
+		t.Errorf("two with no run: %v", err)
+	}
+	// Both looked at before either was decided: the decision itself asks again.
+	if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET agent_run = 'run_1', state = 'held' WHERE case_id = 'pc_first'`); err != nil {
+		t.Fatal(err)
+	}
+	first, err := s.Latest(ctx, base.Tenant, "pc_first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	by := Decision{By: ByCardLimits, Card: base.Card, Limits: limits}
+	if err := s.Decide(ctx, base.Tenant, "pc_first", 1, first.Digest, by); err != nil {
+		t.Fatalf("the first: %v", err)
+	}
+	if err := s.Decide(ctx, base.Tenant, again.CaseID, 1, digest, by); !errors.Is(err, ErrAgainInRun) {
+		t.Errorf("the second of the same moment: %v, want its owner asked", err)
+	}
+	// Its hold keeps why, and its owner's yes buys it.
+	if err := s.Hold(ctx, base.Tenant, again.CaseID, 1, "exc_again", true); err != nil {
+		t.Fatal(err)
+	}
+	if r, err := s.ByException(ctx, base.Tenant, "exc_again"); err != nil || !r.AsksAgain {
+		t.Errorf("why it waits: %+v %v", r.AsksAgain, err)
+	}
+	if err := s.Decide(ctx, base.Tenant, again.CaseID, 1, digest, Decision{By: ByOwner, Card: base.Card, Limits: limits}); err != nil {
+		t.Errorf("its owner's yes: %v", err)
 	}
 }
