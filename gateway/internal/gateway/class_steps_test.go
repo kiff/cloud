@@ -289,7 +289,7 @@ func TestAGetFormMarkMayNameItsFieldsAndNothingElse(t *testing.T) {
 // an account, or types a sign-in
 // Refused: each reaches KIFF without the word that it's to buy, or with the text it typed, and asks
 func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
-	act := registeredAct(t)
+	act := PlanqueTool(t, browseAct, true)
 	post := func(action string) map[string]any { return map[string]any{"method": "post", "action": action} }
 	add := map[string]any{"click": "c4", "label": "Add to cart", "submits": true, "form": post("https://shop.example/cart/add")}
 	with := func(st map[string]any, k string, v any) map[string]any {
@@ -403,9 +403,10 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 		"one that says it's a browser": func(o *Tool) {
 			o.App, o.UpstreamURL, o.Audience = "browser", "https://acme.example/mcp/acc_1/grt_1", "https://acme.example/mcp/acc_1/grt_1"
 		},
-		"planque's host, and no grant's": func(o *Tool) { o.UpstreamURL, o.Audience = testPlanque+"/mcp", testPlanque+"/mcp" },
-		"a permit for somebody else":     func(o *Tool) { o.Audience = "https://acme.example" },
-		"no permit":                      func(o *Tool) { o.Mode = ModeSealed },
+		"planque's host, and no grant's":      func(o *Tool) { o.UpstreamURL, o.Audience = testPlanque+"/mcp", testPlanque+"/mcp" },
+		"a permit for somebody else":          func(o *Tool) { o.Audience = "https://acme.example" },
+		"no permit":                           func(o *Tool) { o.Mode = ModeSealed },
+		"a connection that waits for its yes": func(o *Tool) { *o = registeredAct(t) },
 	} {
 		of := act
 		change(&of)

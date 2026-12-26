@@ -23,8 +23,13 @@ func PlanqueTool(t *testing.T, id string, approved bool) Tool {
 	if err != nil {
 		t.Fatal(err)
 	}
+	var revision *int64
+	if approved {
+		revision = new(int64)
+		*revision = 1
+	}
 	return Tool{Name: r.Name, Description: r.Description, UpstreamURL: r.URL, UpstreamTool: r.Tool, VendorTool: r.VendorTool, App: r.App, Mode: r.Mode, Audience: r.Audience,
-		ReadOnly: r.ReadOnly, IdempotencyArg: r.IdempotencyArg, AmountArg: r.AmountArg, ResourceArg: r.ResourceArg, FixedArgs: r.FixedArgs, ReviewedEffect: approved}
+		ReadOnly: r.ReadOnly, IdempotencyArg: r.IdempotencyArg, AmountArg: r.AmountArg, ResourceArg: r.ResourceArg, FixedArgs: r.FixedArgs, ReviewedEffect: approved, ProfileRevision: revision}
 }
 
 // byHand are the test files that make a tool of planque's browser by hand, each with why. Twice a test held an app's name that
