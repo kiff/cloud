@@ -2,6 +2,7 @@ package mandate
 
 import (
 	"fmt"
+	"github.com/kiff/cloud/contract"
 	"reflect"
 	"slices"
 	"strings"
@@ -450,7 +451,7 @@ func newOpenings(cur, next []Grant) []actionOpening {
 			if slices.ContainsFunc(had, func(h actionOpening) bool {
 				p := h.opening
 				return h.action == g.Action && p.Class == o.Class && p.Within == o.Within && (o.Total == "" || p.Total == o.Total) &&
-					(p.Argument == "" || p.Argument == o.Argument && p.Value == o.Value)
+					(p.Argument == "" && o.Argument != contract.ClassArgAbout || p.Argument == o.Argument && p.Value == o.Value)
 			}) {
 				continue
 			}

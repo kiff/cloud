@@ -51,6 +51,8 @@ type ClassifyTool struct {
 	DestructiveHint bool            `json:"destructive_hint,omitempty"`
 	Money           bool            `json:"money,omitempty"`
 	Operation       string          `json:"operation,omitempty"`
+	// Calls is where its calls would go, on a person's own key. A row that rests on a fixed argument holds only once it's fixed.
+	Calls *VendorCall `json:"calls,omitempty"`
 }
 
 // ClassifyAnswer is one tool's class record (ClassRecord), by its name at
@@ -191,7 +193,7 @@ func (a ClassifyTool) tool() Tool {
 	readOnly := a.ReadOnlyHint && !slices.ContainsFunc(names, func(n string) bool { return MayChange(n, a.Description, a.InputSchema) })
 	t := Tool{Name: name, VendorTool: a.VendorTool, App: a.App, Description: a.Description, InputSchema: a.InputSchema,
 		OutputSchema: a.OutputSchema, ReadOnly: readOnly, DestructiveHint: a.DestructiveHint, Money: a.Money,
-		Mode: ModeRelay, asked: true}
+		Mode: ModeRelay, Calls: a.Calls, asked: true}
 	if a.Operation != "" {
 		t.FixedArgs, _ = json.Marshal(map[string]string{operationArgs[0]: a.Operation})
 	}

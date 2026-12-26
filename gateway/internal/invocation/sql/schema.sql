@@ -356,6 +356,11 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS app_name text NOT NULL DEFAUL
 -- vendor_args: the tool's relay says that the arguments it takes are the
 -- vendor's own, and all that's sent (contract.Connection.VendorArgs).
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS vendor_args boolean NOT NULL DEFAULT false;
+
+-- calls: where the tool's calls go at its vendor, {method, address}, for one
+-- on a person's own key; NULL for none (contract.Registration.Calls). Written
+-- when the tool is made, and never after.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS calls jsonb;
 -- amount_unit_said: each of the tool's calls is known to be in amount_unit
 -- (gateway Tool.EveryCallSaysCurrency): a lookup reads it, the connection fixes
 -- it, or the tool requires an argument that names it, and a call that leaves it

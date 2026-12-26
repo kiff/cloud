@@ -28,6 +28,12 @@ type look struct{ tool, action, args string }
 
 func newLookRig(t *testing.T, limit int, looks ...look) lookRig {
 	t.Helper()
+	return newCallRig(t, limit, func(look, map[string]any, map[string]any) {}, looks...)
+}
+
+// newCallRig is newLookRig where as says more of a tool as it's connected, or of its grant on the Card.
+func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]any), looks ...look) lookRig {
+	t.Helper()
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
 	}
@@ -93,11 +99,17 @@ func newLookRig(t *testing.T, limit int, looks ...look) lookRig {
 	for _, l := range looks {
 		tool, name := l.tool, l.action
 		app, _, _ := strings.Cut(strings.ToLower(tool), "_")
-		connect(map[string]any{"name": name, "url": grantURL, "tool": tool, "vendor_tool": tool, "mode": "relay", "credential": relayToken,
-			"audience": grantURL, "idempotency_argument": "idempotency_key", "app": app, "read_only": true})
-		connect(map[string]any{"name": name + "_verify", "url": relayURL, "tool": tool, "vendor_tool": tool, "mode": "verify",
-			"audience": relayURL, "idempotency_argument": "idempotency_key", "app": app, "read_only": true})
-		grants = append(grants, map[string]any{"action": name}, map[string]any{"action": name + "_verify"})
+		for _, body := range []map[string]any{
+			{"name": name, "url": grantURL, "tool": tool, "vendor_tool": tool, "mode": "relay", "credential": relayToken,
+				"audience": grantURL, "idempotency_argument": "idempotency_key", "app": app, "read_only": true},
+			{"name": name + "_verify", "url": relayURL, "tool": tool, "vendor_tool": tool, "mode": "verify",
+				"audience": relayURL, "idempotency_argument": "idempotency_key", "app": app, "read_only": true},
+		} {
+			grant := map[string]any{"action": body["name"]}
+			as(l, body, grant)
+			connect(body)
+			grants = append(grants, grant)
+		}
 	}
 	// Coach's Card: each tool granted, a count, nothing opened.
 	card := map[string]any{"id": "card-support", "subject": "agt_support", "domain": "gateway", "grants": grants,
