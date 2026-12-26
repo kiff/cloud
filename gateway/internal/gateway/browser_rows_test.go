@@ -1,6 +1,9 @@
 package gateway
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // Invariant: a page tool of planque's browser is what KIFF's own row says, whether or not its connection has been approved, and
 // its name proves nothing by itself
@@ -16,11 +19,34 @@ func TestAPageToolIsWhatItsRowSaysBeforeAndAfterItsYes(t *testing.T) {
 				t.Errorf("%s, approved %v: %s (%q), known %v, unproved %v, asks %q", name, approved, c, by, tool.known(), tool.unproved(), tool.ownerAsk())
 			}
 		}
+		// A call of it runs by itself only once its connection's yes put the profile in force: until then it asks.
+		waits := Tool{Name: name + "_tjog", UpstreamTool: name, VendorTool: name, App: "browser", Mode: ModeRelay}
+		page := map[string]any{"url": "https://shop.example/pens"}
+		if c, _, by := waits.CallClassBy(page); c != ClassIrreversible || by != ClassByUnproved {
+			t.Errorf("a call of %s while its connection waits: %s (%q)", name, c, by)
+		}
+		waits.ReviewedEffect = true
+		if c, _, by := waits.CallClassBy(page); c != ClassWrite || by != "" {
+			t.Errorf("a call of %s once it's approved: %s (%q)", name, c, by)
+		}
 		// The same name on a server that isn't planque's browser: the gateway keeps no app for it.
 		own := Tool{Name: name, UpstreamTool: name}
 		if c, by := own.ClassBy(); c != ClassIrreversible || by != ClassByUnproved || own.known() {
 			t.Errorf("%s of nobody's review: %s (%q), known %v", name, c, by, own.known())
 		}
+	}
+	// Every tool in the code that opens a page has its row, and no other write has one.
+	tablesOnce.Do(loadTables)
+	if tablesErr != nil {
+		t.Fatal(tablesErr)
+	}
+	for name, row := range tables["browser"] {
+		if row.class == ClassWrite && !slices.Contains(browseWrites, name) {
+			t.Errorf("%s has a write's row and isn't among the page tools", name)
+		}
+	}
+	if len(tables["browser"]) != len(browseWrites)+1 {
+		t.Errorf("%d rows for %d page tools and browse_act", len(tables["browser"]), len(browseWrites))
 	}
 	// What acts and what pays keep their own.
 	act := Tool{Name: "browse_act", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser"}

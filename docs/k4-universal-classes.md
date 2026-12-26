@@ -789,7 +789,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   - The hosted browser's tools are named, so never unknown, but their names prove no effect. What does is their row
     in `classes/browser.json`, for planque's browser alone (the gateway keeps that app only on a relay's host): a write
     that opens a page and submits nothing. The row holds before the connection's own yes and after it, so a Card drafted
-    for one yes over both reads each page tool as it will be; planque refuses every call of a connection that waits. The
+    for one yes over both reads each page tool as it will be. A call waits for that yes: planque refuses it, and KIFF
+    classes it unproved while no reviewed profile is in force (`pageWaits`), so it asks whatever a rule says. The
     same name on any other server is unproved.
 - **A draft's openings** (`draftOpenings`), on every account: KIFF fills `irreversible` for a granted tool its table
   classes so, as the draft is made or previewed, and each is a line the owner reads before the fingerprint. It never

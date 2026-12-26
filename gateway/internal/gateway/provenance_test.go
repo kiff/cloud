@@ -46,8 +46,8 @@ func markedBoxSearch() map[string]any {
 // Attack: a caller with no run grant marks its fill request to send a value through a site's box with no ask, or puts the mark in the arguments; or a taf opens an address that carries a record's value as a silent write
 // Refused: without the grant, with the mark on another ref, not a string, or only in the arguments, the box search is irreversible; a browse_open with a value marked records is irreversible, so the Card asks
 func TestTheRuntimesMarksAreReadFromTheCallsMetaOnAPersonsRun(t *testing.T) {
-	act := gateway.Tool{Name: "browse_act", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser"}
-	open := gateway.Tool{Name: "browse_open", UpstreamTool: "browse_open", VendorTool: "browse_open", App: "browser"}
+	act := gateway.Tool{Name: "browse_act", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser", ReviewedEffect: true}
+	open := gateway.Tool{Name: "browse_open", UpstreamTool: "browse_open", VendorTool: "browse_open", App: "browser", ReviewedEffect: true}
 	inArgs := markedBoxSearch()
 	inArgs["provenance"], inArgs["_meta"] = map[string]any{"f1": "request"}, map[string]any{gateway.MetaProvenance: map[string]any{"f1": "request"}}
 	req, rec := map[string]any{"f1": "request"}, map[string]any{"q": "records"}
