@@ -69,7 +69,7 @@ func (r *ResendNotifier) ChargedLate(ctx context.Context, to string, c Charged) 
 		e, _ := words.BoughtEmailFor(c.Lang)
 		paras = append(paras, e.Test)
 	}
-	paras = append(paras, paused, said(w.Ask), w.Open)
+	paras = append(paras, paused, w.AskSaid(c.Amount, shop), w.Open)
 	text := lead
 	for _, p := range paras {
 		text += "\n\n" + p

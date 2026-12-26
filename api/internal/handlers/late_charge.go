@@ -63,12 +63,12 @@ func chargeViewOf(x purchase.CardException, lang string) chargeView {
 	amount := cardwords.MoneyAll(x.Amount, x.Currency, scale, words.Of(in))
 	shop := chargeShop(x.Merchant, w)
 	say := func(line string) string { return w.Said(line, amount, shop) }
-	line, paused := w.Line, w.Paused
+	line, paused, resume := w.Line, w.Paused, w.Resume
 	title := w.Title
 	if x.Code == purchase.CaptureNoCase {
-		line, title, paused = w.NoPurchase, w.NoPurchase, w.PausedAll
+		line, title, paused, resume = w.NoPurchase, w.NoPurchase, w.PausedAll, w.ResumeAll
 	}
-	return chargeView{CardException: x, Scale: scale, Words: chargeWords{Title: say(title), Line: say(line), Paused: paused, Ask: say(w.Ask), Resume: w.Resume}}
+	return chargeView{CardException: x, Scale: scale, Words: chargeWords{Title: say(title), Line: say(line), Paused: paused, Ask: w.AskSaid(amount, shop), Resume: resume}}
 }
 
 // chargeResumes ends the pause that charges put on buying.
