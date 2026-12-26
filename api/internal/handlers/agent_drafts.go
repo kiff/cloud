@@ -1065,6 +1065,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		case err != nil || len(drafted) != len(cards):
 			v["confirm_key"] = "critical" // unread: never offered as a tap
 		case len(ws) > 0:
+			placeWidenings(ws, d.Lines)
 			v["confirm_key"], v["widens"] = "critical", ws
 		case len(d.Connects) > 0:
 			v["confirm_key"] = "critical" // it connects an app: the fingerprint, never a tap

@@ -414,8 +414,8 @@ func TestTheWaysToPayAreTheOwnersOnTheCard(t *testing.T) {
 	}
 	// Each way is said in the words the person chose it by, never its id.
 	for way, words := range map[string]string{
-		mandate.WayShopSystem:  "a card made just for this order, through the shop's own system",
-		mandate.WayCardOnPage:  "a card made just for this order, on the shop's page",
+		mandate.WayShopSystem:  "a payment card made just for this order, through the shop's own system",
+		mandate.WayCardOnPage:  "a payment card made just for this order, on the shop's page",
 		mandate.WayChromeReady: "ready in your Chrome, and you pay with your own card",
 		mandate.WayShopPage:    "the shop's page, opened for you to pay yourself",
 	} {
