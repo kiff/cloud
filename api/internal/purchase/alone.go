@@ -116,7 +116,7 @@ func (s *Store) boughtInThisRun(ctx context.Context, q Querier, c Case, now time
 	var again bool
 	if err := q.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM purchase.cases k WHERE `+sameThings+`
 		AND (k.state = 'done' OR (k.state = 'approved' AND k.valid_until > $8)) AND k.body->>'agent' = $6 AND k.body->'delivery' = $7::jsonb
-		AND k.agent_run <> '' AND k.agent_run = (SELECT m.agent_run FROM purchase.cases m WHERE m.tenant_id = $1 AND m.case_id = $4 ORDER BY m.version DESC LIMIT 1))`,
+		AND k.agent_run = (SELECT m.agent_run FROM purchase.cases m WHERE m.tenant_id = $1 AND m.case_id = $4 ORDER BY m.version DESC LIMIT 1))`,
 		c.Tenant, strings.ToLower(strings.TrimSpace(c.Merchant.Site)), s.Live, c.CaseID, things, c.Agent, string(to), now).Scan(&again); err != nil {
 		return err
 	}
