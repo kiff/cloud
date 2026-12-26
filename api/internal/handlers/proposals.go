@@ -1017,7 +1017,6 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		// The gateway's own look at a checkout before a pay, by the name it
 		// gives one. Outside its signature the same name says nothing.
 		if req.Permit != nil && contract.IsBrowsePay(req.Permit.Tool) && contract.IsDescribeID(prop.ID) {
-			ctx = withOwnLook(ctx)
 		}
 	}
 
