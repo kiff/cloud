@@ -342,5 +342,13 @@ func (h *MandatesHandler) withPurchase(ctx context.Context, tenantID, lang strin
 	// fails says it isn't known, never a guess.
 	x.Statement, _ = h.purchaseHolds.Descriptor(ctx, tenantID, purchase.KeyOf(r.Case))
 	v["purchase"] = purchase.ApprovalWith(r, x)
+	// The hold's own line says which of the two reasons it is, as the approval does.
+	if bs, ok := v["breaches"].([]map[string]any); ok {
+		for _, b := range bs {
+			if b["owner_ask"] == words.OwnerAskPurchase {
+				b["reason"] = purchase.WhyItAsks(r.Case.Mode, words.Of(words.Lang(lang)))
+			}
+		}
+	}
 	return v
 }

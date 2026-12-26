@@ -538,6 +538,8 @@ type purchaseCase struct {
 	most     int64
 	currency string
 	along    func(ctx context.Context, tx mandate.CardTx, d mandate.Decision) error
+	// mode is its Card's rule: whether it asks before each purchase.
+	mode string
 }
 
 // purchaseCaseInto marks req as a purchase drawn at its case's most, in its
@@ -554,7 +556,7 @@ func purchaseCaseInto(ctx context.Context, req *mandate.Request) {
 // Either is drawn at the case's most (purchaseCaseInto).
 func withPurchaseOpened(ctx context.Context, o *openedCase) context.Context {
 	c := o.row.Case
-	ctx = context.WithValue(ctx, purchaseCaseKey{}, purchaseCase{most: c.Price.Max, currency: c.Currency, along: o.along})
+	ctx = context.WithValue(ctx, purchaseCaseKey{}, purchaseCase{most: c.Price.Max, currency: c.Currency, along: o.along, mode: c.Mode})
 	if o.decided {
 		return withPurchaseDecided(ctx)
 	}
