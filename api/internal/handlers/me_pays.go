@@ -10,6 +10,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // PayReader reads one pay as its own taf's runtime may (purchase.PostgresPayOutcomes).
@@ -38,10 +39,14 @@ type payResponse struct {
 	Ended string `json:"ended,omitempty"`
 }
 
+// maxShopName is as much of a shop's name as is said, in characters.
+const maxShopName = 60
+
 // payPaid is how much went, in the currency's smallest unit with how many
 // decimals that has (250 and 2 for 2.50), by the card's own events, and at
-// which shop, by the name its order was drawn with. The name came from the
-// shop's page: it's shown, and nothing is decided by it.
+// which shop, by the name its order was drawn with. That came from the shop's
+// page, so it goes as a name and no more (words.Named): it's shown, and
+// nothing is decided by it.
 type payPaid struct {
 	Amount   int64  `json:"amount"`
 	Scale    int    `json:"scale"`
@@ -104,7 +109,9 @@ func (h *ControlsHandler) pay(w http.ResponseWriter, r *http.Request) {
 	}
 	out := payResponse{Proposal: proposal, Status: string(st.Status), Asked: st.Asked, Money: st.Money, Ended: st.Ended}
 	if p := st.Paid; p != nil {
-		out.Paid = &payPaid{Amount: p.Total, Scale: purchase.Exponent(p.Currency), Currency: p.Currency, Shop: p.Shop}
+		if shop := words.Named(p.Shop, maxShopName); shop != "" {
+			out.Paid = &payPaid{Amount: p.Total, Scale: purchase.Exponent(p.Currency), Currency: p.Currency, Shop: shop}
+		}
 	}
 	writeJSON(w, http.StatusOK, out)
 }

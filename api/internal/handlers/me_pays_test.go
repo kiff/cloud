@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -149,6 +150,14 @@ func TestPays_ADonePayAnswersWhatWasPaid(t *testing.T) {
 	} {
 		if code, body := getPay(t, h, id); code != 200 || body != want+"\n" {
 			t.Errorf("%s: %d %s", id, code, body)
+		}
+	}
+	// A shop's page names it: as a name, on one line, or not at all.
+	for shop, want := range map[string]string{"Test\n\u202ePens\" (https://a.example)": `"shop":"Test Pens https //a.example"`, "\u200b": "",
+		strings.Repeat("a", 90): `"shop":"` + strings.Repeat("a", 59) + `…"`} {
+		pays.pays["p-pay"] = purchase.PayStatus{Status: tooloutcome.Done, Money: purchase.PayCaptured, Paid: &purchase.Paid{Shop: shop, Currency: "EUR", Total: 250}}
+		if _, body := getPay(t, h, "p-pay"); strings.Contains(body, `"paid"`) != (want != "") || !strings.Contains(body, want) || !strings.Contains(body, `"money":"captured"`) {
+			t.Errorf("%q: %s", shop, body)
 		}
 	}
 }
