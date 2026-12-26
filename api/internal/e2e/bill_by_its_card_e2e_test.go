@@ -88,7 +88,7 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
 	connect := func(name, vendor string, args map[string]any) {
 		t.Helper()
-		as := map[string]any{"name": name, "tool": name, "url": relayURL, "audience": relayURL, "credential": relayToken, "mode": "permit",
+		as := map[string]any{"name": name, "tool": name, "url": relayURL, "audience": relayURL, "credential": relayToken, "mode": "relay",
 			"idempotency_argument": "planque_op", "app": "stripe", "vendor_tool": vendor}
 		if args != nil {
 			as["fixed_arguments"] = args
