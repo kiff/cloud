@@ -1069,6 +1069,11 @@ func EachItem(per string, w *words.Words) string {
 	return w.ForEach(strings.TrimSpace(strings.ReplaceAll(strings.ToLower(per), "_", " ")))
 }
 
+// Title is a tool's title as it's shown, "" where nothing of it can be read.
+func Title(title string) string {
+	return strings.TrimSpace(visible(title))
+}
+
 // Calls is a count total in words, "20 calls a day" or "1 call in any
 // hour"; false for a window KIFF doesn't have.
 func Calls(limit int64, window string, w *words.Words) (string, bool) {
@@ -1092,11 +1097,6 @@ func Name(action, title string) string {
 		return t
 	}
 	return ToolWords(action)
-}
-
-// Title is a tool's title as it's shown, "" where nothing of it can be read.
-func Title(title string) string {
-	return strings.TrimSpace(visible(title))
 }
 
 // visible is a vendor's tool title as a line shows it, as a held call's lines
