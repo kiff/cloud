@@ -547,6 +547,10 @@ func (s *Store) Reconcile(ctx context.Context, tenant, caseID string, version in
 		if err := release(ctx, tx, tenant, r.Case.Card.ID, r.Case.Currency, dayOf(r), r.Reserved); err != nil {
 			return err
 		}
+		if now.Before(r.ValidUntil) && r.Authorized == 0 {
+			_, err := tx.Exec(ctx, `UPDATE purchase.cases SET state = 'approved', outcome = 'not_ordered', lease_holder = '' WHERE tenant_id = $1 AND case_id = $2`, tenant, caseID)
+			return err
+		}
 		ended := ""
 		if r.Authorized > 0 {
 			ended = EndedDeclinedAtAuth
