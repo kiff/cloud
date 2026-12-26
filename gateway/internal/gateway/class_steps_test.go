@@ -12,31 +12,13 @@ import (
 	"github.com/kiff/cloud/contract"
 )
 
+// browserAct is the page tool under the browser's app, which planque doesn't send today: what its table's row says of its steps.
 func browserAct() Tool {
 	return Tool{Name: "browse_act_tjog", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser"}
 }
 
-// registeredAct is the page tool as planque registers it (the contract's case "browse_act"), on one of its grants: with no app,
-// so of a class KIFF doesn't know.
-func registeredAct(t *testing.T) Tool {
-	t.Helper()
-	SetPlanqueURLs([]string{testPlanque})
-	t.Cleanup(func() { SetPlanqueURLs(nil) })
-	vs, err := contract.Vectors()
-	if err != nil {
-		t.Fatal(err)
-	}
-	at := slices.IndexFunc(vs, func(v contract.Vector) bool { return v.ID == browseAct })
-	if at < 0 {
-		t.Fatal("the contract has no case of the page tool")
-	}
-	var r contract.Registration
-	if err := json.Unmarshal(vs[at].Request, &r); err != nil {
-		t.Fatal(err)
-	}
-	on := testPlanque + "/mcp/acc_1/grt_1"
-	return Tool{Name: r.Name, UpstreamTool: r.Tool, VendorTool: r.VendorTool, App: r.App, Mode: r.Mode, IdempotencyArg: r.IdempotencyArg, ResourceArg: r.ResourceArg, UpstreamURL: on, Audience: on}
-}
+// registeredAct is the page tool as planque registers it: under no app, so of a class KIFF doesn't know.
+func registeredAct(t *testing.T) Tool { return PlanqueTool(t, browseAct, false) }
 
 func steps(st ...map[string]any) map[string]any {
 	list := make([]any, len(st))

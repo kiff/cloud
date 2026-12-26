@@ -1,11 +1,8 @@
 package gateway
 
 import (
-	"encoding/json"
 	"slices"
 	"testing"
-
-	"github.com/kiff/cloud/contract"
 )
 
 // Invariant: a page tool of planque's browser is what KIFF's own row says, whether or not its connection has been approved, and
@@ -14,28 +11,12 @@ import (
 // Attack: a Card is drafted while the browser waits for its yes, reads its page tools as nobody's, and asks at each page of a
 // purchase that its owner said may go by itself; or somebody's own server lists a tool under the same name, to run as reviewed
 func TestAPageToolIsWhatItsRowSaysBeforeAndAfterItsYes(t *testing.T) {
-	SetPlanqueURLs([]string{testPlanque})
-	t.Cleanup(func() { SetPlanqueURLs(nil) })
-	cases, err := contract.Vectors()
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Each as planque registers it, from the cases both sides hold: under no app, on one of its grants.
 	registered := func(name string) Tool {
-		t.Helper()
-		at := slices.IndexFunc(cases, func(v contract.Vector) bool { return v.ID == name })
-		if at < 0 {
-			t.Fatalf("the contract has no case of %s", name)
+		tool := PlanqueTool(t, name, false)
+		if tool.App != "" {
+			t.Fatalf("%s is registered under %q now: this test and opensPages rest on none", name, tool.App)
 		}
-		var r contract.Registration
-		if err := json.Unmarshal(cases[at].Request, &r); err != nil {
-			t.Fatal(err)
-		}
-		if r.App != "" {
-			t.Fatalf("%s is registered under %q now: this test and opensPages rest on none", name, r.App)
-		}
-		on := testPlanque + "/mcp/acc_1/grt_1"
-		return Tool{Name: r.Name, UpstreamTool: r.Tool, VendorTool: r.VendorTool, App: r.App, ReadOnly: r.ReadOnly, Mode: r.Mode, UpstreamURL: on, Audience: on}
+		return tool
 	}
 	for _, name := range browseWrites {
 		underItsApp := Tool{Name: name + "_tjog", UpstreamTool: name, VendorTool: name, App: "browser", Mode: ModeRelay}
