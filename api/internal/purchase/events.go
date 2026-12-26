@@ -121,7 +121,7 @@ func (s *Store) RecordMoney(ctx context.Context, e MoneyEvent) (Settlement, erro
 		}
 		// Only a capture, and only as it comes: a refund, or the same event told again, pauses nothing its owner let go on.
 		captured := tag.RowsAffected() == 1 && e.Kind == EventCapture
-		if out.Exception && captured {
+		if out.Exception {
 			if err := lockPauses(ctx, tx, c.Tenant); err != nil {
 				return err
 			}
