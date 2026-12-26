@@ -67,7 +67,7 @@ func (s *PostgresStore) Resume(ctx context.Context, tenant, agent string, at tim
 		return Halt{}, false, err
 	}
 	h, err := scan(s.pool.QueryRow(ctx, `
-		UPDATE cloud_meta.halts SET halted = FALSE, resumed_at = $3, resumed_by = $4, resume_told_at = NULL
+		UPDATE cloud_meta.halts SET halted = FALSE, resumed_at = $3, resumed_by = $4
 		 WHERE tenant_id = $1 AND agent_id = $2 AND halted
 		RETURNING `+columns, tenant, agent, at.UTC(), by))
 	if errors.Is(err, pgx.ErrNoRows) { // not halted
