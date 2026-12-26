@@ -157,7 +157,7 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	}
 
 	finalises := map[string]any{"id": "card-finalises", "subject": "agt_bills", "domain": "gateway", "on_exceed": "owner",
-		"grants":     []map[string]any{{"action": "finalize_invoice", "opens": []map[string]any{{"class": "irreversible"}}},
+		"grants": []map[string]any{{"action": "finalize_invoice", "opens": []map[string]any{{"class": "irreversible"}}},
 			{"action": "finalize_collect", "opens": []map[string]any{{"class": "irreversible"}}}, {"action": "void_invoice"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 2, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, finalises); code != http.StatusCreated && code != http.StatusOK {
