@@ -18,6 +18,7 @@ func init() {
 		},
 		PhoneClaimName:    "Een telefoonnummer krijgen",
 		Suggested:         func(term string) string { return "Voorstel van Coach: " + term },
+		Needed:            func(term string) string { return "Nodig voor wat je vroeg: " + term },
 		FromWords:         func(quote, term string) string { return "Je eigen woorden " + quote + ": " + term },
 		PhoneReleaseName:  "Een telefoonnummer teruggeven",
 		LabelSep:          ": ",

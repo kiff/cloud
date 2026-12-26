@@ -174,7 +174,12 @@ its place, that they didn't ask for themselves. An empty list says nothing
 was. It's said once, and answers the draft at a new version, whose lines and
 `holds` are marked `suggested`. With
 `kinds: true`, on a rule that buys, it says that the kinds of shop were the
-assistant's pick, and the draft's lines say so. An agent's key can't call it, and a
+assistant's pick, and the draft's lines say so. With `for: {tool, on}`, on a
+tool's own mark, it names the rule that tool was chosen for: the look that finds
+a payment, for the refund they asked for. Its line then says "Needed for what you
+asked" where KIFF's own lines say that it only looks, and the tool it's for is on
+the draft's Card and wasn't the assistant's idea. Anything else stays a
+suggestion, and `holds` marks both. An agent's key can't call it, and a
 `suggested` it sends in a draft is dropped. Someone who may confirm sends
 `suggested` with the draft itself. A mark that none of the draft's Cards
 holds is refused, `422 suggested_not_held`, and named in `unheld`: a limit
