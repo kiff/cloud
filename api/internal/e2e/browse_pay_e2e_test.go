@@ -271,9 +271,17 @@ func TestAV2PayIsCountedByItsSignedTotalAndCarriesIt(t *testing.T) {
 
 	// A replayed nonce: the first pay is released, and paid from its case; a second pay
 	// showing the same nonce opens nothing.
+	// The checkout holds the same things each time, so the one before is known to have ended.
+	ended := func() {
+		if _, err := pool.Exec(ctx, `UPDATE purchase.cases SET state = 'done' WHERE tenant_id = $1 AND state = 'executing'`, tenantID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ended()
 	if ok, text := pay("replay-a", "op-v2-2"); !ok || !strings.Contains(text, "Submitted") {
 		t.Fatalf("the first pay with that nonce: %v %s", ok, text)
 	}
+	ended()
 	before := cases()
 	for _, ref := range []string{"replay-b", "expired", "scale3", "offdomain", "wrongurl", "v1"} {
 		ok, text := pay(ref, "op-v2-"+ref)
