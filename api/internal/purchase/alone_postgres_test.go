@@ -288,15 +288,18 @@ func TestTheBankIsToldNoOnceTheCardIsGone(t *testing.T) {
 func TestOfTheSamePurchaseOneIsPaidAtATime(t *testing.T) {
 	s, _ := testStore(t)
 	ctx := context.Background()
+	approved := func(c Case) {
+		t.Helper()
+		if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), Decision{By: ByOwner, Signature: "sig_1", ApproverRole: "owner", Card: c.Card, Limits: Limits{PerDay: 1000000}}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	two := func(id string) (a, b Case) {
 		t.Helper()
 		a, b = newCase(t, "pc_"+id+"_a"), newCase(t, "pc_"+id+"_b")
 		b.Lines = a.Lines
-		for _, c := range []Case{a, b} {
-			if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), Decision{By: ByOwner, Signature: "sig_1", ApproverRole: "owner", Card: c.Card, Limits: Limits{PerDay: 1000000}}); err != nil {
-				t.Fatal(err)
-			}
-		}
+		approved(a)
+		approved(b)
 		return a, b
 	}
 	refused := func(c Case, when string) {
@@ -342,7 +345,8 @@ func TestOfTheSamePurchaseOneIsPaidAtATime(t *testing.T) {
 		}
 	}
 	// Something else at the same shop goes on beside it.
-	c := decided(t, s, "pc_beside")
+	c := newCase(t, "pc_beside")
+	approved(c)
 	if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_c"); !ok || err != nil {
 		t.Errorf("something else: %v %v", ok, err)
 	}
