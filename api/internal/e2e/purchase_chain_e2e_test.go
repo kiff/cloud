@@ -256,6 +256,18 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	if c := counts(); c["purchases"] != 1 {
 		t.Fatalf("a second pay was sent: %v", c)
 	}
+	// Its person reads one row for it, and none for KIFF's own look at the checkout before it.
+	code, activity := call(t, http.MethodGet, api+"/v1/me/activity", owner, nil)
+	var listed []string
+	list, _ := activity["calls"].([]any)
+	for _, c := range list {
+		if row, _ := c.(map[string]any); row["action_name"] == "pay_relay" {
+			listed = append(listed, fmt.Sprint(row["proposal_id"]))
+		}
+	}
+	if code != http.StatusOK || len(listed) != 1 || listed[0] != holder {
+		t.Fatalf("the pay in Activity: %d %v, want %s alone", code, listed, holder)
+	}
 	// Each case permit once, under its own op; the opening pay got none.
 	var cards, pays, others int
 	_ = pool.QueryRow(ctx, `SELECT count(*) FILTER (WHERE op LIKE '%:card'), count(*) FILTER (WHERE op LIKE '%:pay'),

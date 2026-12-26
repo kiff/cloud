@@ -568,7 +568,7 @@ func (s *Store) Expire(ctx context.Context) (int, error) {
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
 		var err error
 		if n, err = endAll(ctx, tx, StateExpired, now, `SELECT c.tenant_id, c.case_id, c.version FROM purchase.cases c
-			WHERE c.state = 'approved' AND c.valid_until <= $1 FOR UPDATE SKIP LOCKED`, now); err != nil {
+			WHERE c.state = 'approved' AND c.valid_until <= $1 FOR UPDATE SKIP LOCKED`, now, ""); err != nil {
 			return err
 		}
 		_, err = tx.Exec(ctx, `DELETE FROM purchase.checkout_nonces WHERE at < $1`, now.Add(-nonceKept))
@@ -590,21 +590,38 @@ const unsentAfter = 2 * time.Minute
 // halt), so nothing can have been paid, by KIFF's own record and nobody's
 // word. Its room is given back, its owner isn't asked whether it happened,
 // and the same things can be bought. It answers how many it ended.
+//
+// It never ends one whose pay leaves meanwhile, whatever the timing: each case
+// is locked and its permit read again, and a pay's permit is given out only
+// once StillExecuting has read the case after the permit was marked.
 func (s *Store) EndUnsent(ctx context.Context) (int, error) {
 	now := s.now()
 	n := 0
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
 		var err error
 		n, err = endAll(ctx, tx, StateNotBought, now, `SELECT c.tenant_id, c.case_id, c.version FROM purchase.cases c
-			WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND c.authorized = 0 AND NOT `+payPermit+` FOR UPDATE OF c SKIP LOCKED`, now.Add(-unsentAfter))
+			WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND c.authorized = 0 AND NOT `+payPermit+` FOR UPDATE OF c SKIP LOCKED`, now.Add(-unsentAfter), payPermit)
 		return err
 	})
 	return n, err
 }
 
+// StillExecuting is whether a case version is executing under holder, read
+// after whatever is ending it has ended it. A pay's permit is marked first and
+// given out only if this says yes.
+func (s *Store) StillExecuting(ctx context.Context, tenant, caseID string, version int, holder string) (bool, error) {
+	var state, held string
+	if err := s.Pool.QueryRow(ctx, `SELECT state, lease_holder FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3 FOR SHARE`,
+		tenant, caseID, version).Scan(&state, &held); err != nil {
+		return false, err
+	}
+	return state == StateExecuting && held == holder, nil
+}
+
 // endAll ends each case that query (at one time) finds, as not used in its
-// time, with its room given back.
-func endAll(ctx context.Context, tx pgx.Tx, state string, now time.Time, query string, at time.Time) (int, error) {
+// time, with its room given back; but one of which unless is true once it's
+// locked ("" for none).
+func endAll(ctx context.Context, tx pgx.Tx, state string, now time.Time, query string, at time.Time, unless string) (int, error) {
 	n := 0
 	err := func() error {
 		rows, err := tx.Query(ctx, query, at)
@@ -629,6 +646,14 @@ func endAll(ctx context.Context, tx pgx.Tx, state string, now time.Time, query s
 			r, err := lockVersion(ctx, tx, k.tenant, k.id, k.version)
 			if err != nil {
 				return err
+			}
+			if unless != "" {
+				var is bool
+				if err := tx.QueryRow(ctx, `SELECT `+unless+` FROM purchase.cases c WHERE c.tenant_id = $1 AND c.case_id = $2 AND c.version = $3`, k.tenant, k.id, k.version).Scan(&is); err != nil {
+					return err
+				} else if is {
+					continue
+				}
 			}
 			if err := release(ctx, tx, k.tenant, r.Case.Card.ID, r.Case.Currency, dayOf(r), r.Reserved); err != nil {
 				return err

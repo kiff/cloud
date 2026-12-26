@@ -1014,6 +1014,11 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		// Signed, and verified just above: the class the gateway adds is
 		// read only under this mark (takeClass), whatever path reads it.
 		ctx = withGatewaySigned(ctx)
+		// The gateway's own look at a checkout before a pay, by the name it
+		// gives one. Outside its signature the same name says nothing.
+		if req.Permit != nil && contract.IsBrowsePay(req.Permit.Tool) && contract.IsDescribeID(prop.ID) {
+			ctx = withOwnLook(ctx)
+		}
 	}
 
 	// A trial's call (kiff/tafs#173): only the draft's agent names it, and
@@ -2836,6 +2841,9 @@ func attributionData(ctx context.Context, id auth.Identity, prop kiffproposal.Ac
 	}
 	if known := practiceFrom(ctx); known != "" {
 		data["practice"] = known
+	}
+	if ownLook(ctx) {
+		data["own_look"] = true
 	}
 	// Run context, stamped only when the harness actually
 	// asserted one. The three states a reader must be able to tell

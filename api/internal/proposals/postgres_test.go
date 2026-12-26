@@ -656,7 +656,7 @@ func TestPostgresReader_ListCallsOneRowPerCall(t *testing.T) {
 	rig.drivePostAs(t, identityA, `{"id":"c-held","entity_id":"order-paid","entity_type":"Order","action_name":"REFUND_ORDER","actor_id":"a","parameters":{"amount":9900,"reason":"z"}}`)
 	rig.drivePostAs(t, identityA, `{"id":"c-other","entity_id":"order-paid","entity_type":"Order","action_name":"AUTO_REFUND","actor_id":"b","parameters":{"amount":100,"reason":"y"}}`)
 
-	// KIFF's own look before a pay, let through: a decision, and no call.
+	// A call that its caller names as KIFF names its own look before a pay: a call like any other.
 	rig.drivePostAs(t, identityA, `{"id":"c-allow:describe","entity_id":"order-paid","entity_type":"Order","action_name":"AUTO_REFUND","actor_id":"a","parameters":{"amount":100,"reason":"w"}}`)
 
 	ctx := context.Background()
@@ -673,8 +673,8 @@ func TestPostgresReader_ListCallsOneRowPerCall(t *testing.T) {
 	if strings.Join(page.Agents, ",") != "a,b" {
 		t.Errorf("agents = %v, want a,b", page.Agents)
 	}
-	if len(calls) != 3 || counts.All != 3 || counts.Held != 1 || counts.Allowed != 2 {
-		t.Fatalf("calls = %+v, counts = %+v; want 3 calls, 1 held, 2 allowed", calls, counts)
+	if len(calls) != 4 || counts.All != 4 || counts.Held != 1 || counts.Allowed != 3 {
+		t.Fatalf("calls = %+v, counts = %+v; want 4 calls, 1 held, 3 allowed", calls, counts)
 	}
 	var held *proposals.CallRow
 	for i := range calls {
@@ -699,7 +699,7 @@ func TestPostgresReader_ListCallsOneRowPerCall(t *testing.T) {
 	if p := list(rig.tenantA.ID, proposals.CallQuery{Actor: "b"}); len(p.Calls) != 1 || p.Calls[0].ProposalID != "c-other" || p.Counts.All != 1 || len(p.Agents) != 2 {
 		t.Errorf("actor b = %+v", p)
 	}
-	if p := list(rig.tenantA.ID, proposals.CallQuery{Limit: 1, Offset: 2}); len(p.Calls) != 1 || p.Counts.All != 3 {
+	if p := list(rig.tenantA.ID, proposals.CallQuery{Limit: 1, Offset: 3}); len(p.Calls) != 1 || p.Counts.All != 4 {
 		t.Errorf("last page = %+v", p)
 	}
 	// A person's own part: every call of b, which they
@@ -722,6 +722,14 @@ func TestPostgresReader_ListCallsOneRowPerCall(t *testing.T) {
 	// Another tenant's reader sees none of these.
 	if p := list(rig.tenantB.ID, proposals.CallQuery{}); len(p.Calls) != 0 || p.Counts.All != 0 || len(p.Agents) != 0 {
 		t.Errorf("tenant B sees %+v", p)
+	}
+	// KIFF's own look, by the mark it keeps with the decision: no call.
+	if _, err := rig.pool.Exec(ctx, `UPDATE `+rig.tenantA.SchemaName()+`.kiff_audit SET data = data || '{"own_look":true}'
+		WHERE data->>'proposal_id' = 'c-allow:describe'`); err != nil {
+		t.Fatal(err)
+	}
+	if p := list(rig.tenantA.ID, proposals.CallQuery{}); len(p.Calls) != 3 || p.Counts.All != 3 {
+		t.Errorf("KIFF's own look is listed: %+v", p)
 	}
 	// A trial's calls (kiff/tafs#173): those recorded under its draft, made
 	// since it started.
