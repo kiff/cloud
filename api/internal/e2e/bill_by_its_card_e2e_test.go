@@ -40,6 +40,7 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	// Each act as a connection makes it a tool: the vendor's one write tool, fixed to one operation.
 	fixed := map[string]string{
 		"finalize_invoice":  "PostInvoicesInvoiceFinalize",
+		"finalize_collect":  "PostInvoicesInvoiceFinalize",
 		"void_invoice":      "PostInvoicesInvoiceVoid",
 		"pay_invoice":       "PostInvoicesInvoicePay",
 		"write_off_invoice": "PostInvoicesInvoiceMarkUncollectible",
@@ -56,7 +57,7 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 		"STRIPE_PAY_INVOICE", "STRIPE_MARK_INVOICE_UNCOLLECTIBLE",
 	}
 	var served []string
-	schema := `"inputSchema":{"type":"object","properties":{"invoice":{"type":"string"},"amount":{"type":"integer"},"stripe_api_operation_id":{"type":"string"},"planque_op":{"type":"string"}}}`
+	schema := `"inputSchema":{"type":"object","properties":{"invoice":{"type":"string"},"amount":{"type":"integer"},"stripe_api_operation_id":{"type":"string"},"planque_op":{"type":"string"}},"additionalProperties":false}`
 	for name := range fixed {
 		served = append(served, `{"name":"`+name+`",`+schema+`}`)
 	}
@@ -105,7 +106,11 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	connect("create_refund", "stripe_api_write", map[string]any{"stripe_api_operation_id": "PostRefunds"}, map[string]any{"amount_argument": "amount", "amount_unit": "EUR", "amount_scale": 2})
 	var acts []string
 	for name, op := range fixed {
-		connect(name, "stripe_api_write", map[string]any{"stripe_api_operation_id": op}, nil)
+		args := map[string]any{"stripe_api_operation_id": op}
+		if name == "finalize_invoice" {
+			args["parameters.auto_advance"] = false // the other one may charge the customer, so it's money
+		}
+		connect(name, "stripe_api_write", args, nil)
 		acts = append(acts, name)
 	}
 	for _, name := range named {
@@ -152,7 +157,8 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	}
 
 	finalises := map[string]any{"id": "card-finalises", "subject": "agt_bills", "domain": "gateway", "on_exceed": "owner",
-		"grants":     []map[string]any{{"action": "finalize_invoice", "opens": []map[string]any{{"class": "irreversible"}}}},
+		"grants":     []map[string]any{{"action": "finalize_invoice", "opens": []map[string]any{{"class": "irreversible"}}},
+			{"action": "finalize_collect", "opens": []map[string]any{{"class": "irreversible"}}}, {"action": "void_invoice"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 2, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, finalises); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("a Card that finalises: %d %v", code, out)
