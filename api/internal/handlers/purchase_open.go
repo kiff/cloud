@@ -683,7 +683,7 @@ func (h *ProposalsHandler) afterPurchase(ctx context.Context, tenant string, o *
 	// One that waits for word of an earlier purchase isn't a hold of this order: nobody approves the order on it. Once that word is
 	// in, the order is asked about on a hold of its own.
 	if resp.Outcome == string(outcomeOwnerRequired) && resp.Exception != nil && o.lost == "" {
-		if err := h.purchaseOpening.cases.Hold(ctx, tenant, c.CaseID, c.Version, resp.Exception.ID, o.again); err != nil {
+		if err := h.purchaseOpening.cases.Hold(ctx, tenant, c.CaseID, c.Version, resp.Exception.ID, false); err != nil {
 			h.logger.ErrorContext(ctx, "proposals: purchase hold not linked", slog.String("tenant", tenant), slog.String("err", err.Error()))
 		}
 	}
