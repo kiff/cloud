@@ -28,4 +28,4 @@ Kontakti për privatësinë: drejtori administrues, Kiff Agents OÜ, privacy@kif
 
 ## 6. Ku mund të ankoheni
 
-Mund të ankoheni te Komisioneri për të Drejtën e Informimit dhe Mbrojtjen e të Dhënave Personale i Shqipërisë.
+Mund të ankoheni te Komisioneri për të Drejtën e Informimit dhe Mbrojtjen e të Dhënave Personale i Shqipërisë: idp.al.
