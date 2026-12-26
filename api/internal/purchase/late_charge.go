@@ -100,7 +100,7 @@ func (s *Store) ResumeSeen(ctx context.Context, tenant, card string, seen []stri
 		}
 		var reason string
 		err := tx.QueryRow(ctx, `SELECT reason FROM purchase.paused WHERE tenant_id = $1 AND card_id = $2`, tenant, card).Scan(&reason)
-		if errors.Is(err, pgx.ErrNoRows) || err == nil && reason == StoppedByOwner {
+		if errors.Is(err, pgx.ErrNoRows) || err == nil && reason == "" && StoppedByOwner == "" {
 			return ErrNotPaused
 		}
 		if err != nil {
