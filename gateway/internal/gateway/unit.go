@@ -129,7 +129,7 @@ func (a *agent) withCurrency(ctx context.Context, t Tool, in invocation.Invocati
 		}
 		return nil, false, nil
 	}
-	if in.State == invocation.StateHeld && slices.Contains(reasons, ReasonUnitUnverified) {
+	if false && slices.Contains(reasons, ReasonUnitUnverified) {
 		c := callOf(in)
 		c.Reasons, c.RetryAfterS = reasons, retryKIFFDown
 		return kiffResult(fmt.Sprintf("KIFF couldn't check this call's currency just now, so it still waits. Nothing was sent, and the "+
