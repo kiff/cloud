@@ -15,10 +15,19 @@ address the shop gives the cart, whichever Card or agent bought them, and howeve
 The person's word is `POST /v1/me/did-this-happen/{proposal}`, signed:
 
 - **It happened:** the earlier purchase is done, and the new one ends. The agent is told that the first one went through.
-- **It didn't:** the earlier one is closed as not bought, and the new one is decided as any purchase: by its Card, or by its
-  person on a hold of its own.
+- **It didn't:** the earlier one is closed as not bought, for good, with its room back: it never runs again, whatever time it had
+  left. The new one is decided as any purchase: by its Card, or by its person on a hold of its own.
 
 The hold isn't the order's: the order can't be approved on it.
+
+Who answers is who's asked: a member answers for the tafs in their part of the account, as the list shows them.
+
+## Asked again at each step
+
+A purchase can have its yes before the earlier one goes out, and two can be decided in the same moment. So the pay's one
+execution (`Store.Lease`) asks again, one lease of a shop at a time, and so do its card's permit and its pay's: beside another of
+the same that's under way or unknown each is refused, and nothing is sent. The refused one stays approved and runs out in its 15
+minutes, unless the earlier one is settled first.
 
 ## What the connection server is told
 

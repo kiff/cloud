@@ -150,9 +150,10 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		t.Fatalf("device token: %d %v", code, tok)
 	}
 
+	checkoutAt := "https://shop.example/checkout"
 	payAt := func(tool, ref, op string) (map[string]any, string) {
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": ref, "kiff_operation_id": op}}})
+			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": checkoutAt, "ref": ref, "kiff_operation_id": op}}})
 		res, _ := out["result"].(map[string]any)
 		if code != http.StatusOK || res == nil {
 			t.Fatalf("pay: %d %v", code, out)
@@ -414,6 +415,7 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		if by, text := decidedBy(first); by != "card_limits executing" {
 			t.Fatalf("%s: %q %s", first, by, text)
 		}
+		checkoutAt = "https://shop.example/checkouts/" + second // the shop gives each cart an address of its own
 		if _, text := payAt("pay_relay", second, second+"-early"); !strings.Contains(text, "was just made") {
 			t.Fatalf("a minute later: %s", text)
 		}

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -460,16 +461,36 @@ func (s *Store) RefuseTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 // Lease takes the case version's one execution: an approved case, within
 // its time, whose outcome isn't unknown. A second call gets the case as it
 // is, never a second execution: taken reports whether this call took it.
-func (s *Store) Lease(ctx context.Context, tenant, caseID string, version int, holder string) (Row, bool, error) {
+// ErrUnsettled where another pay for the same things at the same shop is
+// under way or has no known end, whenever each was approved: leases of one
+// shop's purchases are taken one at a time, so of two at once one is.
+func (s *Store) Lease(ctx context.Context, tenant, caseID string, version int, holder string) (r Row, taken bool, err error) {
 	now := s.now()
-	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET state = 'executing', lease_holder = $4, lease_until = valid_until, updated_at = $5
-		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'approved' AND valid_until > $5 AND outcome <> 'unknown'`,
-		tenant, caseID, version, holder, now)
-	if err != nil {
-		return Row{}, false, err
-	}
-	r, err := s.Get(ctx, tenant, caseID, version)
-	return r, err == nil && tag.RowsAffected() == 1, err
+	err = pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		if r, err = lockVersion(ctx, tx, tenant, caseID, version); err != nil {
+			return err
+		}
+		if r.State != StateApproved || !r.ValidUntil.After(now) || r.Outcome == OutcomeUnknown {
+			return nil
+		}
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('kiff.purchase.shop/' || $1 || '/' || $2, 0))`,
+			tenant, strings.ToLower(strings.TrimSpace(r.Case.Merchant.Site))); err != nil {
+			return err
+		}
+		if u, err := s.unsettledBefore(ctx, tx, r.Case); err != nil {
+			return err
+		} else if u != nil {
+			return ErrUnsettled
+		}
+		if _, err := tx.Exec(ctx, `UPDATE purchase.cases SET state = 'executing', lease_holder = $4, lease_until = valid_until, updated_at = $5
+			WHERE tenant_id = $1 AND case_id = $2 AND version = $3`, tenant, caseID, version, holder, now); err != nil {
+			return err
+		}
+		taken = true
+		r, err = lockVersion(ctx, tx, tenant, caseID, version)
+		return err
+	})
+	return r, taken && err == nil, err
 }
 
 // Finish ends the lease's execution: ordered is done; unknown blocks every
@@ -506,10 +527,10 @@ func (s *Store) Finish(ctx context.Context, tenant, caseID string, version int, 
 	})
 }
 
-// Reconcile settles an unknown outcome: an order exists (done), or none does
-// (approved again under the same case id, only with no authorization
-// standing and time left; otherwise not bought, its room released).
-// Nothing else moves an unknown case.
+// Reconcile settles an unknown outcome: an order exists (done), or none does,
+// and the case ends for good, its room released. It never runs again, however
+// much of its time is left: what's bought next is a purchase of its own, so
+// two never stand for one yes. Nothing else moves an unknown case.
 func (s *Store) Reconcile(ctx context.Context, tenant, caseID string, version int, ordered bool) error {
 	now := s.now()
 	return pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
@@ -523,17 +544,10 @@ func (s *Store) Reconcile(ctx context.Context, tenant, caseID string, version in
 		if ordered {
 			return setState(ctx, tx, r, StateDone, OutcomeOrdered, "", now)
 		}
-		// Back to approved only with no authorization standing on the card
-		// and time left; otherwise it ends with nothing bought.
-		if now.Before(r.ValidUntil) && r.Authorized == 0 {
-			_, err := tx.Exec(ctx, `UPDATE purchase.cases SET state = 'approved', outcome = 'not_ordered', lease_holder = '', lease_until = NULL, updated_at = $4
-				WHERE tenant_id = $1 AND case_id = $2 AND version = $3`, tenant, caseID, version, now)
-			return err
-		}
 		if err := release(ctx, tx, tenant, r.Case.Card.ID, r.Case.Currency, dayOf(r), r.Reserved); err != nil {
 			return err
 		}
-		ended := EndedNotUsedInTime
+		ended := ""
 		if r.Authorized > 0 {
 			ended = EndedDeclinedAtAuth
 		}
