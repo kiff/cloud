@@ -1334,7 +1334,7 @@ func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body manda
 		withQuantityOf(jsonObjects(g["per_action_max"]))
 	}
 	if sel == "" {
-		withTitles(jsonObjects(shown["grants"]), titles)
+		withNames(jsonObjects(shown["grants"]), titles)
 		return
 	}
 	units := cardUnits(h.readDomain(r, tenantID, sel, domains).actions, m)
@@ -1342,7 +1342,19 @@ func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body manda
 	for _, g := range jsonObjects(shown["grants"]) {
 		withUnits(jsonObjects(g["per_action_max"]), units, wordsIn(replyLanguage(r)))
 	}
-	withTitles(jsonObjects(shown["grants"]), titles)
+	withNames(jsonObjects(shown["grants"]), titles)
+}
+
+// withNames puts on each grant of a draft's Card what its tool is called: its title, or where it has none, or the titles
+// can't be read, its action in words, as the Card's own lines say it. An app that lists a draft's tools from its grants then
+// has no raw name to show. A Card in force has a title only where its tool has one (withTitles): a step of a run goes
+// unnamed without it.
+func withNames(grants []map[string]any, titles map[string]string) {
+	for _, g := range grants {
+		if a := jsonStr(g["action"]); a != "" {
+			g["title"] = cardwords.Name(a, titles[a])
+		}
+	}
 }
 
 // jsonObjects is a decoded JSON array's objects, which share their maps
