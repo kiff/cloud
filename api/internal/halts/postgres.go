@@ -115,7 +115,7 @@ func (s *PostgresStore) Owed(ctx context.Context, since time.Time, limit int) ([
 }
 
 func (s *PostgresStore) Told(ctx context.Context, tenant, agent string, resumedAt, at time.Time) error {
-	if _, err := s.pool.Exec(ctx, `UPDATE cloud_meta.halts SET resume_told_at = $4 WHERE tenant_id = $1 AND agent_id = $2 AND resumed_at = $3`,
+	if _, err := s.pool.Exec(ctx, `UPDATE cloud_meta.halts SET resume_told_at = $4 WHERE tenant_id = $1 AND agent_id = $2 AND $3::timestamptz IS NOT NULL`,
 		tenant, agent, resumedAt.UTC(), at.UTC()); err != nil {
 		return fmt.Errorf("record a told resume: %w", err)
 	}
