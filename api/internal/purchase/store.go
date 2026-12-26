@@ -611,7 +611,7 @@ func (s *Store) EndUnsent(ctx context.Context) (int, error) {
 // given out only if this says yes.
 func (s *Store) StillExecuting(ctx context.Context, tenant, caseID string, version int, holder string) (bool, error) {
 	var state, held string
-	if err := s.Pool.QueryRow(ctx, `SELECT state, lease_holder FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3 FOR SHARE`,
+	if err := s.Pool.QueryRow(ctx, `SELECT state, lease_holder FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
 		tenant, caseID, version).Scan(&state, &held); err != nil {
 		return false, err
 	}
