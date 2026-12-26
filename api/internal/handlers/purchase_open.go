@@ -58,6 +58,9 @@ type PurchaseOpener interface {
 	// decides (purchase.ErrOutsideLimits) the case waits for its owner.
 	Alone(ctx context.Context, c purchase.Case, l purchase.Limits) error
 	KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page purchase.PayPage) error
+	// UnsettledBefore is a pay with no known end for the same things at the
+	// same shop, or nil.
+	UnsettledBefore(ctx context.Context, c purchase.Case) (*purchase.Unsettled, error)
 	// TakeNonce takes a v2 block's nonce for the pay op at its release;
 	// another op's is purchase.ErrNonceTaken.
 	TakeNonce(ctx context.Context, tenant, nonce, op string) error
@@ -171,6 +174,10 @@ type openedCase struct {
 	// and the Card's ledger commit together. approved says it did.
 	along    func(ctx context.Context, tx mandate.CardTx, d mandate.Decision) error
 	approved bool
+	// lost is the call of an earlier pay for the same things whose end nobody
+	// knows: this one waits, unsent, until its owner has said what became of
+	// that (mandate.Request.LostBefore).
+	lost string
 }
 
 // purchaseCardTx decides a case in its Card's transaction
@@ -216,6 +223,9 @@ const (
 	// reasonPurchaseOverCard: over a limit of the Card itself, so nothing is
 	// bought and nothing is held: the owner widens the Card to allow it.
 	reasonPurchaseOverCard = "purchase_over_card"
+	// reasonPurchaseUnsettled: the same things may have been bought at this
+	// shop already, and nobody knows yet, so nothing is bought.
+	reasonPurchaseUnsettled = "purchase_unsettled"
 	// reasonPurchaseNeedsWay: the Card's ways to pay don't include this one,
 	// so nothing is bought and no card is made: the taf asks the owner which
 	// way, offering the ways that fit (WaysThatFit), and never steps to one
@@ -458,9 +468,22 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		}
 		return nil, proposalResponse{}, false
 	}
+	// The same things at the same shop, while nobody knows whether they were
+	// bought already.
+	earlier, err := po.cases.UnsettledBefore(ctx, row.Case)
+	if err != nil {
+		h.logger.ErrorContext(ctx, "proposals: earlier purchases not read", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		return refuse(reasonPurchaseCase, "KIFF couldn't look whether the same was bought already; nothing was bought")
+	}
 	switch row.State {
 	case purchase.StateApproved, purchase.StateExecuting:
-		// Decided already: a retry of the same pay.
+		// Decided already: a retry of the same pay. A yes given before the
+		// earlier one's end was lost isn't a yes to buying twice: it runs
+		// out unused, and a new checkout asks.
+		if earlier != nil && row.State == purchase.StateApproved {
+			return refuse(reasonPurchaseUnsettled, "an earlier purchase of the same things at this shop has no known end, so nothing was bought. "+
+				"Its owner says whether that one happened; then a new checkout is a new purchase")
+		}
 		if out, refusal, stop := released(); stop {
 			return out, refusal, stop
 		}
@@ -487,6 +510,19 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	case err != nil:
 		h.logger.ErrorContext(ctx, "proposals: purchase not checked against its Card", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		return refuse(reasonPurchaseCase, "KIFF couldn't check this purchase against its Card; nothing was bought")
+	}
+	// Whatever the Card lets go by itself, and whatever its owner would say
+	// of this one alone, what became of the earlier one comes first.
+	switch {
+	case earlier != nil && !earlier.Asks:
+		if rerr := po.cases.Refuse(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest); rerr != nil && !errors.Is(rerr, purchase.ErrNotHeld) {
+			h.logger.ErrorContext(ctx, "proposals: purchase beside an unsettled one not ended", slog.String("tenant", id.Tenant), slog.String("err", rerr.Error()))
+		}
+		return refuse(reasonPurchaseUnsettled, "a purchase of the same things at this shop was just made, and its answer isn't in yet, so nothing was bought. "+
+			"Look again in 15 minutes: by then it's known, or its owner is asked")
+	case earlier != nil:
+		o.lost = earlier.Call
+		return o, proposalResponse{}, false
 	}
 	if rule.DecidesAlone() {
 		switch err := po.cases.Alone(ctx, row.Case, limits); {
@@ -558,6 +594,9 @@ func withPurchaseOpened(ctx context.Context, o *openedCase) context.Context {
 	if o.decided {
 		return withPurchaseDecided(ctx)
 	}
+	if o.lost != "" {
+		ctx = context.WithValue(ctx, lostBeforeKey{}, o.lost)
+	}
 	return withOwnerAsk(ctx, words.OwnerAskPurchase)
 }
 
@@ -599,7 +638,9 @@ func (h *ProposalsHandler) afterPurchase(ctx context.Context, tenant string, o *
 		}
 	}
 	c := o.row.Case
-	if resp.Outcome == string(outcomeOwnerRequired) && resp.Exception != nil {
+	// One that waits for word of an earlier purchase isn't a hold of this order: nobody approves the order on it. Once that word is
+	// in, the order is asked about on a hold of its own.
+	if resp.Outcome == string(outcomeOwnerRequired) && resp.Exception != nil && o.lost == "" {
 		if err := h.purchaseOpening.cases.Hold(ctx, tenant, c.CaseID, c.Version, resp.Exception.ID); err != nil {
 			h.logger.ErrorContext(ctx, "proposals: purchase hold not linked", slog.String("tenant", tenant), slog.String("err", err.Error()))
 		}

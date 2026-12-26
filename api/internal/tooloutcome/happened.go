@@ -113,26 +113,27 @@ const unprovenSelect = `SELECT i.key, i.agent_id, i.tool,
 // unprovenRest is the rest of unprovenQuery's filter, after its tenant.
 const unprovenRest = `
 	  AND (i.state = 'unknown' OR (i.state = 'forwarded' AND i.tool_outcome = 'error' AND i.no_effect_evidence IS NULL)
-	       OR (i.state = 'forwarded' AND i.tool_outcome = 'done' AND i.probation))
+	       OR (i.state = 'forwarded' AND i.tool_outcome = 'done' AND i.probation) OR i.key = ANY($5)
+	       OR $3 AND EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key))
 	  AND ($3 OR (NOT EXISTS (SELECT 1 FROM cloud_meta.mandate_effect_releases r WHERE r.tenant_id = d.tenant_id AND r.mandate_id = d.mandate_id
 	      AND r.proposal_id = d.proposal_id AND r.quantity_key = d.quantity_key)
 	  AND NOT EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key)))
 	  AND ($2 = '' OR i.key = $2)
-	  AND (d.proposal_id IS NOT NULL OR i.state = 'unknown' AND (w.waits_by <> ''
-	       OR $3 AND EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key)))
+	  AND (d.proposal_id IS NOT NULL OR i.key = ANY($5) OR i.state = 'unknown' AND w.waits_by <> ''
+	       OR ($3 AND EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key)))
 	ORDER BY i.updated_at DESC
 	LIMIT 100`
 
 // Unproven lists the tenant's unanswered unproven money calls, newest
 // first; proposal, when set, only that one.
 func (p *Postgres) Unproven(ctx context.Context, tenant, proposal string) ([]Unproven, error) {
-	return p.unproven(ctx, tenant, proposal, false)
+	return p.UnprovenAnd(ctx, tenant, proposal, false, nil)
 }
 
 // UnprovenCall is proposal as an unproven money call, answered or not: an
 // answer that was kept and whose effect didn't finish is finished from it.
 func (p *Postgres) UnprovenCall(ctx context.Context, tenant, proposal string) (Unproven, bool, error) {
-	calls, err := p.unproven(ctx, tenant, proposal, true)
+	calls, err := p.UnprovenAnd(ctx, tenant, proposal, true, nil)
 	if err != nil || len(calls) == 0 {
 		return Unproven{}, false, err
 	}
@@ -155,13 +156,18 @@ func unprovenQuery(held bool) string {
 	return unprovenSelect + unprovenRest
 }
 
-func (p *Postgres) unproven(ctx context.Context, tenant, proposal string, answered bool) ([]Unproven, error) {
+// UnprovenAnd is Unproven, or with answered UnprovenCall's own read, and also the calls whose keys another record of theirs says
+// have no known end, whatever the gateway kept of them: a pay's, whose purchase says it.
+func (p *Postgres) UnprovenAnd(ctx context.Context, tenant, proposal string, answered bool, also []string) ([]Unproven, error) {
 	held, err := p.held(ctx)
 	if err != nil {
 		return nil, err
 	}
 	q := unprovenQuery(held)
-	rows, err := p.pool.Query(ctx, q, tenant, proposal, answered, p.clock())
+	if also == nil {
+		also = []string{}
+	}
+	rows, err := p.pool.Query(ctx, q, tenant, proposal, answered, p.clock(), also)
 	if err != nil {
 		return nil, err
 	}

@@ -70,6 +70,9 @@ func newCase(t *testing.T, id string) Case {
 	c, _ := contractCase(t)
 	c.CaseID = id
 	c.Reference.Checkout = "chk_" + id
+	// Each is for things of its own: the same things twice wait for word of the first (UnsettledBefore).
+	c.Lines = append([]Line(nil), c.Lines...)
+	c.Lines[0].Name += " " + id
 	return c
 }
 

@@ -58,12 +58,8 @@ func TestAPayWithNoKnownEndHoldsTheSamePurchase(t *testing.T) {
 	s, _ := testStore(t)
 	ctx := context.Background()
 	limits := Limits{AloneUpTo: 1000000}
-	pens, paper := Line{Name: "Pens", Quantity: 2, Amount: 400}, Line{Name: "Paper", Quantity: 1, Amount: 700}
 	first := newCase(t, "pc_first")
-	first.Lines = []Line{pens, paper}
-	first.Price.Lines = 1100
-	first.Price.Total = first.Price.Lines + first.Price.Shipping + first.Price.Tax
-	first.Price.Max = max(first.Price.Max, first.Price.Total)
+	first.Lines = []Line{{Name: "Pens", Quantity: 2, Amount: 400}, {Name: "Paper", Quantity: 1, Amount: first.Price.Lines - 400}}
 	boughtFrom(t, s, "pc_known", first.Tenant, first.Merchant.Site)
 	open(t, s, first)
 	ends := func(state string) {
@@ -100,6 +96,41 @@ func TestAPayWithNoKnownEndHoldsTheSamePurchase(t *testing.T) {
 			if err := again(change); err != nil {
 				t.Errorf("%s, %s: %v, want it decided", state, name, err)
 			}
+		}
+	}
+	// Its owner's word is what ends it, once, by the call that paid.
+	for name, said := range map[string]struct {
+		ordered bool
+		state   string
+	}{"it went through": {true, StateDone}, "it didn't": {false, StateNotBought}} {
+		ends(StateUnknown)
+		if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET lease_holder = 'tc-first', valid_until = now() - interval '24 hours' WHERE case_id = $1`, first.CaseID); err != nil {
+			t.Fatal(err)
+		}
+		c := first
+		c.CaseID = "pc_again"
+		if u, err := s.UnsettledBefore(ctx, c); err != nil || u == nil || u.Call != "tc-first" || !u.Asks {
+			t.Fatalf("%s: the earlier one is named %+v %v", name, u, err)
+		}
+		for _, call := range []string{"tc-another", ""} {
+			if err := s.OwnerSaid(ctx, first.Tenant, call, said.ordered); err != nil {
+				t.Errorf("a word of %q: %v", call, err)
+			}
+		}
+		if err := again(func(*Case) {}); !errors.Is(err, ErrUnsettled) {
+			t.Errorf("a word of another call ended it: %v", err)
+		}
+		if err := s.OwnerSaid(ctx, first.Tenant, "tc-first", said.ordered); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if r, err := s.Latest(ctx, first.Tenant, first.CaseID); err != nil || r.State != said.state {
+			t.Errorf("%s: %s %v, want %s", name, r.State, err, said.state)
+		}
+		if err := s.OwnerSaid(ctx, first.Tenant, "tc-first", !said.ordered); err != nil {
+			t.Errorf("said again: %v", err)
+		}
+		if err := again(func(*Case) {}); err != nil {
+			t.Errorf("after its owner said that %s: %v", name, err)
 		}
 	}
 	for _, state := range []string{StateDone, StateNotBought, StateRefused, StateExpired} {

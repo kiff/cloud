@@ -335,10 +335,10 @@ func (s *Store) withinLimits(ctx context.Context, tx Querier, c Case, l Limits, 
 	if err := s.boughtFromBefore(ctx, tx, c); err != nil {
 		return err
 	}
-	if at, err := s.unsettledBefore(ctx, tx, c); err != nil {
+	if u, err := s.unsettledBefore(ctx, tx, c); err != nil {
 		return err
-	} else if at != nil {
-		return fmt.Errorf("%w: an earlier purchase of the same things there has no known end", ErrOutsideLimits)
+	} else if u != nil {
+		return fmt.Errorf("%w: %w", ErrOutsideLimits, ErrUnsettled)
 	}
 	return s.underCeiling(ctx, tx, c, now)
 }

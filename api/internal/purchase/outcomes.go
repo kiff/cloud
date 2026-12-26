@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
+	"slices"
 	"sort"
 
 	"github.com/jackc/pgx/v5"
@@ -382,3 +384,55 @@ func (s *Store) PayCalls(ctx context.Context, tenant string, proposalIDs []strin
 }
 
 var _ CaseMoney = (*Store)(nil)
+
+// paidWithNoEnd is a CaseStates that knows the account's pays with no known end, and takes their owner's word (Store).
+type paidWithNoEnd interface {
+	PaidWithNoEnd(ctx context.Context, tenant string) (map[string]Paid, error)
+	OwnerSaid(ctx context.Context, tenant, call string, ordered bool) error
+}
+
+// Unproven lists the calls their owner is asked about ("Did this happen?"), a pay whose purchase has no known end among them.
+func (p PostgresPayOutcomes) Unproven(ctx context.Context, tenantID, proposal string) ([]tooloutcome.Unproven, error) {
+	return p.unproven(ctx, tenantID, proposal, false)
+}
+
+// UnprovenCall is proposal as one of them, answered or not.
+func (p PostgresPayOutcomes) UnprovenCall(ctx context.Context, tenantID, proposal string) (tooloutcome.Unproven, bool, error) {
+	calls, err := p.unproven(ctx, tenantID, proposal, true)
+	if err != nil || len(calls) == 0 {
+		return tooloutcome.Unproven{}, false, err
+	}
+	return calls[0], true, nil
+}
+
+func (p PostgresPayOutcomes) unproven(ctx context.Context, tenantID, proposal string, answered bool) ([]tooloutcome.Unproven, error) {
+	c, ok := p.Cases.(paidWithNoEnd)
+	if !ok {
+		return p.UnprovenAnd(ctx, tenantID, proposal, answered, nil)
+	}
+	paid, err := c.PaidWithNoEnd(ctx, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	calls, err := p.UnprovenAnd(ctx, tenantID, proposal, answered, slices.Collect(maps.Keys(paid)))
+	if err != nil {
+		return nil, err
+	}
+	for i, u := range calls {
+		if at, ok := paid[u.Proposal]; ok {
+			// What it was for is its case's: the shop, and what the order came to.
+			calls[i].Status, calls[i].Amount, calls[i].Unit, calls[i].Scale, calls[i].Uncounted = tooloutcome.Unknown, at.Total, at.Currency, 2, false
+			calls[i].Vendor, calls[i].StatusWords = at.Shop, "It was sent, but its answer was lost, so KIFF can't tell whether it happened."
+			calls[i].Words = u.Title + ": " + Money(at.Total, at.Currency) + "."
+		}
+	}
+	return calls, nil
+}
+
+// OwnerSaid takes their owner's word of a pay whose purchase has no known end: it was ordered, or it wasn't.
+func (p PostgresPayOutcomes) OwnerSaid(ctx context.Context, tenantID, proposal string, happened bool) error {
+	if c, ok := p.Cases.(paidWithNoEnd); ok {
+		return c.OwnerSaid(ctx, tenantID, proposal, happened)
+	}
+	return nil
+}

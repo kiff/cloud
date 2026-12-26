@@ -199,6 +199,11 @@ func answerFirst(ctx context.Context, s happenedStore, rs mandate.EffectReleaseS
 	return kept, true, nil
 }
 
+// purchaseAnswers settles a purchase whose end KIFF never learned by its owner's word.
+type purchaseAnswers interface {
+	OwnerSaid(ctx context.Context, tenant, proposal string, happened bool) error
+}
+
 // refundAnswers settles a governed refund on the owner's "No".
 type refundAnswers interface {
 	OwnerSaidNotSent(ctx context.Context, tenant, key string) error
@@ -351,6 +356,14 @@ func (h *MandatesHandler) answerHappened(w http.ResponseWriter, r *http.Request)
 			slog.String("tenant", tenant), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the answer was kept, but a call that waits for it wasn't told yet; answer again to finish it"})
 		return
+	}
+	// Last, since a purchase that's settled holds nothing any more: what waited for this word has it by now.
+	if p, ok := h.outcomes.(purchaseAnswers); ok {
+		if err := p.OwnerSaid(r.Context(), tenant, proposal, a.Happened); err != nil {
+			h.logger.ErrorContext(r.Context(), "did this happen: the purchase wasn't told", slog.String("tenant", tenant), slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the answer was kept, but the purchase wasn't told yet; answer again to finish it"})
+			return
+		}
 	}
 	out := map[string]any{"proposal": proposal, "answer": a}
 	if !*req.Happened {
