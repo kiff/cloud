@@ -259,8 +259,8 @@ func TestACardInForceCarriesItsLinesWithItsPurchaseRule(t *testing.T) {
 		}
 		joined := strings.Join(m.Lines, "\n")
 		// The ways the owner allows, in their order, are on the lines they signed (a first Card's ways are never signed unseen).
-		for _, want := range []string{"May move money", "Buys: asks you each time · pays only these ways, in this order: 1. a card made just for this order, on the shop's page; " +
-			"2. a card made just for this order, through the shop's own system · up to €5 a purchase · up to €15 a day", "3 purchases a day", "only these kinds of shop: stationery shops"} {
+		for _, want := range []string{"May move money", "Buys: asks you each time · pays only these ways, in this order: 1. a payment card made just for this order, on the shop's page; " +
+			"2. a payment card made just for this order, through the shop's own system · up to €5 a purchase · up to €15 a day", "3 purchases a day", "only these kinds of shop: stationery shops"} {
 			if !strings.Contains(joined, want) {
 				t.Fatalf("the Card in force doesn't say %q: %q", want, m.Lines)
 			}

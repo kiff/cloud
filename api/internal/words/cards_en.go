@@ -190,7 +190,7 @@ func init() {
 		PurchaseOverRefused: "a purchase over a limit is refused",
 		PriceReasons:        map[string]string{"shipping": "shipping", "tax": "tax"},
 		PaysOnly:            func(list string) string { return "pays only these ways, in this order: " + list },
-		PayWays:             map[string]string{"shop_system": "a card made just for this order, through the shop's own system", "card_on_page": "a card made just for this order, on the shop's page", "chrome_ready": "ready in your Chrome, and you pay with your own card", "shop_page": "the shop's page, opened for you to pay yourself"},
+		PayWays:             map[string]string{"shop_system": "a payment card made just for this order, through the shop's own system", "card_on_page": "a payment card made just for this order, on the shop's page", "chrome_ready": "ready in your Chrome, and you pay with your own card", "shop_page": "the shop's page, opened for you to pay yourself"},
 	}
 }
 

@@ -20,7 +20,7 @@ import (
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
-// A pay through the hosted browser is a card made just for this order, on
+// A pay through the hosted browser is a payment card made just for this order, on
 // the shop's page: it opens only under a Card whose ways name that way. A
 // Card that names none, or only others, holds the purchase for the owner's
 // way, with the ways that fit, and makes no case and no card: never a step

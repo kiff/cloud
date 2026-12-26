@@ -406,7 +406,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		for _, way := range waysThatFit {
 			said = append(said, en[way])
 		}
-		o, resp, stop := refuse(reasonPurchaseNeedsWay, "this Card doesn't let this agent pay with a card made just for this order on the shop's page: ask the owner which way to pay: "+strings.Join(said, "; or ")+"; nothing was bought")
+		o, resp, stop := refuse(reasonPurchaseNeedsWay, "this Card doesn't let this agent pay with a payment card made just for this order on the shop's page: ask the owner which way to pay: "+strings.Join(said, "; or ")+"; nothing was bought")
 		resp.WaysThatFit = waysThatFit
 		return o, resp, stop
 	}
