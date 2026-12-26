@@ -65,7 +65,8 @@ only the ones whose wait ended, unanswered, from that time on.
 
 It and `/{id}` describe a held call:
 
-- `summary`: the tool's title ("Refund a payment");
+- `summary`: the name its person signed the tool by, else the tool's
+  title ("Refund a payment");
 - `amount` (`{minor, unit, scale}`) and `amount_text` ("$45");
 - `moves`, on a call of class money only: what it moves, as KIFF read it. `{read: true, minor, currency, scale, text}` when KIFF read the call's amount in a currency (`currency` is the ISO 4217 code, `text` is `amount_text`), or `{read: false}` when it couldn't, so an app shows no amount for it. It never comes from the agent's words. Absent for any other call;
 - `reason_text`: why it's held ("$45 is over the $40 limit for one call");

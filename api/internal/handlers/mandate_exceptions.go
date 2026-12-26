@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"bytes"
-	"cmp"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -458,9 +457,7 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		v = h.withAskable(r.Context(), tenantID, id, v, e, now)
 		v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
 		// The held call's tool, as the owner reads it.
-		if t := cmp.Or(signed.Of(e.Subject, e.Action), titles[e.Action]); t != "" {
-			v["title"] = t
-		}
+		titleHeld(v, e, signed, titles, vendors)
 		if vt := vendors[e.Action]; vt != "" {
 			v["vendor_tool"] = vt
 		}
@@ -511,9 +508,7 @@ func (h *MandatesHandler) getException(w http.ResponseWriter, r *http.Request) {
 		h.toolOutcomes(r, tenantID, one), e), args, argsOK, e), e), h.nextSteps(r, tenantID, one), e)
 	v = h.withAskable(r.Context(), tenantID, id, v, e, now)
 	v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
-	if t := cmp.Or(h.signedNames(r, tenantID).Of(e.Subject, e.Action), h.toolTitles(r, tenantID)[e.Action]); t != "" {
-		v["title"] = t // as the list says it
-	}
+	titleHeld(v, e, h.signedNames(r, tenantID), h.toolTitles(r, tenantID), h.vendorTools(r, tenantID)) // as the list says it
 	if vt := h.vendorTools(r, tenantID)[e.Action]; vt != "" {
 		v["vendor_tool"] = vt
 	}
