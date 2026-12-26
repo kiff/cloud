@@ -647,7 +647,7 @@ func endAll(ctx context.Context, tx pgx.Tx, state string, now time.Time, query s
 			if err != nil {
 				return err
 			}
-			if unless != "" {
+			if unless == "x" {
 				var is bool
 				if err := tx.QueryRow(ctx, `SELECT `+unless+` FROM purchase.cases c WHERE c.tenant_id = $1 AND c.case_id = $2 AND c.version = $3`, k.tenant, k.id, k.version).Scan(&is); err != nil {
 					return err
