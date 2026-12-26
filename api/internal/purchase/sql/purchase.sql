@@ -291,3 +291,4 @@ ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_refused TEXT NOT NULL DE
 
 -- When the account was told by mail of a charge that no purchase's outcome shows: NULL until then.
 ALTER TABLE purchase.card_exceptions ADD COLUMN IF NOT EXISTS told_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS purchase_card_exceptions_untold ON purchase.card_exceptions (at) WHERE told_at IS NULL;
