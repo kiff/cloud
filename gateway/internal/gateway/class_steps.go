@@ -382,6 +382,54 @@ func (t Tool) toBuy(args map[string]any) (typed []string, byWords, ok bool) {
 	return typed, !asBare || !slices.Equal(bare, typed), true
 }
 
+// formHost is the one key of a driver's mark of a form that holds what a person would mind losing: where the form is sent,
+// and nothing of what's in it. An empty one says that the driver couldn't read it.
+const formHost = "host"
+
+// formSentTo is the site that a call's form goes to and the page's own, where the browser marked a form that's sent to
+// another site than the one the call names. It says so to the person who is asked, and lowers and raises nothing: a step
+// with this mark is one KIFF can't class (getForm), and asks as it did. The mark comes in the taf's words, and the browser
+// refuses the step where its form isn't sent there, so what's said is so of any call that's made.
+func (t Tool) formSentTo(args map[string]any) (to, from string, ok bool) {
+	if t.classedName() != browseAct || !onPlanqueGrant(t) {
+		return "", "", false
+	}
+	page, _ := args["url"].(string)
+	if from, ok = siteOf(page); !ok {
+		return "", "", false
+	}
+	steps, _ := args[actSteps].([]any)
+	for _, raw := range steps {
+		st, _ := raw.(map[string]any)
+		form, _ := st["form"].(map[string]any)
+		at, _ := form[formHost].(string)
+		if len(form) != 1 || at == "" {
+			continue
+		}
+		// A mark is a site and no more: with a path, a query or a name in it, it isn't one the browser wrote.
+		if to, ok = siteOf(at); ok && at == "https://"+to && to != from {
+			return to, from, true
+		}
+	}
+	return "", "", false
+}
+
+// siteOf is an https address's host as a browser writes it, with its port where that isn't https's own.
+func siteOf(raw string) (string, bool) {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Opaque != "" {
+		return "", false
+	}
+	host := strings.ToLower(u.Host)
+	host = strings.TrimSuffix(host, ":443")
+	for _, r := range host {
+		if r <= ' ' || r > '~' {
+			return "", false // a browser writes a host in ASCII: anything else isn't its word
+		}
+	}
+	return host, true
+}
+
 // fills says whether a step of steps fills in the field ref.
 func fills(steps any, ref string) bool {
 	list, _ := steps.([]any)

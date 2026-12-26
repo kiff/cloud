@@ -1253,6 +1253,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 			params[ClassWordsParam] = true
 		}
 	}
+	if to, from, ok := t.formSentTo(args); ok {
+		params[contract.ParamFormTo], params[contract.ParamFormFrom] = to, from
+	}
 	if t.caseRead {
 		params[CaseReadParam] = true
 	}

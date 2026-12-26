@@ -225,6 +225,11 @@ type Request struct {
 	// It words the hold for its owner and takes no part in the decision or
 	// the fingerprint.
 	EachCallWhy string `json:",omitempty"`
+	// FormTo and FormFrom are the site a page's form is sent to and the
+	// page's own, where the browser read that they differ. They word the hold
+	// for its owner and take no part in the decision or the fingerprint.
+	FormTo   string `json:",omitempty"`
+	FormFrom string `json:",omitempty"`
 	// TafAbout and TafReason are the taf's own words about the call: what
 	// it's about ("Order 1042") and why, already one plain line each. Kept
 	// on a held call for its owner to read as the taf's; they take no part
