@@ -2393,9 +2393,11 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.alertNotifier != nil {
 			propOpts = append(propOpts, handlers.WithProposalsAlerter(deps.alertNotifier))
 			// A held call's alert says whether it moves money, from its
-			// tool's owner-approved profile (alert.Hold.MoneyOut).
+			// tool's owner-approved profile (alert.Hold.MoneyOut), and what
+			// people call the tool (alert.Hold.Title).
 			if deps.pool != nil {
-				propOpts = append(propOpts, handlers.WithProposalsToolProfiles(tooloutcome.NewPostgres(deps.pool)))
+				propOpts = append(propOpts, handlers.WithProposalsToolProfiles(tooloutcome.NewPostgres(deps.pool)),
+					handlers.WithProposalsToolTitles(gatewayTitles(deps)))
 			}
 		}
 		// A change like one whose answer was lost waits until its person says what became of that one.

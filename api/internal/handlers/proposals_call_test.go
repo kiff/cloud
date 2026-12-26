@@ -237,6 +237,12 @@ func (a *anyTargets) Replace(context.Context, string, []permit.Target, string, t
 }
 func (a *anyTargets) List(context.Context, string) ([]permit.Target, error) { return nil, nil }
 
+type refundTitle struct{}
+
+func (refundTitle) ToolTitles(context.Context, string) (map[string]string, error) {
+	return map[string]string{"stripe_refund": "Refund a payment"}, nil
+}
+
 // kiff/tafs#464 item 11: a call refused because its Card has no limit in its
 // unit opens one ask for the owner, a card_unit exception, and alerts once
 // as a hold does. Each refused repeat is still decided and recorded, and
@@ -246,7 +252,8 @@ func TestProposals_ACallInAnotherCurrencyAsksTheOwnerOnce(t *testing.T) {
 	t.Parallel()
 	asks := mandate.NewMemoryStore()
 	al := &recordingAlerter{}
-	srv, rt, tenantID := callFactsSetup(t, handlers.WithProposalsCardUnitAsks(asks), handlers.WithProposalsAlerter(al))
+	srv, rt, tenantID := callFactsSetup(t, handlers.WithProposalsCardUnitAsks(asks), handlers.WithProposalsAlerter(al),
+		handlers.WithProposalsToolTitles(refundTitle{}))
 	decide := func(id, unit string) {
 		t.Helper()
 		rec := drivePost(t, srv, "/v1/proposals/decide", map[string]any{
@@ -278,7 +285,7 @@ func TestProposals_ACallInAnotherCurrencyAsksTheOwnerOnce(t *testing.T) {
 	for _, ev := range al.all() {
 		if ev.Outcome == "owner_required" {
 			asked++
-			if ev.Hold == nil || ev.Hold.ID != e.ID || ev.ProposalID != "tc-u1" {
+			if ev.Hold == nil || ev.Hold.ID != e.ID || ev.Hold.Title != "Refund a payment" || ev.ProposalID != "tc-u1" {
 				t.Fatalf("the ask's alert: %+v", ev)
 			}
 		}
