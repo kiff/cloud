@@ -193,7 +193,13 @@ func checkPurchase(r Rule, say func(field, why string, can ...string)) {
 		say("purchase.currency", "a purchase is in one currency, by its code in capitals, as in EUR")
 	}
 	if len(p.Categories) == 0 || len(p.Categories) > mandate.MaxPurchaseCategories {
-		say("purchase.categories", "the kinds of shop it may buy in are named, up to 20")
+		say("purchase.categories", "the kinds of shop it may buy in are named, up to 20", contract.ShopKindCodes()...)
+	}
+	for i, k := range p.Categories {
+		if !slices.Contains(contract.ShopKindCodes(), k) || slices.Contains(p.Categories[:i], k) {
+			say("purchase.categories", "each kind of shop is one KIFF has, once: where they named none, every kind that sells the thing", contract.ShopKindCodes()...)
+			break
+		}
 	}
 	if len(p.Ways) == 0 {
 		say("purchase.ways", "how it's paid is said, in the order they prefer", mandate.PurchaseWays...)

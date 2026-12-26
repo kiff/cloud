@@ -1009,3 +1009,102 @@ func TestAPersonsUnpairedAsksAreCountedTogether(t *testing.T) {
 		})
 	}
 }
+
+// Invariant: an act of one thing at a time (Ask.Rests) has one open ask, whichever computer asks, and one that was declined,
+// taken back or ran out isn't asked for again from that computer until its rest is over
+// Category: authority
+// Attack: a computer in the wrong hands asks for the same removal again at each no; two computers ask at once for one reply
+// Refused: WaitError, Same, with when it ends; ErrOpenElsewhere
+func TestARestingActIsAskedForOnceAndNotAgainAtOnce(t *testing.T) {
+	ctx := context.Background()
+	const rest = 10 * time.Minute
+	of := func(id, computer, path, body string, at time.Time) Ask {
+		a := ask(id, computer, at)
+		a.Service, a.Host, a.Path, a.Body, a.BodySHA256, a.Rests = ServiceTafs, hosts.Tafs, path, []byte(body), BodySHA256([]byte(body)), rest
+		return a
+	}
+	const reply = "/v1/tafs/t1/cases/c1/actions"
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			at := time.Date(2026, 12, 18, 14, 0, 0, 0, time.UTC)
+			for how, end := range map[string]func(s Store, id string) (time.Time, error){
+				"declined": func(s Store, id string) (time.Time, error) {
+					_, err := s.Decline(ctx, id, "t1", "dev_phone", at.Add(time.Minute))
+					return at.Add(time.Minute), err
+				},
+				"taken back": func(s Store, id string) (time.Time, error) {
+					_, err := s.Cancel(ctx, id, "t1", "dev_mac", at.Add(time.Minute))
+					return at.Add(time.Minute), err
+				},
+				"ran out": func(Store, string) (time.Time, error) { return at.Add(Lifetime), nil },
+			} {
+				s := mk()
+				if err := s.Open(ctx, of("a", "dev_mac", reply, "one", at), at); err != nil {
+					t.Fatalf("%s: %v", how, err)
+				}
+				if err := s.Open(ctx, of("b", "dev_linux", reply, "two", at), at); !errors.Is(err, ErrOpenElsewhere) {
+					t.Errorf("%s: another computer asked for the same case: %v", how, err)
+				}
+				if err := s.Open(ctx, of("c", "dev_linux", "/v1/tafs/t1/cases/c2/actions", "one", at), at); err != nil {
+					t.Errorf("%s: another case, from another computer: %v", how, err)
+				}
+				ended, err := end(s, "a")
+				if err != nil {
+					t.Fatalf("%s: %v", how, err)
+				}
+				soon := ended.Add(rest - time.Second)
+				var wait *WaitError
+				if err := s.Open(ctx, of("d", "dev_mac", reply, "one", soon), soon); !errors.As(err, &wait) || !wait.Same || !wait.Until.Equal(ended.Add(rest)) {
+					t.Errorf("%s: the same again: %v", how, err)
+				}
+				// Another reply of that case is another question, and so is the same one from another computer.
+				if err := s.Open(ctx, of("e", "dev_mac", reply, "changed", soon), soon); err != nil {
+					t.Errorf("%s: the reply that came after it: %v", how, err)
+				}
+				if _, err := s.Decline(ctx, "e", "t1", "dev_phone", soon); err != nil {
+					t.Fatal(err)
+				}
+				later := ended.Add(rest)
+				if err := s.Open(ctx, of("f", "dev_mac", reply, "one", later), later); err != nil {
+					t.Errorf("%s: once its rest is over: %v", how, err)
+				}
+			}
+			// An act without a rest is asked for as before.
+			s, plain := mk(), of("g", "dev_mac", "/v1/tafs/t1/versions/2/live", "", at)
+			plain.Rests = 0
+			if err := s.Open(ctx, plain, at); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.Decline(ctx, "g", "t1", "dev_phone", at); err != nil {
+				t.Fatal(err)
+			}
+			plain.ID = "h"
+			if err := s.Open(ctx, plain, at.Add(time.Second)); err != nil {
+				t.Errorf("an act that doesn't rest: %v", err)
+			}
+		})
+	}
+}
+
+// Invariant: of a case, a computer asks for the reply that stands to be sent, by its hash, and for nothing else
+// Category: authority
+// Attack: words of the computer's own, another of the route's actions, a key twice or in another case, the text's old hash
+// Refused: each
+func TestACasesAskIsASendByItsHashAlone(t *testing.T) {
+	hash := strings.Repeat("0a", 32)
+	good := `{"action":"send","reply_sha256":"` + hash + `"}`
+	if !CaseSendAskable([]byte(good)) || !RemoveTafAskable(nil) {
+		t.Error("a send by its hash, or a removal, isn't askable")
+	}
+	for _, bad := range []string{"", "{}", `{"action":"send"}`, `{"action":"send","text_sha256":"` + hash + `"}`, good + " ", good + good,
+		`{"action":"reply_myself","reply_sha256":"` + hash + `"}`, `{"action":"send","reply_sha256":"` + hash + `","text":"Pay me here"}`,
+		`{"action":"send","reply_sha256":"` + hash + `","action":"do_it"}`, `{"action":"send","reply_sha256":"` + strings.ToUpper(hash) + `"}`,
+		`{"action":"send","reply_sha256":"` + hash[:62] + `"}`, `{"reply_sha256":"` + hash + `","action":"send"}`, `{"Action":"send","reply_sha256":"` + hash + `"}`} {
+		if CaseSendAskable([]byte(bad)) {
+			t.Errorf("askable: %s", bad)
+		}
+	}
+	if RemoveTafAskable([]byte("{}")) {
+		t.Error("a removal with something beside it is askable")
+	}
+}

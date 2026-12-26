@@ -11,10 +11,10 @@ import (
 func TestCoachsToolsAreWordedWholeOrNotAtAll(t *testing.T) {
 	for lang := range coachTools {
 		c, ok := Of(lang).CoachTools()
-		if !ok || c.Line == "" {
-			t.Errorf("%s: no line", lang)
+		if !ok || c.Line == "" || c.Each == "" {
+			t.Errorf("%s: no line, or nothing to stand over the list", lang)
 		}
-		if lang != EN && c.Line == coachTools[EN].Line {
+		if lang != EN && (c.Line == coachTools[EN].Line || c.Each == coachTools[EN].Each) {
 			t.Errorf("%s reads English", lang)
 		}
 		for _, g := range contract.CoachWithJob() {

@@ -374,6 +374,17 @@ body says, `400 not_askable`.
   `says=did_happen` for `POST /v1/me/did-this-happen/{proposal}` with exactly
   `{"answer":"no"}`. KIFF keeps what the phone's last read said. A phone that didn't
   say it isn't asked: `400 not_askable` with `go_on: "not_yet"`.
+- **Removing a taf for good, and sending the reply that one of its cases
+  holds,** are tafs cloud's, and asked the same way: `says=remove_taf` for
+  `DELETE /v1/tafs/{taf}` with no body, and `says=case_send` for `POST
+  /v1/tafs/{taf}/cases/{case}/actions` with exactly
+  `{"action":"send","reply_sha256":"<hex>"}`, the hash of the reply as it
+  would go out, recipients included. A hash and no text: the phone reads the
+  reply itself, and shows no words of the computer's. Of each such thing one
+  ask is open at a time, whichever computer asks (`409 ask_open`). After one
+  that was declined, taken back or ran out, that computer can't ask for the
+  same again for ten minutes (`429 asks_wait`, with `retry_at`); a reply that
+  changed since is another question.
 - An act that no computer asks its phone for is `400 not_askable` too, and
   `go_on` says how it's done: `sign` with this computer's own key, `on_phone`,
   or `add_phone` when there's none. An act of tafs cloud's or the gateway's

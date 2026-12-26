@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 )
 
 // The services whose routes want a person's signature.
@@ -52,6 +53,9 @@ type AskWord struct {
 	// Drawn, on a route that may be asked for, is the act a phone's app has to say it draws (says=<act> on its reads) before a
 	// computer asks it: a phone people have today gets no request it can't show. "" for an act every phone that's asked draws.
 	Drawn string
+	// Rests, where it's not 0, is an act of one thing at a time: only one ask of it is open, whichever computer asks, and after one
+	// that was declined, taken back or ran out, the same isn't asked for again from that computer for so long. KIFF holds both.
+	Rests time.Duration
 }
 
 var (
@@ -66,6 +70,12 @@ var (
 
 // AskOnceDrawn is AskYes for a phone whose app says that it draws act.
 func AskOnceDrawn(act string) AskWord { return AskWord{may: AskYes.may, Drawn: act} }
+
+// Resting is the word with Rests.
+func (a AskWord) Resting(d time.Duration) AskWord {
+	a.Rests = d
+	return a
+}
 
 // Is reports whether the two words let a computer do the same, whatever a phone has to draw first.
 func (a AskWord) Is(b AskWord) bool { return a.may == b.may }
@@ -213,6 +223,11 @@ var All = []Route{
 	{ServiceTafs, "POST /v1/tafs/{taf}/versions/{n}/switch", ByCheck, AskYes},
 	{ServiceTafs, "POST /v1/tafs/{taf}/versions/{n}/live", ByCheck, AskYes},
 	{ServiceTafs, "POST /v1/tafs/{taf}/trial/install", ByCheck, AskYes},
+	// A taf removed for good: the request names it, and carries nothing else (asks.RemoveTafAskable).
+	{ServiceTafs, "DELETE /v1/tafs/{taf}", ByCheck, AskOnceDrawn("remove_taf").Resting(10 * time.Minute)},
+	// A taf's reply sent to who wrote. This one route takes every action of a case, some with words in them, so an ask of it is a
+	// send of the reply that has this hash, and no other (asks.CaseSendAskable).
+	{ServiceTafs, "POST /v1/tafs/{taf}/cases/{case}/actions", ByCheck, AskOnceDrawn("case_send").Resting(10 * time.Minute)},
 	// The account's data and the account itself.
 	{ServiceTafs, "POST /v1/me/data-export", ByCheck, AskNever},
 	{ServiceTafs, "POST /v1/account/delete", ByCheck, AskNever},

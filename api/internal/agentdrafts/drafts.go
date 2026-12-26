@@ -77,6 +77,8 @@ type D struct {
 	TenantID string
 	AgentID  string
 	Label    string
+	// Job is what the taf is for, as its person signs it (CheckJob), or "" where the draft says nothing of it.
+	Job string
 	// Cards are the Card bodies as submitted (a JSON array), issued as is
 	// on confirmation.
 	Cards json.RawMessage
@@ -361,6 +363,9 @@ type Store interface {
 	CoachDone(ctx context.Context, tenantID, id string, at time.Time) error
 	// SignedNames is an account's tools by the names on the drafts their person confirmed.
 	SignedNames(ctx context.Context, tenantID string) (NamesByAgent, error)
+	// SignedJobs is what each of an account's agents is for, by the newest confirmed draft that says it. One that says nothing
+	// of it leaves it as it was.
+	SignedJobs(ctx context.Context, tenantID string) (map[string]string, error)
 	// Mark says what of a waiting draft of rules was the assistant's idea, at the version it was read at, and answers it at
 	// its new one (Marked): the version read before is confirmed no more. Said once.
 	Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error)
@@ -586,6 +591,18 @@ func (m *MemoryStore) SignedNames(_ context.Context, tenantID string) (NamesByAg
 	out := NamesByAgent{}
 	for _, d := range signed {
 		out.add(d.AgentID, d.ToolNames)
+	}
+	return out, nil
+}
+
+func (m *MemoryStore) SignedJobs(_ context.Context, tenantID string) (map[string]string, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out, at := map[string]string{}, map[string]time.Time{}
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && (d.Status == Confirmed || d.Status == Claimed) && d.ConfirmedAt != nil && d.Job != "" && !d.ConfirmedAt.Before(at[d.AgentID]) {
+			out[d.AgentID], at[d.AgentID] = d.Job, *d.ConfirmedAt
+		}
 	}
 	return out, nil
 }

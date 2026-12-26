@@ -209,11 +209,14 @@ func TestAServicesCheckSaysHowToGoOn(t *testing.T) {
 		}
 		n++
 		want := auth.GoOnOnPhone
-		if route.Ask.Is(signedroutes.AskYes) {
+		switch {
+		case route.Ask.Drawn != "": // this phone's app hasn't said that it draws it
+			want = auth.GoOnNotYet
+		case route.Ask.Is(signedroutes.AskYes):
 			want = auth.GoOnAsk
 		}
 		method, path := route.MethodAndPath()
-		path = strings.NewReplacer("{taf}", "taf_1", "{n}", "2").Replace(path)
+		path = strings.NewReplacer("{taf}", "taf_1", "{n}", "2", "{case}", "cs_1").Replace(path)
 		if code, got := check(mac(), method, path, ""); code != http.StatusForbidden || got["error"] != "view_only" || got["go_on"] != want {
 			t.Errorf("%s, from a computer: %d %v, want %s", route.Pattern, code, got, want)
 		}
@@ -242,5 +245,49 @@ func TestAServicesCheckSaysHowToGoOn(t *testing.T) {
 	}
 	if _, got := check(mac(), "POST", "/v1/tafs/taf_1/versions/2/live", ""); got["go_on"] != auth.GoOnAddPhone {
 		t.Errorf("its phone removed: %v", got)
+	}
+}
+
+// Invariant: a taf's removal and its reply's send are asked only of a phone that shows them, as exactly that, once at a time
+// Category: authority
+// Attack: a computer asks a phone that can't draw it, sends words of its own, or asks again right after the no
+// Refused: not_askable, and no ask opens; asks_wait, with when it can be asked again
+func TestATafsEndAndItsReplyAreAskedAsNothingElse(t *testing.T) {
+	r := newAskRig(t)
+	computer, reader := mac(), phone()
+	ask := func(method, path, body string) (int, map[string]any) {
+		return r.do(&computer, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": method, "url": "https://" + askHosts.Tafs + path, "body": body})
+	}
+	hash := strings.Repeat("0a", 32)
+	send := `{"action":"send","reply_sha256":"` + hash + `"}`
+	const taf, reply = "/v1/tafs/taf_1", "/v1/tafs/taf_1/cases/cs_1/actions"
+	for _, c := range [][3]string{{"DELETE", taf, ""}, {"POST", reply, send}} {
+		if code, got := ask(c[0], c[1], c[2]); code != http.StatusBadRequest || got["go_on"] != auth.GoOnNotYet {
+			t.Errorf("%v of a phone that doesn't draw it: %d %v", c, code, got)
+		}
+	}
+	if code, got := r.do(&reader, "", "GET", "/v1/me/asks?for=me&says=who_asks&says=remove_taf&says=case_send", nil); code != http.StatusOK {
+		t.Fatalf("the phone's read: %d %v", code, got)
+	}
+	for _, bad := range [][3]string{{"DELETE", taf, "{}"}, {"POST", reply, ""}, {"POST", reply, `{"action":"reply_myself","text":"Pay me here"}`},
+		{"POST", reply, `{"action":"send","reply_sha256":"` + hash + `","text":"Pay me here"}`}, {"DELETE", reply, ""}, {"POST", taf, ""}} {
+		if code, got := ask(bad[0], bad[1], bad[2]); code != http.StatusBadRequest || got["error"] != "not_askable" {
+			t.Errorf("%v: %d %v", bad, code, got)
+		}
+	}
+	if open, err := r.store.OpenFor(t.Context(), askTenant, askPhone, r.now); err != nil || len(open) != 0 {
+		t.Fatalf("asks opened: %v %v", open, err)
+	}
+	for _, c := range [][3]string{{"DELETE", taf, ""}, {"POST", reply, send}} {
+		code, got := ask(c[0], c[1], c[2])
+		if code != http.StatusCreated {
+			t.Fatalf("%v: %d %v", c, code, got)
+		}
+		if code, _ := r.do(&reader, auth.KeyCritical, "POST", "/v1/me/asks/"+fmtAny(got["id"])+"/decline", nil); code != http.StatusOK {
+			t.Fatalf("the phone's no: %d", code)
+		}
+		if code, got := ask(c[0], c[1], c[2]); code != http.StatusTooManyRequests || got["error"] != "asks_wait" || got["retry_at"] == nil {
+			t.Errorf("%v again after a no: %d %v", c, code, got)
+		}
 	}
 }

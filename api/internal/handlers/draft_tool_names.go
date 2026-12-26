@@ -160,6 +160,19 @@ func (h *MandatesHandler) signedNames(r *http.Request, tenantID string) agentdra
 	return names
 }
 
+// signedJobs is what each agent is for, as its person signed it; none when they can't be read.
+func (h *MandatesHandler) signedJobs(r *http.Request, tenantID string) map[string]string {
+	if h.drafts == nil {
+		return nil
+	}
+	jobs, err := h.drafts.SignedJobs(r.Context(), tenantID)
+	if err != nil {
+		h.logger.WarnContext(r.Context(), "agent drafts: what its agents are for couldn't be read", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+		return nil
+	}
+	return jobs
+}
+
 // twinNames is, for each of an agent's tools that has the same tool of the same app beside it on its Cards, the name its
 // person signed it by; "" where that isn't known, or is another one's too.
 func (h *MandatesHandler) twinNames(r *http.Request, tenantID, agent string, cards []mandate.Mandate, classes map[string]tooloutcome.ToolClass) map[string]string {

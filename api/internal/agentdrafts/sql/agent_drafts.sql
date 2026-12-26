@@ -112,3 +112,9 @@ CREATE INDEX IF NOT EXISTS agent_drafts_coach_pending_idx ON cloud_meta.agent_dr
 -- When Coach was last given its tools on an account: a card made before that gives them no more.
 CREATE INDEX IF NOT EXISTS agent_drafts_coach_done_idx ON cloud_meta.agent_drafts (tenant_id, coach_done_at)
     WHERE coach_done_at IS NOT NULL;
+
+-- What the taf is for, in one line, as its version holds it: its person signs it, and it stands on no Card. '' for a draft that
+-- says nothing of it, and for every one made before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS job TEXT NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS agent_drafts_job_idx ON cloud_meta.agent_drafts (tenant_id, agent_id, confirmed_at)
+    WHERE job <> '';

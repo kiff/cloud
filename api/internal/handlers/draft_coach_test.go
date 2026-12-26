@@ -37,6 +37,7 @@ func TestAJobsYesGivesCoachItsTools(t *testing.T) {
 	type offer struct {
 		Digest string           `json:"digest"`
 		Line   string           `json:"line"`
+		Each   string           `json:"each"`
 		Ahead  []map[string]any `json:"goes_ahead"`
 		Asks   []map[string]any `json:"asks_first"`
 	}
@@ -53,7 +54,7 @@ func TestAJobsYesGivesCoachItsTools(t *testing.T) {
 	}
 	id, version := draft("rae")
 	c := offered(admin(), id, "?coach=1")
-	if c == nil || c.Digest != contract.CoachDigest(contract.CoachWithJob()) || !strings.HasPrefix(c.Line, "Coach can see your tafs") || len(c.Ahead) != 7 || len(c.Asks) != 6 {
+	if c == nil || c.Digest != contract.CoachDigest(contract.CoachWithJob()) || !strings.HasPrefix(c.Line, "Coach can see your tafs") || c.Each != "Each tool and its limits" || len(c.Ahead) != 7 || len(c.Asks) != 6 {
 		t.Fatalf("offered %+v", c)
 	}
 	if c.Ahead[0]["name"] != "See your tafs" || c.Ahead[0]["a_day"] != 500.0 || c.Asks[0]["a_day"] != nil {
