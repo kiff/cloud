@@ -18,7 +18,7 @@ Privacidade da KIFF e da Política de Privacidade do tafs.
 ## 2. Idade
 
 No Brasil, você precisa ter pelo menos 18 anos para usar a KIFF e o tafs. A KIFF e o tafs são ferramentas para
-empresas, não direcionadas a crianças ou adolescentes, e não tratamos dados pessoais deles.
+empresas, não direcionadas a crianças ou adolescentes, e não tratamos dados pessoais deles intencionalmente.
 
 ## 3. Fora do Brasil
 
@@ -39,4 +39,4 @@ O diretor-geral (managing director), Kiff Agents OÜ, privacy@kiff.dev.
 
 ## 6. Onde reclamar
 
-Fale conosco primeiro. Você também pode contatar a Autoridade Nacional de Proteção de Dados (ANPD): gov.br/anpd.
+Fale conosco primeiro. Você também pode contatar a Agência Nacional de Proteção de Dados (ANPD): gov.br/anpd.

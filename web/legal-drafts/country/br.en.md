@@ -18,7 +18,7 @@ the tafs Privacy Policy.
 ## 2. Age
 
 In Brazil you must be at least 18 to use KIFF and tafs. KIFF and tafs are business tools, not directed at children or
-adolescents, and we don't process their personal data.
+adolescents, and we don't knowingly process their personal data.
 
 ## 3. Outside Brazil
 
@@ -38,4 +38,4 @@ The managing director, Kiff Agents OÜ, privacy@kiff.dev.
 
 ## 6. Where to complain
 
-Write to us first. You can also contact the National Data Protection Authority (ANPD): gov.br/anpd.
+Write to us first. You can also contact the National Data Protection Agency (Agência Nacional de Proteção de Dados, ANPD): gov.br/anpd.
