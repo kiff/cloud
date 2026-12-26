@@ -95,6 +95,10 @@ func TestAChargeAfterAPurchasesEndIsSaidToldAndResumedFrom(t *testing.T) {
 		t.Fatalf("after the resume: %+v", st.Charged)
 	}
 	take("ev_3", EventRefund, 1500)
+	take("ev_2", EventCapture, 300)
+	if p, _ := s.PausedCard(ctx, over.Tenant, over.Card.ID); p != (Paused{}) {
+		t.Fatalf("money given back, or a charge told again, paused it: %+v", p)
+	}
 	if st := pay(); st.Charged != nil {
 		t.Fatalf("given back: %+v", st.Charged)
 	}

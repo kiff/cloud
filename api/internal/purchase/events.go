@@ -119,7 +119,9 @@ func (s *Store) RecordMoney(ctx context.Context, e MoneyEvent) (Settlement, erro
 		if out, err = settleIn(ctx, tx, c); err != nil {
 			return err
 		}
-		if out.Exception {
+		// Only a capture, and only as it comes: a refund, or the same event told again, pauses nothing its owner let go on.
+		captured := tag.RowsAffected() == 1 && e.Kind == EventCapture
+		if out.Exception && captured {
 			if err := lockPauses(ctx, tx, c.Tenant); err != nil {
 				return err
 			}
@@ -129,7 +131,7 @@ func (s *Store) RecordMoney(ctx context.Context, e MoneyEvent) (Settlement, erro
 			}
 		}
 		// A capture on a case KIFF has as not bought: money moved where KIFF's answer was that nothing was bought.
-		if tag.RowsAffected() == 1 && e.Kind == EventCapture && notBought(r.State) {
+		if captured && notBought(r.State) {
 			return keepException(ctx, tx, c.Tenant, CaptureAfterEnd, c.Card.ID, c.CaseID, c.Agent, e, now)
 		}
 		return nil
