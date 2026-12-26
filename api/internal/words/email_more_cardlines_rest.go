@@ -2548,7 +2548,7 @@ var emailCardLinesRest = map[string]EmailLines{
 		"PriceUpTo":             "može koštati do {0} više od prikazanog, za {1}",
 		"PriceReasons.shipping": "dostavu",
 		"PriceReasons.tax":      "porez",
-		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "knjižare i papirnice",
+		"ShopKinds.stationery_stores_office_and_school_supply_stores":     "papirnice",
 		"ShopKinds.stationary_office_supplies_printing_and_writing_paper": "prodavnice kancelarijskog materijala i papira",
 		"ShopKinds.book_stores":                 "knjižare",
 		"ShopKinds.electronics_stores":          "prodavnice elektronike",
