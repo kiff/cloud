@@ -216,11 +216,11 @@ func sameHost(a, b string) bool {
 // must save within its device grant's minute.
 const probeLimit = 15 * time.Second
 
-// controlRefused is why a connection can't be the account's control server.
 // relaySaysAlone refuses, from anybody but a connector key, what lowers a tool's class on its relay's word: where its calls go,
 // what is set in them, whose arguments they are, and that they make a draft. Whoever points a tool at the relay's address isn't the relay.
 const relaySaysAlone = "calls, vendor_pins, vendor_args and draft_fixed are the relay's to say, with its own connector key: leave them out"
 
+// controlRefused is why a connection can't be the account's control server.
 const controlRefused = "control is only for the account's own server: verify mode, connected by a person, not a connector key"
 
 func decode(w http.ResponseWriter, r *http.Request, v any) bool {
