@@ -166,7 +166,7 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 			if x["action"] != "finalize_invoice" {
 				continue
 			}
-			if code, got := approved(t, api, owner, tenantID, "/v1/me/card-exceptions/"+fmt.Sprint(x["id"])+"/approve-once", map[string]any{}); code != http.StatusOK {
+			if code, got := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+fmt.Sprint(x["id"])+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
 				t.Fatalf("their yes to %s: %d %v", op, code, got)
 			}
 			return
