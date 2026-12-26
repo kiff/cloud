@@ -9,16 +9,16 @@ import "strings"
 //
 // It goes by what KIFF made of this call (params, as Tool.params made them), and never by its connection's mark alone. A look is:
 //   - a call KIFF classes a read;
-//   - one of a tool the person may say only reads (PersonMaySayRead): with that said, it's theirs to say, and without it
-//     each call asks;
 //   - a marked look KIFF classes higher for what it shows and not for what it changes: a payment, a colleague, a link in
 //     its answer. It's marked, nothing says it destroys or moves money, and its row or what it's named for says a look.
+//
+// That a person may say of a tool that it only reads (PersonMaySayRead) opens the look to them, and says nothing of what a
+// second call does: a tool nobody reviewed is a look here by its name, or it's a repeat.
 //
 // The browser's steps that read a page (browseWrites) aren't among them: each opens the page, which can act on a site.
 func (t Tool) looksAfresh(params map[string]any) bool {
 	class := Class(classSent(params))
-	by, _ := params[ClassByParam].(string)
-	if changesNothing(string(class)) || t.PersonMaySayRead(class, by) {
+	if changesNothing(string(class)) {
 		return true
 	}
 	if !t.ReadOnly || t.DestructiveHint || t.Money || (class != ClassMoney && class != ClassIrreversible) {
