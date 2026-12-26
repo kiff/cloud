@@ -154,6 +154,12 @@ func GatewayRouteAllowed(r *http.Request, id Identity) bool {
 		(r.Method == http.MethodPost && postOnOne(path, "/v1/me/handoffs/", "/check")) {
 		return true
 	}
+	// How one of the taf's own pays ended, which its runtime reads so that the
+	// taf can say it. The handler answers only for the key's own agent, and
+	// reading it settles nothing.
+	if r.Method == http.MethodGet && postOnOne(path, "/v1/me/pays/", "") {
+		return true
+	}
 	// A decided purchase's execution, which the gateway drives with the
 	// agent's key: each route is bound to the pay's own call and its case's
 	// own agent (handlers.PurchaseExec). A permit minted here is of no use

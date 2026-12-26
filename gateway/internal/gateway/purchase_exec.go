@@ -41,9 +41,11 @@ type RelayCaller interface {
 }
 
 // DefaultPurchasePulls are when, after a pay is submitted, the gateway pulls
-// planque's answer: past the claim window (not_started), and past the
-// task's life (its report, or unknown). KIFF asks the owner only later.
-var DefaultPurchasePulls = []time.Duration{3 * time.Minute, 12 * time.Minute}
+// planque's answer: once a shop that's quick has its order, so its person
+// hears of it within the minute; past the claim window (not_started); and
+// past the task's life (its report, or unknown). A look before either of
+// these settles only what the task reported. KIFF asks the owner only later.
+var DefaultPurchasePulls = []time.Duration{45 * time.Second, 3 * time.Minute, 12 * time.Minute}
 
 func (a *agent) executePurchase(ctx context.Context, t Tool, in invocation.Invocation, from []invocation.State, c kiffapi.PurchaseRef) (json.RawMessage, error) {
 	notSent := func(msg string, cause error) (json.RawMessage, error) {

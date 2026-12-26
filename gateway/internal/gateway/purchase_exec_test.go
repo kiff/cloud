@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -24,6 +25,8 @@ type purchaseAPI struct {
 	submitted []string
 	pulled    []kiffapi.PurchasePulled
 	verdict   string
+	// waits is how many pulls KIFF answers "wait" to before its verdict.
+	waits int
 	// pulledOnce hears each pull KIFF is told of, so a test waits for the
 	// pull's goroutine instead of sleeping.
 	pulledOnce chan struct{}
@@ -71,6 +74,9 @@ func (p *purchaseAPI) PurchasePulled(_ context.Context, _ string, s kiffapi.Purc
 	select {
 	case p.pulledOnce <- struct{}{}:
 	default:
+	}
+	if len(p.pulled) <= p.waits {
+		return "wait", nil
 	}
 	return p.verdict, nil
 }
@@ -260,5 +266,33 @@ func TestASealedPayIsRefusedWithPurchasesOn(t *testing.T) {
 	}
 	if len(r.tool.tools) != 0 || len(rt.methods) != 0 || len(api.steps) != 0 || len(api.permits) != 0 {
 		t.Fatalf("went on: sent %v, relay %v, steps %v, permits %v", r.tool.tools, rt.methods, api.steps, api.permits)
+	}
+}
+
+// Invariant: a pay's end is looked for within the minute, and an early look that finds none ends nothing
+// Category: truth of what's said
+// Attack: a shop has its order in twenty-five seconds and its person hears nothing for three minutes; or the early look, met by a
+// pay still at work, is the last one
+// Refused: the first look comes within the minute, the others stay where they were, and each goes on until KIFF has its answer
+func TestAPaysEndIsLookedForSoonAndUntilItsKnown(t *testing.T) {
+	if want := []time.Duration{45 * time.Second, 3 * time.Minute, 12 * time.Minute}; !slices.Equal(gateway.DefaultPurchasePulls, want) {
+		t.Errorf("the looks: %v, want %v", gateway.DefaultPurchasePulls, want)
+	}
+	r, api, _ := purchaseRig(t)
+	r.gw.PurchasePulls = []time.Duration{0, time.Millisecond, 2 * time.Millisecond}
+	api.waits = 1
+	r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-buy"})
+	for n := range 2 {
+		select {
+		case <-api.pulledOnce:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("look %d never came", n+1)
+		}
+	}
+	time.Sleep(50 * time.Millisecond) // a third would have come by now
+	api.mu.Lock()
+	defer api.mu.Unlock()
+	if len(api.pulled) != 2 {
+		t.Errorf("%d looks, want it to end with KIFF's answer at the second", len(api.pulled))
 	}
 }

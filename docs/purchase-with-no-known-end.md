@@ -36,3 +36,10 @@ that their person said ordered nothing, in the last seven days: each by its own 
 `outcome` `not_ordered`. It lifts the hold for those and for no other. "It happened" is never sent: KIFF ends the second
 one itself. Where KIFF can't read them it tells none, and the hold stays. Both sides test the cases in
 `contract/testdata/settled-pays.json`.
+
+## How its end is known
+
+The gateway asks the connection server 45 seconds, 3 minutes and 12 minutes after a pay goes, until KIFF has its answer: an
+order counts only with the bank's money beside it, and a pay still at work is left at work. The taf's own runtime reads the end
+at `GET /v1/me/pays/{proposal}` with the taf's key, for its own agent's pays alone: `sending`, `done`, `refused_by_tool` or
+`unknown`. Reading settles nothing, and a taf's key never answers "Did this happen?".
