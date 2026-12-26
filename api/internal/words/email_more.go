@@ -487,7 +487,7 @@ func EmailLinesProblems(lines EmailLines) []string {
 
 var (
 	moreMu    sync.Mutex
-	moreWords = map[string]*Words{}
+	moreWords = map[string]madeWords{}
 )
 
 // arabicComma are the languages written with the Arabic comma: Arabic, Persian,
@@ -514,15 +514,17 @@ var yearFirstDate = map[string]DatePattern{
 
 // emailWordsFor is English with lang's email lines laid over it, when lang has all of the core: an entry with a
 // core line missing is read as none, so an email is never half in a language and half in English.
+//
+// It's asked for at every line that's drawn, so what was made is looked for before anything is worked out.
 func emailWordsFor(lang Lang) (*Words, bool) {
-	lines, ok := EmailMore[string(lang)]
-	if !ok || !groupComplete(lines, groupCore) {
-		return nil, false
-	}
 	moreMu.Lock()
 	defer moreMu.Unlock()
-	if w, ok := moreWords[string(lang)]; ok {
-		return w, true
+	lines, ok := EmailMore[string(lang)]
+	if made, has := moreWords[string(lang)]; has && ok && made.from == tableAt(lines) {
+		return made.Words, true
+	}
+	if !ok || !groupComplete(lines, groupCore) {
+		return nil, false
 	}
 	w := en // a copy: English's own lines stay English
 	// Each group is laid over only when it is whole: the notices' sentences need the core as well.
@@ -541,9 +543,18 @@ func emailWordsFor(lang Lang) (*Words, bool) {
 	setHappened(&w, string(lang))
 	w.ArabicComma = arabicComma[string(lang)]
 	w.YearFirst = yearFirstDate[string(lang)]
-	moreWords[string(lang)] = &w
+	w.lang = lang
+	moreWords[string(lang)] = madeWords{&w, tableAt(lines)}
 	return &w, true
 }
+
+// madeWords are a language's words and the table they were made from: with another in its place they're made again.
+type madeWords struct {
+	*Words
+	from uintptr
+}
+
+func tableAt(lines EmailLines) uintptr { return reflect.ValueOf(lines).Pointer() }
 
 // forgetEmailWords drops what was built for lang (tests change EmailMore).
 func forgetEmailWords(lang string) {

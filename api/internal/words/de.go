@@ -4,6 +4,7 @@ import "fmt"
 
 // German (du), in the glossary's terms.
 var de = Words{
+	lang:         DE,
 	DecimalComma: true,
 
 	WindowNextApproval:     "Dein Fingerabdruck oder Gesicht bei der nächsten Genehmigung",
