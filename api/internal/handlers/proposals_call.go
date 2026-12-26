@@ -561,7 +561,7 @@ func (h *ProposalsHandler) askCardUnit(ctx context.Context, id auth.Identity, pr
 	if opened && h.alerter != nil {
 		h.alerter.Notify(alert.Event{TenantID: id.Tenant, ProposalID: prop.ID, Action: prop.ActionName, EntityID: prop.EntityID,
 			EntityType: prop.EntityType, Outcome: string(outcomeOwnerRequired), Reasons: []string{reasonUnitMismatch}, DecidedAt: h.now(),
-			Hold: &alert.Hold{ID: e.ID, Status: string(e.Status)}})
+			Hold: &alert.Hold{ID: e.ID, Status: string(e.Status), Title: h.heldTitle(ctx, id.Tenant, prop.ActionName)}})
 	}
 }
 
