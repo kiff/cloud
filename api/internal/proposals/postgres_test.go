@@ -656,6 +656,9 @@ func TestPostgresReader_ListCallsOneRowPerCall(t *testing.T) {
 	rig.drivePostAs(t, identityA, `{"id":"c-held","entity_id":"order-paid","entity_type":"Order","action_name":"REFUND_ORDER","actor_id":"a","parameters":{"amount":9900,"reason":"z"}}`)
 	rig.drivePostAs(t, identityA, `{"id":"c-other","entity_id":"order-paid","entity_type":"Order","action_name":"AUTO_REFUND","actor_id":"b","parameters":{"amount":100,"reason":"y"}}`)
 
+	// KIFF's own look before a pay, let through: a decision, and no call.
+	rig.drivePostAs(t, identityA, `{"id":"c-allow:describe","entity_id":"order-paid","entity_type":"Order","action_name":"AUTO_REFUND","actor_id":"a","parameters":{"amount":100,"reason":"w"}}`)
+
 	ctx := context.Background()
 	reader, ok := rig.reader.(proposals.CallsReader)
 	if !ok {
