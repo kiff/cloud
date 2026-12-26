@@ -30,4 +30,4 @@ KIFF and tafs are not for anyone under 16.
 
 ## 7. Where to complain
 
-You can complain to the Personal Data Protection Council, which the Minister of Digital Economy and Entrepreneurship chairs, through the Ministry's Personal Data Protection Unit (modee.gov.jo).
+Write to us first, at privacy@kiff.dev: Jordan asks that a complaint go to the company first. If we don't settle it, you can complain to the Personal Data Protection Directorate of the Ministry of Digital Economy and Entrepreneurship, through the Jordan portal (modee.gov.jo); it reports to the Personal Data Protection Council, which the Minister chairs.
