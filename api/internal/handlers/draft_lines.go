@@ -76,7 +76,9 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	var readOnly map[string]bool
 	if ro, ok := h.titles.(GatewayToolsReadOnly); ok && h.titles != nil {
 		var err error
-		if readOnly, err = ro.ReadOnlyTools(r.Context(), tenantID); err != nil {
+		if readOnly, err = readOnce(r.Context(), "looks of "+tenantID, func() (map[string]bool, error) {
+			return ro.ReadOnlyTools(r.Context(), tenantID)
+		}); err != nil {
 			return nil, errLinesUnread
 		}
 	}
@@ -247,7 +249,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 // and the account's Cards in force but those the draft revises (same id) and
 // those it ends (withEnding): past the yes, no call is read against them.
 func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []mandate.Mandate) ([]mandate.Mandate, error) {
-	existing, err := h.store.List(r.Context(), tenantID)
+	existing, err := h.accountCards(r.Context(), tenantID)
 	if err != nil {
 		return nil, err
 	}

@@ -99,7 +99,7 @@ func (h *MandatesHandler) asReadBy(r *http.Request, tenantID string, v map[strin
 		return v
 	}
 	// A line may name what's in force beside what's drafted. Unread, nothing says which of the lines do, so none is answered.
-	inForce, err := h.store.List(r.Context(), tenantID)
+	inForce, err := h.accountCards(r.Context(), tenantID)
 	if err != nil {
 		return map[string]any{"id": v["id"], "agent_id": v["agent_id"], "status": v["status"], "version": v["version"]}
 	}
