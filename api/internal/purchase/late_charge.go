@@ -26,7 +26,7 @@ func (s *Store) LateCharges(ctx context.Context, tenant string, caseIDs []string
 		return out, err
 	}
 	rows, err := s.Pool.Query(ctx, `SELECT DISTINCT ON (c.case_id) c.case_id, c.state, coalesce(c.body->'merchant'->>'name', ''), c.currency,
-			(SELECT coalesce(sum(CASE e.kind WHEN 'capture' THEN e.amount ELSE -e.amount END), 0) FROM purchase.card_events e WHERE e.tenant_id = c.tenant_id AND e.case_id = c.case_id)::bigint
+			(SELECT coalesce(sum(CASE e.kind WHEN 'capture' THEN e.amount ELSE 0 END), 0) FROM purchase.card_events e WHERE e.tenant_id = c.tenant_id AND e.case_id = c.case_id)::bigint
 		FROM purchase.cases c WHERE c.tenant_id = $1 AND c.case_id = ANY($2) ORDER BY c.case_id, c.version DESC`, tenant, caseIDs)
 	if err != nil {
 		return nil, err
