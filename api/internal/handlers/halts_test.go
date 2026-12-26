@@ -2,9 +2,12 @@ package handlers_test
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"sync"
 	"testing"
 	"time"
@@ -13,6 +16,7 @@ import (
 	"github.com/kiff/cloud/api/internal/halts"
 	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/receipt"
 )
 
@@ -55,6 +59,8 @@ type haltAnswer struct {
 	KIFFAck    bool   `json:"kiff_ack"`
 	PlanqueAck bool   `json:"planque_ack"`
 	Receipt    string `json:"receipt"`
+	OwnResumed string `json:"own_resumed_at"`
+	AllResumed string `json:"account_resumed_at"`
 	Error      string `json:"error"`
 }
 
@@ -252,5 +258,87 @@ func TestATrialReadsAsItsAgentsHalt(t *testing.T) {
 	r.do(t, haltAdmin(), http.MethodPost, "/v1/agents/other-agent~trial/halt")
 	if h, _ := r.store.Get(context.Background(), "t1", "other-agent"); !h.On {
 		t.Fatal("halting a trial didn't halt its agent")
+	}
+}
+
+// Invariant: "resumed" is an hour that KIFF took a signature at, and never "running"
+// Category: truth of what's said
+// Attack: a halt that KIFF never held reads "running", and is lifted elsewhere as if somebody had resumed it; or the hour of the
+// account's resume is read as the agent's own
+// Refused: with no resume there's no hour; each halt has its own; and each resume that lifted one is told once, no other call is
+func TestAHaltSaysWhenEachWasResumed(t *testing.T) {
+	r := newHaltRig()
+	told := 0
+	mux := http.NewServeMux()
+	handlers.NewHaltsHandler(r.store, r.planque, r.receipts, nil).WithResumed(func() { told++ }).Register(mux)
+	r.mux = mux
+	const one, all = "/v1/agents/refund-agent/", "/v1/"
+	if _, a := r.do(t, haltAdmin(), http.MethodGet, one+"halt"); a.State != "running" || a.OwnResumed != "" || a.AllResumed != "" {
+		t.Fatalf("never halted: %+v", a)
+	}
+	_, _ = r.do(t, haltAdmin(), http.MethodPost, one+"resume")
+	if _, a := r.do(t, haltAdmin(), http.MethodPost, one+"halt"); a.OwnResumed != "" || told != 0 {
+		t.Fatalf("halted: %+v, %d told", a, told)
+	}
+	if _, a := r.do(t, haltAdmin(), http.MethodPost, one+"resume"); a.OwnResumed == "" || a.AllResumed != "" || told != 1 {
+		t.Fatalf("its own resume: %+v, %d told", a, told)
+	}
+	_, _ = r.do(t, haltAdmin(), http.MethodPost, all+"halt")
+	_, a := r.do(t, haltAdmin(), http.MethodPost, all+"resume")
+	if a.OwnResumed != "" || a.AllResumed == "" || told != 2 {
+		t.Fatalf("the account's: %+v, %d told", a, told)
+	}
+	if _, b := r.do(t, haltAdmin(), http.MethodGet, one+"halt"); b.OwnResumed == "" || b.AllResumed != a.AllResumed || b.OwnResumed == b.AllResumed {
+		t.Fatalf("both, apart: %+v", b)
+	}
+}
+
+// The read-back answers KIFF's own resume step for that account and agent as the halt's own GET does, and takes nothing else.
+func TestAResumeStepReadsWhereItsHaltStands(t *testing.T) {
+	now := time.Date(2026, 12, 26, 7, 0, 0, 0, time.UTC)
+	const iss, aud = "https://api.kiff.dev", "https://cloud.tafs.kiff.dev/v1/kiff-halt"
+	_, priv, _ := ed25519.GenerateKey(rand.Reader)
+	key := permit.Key{ID: "k1", Priv: priv}
+	store := halts.NewMemoryStore()
+	ctx := context.Background()
+	_, _, _ = store.Halt(ctx, "t1", "one", now.Add(-time.Hour), "o")
+	_, _, _ = store.Resume(ctx, "t1", "one", now.Add(-time.Minute), "o")
+	_, _, _ = store.Halt(ctx, "t1", "two", now.Add(-time.Hour), "o")
+	mux := http.NewServeMux()
+	mux.Handle("GET "+handlers.ResumeStepsPath, handlers.ResumeSteps{Halts: store, Iss: iss, Keys: []permit.PublicKey{key.Public()}, Now: func() time.Time { return now }})
+	get := func(tenant, token string) (int, haltAnswer) {
+		req := httptest.NewRequest(http.MethodGet, "/v1/resume-steps/"+tenant, nil)
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		var a haltAnswer
+		_ = json.Unmarshal(rec.Body.Bytes(), &a)
+		return rec.Code, a
+	}
+	step := func(tenant, agent string, at time.Time) string {
+		tok, err := key.SignResumeStep(iss, aud, tenant, agent, at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tok
+	}
+	if code, a := get("t1", step("t1", "one", now)); code != http.StatusOK || a.State != "running" || a.OwnResumed != "2026-12-26T06:59:00Z" {
+		t.Errorf("the one resumed: %d %+v", code, a)
+	}
+	if code, a := get("t1", step("t1", "two", now)); code != http.StatusOK || !a.Halted || a.OwnResumed != "" {
+		t.Errorf("one that's halted: %d %+v", code, a)
+	}
+	deletion, _ := key.SignDeletionStep(iss, aud, "t1", permit.StepResume, now)
+	grant, _, _ := key.SignRunGrant(iss, "t1", "one", "sub_1", now)
+	for name, tok := range map[string]string{"nothing": "", "another account's": step("t2", "one", now), "a deletion's": deletion, "a run grant": grant,
+		"an old one": step("t1", "one", now.Add(-2*time.Minute)), "garbage": "a.b.c"} {
+		if code, a := get("t1", tok); code != http.StatusUnauthorized || a.State != "" {
+			t.Errorf("%s: %d %+v", name, code, a)
+		}
+	}
+	if _, err := permit.VerifyDeletionStep(step("t1", "one", now), iss, "t1", []permit.PublicKey{key.Public()}, now); err == nil {
+		t.Error("a resume's step passes for a deletion's")
 	}
 }
