@@ -55,13 +55,14 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 		"STRIPE_PAY_INVOICE", "STRIPE_MARK_INVOICE_UNCOLLECTIBLE",
 	}
 	var served []string
-	schema := `"inputSchema":{"type":"object","properties":{"invoice":{"type":"string"},"stripe_api_operation_id":{"type":"string"},"planque_op":{"type":"string"}}}`
+	schema := `"inputSchema":{"type":"object","properties":{"invoice":{"type":"string"},"amount":{"type":"integer"},"stripe_api_operation_id":{"type":"string"},"planque_op":{"type":"string"}}}`
 	for name := range fixed {
 		served = append(served, `{"name":"`+name+`",`+schema+`}`)
 	}
 	for _, name := range named {
 		served = append(served, `{"name":"`+strings.ToLower(name)+`",`+schema+`}`)
 	}
+	served = append(served, `{"name":"create_refund",`+schema+`}`)
 	list := filepath.Join(t.TempDir(), "tools.json")
 	if err := os.WriteFile(list, []byte("["+strings.Join(served, ",")+"]"), 0o600); err != nil {
 		t.Fatal(err)
@@ -86,24 +87,28 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	}
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_bills", "roles": []string{"gateway_agent"}})
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
-	connect := func(name, vendor string, args map[string]any) {
+	connect := func(name, vendor string, args, more map[string]any) {
 		t.Helper()
 		as := map[string]any{"name": name, "tool": name, "url": relayURL, "audience": relayURL, "credential": relayToken, "mode": "relay",
 			"idempotency_argument": "planque_op", "app": "stripe", "vendor_tool": vendor}
 		if args != nil {
 			as["fixed_arguments"] = args
 		}
+		for k, v := range more {
+			as[k] = v
+		}
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, as); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
 	}
+	connect("create_refund", "stripe_api_write", map[string]any{"stripe_api_operation_id": "PostRefunds"}, map[string]any{"amount_argument": "amount", "amount_unit": "EUR", "amount_scale": 2})
 	var acts []string
 	for name, op := range fixed {
-		connect(name, "stripe_api_write", map[string]any{"stripe_api_operation_id": op})
+		connect(name, "stripe_api_write", map[string]any{"stripe_api_operation_id": op}, nil)
 		acts = append(acts, name)
 	}
 	for _, name := range named {
-		connect(strings.ToLower(name), name, nil)
+		connect(strings.ToLower(name), name, nil, nil)
 		acts = append(acts, strings.ToLower(name))
 	}
 
