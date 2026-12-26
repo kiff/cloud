@@ -1000,7 +1000,11 @@ where it goes.
 - **`only_fixed`** are the arguments the row was read with. It holds only where the connection fixes each at that text, and
   nothing else the tool takes could set it. Making an invoice is a plain change with `auto_advance` fixed at `false`, since the
   draft then stays one; left to the agent, it asks.
+- **Signed in at an app, its own server makes the call,** so what's sent is one tool of that server's and an operation. Then `calls`
+  is `{"address": "mcp.example.com", "tool": "run", "operation": "MakeNote"}`, with no method. The relay's word is only where to look:
+  the row holds where KIFF itself fixes that very operation on the connection and nothing else could set it. Such a tool runs any
+  operation, so its vendor marks it destructive whatever it's fixed to, and that one mark says nothing against a reviewed operation.
 - **A mark that speaks against it wins:** one the vendor calls destructive, or a profile calls money, keeps that.
 
-Held by `TestACallOnAPersonsKeyIsKnownByWhereItGoes`, `TestWhereACallGoesIsSaidOnceByItsRelay`,
+Held by `TestACallOnAPersonsKeyIsKnownByWhereItGoes`, `TestASignInsOperationIsKnownByWhatKIFFFixes`, `TestWhereACallGoesIsSaidOnceByItsRelay`,
 `TestEveryAddressPlanqueSaysIsOneKIFFReads` and `TestACallOnAPersonsKeyRunsByWhereItGoes`.

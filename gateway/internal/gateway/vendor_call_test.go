@@ -50,6 +50,54 @@ func TestACallOnAPersonsKeyIsKnownByWhereItGoes(t *testing.T) {
 	}
 }
 
+// Invariant: signed in at an app, what a tool of its server's does is known by the operation that KIFF fixes on it, and by no word of its relay's alone
+// Category: authority
+// Attack: planque says one operation and fixes another, or none, or leaves it to the taf; the tool is another of that server's, or its server is another; the draft's own finalising isn't held
+// Refused: each is as closed as the vendor's mark on that tool makes it
+func TestASignInsOperationIsKnownByWhatKIFFFixes(t *testing.T) {
+	schema := json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"customer":{"type":"string"}}}`)
+	taken := json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"customer":{"type":"string"},"more":{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"}}}}}`)
+	says := func(tool, op string) *VendorCall {
+		return &VendorCall{Address: "mcp.stripe.com", Tool: tool, Operation: op}
+	}
+	customer := Tool{Name: "made_a1b2", VendorTool: "stripe_api_write", App: "stripe", Mode: ModeRelay, DestructiveHint: true, InputSchema: schema,
+		FixedArgs: json.RawMessage(`{"stripe_api_operation_id":"PostCustomers"}`), Calls: says("stripe_api_write", "PostCustomers")}
+	draft := customer
+	draft.FixedArgs, draft.Calls = json.RawMessage(`{"stripe_api_operation_id":"PostInvoices","auto_advance":"false"}`), says("stripe_api_write", "PostInvoices")
+	with := func(t Tool, change func(*Tool)) Tool { change(&t); return t }
+	for name, c := range map[string]struct {
+		tool  Tool
+		known bool
+	}{
+		"makes a customer":             {customer, true},
+		"makes a draft":                {draft, true},
+		"says nothing of what it runs": {with(customer, func(t *Tool) { t.Calls = nil }), false},
+		"another operation is fixed": {with(draft, func(t *Tool) {
+			t.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":"PostInvoicesInvoicePay","auto_advance":"false"}`)
+		}), false},
+		"no operation is fixed":       {with(customer, func(t *Tool) { t.FixedArgs = nil }), false},
+		"the taf could name another":  {with(customer, func(t *Tool) { t.InputSchema = taken }), false},
+		"another tool of that server": {with(customer, func(t *Tool) { t.VendorTool = "stripe_api_execute" }), false},
+		"another server": {with(customer, func(t *Tool) {
+			t.Calls = &VendorCall{Address: "mcp.example.com", Tool: "stripe_api_write", Operation: "PostCustomers"}
+		}), false},
+		"said as an address":     {with(customer, func(t *Tool) { t.Calls = &VendorCall{Method: "POST", Address: "api.stripe.com/v1/customers"} }), false},
+		"finalising isn't held":  {with(draft, func(t *Tool) { t.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":"PostInvoices"}`) }), false},
+		"its profile says money": {with(customer, func(t *Tool) { t.Money = true }), false},
+		"finalising the draft": {with(draft, func(t *Tool) {
+			t.FixedArgs, t.Calls = json.RawMessage(`{"stripe_api_operation_id":"PostInvoicesInvoiceFinalize","auto_advance":"false"}`), says("stripe_api_write", "PostInvoicesInvoiceFinalize")
+		}), false},
+	} {
+		r := c.tool.ClassRecord()
+		if known := r.Class == string(ClassWrite) && r.Known && !r.Unknown && r.Floor == string(ClassWrite); known != c.known {
+			t.Errorf("%s: %+v", name, r)
+		}
+		if cl, _, _ := c.tool.CallClassBy(map[string]any{"customer": "cus_1"}); (cl == ClassWrite) != c.known {
+			t.Errorf("%s: a call is %s", name, cl)
+		}
+	}
+}
+
 // The addresses are planque's: this is the file it keeps, to the byte, and each that it says is one that KIFF takes.
 func TestEveryAddressPlanqueSaysIsOneKIFFReads(t *testing.T) {
 	raw, err := os.ReadFile("testdata/where-a-call-goes.json")
@@ -82,7 +130,9 @@ func TestEveryAddressPlanqueSaysIsOneKIFFReads(t *testing.T) {
 		t.Errorf("%d addresses said and %d with a row, want 5 and the customer's", said, known)
 	}
 	for _, bad := range []VendorCall{{}, {Method: "post", Address: "a.example/v1"}, {Method: "POST", Address: "a.example"}, {Method: "POST", Address: "A.example/v1"}, {Method: "POST", Address: "a.example/v1/"}, {Method: "POST", Address: "a.example/../v1"},
-		{Method: "POST", Address: "a.example/v1?x=1"}, {Method: "POST", Address: "a.example/n%6F"}, {Method: "POST", Address: "a.example/{id}"}, {Method: "POST", Address: "https://a.example/v1"}, {Method: "POST", Address: "a.example/" + strings.Repeat("a", 512)}} {
+		{Method: "POST", Address: "a.example/v1?x=1"}, {Method: "POST", Address: "a.example/n%6F"}, {Method: "POST", Address: "a.example/{id}"}, {Method: "POST", Address: "https://a.example/v1"}, {Method: "POST", Address: "a.example/" + strings.Repeat("a", 512)},
+		{Method: "POST", Address: "a.example/v1", Tool: "write", Operation: "Make"}, {Address: "a.example", Tool: "write"}, {Address: "a.example", Operation: "Make"}, {Address: "a.example", Tool: "write", Operation: "Make it"},
+		{Address: "A.example", Tool: "write", Operation: "Make"}, {Address: "a.example/", Tool: "write", Operation: "Make"}, {Address: "a.example/../b", Tool: "write", Operation: "Make"}} {
 		if bad.Fault() == "" {
 			t.Errorf("%+v was taken", bad)
 		}
@@ -94,13 +144,15 @@ func TestARowByAddressIsReadWhole(t *testing.T) {
 	table := func(rows string) string { return `{"app": "acme", "tools": [], "called": [` + rows + `]}` }
 	const one = `{"method": "POST", "address": "api.acme.example/v1/notes", "class": "write", "kind": "write", "why": "makes a note"}`
 	for why, rows := range map[string]string{
-		"no address":          `{"method": "POST", "class": "write", "kind": "write", "why": "x"}`,
-		"no why":              strings.Replace(one, "makes a note", " ", 1),
-		"another kind":        strings.Replace(one, `"kind": "write"`, `"kind": "read"`, 1),
-		"two rows":            one + "," + one,
-		"no argument's name":  strings.Replace(one, `"why"`, `"only_fixed": {"Auto": "no"}, "why"`, 1),
-		"fixed at nothing":    strings.Replace(one, `"why"`, `"only_fixed": {"a": ""}, "why"`, 1),
-		"an address by parts": strings.Replace(one, "/notes", "/{note}", 1),
+		"no address":                             `{"method": "POST", "class": "write", "kind": "write", "why": "x"}`,
+		"no why":                                 strings.Replace(one, "makes a note", " ", 1),
+		"another kind":                           strings.Replace(one, `"kind": "write"`, `"kind": "read"`, 1),
+		"two rows":                               one + "," + one,
+		"an operation that isn't a plain change": `{"address": "mcp.acme.example", "tool": "run", "operation": "Read", "class": "read", "kind": "read", "why": "x"}`,
+		"an operation and a method":              strings.Replace(one, `"class"`, `"tool": "run", "operation": "Make", "class"`, 1),
+		"no argument's name":                     strings.Replace(one, `"why"`, `"only_fixed": {"Auto": "no"}, "why"`, 1),
+		"fixed at nothing":                       strings.Replace(one, `"why"`, `"only_fixed": {"a": ""}, "why"`, 1),
+		"an address by parts":                    strings.Replace(one, "/notes", "/{note}", 1),
 	} {
 		if err := withTables(t, map[string]string{"acme.json": table(rows)}); err == nil {
 			t.Errorf("%s: the table was read", why)
