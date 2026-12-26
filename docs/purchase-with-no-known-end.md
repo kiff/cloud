@@ -53,3 +53,10 @@ purchase. For another of the Card's addresses it's another purchase.
 
 The run is the one the agent's runtime names (`KIFF-Run`), kept with the case when it's opened. A call that names none is decided as
 before. The hold says this reason and no other, to the agent and on the order.
+
+## A pay that never went out
+
+An execution can stop before its pay: no card could be made, or KIFF gave no permit for the pay. The connection server takes no pay
+without that permit, and KIFF knows whether it gave one. Past its lease such a purchase ends as not bought, with its room back
+(`Store.EndUnsent`): nobody is asked whether it happened, and the same things can be bought. One whose permit was given, or with
+money on its card, has no known end until somebody says.

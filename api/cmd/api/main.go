@@ -4865,6 +4865,11 @@ func sweepPurchases(store *purchase.Store, releases *purchaserelease.Sweep, logg
 		} else if n > 0 {
 			logger.Info("purchases: executions now unknown", slog.Int("cases", n))
 		}
+		if n, err := store.EndUnsent(ctx); err != nil {
+			logger.Error("purchases: end unsent", slog.String("err", err.Error()))
+		} else if n > 0 {
+			logger.Info("purchases: executions ended, their pay never sent", slog.Int("cases", n))
+		}
 		// Submitted pays still unsettled past purchasePayWait go to unknown:
 		// the owner is asked, even when no agent of the account calls again.
 		if moved, err := unsettled.Run(ctx); err != nil {

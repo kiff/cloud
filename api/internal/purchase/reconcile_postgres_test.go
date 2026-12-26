@@ -140,6 +140,7 @@ func TestASubmittedPayOutlivesItsLeaseUntilItsSettled(t *testing.T) {
 	if err := s.Submitted(ctx, paid.Tenant, paid.CaseID, 1, "exe_pc_late_paid", "g1", "as1"); err != nil {
 		t.Fatal(err)
 	}
+	payMinted(t, s, idle.Tenant, "exe_pc_late_idle", true)
 	// Past valid_until (15 minutes after approval): only the case never submitted is swept.
 	*now = now.Add(4 * time.Minute)
 	if n, err := s.SweepLeases(ctx); err != nil || n != 1 {

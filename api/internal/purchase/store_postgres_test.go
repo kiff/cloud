@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
@@ -29,6 +30,12 @@ func testStore(t *testing.T) (*Store, *time.Time) {
 	}
 	t.Cleanup(pool.Close)
 	if err := ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if err := permit.ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `DELETE FROM cloud_meta.permit_bindings WHERE tenant_id = 't_acme'`); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room, purchase.authorizations, purchase.accounts, purchase.events, purchase.card_events, purchase.paused, purchase.card_exceptions, purchase.checkout_nonces, purchase.known_merchants, purchase.merchant_asks, purchase.merchant_changes, purchase.issuer_declines`); err != nil {
@@ -74,6 +81,15 @@ func newCase(t *testing.T, id string) Case {
 	c.Lines = append([]Line(nil), c.Lines...)
 	c.Lines[0].Name += " " + id
 	return c
+}
+
+// payMinted has KIFF have minted the pay's permit of the case that holder executes.
+func payMinted(t *testing.T, s *Store, tenant, holder string, minted bool) {
+	t.Helper()
+	if _, err := s.Pool.Exec(context.Background(), `INSERT INTO cloud_meta.permit_bindings (tenant_id, op, tool, args_sha256, audience, permit_jti, minted_at, created_at)
+		VALUES ($1, $2::text, 'browse_pay', 'x', 'https://planque.test/mcp/t/g', CASE WHEN $3::boolean THEN $2::text END, CASE WHEN $3::boolean THEN now() END, now())`, tenant, PayOp(holder), minted); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func open(t *testing.T, s *Store, c Case) string {
@@ -502,6 +518,7 @@ func TestADeadLeaseHolderLeavesTheCaseUnknown(t *testing.T) {
 	if _, ok, _ := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_dead"); !ok {
 		t.Fatal("lease")
 	}
+	payMinted(t, s, c.Tenant, "exe_dead", true)
 	if n, _ := s.SweepLeases(ctx); n != 0 {
 		t.Fatalf("swept a live lease: %d", n)
 	}
@@ -511,6 +528,69 @@ func TestADeadLeaseHolderLeavesTheCaseUnknown(t *testing.T) {
 	}
 	if r, ok, _ := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_2"); ok || r.State != StateUnknown {
 		t.Fatalf("after the sweep: %v %s", ok, r.State)
+	}
+}
+
+// Invariant: a purchase whose pay KIFF never let go is over, and nobody is asked whether it happened
+// Category: truth of what's said
+// Attack: no card could be made, or KIFF stopped before the pay's permit: nothing was sent, and past its lease its owner is asked
+// "Did this happen?", with the same things held back until they answer; or a pay that may have gone is called not bought
+// Refused: with no permit ever minted for its pay it ends as not bought, its room back, and the same things can be bought; one
+// minted, one submitted, or one with money on its card is never ended so
+func TestAPurchaseWhosePayNeverWentOutIsOver(t *testing.T) {
+	s, now := testStore(t)
+	ctx := context.Background()
+	leased := func(id string) Case {
+		t.Helper()
+		c := decided(t, s, id)
+		if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_"+id); !ok || err != nil {
+			t.Fatal(id, err)
+		}
+		return c
+	}
+	never, bound, gone, money := leased("pc_never"), leased("pc_bound"), leased("pc_gone"), leased("pc_money")
+	payMinted(t, s, bound.Tenant, "exe_pc_bound", false) // asked for, and never given
+	payMinted(t, s, gone.Tenant, "exe_pc_gone", true)
+	if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET authorized = 100 WHERE case_id = 'pc_money'`); err != nil {
+		t.Fatal(err)
+	}
+	pass := func() (int, int) {
+		t.Helper()
+		unknown, err := s.SweepLeases(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ended, err := s.EndUnsent(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return unknown, ended
+	}
+	if u, e := pass(); u != 0 || e != 0 {
+		t.Fatalf("within its lease: %d unknown, %d ended", u, e)
+	}
+	// Just past its lease a permit asked for in time may still be on its way.
+	*now = now.Add(ValidFor*time.Second + time.Minute)
+	if u, e := pass(); u != 2 || e != 0 {
+		t.Fatalf("a minute past its lease: %d unknown, %d ended; want the two that may have paid, and none ended", u, e)
+	}
+	*now = now.Add(2 * time.Minute)
+	if u, e := pass(); u != 0 || e != 2 {
+		t.Fatalf("later: %d unknown, %d ended; want the two whose pay never went", u, e)
+	}
+	for _, c := range []struct {
+		c     Case
+		state string
+	}{{never, StateNotBought}, {bound, StateNotBought}, {gone, StateUnknown}, {money, StateUnknown}} {
+		r, err := s.Get(ctx, c.c.Tenant, c.c.CaseID, 1)
+		if err != nil || r.State != c.state || (c.state == StateNotBought) != (r.Reserved == 0) {
+			t.Errorf("%s: %s, %d reserved, %v; want %s", c.c.CaseID, r.State, r.Reserved, err, c.state)
+		}
+		again := c.c
+		again.CaseID = c.c.CaseID + "_again"
+		if u, err := s.UnsettledBefore(ctx, again); err != nil || (u != nil) != (c.state == StateUnknown) {
+			t.Errorf("the same things after %s: %+v %v", c.c.CaseID, u, err)
+		}
 	}
 }
 

@@ -566,7 +566,48 @@ func (s *Store) Expire(ctx context.Context) (int, error) {
 	now := s.now()
 	n := 0
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT tenant_id, case_id, version FROM purchase.cases WHERE state = 'approved' AND valid_until <= $1 FOR UPDATE SKIP LOCKED`, now)
+		var err error
+		if n, err = endAll(ctx, tx, StateExpired, now, `SELECT c.tenant_id, c.case_id, c.version FROM purchase.cases c
+			WHERE c.state = 'approved' AND c.valid_until <= $1 FOR UPDATE SKIP LOCKED`, now); err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `DELETE FROM purchase.checkout_nonces WHERE at < $1`, now.Add(-nonceKept))
+		return err
+	})
+	return n, err
+}
+
+// payPermit is that the pay's permit was minted for the case c: the
+// connection server takes no pay of a case without it.
+const payPermit = `EXISTS (SELECT 1 FROM cloud_meta.permit_bindings b WHERE b.tenant_id = c.tenant_id AND b.op = c.lease_holder || ':pay' AND b.minted_at IS NOT NULL)`
+
+// unsentAfter is how long past its lease a case whose pay's permit was never
+// minted is ended: a request that found the case in time has minted by then.
+const unsentAfter = 2 * time.Minute
+
+// EndUnsent ends, as not bought, each execution past its lease whose pay's
+// permit KIFF never minted: it stopped before (no card, no record of it, a
+// halt), so nothing can have been paid, by KIFF's own record and nobody's
+// word. Its room is given back, its owner isn't asked whether it happened,
+// and the same things can be bought. It answers how many it ended.
+func (s *Store) EndUnsent(ctx context.Context) (int, error) {
+	now := s.now()
+	n := 0
+	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		var err error
+		n, err = endAll(ctx, tx, StateNotBought, now, `SELECT c.tenant_id, c.case_id, c.version FROM purchase.cases c
+			WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND c.authorized = 0 AND NOT `+payPermit+` FOR UPDATE OF c SKIP LOCKED`, now.Add(-unsentAfter))
+		return err
+	})
+	return n, err
+}
+
+// endAll ends each case that query (at one time) finds, as not used in its
+// time, with its room given back.
+func endAll(ctx context.Context, tx pgx.Tx, state string, now time.Time, query string, at time.Time) (int, error) {
+	n := 0
+	err := func() error {
+		rows, err := tx.Query(ctx, query, at)
 		if err != nil {
 			return err
 		}
@@ -592,14 +633,13 @@ func (s *Store) Expire(ctx context.Context) (int, error) {
 			if err := release(ctx, tx, k.tenant, r.Case.Card.ID, r.Case.Currency, dayOf(r), r.Reserved); err != nil {
 				return err
 			}
-			if err := setState(ctx, tx, r, StateExpired, r.Outcome, EndedNotUsedInTime, now); err != nil {
+			if err := setState(ctx, tx, r, state, r.Outcome, EndedNotUsedInTime, now); err != nil {
 				return err
 			}
 			n++
 		}
-		_, err = tx.Exec(ctx, `DELETE FROM purchase.checkout_nonces WHERE at < $1`, now.Add(-nonceKept))
-		return err
-	})
+		return nil
+	}()
 	return n, err
 }
 
@@ -608,11 +648,12 @@ func (s *Store) Expire(ctx context.Context) (int, error) {
 // whether an order exists. A pay already submitted isn't its holder's to
 // finish but the reconciler's, which settles it on a pull or, past its
 // wait, asks the owner (restarts included: KIFF's own pass needs no pull),
-// so the sweep leaves it executing past its lease. It answers how many it
+// so the sweep leaves it executing past its lease. One whose pay's permit
+// was never minted can't have been paid: EndUnsent's. It answers how many it
 // moved.
 func (s *Store) SweepLeases(ctx context.Context) (int, error) {
-	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET state = 'unknown', outcome = 'unknown', updated_at = $1
-		WHERE state = 'executing' AND lease_until <= $1 AND pay_assignment = ''`, s.now())
+	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases c SET state = 'unknown', outcome = 'unknown', updated_at = $1
+		WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND (c.authorized > 0 OR `+payPermit+`)`, s.now())
 	if err != nil {
 		return 0, err
 	}
