@@ -685,7 +685,7 @@ func TestARefusedCardInFrench(t *testing.T) {
 }
 
 // defaultWait is KIFF's default wait as a Card that asks says it.
-const defaultWait = "If you don't answer within 10 minutes, nothing is done"
+const defaultWait = "If you don't answer within 10 minutes, nothing is done."
 
 // A Card that asks says how long a call waits for the owner's answer, KIFF's default included: the owner is never left
 // to guess when an unanswered call is refused. A Card that refuses says none.
