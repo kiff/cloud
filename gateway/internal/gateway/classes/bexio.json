@@ -163,6 +163,44 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers whether an expense document number is still free (check expense document number): a yes or no, and the number to use. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "BEXIO_GET_EMPLOYEE",
+   "class": "irreversible",
+   "kind": "others_record",
+   "about": [
+    "ids",
+    "bank"
+   ],
+   "why": "Answers one employee's payroll record (retrieve a single employee on a specific date). The same record is made with the social-security number (ahv_number), date_of_birth and iban (docs.composio.dev/toolkits/bexio, create employee, read on 26 December 2026), so the answer is taken to hold them until one is seen that doesn't: that person never met the agent."
+  },
+  {
+   "name": "BEXIO_LIST_EMPLOYEES",
+   "class": "irreversible",
+   "kind": "others_record",
+   "about": [
+    "ids",
+    "bank"
+   ],
+   "why": "Answers every active employee's payroll record (list all active employees), each made with the social-security number, date of birth and iban, as BEXIO_GET_EMPLOYEE's."
+  },
+  {
+   "name": "BEXIO_GET_EMPLOYEE_ABSENCE",
+   "class": "irreversible",
+   "kind": "others_record",
+   "about": [
+    "health"
+   ],
+   "why": "Answers one absence of an employee. An absence is made with its reason, Sickness, Injury and MaternityLeave among them, and a degree of disability (docs.composio.dev/toolkits/bexio, create employee absence, read on 26 December 2026): somebody else's health."
+  },
+  {
+   "name": "BEXIO_LIST_EMPLOYEE_ABSENCES",
+   "class": "irreversible",
+   "kind": "others_record",
+   "about": [
+    "health"
+   ],
+   "why": "Answers an employee's absences of a year, each with its reason and a degree of disability, as BEXIO_GET_EMPLOYEE_ABSENCE's."
   }
  ]
 }
