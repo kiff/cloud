@@ -2,6 +2,7 @@ package contract
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -28,6 +29,25 @@ var (
 // never described, opened no case, and was held as a plain money call).
 func IsBrowsePay(tool string) bool {
 	return browsePayName.MatchString(tool)
+}
+
+// describeOf matches the ids DescribeID makes: a call's first describe, and its nth from 2 to 9999.
+var describeOf = regexp.MustCompile(`^.+:describe(:([2-9]|[1-9][0-9]{1,3}))?$`)
+
+// DescribeID names a pay's nth describe, each its own decision under its own permit: the first "<call>:describe", each
+// describe again (a held pay whose checkout's block expired) "<call>:describe:<n>", n from 2. The connection server takes
+// exactly these.
+func DescribeID(call string, n int) string {
+	if n <= 1 {
+		return call + ":describe"
+	}
+	return call + ":describe:" + strconv.Itoa(n)
+}
+
+// IsDescribeID says id names a pay's describe (DescribeID), the first or a later one: a read of the checkout, and never the
+// pay. The gateway makes the name and the API reads it, both here, so neither knows one the other doesn't.
+func IsDescribeID(id string) bool {
+	return describeOf.MatchString(id)
 }
 
 // ActBesidePay is the tool that fills in and clicks on the pages of the browser connection pay is of: the grant's mark at the

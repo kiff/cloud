@@ -206,6 +206,62 @@ func TestARuleForBuyingIsOneCardDeliveredWhereTheySaid(t *testing.T) {
 		t.Errorf("changed: %s %+v, was %s", now.ID, now.Grants[0].Purchase, first.ID)
 	}
 
+	// They move: the assistant says that they said where, and never where. The address in force stands until their yes.
+	same := []any{limit("sum(total)", 3000, "each", "asks")}
+	if code, out, _ := send(coach, http.MethodPost, "/v1/me/agent-drafts/preview", draft("runs", same...)); code != http.StatusConflict || out["error"] != "nothing_to_sign" {
+		t.Errorf("the address alone, from the assistant's key: %d %v", code, out)
+	}
+	moved := draft("runs", same...)
+	moved["delivers"] = true
+	moved["deliver_to"] = map[string]any{"name": "Ana Roy", "line1": "9 Elsewhere", "postal_code": "75001", "city": "Paris", "country": "FR"}
+	code, d, raw = send(coach, http.MethodPost, "/v1/me/agent-drafts", moved)
+	if code != http.StatusCreated || mustJSON(t, d["missing"]) != `["suggested","deliver_to"]` || strings.Contains(raw, "Elsewhere") || strings.Contains(raw, street) {
+		t.Fatalf("they said another address: %d %s", code, raw)
+	}
+	path = "/v1/me/agent-drafts/" + fmtAny(d["id"])
+	if code, _, raw := send(admin(), http.MethodPost, path+"/complete", complete(nil)); code != http.StatusBadRequest {
+		t.Errorf("completed with no address: %d %s", code, raw)
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": d["version"]}); rr.Code != http.StatusConflict {
+		t.Errorf("confirmed with no address: %d", rr.Code)
+	}
+	if code, out, _ := send(admin(), http.MethodPost, path+"/complete", complete(home)); code != http.StatusConflict || out["error"] != "nothing_to_sign" {
+		t.Errorf("the address signed already, said again: %d %v", code, out)
+	}
+	there := map[string]any{"name": "Ana Roy", "line1": "1 Rue de Test", "postal_code": "75001", "city": "Paris", "country": "FR"}
+	code, done, raw = send(admin(), http.MethodPost, path+"/complete", complete(there))
+	if code != http.StatusOK || !strings.Contains(raw, "1 Rue de Test") {
+		t.Fatalf("their new address: %d %s", code, raw)
+	}
+	if now := bought(); now.Grants[0].Purchase.DeliverTo.Line1 != street {
+		t.Errorf("moved before the yes: %+v", now.Grants[0].Purchase.DeliverTo)
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": done["version"]}); rr.Code != http.StatusOK {
+		t.Fatalf("confirmed: %d %s", rr.Code, rr.Body.String())
+	}
+	if now := bought(); now.ID != first.ID || now.Grants[0].Purchase.DeliverTo.Line1 != "1 Rue de Test" || now.Grants[0].Purchase.Mode != mandate.PurchaseAskEachTime {
+		t.Errorf("moved: %s %+v", now.ID, now.Grants[0].Purchase)
+	}
+	// So is a tool they no longer give it, whose Card ends with this one yes: that isn't nothing.
+	fewer := draft("runs", same...)
+	fewer["delivers"] = true
+	fewer["actions"], fewer["rules"] = fewer["actions"].([]any)[:1], fewer["rules"].([]any)[1:]
+	if code, d, raw = send(coach, http.MethodPost, "/v1/me/agent-drafts", fewer); code != http.StatusCreated || count(d["retires"]) != 1 {
+		t.Fatalf("a tool taken away, and the address: %d %s", code, raw)
+	}
+	if code, _, raw := send(admin(), http.MethodPost, "/v1/me/agent-drafts/"+fmtAny(d["id"])+"/complete", complete(there)); code != http.StatusOK {
+		t.Errorf("a tool taken away, delivered where it was: %d %s", code, raw)
+	}
+	// Another change beside the address signed already is still signed.
+	both := draft("asks", limit("sum(total)", 2000, "each", "refused"))
+	both["delivers"] = true
+	if code, d, raw = send(coach, http.MethodPost, "/v1/me/agent-drafts", both); code != http.StatusCreated {
+		t.Fatalf("a figure and the address: %d %s", code, raw)
+	}
+	if code, _, raw := send(admin(), http.MethodPost, "/v1/me/agent-drafts/"+fmtAny(d["id"])+"/complete", complete(there)); code != http.StatusOK || !strings.Contains(raw, "€20") {
+		t.Errorf("a new figure, delivered where it was: %d %s", code, raw)
+	}
+
 	// On their own session, with suggested, the address goes too, and it isn't sent where nothing buys.
 	body := draft("asks")
 	body["agent_id"] = "other"
@@ -217,6 +273,11 @@ func TestARuleForBuyingIsOneCardDeliveredWhereTheySaid(t *testing.T) {
 	if code, out, _ := send(admin(), http.MethodPost, "/v1/me/agent-drafts/preview", body); code != http.StatusBadRequest || out["error"] != "deliver_to_unread" {
 		t.Errorf("an address where nothing buys: %d %v", code, out)
 	}
+	body["delivers"] = true
+	if code, out, _ := send(coach, http.MethodPost, "/v1/me/agent-drafts/preview", body); code != http.StatusBadRequest || out["error"] != "deliver_to_unread" {
+		t.Errorf("said where, where nothing buys: %d %v", code, out)
+	}
+	delete(body, "delivers")
 	code, d, raw = send(coach, http.MethodPost, "/v1/me/agent-drafts", body)
 	if code != http.StatusCreated || mustJSON(t, d["missing"]) != `["suggested"]` {
 		t.Fatalf("a draft that buys nothing: %d %s", code, raw)

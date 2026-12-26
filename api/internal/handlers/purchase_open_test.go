@@ -413,7 +413,7 @@ func TestADescribeIsNoPay(t *testing.T) {
 	pay := &permit.Request{Tool: purchase.ToolBrowsePay, Arguments: json.RawMessage(`{"url":"https://x.example/checkout","ref":"c7","planque_op":"tc-1"}`)}
 	describe := &permit.Request{Tool: purchase.ToolBrowsePay, Arguments: json.RawMessage(`{"url":"https://x.example/checkout","ref":"c7","planque_op":"tc-1:describe"}`)}
 	other := &permit.Request{Tool: "browse_open", Arguments: json.RawMessage(`{}`)}
-	if !isPay(pay, "tc-1") || isPay(describe, "tc-1:describe") || isPay(other, "tc-1") || isPay(nil, "tc-1") {
+	if !isPay(pay, "tc-1") || isPay(describe, "tc-1:describe") || isPay(describe, "tc-1:describe:2") || !isPay(pay, "tc-1:describe:x") || isPay(other, "tc-1") || isPay(nil, "tc-1") {
 		t.Fatal("isPay")
 	}
 	// A pay whose arguments name a describe is still a pay.

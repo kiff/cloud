@@ -211,15 +211,23 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		av = int(v)
 	}
 	// The phone signs the case's purchase line.
-	a := auth.Answer{TenantID: tenantID, ExceptionID: excID, Answer: "approve-once", AccountingVersion: av,
-		SignedAt: time.Now().UTC().Format(time.RFC3339), Purchase: purchase.AnswerLine(caseID, version, digest)}
-	sum := sha256.Sum256(a.Message())
-	sig, _ := ecdsa.SignASN1(rand.Reader, approvalKey, sum[:])
-	if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+excID+"/approve-once", phone,
-		map[string]any{"signature": map[string]any{"signed_at": a.SignedAt, "value": base64.StdEncoding.EncodeToString(sig)}}); code != http.StatusOK {
-		t.Fatalf("the phone's approval: %d %v", code, out)
+	answered := func(excID, answer, caseID string, version, accounting int, digest string) {
+		t.Helper()
+		a := auth.Answer{TenantID: tenantID, ExceptionID: excID, Answer: answer, AccountingVersion: accounting,
+			SignedAt: time.Now().UTC().Format(time.RFC3339), Purchase: purchase.AnswerLine(caseID, version, digest)}
+		// A yes is its approval key's; a no takes nothing on, and is its device key's.
+		key := phoneKey
+		if answer == "approve-once" {
+			key = approvalKey
+		}
+		sum := sha256.Sum256(a.Message())
+		sig, _ := ecdsa.SignASN1(rand.Reader, key, sum[:])
+		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+excID+"/"+answer, phone,
+			map[string]any{"signature": map[string]any{"signed_at": a.SignedAt, "value": base64.StdEncoding.EncodeToString(sig)}}); code != http.StatusOK {
+			t.Fatalf("the phone's %s: %d %v", answer, code, out)
+		}
 	}
-
+	answered(excID, "approve-once", caseID, version, av, digest)
 	// The retried pay is executed from its case.
 	res, text := pay("op-buy")
 	if isErr, _ := res["isError"].(bool); isErr || !strings.Contains(text, "Submitted") {
@@ -352,11 +360,45 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		t.Fatalf("above its figure: %q %s", by, text)
 	}
 	asked("above its figure")
+	// Its owner answers later than the checkout's read holds. The read is kept with the call; here it's moved an hour back. Until
+	// they answer it waits on; a no is told as a no; and a yes reads the checkout again, and buys. None is refused as a read that
+	// went wrong.
+	late := func(op string) {
+		t.Helper()
+		if tag, err := pool.Exec(ctx, `UPDATE gateway.invocations SET checkout_block = jsonb_set(jsonb_set(checkout_block::jsonb, '{block,read_at}', to_jsonb($2::text)), '{block,expires}', to_jsonb($2::text))::text
+			WHERE tenant_id = $1 AND operation_id = $3 AND checkout_block IS NOT NULL`, tenantID, time.Now().Add(-time.Hour).UTC().Format(time.RFC3339), op); err != nil || tag.RowsAffected() != 1 {
+			t.Fatalf("%s: its checkout's read, an hour back: %v %v", op, tag, err)
+		}
+	}
+	say := func(op, answer string) {
+		t.Helper()
+		var id, exc, digest string
+		var version int
+		if err := pool.QueryRow(ctx, `SELECT case_id, exception_id, version, digest FROM purchase.cases WHERE tenant_id = $1 AND state = 'held' ORDER BY created_at DESC LIMIT 1`, tenantID).Scan(&id, &exc, &version, &digest); err != nil {
+			t.Fatalf("%s: its case: %v", op, err)
+		}
+		_, v := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+exc, owner, nil)
+		accounting, _ := v["accounting_version"].(float64)
+		answered(exc, answer, id, version, int(accounting), digest)
+	}
+	late("op-above")
+	if by, text := decidedBy("op-above"); by != " held" || !strings.Contains(text, "HELD") {
+		t.Fatalf("asked an hour ago, and not answered: %q %s", by, text)
+	}
+	say("op-above", "reject")
+	if _, text := decidedBy("op-above"); !strings.Contains(text, "rejected") || strings.Contains(text, "checkout") {
+		t.Fatalf("a no an hour later: %s", text)
+	}
 	signed(total, 2*total-1)
 	if by, text := decidedBy("op-week"); by != " held" {
 		t.Fatalf("past its week: %q %s", by, text)
 	}
 	asked("past its week")
+	late("op-week")
+	say("op-week", "approve-once")
+	if by, text := decidedBy("op-week"); by != "owner executing" || !strings.Contains(text, "Submitted") {
+		t.Fatalf("a yes an hour later: %q %s", by, text)
+	}
 	signed(5000, 20000)
 	// Its owner pauses the Card's buying: the next one asks.
 	if _, err := pool.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, 'card-e2e-ask', 'owner', '', now())`, tenantID); err != nil {

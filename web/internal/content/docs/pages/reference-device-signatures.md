@@ -211,7 +211,11 @@ more, with `{"nonce", "pub", "proof"}`: `proof` is its device key's
 signature over `kiff.pair.claim.v1`, the nonce and the SHA-256 of `pub`.
 It answers `authorization_pending`, `slow_down`, `expired_token` or
 `invalid_proof`, then, once, a session bound to the keys the phone
-approved, with its `device_id`. For an already-paired computer, a claim
+approved, with its `device_id`. KIFF takes the phone's yes until the code's
+expiry, and the computer can claim it for a minute from that yes even when the
+code has run out meanwhile, so go on asking for a few seconds past the expiry.
+KIFF doesn't know a code before a phone approves it: one nobody approved goes on
+answering `authorization_pending`, and the computer ends it itself. For an already-paired computer, a claim
 proving its key answers `409 already_paired`, with no new session: the
 computer goes on as the device it is.
 
