@@ -179,7 +179,9 @@ func loadOne(name, lang string) (Section, error) {
 func render(src []byte) template.HTML {
 	p := parser.NewWithExtensions(parser.CommonExtensions | parser.AutoHeadingIDs)
 	r := html.NewRenderer(html.RendererOptions{
-		Flags: html.CommonFlags | html.SkipHTML | html.Safelink | html.HrefTargetBlank | html.NoopenerLinks | html.NoreferrerLinks,
+		// No smart fractions: a law's number, "Law no. 124/2024", is a number and a year,
+		// never one over the other.
+		Flags: (html.CommonFlags &^ html.SmartypantsFractions) | html.SkipHTML | html.Safelink | html.HrefTargetBlank | html.NoopenerLinks | html.NoreferrerLinks,
 	})
 	// The source is this repository's, reviewed text; raw HTML is dropped above.
 	return template.HTML(markdown.Render(p.Parse(src), r))
