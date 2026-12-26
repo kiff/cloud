@@ -27,6 +27,8 @@ var formSentToVariant = map[Lang]string{
 	"bn":    "এই ধাপটি ফর্মে যা আছে তা {from} সাইটে নয়, {to} সাইটে পাঠায়, তাই অনুমোদন করার আগে দেখে নিন",
 	"ca":    "Aquest pas envia el contingut del formulari al lloc {to}, i no a {from}, així que comprova-ho abans d'aprovar-ho",
 	"cs":    "Tento krok odešle obsah formuláře na web {to}, a ne na {from}, proto to před schválením zkontrolujte",
+	"dv":    "މި ފިޔަވަޅުން ފޯމުގައިވާ ތަކެތި ފޮނުވަނީ {from} އަށް ނޫން، {to} އަށް، އެހެންކަމުން ހުއްދަދެއްވުމުގެ ކުރިން ތިޔަބައިމީހާ އެކަން ބައްލަވާ",
+	"dz":    "གོ་རིམ་འདི་གིས་ འབྲི་ཤོག་ནང་ཡོད་མི་ཚུ་ {from} ལུ་མེན་པར་ {to} ལུ་ གཏངམ་ཨིན། དེ་འབདཝ་ལས་ ཆ་འཇོག་མ་འབད་བའི་ཧེ་མ་ ཁྱེད་ཀྱིས་ ཞིབ་དཔྱད་འབད་གནང་།",
 	"el":    "Αυτό το βήμα στέλνει ό,τι υπάρχει στη φόρμα στον ιστότοπο {to} και όχι στον {from}, γι' αυτό ελέγξτε το πριν το εγκρίνετε",
 	"et":    "See samm saadab vormi sisu saidile {to}, mitte saidile {from}, seega kontrolli seda enne kinnitamist",
 	"he":    "הצעד הזה שולח את מה שבטופס לאתר {to}, ולא לאתר {from}, לכן כדאי לבדוק אותו לפני האישור",

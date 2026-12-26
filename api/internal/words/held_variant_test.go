@@ -103,22 +103,18 @@ func TestTheTafHandedToIsNamedAndNoMore(t *testing.T) {
 }
 
 // A form that goes to another site than its page's is said with both sites, each once and in its own direction, in every
-// language that has the line; one that hasn't says nothing here, so the caller keeps the step's own line. The two that
-// have none are named, so that a third can't be forgotten.
+// language: a new one without the line would leave its reader with the step's own line, which names no site.
 func TestAFormSentElsewhereNamesBothSites(t *testing.T) {
 	langs := []Lang{EN, DE, FR, ES, IT, PT, NL, PL, "pt-BR"}
 	for l := range EmailMore {
 		langs = append(langs, Lang(l))
 	}
-	none := map[Lang]bool{"dv": true, "dz": true}
 	seen := map[string]Lang{}
 	for _, l := range langs {
 		w := Of(l)
 		line := w.HeldFormSentTo("pay.example", "shop.example")
-		if (line == "") != none[l] {
-			t.Errorf("%s: %q", l, line)
-		}
 		if line == "" {
+			t.Errorf("%s has no line", l)
 			continue
 		}
 		if o, ok := seen[line]; ok {
