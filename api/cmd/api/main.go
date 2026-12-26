@@ -1451,10 +1451,10 @@ func run() error {
 	// said yes to it, and of each charge that comes after a purchase was
 	// over, whoever decided it. Where a Card pays by itself, this API must be
 	// able to tell.
-	pays, _ := cardPays(os.Getenv)
-	mailer, tells := customerNotifier.(purchasenotice.Mailer)
+	alone, _ := cardPays(os.Getenv)
+	buys, tells := customerNotifier.(purchasenotice.Mailer)
 	tells = tells && ownerResolver != nil && purchaseSchema
-	if len(pays.Tenants) > 0 && purchaseSchema && !tells {
+	if len(alone.Tenants) > 0 && purchaseSchema && !tells {
 		return fmt.Errorf("%s: an account has to be told what its Card buys, and this API sends no email", envCardPaysTenants)
 	}
 	if tells {
@@ -1462,7 +1462,7 @@ func run() error {
 		if site == "" {
 			site = "https://app.kiff.dev"
 		}
-		told := &purchasenotice.Worker{Store: &purchase.Store{Pool: pool}, Mailer: mailer, Recipients: ownerResolver, BaseURL: site, Logger: logger}
+		told := &purchasenotice.Worker{Store: &purchase.Store{Pool: pool}, Mailer: buys, Recipients: ownerResolver, BaseURL: site, Logger: logger}
 		if tenantStore != nil {
 			told.Tenants = tenantStore
 		}
