@@ -57,7 +57,7 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 		"STRIPE_PAY_INVOICE", "STRIPE_MARK_INVOICE_UNCOLLECTIBLE",
 	}
 	var served []string
-	schema := `"inputSchema":{"type":"object","properties":{"invoice":{"type":"string"},"amount":{"type":"integer"},"auto_advance":{"type":"boolean"},"stripe_api_operation_id":{"type":"string"},"planque_op":{"type":"string"}},"additionalProperties":false}`
+	schema := `"inputSchema":{"type":"object","properties":{"invoice":{"type":"string"},"amount":{"type":"integer"},"auto_advance":{"type":"string"},"stripe_api_operation_id":{"type":"string"},"planque_op":{"type":"string"}},"additionalProperties":false}`
 	for name := range fixed {
 		served = append(served, `{"name":"`+name+`",`+schema+`}`)
 	}
@@ -108,7 +108,7 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	for name, op := range fixed {
 		args := map[string]any{"stripe_api_operation_id": op}
 		if name == "finalize_invoice" {
-			args["auto_advance"] = false // the other one may charge the customer, so it's money
+			args["auto_advance"] = "false" // the other one may charge the customer, so it's money
 		}
 		connect(name, "stripe_api_write", args, nil)
 		acts = append(acts, name)

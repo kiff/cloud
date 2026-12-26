@@ -2914,7 +2914,7 @@
    "operation": "PostInvoicesInvoiceFinalize",
    "as": "STRIPE_FINALIZE_INVOICE",
    "unless_fixed": {
-    "auto_advance": false
+    "auto_advance": "false"
    },
    "why": "Stripe's API reference, finalize an invoice: auto_advance controls whether Stripe performs automatic collection of the invoice. With it false the invoice's state doesn't advance without an explicit action, so nobody is charged; left out, the reference doesn't say, so it's money."
   },

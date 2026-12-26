@@ -11,18 +11,19 @@ import (
 // way it's connected. It takes the named tool's class and only raises, so it's
 // matched however the operation is spelled (foldedOperation).
 //
-// UnlessFixed are the flags that make the named tool's class what it is, each
-// at the value that takes the reason away: finalising is money because Stripe
+// UnlessFixed are the arguments that make the named tool's class what it is,
+// each at the text that takes the reason away (a relay fixes text alone,
+// contract.CheckRelayFixed): finalising is money because Stripe
 // may then charge the customer by itself, and doesn't with auto_advance false.
-// A connection that holds every one of them (Tool.heldFlags) is classed by
+// A connection that holds every one of them (Tool.heldArgs) is classed by
 // the rules alone. A connection that leaves one out isn't: what the
 // vendor does then isn't said by the call.
 type pinnedAct struct {
-	Tool        string          `json:"tool"`
-	Operation   string          `json:"operation"`
-	As          string          `json:"as"`
-	UnlessFixed map[string]bool `json:"unless_fixed"`
-	Why         string          `json:"why"`
+	Tool        string            `json:"tool"`
+	Operation   string            `json:"operation"`
+	As          string            `json:"as"`
+	UnlessFixed map[string]string `json:"unless_fixed"`
+	Why         string            `json:"why"`
 }
 
 // acts are each app's pinned acts, by tool and folded operation (twinKey).
@@ -52,9 +53,9 @@ func (a pinnedAct) fault(rows map[string]tableTool, ops map[string]operationRow,
 	if as.class.rank() < ClassIrreversible.rank() {
 		return "names a tool that raises nothing"
 	}
-	for k := range a.UnlessFixed {
-		if k == "" || k != strings.TrimSpace(k) {
-			return "names a flag that isn't one"
+	for k, v := range a.UnlessFixed {
+		if k == "" || k != argName(k) || v == "" {
+			return "rests on an argument that isn't one, or on no value"
 		}
 	}
 	return ""
@@ -75,29 +76,29 @@ func actClass(t ClassedTool) (Class, bool) {
 	return tt.class, ok
 }
 
-// holds says whether the connection holds every flag at its value.
-func (t ClassedTool) holds(flags map[string]bool) bool {
-	for flag, want := range flags {
-		if got, ok := t.Held[flag]; !ok || got != want {
+// holds says whether the connection holds every one of args at its value.
+func (t ClassedTool) holds(args map[string]string) bool {
+	for name, want := range args {
+		if got, ok := t.Held[name]; !ok || got != want {
 			return false
 		}
 	}
 	return true
 }
 
-// heldFlags are the yes-or-no arguments t's connection fixes, by name, where
+// heldArgs are the arguments t's connection fixes at a text, by name, where
 // that value is all the vendor can be sent for them: KIFF sends it on every
 // call and refuses a call that names it (withFixed), and nothing else t takes
 // names it at any depth, under any spelling. An input that takes arguments it
 // doesn't name, or that can't be read, holds none.
-func (t Tool) heldFlags() map[string]bool {
+func (t Tool) heldArgs() map[string]string {
 	fixed, err := t.fixedArgs()
 	if err != nil {
 		return nil
 	}
-	var held map[string]bool
+	var held map[string]string
 	for name, v := range fixed {
-		value, ok := v.(bool)
+		value, ok := v.(string)
 		if !ok || name != argName(name) {
 			continue
 		}
@@ -119,7 +120,7 @@ func (t Tool) heldFlags() map[string]bool {
 			continue
 		}
 		if held == nil {
-			held = map[string]bool{}
+			held = map[string]string{}
 		}
 		held[name] = value
 	}
