@@ -14,7 +14,7 @@ func TestCoachsToolsAreWordedWholeOrNotAtAll(t *testing.T) {
 		if !ok || c.Line == "" {
 			t.Errorf("%s: no line", lang)
 		}
-		if lang != EN && c.Line == coachTools[EN].Line {
+		if lang != EN && (c.Line == coachTools[EN].Line || c.Each == coachTools[EN].Each) {
 			t.Errorf("%s reads English", lang)
 		}
 		for _, g := range contract.CoachWithJob() {

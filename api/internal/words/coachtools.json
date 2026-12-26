@@ -1,6 +1,7 @@
 {
  "ar": {
   "line": "يمكن لـ Coach رؤية الـ tafs الخاصة بك وفحصها وصياغة تغييرات عليها. ولأي شيء آخر، يسألك أولًا.",
+  "each": "كل أداة وحدودها",
   "tools": {
    "tafs_state": {
     "name": "رؤية الـ tafs الخاصة بك",
@@ -58,6 +59,7 @@
  },
  "bg": {
   "line": "Coach може да вижда вашите tafs, да ги проверява и да съставя промени. За всичко друго първо ви пита.",
+  "each": "Всеки инструмент и неговите ограничения",
   "tools": {
    "tafs_state": {
     "name": "Вижте вашите tafs",
@@ -115,6 +117,7 @@
  },
  "cs": {
   "line": "Coach může zobrazit vaše tafy, kontrolovat je a navrhovat změny. Na vše ostatní se vás nejdřív zeptá.",
+  "each": "Každý nástroj a jeho limity",
   "tools": {
    "tafs_state": {
     "name": "Zobrazit vaše tafy",
@@ -172,6 +175,7 @@
  },
  "de": {
   "line": "Coach kann deine tafs sehen, sie prüfen und Änderungen entwerfen. Für alles andere fragt er dich vorher.",
+  "each": "Jedes Werkzeug und seine Limits",
   "tools": {
    "tafs_state": {
     "name": "Deine tafs sehen",
@@ -229,6 +233,7 @@
  },
  "en": {
   "line": "Coach can see your tafs, check them and draft changes. Anything more, it asks you first.",
+  "each": "Each tool and its limits",
   "tools": {
    "tafs_state": {
     "name": "See your tafs",
@@ -286,6 +291,7 @@
  },
  "es": {
   "line": "Coach puede ver tus tafs, revisarlos y redactar cambios. Para cualquier otra cosa, te pregunta antes.",
+  "each": "Cada herramienta y sus límites",
   "tools": {
    "tafs_state": {
     "name": "Ver tus tafs",
@@ -343,6 +349,7 @@
  },
  "et": {
   "line": "Coach saab vaadata sinu tafe, neid kontrollida ja muudatusi koostada. Kõige muu kohta küsib ta enne sinult.",
+  "each": "Iga tööriist ja selle piirid",
   "tools": {
    "tafs_state": {
     "name": "Vaata oma tafe",
@@ -400,6 +407,7 @@
  },
  "fr": {
   "line": "Coach peut voir vos tafs, les vérifier et rédiger des modifications. Pour tout le reste, il vous demande d'abord.",
+  "each": "Chaque outil et ses limites",
   "tools": {
    "tafs_state": {
     "name": "Voir vos tafs",
@@ -457,6 +465,7 @@
  },
  "he": {
   "line": "Coach יכול לראות את ה-tafs שלך, לבדוק אותם ולנסח שינויים. לכל דבר נוסף הוא שואל אותך קודם.",
+  "each": "כל כלי והמגבלות שלו",
   "tools": {
    "tafs_state": {
     "name": "הצגת ה-tafs שלך",
@@ -514,6 +523,7 @@
  },
  "hr": {
   "line": "Coach može vidjeti vaše tafove, provjeravati ih i sastavljati promjene. Za sve ostalo prvo pita vas.",
+  "each": "Svaki alat i njegova ograničenja",
   "tools": {
    "tafs_state": {
     "name": "Pogledati vaše tafove",
@@ -571,6 +581,7 @@
  },
  "hu": {
   "line": "Coach láthatja a tafjaidat, ellenőrizheti őket, és módosításokat fogalmazhat meg. Minden másnál előbb megkérdez téged.",
+  "each": "Minden eszköz és a korlátai",
   "tools": {
    "tafs_state": {
     "name": "A tafjaid megtekintése",
@@ -628,6 +639,7 @@
  },
  "id": {
   "line": "Coach dapat melihat taf Anda, memeriksanya, dan menyusun perubahan. Untuk hal lainnya, Coach bertanya kepada Anda dulu.",
+  "each": "Setiap alat dan batasnya",
   "tools": {
    "tafs_state": {
     "name": "Lihat taf Anda",
@@ -685,6 +697,7 @@
  },
  "it": {
   "line": "Coach può vedere i tuoi tafs, controllarli e scrivere modifiche. Per tutto il resto, ti chiede prima.",
+  "each": "Ogni strumento e i suoi limiti",
   "tools": {
    "tafs_state": {
     "name": "Vedere i tuoi tafs",
@@ -742,6 +755,7 @@
  },
  "ja": {
   "line": "Coachは、あなたのtafsを見て、確認し、変更の下書きを作成できます。それ以外のことは、先にあなたに確認します。",
+  "each": "各ツールとその上限",
   "tools": {
    "tafs_state": {
     "name": "tafsを見る",
@@ -799,6 +813,7 @@
  },
  "ko": {
   "line": "Coach는 내 tafs를 보고, 확인하고, 변경 초안을 작성할 수 있습니다. 그 밖의 일은 먼저 물어봅니다.",
+  "each": "각 도구와 한도",
   "tools": {
    "tafs_state": {
     "name": "내 tafs 보기",
@@ -856,6 +871,7 @@
  },
  "lt": {
   "line": "Coach gali matyti jūsų taf, juos tikrinti ir rengti pakeitimus. Dėl viso kito pirmiausia klausia jūsų.",
+  "each": "Kiekvienas įrankis ir jo ribos",
   "tools": {
    "tafs_state": {
     "name": "Žiūrėti jūsų taf",
@@ -913,6 +929,7 @@
  },
  "lv": {
   "line": "Coach var skatīt tavus taf, pārbaudīt tos un sagatavot izmaiņas. Par visu pārējo vispirms jautā tev.",
+  "each": "Katrs rīks un tā ierobežojumi",
   "tools": {
    "tafs_state": {
     "name": "Skatīt tavus taf",
@@ -970,6 +987,7 @@
  },
  "nl": {
   "line": "Coach kan je tafs zien, ze controleren en wijzigingen opstellen. Voor al het andere vraagt hij het je eerst.",
+  "each": "Elke tool en zijn limieten",
   "tools": {
    "tafs_state": {
     "name": "Je tafs zien",
@@ -1027,6 +1045,7 @@
  },
  "pl": {
   "line": "Coach może zobaczyć Twoje tafy, sprawdzać je i szkicować zmiany. O wszystko inne najpierw Cię zapyta.",
+  "each": "Każde narzędzie i jego limity",
   "tools": {
    "tafs_state": {
     "name": "Zobacz swoje tafy",
@@ -1084,6 +1103,7 @@
  },
  "pt": {
   "line": "O Coach pode ver os seus tafs, verificá-los e redigir alterações. Para tudo o resto, pergunta-lhe primeiro.",
+  "each": "Cada ferramenta e os seus limites",
   "tools": {
    "tafs_state": {
     "name": "Ver os seus tafs",
@@ -1141,6 +1161,7 @@
  },
  "pt-BR": {
   "line": "O Coach pode ver seus tafs, verificá-los e redigir alterações. Para todo o resto, ele pergunta a você primeiro.",
+  "each": "Cada ferramenta e seus limites",
   "tools": {
    "tafs_state": {
     "name": "Ver seus tafs",
@@ -1198,6 +1219,7 @@
  },
  "ro": {
   "line": "Coach poate vedea tafurile dvs., le poate verifica și poate redacta schimbări. Pentru orice altceva, vă întreabă mai întâi.",
+  "each": "Fiecare instrument și limitele lui",
   "tools": {
    "tafs_state": {
     "name": "Vedeți tafurile dvs.",
@@ -1255,6 +1277,7 @@
  },
  "sk": {
   "line": "Coach môže zobraziť vaše tafy, kontrolovať ich a navrhovať zmeny. Na všetko ostatné sa vás najprv opýta.",
+  "each": "Každý nástroj a jeho limity",
   "tools": {
    "tafs_state": {
     "name": "Zobraziť vaše tafy",
@@ -1312,6 +1335,7 @@
  },
  "sl": {
   "line": "Coach lahko vidi tvoje tafe, jih preverja in pripravlja spremembe. Za vse drugo te najprej vpraša.",
+  "each": "Vsako orodje in njegove omejitve",
   "tools": {
    "tafs_state": {
     "name": "Poglej svoje tafe",
@@ -1369,6 +1393,7 @@
  },
  "th": {
   "line": "Coach ดู taf ของคุณ ตรวจสอบ และร่างการเปลี่ยนแปลงได้ นอกเหนือจากนี้จะถามคุณก่อน",
+  "each": "แต่ละเครื่องมือและขีดจำกัดของมัน",
   "tools": {
    "tafs_state": {
     "name": "ดู taf ของคุณ",
@@ -1426,6 +1451,7 @@
  },
  "tr": {
   "line": "Coach taf'larınızı görebilir, kontrol edebilir ve değişiklik taslakları yazabilir. Bunun dışındaki her şeyi önce size sorar.",
+  "each": "Her araç ve sınırları",
   "tools": {
    "tafs_state": {
     "name": "Taf'larınızı görün",
@@ -1483,6 +1509,7 @@
  },
  "ur": {
   "line": "Coach آپ کے tafs دیکھ سکتا ہے، انہیں چیک کر سکتا ہے اور تبدیلیوں کے مسودے بنا سکتا ہے۔ اس کے علاوہ ہر کام کے لیے پہلے آپ سے پوچھتا ہے۔",
+  "each": "ہر ٹول اور اس کی حدیں",
   "tools": {
    "tafs_state": {
     "name": "اپنے tafs دیکھیں",
@@ -1540,6 +1567,7 @@
  },
  "vi": {
   "line": "Coach có thể xem các taf của bạn, kiểm tra chúng và soạn các thay đổi. Mọi việc khác, Coach hỏi bạn trước.",
+  "each": "Từng công cụ và giới hạn của nó",
   "tools": {
    "tafs_state": {
     "name": "Xem các taf của bạn",
