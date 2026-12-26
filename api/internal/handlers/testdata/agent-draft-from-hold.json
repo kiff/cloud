@@ -54,7 +54,8 @@
                   "scale": 2,
                   "unit": "EUR"
                 }
-              ]
+              ],
+              "title": "refund"
             }
           ],
           "hold_expiry_seconds": 600,
@@ -86,7 +87,8 @@
                 "scale": 2,
                 "unit": "EUR"
               }
-            ]
+            ],
+            "title": "refund"
           }
         ],
         "id": "rae-refund",

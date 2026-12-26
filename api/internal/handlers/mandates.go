@@ -20,6 +20,7 @@ import (
 	"github.com/kiff/cloud/api/internal/agents"
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
@@ -297,7 +298,7 @@ func (h *MandatesHandler) counted(r *http.Request, tenantID string, profiles map
 }
 
 // toolTitles is the account's tool titles, best effort: none when they
-// can't be read, and the grants then show only their action.
+// can't be read, and each is then said by its action in words.
 func (h *MandatesHandler) toolTitles(r *http.Request, tenantID string) map[string]string {
 	var m map[string]string
 	if h.titles != nil {
@@ -321,11 +322,12 @@ func (h *MandatesHandler) toolTitles(r *http.Request, tenantID string) map[strin
 	return m
 }
 
-// withTitles adds "title" to each grant whose action is a tool with one.
+// withTitles adds "title" to each grant: its tool's title, or where it has none, or the titles can't be read, its action in
+// words, as the Card's own lines say it. So no reader of a Card has a raw name to show.
 func withTitles(grants []map[string]any, titles map[string]string) {
 	for _, g := range grants {
-		if a, _ := g["action"].(string); titles[a] != "" {
-			g["title"] = titles[a]
+		if a, _ := g["action"].(string); a != "" {
+			g["title"] = cardwords.Name(a, titles[a])
 		}
 	}
 }
