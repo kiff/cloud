@@ -1936,7 +1936,7 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 			}
 		}
 		// The same call, held to what its first try was held to, and told to KIFF with the same currency.
-		if out, ended, err := a.withCurrency(ctx, t, in, params, []invocation.State{invocation.StateHeld}); ended || err != nil {
+		if out, ended, err := a.withCurrency(ctx, t, in, maps.Clone(params), []invocation.State{invocation.StateHeld}); ended || err != nil {
 			return out, err
 		}
 		// Ask again: the answer is the owner's, once they have given it.
