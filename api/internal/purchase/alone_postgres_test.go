@@ -50,6 +50,66 @@ func TestTheFirstPurchaseAtAShopAsks(t *testing.T) {
 	}
 }
 
+// Invariant: a Card never buys by itself what its account may have bought already: a pay with no known end holds the same things at the same shop until somebody says what became of it
+// Category: money
+// Attack: 25 hours later, under the figure, the same things from the same shop: at another price, on another cart's address, in another order, by another Card
+// Refused: each asks; other things, another shop, another account's, and a pay that ended either way, don't
+func TestAPayWithNoKnownEndHoldsTheSamePurchase(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	limits := Limits{AloneUpTo: 1000000}
+	pens, paper := Line{Name: "Pens", Quantity: 2, Amount: 400}, Line{Name: "Paper", Quantity: 1, Amount: 700}
+	first := newCase(t, "pc_first")
+	first.Lines = []Line{pens, paper}
+	first.Price.Lines = 1100
+	first.Price.Total = first.Price.Lines + first.Price.Shipping + first.Price.Tax
+	first.Price.Max = max(first.Price.Max, first.Price.Total)
+	boughtFrom(t, s, "pc_known", first.Tenant, first.Merchant.Site)
+	open(t, s, first)
+	ends := func(state string) {
+		t.Helper()
+		if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET state = $2, updated_at = now() - interval '25 hours' WHERE case_id = $1`, first.CaseID, state); err != nil {
+			t.Fatal(err)
+		}
+	}
+	again := func(change func(*Case)) error {
+		c := first
+		c.CaseID, c.Lines = "pc_again", append([]Line(nil), first.Lines...)
+		change(&c)
+		return s.Alone(ctx, c, limits)
+	}
+	same := map[string]func(*Case){
+		"as it was":        func(*Case) {},
+		"at another price": func(c *Case) { c.Lines[0].Amount, c.Price.Total = 500, c.Price.Total+100 },
+		"in another order": func(c *Case) { c.Lines[0], c.Lines[1] = c.Lines[1], c.Lines[0] },
+		"by another Card":  func(c *Case) { c.Card.ID = "card-other" },
+	}
+	other := map[string]func(*Case){
+		"one more of them": func(c *Case) { c.Lines[0].Quantity++ },
+		"only one of them": func(c *Case) { c.Lines = c.Lines[:1] },
+		"something else":   func(c *Case) { c.Lines[0].Name = "Ink" },
+	}
+	for _, state := range []string{StateExecuting, StateUnknown} {
+		ends(state)
+		for name, change := range same {
+			if err := again(change); !errors.Is(err, ErrOutsideLimits) {
+				t.Errorf("%s, %s: %v, want its owner asked", state, name, err)
+			}
+		}
+		for name, change := range other {
+			if err := again(change); err != nil {
+				t.Errorf("%s, %s: %v, want it decided", state, name, err)
+			}
+		}
+	}
+	for _, state := range []string{StateDone, StateNotBought, StateRefused, StateExpired} {
+		ends(state)
+		if err := again(func(*Case) {}); err != nil {
+			t.Errorf("after one that ended %s: %v", state, err)
+		}
+	}
+}
+
 // Invariant: a Card decides by itself up to the figure its owner signed, and one over it waits for them
 // Category: money
 // Attack: a purchase of one cent more than its figure, at a shop bought from before and inside every other limit

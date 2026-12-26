@@ -2,6 +2,7 @@ package purchase
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -53,4 +54,30 @@ func (s *Store) boughtFromBefore(ctx context.Context, q Querier, c Case) error {
 		return fmt.Errorf("%w: the first purchase at this shop is its owner's", ErrOutsideLimits)
 	}
 	return nil
+}
+
+// unsettledBefore is when the account last paid for the same things at c's shop with no known end: a pay that was begun, and that
+// nobody has yet said was ordered or wasn't. It may be a purchase made, so another of the same is its owner's to decide, however
+// long ago it was: time says nothing of it. The same things are the same names, as many times, whatever they cost now, whatever
+// address the shop gives this cart, and whichever Card or agent bought them. nil is none.
+func (s *Store) unsettledBefore(ctx context.Context, q Querier, c Case) (*time.Time, error) {
+	type thing struct {
+		Name     string `json:"name"`
+		Quantity int    `json:"quantity"`
+	}
+	things := make([]thing, 0, len(c.Lines))
+	for _, l := range c.Lines {
+		things = append(things, thing{l.Name, l.Quantity})
+	}
+	asked, err := json.Marshal(things)
+	if err != nil {
+		return nil, err
+	}
+	var at *time.Time
+	err = q.QueryRow(ctx, `SELECT max(coalesce(k.pay_submitted_at, k.decided_at, k.updated_at)) FROM purchase.cases k
+		WHERE k.tenant_id = $1 AND lower(k.body->'merchant'->>'site') = $2 AND k.livemode = $3 AND k.state IN ('executing', 'unknown') AND k.case_id <> $4
+		  AND (SELECT jsonb_agg(jsonb_build_object('name', l->'name', 'quantity', l->'quantity') ORDER BY l->>'name', l->>'quantity') FROM jsonb_array_elements(k.body->'lines') l)
+		    = (SELECT jsonb_agg(l ORDER BY l->>'name', l->>'quantity') FROM jsonb_array_elements($5::jsonb) l)`,
+		c.Tenant, strings.ToLower(strings.TrimSpace(c.Merchant.Site)), s.Live, c.CaseID, string(asked)).Scan(&at)
+	return at, err
 }
