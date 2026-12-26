@@ -275,10 +275,10 @@ func TestTheOwnersAnswerOnTwoBuyingGrantsTakesTheNarrowestLimits(t *testing.T) {
 	store := mandate.NewMemoryStore()
 	card := spendMandateForPurchase(row.Case.Card.ID)
 	card.Grants[0].Purchase = &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerPurchase: 5000, PerDay: 20000, PerDayCount: 5,
-		Categories: []string{"stationery_office_supplies_printing_and_writing_paper", "book_stores"}}
+		Categories: []string{"stationary_office_supplies_printing_and_writing_paper", "book_stores"}}
 	card.Grants = append(card.Grants, mandate.Grant{Action: "issue_card_2", Opens: []mandate.Opening{{Class: "money"}},
 		Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerPurchase: 500, PerHour: 2, PerDayCount: 3,
-			Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}},
+			Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}},
 		mandate.Grant{Action: "issue_card_usd", Opens: []mandate.Opening{{Class: "money"}},
 			Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "USD", PerPurchase: 1, Categories: []string{"book_stores"}}})
 	if err := store.Issue(ctx, card, "owner"); err != nil {
@@ -291,7 +291,7 @@ func TestTheOwnersAnswerOnTwoBuyingGrantsTakesTheNarrowestLimits(t *testing.T) {
 	}
 	l := f.decided.Limits
 	if l.PerPurchase != 500 || l.PerDay != 20000 || l.PerHourCount != 2 || l.PerDayCount != 3 ||
-		len(l.Categories) != 1 || l.Categories[0] != "stationery_office_supplies_printing_and_writing_paper" {
+		len(l.Categories) != 1 || l.Categories[0] != "stationary_office_supplies_printing_and_writing_paper" {
 		t.Fatalf("the owner's approval checked against %+v", l)
 	}
 }
@@ -343,7 +343,7 @@ func spendMandateForPurchase(id string) mandate.Mandate {
 	return mandate.Mandate{ID: id, TenantID: "t_acme", Subject: "agent://agt_supplies", Domain: "gateway", Environment: "prod",
 		Grants: []mandate.Grant{{Action: "issue_card", Opens: []mandate.Opening{{Class: "money"}},
 			Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerDay: 20000,
-				Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}}},
+				Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}}},
 		ValidFrom: time.Now().Add(-time.Hour), ValidUntil: time.Now().Add(time.Hour)}
 }
 

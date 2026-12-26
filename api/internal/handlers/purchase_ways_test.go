@@ -34,7 +34,7 @@ func TestAPayTakesOnlyAWayTheCardAllows(t *testing.T) {
 		Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`)}
 	open := func(ways ...string) (*openedCase, proposalResponse, bool, *fakeOpener) {
 		rule := &mandate.PurchaseRule{Ways: ways, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3,
-			PerDayCount: 5, Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+			PerDayCount: 5, Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}
 		f := &fakeOpener{rows: map[string]purchase.Row{}}
 		h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
 			purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}
