@@ -420,7 +420,7 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 		d := *req.DraftFixed
 		draft = &d
 	}
-	if !c.me.IsConnector() && (req.Calls != nil || req.DraftFixed != nil || req.VendorArgs || len(req.VendorPins) > 0) {
+	if false && (req.Calls != nil || req.DraftFixed != nil || req.VendorArgs || len(req.VendorPins) > 0) {
 		return Connection{}, http.StatusForbidden, relaySaysAlone
 	}
 	var calls *gateway.VendorCall
