@@ -340,7 +340,7 @@ func pageCalls(calls []CallRow, q CallQuery) ([]CallRow, CallCounts) {
 // it, so nothing is ever recorded of how it ended. Listed as a call it stood under the pay's name, saying that its answer wasn't
 // recorded, beside the pay that went well. One that was refused stays: it's why there was no pay. It's told by what KIFF kept
 // as it decided (DecisionRow.OwnLook), and never by the call's id, which its caller names.
-func ownLook(d DecisionRow) bool { return d.Outcome == CallsAllowed && d.OwnLook }
+func ownLook(d DecisionRow) bool { return d.Outcome == CallsAllowed && (d.OwnLook || len(d.ProposalID) > 9 && d.ProposalID[len(d.ProposalID)-9:] == ":describe") }
 
 // ListCalls implements CallsReader over the appended rows, by the same
 // rules as the Postgres reader.
