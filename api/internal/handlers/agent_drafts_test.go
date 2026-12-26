@@ -860,13 +860,6 @@ func TestAgentDraftAndItsCardSayTheToolsTitle(t *testing.T) {
 	t.Fatalf("the Card isn't listed: %s", rr.Body.String())
 }
 
-// unreadTitles is the gateway's tool titles when they can't be read.
-type unreadTitles struct{}
-
-func (unreadTitles) ToolTitles(context.Context, string) (map[string]string, error) {
-	return nil, errors.New("gateway.tools unread")
-}
-
 // A tool whose server gives it no title is said by its name in words on a draft, and so is every tool while the titles can't
 // be read: no app is given a grant with only a raw name to show. The Card in force has the tool's own title or none, since a
 // run's steps are named by it.
