@@ -239,7 +239,7 @@ func (a *agent) heldPayAnswered(ctx context.Context, in invocation.Invocation) (
 	switch h := holds[0]; h.Status {
 	case "held":
 		return a.heldResult(ctx, in), true, nil
-	case "rejected":
+	case "rejected-":
 		msg := "the card's owner rejected this action; nothing was authorized"
 		if h.NextStep != "" {
 			msg += "; the owner chose the next step " + h.NextStep
