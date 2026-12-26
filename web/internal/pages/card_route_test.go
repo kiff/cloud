@@ -102,7 +102,7 @@ func TestTheSettingsTabSaysHowLongAHeldCallWaitsOnceInKIFFsLines(t *testing.T) {
 		}
 		return settingsRow{}, false
 	}
-	asks := apiclient.Mandate{ID: "m", OnExceed: "owner", HoldExpirySeconds: 3600, Lines: []string{"If you don't answer within 1 hour, nothing is done"}}
+	asks := apiclient.Mandate{ID: "m", OnExceed: "owner", HoldExpirySeconds: 3600, Lines: []string{"If you don't answer within 1 hour, nothing is done."}}
 	r, ok := row(asks)
 	if !ok || r.Value != "Change" || r.Href == "" {
 		t.Errorf("asking Card: %+v (found %v), want the way in, Change, with no value of its own", r, ok)

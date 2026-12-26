@@ -37,9 +37,9 @@ func init() {
 				unit = "minut"
 			}
 			if n == 1 {
-				return "Jeśli nie odpowiesz w ciągu 1 minuty, nic się nie dzieje"
+				return "Jeśli nie odpowiesz w ciągu 1 minuty, nic się nie dzieje."
 			}
-			return "Jeśli nie odpowiesz w ciągu " + pl.Count(n) + " " + unit + ", nic się nie dzieje"
+			return "Jeśli nie odpowiesz w ciągu " + pl.Count(n) + " " + unit + ", nic się nie dzieje."
 		},
 		NoAnswerHours: func(n int64) string {
 			unit := "godzin"
@@ -47,9 +47,9 @@ func init() {
 				unit = "godzin"
 			}
 			if n == 1 {
-				return "Jeśli nie odpowiesz w ciągu 1 godziny, nic się nie dzieje"
+				return "Jeśli nie odpowiesz w ciągu 1 godziny, nic się nie dzieje."
 			}
-			return "Jeśli nie odpowiesz w ciągu " + pl.Count(n) + " " + unit + ", nic się nie dzieje"
+			return "Jeśli nie odpowiesz w ciągu " + pl.Count(n) + " " + unit + ", nic się nie dzieje."
 		},
 		NoAnswerDays: func(n int64) string {
 			unit := "dni"
@@ -57,9 +57,9 @@ func init() {
 				unit = "dni"
 			}
 			if n == 1 {
-				return "Jeśli nie odpowiesz w ciągu 1 dnia, nic się nie dzieje"
+				return "Jeśli nie odpowiesz w ciągu 1 dnia, nic się nie dzieje."
 			}
-			return "Jeśli nie odpowiesz w ciągu " + pl.Count(n) + " " + unit + ", nic się nie dzieje"
+			return "Jeśli nie odpowiesz w ciągu " + pl.Count(n) + " " + unit + ", nic się nie dzieje."
 		},
 		GroupGoesAhead:       "działa bez pytania",
 		GroupAsksFirst:       "najpierw pyta Ciebie",
