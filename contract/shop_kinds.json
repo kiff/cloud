@@ -1,0 +1,170 @@
+[
+ {
+  "code": "stationery_stores_office_and_school_supply_stores",
+  "en": "stationery shops"
+ },
+ {
+  "code": "stationary_office_supplies_printing_and_writing_paper",
+  "en": "office supply and paper shops"
+ },
+ {
+  "code": "book_stores",
+  "en": "bookshops"
+ },
+ {
+  "code": "electronics_stores",
+  "en": "electronics shops"
+ },
+ {
+  "code": "grocery_stores_supermarkets",
+  "en": "grocery shops and supermarkets"
+ },
+ {
+  "code": "department_stores",
+  "en": "department stores"
+ },
+ {
+  "code": "discount_stores",
+  "en": "discount shops"
+ },
+ {
+  "code": "variety_stores",
+  "en": "shops that sell a bit of everything"
+ },
+ {
+  "code": "miscellaneous_general_merchandise",
+  "en": "general shops"
+ },
+ {
+  "code": "miscellaneous_specialty_retail",
+  "en": "other specialist shops"
+ },
+ {
+  "code": "direct_marketing_catalog_merchant",
+  "en": "online and mail-order shops"
+ },
+ {
+  "code": "direct_marketing_combination_catalog_and_retail_merchant",
+  "en": "shops that also sell online or by mail order"
+ },
+ {
+  "code": "direct_marketing_other",
+  "en": "other shops that sell from a distance"
+ },
+ {
+  "code": "computers_peripherals_and_software",
+  "en": "computer suppliers"
+ },
+ {
+  "code": "computer_software_stores",
+  "en": "computer and software shops"
+ },
+ {
+  "code": "camera_and_photographic_supply_stores",
+  "en": "camera shops"
+ },
+ {
+  "code": "household_appliance_stores",
+  "en": "household appliance shops"
+ },
+ {
+  "code": "furniture_home_furnishings_and_equipment_stores_except_appliances",
+  "en": "furniture and home shops"
+ },
+ {
+  "code": "miscellaneous_home_furnishing_specialty_stores",
+  "en": "homeware shops"
+ },
+ {
+  "code": "office_and_commercial_furniture",
+  "en": "office furniture suppliers"
+ },
+ {
+  "code": "commercial_equipment",
+  "en": "suppliers of equipment for businesses"
+ },
+ {
+  "code": "hardware_stores",
+  "en": "hardware shops"
+ },
+ {
+  "code": "home_supply_warehouse_stores",
+  "en": "DIY stores"
+ },
+ {
+  "code": "lumber_building_materials_stores",
+  "en": "timber and building material shops"
+ },
+ {
+  "code": "hardware_equipment_and_supplies",
+  "en": "tool and hardware suppliers"
+ },
+ {
+  "code": "plumbing_heating_equipment_and_supplies",
+  "en": "plumbing and heating suppliers"
+ },
+ {
+  "code": "electrical_parts_and_equipment",
+  "en": "electrical suppliers"
+ },
+ {
+  "code": "industrial_supplies",
+  "en": "industrial suppliers"
+ },
+ {
+  "code": "glass_paint_and_wallpaper_stores",
+  "en": "glass, paint and wallpaper shops"
+ },
+ {
+  "code": "nurseries_lawn_and_garden_supply_stores",
+  "en": "garden centres"
+ },
+ {
+  "code": "automotive_parts_and_accessories_stores",
+  "en": "car part shops"
+ },
+ {
+  "code": "artists_supply_and_craft_shops",
+  "en": "art and craft shops"
+ },
+ {
+  "code": "gift_card_novelty_and_souvenir_shops",
+  "en": "gift and card shops"
+ },
+ {
+  "code": "hobby_toy_and_game_shops",
+  "en": "toy and hobby shops"
+ },
+ {
+  "code": "sporting_goods_stores",
+  "en": "sports shops"
+ },
+ {
+  "code": "mens_womens_clothing_stores",
+  "en": "clothes shops"
+ },
+ {
+  "code": "shoe_stores",
+  "en": "shoe shops"
+ },
+ {
+  "code": "florists",
+  "en": "florists"
+ },
+ {
+  "code": "pet_shops_pet_food_and_supplies",
+  "en": "pet shops"
+ },
+ {
+  "code": "cosmetic_stores",
+  "en": "cosmetics shops"
+ },
+ {
+  "code": "bakeries",
+  "en": "bakeries"
+ },
+ {
+  "code": "miscellaneous_food_stores",
+  "en": "other food shops"
+ }
+]
