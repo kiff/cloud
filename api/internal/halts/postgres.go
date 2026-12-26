@@ -103,7 +103,7 @@ func (s *PostgresStore) AckPlanque(ctx context.Context, tenant, agent string, ha
 
 func (s *PostgresStore) Owed(ctx context.Context, since time.Time, limit int) ([]Halt, error) {
 	rows, err := s.pool.Query(ctx, `SELECT `+columns+` FROM cloud_meta.halts
-		 WHERE NOT halted AND resume_told_at IS NULL AND resumed_at >= $1 ORDER BY resumed_at, tenant_id, agent_id LIMIT $2`, since.UTC(), limit)
+		 WHERE resume_told_at IS NULL AND resumed_at >= $1 ORDER BY resumed_at, tenant_id, agent_id LIMIT $2`, since.UTC(), limit)
 	if err != nil {
 		return nil, fmt.Errorf("list owed resumes: %w", err)
 	}
