@@ -94,7 +94,7 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 	for i := range body.Grants {
 		g := &body.Grants[i]
 		tc, ok := classes[g.Action]
-		if len(g.Opens) > 0 || !ok || tc.Conditioned || tc.Unknown || tc.Class != mandate.ClassIrreversible {
+		if len(g.Opens) > 0 || !ok || tc.Conditioned || tc.Unknown || tc.Class != mandate.ClassIrreversible || tc.About() != "" {
 			continue
 		}
 		if len(tc.Opens) == 0 {

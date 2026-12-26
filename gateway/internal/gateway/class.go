@@ -146,6 +146,10 @@ func ClassifyBy(t ClassedTool) (Class, string) {
 	if onlyLooksAt(t) {
 		return ClassRead, ""
 	}
+	if row, ok := tableEntry(t.App, cmp.Or(t.Row, t.Name)); ok && row.about != "" && t.ReadOnly && !t.Money && !t.Destructive {
+		// Its review read whose record it answers, and that it changes nothing: a word such as salary in its name moves no money.
+		return row.class, ""
+	}
 	c, unknown := ruleClassBy(t)
 	if tc, ok := tableClass(t.App, cmp.Or(t.Row, t.Name)); ok {
 		if tc.rank() > ClassWrite.rank() {
@@ -1020,6 +1024,9 @@ type ClassTable struct {
 		// lowers a class: a row only raises, as before, so a kind read on a
 		// tool a name raises (a reviewed read of users) stays raised.
 		Kind string `json:"kind"`
+		// About says whose-record facts of a look whose answer is somebody else's (kind others_record): one or more of
+		// contract.Abouts, from the vendor's page or a real answer, which its why names.
+		About []string `json:"about"`
 		// Draft marks a row no person has checked against the vendor's
 		// reference yet (Coach's first draft of an app's table). A draft row
 		// only raises the tool's class, and counts for nothing as review: it
@@ -1222,6 +1229,8 @@ type tableTool struct {
 	// value (send_invoices: change_client_invoice_status for operation =
 	// finalize), the narrowest a Card's draft is given.
 	narrow []NarrowOpening
+	// about is what somebody else's record in its answer is about (contract.AboutValue), or "".
+	about string
 	// fixed are the table's fixed arguments for the tool (Tool.fixedArgs).
 	fixed map[string]any
 	// invoiceAsk is the table's invoice read for the tool, or nil.
@@ -1358,6 +1367,10 @@ func loadTables() {
 				tablesErr = fmt.Errorf("classes/%s: %s has class %q", e.Name(), tool.Name, tool.Class)
 				return
 			}
+			if !aboutHolds(tool.Kind, tool.Class, tool.About) {
+				tablesErr = fmt.Errorf("classes/%s: %s is kind %q as %s about %q", e.Name(), tool.Name, tool.Kind, tool.Class, tool.About)
+				return
+			}
 			if !kindHolds(tool.Kind, tool.Class, tool.HandsOut) {
 				tablesErr = fmt.Errorf("classes/%s: %s is kind %q as %s with hands_out %q", e.Name(), tool.Name, tool.Kind, tool.Class, tool.HandsOut)
 				return
@@ -1373,7 +1386,7 @@ func loadTables() {
 			if tool.Draft {
 				// A draft only raises: it carries its class, kind and
 				// hands_out, and nothing that answers or lowers a call.
-				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil || tool.Looks != nil || tool.UnlessOnly != nil || tool.WhenFixed != nil {
+				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil || tool.Looks != nil || tool.UnlessOnly != nil || tool.WhenFixed != nil || tool.About != nil {
 					tablesErr = fmt.Errorf("classes/%s: %s is a draft with more than its class", e.Name(), tool.Name)
 					return
 				}
@@ -1393,6 +1406,13 @@ func loadTables() {
 			if !handsOutHolds(tool.HandsOut, tool.Class) {
 				tablesErr = fmt.Errorf("classes/%s: %s hands out %q as %s", e.Name(), tool.Name, tool.HandsOut, tool.Class)
 				return
+			}
+			if about := contract.AboutValue(tool.About); about != "" {
+				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.UnlessOnly != nil || tool.WhenFixed != nil {
+					tablesErr = fmt.Errorf("classes/%s: %s reads somebody else's record, on conditions", e.Name(), tool.Name)
+					return
+				}
+				tt.about, tt.narrow = about, []NarrowOpening{{Argument: contract.ClassArgAbout, Value: about}}
 			}
 			if tool.Looks != nil {
 				if msg := tool.Looks.fault(tool.Class); msg != "" {
@@ -1435,6 +1455,10 @@ func loadTables() {
 				tt, ok := m[o.Name]
 				if !ok || o.Condition == nil || o.Condition.Argument == "" {
 					continue
+				}
+				if tt.about != "" || o.Condition.Argument == contract.ClassArgAbout {
+					tablesErr = fmt.Errorf("classes/%s: category %s opens %s by what KIFF alone says", e.Name(), name, o.Name)
+					return
 				}
 				tt.args = append(tt.args, o.Condition.Argument)
 				tt.narrow = append(tt.narrow, NarrowOpening{Argument: o.Condition.Argument, Value: o.Condition.Equals, Category: name})
@@ -1529,6 +1553,19 @@ func loadTables() {
 // class's name, or KindHandsOut.
 const KindHandsOut = "hands_out"
 
+// KindOthersRecord is the kind of a look whose answer is somebody else's pay, ids, bank or health (contract.Abouts): classed as
+// what starts closed, since that person never met the agent, and a look all the same.
+const KindOthersRecord = "others_record"
+
+// aboutHolds says whether a row's about agrees with its kind: said, in contract.Abouts' words, on a row that reads somebody
+// else's record, and on no other.
+func aboutHolds(kind string, class Class, about []string) bool {
+	if kind != KindOthersRecord {
+		return len(about) == 0
+	}
+	return class == ClassIrreversible && contract.AboutValue(about) != ""
+}
+
 // kindHolds says whether a row's kind agrees with its class and hands_out:
 // hands_out on a row that hands out a credential or a link, classed
 // irreversible or delete; money on a money row, which may hand out too (a
@@ -1538,6 +1575,8 @@ func kindHolds(kind string, class Class, handsOut string) bool {
 	switch kind {
 	case KindHandsOut:
 		return handsOut != "" && (class == ClassIrreversible || class == ClassDelete)
+	case KindOthersRecord:
+		return handsOut == "" && class == ClassIrreversible
 	case string(ClassMoney):
 		return class == ClassMoney
 	case string(ClassRead), string(ClassWrite), string(ClassIrreversible), string(ClassDelete):
@@ -1914,6 +1953,9 @@ func (t Tool) callClassBy(callArgs map[string]any, marks map[string]string) (Cla
 	tt, ok := tableEntry(t.App, t.rowName())
 	if !ok {
 		return c, nil, by
+	}
+	if tt.about != "" {
+		return c, map[string]string{contract.ClassArgAbout: tt.about}, by
 	}
 	if t.sheds() {
 		if t.onlySends(callArgs) {

@@ -121,6 +121,13 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 func toolGate(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) gateView {
 	class, provedBy := gateClassOf(tc, g.Kind)
 	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc.Amount)}
+	// A look at somebody else's record asks until its own opening is signed, and runs then like any look (mandate.Opened).
+	if about := tc.About(); about != "" {
+		v.gate = gateAsks
+		if g.OpensLook(about) {
+			v.gate = gateNone
+		}
+	}
 	pay := mandate.Amount{Arg: tc.Amount, Unit: tc.AmountUnit}
 	if class == mandate.ClassMoney && (v.gate == gateAsks || v.gate == gateLimits) {
 		switch {
@@ -185,6 +192,9 @@ func toolGate(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, besi
 	// what the others get. With no word from the gateway yet, KIFF can't say
 	// which, unless both are the same.
 	access := accessGate(g, class)
+	if tc.About() != "" {
+		access = v.gate // it hands out nothing
+	}
 	switch {
 	case access == v.gate:
 	case tc.HandsOut && tc.HandsOutEvery:

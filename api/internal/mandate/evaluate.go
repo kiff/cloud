@@ -446,7 +446,7 @@ func Evaluate(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, 
 	// for this action, before anything is counted.
 	if req.K4 && GatedClass(req.Class) {
 		for _, m := range covering {
-			if !Opened(m, req) {
+			if !Opened(m, req) && !(req.othersRecord() && req.OwnerAsk != "") {
 				return Decision{Outcome: OutcomeCategoryClosed, MandateID: m.ID,
 					Reason: fmt.Sprintf("this Card doesn't open %s calls for %s", req.Class, req.Action)}, nil
 			}
@@ -671,14 +671,15 @@ const ClassByUnproved = "unproved"
 // CountedOpening reports whether every Card of ms that covers req and is in
 // force opened req's class for it (Opened) and holds a count total of the owner's above 0 for the whole Card (never
 // KIFF's own ceiling): the owner chose how
-// many of these calls run on their own. No covering Card is false.
+// many of these calls run on their own. No covering Card is false. A look at somebody else's record needs no count: what its
+// owner opened is what it reads (othersRecord), and it runs then like any look.
 func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 	n := 0
 	for _, m := range ms {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
 		}
-		if !Opened(m, req) || !m.OwnerCountsFor(req.Action) {
+		if !Opened(m, req) || !req.othersRecord() && !m.OwnerCountsFor(req.Action) {
 			return false
 		}
 		n++
@@ -868,6 +869,13 @@ func carriesAmount(req Request, param string) bool {
 	return found
 }
 
+// othersRecord says the call looks at somebody else's pay, ids, bank or health, as the gateway says of its tool's row
+// (contract.ClassArgAbout). It asks until a Card opens it by what it reads, whole: an opening of the class whole says nothing of
+// whose record is read, so it opens none.
+func (r Request) othersRecord() bool {
+	return r.Class == ClassIrreversible && r.ClassArgs[contract.ClassArgAbout] != ""
+}
+
 // cardsAnswer says whether req's Cards answer its class in place of its
 // owner: an irreversible K4 call every covering Card opened and counts
 // (CountedOpening), or a money K4 call every covering Card opened and bounds
@@ -972,6 +980,7 @@ func WithOwnAsk(req Request, unlessCounted bool) Request {
 }
 
 func Opened(m Mandate, req Request) bool {
+	about := req.othersRecord()
 	for _, g := range m.Grants {
 		if g.Action != req.Action {
 			continue
@@ -980,7 +989,7 @@ func Opened(m Mandate, req Request) bool {
 			if o.Class != req.Class {
 				continue
 			}
-			if o.Argument == "" {
+			if o.Argument == "" && !about {
 				return true
 			}
 			if v, ok := req.ClassArgs[o.Argument]; ok && v == o.Value {

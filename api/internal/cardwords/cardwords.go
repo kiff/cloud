@@ -14,6 +14,7 @@ package cardwords
 
 import (
 	"fmt"
+	"github.com/kiff/cloud/contract"
 	"math"
 	"regexp"
 	"slices"
@@ -862,6 +863,13 @@ func Escaped(v string) string {
 // only when its argument has its value when the opening names one. A class
 // with no words is an error, never a guessed line.
 func openingLine(o Opening, w *words.Words) (string, error) {
+	if o.Class == mandate.ClassIrreversible && o.Argument == contract.ClassArgAbout {
+		// It undoes nothing: what's opened is whose record is read, and what of it.
+		if line := w.OthersRecord(o.Value); line != "" {
+			return line, nil
+		}
+		return "", fmt.Errorf("a look at somebody else's record about %q, which KIFF has no words for", o.Value)
+	}
 	var line string
 	switch o.Class {
 	case mandate.ClassMoney:

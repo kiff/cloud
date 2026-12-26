@@ -324,6 +324,10 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			if line := w.HeldFormSentTo(e.Request.FormTo, e.Request.FormFrom); line != "" {
 				return line
 			}
+			// A look at somebody else's record says whose and what, and never that it can't be undone.
+			if line := w.OthersRecord(e.Request.ClassArgs[contract.ClassArgAbout]); line != "" && e.Request.Class == mandate.ClassIrreversible {
+				return line
+			}
 			// A read that asks every call for what its answer hands out says
 			// so (Request.EachCallWhy), and never that it moves money: it's
 			// set only on a read, so no money line below can apply. In a
