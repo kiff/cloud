@@ -49,6 +49,26 @@ func withCallFacts(ctx context.Context, spec domain.Spec, prop kiffproposal.Acti
 	return context.WithValue(ctx, callFactsKey{}, facts)
 }
 
+// withNoRoom keeps, in the record of an approved call that found no room, each total that had none: codes and figures, so
+// which one it was can be read afterwards. The values a call named are left out.
+func withNoRoom(ctx context.Context, bs []mandate.Breach) context.Context {
+	facts, none := map[string]any{}, make([]map[string]any, 0, len(bs))
+	for k, v := range callFactsFrom(ctx) {
+		facts[k] = v
+	}
+	for _, b := range bs {
+		row := map[string]any{"mandate_id": b.MandateID, "outcome": string(b.Outcome), "quantity": b.Quantity.Key(), "limit": b.Limit, "used": b.Used, "draw": b.Draw}
+		for k, v := range map[string]string{"window": string(b.Window), "measure": string(b.Measure), "owner_ask": b.OwnerAsk} {
+			if v != "" {
+				row[k] = v
+			}
+		}
+		none = append(none, row)
+	}
+	facts["no_room"] = none
+	return context.WithValue(ctx, callFactsKey{}, facts)
+}
+
 func callFactsFrom(ctx context.Context) map[string]any {
 	f, _ := ctx.Value(callFactsKey{}).(map[string]any)
 	return f
