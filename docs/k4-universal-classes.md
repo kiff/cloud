@@ -693,6 +693,15 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     a site's own search box still go ahead (a write), and a fill with no mark keeps its class. Held by
     `TestACallCarryingARecordAsksEveryCall` and, through the gateway, permitGate and decide,
     `TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts`.
+  - **A step whose form goes to another site says which.** Where planque's own `browse_act` names a step's form by its
+    host alone (`form: {"host": "https://pay.example"}`, that one key), and that host isn't the call's own, the gateway
+    sends the two sites as `kiff_form_to` and `kiff_form_from`. apps/api reads them only on the gateway's signed call
+    (`takeClass`) and keeps them on the request for display (`FormTo`, `FormFrom`), never in its fingerprint, and the
+    hold then says where the form goes. It decides nothing: the step waits exactly as it does without it. A host that
+    couldn't be read (`""`), a mark with any other key, or the same key from any other tool sends neither, and so does a
+    call that sends two forms and doesn't name one and the same other site for both. Held by
+    `gateway/internal/gateway/form_sent_to_test.go`, `api/internal/handlers/held_form_sent_to_test.go` and, end to end,
+    the clicks of a purchase.
   - **A call that asks every call says why.** Beside `each_call`, the gateway sends `kiff_each_call_why`: `records` for
     a call carrying a value from the person's records, or `hands_out_read` for a tool planque marks read-only whose
     answer hands out a link or a key (`eachCallWhy`). apps/api reads it only on the gateway's signed call (`takeClass`,

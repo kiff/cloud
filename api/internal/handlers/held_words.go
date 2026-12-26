@@ -317,6 +317,13 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			if (e.Request.OwnerAsk == words.OwnerAskRunRecord || asksRunRecord(breaches)) && w.HeldRunRecord != "" {
 				return w.HeldRunRecord
 			}
+			// A step that sends a page's form to another site names both, whether
+			// it asks for what's in the form or because KIFF can't tell what it
+			// does: where it goes is the one thing known of it. In a language
+			// without its line, the reason below stands.
+			if line := w.HeldFormSentTo(e.Request.FormTo, e.Request.FormFrom); line != "" {
+				return line
+			}
 			// A read that asks every call for what its answer hands out says
 			// so (Request.EachCallWhy), and never that it moves money: it's
 			// set only on a read, so no money line below can apply. In a

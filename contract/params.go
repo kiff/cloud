@@ -72,4 +72,8 @@ const (
 	// quantity, or send a form with no field a person writes in. Its value is each text they type beside those, which only the
 	// Card that buys can say is its person's own delivery address. Without it, or on any other Card, the call asks.
 	ParamToBuy = "kiff_to_buy"
+	// ParamFormTo and ParamFormFrom are there together, for a step on a page that sends a form to another site than the page's
+	// own: the site the form goes to, and the page's. They word the hold and take no part in the decision.
+	ParamFormTo   = "kiff_form_to"
+	ParamFormFrom = "kiff_form_from"
 )

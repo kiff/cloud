@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -202,4 +203,45 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		t.Fatal(err)
 	}
 	try("once each purchase asks", "browse_act_k3x9", "op-asks", false, cart)
+	// A form that goes to another site than the page's asks, and its person reads both sites: also where what's in it was read
+	// before. One that goes to the page's own site, or on a server that isn't planque's, has the reason it had.
+	sends := func(site string) map[string]any {
+		return map[string]any{"click": "c7", "label": "Continue", "submits": true, "form": map[string]any{"host": site}}
+	}
+	try("a form to another site", "browse_act_q1q1", "op-f-other", false, sends("https://pay.example"))
+	try("a form to the page's own", "browse_act_q1q1", "op-f-own", false, sends("https://shop.example"))
+	try("a form nobody could read", "browse_act_q1q1", "op-f-unread", false, sends(""))
+	try("a form to another site, on another server", "act_direct", "op-f-direct", false, sends("https://pay.example"))
+	marks = map[string]any{"f5": "records"}
+	try("what was read before, to another site", "browse_act_k3x9", "op-f-records", false, typed("f5", "1 rue de l'Exemple", "Street", false), sends("https://pay.example"))
+	req, _ := http.NewRequest(http.MethodGet, api+"/v1/me/card-exceptions?status=held", nil)
+	req.Header.Set("Authorization", "Bearer "+owner)
+	req.Header.Set("Accept-Language", "en")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var held struct {
+		Exceptions []struct {
+			Action     string `json:"action"`
+			ReasonText string `json:"reason_text"`
+		} `json:"exceptions"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&held); err != nil {
+		t.Fatal(err)
+	}
+	var named []string
+	for _, e := range held.Exceptions {
+		if strings.Contains(e.ReasonText, "pay.example") {
+			named = append(named, e.Action)
+			if want := "This step sends what's in the form to \u2068pay.example\u2069, and not to \u2068shop.example\u2069, so check it before you approve it"; e.ReasonText != want {
+				t.Errorf("%s: %q, want %q", e.Action, e.ReasonText, want)
+			}
+		}
+	}
+	slices.Sort(named)
+	if want := []string{"browse_act_k3x9", "browse_act_q1q1"}; !slices.Equal(named, want) {
+		t.Errorf("held with both sites named: %q, want %q, of %d", named, want, len(held.Exceptions))
+	}
 }

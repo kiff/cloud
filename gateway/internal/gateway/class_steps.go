@@ -383,6 +383,71 @@ func (t Tool) toBuy(args map[string]any) (typed []string, byWords, ok bool) {
 	return typed, !asBare || !slices.Equal(bare, typed), true
 }
 
+// formHost is the one key of a driver's mark of a form that holds what a person would mind losing: where the form is sent,
+// and nothing of what's in it. An empty one says that the driver couldn't read it.
+const formHost = "host"
+
+// formSentTo is the site that a call's form goes to and the page's own, where the browser marked a form that's sent to
+// another site than the one the call names. It says so to the person who is asked, and lowers and raises nothing: a step
+// with this mark is one KIFF can't class (getForm), and asks as it did. The mark comes in the taf's words, and the browser
+// refuses the step where its form isn't sent there, so what's said is so of any call that's made. It's said of the whole
+// call: where one step sends a form elsewhere, or doesn't say where, no site is named.
+func (t Tool) formSentTo(args map[string]any) (to, from string, ok bool) {
+	if t.classedName() != browseAct || !onPlanqueGrant(t) {
+		return "", "", false
+	}
+	page, _ := args["url"].(string)
+	if from, ok = siteOf(page); !ok {
+		return "", "", false
+	}
+	steps, _ := args[actSteps].([]any)
+	for _, raw := range steps {
+		st, _ := raw.(map[string]any)
+		// A field filled in sends no form: one for a person's own details says submits for what the page may suggest as it's typed.
+		if st["form"] == nil && (st["submits"] != true || st["fill"] != nil && st["keys"] == nil) {
+			continue
+		}
+		form, _ := st["form"].(map[string]any)
+		at, _ := form[formHost].(string)
+		// A mark is a site and no more: with a path, a query or a name in it, it isn't one the browser wrote.
+		site, isSite := siteOf(at)
+		if len(form) != 1 || !isSite || at != "https://"+site || site == from || to != "" && site != to {
+			return "", "", false
+		}
+		to = site
+	}
+	return to, from, to != ""
+}
+
+// siteOf is an https address's host as a browser writes it, with its port where that isn't https's own, so that one site has
+// one spelling. A name that ends in a dot is another site to a browser and the same one to a person, so it's taken for none.
+func siteOf(raw string) (string, bool) {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Opaque != "" {
+		return "", false
+	}
+	name, port := strings.ToLower(u.Host), u.Port()
+	host := strings.TrimSuffix(strings.TrimSuffix(name, port), ":")
+	if port != "" {
+		n, err := strconv.Atoi(port)
+		if err != nil {
+			return "", false
+		}
+		if n != 443 {
+			host += ":" + strconv.Itoa(n)
+		}
+	}
+	if strings.HasSuffix(u.Hostname(), ".") {
+		return "", false
+	}
+	for _, r := range host {
+		if r <= ' ' || r > '~' {
+			return "", false // a browser writes a host in ASCII: anything else isn't its word
+		}
+	}
+	return host, true
+}
+
 // fills says whether a step of steps fills in the field ref.
 func fills(steps any, ref string) bool {
 	list, _ := steps.([]any)

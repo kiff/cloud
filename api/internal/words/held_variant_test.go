@@ -101,3 +101,33 @@ func TestTheTafHandedToIsNamedAndNoMore(t *testing.T) {
 		t.Errorf("an ordinary name: %q", got)
 	}
 }
+
+// A form that goes to another site than its page's is said with both sites, each once and in its own direction, in every
+// language: a new one without the line would leave its reader with the step's own line, which names no site.
+func TestAFormSentElsewhereNamesBothSites(t *testing.T) {
+	langs := []Lang{EN, DE, FR, ES, IT, PT, NL, PL, "pt-BR"}
+	for l := range EmailMore {
+		langs = append(langs, Lang(l))
+	}
+	seen := map[string]Lang{}
+	for _, l := range langs {
+		w := Of(l)
+		line := w.HeldFormSentTo("pay.example", "shop.example")
+		if line == "" {
+			t.Errorf("%s has no line", l)
+			continue
+		}
+		if o, ok := seen[line]; ok {
+			t.Errorf("%s says %s's line", l, o)
+		}
+		seen[line] = l
+		if strings.Count(line, "\u2068pay.example\u2069") != 1 || strings.Count(line, "\u2068shop.example\u2069") != 1 || strings.ContainsAny(line, "{}") {
+			t.Errorf("%s names not both sites: %q", l, line)
+		}
+		for _, same := range [][2]string{{"", "shop.example"}, {"pay.example", ""}, {"shop.example", "shop.example"}} {
+			if got := w.HeldFormSentTo(same[0], same[1]); got != "" {
+				t.Errorf("%s %v: %q, want nothing said", l, same, got)
+			}
+		}
+	}
+}
