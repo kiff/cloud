@@ -160,7 +160,7 @@ func init() {
 		PriceUpTo: func(amount, reasons string) string {
 			return "mag tot " + amount + " meer kosten dan getoond, voor " + reasons + ""
 		},
-		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "kantoorboekhandels", "stationery_office_supplies_printing_and_writing_paper": "winkels voor kantoorartikelen en papier", "book_stores": "boekhandels", "electronics_stores": "elektronicawinkels", "grocery_stores_supermarkets": "levensmiddelenwinkels en supermarkten"},
+		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "kantoorboekhandels", "stationary_office_supplies_printing_and_writing_paper": "winkels voor kantoorartikelen en papier", "book_stores": "boekhandels", "electronics_stores": "elektronicawinkels", "grocery_stores_supermarkets": "levensmiddelenwinkels en supermarkten"},
 		PurchaseOverRefused: "een aankoop boven een grens wordt geweigerd",
 		PriceReasons:        map[string]string{"shipping": "verzending", "tax": "belasting"},
 		PaysOnly:            func(list string) string { return "betaalt alleen op deze manieren, in deze volgorde: " + list },
