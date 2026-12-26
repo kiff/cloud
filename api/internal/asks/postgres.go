@@ -192,7 +192,7 @@ func rests(ctx context.Context, tx pgx.Tx, a Ask, now time.Time) error {
 	var open bool
 	var missed *time.Time
 	if err := tx.QueryRow(ctx, `SELECT COALESCE(bool_or(status = 'open'), false),
-			max(ended_at) FILTER (WHERE status IN ('declined', 'expired', 'cancelled') AND computer_id = $5 AND body_sha256 = $6)
+			max(ended_at) FILTER (WHERE status IN ('declined', 'expired') AND computer_id = $5 AND body_sha256 = $6)
 		FROM cloud_meta.device_asks WHERE tenant_id = $1 AND service = $2 AND method = $3 AND path = $4 AND (status = 'open' OR ended_at > $7)`,
 		a.Tenant, a.Service, a.Method, a.Path, a.Computer, a.BodySHA256, now.UTC().Add(-a.Rests)).Scan(&open, &missed); err != nil {
 		return fmt.Errorf("read asks of a thing: %w", err)
