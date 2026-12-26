@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -17,8 +18,8 @@ import (
 // What closes a bill, or can't be taken back, runs only by the Card that names it, through gateway → permitGate → decide. Under a
 // Card for refunds, agreed before any of these could be connected, each of Stripe's acts on an invoice, a credit note or a credit
 // grant reaches nothing, whether it's the vendor's one write tool fixed to the act or a tool of the act's own name. Once a Card
-// opens finalising, that act goes, as many times as it says, and voiding, writing off, paying or deleting the same invoice still
-// reaches nothing.
+// opens finalising, that act asks its owner each time, as every act that KIFF classes by its verb alone, and goes on their yes. Voiding, writing
+// off, paying or deleting the same invoice still reaches nothing.
 func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -55,13 +56,14 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 		"STRIPE_PAY_INVOICE", "STRIPE_MARK_INVOICE_UNCOLLECTIBLE",
 	}
 	var served []string
-	schema := `"inputSchema":{"type":"object","properties":{"invoice":{"type":"string"},"stripe_api_operation_id":{"type":"string"},"planque_op":{"type":"string"}}}`
+	schema := `"inputSchema":{"type":"object","properties":{"invoice":{"type":"string"},"amount":{"type":"integer"},"stripe_api_operation_id":{"type":"string"},"planque_op":{"type":"string"}}}`
 	for name := range fixed {
 		served = append(served, `{"name":"`+name+`",`+schema+`}`)
 	}
 	for _, name := range named {
 		served = append(served, `{"name":"`+strings.ToLower(name)+`",`+schema+`}`)
 	}
+	served = append(served, `{"name":"create_refund",`+schema+`}`)
 	list := filepath.Join(t.TempDir(), "tools.json")
 	if err := os.WriteFile(list, []byte("["+strings.Join(served, ",")+"]"), 0o600); err != nil {
 		t.Fatal(err)
@@ -86,24 +88,28 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	}
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_bills", "roles": []string{"gateway_agent"}})
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
-	connect := func(name, vendor string, args map[string]any) {
+	connect := func(name, vendor string, args, more map[string]any) {
 		t.Helper()
-		as := map[string]any{"name": name, "tool": name, "url": relayURL, "audience": relayURL, "credential": relayToken, "mode": "permit",
+		as := map[string]any{"name": name, "tool": name, "url": relayURL, "audience": relayURL, "credential": relayToken, "mode": "relay",
 			"idempotency_argument": "planque_op", "app": "stripe", "vendor_tool": vendor}
 		if args != nil {
 			as["fixed_arguments"] = args
+		}
+		for k, v := range more {
+			as[k] = v
 		}
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, as); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
 	}
+	connect("create_refund", "stripe_api_write", map[string]any{"stripe_api_operation_id": "PostRefunds"}, map[string]any{"amount_argument": "amount", "amount_unit": "EUR", "amount_scale": 2})
 	var acts []string
 	for name, op := range fixed {
-		connect(name, "stripe_api_write", map[string]any{"stripe_api_operation_id": op})
+		connect(name, "stripe_api_write", map[string]any{"stripe_api_operation_id": op}, nil)
 		acts = append(acts, name)
 	}
 	for _, name := range named {
-		connect(strings.ToLower(name), name, nil)
+		connect(strings.ToLower(name), name, nil, nil)
 		acts = append(acts, strings.ToLower(name))
 	}
 
@@ -151,12 +157,29 @@ func TestAnActOnABillRunsOnlyByTheCardThatNamesIt(t *testing.T) {
 	if code, out := issueCard(t, api, owner, tenantID, finalises); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("a Card that finalises: %d %v", code, out)
 	}
-	try("two a day", "finalize_invoice", "op-first", true)
+	yes := func(op string) {
+		t.Helper()
+		_, out := call(t, http.MethodGet, api+"/v1/me/card-exceptions?status=held", owner, nil)
+		held, _ := out["exceptions"].([]any)
+		for _, h := range held {
+			x, _ := h.(map[string]any)
+			if x["action"] != "finalize_invoice" {
+				continue
+			}
+			if code, got := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+fmt.Sprint(x["id"])+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+				t.Fatalf("their yes to %s: %d %v", op, code, got)
+			}
+			return
+		}
+		t.Fatalf("%s isn't among what waits for its owner: %v", op, out)
+	}
+	try("before their yes", "finalize_invoice", "op-first", false)
+	yes("op-first")
+	try("on their yes", "finalize_invoice", "op-first", true)
 	for _, act := range acts {
 		if act != "finalize_invoice" {
 			try("under a Card that finalises", act, "new-"+act, false)
 		}
 	}
-	try("two a day", "finalize_invoice", "op-second", true)
-	try("past its two a day", "finalize_invoice", "op-third", false)
+	try("another, with no yes of its own", "finalize_invoice", "op-second", false)
 }

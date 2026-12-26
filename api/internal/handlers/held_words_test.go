@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 )
@@ -378,5 +379,46 @@ func TestVoiceSessionListsOnlyItsAgentsCardsAndHolds(t *testing.T) {
 	}
 	if got := ids(owner(), "/v1/me/card-exceptions", "exceptions"); !slices.Equal(got, []string{"exc-claude", "exc-rae"}) {
 		t.Errorf("the owner's own session's holds: %v", got)
+	}
+}
+
+// Invariant: a call that waits is said by the name its person signed, and by a tool's own name only where that tells two apart
+// Category: authority
+// Attack: a card says "List messages · outlook query emails" of a tool its person signed as "List messages"; or two tools that
+// two drafts signed by one name read alike, and one is approved for the other
+// Refused: the signed name stands alone, also after its app was connected again; two different tools say which each is
+func TestAWaitingCallIsSaidByItsSignedName(t *testing.T) {
+	names := func(m map[string]string) agentdrafts.NamesByAgent { return agentdrafts.NamesByAgent{"rae": m} }
+	titles := map[string]string{"outlook_query_emails_mrgi": "Read Outlook data"}
+	for _, c := range []struct {
+		name   string
+		signed agentdrafts.NamesByAgent
+		title  string
+		want   string
+	}{
+		{"signed", names(map[string]string{"outlook_query_emails_mrgi": "List messages"}), "List messages", "List messages"},
+		{"its app connected again", names(map[string]string{"outlook_query_emails_mrgi": "List messages", "outlook_query_emails_ab12": "List messages"}), "List messages", "List messages"},
+		{"another tool signed by one name", names(map[string]string{"outlook_query_emails_mrgi": "List messages", "outlook_list_junk_ab12": "list messages"}), "List messages", "List messages · outlook query emails"},
+		{"another agent's", agentdrafts.NamesByAgent{"rae": {"outlook_query_emails_mrgi": "List messages"}, "bo": {"outlook_list_junk_ab12": "List messages"}}, "List messages", "List messages"},
+		{"never signed by a name", nil, "Read Outlook data", "Read Outlook data · outlook query emails"},
+	} {
+		e := mandate.Exception{ID: "exc-1", Subject: "rae", Action: "outlook_query_emails_mrgi"}
+		v := map[string]any{}
+		titleHeld(v, e, c.signed, titles, nil)
+		v = withHeldWords(v, e, "https://app.kiff.dev", wordsIn(langEN))
+		if v["title"] != c.title {
+			t.Errorf("%s: title %#v, want %q", c.name, v["title"], c.title)
+		}
+		if s, _ := v["summary"].(string); !strings.Contains(s, c.want) || (!strings.Contains(c.want, " · ") && strings.Contains(s, "outlook")) {
+			t.Errorf("%s: summary %q, want %q in it", c.name, s, c.want)
+		}
+	}
+
+	// Its action in capitals, and a vendor's name that its own doesn't spell: it's no second tool beside itself.
+	e, v := mandate.Exception{ID: "exc-2", Subject: "rae", Action: "Acme_Logs_repg2"}, map[string]any{}
+	vendors := map[string]string{"Acme_Logs_repg2": "get_logs", "Acme_Logs_ab123": "get_logs"}
+	titleHeld(v, e, names(map[string]string{"acme_logs_repg2": "Look at what ran", "acme_logs_ab123": "Look at what ran"}), nil, vendors)
+	if _, ok := v["title"].(signedTitle); !ok {
+		t.Errorf("a tool counts as another one beside itself: %#v", v["title"])
 	}
 }
