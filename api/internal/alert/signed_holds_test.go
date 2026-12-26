@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -115,6 +116,30 @@ func TestDispatcherHoldPayloads(t *testing.T) {
 	}
 }
 
+// testdata/held-alert.json is a held call's alert as KIFF sends it, byte for
+// byte: a receiver's own tests read a copy of it, so both hold the same one.
+func TestAHeldCallsAlertIsTheOneReceiversRead(t *testing.T) {
+	t.Parallel()
+	want, err := os.ReadFile("testdata/held-alert.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	store := alert.NewMemoryStore()
+	_ = store.CreateTarget(ctx(), alert.Target{ID: "t-phone", TenantID: "T", URL: "https://h/phone", Outcomes: []string{"owner_required"}, Enabled: true})
+	sink := newCaptureSink(2)
+	expires := time.Date(2026, 10, 14, 12, 10, 0, 0, time.UTC)
+	no, yes := false, true
+	alert.NewDispatcher(store, sink, alert.WithBaseURL("https://app.kiff.dev")).Notify(alert.Event{TenantID: "T", Action: "outlook_create_draft_ab12",
+		EntityID: "m1", EntityType: "message", Outcome: "owner_required", DecidedAt: expires.Add(-10 * time.Minute), EventID: "evt_1",
+		Hold: &alert.Hold{ID: "ce_1", Status: "held", ReviewURL: "/needs-you/ce_1", ExpiresAt: &expires, Title: "Draft an email", MoneyOut: &no, CanWait: &yes}})
+	sink.waitFor(t, 1)
+	sink.mu.Lock()
+	defer sink.mu.Unlock()
+	if got := string(sink.bodies[0]) + "\n"; got != string(want) {
+		t.Errorf("KIFF sends\n%s\nand the file says\n%s", got, want)
+	}
+}
+
 // A pack request's alert carries the request: who asked, its pack and
 // status, and an admin's note, so the app tells the member alone.
 func TestDispatcherPackRequestPayload(t *testing.T) {
@@ -175,6 +200,30 @@ func TestDispatcherConnectionSignedOutPayload(t *testing.T) {
 	want := alert.Connection{Grant: "g_1", Agent: "refunds-k3f9", Vendor: "Stripe", Reason: "refresh_refused", SignedOutAt: at}
 	if p.Type != "kiff.connection.signed_out" || p.EventID != "conn-out:g_1:2026-10-30T22:10:00Z" || p.Outcome != "connection_signed_out" || p.Connection != want {
 		t.Errorf("payload %s", sink.bodies[0])
+	}
+}
+
+// member_joined goes only to a target that lists it, byte for byte as the app
+// backend's own test reads it.
+func TestDispatcherMemberJoinedPayload(t *testing.T) {
+	t.Parallel()
+	store := alert.NewMemoryStore()
+	_ = store.CreateTarget(ctx(), alert.Target{ID: "t-all", TenantID: "t_acme", URL: "https://h/all", Enabled: true})
+	_ = store.CreateTarget(ctx(), alert.Target{ID: "t-phone", TenantID: "t_acme", URL: "https://h/phone",
+		Outcomes: []string{"owner_required", alert.MemberJoined}, Enabled: true})
+	sink := newCaptureSink(2)
+	if err := alert.NewDispatcher(store, sink).Deliver(alert.Event{TenantID: "t_acme", EntityID: "u_bo", EntityType: "member",
+		Outcome: alert.MemberJoined, DecidedAt: time.Date(2026, 12, 24, 9, 0, 0, 0, time.UTC),
+		EventID: "member-joined:u_bo:1", Member: &alert.Member{Subject: "u_bo"}}); err != nil {
+		t.Fatal(err)
+	}
+	want := `{"schema_version":"kiff.alert.v1","type":"kiff.member.joined","tenant_id":"t_acme","action":"","entity_id":"u_bo",` +
+		`"entity_type":"member","outcome":"member_joined","member":{"subject":"u_bo"},"decided_at":"2026-12-24T09:00:00Z","event_id":"member-joined:u_bo:1"}`
+	if len(sink.sent) != 1 || sink.sent[0].ID != "t-phone" {
+		t.Fatalf("member_joined went to %+v", sink.sent)
+	}
+	if string(sink.bodies[0]) != want {
+		t.Errorf("payload\n%s\nwant\n%s", sink.bodies[0], want)
 	}
 }
 

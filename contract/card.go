@@ -115,14 +115,20 @@ type CardOpening struct {
 // CardPurchase is a grant's purchase rule as a Card body carries it,
 // amounts in the currency's minor units.
 type CardPurchase struct {
-	Mode        string         `json:"mode"`
-	Currency    string         `json:"currency"`
-	PerPurchase int64          `json:"per_purchase,omitempty"`
-	PerDay      int64          `json:"per_day,omitempty"`
-	PerHour     int            `json:"purchases_per_hour,omitempty"`
-	PerDayCount int            `json:"purchases_per_day,omitempty"`
-	Categories  []string       `json:"categories,omitempty"`
-	PriceRule   *CardPriceRule `json:"price_rule,omitempty"`
+	Mode        string `json:"mode"`
+	Currency    string `json:"currency"`
+	PerPurchase int64  `json:"per_purchase,omitempty"`
+	PerDay      int64  `json:"per_day,omitempty"`
+	PerHour     int    `json:"purchases_per_hour,omitempty"`
+	PerDayCount int    `json:"purchases_per_day,omitempty"`
+	// PerWeek and PerMonth are totals over the last 7 and the last 30 days.
+	PerWeek  int64 `json:"per_week,omitempty"`
+	PerMonth int64 `json:"per_month,omitempty"`
+	// AloneUpTo is the most a purchase may charge without asking, in mode
+	// asks_above alone: above it, or past a total, it asks.
+	AloneUpTo  int64          `json:"alone_up_to,omitempty"`
+	Categories []string       `json:"categories,omitempty"`
+	PriceRule  *CardPriceRule `json:"price_rule,omitempty"`
 	// DeliverTo is the one address a purchase under this rule may be
 	// delivered to: the owner's, signed with the Card. A checkout whose
 	// shipping fields don't match it is refused; one with none read is too.

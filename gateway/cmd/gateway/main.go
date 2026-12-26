@@ -35,7 +35,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -206,6 +205,11 @@ func run(args []string) error {
 	// (the charge read) as if off planque, raised by its name, until it was
 	// connected again.
 	gateway.SetPlanqueURLs(relays)
+	// KIFF_PLANQUE_TEST_GRANTS: a test stack's planque, each with the one account of ours it's read for. Before the classes
+	// are recorded too. A wrong entry stops the start: what a try there showed would be another KIFF's.
+	if err := gateway.SetTestGrants(os.Getenv("KIFF_PLANQUE_TEST_GRANTS"), relays); err != nil {
+		return fmt.Errorf("KIFF_PLANQUE_TEST_GRANTS: %w", err)
+	}
 	catalog := gateway.PostgresCatalog{Pool: pool}
 	if n, err := catalog.RecordClasses(ctx); err != nil {
 		return fmt.Errorf("record tool classes: %w", err)
@@ -213,36 +217,6 @@ func run(args []string) error {
 		slog.Info("gateway: recorded tool classes", "tools", n)
 	}
 	conns := &connection.Store{Pool: pool, Keys: keys}
-
-	if len(args) > 0 && args[0] == "backfill-output-schemas" {
-		// Run once by hand, first with -dry-run: each relay tool stored with no
-		// output schema gets the one its relay lists now, read with its own
-		// key by a client that can only list (connection.Backfill). It prints
-		// one run record: when, and the counts; never a key, URL or schema.
-		fs := flag.NewFlagSet("backfill-output-schemas", flag.ContinueOnError)
-		dry := fs.Bool("dry-run", false, "list and count, write nothing")
-		if err := fs.Parse(args[1:]); err != nil {
-			return err
-		}
-		var relays []string
-		for _, u := range strings.Split(os.Getenv("KIFF_PLANQUE_URLS"), ",") {
-			if u = strings.TrimSpace(u); u != "" {
-				relays = append(relays, u)
-			}
-		}
-		if len(relays) == 0 {
-			return errors.New("backfill-output-schemas needs KIFF_PLANQUE_URLS")
-		}
-		hc := toolClient(egress.Policy{}, os.Getenv("KIFF_PLANQUE_URLS"))
-		hc.Transport = mcp.OnlyMethods{Base: hc.Transport, Methods: mcp.ListOnly}
-		b := &connection.Backfill{Store: conns, Remote: &mcp.Client{HTTP: hc, Version: version}, RelayURLs: relays,
-			Catalog: catalog, Logger: logger, DryRun: *dry}
-		started := time.Now().UTC()
-		counts, err := b.Run(ctx)
-		record, _ := json.Marshal(map[string]any{"dry_run": *dry, "started": started, "ended": time.Now().UTC(), "counts": counts})
-		fmt.Println(string(record))
-		return err
-	}
 
 	if len(args) > 0 && args[0] == "rotate-credentials" {
 		n, err := conns.Reseal(ctx)
@@ -354,7 +328,7 @@ func run(args []string) error {
 	// K4 step 1: log where KIFF's class for a connected tool differs from
 	// its connector's read_only (KIFF_CLASS_LOG=on; unset, off).
 	(&connection.Handler{Store: conns, API: api, Remote: remote, Policy: policy, Logger: logger, RelayURLs: relays,
-		ControlTransport: controlTransport, ClassLog: strings.TrimSpace(os.Getenv("KIFF_CLASS_LOG")) == "on"}).Register(mux)
+		CoachURL: strings.TrimSpace(os.Getenv("KIFF_COACH_URL")), ControlTransport: controlTransport, ClassLog: strings.TrimSpace(os.Getenv("KIFF_CLASS_LOG")) == "on"}).Register(mux)
 	if err := gateway.ClassTablesErr(); err != nil {
 		logger.Error("gateway: a class table can't be read", slog.String("err", err.Error()))
 		os.Exit(1)
@@ -402,12 +376,13 @@ func run(args []string) error {
 // forwardTimeout bounds one call to a tool (gateway.Gateway.ForwardTimeout);
 // drainTimeout is how long a stopping gateway lets the calls in flight
 // finish: a call forwarded the moment it's told to stop has its whole
-// forward, plus the margin its decide and its record take. systemd waits 90
+// forward, and a pay whose owner answered late has two, its checkout's read
+// and the pay, plus the margin their decides and their record take. systemd waits 90
 // seconds before it kills the process (scripts/systemd/kiff-gateway@.service
 // sets no stop timeout), so this has to stay inside it.
 const (
 	forwardTimeout = 30 * time.Second
-	drainTimeout   = forwardTimeout + 15*time.Second
+	drainTimeout   = 2*forwardTimeout + 15*time.Second
 )
 
 // serve runs srv on ln until ctx ends, then stops taking calls and waits,

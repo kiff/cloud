@@ -30,4 +30,4 @@ KIFF and tafs are not for anyone under 16.
 
 ## 7. Where to complain
 
-You can complain to the Personal Data Protection Authority of Bahrain.
+You can complain to the Personal Data Protection Authority of Bahrain: pdp.gov.bh.

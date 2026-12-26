@@ -44,6 +44,9 @@ var connectorRoutes = []string{
 	// planque asks whether a person's device signed an approval
 	// (kiff/planque#10), instead of keeping devices of its own.
 	"POST /v1/devices/verify",
+	// planque says what the act came to that a computer's ask was for, with the
+	// slip that check gave it.
+	"POST /v1/asks/{id}/came-to",
 	// planque asks which of the account's devices is the Chrome extension
 	// it paired, by the key that extension offered, so tafs knows that
 	// Chrome by both its ids.
@@ -86,6 +89,13 @@ func ConnectorRouteAllowed(r *http.Request) bool {
 	if r.Method == http.MethodGet {
 		if rest, ok := strings.CutPrefix(path, "/v1/agents/"); ok {
 			if agent, ok := strings.CutSuffix(rest, "/halt"); ok && agent != "" && !strings.Contains(agent, "/") {
+				return true
+			}
+		}
+		// planque reads a confirmed draft's approval as its person signed it, to check it itself before it connects what
+		// the draft names.
+		if rest, ok := strings.CutPrefix(path, "/v1/me/agent-drafts/"); ok {
+			if draft, ok := strings.CutSuffix(rest, "/approval"); ok && draft != "" && !strings.Contains(draft, "/") {
 				return true
 			}
 		}

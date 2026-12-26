@@ -4,6 +4,7 @@ import "fmt"
 
 // Spanish (tú), neutral, in the glossary's terms.
 var es = Words{
+	lang:         ES,
 	DecimalComma: true,
 
 	WindowNextApproval:     "Tu huella o tu cara en la próxima aprobación",
@@ -19,9 +20,11 @@ var es = Words{
 	HappenedYesDetail:     "Sigue contando en la Card.",
 	HappenedNo:            "No, no se hizo",
 	HappenedNoDetail:      "La Card recupera su margen. En el proveedor no se revierte nada.",
-	HappenedNotSure:       "No estoy seguro, ayúdame a comprobarlo",
+	HappenedNotSure:       "No lo sé, ayúdame a comprobarlo",
 	HappenedNotSureDetail: "Coach mira contigo los registros del proveedor. La pregunta queda contigo un día.",
 	HappenedNoAfter:       "La Card recupera su margen. En el proveedor no se ha revertido nada: comprueba allí si el pago llegó a hacerse y, si fue así, díselo a Coach.",
+	HappenedAgain:         happenedAgainES,
+	HappenedWaits:         happenedWaitsES,
 	WhyLost: func(vendor string, read bool) string {
 		of := "del proveedor"
 		if vendor != "" {
@@ -69,6 +72,7 @@ var es = Words{
 		"mandate_unreadable_resource":      "KIFF no pudo leer sobre qué actuaba.",
 		"mandate_not_covered":              "Ninguna Card cubre esta herramienta.",
 		"mandate_category_closed":          "Está cerrado en tu Card hasta que lo abras.",
+		"mandate_recipient_unbound":        "Tu Card solo deja que salga por sí solo a una persona que te haya escrito en el periodo de tu Card, y KIFF no pudo confirmarlo aquí, así que tu Card lo rechazó.",
 		"mandate_expired":                  "Su Card ha caducado.",
 		"no_mandate_issued":                "Ninguna Card cubre esta herramienta.",
 		"amount_unit_mismatch":             "Era en otra moneda que la de la Card.",

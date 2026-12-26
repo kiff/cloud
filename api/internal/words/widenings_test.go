@@ -26,7 +26,7 @@ func TestEveryWideningLineIsWordedInEveryCardLanguage(t *testing.T) {
 		formats[strings.ReplaceAll(m[1], `\'`, `'`)] = true
 	}
 	// The purchase limits' names join their format at run time ("Raises %s's limit " + l.name).
-	for _, n := range []string{"per purchase", "a day", "purchases an hour", "purchases a day"} {
+	for _, n := range []string{"per purchase", "a day", "in 7 days", "in 30 days", "purchases an hour", "purchases a day"} {
 		formats["Raises %s's limit "+n] = true
 	}
 	delete(formats, "Raises %s's limit ")

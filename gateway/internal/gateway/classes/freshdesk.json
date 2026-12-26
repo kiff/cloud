@@ -6,6 +6,34 @@
   "A read that answers a credential (a webhook's API key or password) or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/freshdesk, read on 23 December 2026). And, on 23 December 2026, the ones whose row now says where the link is: planque leaves it out before the taf reads it.",
+  "tools": [
+   "FRESHDESK_CURRENTLY_AUTHENTICATED_AGENT",
+   "FRESHDESK_GET_FOLDER_RESPONSES",
+   "FRESHDESK_GET_TICKET_USER_ACCESS",
+   "FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS",
+   "FRESHDESK_LIST_ROLES",
+   "FRESHDESK_VIEW_A_CANNED_RESPONSE",
+   "FRESHDESK_VIEW_BUSINESS_HOUR",
+   "FRESHDESK_VIEW_COMPANY_FIELD",
+   "FRESHDESK_VIEW_CONTACT_FIELD",
+   "FRESHDESK_VIEW_EMAIL",
+   "FRESHDESK_VIEW_EMAIL_CONFIGS",
+   "FRESHDESK_VIEW_GROUP",
+   "FRESHDESK_VIEW_NOTIFICATIONS",
+   "FRESHDESK_VIEW_PRODUCTS",
+   "FRESHDESK_VIEW_ROLES",
+   "FRESHDESK_VIEW_SETTINGS",
+   "FRESHDESK_VIEW_SKILL",
+   "FRESHDESK_VIEW_SOLUTIONS",
+   "FRESHDESK_VIEW_SOLUTION_CATEGORY",
+   "FRESHDESK_VIEW_SOLUTION_FOLDER",
+   "FRESHDESK_VIEW_TICKET",
+   "FRESHDESK_VIEW_TICKET_FIELD",
+   "FRESHDESK_VIEW_TICKET_FORM_FIELD"
+  ]
+ },
  "tools": [
   {
    "name": "FRESHDESK_CREATE_AGENTS",
@@ -52,6 +80,7 @@
   {
    "name": "FRESHDESK_VIEW_TICKET",
    "hands_out": "link",
+   "link_in": ["attachment_url", "thumb_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a ticket with each of its attachments' attachment_url (GET /api/v2/tickets/{id}). Freshdesk's reference shows it as a file URL on its CDN (\"https://cdn.freshdesk.com/data/helpdesk/attachments/production/…\"), and developers report the live links as signed storage links that last for hours: either way, whoever holds the link opens the file with no Freshdesk sign-in. The tool takes nothing that leaves the links out, so it hands out access."
@@ -59,6 +88,7 @@
   {
    "name": "FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS",
    "hands_out": "link",
+   "link_in": ["attachment_url", "thumb_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a ticket's conversations with each attachment's attachment_url (GET /api/v2/tickets/{id}/conversations). Freshdesk's reference shows it as a file URL on its CDN (\"https://cdn.freshdesk.com/data/helpdesk/attachments/production/…\"), and developers report the live links as signed storage links that last for hours: either way, whoever holds the link opens the file with no Freshdesk sign-in. The tool takes nothing that leaves the links out, so it hands out access."
@@ -80,6 +110,7 @@
   {
    "name": "FRESHDESK_VIEW_A_CANNED_RESPONSE",
    "hands_out": "link",
+   "link_in": ["attachment_url", "thumb_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a canned response with its title, content, folder and attachments (GET /api/v2/canned_responses/{id}); Freshdesk's canned-response samples give each attachment's attachment_url, the same CDN file URL as a ticket's attachments, which whoever holds the link opens with no Freshdesk sign-in. The tool takes nothing that leaves the links out, so it hands out access and asks every call."
@@ -87,6 +118,7 @@
   {
    "name": "FRESHDESK_GET_FOLDER_RESPONSES",
    "hands_out": "link",
+   "link_in": ["attachment_url", "thumb_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers every canned response in a folder (GET /api/v2/canned_response_folders/{id}/responses), each with its attachments as a single canned response gives them: attachment_url and thumb_url, the same CDN file URLs as a ticket's attachments, which whoever holds the link opens with no Freshdesk sign-in. planque takes no Freshdesk link out, and the tool takes nothing that leaves the links out, so it hands out access and asks every call, as FRESHDESK_VIEW_A_CANNED_RESPONSE does."
@@ -202,6 +234,107 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers one solution folder (GET /api/v2/solutions/folders/{id}): its name, description, visibility and the companies or contact segments it's visible to. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_GET_CONTACTS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of contacts, by email, phone, company or state.",
+   "looks": {
+    "call": "GET /api/v2/contacts",
+    "page": "https://developers.freshdesk.com/api/#list_all_contacts",
+    "known": "matched",
+    "inputs": [
+     "company_id",
+     "email",
+     "mobile",
+     "page",
+     "per_page",
+     "phone",
+     "state",
+     "updated_since"
+    ]
+   }
+  },
+  {
+   "name": "FRESHDESK_GET_COMPANIES",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of companies.",
+   "looks": {
+    "call": "GET /api/v2/companies",
+    "page": "https://developers.freshdesk.com/api/#list_all_companies",
+    "known": "matched",
+    "inputs": [
+     "page",
+     "per_page"
+    ]
+   }
+  },
+  {
+   "name": "FRESHDESK_SEARCH_COMPANY",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the companies whose name has a word that starts with what is asked.",
+   "looks": {
+    "call": "GET /api/v2/companies/autocomplete",
+    "page": "https://developers.freshdesk.com/api/#search_companies",
+    "known": "matched",
+    "inputs": [
+     "name"
+    ]
+   }
+  },
+  {
+   "name": "FRESHDESK_GET_SEARCH",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the tickets that fit the filter. The call searches tickets alone: the filter names their fields and reaches no other kind of record.",
+   "looks": {
+    "call": "GET /api/v2/search/tickets",
+    "page": "https://developers.freshdesk.com/api/#filter_tickets",
+    "known": "matched",
+    "inputs": [
+     "page",
+     "query"
+    ]
+   }
+  },
+  {
+   "name": "FRESHDESK_SEARCH_CONTACTS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the contacts that fit the filter. The call searches contacts alone.",
+   "looks": {
+    "call": "GET /api/v2/search/contacts",
+    "page": "https://developers.freshdesk.com/api/#filter_contacts",
+    "known": "matched",
+    "inputs": [
+     "page",
+     "query"
+    ]
+   }
+  },
+  {
+   "name": "FRESHDESK_SEARCH_COMPANIES",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the companies that fit the filter. The call searches companies alone.",
+   "looks": {
+    "call": "GET /api/v2/search/companies",
+    "page": "https://developers.freshdesk.com/api/#filter_companies",
+    "known": "matched",
+    "inputs": [
+     "page",
+     "query"
+    ]
+   }
   }
  ]
 }

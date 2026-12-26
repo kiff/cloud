@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kiff/cloud/contract"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -75,8 +76,19 @@ type Outcome struct {
 	// the day's limit. Absent otherwise: a call that counts, one KIFF can't
 	// tell, and any row from before this field. Never set from the tool's own
 	// words, only from a release written on trusted no-effect evidence.
-	Counted *bool     `json:"counted,omitempty"`
+	Counted *bool `json:"counted,omitempty"`
+	// Charged is money that was taken all the same for a purchase that ended with nothing bought. Where it stands, nothing says
+	// that nothing was paid.
+	Charged *Charge   `json:"charged,omitempty"`
 	At      time.Time `json:"at"`
+}
+
+// Charge is a sum in its currency's smallest unit, with how many decimals that has, and the shop that took it.
+type Charge struct {
+	Amount   int64  `json:"amount"`
+	Scale    int    `json:"scale"`
+	Currency string `json:"currency"`
+	Shop     string `json:"shop"`
 }
 
 // ForReader is the outcome as a person reads it, on every page and receipt
@@ -462,6 +474,10 @@ type ToolClass struct {
 	// (gateway.tools.amount_arg), or "". A sum on any other parameter isn't
 	// a bound the gate can say the call runs within.
 	Amount string
+	// AmountUnit is the currency every one of the tool's calls is known to be
+	// in (gateway.tools' amount_unit, where amount_unit_said), or "": no total
+	// alone bounds a call then.
+	AmountUnit string
 	// HandsOut: some call of the tool hands out access
 	// (gateway.tools.class_hands_out 'some' or 'every'), so that call asks
 	// its owner whatever a Card counts; HandsOutEvery: every call does
@@ -470,12 +486,32 @@ type ToolClass struct {
 	// served gate says "not known" for an opened tool it would otherwise say
 	// runs within the Card's limits, never less asking.
 	HandsOut, HandsOutEvery, HandsOutRead bool
+	// Sheds: a call of the tool that sends only harmless arguments (an event
+	// with no guest) is a plain change, never of Class
+	// (gateway.tools.class_sheds). false where the gateway hasn't written it:
+	// each call is then said to be of Class.
+	Sheds bool
+	// Platform: the tool is the platform's own, on one of its control servers
+	// (gateway.tools.class_platform). nil where the gateway hasn't written it.
+	Platform *bool
+	// AppName is the app as its people know it (gateway.tools.app_name), "" where
+	// its relay hasn't said. For the lines somebody reads, and nothing else.
+	AppName string
 	// Declares are the string parameters the tool's contract declares, keyed
 	// by lowercase name, as a call's Request.Declares has them: a count of 0
 	// per item stops every call of a tool that declares its item. nil where
 	// the contract wasn't read, and KIFF's served gate then takes such a
 	// count to stop the calls, the asking side.
 	Declares map[string]bool `json:"-"`
+}
+
+// About is what somebody else's record in the tool's answer is about (contract.AboutValue), as KIFF's reviewed row says it by the
+// one opening the tool has, or "" for any other tool.
+func (c ToolClass) About() string {
+	if len(c.Opens) != 1 || c.Opens[0].Argument != contract.ClassArgAbout || contract.AboutWords(c.Opens[0].Value) == nil {
+		return ""
+	}
+	return c.Opens[0].Value
 }
 
 // KindFloor is the lowest kind a Card may sign for the tool: its stored
@@ -511,12 +547,16 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 	// class_known and app the same way: not known, and no app, until the
 	// gateway has written them. class_hands_out the same way, kept NULL
 	// (HandsOutRead false) where there's no column or no value yet. amount_arg
-	// the same way: none, so no sum bounds the gate.
+	// the same way: none, so no sum bounds the gate. amount_unit only once
+	// amount_unit_said is written.
 	rows, err := p.pool.Query(ctx, `SELECT name, class, class_opens, class_conditioned, class_unknown,
 		COALESCE((to_jsonb(t) ->> 'class_unproved')::boolean, false),
 		COALESCE(NULLIF(to_jsonb(t) ->> 'class_floor', ''), class),
 		COALESCE((to_jsonb(t) ->> 'class_known')::boolean, false), COALESCE(to_jsonb(t) ->> 'app', ''),
-		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', '')
+		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''), 
+		CASE WHEN (to_jsonb(t) ->> 'amount_unit_said')::boolean THEN COALESCE(to_jsonb(t) ->> 'amount_unit', '') ELSE '' END,
+		COALESCE((to_jsonb(t) ->> 'class_sheds')::boolean, false), COALESCE(to_jsonb(t) ->> 'app_name', ''),
+		(to_jsonb(t) ->> 'class_platform')::boolean
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -528,7 +568,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var tc ToolClass
 		var opens []byte
 		var handsOut *string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform); err != nil {
 			return nil, err
 		}
 		// Any other value (none written, or one this API doesn't know) is

@@ -111,7 +111,7 @@ func subprocessorsHead() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Subprocessors · v0.1</p><h1>Subprocessors</h1><p class=\"legal-meta\"><strong>Last updated:</strong> 16 December 2026.</p><p class=\"legal-disclaimer\">The companies Kiff Agents OÜ uses to run KIFF Cloud and tafs that handle personal data on its behalf. This is the official list. The <a href=\"/legal/dpa\">Data Processing Agreement</a> governs how we engage them. Questions: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Subprocessors · v0.1</p><h1>Subprocessors</h1><p class=\"legal-meta\"><strong>Last updated:</strong> 24 December 2026.</p><p class=\"legal-disclaimer\">The companies Kiff Agents OÜ uses to run KIFF Cloud and tafs that handle personal data on its behalf. This is the official list. The <a href=\"/legal/dpa\">Data Processing Agreement</a> governs how we engage them. Questions: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -253,7 +253,7 @@ func subprocessorsChanges() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"changes\"><h2>3. Changes</h2><p>Before we add or replace a subprocessor that handles your personal data, we tell you at least thirty days ahead, and you may object, as §10 of the <a href=\"/legal/dpa#sub-processors\">DPA</a> sets out. We update this page within 30 days of any change.</p><hr><p class=\"legal-footnote\"><strong>Document version:</strong> v0.1.<br><strong>Last updated:</strong> 16 December 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"changes\"><h2>3. Changes</h2><p>Before we add or replace a subprocessor that handles your personal data, we tell you at least thirty days ahead, and you may object, as §10 of the <a href=\"/legal/dpa#sub-processors\">DPA</a> sets out. We update this page within 30 days of any change.</p><hr><p class=\"legal-footnote\"><strong>Document version:</strong> v0.1.<br><strong>Last updated:</strong> 24 December 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

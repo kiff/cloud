@@ -105,7 +105,7 @@ func subprocessorsHeadES() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Subencargados del tratamiento · v0.1</p><h1>Subencargados del tratamiento</h1><p class=\"legal-meta\"><strong>Última actualización:</strong> 16 de diciembre de 2026.</p><p class=\"legal-disclaimer\">Las empresas que Kiff Agents OÜ usa para operar KIFF Cloud y tafs y que manejan datos personales en su nombre. Esta es la lista oficial. El <a href=\"/es/legal/dpa\">acuerdo de tratamiento de datos (DPA)</a> regula cómo las contratamos. Preguntas: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Subencargados del tratamiento · v0.1</p><h1>Subencargados del tratamiento</h1><p class=\"legal-meta\"><strong>Última actualización:</strong> 24 de diciembre de 2026.</p><p class=\"legal-disclaimer\">Las empresas que Kiff Agents OÜ usa para operar KIFF Cloud y tafs y que manejan datos personales en su nombre. Esta es la lista oficial. El <a href=\"/es/legal/dpa\">acuerdo de tratamiento de datos (DPA)</a> regula cómo las contratamos. Preguntas: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -247,7 +247,7 @@ func subprocessorsChangesES() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"changes\"><h2>3. Cambios</h2><p>Antes de añadir o sustituir un subencargado del tratamiento que maneje tus datos personales, te avisamos con al menos treinta días de antelación, y puedes oponerte, como establece el §10 del <a href=\"/es/legal/dpa#sub-processors\">DPA</a>. Actualizamos esta página en un plazo de 30 días desde cualquier cambio.</p><hr><p class=\"legal-footnote\"><strong>Versión del documento:</strong> v0.1.<br><strong>Última actualización:</strong> 16 de diciembre de 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"changes\"><h2>3. Cambios</h2><p>Antes de añadir o sustituir un subencargado del tratamiento que maneje tus datos personales, te avisamos con al menos treinta días de antelación, y puedes oponerte, como establece el §10 del <a href=\"/es/legal/dpa#sub-processors\">DPA</a>. Actualizamos esta página en un plazo de 30 días desde cualquier cambio.</p><hr><p class=\"legal-footnote\"><strong>Versión del documento:</strong> v0.1.<br><strong>Última actualización:</strong> 24 de diciembre de 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

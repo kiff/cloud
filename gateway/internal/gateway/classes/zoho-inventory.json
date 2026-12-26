@@ -1,0 +1,18 @@
+{
+ "app": "zoho-inventory",
+ "what": "zoho-inventory: the looks its tools' names would hold. A tool not listed here is classed by the rules, as before.",
+ "only_looks": {
+  "read": "Read one by one on 23 December 2026, in its vendor's reference (zoho.com/inventory/api/v1): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
+  "tools": [
+   "ZOHO_INVENTORY_GET_CREDIT_NOTE_REFUND",
+   "ZOHO_INVENTORY_GET_CUSTOMER_PAYMENT",
+   "ZOHO_INVENTORY_GET_TRANSFER_ORDER",
+   "ZOHO_INVENTORY_LIST_ALL_CREDIT_NOTE_REFUNDS",
+   "ZOHO_INVENTORY_LIST_CUSTOMER_PAYMENTS",
+   "ZOHO_INVENTORY_LIST_INVOICE_PAYMENTS",
+   "ZOHO_INVENTORY_LIST_REFUNDS_FOR_CREDIT_NOTE",
+   "ZOHO_INVENTORY_LIST_TRANSFER_ORDERS"
+  ]
+ },
+ "tools": []
+}

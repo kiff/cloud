@@ -37,7 +37,7 @@ templ privacyHeadZH() {
 		<p class="legal-badge">隱私權政策 · v0.1</p>
 		<h1>隱私權政策</h1>
 		<p class="legal-meta">
-			<strong>最後更新：</strong>2026 年十二月 16 日。<strong>生效日期：</strong>2026 年五月 24 日。
+			<strong>最後更新：</strong>2026 年十二月 24 日。<strong>生效日期：</strong>2026 年五月 24 日。
 		</p>
 		<p class="legal-disclaimer">
 			本政策說明 KIFF Cloud 如何在網站、儀表板、API 及適用於 iPhone、iPad、Android 與電腦的 tafs 應用程式上處理個人資料。問題請洽：<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>。
@@ -180,6 +180,7 @@ templ privacyLawfulBasesZH() {
 		<p>Anthropic 列於 <a href="/subprocessors">/subprocessors</a> （英文），連同其處理地點及何時可能將資料保存更久。</p>
 		<h3 id="taf-buys">當 taf 為您購買時</h3>
 		<p>為了替您購買，taf 會使用您帳戶的<strong>購買設定檔</strong>：購買者的姓名與電子郵件（以及電話，若您有新增）、配送地址、發票資料（公司的名稱、地址與加值稅號碼），以及收據與發票的寄送去處。只有管理帳戶帳務的人才能查看或變更它。taf 從設定檔中只會取得您簽署的 Card 所給予的內容。</p>
+		<p>如果設定檔中沒有配送地址，Coach 在設定會購買的 taf 時會向您詢問一個地址。該地址專屬於該 taf：它記載在該 taf 的 Card 上，只用於該 taf 的購買，並在其 Card 保留期間一直保留。</p>
 		<ul>
 			<li><strong>商店</strong>會收到其結帳流程所需的資料：購買者的姓名、電子郵件、電話（若您有新增）與配送地址、發票資料，以及付款。此後，商店所收到的資料適用商店自己的隱私權政策。</li>
 			<li>建立一次性卡片或代碼的<strong>支付服務提供者</strong>會收到金額、商店與該筆購買的參考編號。您的卡號留在您的銀行、錢包或卡片帳戶中。KIFF 絕不會收到它。</li>
@@ -239,6 +240,9 @@ templ privacyRetentionZH() {
 			</li>
 			<li>
 				<strong>API 金鑰記錄</strong> — 直到帳戶刪除，包括金鑰被撤銷之後。屬於代理登入連線的金鑰，在該連線結束 30 天後隨之刪除。
+			</li>
+			<li>
+				<strong>Card 草稿</strong> — 直到帳戶刪除，無論是否已簽署，包括其中某個上限從寫給 Coach 的內容中引用的幾個字。無人簽署的草稿在 24 小時後便無法使用。
 			</li>
 			<li>
 				<strong>工作階段 cookie</strong> — 直到到期（預設 24 小時）或直到您登出。
@@ -425,7 +429,7 @@ templ privacyContactZH() {
 		<hr/>
 
 		<p class="legal-footnote">
-			<strong>文件版本：</strong>v0.1。<br/> <strong>最後更新：</strong>2026 年十二月 16 日。
+			<strong>文件版本：</strong>v0.1。<br/> <strong>最後更新：</strong>2026 年十二月 24 日。
 		</p>
 	</section>
 }

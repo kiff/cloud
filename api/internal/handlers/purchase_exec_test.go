@@ -28,6 +28,26 @@ type fakeExec struct {
 	card     string
 	sub      *purchase.Submission
 	minted   map[string]string
+	byCard   bool
+	// earlier is another pay for the same things that isn't settled, and earlierErr that it couldn't be read.
+	earlier    *purchase.Unsettled
+	earlierErr error
+	// endedMeanwhile is that the case ended between the look at it and its permit's mark.
+	endedMeanwhile bool
+}
+
+func (f *fakeExec) UnsettledBefore(context.Context, purchase.Case) (*purchase.Unsettled, error) {
+	return f.earlier, f.earlierErr
+}
+
+func (f *fakeExec) StillExecuting(_ context.Context, _, _ string, _ int, holder string) (bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return !f.endedMeanwhile && f.row.State == purchase.StateExecuting && f.row.LeaseHolder == holder, nil
+}
+
+func (f *fakeExec) CardDecided(context.Context, string, string, int) (bool, error) {
+	return f.byCard, nil
 }
 
 func (f *fakeExec) KeepMinted(_ context.Context, _, op, token string, _ time.Time) error {
@@ -50,6 +70,9 @@ func (f *fakeExec) Minted(_ context.Context, _, op string) (string, error) {
 func (f *fakeExec) Lease(_ context.Context, _, _ string, _ int, holder string) (purchase.Row, bool, error) {
 	if f.row.State != purchase.StateApproved {
 		return f.row, false, nil
+	}
+	if f.earlier != nil {
+		return f.row, false, purchase.ErrUnsettled
 	}
 	f.row.State, f.row.LeaseHolder, f.leased = purchase.StateExecuting, holder, holder
 	return f.row, true, nil
@@ -117,7 +140,7 @@ func execRigPaused(t *testing.T, approval string, paused func(context.Context) b
 	return execRigSettled(t, approval, paused, &fakeSettle{})
 }
 
-func execRigSettled(t *testing.T, approval string, paused func(context.Context) bool, settle *fakeSettle) (*fakeExec, func(agent, method, path, body string) (int, string)) {
+func execRigSettled(t *testing.T, approval string, paused func(context.Context) bool, settle *fakeSettle, with ...func(*PurchaseExec)) (*fakeExec, func(agent, method, path, body string) (int, string)) {
 	t.Helper()
 	caseID := purchase.CaseIDFor(execTenant, execHolder)
 	now := time.Now()
@@ -127,6 +150,9 @@ func execRigSettled(t *testing.T, approval string, paused func(context.Context) 
 	store := &fakeExec{row: row, checkout: json.RawMessage(`{"lines":[],"total":"2.50","currency":"EUR"}`), approval: approval,
 		page: purchase.PayPage{Audience: "https://planque.test/mcp/" + execTenant + "/grt_1", URL: "https://shop.example/pay", Ref: "e7"}}
 	h := &PurchaseExec{Store: store, Settle: settle, Permits: execIssuer(t), Tenants: purchase.ParseTenants(purchase.AllTenants), Paused: paused}
+	for _, w := range with {
+		w(h)
+	}
 	mux := http.NewServeMux()
 	h.Register(mux)
 	return store, func(agent, method, path, body string) (int, string) {
@@ -152,6 +178,82 @@ func claimsOf(t *testing.T, tok string) map[string]any {
 }
 
 const holderBody = `{"version":1,"holder":"` + execHolder + `"}`
+
+// Invariant: a purchase its Card decided is executed while that Card stands, and its permits say who decided
+// Category: money
+// Attack: the Card is changed, ended or paused after the decision: before the lease, before the card, or before the pay; or a
+// case nobody decided is executed on its word
+// Refused: the next step, each time, with nothing minted; no permit ever names both an approval and the Card
+func TestAPurchaseItsCardDecidedRunsWhileThatCardStands(t *testing.T) {
+	stands := error(nil)
+	rig := func(byCard bool) (*fakeExec, func(agent, method, path, body string) (int, string)) {
+		stands = nil
+		store, call := execRigSettled(t, "", nil, &fakeSettle{}, func(h *PurchaseExec) { h.ByCard = func(context.Context, purchase.Row) error { return stands } })
+		store.byCard = byCard
+		return store, call
+	}
+	gone := purchase.ErrCardGone
+	store, call := rig(true)
+	if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusOK {
+		t.Fatalf("lease: %d %s", code, body)
+	}
+	stands = gone
+	if code, body := call(execAgent, "POST", "/card-permit", holderBody); code != http.StatusConflict || len(store.minted) != 0 {
+		t.Fatalf("a card for a Card that's gone: %d %s", code, body)
+	}
+	stands = nil
+	code, body := call(execAgent, "POST", "/card-permit", holderBody)
+	if code != http.StatusOK {
+		t.Fatalf("card permit: %d %s", code, body)
+	}
+	says := func(body string) {
+		t.Helper()
+		var out struct{ Permit string }
+		_ = json.Unmarshal([]byte(body), &out)
+		d := claimsOf(t, out.Permit)["authorization_details"].([]any)[0].(map[string]any)
+		if _, named := d["approval"]; named || d["decided_by"] != "card_limits" {
+			t.Errorf("its permit: %v", d)
+		}
+	}
+	says(body)
+	if code, _ := call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_1"}`); code != http.StatusNoContent {
+		t.Fatalf("the card recorded: %d", code)
+	}
+	stands = gone
+	if code, body := call(execAgent, "POST", "/pay", holderBody); code != http.StatusConflict || len(store.minted) != 1 {
+		t.Fatalf("a pay for a Card that's gone: %d %s", code, body)
+	}
+	stands = nil
+	if code, body = call(execAgent, "POST", "/pay", holderBody); code != http.StatusOK {
+		t.Fatalf("pay permit: %d %s", code, body)
+	}
+	says(body)
+
+	for name, c := range map[string]struct {
+		byCard bool
+		stands error
+	}{"its Card gone before the lease": {true, gone}, "nobody decided it": {false, nil}} {
+		store, call := rig(c.byCard)
+		stands = c.stands
+		if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusConflict || store.leased != "" {
+			t.Errorf("%s: %d %s", name, code, body)
+		}
+	}
+	// Its owner's own approval never asks the Card, and says nothing of it.
+	stands = gone
+	_, call = execRigSettled(t, "exc_owner", nil, &fakeSettle{}, func(h *PurchaseExec) { h.ByCard = func(context.Context, purchase.Row) error { return stands } })
+	if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusOK {
+		t.Fatalf("an owner's approval: %d %s", code, body)
+	}
+	if _, body = call(execAgent, "POST", "/card-permit", holderBody); strings.Contains(body, "error") {
+		t.Fatal(body)
+	}
+	var out struct{ Permit string }
+	_ = json.Unmarshal([]byte(body), &out)
+	if d := claimsOf(t, out.Permit)["authorization_details"].([]any)[0].(map[string]any); d["approval"] != "exc_owner" || d["decided_by"] != nil {
+		t.Errorf("an approved one's permit: %v", d)
+	}
+}
 
 // The case's chain, each permit minted from the case alone, once: lease,
 // the card's permit (its CardArgs, planque's card audience, the owner's
@@ -215,11 +317,32 @@ func TestACasesPermitsAreMintedFromTheCaseOnce(t *testing.T) {
 	}
 	// The pay's permit signs the case's own amount as planque's pins: its
 	// total in minor units and its currency, nothing else.
+	if d["does"] != "change" {
+		t.Errorf("the pay does %v, want a change: planque would cut what it answers as a look", d["does"])
+	}
 	if pins, _ := json.Marshal(d["pins"]); string(pins) != `{"checkout_currency":"EUR","checkout_total_minor":"250"}` {
 		t.Errorf("the pay's pins: %s", pins)
 	}
 	if code, again := call(execAgent, "POST", "/pay", holderBody); code != http.StatusOK || !strings.Contains(again, pay.Permit) {
 		t.Errorf("the pay permit asked again: %d", code)
+	}
+}
+
+// Invariant: a pay's permit leaves KIFF only while its case executes
+// Category: money
+// Attack: the ask for the permit stalls past the case's lease, KIFF ends the case as never paid, with its room given back, and the
+// permit goes out after
+// Refused: the case is read again once the permit is marked, and an ended one's permit isn't given out, then or when asked again
+func TestAPaysPermitIsntGivenForACaseThatEndedMeanwhile(t *testing.T) {
+	store, call := execRig(t, "exc_owner")
+	call(execAgent, "POST", "/lease", holderBody)
+	call(execAgent, "POST", "/card-permit", holderBody)
+	call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_1"}`)
+	store.endedMeanwhile = true
+	for range 2 {
+		if code, body := call(execAgent, "POST", "/pay", holderBody); code != http.StatusConflict || strings.Contains(body, "permit\":") {
+			t.Fatalf("a permit for a case that ended: %d %s", code, body)
+		}
 	}
 }
 
@@ -249,6 +372,41 @@ func TestNothingIsMintedOutsideTheOwnersExecutingCase(t *testing.T) {
 		}
 		if code, _ := call(execAgent, "POST", path, `{"version":1,"holder":"another_call"}`); code != http.StatusForbidden {
 			t.Errorf("another call's holder, %s: %d", path, code)
+		}
+	}
+}
+
+// Invariant: each step that can still pay asks again whether the same things may have been bought already
+// Category: money
+// Attack: a purchase that has its yes goes on to its lease, its card or its pay while another of the same things has no known end
+// Refused: each of the three, with why and nothing minted; and where that can't be read
+func TestNothingIsPaidBesideOneOfTheSameThatIsntSettled(t *testing.T) {
+	store, call := execRig(t, "exc_owner")
+	store.earlier = &purchase.Unsettled{Call: "tc-first"}
+	if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusConflict || !strings.Contains(body, sameUnsettled) || store.leased != "" {
+		t.Errorf("the lease: %d %s", code, body)
+	}
+	store.earlier = nil
+	if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusOK {
+		t.Fatalf("once it's settled, the lease: %d %s", code, body)
+	}
+	refused := func(path, want string) {
+		t.Helper()
+		if code, body := call(execAgent, "POST", path, holderBody); code != http.StatusConflict || !strings.Contains(body, want) || strings.Contains(body, `"permit"`) {
+			t.Errorf("%s: %d %s", path, code, body)
+		}
+	}
+	for _, path := range []string{"/card-permit", "/pay"} {
+		store.earlier, store.earlierErr = &purchase.Unsettled{Call: "tc-first", Asks: true}, nil
+		refused(path, sameUnsettled)
+		store.earlier, store.earlierErr = nil, errors.New("down")
+		refused(path, "couldn't be read")
+		store.earlierErr = nil
+		if code, body := call(execAgent, "POST", path, holderBody); code != http.StatusOK {
+			t.Fatalf("%s, with none: %d %s", path, code, body)
+		}
+		if code, _ := call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_1"}`); path == "/card-permit" && code != http.StatusNoContent {
+			t.Fatalf("the card: %d", code)
 		}
 	}
 }
@@ -427,5 +585,37 @@ func TestNoPermitIsMintedWhilePurchasesArePaused(t *testing.T) {
 	paused = false
 	if code, body := call(execAgent, "POST", "/card-permit", holderBody); code != http.StatusOK {
 		t.Fatalf("a card permit, switched back on: %d %s", code, body)
+	}
+}
+
+// Invariant: a case's pay permit is bound to the pay's own served name, which the relay checks a permit against
+// Category: authority
+// Attack: a grant's pay served as "browse_pay_<mark>" gets a permit bound to "browse_pay", which the relay refuses as another tool's, so an approved purchase is never paid; or a permit bound to a name the case didn't keep
+// Refused: the permit names the tool the case kept at opening when it's the browser's pay, else the plain name
+func TestACasesPayPermitNamesItsServedTool(t *testing.T) {
+	for _, tc := range []struct{ kept, want string }{{"browse_pay_k3x9", "browse_pay_k3x9"}, {"", "browse_pay"}, {"browse_open_k3x9", "browse_pay"}} {
+		store, call := execRig(t, "exc_owner")
+		store.page.Tool = tc.kept
+		if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusOK {
+			t.Fatalf("lease: %d %s", code, body)
+		}
+		if code, body := call(execAgent, "POST", "/card-permit", holderBody); code != http.StatusOK {
+			t.Fatalf("card permit: %d %s", code, body)
+		}
+		if code, _ := call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_1"}`); code != http.StatusNoContent {
+			t.Fatalf("the card recorded: %d", code)
+		}
+		code, body := call(execAgent, "POST", "/pay", holderBody)
+		if code != http.StatusOK {
+			t.Fatalf("pay permit: %d %s", code, body)
+		}
+		var pay struct {
+			Permit string `json:"permit"`
+		}
+		_ = json.Unmarshal([]byte(body), &pay)
+		d := claimsOf(t, pay.Permit)["authorization_details"].([]any)[0].(map[string]any)
+		if d["tool"] != tc.want {
+			t.Errorf("kept %q: the pay's permit names %v, want %q", tc.kept, d["tool"], tc.want)
+		}
 	}
 }

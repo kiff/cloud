@@ -20,11 +20,11 @@ func TestHeldWorkExpires(t *testing.T) {
 	r := newRig(t, homeCard("card-a", 50000, 500000))
 	held := r.decide("p1", 150000)
 	if held.Outcome != mandate.OutcomeOwnerRequired || held.ExceptionExpiresAt == nil ||
-		!held.ExceptionExpiresAt.Equal(base.Add(mandate.DefaultHoldExpiry)) {
+		!held.ExceptionExpiresAt.Equal(base.Add(mandate.UnsaidHoldExpiry)) {
 		t.Fatalf("held = %+v", held)
 	}
 
-	r.clock = base.Add(mandate.DefaultHoldExpiry)
+	r.clock = base.Add(mandate.UnsaidHoldExpiry)
 	if _, err := r.store.ApproveOnce(context.Background(), tenantID, held.ExceptionID, "owner@x", r.clock); !errors.Is(err, mandate.ErrExceptionExpired) {
 		t.Fatalf("late approval: %v", err)
 	}
@@ -35,7 +35,7 @@ func TestHeldWorkExpires(t *testing.T) {
 		}
 	}
 	e, err := r.store.Exception(context.Background(), tenantID, held.ExceptionID)
-	if err != nil || e.Status != mandate.ExceptionExpired || e.ResolvedAt == nil || !e.ResolvedAt.Equal(base.Add(mandate.DefaultHoldExpiry)) {
+	if err != nil || e.Status != mandate.ExceptionExpired || e.ResolvedAt == nil || !e.ResolvedAt.Equal(base.Add(mandate.UnsaidHoldExpiry)) {
 		t.Fatalf("stored exception = %+v, %v", e, err)
 	}
 	if _, err := r.store.Reject(context.Background(), tenantID, held.ExceptionID, "owner@x", r.clock, mandate.Refusal{}); !errors.Is(err, mandate.ErrExceptionExpired) {
@@ -47,7 +47,7 @@ func TestHeldWorkExpires(t *testing.T) {
 
 	// A new attempt is a new proposal, held anew with its own expiry.
 	again := r.decide("p2", 150000)
-	if again.Outcome != mandate.OutcomeOwnerRequired || !again.ExceptionExpiresAt.Equal(r.clock.Add(mandate.DefaultHoldExpiry)) {
+	if again.Outcome != mandate.OutcomeOwnerRequired || !again.ExceptionExpiresAt.Equal(r.clock.Add(mandate.UnsaidHoldExpiry)) {
 		t.Fatalf("new attempt = %+v", again)
 	}
 }

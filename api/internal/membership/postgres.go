@@ -47,8 +47,8 @@ WITH todo AS (
       FROM cloud_meta.subject_tenants st
      WHERE NOT EXISTS (SELECT 1 FROM cloud_meta.tenant_memberships m WHERE m.tenant_id = st.tenant_id)
 )
-INSERT INTO cloud_meta.tenant_memberships (id, tenant_id, subject, role, status, invited_by)
-SELECT 'mem_' || md5(random()::text || clock_timestamp()::text || todo.subject), todo.tenant_id, todo.subject, 'admin', 'active', NULL
+INSERT INTO cloud_meta.tenant_memberships (id, tenant_id, subject, role, status, invited_by, joined_at)
+SELECT 'mem_' || md5(random()::text || clock_timestamp()::text || todo.subject), todo.tenant_id, todo.subject, 'admin', 'active', NULL, NULL
   FROM todo
 ON CONFLICT DO NOTHING
 RETURNING tenant_id, subject`)
@@ -385,10 +385,13 @@ func nullable(s string) any {
 	return s
 }
 
+// InsertMember notes when somebody came in (joined_at) unless they're the
+// account's first (Joins).
 func (t *pgTx) InsertMember(m Member) error {
 	_, err := t.tx.Exec(t.ctx, `
-INSERT INTO cloud_meta.tenant_memberships (id, tenant_id, subject, role, status, invited_by, created_at, updated_at, removed_at, version)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 1)`,
+INSERT INTO cloud_meta.tenant_memberships (id, tenant_id, subject, role, status, invited_by, created_at, updated_at, removed_at, version, joined_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 1,
+        CASE WHEN $5 = 'active' AND EXISTS (SELECT 1 FROM cloud_meta.tenant_memberships WHERE tenant_id = $2) THEN $7::timestamptz END)`,
 		m.ID, t.tenant, m.Subject, string(m.Role), string(m.Status), nullable(m.InvitedBy), m.CreatedAt, m.UpdatedAt, m.RemovedAt)
 	if isUniqueViolation(err) {
 		return ErrAlreadyMember
@@ -396,10 +399,13 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 1)`,
 	return err
 }
 
+// UpdateMember notes when somebody comes back in: a membership that wasn't
+// active and now is (Joins).
 func (t *pgTx) UpdateMember(m Member) error {
 	tag, err := t.tx.Exec(t.ctx, `
 UPDATE cloud_meta.tenant_memberships
-   SET role = $3, status = $4, updated_at = $5, removed_at = $6, version = version + 1
+   SET role = $3, status = $4, updated_at = $5, removed_at = $6, version = version + 1,
+       joined_at = CASE WHEN $4 = 'active' AND status <> 'active' THEN $5::timestamptz ELSE joined_at END
  WHERE id = $1 AND tenant_id = $2`, m.ID, t.tenant, string(m.Role), string(m.Status), m.UpdatedAt, m.RemovedAt)
 	if err != nil {
 		return err

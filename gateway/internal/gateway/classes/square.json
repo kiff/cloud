@@ -1,0 +1,13 @@
+{
+ "app": "square",
+ "what": "square: the looks its tools' names would hold. A tool not listed here is classed by the rules, as before.",
+ "only_looks": {
+  "read": "Read one by one on 23 December 2026, in its vendor's reference (developer.squareup.com/reference/square): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
+  "tools": [
+   "SQUARE_GET_GIFT_CARD_FROM_GAN",
+   "SQUARE_GET_REFUND",
+   "SQUARE_LIST_CARDS"
+  ]
+ },
+ "tools": []
+}

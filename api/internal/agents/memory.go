@@ -66,6 +66,16 @@ func (s *MemoryStore) List(_ context.Context, tenantID string) ([]Agent, error) 
 	return out, nil
 }
 
+func (s *MemoryStore) Get(_ context.Context, tenantID, id string) (Agent, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a, ok := s.agents[memKey(tenantID, id)]
+	if !ok {
+		return Agent{}, ErrNotFound
+	}
+	return a, nil
+}
+
 func (s *MemoryStore) Archive(_ context.Context, tenantID, id string, at time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

@@ -13,6 +13,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // Type is the permit's JOSE typ (RFC 8725 §3.11): verifiers refuse any
@@ -48,6 +50,11 @@ type Detail struct {
 	// tool that must never run without its owner refuses a permit without
 	// one.
 	Approval string `json:"approval,omitempty"`
+	// DecidedBy is DecidedByCard on the permits of a purchase its Card
+	// decided, which names no approval: said, so a tool that must never run
+	// without its owner can take that one case and never a permit that only
+	// lacks one. Absent on every other permit.
+	DecidedBy string `json:"decided_by,omitempty"`
 	// Run is the run that made the call, as the agent's runtime named it
 	// (the gateway's KIFF-Run): a tool can tell which run asked. KIFF
 	// signs what the agent's own key sent and checks only its form; it
@@ -58,12 +65,26 @@ type Detail struct {
 	// month, the phone door's §0b condition 7): the relay claims only on a
 	// permit that names one.
 	Hold string `json:"hold,omitempty"`
+	// Does is what KIFF decided the call does: look, change or hand_over
+	// (contract.PermitDoes). It isn't how strictly the call was decided, which
+	// can be a change's rules for a look nobody reviewed, nor whether its person
+	// was asked (Approval). The relay goes by it and never by what a tool was the
+	// day it was connected. Absent for a call the gateway didn't class.
+	Does string `json:"does,omitempty"`
 	// Pins are the values the relay sets in the vendor's body after the
 	// permit, by vendor path, a marker's as the op: the relay checks what
 	// it sends against them. Absent when the call's tool has none, or its
 	// account isn't signing pins yet.
 	Pins map[string]any `json:"pins,omitempty"`
+	// SettledPays are, on a pay's describe and on a purchase's pay, the account's earlier pays whose
+	// end was lost and whose person said that nothing was ordered
+	// (contract.PermitSettledPays).
+	SettledPays []contract.SettledPay `json:"settled_pays,omitempty"`
 }
+
+// DecidedByCard: the purchase's own Card decided it, inside the figure and
+// the total its owner signed.
+const DecidedByCard = "card_limits"
 
 // Claims are the permit's JWT claims.
 type Claims struct {

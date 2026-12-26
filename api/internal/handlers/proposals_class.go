@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"time"
+
 	"context"
 
 	"github.com/kiff/cloud/api/internal/domain"
@@ -62,12 +64,41 @@ const (
 	// amount under (gateway.AmountArgParam): a money call's sums bound it
 	// only on that argument (mandate.Request.AmountArg).
 	GatewayAmountArgParam = contract.ParamAmountArg
+	// GatewayAmountCurrencyParam is the currency that amount is in.
+	GatewayAmountCurrencyParam = contract.ParamAmountCurrency
+	// GatewayRecipientCheckedParam and GatewayRecipientWroteAtParam are the
+	// gateway's read of who a send reaches (mandate.Request.RecipientChecked),
+	// taken only from a call whose body KIFF verified as the gateway's own.
+	GatewayRecipientCheckedParam = contract.ParamRecipientChecked
+	GatewayRecipientWroteAtParam = contract.ParamRecipientWroteAt
+	// GatewayReachesUnboundParam marks a call that can reach
+	// someone with nothing binding who (mandate.Request.ReachesUnbound).
+	GatewayReachesUnboundParam = contract.ParamReachesUnbound
+	GatewayReachesByParam      = contract.ParamReachesBy
+	// GatewayOwnListParam marks a call on the calling taf's own list, which
+	// needs no Card (ownListCall).
+	GatewayOwnListParam = contract.ParamOwnList
+
+	// GatewayToBuyParam marks a browser's call that does no more than a
+	// purchase needs, with each text it types (callClass.toBuy).
+	GatewayToBuyParam = contract.ParamToBuy
+	// GatewayFormToParam and GatewayFormFromParam are the site a page's form is sent to and the page's own, where they
+	// differ: they word the hold (mandate.Request.FormTo) and take no part in the decision.
+	GatewayFormToParam   = contract.ParamFormTo
+	GatewayFormFromParam = contract.ParamFormFrom
 )
 
 // The values of GatewayEachCallWhyParam KIFF words; any other reads as none.
 const (
 	eachCallWhyHandsOutRead = "hands_out_read"
+	eachCallWhyHandOver     = "hand_over"
 	eachCallWhyRecords      = "records"
+	// eachCallWhyHandsOut: its answer hands out access, and whether the call only
+	// looks isn't known. It words nothing: only the permit's does reads it.
+	eachCallWhyHandsOut = "hands_out"
+	// eachCallWhyPlain: a change that reaches nobody by what it sends, which
+	// doesn't ask for what comes back. It words nothing: the permit's does reads it.
+	eachCallWhyPlain = "plain"
 )
 
 // callClass is a call's class as the gateway sent it.
@@ -83,11 +114,27 @@ type callClass struct {
 	// (GatewayClassWordsParam).
 	words bool
 	// eachCallWhy: why the call asks every call (GatewayEachCallWhyParam),
-	// one of its two values, or "".
+	// one of its three values, or "".
 	eachCallWhy string
 	// amountArg: the argument the call's amount is under
 	// (GatewayAmountArgParam), or "".
 	amountArg string
+	// recipientChecked and recipientWroteAt: the gateway's recipient read.
+	recipientChecked bool
+	recipientWroteAt time.Time
+	reachesUnbound   bool
+	reachesBy        string
+	// amountUnit is the currency the call's amount is in
+	// (GatewayAmountCurrencyParam), or "".
+	amountUnit string
+	ownList    bool
+	// toBuy: the call does no more than a purchase needs, and types texts
+	// (GatewayToBuyParam): the Card that buys says whether it goes under its yes.
+	toBuy bool
+	texts []string
+	// formTo and formFrom: the site a page's form is sent to and the page's
+	// own (GatewayFormToParam), or both "".
+	formTo, formFrom string
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -106,13 +153,23 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	words, okWords := prop.Parameters[GatewayClassWordsParam]
 	why, okWhy := prop.Parameters[GatewayEachCallWhyParam]
 	amountArg, okAmount := prop.Parameters[GatewayAmountArgParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount {
+	amountUnit, okUnit := prop.Parameters[GatewayAmountCurrencyParam]
+	recipientChecked, okRecipient := prop.Parameters[GatewayRecipientCheckedParam]
+	wroteAt, okWrote := prop.Parameters[GatewayRecipientWroteAtParam]
+	reaches, okReaches := prop.Parameters[GatewayReachesUnboundParam]
+	reachesBy, okBy2 := prop.Parameters[GatewayReachesByParam]
+	ownList, okOwn := prop.Parameters[GatewayOwnListParam]
+	toBuy, okBuy := prop.Parameters[GatewayToBuyParam]
+	formTo, okTo := prop.Parameters[GatewayFormToParam]
+	formFrom, okFrom := prop.Parameters[GatewayFormFromParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOwn && !okUnit && !okBuy && !okTo && !okFrom {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam {
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayToBuyParam &&
+			k != GatewayFormToParam && k != GatewayFormFromParam {
 			params[k] = p
 		}
 	}
@@ -128,7 +185,19 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.caseRead, _ = caseRead.(bool)
 	out.words, _ = words.(bool)
 	out.amountArg, _ = amountArg.(string)
-	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords {
+	out.recipientChecked, _ = recipientChecked.(bool)
+	out.reachesUnbound, _ = reaches.(bool)
+	out.reachesBy, _ = reachesBy.(string)
+	out.amountUnit, _ = amountUnit.(string)
+	out.ownList, _ = ownList.(bool)
+	out.texts, out.toBuy = textsOf(toBuy)
+	out.formTo, _ = formTo.(string)
+	out.formFrom, _ = formFrom.(string)
+	if w, _ := wroteAt.(string); out.recipientChecked && w != "" {
+		// An answer KIFF can't read is "never wrote in".
+		out.recipientWroteAt, _ = time.Parse(time.RFC3339, w)
+	}
+	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords || w == eachCallWhyHandsOut || w == eachCallWhyHandOver || w == eachCallWhyPlain {
 		out.eachCallWhy = w
 	}
 	if m, ok := a.(map[string]any); ok {
@@ -140,6 +209,28 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 		}
 	}
 	return out, prop
+}
+
+// textsOf is v as a list of texts, and whether it's one: a value of another shape, or with anything else in it, isn't.
+func textsOf(v any) ([]string, bool) {
+	list, ok := v.([]any)
+	if !ok {
+		return nil, false
+	}
+	out := make([]string, 0, len(list))
+	for _, x := range list {
+		s, ok := x.(string)
+		if !ok {
+			return nil, false
+		}
+		out = append(out, s)
+	}
+	return out, true
+}
+
+// buyReader reads whether a call goes under a purchase its Card's owner signed (mandate.Authorizer.ToBuy).
+type buyReader interface {
+	ToBuy(ctx context.Context, tenantID string, req mandate.Request, texts []string) (goes, held bool, err error)
 }
 
 // kindReader reads the owner's signed kinds over the Cards covering a call
@@ -161,6 +252,34 @@ func withPurchaseDecided(ctx context.Context) context.Context {
 func purchaseDecided(ctx context.Context) bool {
 	v, _ := ctx.Value(purchaseDecidedKey{}).(bool)
 	return v
+}
+
+// does is what the call does, for its permit. A read connected to hand its links
+// over (eachCallWhyHandOver) says so: each of its calls asks, in words that say
+// the links go to the agent, so a permit for it is its person's yes to that. KIFF
+// decides two kinds of look as strictly as a change, and they still only look: a
+// read whose answer hands out access (eachCallWhyHandsOutRead), and a tool nobody
+// reviewed that its vendor marks read-only (gateway.Tool.PersonMaySayRead). ""
+// where KIFF doesn't know: a call the gateway didn't class, a tool nobody
+// reviewed and nothing marks, whose name proves nothing either way, or one that
+// hands out access and isn't marked a read. A write the gateway says reaches nobody
+// by what it sends (eachCallWhyPlain) says so, and its answer is then held as a
+// look's is.
+func (c callClass) does() string {
+	switch {
+	case c.class == "":
+		return ""
+	case c.eachCallWhy == eachCallWhyHandOver:
+		return contract.DoesHandOver
+	case c.class == mandate.ClassWrite && c.eachCallWhy == eachCallWhyPlain:
+		return contract.DoesPlain
+	case c.class == mandate.ClassRead, c.eachCallWhy == eachCallWhyHandsOutRead,
+		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead:
+		return contract.DoesLook
+	case c.by == mandate.ClassByUnproved, c.by == mandate.ClassByUnknown, c.eachCallWhy == eachCallWhyHandsOut:
+		return ""
+	}
+	return contract.DoesChange
 }
 
 func withClass(ctx context.Context, c callClass) context.Context {
@@ -191,7 +310,9 @@ func classFrom(ctx context.Context) callClass {
 // class for is a write: never a read by default.
 func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *mandate.Request) {
 	c := classFrom(ctx)
-	req.K4, req.Class, req.ClassArgs, req.AmountArg = true, c.class, c.args, c.amountArg
+	req.K4, req.Class, req.ClassArgs, req.AmountArg, req.AmountUnit = true, c.class, c.args, c.amountArg, c.amountUnit
+	req.RecipientChecked, req.RecipientWroteAt = c.recipientChecked, c.recipientWroteAt
+	req.ReachesUnbound, req.ReachesBy = c.reachesUnbound, c.reachesBy
 	if req.Class == "" {
 		req.Class = "write"
 	}
@@ -224,11 +345,38 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 			// it asks each call: never a read that runs free and unlimited.
 			byKind = true
 		case k != req.Class:
+			// Lowered to a write by the person alone: what it does is said, and
+			// who sees it isn't (mandate.Request.ReachUnsaid).
+			req.ReachUnsaid = k == mandate.ClassWrite && mandate.ClassRank(k) < mandate.ClassRank(req.Class)
 			req.Class, byKind = k, true
 		}
 	}
+	// What a purchase needs on the shop's pages goes under the yes to the purchase: a change like any other, that asks nobody
+	// again. A text it types that isn't of the signed address asks, the job's own words included: a page's next submit could
+	// send them. An ask its own tool makes stays (Request.OwnerAsk), but for one: a value out of the person's records asks since
+	// it leaves them, and here each text typed is a line of the address they signed for this purchase, or a quantity. Where the
+	// Cards can't be read it isn't a yes.
+	records := req.OwnerAsk == words.OwnerAskEachCall && c.eachCallWhy == eachCallWhyRecords
+	if br, ok := h.mandates.(buyReader); ok && c.toBuy && !unread && (req.Class == mandate.ClassIrreversible || len(c.texts) > 0) {
+		goes, held, err := br.ToBuy(ctx, tenant, *req, c.texts)
+		switch {
+		case err == nil && goes:
+			req.Class, req.ClassFloor = mandate.ClassWrite, mandate.ClassWrite
+			req.ReachesUnbound, req.ReachesBy = false, ""
+			if records {
+				req.OwnerAsk, req.OwnerAskWhy = "", ""
+			}
+		case err != nil || held:
+			req.Class, req.ClassFloor = mandate.ClassIrreversible, mandate.ClassIrreversible
+			c.by, c.reviewed, byKind = mandate.ClassByUnknown, false, false // no count answers it
+		}
+	}
 	// A purchase's card was decided with its case (the owner's fingerprint,
-	// or KIFF within the Card's limits): never asked a second time.
+	// or KIFF within the Card's limits), who it pays included: never asked a
+	// second time.
+	if purchaseDecided(ctx) {
+		req.ReachesUnbound, req.ReachesBy = false, ""
+	}
 	if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && req.OwnerAsk == "" && !purchaseDecided(ctx) {
 		code := words.OwnerAskEachCall
 		if req.Class == mandate.ClassIrreversible && !c.reviewed && !byKind {
@@ -283,6 +431,7 @@ func cardsMayAnswer(class string, c callClass, byKind, unread bool) bool {
 // record, may not wait.
 const (
 	handsOutReadWhy = "this read's answer holds a link or a key that opens without signing in, so it waits for approval each time"
+	handOverWhy     = "this read gives you the links and codes in its answer, so it waits for approval each time"
 	recordsOutWhy   = "this call carries a value from the person's records to a site, so it waits for approval"
 )
 
@@ -290,6 +439,9 @@ const (
 // owner's hold), and, where the call asks every call as each_call, the
 // agent's line for it. A run's hold keeps its own line.
 func withEachCallWhy(req *mandate.Request, why string) {
+	if why == eachCallWhyPlain {
+		return // why it doesn't ask: a hold of it is another rule's, in its words
+	}
 	req.EachCallWhy = why
 	if req.OwnerAsk != words.OwnerAskEachCall {
 		return
@@ -297,6 +449,8 @@ func withEachCallWhy(req *mandate.Request, why string) {
 	switch why {
 	case eachCallWhyHandsOutRead:
 		req.OwnerAskWhy = handsOutReadWhy
+	case eachCallWhyHandOver:
+		req.OwnerAskWhy = handOverWhy
 	case eachCallWhyRecords:
 		req.OwnerAskWhy = recordsOutWhy
 	}

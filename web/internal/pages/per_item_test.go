@@ -21,7 +21,4 @@ func TestAPerItemTotalIsShownByItsLimit(t *testing.T) {
 	if got := windowLabel("rolling_7d"); got != "per rolling 7 days" {
 		t.Errorf("label = %q", got)
 	}
-	if got := totalName("rolling_7d"); got != "total for any 7 days" {
-		t.Errorf("total = %q", got)
-	}
 }

@@ -74,7 +74,9 @@ func TestTheEvalConnectDesksTableAnswersOnlyTheRelaysDesk(t *testing.T) {
 	const reply = "EVALDESK_SEND_REPLY_LATER"
 	for _, c := range []struct{ name, app string }{{"t1_reply_later", "kiff-eval-connect-desk"}, {"t3_reply_later", "evaldesk"}} {
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": c.name, "url": relayURL, "tool": reply,
-			"vendor_tool": reply, "mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "op", "app": c.app}); code != http.StatusCreated {
+			"vendor_tool": reply, "mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "op", "app": c.app,
+			// The ticket it answers: a reply is bound by its record (KIFF counts it only where nothing else reaches anyone).
+			"resource_argument": "ticket"}); code != http.StatusCreated {
 			t.Fatalf("connect the relay's reply under %s: %d %v", c.app, code, out)
 		}
 	}

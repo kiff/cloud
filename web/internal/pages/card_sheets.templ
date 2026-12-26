@@ -23,6 +23,8 @@ type CardSheetView struct {
 	Flash *DashboardFlash
 	WarningConfig *apiclient.WarningConfig
 	WarningError string
+	// Buying is whether a Card that buys by itself still does.
+	Buying apiclient.CardBuying
 	// Only for: the tool the Card covers, the argument its connection
 	// names as what a call is on (empty when it names none), and the
 	// values the Card's grant is limited to now.
@@ -60,6 +62,10 @@ templ CardSheet(v CardSheetView) {
 				@wkFrame(v.back(), "Budget warnings", 1, "1", true) {
 					@cardWarningSheet(v)
 				}
+			case "buying":
+				@wkFrame(cardHref(v.Card, ""), "Buying", 1, "1", false) {
+					@buyingSheet(v)
+				}
 			case "only-for":
 				@wkFrame(v.back(), "Only for", 1, "1", false) {
 					@onlyForSheet(v)
@@ -84,6 +90,51 @@ templ CardSheet(v CardSheetView) {
 				}
 		}
 	}
+}
+
+// buyingSheet has a Card that buys by itself ask before every purchase. It takes one press and no signature; buying by itself
+// again takes the Card signed again.
+templ buyingSheet(v CardSheetView) {
+	<form class="wk-form" method="post" action={ templ.SafeURL(cardHref(v.Card, "/buying")) }>
+		<section class="wk-step" data-wk-step="1" aria-labelledby="wk-h1">
+			if v.Flash != nil {
+				<p class={ "wk-msg", templ.KV("wk-msg-warn", v.Flash.Kind == "error") } role="status">{ v.Flash.Message }</p>
+			}
+			if v.Buying.Stopped {
+				<div class="wk-head">
+					<h1 id="wk-h1">It asks you before every purchase</h1>
+					if v.Buying.ByOwner {
+						<p>You stopped { strings.Join(v.Card.Holders(), ", ") } from buying without asking.</p>
+					} else {
+						<p>KIFF stopped it: a charge came that this Card hadn’t allowed.</p>
+					}
+				</div>
+				<ul class="wk-list">
+					<li>To let it buy without asking again, sign its Card again.</li>
+				</ul>
+			} else {
+				<div class="wk-head">
+					<h1 id="wk-h1">Ask me before every purchase?</h1>
+					<p>{ strings.Join(v.Card.Holders(), ", ") } buys without asking you today, as this Card says.</p>
+				</div>
+				<ul class="wk-list">
+					<li>It can still buy: each purchase waits for your approval.</li>
+					<li>A purchase it decided and hasn’t paid yet isn’t paid.</li>
+					<li>To let it buy without asking again, sign its Card again.</li>
+				</ul>
+			}
+		</section>
+		if !v.Buying.Stopped {
+			<footer class="wk-bar">
+				<div class="wk-bar-row">
+					<button type="button" hidden data-wk-back>Back</button>
+					<button type="button" hidden data-wk-next>Continue</button>
+					<a class="wk-btn wk-btn-quiet wk-btn-half" href={ templ.SafeURL(cardHref(v.Card, "")) }>Leave it</a>
+					<button type="submit" class="wk-btn wk-btn-primary" data-wk-submit>Ask me every time</button>
+				</div>
+			</footer>
+		}
+	</form>
 }
 
 // confirmSheet is a yes-or-no step for a change that cannot be undone.

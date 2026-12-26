@@ -10,7 +10,7 @@ import (
 // Role is the role the contract grants every tool's permission to. A
 // gateway key is a standard API key bound to one agent and holding only
 // this role.
-const Role = "gateway_agent"
+const Role = contract.GatewayRole
 
 // SetupReaderRole is the role of the key of an agent that holds no tools of
 // its own (Setup, kiff/agents#91). The contract grants it the read-only
@@ -20,7 +20,7 @@ const Role = "gateway_agent"
 // tool that writes: Setup connects the vendors, and must not be able to
 // act through them. Each call is still decided on a Card naming that
 // agent, as any call is.
-const SetupReaderRole = "setup_reader"
+const SetupReaderRole = contract.GatewaySetupReaderRole
 
 // SetupAgentID is the agent id every app gives the account's Setup (Coach), the one agent SetupReaderRole acts for.
 const SetupAgentID = "setup"
@@ -61,16 +61,7 @@ func ValidToolName(name string) bool { return contract.ValidToolName(name) }
 // Postgres directly, so the running API drops its cached copy.
 func Contract(tools []Tool) (string, error) {
 	var b strings.Builder
-	b.WriteString(`domain: ` + Domain + `
-entity: ToolCall
-events: [TOOL_CALL_REQUESTED]
-states: [requested]
-transitions:
-  - on: TOOL_CALL_REQUESTED
-    from: ""
-    to: requested
-actions:
-`)
+	b.WriteString(contract.GatewayContractHead + "actions:\n")
 	perms := make([]string, 0, len(tools))
 	var setup []string
 	for _, t := range tools {

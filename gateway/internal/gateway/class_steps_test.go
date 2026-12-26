@@ -4,14 +4,21 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/kiff/cloud/contract"
 )
 
+// browserAct is the page tool under the browser's app, which planque doesn't send today: what its table's row says of its steps.
 func browserAct() Tool {
 	return Tool{Name: "browse_act_tjog", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser"}
 }
+
+// registeredAct is the page tool as planque registers it: under no app, so of a class KIFF doesn't know.
+func registeredAct(t *testing.T) Tool { return PlanqueTool(t, browseAct, false) }
 
 func steps(st ...map[string]any) map[string]any {
 	list := make([]any, len(st))
@@ -271,6 +278,140 @@ func TestAGetFormMarkMayNameItsFieldsAndNothingElse(t *testing.T) {
 	for name, args := range irreversible {
 		if c, _ := browserAct().CallClass(args); c != ClassIrreversible {
 			t.Errorf("%s: %s, want irreversible", name, c)
+		}
+	}
+}
+
+// Invariant: what goes under a purchase's yes is what a purchase needs, read from the steps' structure: a choice, a click, a
+// quantity, a search, a form with no field a person writes in; every other text is named to KIFF, which holds it to the Card
+// Category: authority, what leaves
+// Attack: under "buy up to 30 euros by yourself" a taf sends the shop a message, signs its person up for a newsletter, opens
+// an account, or types a sign-in
+// Refused: each reaches KIFF without the word that it's to buy, or with the text it typed, and asks
+func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
+	act := PlanqueTool(t, browseAct, true)
+	post := func(action string) map[string]any { return map[string]any{"method": "post", "action": action} }
+	add := map[string]any{"click": "c4", "label": "Add to cart", "submits": true, "form": post("https://shop.example/cart/add")}
+	with := func(st map[string]any, k string, v any) map[string]any {
+		out := map[string]any{k: v}
+		for key, x := range st {
+			if _, set := out[key]; !set {
+				out[key] = x
+			}
+		}
+		if v == nil {
+			delete(out, k)
+		}
+		return out
+	}
+	for name, c := range map[string]struct {
+		args  map[string]any
+		ok    bool
+		typed []string
+	}{
+		"in the cart":                        {steps(add), true, nil},
+		"two of the blue one, in the cart":   {steps(map[string]any{"select": "f1", "option": "Blue", "label": "Colour", "submits": false}, map[string]any{"fill": "f2", "value": "2", "label": "How many", "submits": false}, add), true, nil},
+		"the next page":                      {steps(map[string]any{"click": "l1", "label": "Next", "to": "shop.example", "submits": false}), true, nil},
+		"the address":                        {steps(map[string]any{"fill": "f5", "value": "1 rue de l'Exemple", "label": "Street", "submits": true}, map[string]any{"fill": "f6", "value": "75001", "label": "Postal code", "submits": true}), true, []string{"1 rue de l'Exemple", "75001"}},
+		"a newsletter":                       {steps(map[string]any{"fill": "f7", "value": "a@b.example", "label": "Your email", "submits": true}, map[string]any{"click": "c5", "label": "Subscribe", "submits": true}), false, nil},
+		"a newsletter's plain box":           {steps(map[string]any{"fill": "f7", "value": "a@b.example", "label": "Your email", "submits": false}, with(add, "label", "Subscribe")), true, []string{"a@b.example"}},
+		"a message to the shop":              {steps(map[string]any{"fill": "f8", "value": "Where is my order?", "label": "Message", "submits": false}, with(add, "label", "Send")), true, []string{"Where is my order?"}},
+		"a form the page couldn't vouch for": {steps(with(add, "form", nil)), false, nil},
+		"a form sent with no encryption":     {steps(with(add, "form", post("http://shop.example/cart/add"))), false, nil},
+		"a dialog":                           {steps(with(add, "form", map[string]any{"method": "dialog", "action": "https://shop.example/"})), false, nil},
+		"a click that says nothing":          {steps(with(add, "submits", nil)), false, nil},
+		"a sign-in kept on a phone":          {steps(map[string]any{"saved": []any{map[string]any{"ref": "f1", "part": "password"}}}), false, nil},
+		"a sealed value":                     {steps(map[string]any{"fill": "f1", "value": "x", "label": "Name", "submits": false, "sealed": "h"}), false, nil},
+		"typed key by key":                   {steps(map[string]any{"fill": "f1", "value": "x", "label": "Name", "submits": false, "keys": true}), false, nil},
+		"Enter":                              {steps(map[string]any{"press": "f1", "key": "Enter", "label": "Search", "submits": true}), false, nil},
+		"a key KIFF doesn't know":            {steps(with(add, "then", "pay")), false, nil},
+		"two things in one step":             {steps(with(add, "fill", "f1")), false, nil},
+		"a long number":                      {steps(map[string]any{"fill": "f2", "value": "0612345678", "label": "How many", "submits": false}), true, []string{"0612345678"}},
+		"no steps":                           {steps(), false, nil},
+		"steps that aren't a list":           {map[string]any{"steps": "all"}, false, nil},
+	} {
+		c.args["url"] = "https://shop.example/cart"
+		typed, _, ok := act.toBuy(c.args)
+		if ok != c.ok || !slices.Equal(typed, c.typed) {
+			t.Errorf("%s: %v %q, want %v %q", name, ok, typed, c.ok, c.typed)
+		}
+		params, err := act.params(c.args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if params[ClassParam] != string(ClassIrreversible) || params[ClassByParam] != ClassByUnknown {
+			t.Errorf("%s: its class moved: %v by %v", name, params[ClassParam], params[ClassByParam])
+		}
+		if _, sent := params[contract.ParamToBuy]; sent != c.ok {
+			t.Errorf("%s: KIFF is told %v", name, params[contract.ParamToBuy])
+		}
+	}
+	// The runtime marks the job's own words, as it does on every call: they're a search by GET, and a message by POST.
+	marked := act
+	marked.marks = map[string]string{"f8": MarkRequest}
+	words := map[string]any{"fill": "f8", "value": "Where is my order?", "label": "Search", "submits": false}
+	search := map[string]any{"click": "c2", "label": "Go", "submits": true, "form": map[string]any{"method": "get", "action": "https://shop.example/search"}}
+	if typed, byWords, ok := marked.toBuy(steps(words, search)); !ok || !byWords || len(typed) != 0 {
+		t.Errorf("a search in the job's own words: %v %v %q", ok, byWords, typed)
+	}
+	// It rests on the marks alone, so KIFF is told, and takes it on a run it checked and on no other.
+	searched := steps(words, search)
+	searched["url"] = "https://shop.example"
+	if params, err := marked.params(searched); err != nil || params[ClassWordsParam] != true {
+		t.Errorf("a search let by on the marks isn't said to be: %v %v", params, err)
+	}
+	for name, args := range map[string]map[string]any{
+		"left in a field for a later call":  steps(words),
+		"typed after the search":            steps(search, words),
+		"a message":                         steps(words, map[string]any{"click": "c5", "label": "Send", "submits": true, "form": post("https://shop.example/contact")}),
+		"a message, sent before it's typed": steps(map[string]any{"click": "c5", "label": "Send", "submits": true, "form": post("https://shop.example/contact")}, words),
+		"a message beside a search":         steps(words, search, map[string]any{"click": "c5", "label": "Send", "submits": true, "form": post("https://shop.example/contact")}),
+	} {
+		if typed, _, ok := marked.toBuy(args); !ok || !slices.Equal(typed, []string{"Where is my order?"}) {
+			t.Errorf("%s in the job's own words: told %q", name, typed)
+		}
+	}
+	// A value out of the person's records is told as any other text is, and a mark that's on no field of this call isn't placed.
+	street := map[string]any{"fill": "f5", "value": "1 rue de l'Exemple", "label": "Street", "submits": true}
+	two := map[string]any{"fill": "f2", "value": "2", "label": "How many", "submits": false}
+	for name, c := range map[string]struct {
+		marks map[string]string
+		args  map[string]any
+		ok    bool
+		typed []string
+	}{
+		"the street":                   {map[string]string{"f5": MarkRecords}, steps(street), true, []string{"1 rue de l'Exemple"}},
+		"how many":                     {map[string]string{"f2": MarkRecords}, steps(two), true, nil},
+		"four digits":                  {map[string]string{"f2": MarkRecords}, steps(map[string]any{"fill": "f2", "value": "4821", "label": "How many", "submits": false}), true, []string{"4821"}},
+		"a number in a field it sends": {map[string]string{"f2": MarkRecords}, steps(map[string]any{"fill": "f2", "value": "2", "label": "How many", "submits": true}), true, []string{"2"}},
+		"a field that isn't here":      {map[string]string{"f5": MarkRecords, "f9": MarkRecords}, steps(street), false, nil},
+		"a mark on no field":           {map[string]string{"": MarkRecords}, steps(add), false, nil},
+	} {
+		of := act
+		of.marks = c.marks
+		if typed, byWords, ok := of.toBuy(c.args); ok != c.ok || byWords || !slices.Equal(typed, c.typed) {
+			t.Errorf("from the records, %s: %v %v %q, want %v %q", name, ok, byWords, typed, c.ok, c.typed)
+		}
+	}
+	// Only planque's own page tool, on a grant of a planque this KIFF runs beside, whatever another connection calls itself.
+	for name, change := range map[string]func(*Tool){
+		"another tool's steps":    func(o *Tool) { o.VendorTool = "run_steps" },
+		"planque's own page read": func(o *Tool) { o.VendorTool = "browse_view" },
+		"another server": func(o *Tool) {
+			o.UpstreamURL, o.Audience = "https://acme.example/mcp/acc_1/grt_1", "https://acme.example/mcp/acc_1/grt_1"
+		},
+		"one that says it's a browser": func(o *Tool) {
+			o.App, o.UpstreamURL, o.Audience = "browser", "https://acme.example/mcp/acc_1/grt_1", "https://acme.example/mcp/acc_1/grt_1"
+		},
+		"planque's host, and no grant's":      func(o *Tool) { o.UpstreamURL, o.Audience = testPlanque+"/mcp", testPlanque+"/mcp" },
+		"a permit for somebody else":          func(o *Tool) { o.Audience = "https://acme.example" },
+		"no permit":                           func(o *Tool) { o.Mode = ModeSealed },
+		"a connection that waits for its yes": func(o *Tool) { *o = registeredAct(t) },
+	} {
+		of := act
+		change(&of)
+		if _, _, ok := of.toBuy(steps(add)); ok {
+			t.Errorf("%s: read as what a purchase needs", name)
 		}
 	}
 }

@@ -21,7 +21,7 @@ templ composioUse(lang string) {
 }
 
 // composioApps lists under the table, alphabetically, in columns: in the all
-// mode the services never connected through Composio, else the managed apps
+// mode the services never connected, else the managed apps
 // once Composio's row links to them.
 templ composioApps(lang string) {
 	if ManagedAll && len(ManagedExcept) == 0 {

@@ -22,6 +22,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/contract"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
@@ -100,11 +101,20 @@ func TestACheckoutBlockIsReadOnlyUnderItsOwnLabel(t *testing.T) {
 type fakeOpener struct {
 	rows     map[string]purchase.Row
 	checkout map[string]json.RawMessage
+	pages    map[string]purchase.PayPage
 	decided  *purchase.Decision
 	held     string
-	decide   error
-	nonces   map[string]string
-	refused  string
+	// heldAgain is what Hold was told of the same bought in this run.
+	heldAgain bool
+	decide    error
+	nonces    map[string]string
+	refused   string
+	alone     error
+	// unsettled is an earlier pay of the same with no known end.
+	unsettled *purchase.Unsettled
+	// settled are the pays their owner said ordered nothing.
+	settled    []contract.SettledPay
+	settledErr error
 }
 
 // OverCard holds the per-purchase limit as the store does; the counts and the
@@ -114,6 +124,15 @@ func (f *fakeOpener) OverCard(_ context.Context, c purchase.Case, l purchase.Lim
 		return fmt.Errorf("%w: over the Card's per-purchase limit", purchase.ErrOverCard)
 	}
 	return nil
+}
+
+// Alone holds the figure a Card buys alone up to as the store does; its
+// totals and counts are the store's own tests.
+func (f *fakeOpener) Alone(_ context.Context, c purchase.Case, l purchase.Limits) error {
+	if l.AloneUpTo > 0 && c.Price.Max > l.AloneUpTo {
+		return fmt.Errorf("%w: above what the Card buys by itself", purchase.ErrOutsideLimits)
+	}
+	return f.alone
 }
 func (f *fakeOpener) Refuse(_ context.Context, _, caseID string, _ int, _ string) error {
 	f.refused = caseID
@@ -142,16 +161,30 @@ func (f *fakeOpener) Decide(_ context.Context, _, caseID string, _ int, _ string
 	f.rows[caseID] = r
 	return nil
 }
-func (f *fakeOpener) Hold(_ context.Context, _, _ string, _ int, exceptionID string) error {
-	f.held = exceptionID
+func (f *fakeOpener) Hold(_ context.Context, _, _ string, _ int, exceptionID string, again bool) error {
+	f.held, f.heldAgain = exceptionID, again
 	return nil
 }
 func (f *fakeOpener) Latest(_ context.Context, _, caseID string) (purchase.Row, error) {
 	return f.rows[caseID], nil
 }
-func (f *fakeOpener) KeepOpening(_ context.Context, _, caseID string, _ int, checkout json.RawMessage, _ purchase.PayPage) error {
+func (f *fakeOpener) UnsettledBefore(context.Context, purchase.Case) (*purchase.Unsettled, error) {
+	return f.unsettled, nil
+}
+
+func (f *fakeOpener) NotOrdered(context.Context, string) ([]contract.SettledPay, error) {
+	return f.settled, f.settledErr
+}
+
+func (f *fakeOpener) KeepOpening(_ context.Context, _, caseID string, _ int, checkout json.RawMessage, page purchase.PayPage) error {
 	if f.checkout == nil {
 		f.checkout = map[string]json.RawMessage{}
+	}
+	if f.pages == nil {
+		f.pages = map[string]purchase.PayPage{}
+	}
+	if _, ok := f.pages[caseID]; !ok {
+		f.pages[caseID] = page
 	}
 	if _, ok := f.checkout[caseID]; !ok {
 		f.checkout[caseID] = checkout
@@ -196,7 +229,7 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
 	prop := kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_web"}
 	within := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
-		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}, PriceRule: &mandate.PurchasePriceRule{UpTo: 200, For: []string{"shipping"}}}
+		Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}, PriceRule: &mandate.PurchasePriceRule{UpTo: 200, For: []string{"shipping"}}}
 	ask := *within
 	ask.Mode = mandate.PurchaseAskEachTime
 	rig := func(rule *mandate.PurchaseRule, cardFill bool) (*ProposalsHandler, *fakeOpener) {
@@ -237,6 +270,78 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 	h.afterPurchase(context.Background(), "t1", o, &resp)
 	if f.held != "exc_9" || resp.Purchase == nil || resp.Purchase.CaseID != o.row.Case.CaseID {
 		t.Fatalf("the hold's link: %q %+v", f.held, resp.Purchase)
+	}
+
+	// Inside its figure, and the same was bought in this run already: it waits, and its hold, its taf and its case's run all say so.
+	h, f = rig(within, false)
+	f.alone = fmt.Errorf("%w: %w", purchase.ErrOutsideLimits, purchase.ErrAgainInRun)
+	inRun := withAgentRun(context.Background(), "run_7")
+	o, _, stop = h.openPurchase(inRun, id, prop, pay(aud), block)
+	if stop || o.decided || f.decided != nil || ownerAskWhyFrom(withPurchaseOpened(inRun, o)) != purchaseAgainWhy || f.pages[o.row.Case.CaseID].Run != "run_7" {
+		t.Fatalf("the same twice in one run: %+v %+v", o, f.pages)
+	}
+	resp = proposalResponse{Outcome: string(outcomeOwnerRequired), Exception: &exceptionHandle{ID: "exc_8"}}
+	h.afterPurchase(context.Background(), "t1", o, &resp)
+	if f.held != "exc_8" || !f.heldAgain {
+		t.Fatalf("its hold: %q %v", f.held, f.heldAgain)
+	}
+
+	// Held though its Card decided it (its run asked for the hold), decided along with the Card's draw or not: joined all the
+	// same, so its owner sees the order.
+	for _, along := range []bool{false, true} {
+		h, f = rig(within, false)
+		o, _, _ = h.openPurchase(context.Background(), id, prop, pay(aud), block)
+		if along {
+			o.along = func(context.Context, mandate.CardTx, mandate.Decision) error { return nil }
+		}
+		resp = proposalResponse{Outcome: string(outcomeOwnerRequired), Exception: &exceptionHandle{ID: "exc_run"}}
+		h.afterPurchase(context.Background(), "t1", o, &resp)
+		if !o.decided || f.held != "exc_run" || resp.Purchase == nil {
+			t.Fatalf("a decided purchase that is held (along %v): %q %+v", along, f.held, resp.Purchase)
+		}
+	}
+
+	// An earlier pay for the same whose end nobody knows: this one waits for word of that, within its limits or not, and isn't a hold
+	// of the order. While KIFF may still hear of it by itself, and after a yes given before it was lost, nothing is bought.
+	for _, rule := range []*mandate.PurchaseRule{within, &ask} {
+		h, f = rig(rule, false)
+		f.unsettled = &purchase.Unsettled{Call: "tc-first", Asks: true}
+		o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block)
+		if stop || o.decided || f.decided != nil || lostBeforeFrom(withPurchaseOpened(context.Background(), o)) != "tc-first" {
+			t.Fatalf("%s, beside a lost one: %+v %+v", rule.Mode, o, resp)
+		}
+		resp = proposalResponse{Outcome: string(outcomeOwnerRequired), Exception: &exceptionHandle{ID: "exc_waits"}}
+		if h.afterPurchase(context.Background(), "t1", o, &resp); f.held != "" {
+			t.Errorf("%s: its wait is joined to the order: %q", rule.Mode, f.held)
+		}
+		h, f = rig(rule, false)
+		f.unsettled = &purchase.Unsettled{Call: "tc-first"}
+		if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block); !stop || o != nil || resp.Reasons[0] != reasonPurchaseUnsettled || f.decided != nil {
+			t.Errorf("%s, beside one just made: %+v %+v", rule.Mode, o, resp)
+		}
+	}
+	h, f = rig(within, false)
+	if o, _, _ := h.openPurchase(context.Background(), id, prop, pay(aud), block); !o.decided {
+		t.Fatal("not decided")
+	}
+	f.unsettled = &purchase.Unsettled{Call: "tc-first", Asks: true}
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block); !stop || o != nil || resp.Reasons[0] != reasonPurchaseUnsettled {
+		t.Errorf("an earlier yes beside a lost one: %+v %+v", o, resp)
+	}
+
+	// What their owner said ordered nothing goes on the permit of a pay's describe, and of no other call; unread, none is told.
+	f.settled = []contract.SettledPay{{Op: "tc-first", Outcome: contract.PayNotOrdered}}
+	h.purchaseOpening.tenants = purchase.ParseTenants("t1")
+	told := func(id string) int {
+		ctx := h.withSettledPays(context.Background(), "t1", pay(aud), id)
+		return len(permit.SettledPaysOf(ctx))
+	}
+	if told("op-pay:describe") != 1 || told("op-pay:describe:2") != 1 || told("op-pay") != 0 {
+		t.Errorf("told: %d, %d, %d", told("op-pay:describe"), told("op-pay:describe:2"), told("op-pay"))
+	}
+	f.settledErr = errors.New("unread")
+	if told("op-pay:describe") != 0 {
+		t.Error("told what couldn't be read")
 	}
 
 	h, f = rig(within, false)
@@ -381,7 +486,7 @@ func TestADescribeIsNoPay(t *testing.T) {
 	pay := &permit.Request{Tool: purchase.ToolBrowsePay, Arguments: json.RawMessage(`{"url":"https://x.example/checkout","ref":"c7","planque_op":"tc-1"}`)}
 	describe := &permit.Request{Tool: purchase.ToolBrowsePay, Arguments: json.RawMessage(`{"url":"https://x.example/checkout","ref":"c7","planque_op":"tc-1:describe"}`)}
 	other := &permit.Request{Tool: "browse_open", Arguments: json.RawMessage(`{}`)}
-	if !isPay(pay, "tc-1") || isPay(describe, "tc-1:describe") || isPay(other, "tc-1") || isPay(nil, "tc-1") {
+	if !isPay(pay, "tc-1") || isPay(describe, "tc-1:describe") || isPay(describe, "tc-1:describe:2") || !isPay(pay, "tc-1:describe:x") || isPay(other, "tc-1") || isPay(nil, "tc-1") {
 		t.Fatal("isPay")
 	}
 	// A pay whose arguments name a describe is still a pay.
@@ -434,7 +539,7 @@ func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
 	within := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
-		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+		Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}
 	ask := *within
 	ask.Mode = mandate.PurchaseAskEachTime
 	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
@@ -505,7 +610,7 @@ func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
 func TestAV2PayPermitPinsItsCheckoutsAmount(t *testing.T) {
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
-	rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseAskEachTime, Currency: "EUR", Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+	rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseAskEachTime, Currency: "EUR", Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}
 	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
 	block := signUnder(t, key, planqueCheckoutLabelV2, checkoutBody("t1", "op-pay", func(b map[string]any) {
 		b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "AAECAwQFBgcICQoLDA0ODw"
@@ -618,6 +723,90 @@ func TestPlanquesV2VectorIsReadAsPlanqueSignsIt(t *testing.T) {
 		// Each is planque's valid signature under its own label: the refusal is KIFF's, never a bad signature.
 		if !verify(r.Label, r.Block, r.Sig) {
 			t.Errorf("%s: its signature doesn't hold under %s", r.Name, r.Label)
+		}
+	}
+}
+
+// Invariant: a grant's pay, served as "browse_pay_<mark>", opens its case as "browse_pay" does, and its case keeps that name for its pay's permit
+// Category: authority
+// Attack: a hosted browser's pay reaches KIFF under its grant's served name and is read as no pay at all, so no case opens and it's decided as a plain money call (a test purchase, 20 Dec)
+// Refused: isPay reads the marked name (its describe still isn't a pay, and a name outside the pattern isn't one); the marked pay opens its case, and the case keeps the served name
+func TestAGrantsMarkedPayOpensItsCase(t *testing.T) {
+	args := json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`)
+	marked := &permit.Request{Tool: "browse_pay_k3x9", Audience: "https://planque.example/mcp/t1/g_web", Arguments: args}
+	if !isPay(marked, "op-pay") || isPay(marked, "op-pay:describe") {
+		t.Fatal("isPay on the marked pay")
+	}
+	for _, odd := range []string{"browse_pay_K3X9", "browse_pay_k3x9_2", "browse_payment"} {
+		if isPay(&permit.Request{Tool: odd, Arguments: args}, "op-pay") {
+			t.Errorf("isPay(%q)", odd)
+		}
+	}
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
+	prop := kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_k3x9"}
+	rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
+		Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}, PriceRule: &mandate.PurchasePriceRule{UpTo: 200, For: []string{"shipping"}}}
+	f := &fakeOpener{rows: map[string]purchase.Row{}}
+	h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
+		purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}
+	block := signUnder(t, key, planqueCheckoutLabel, checkoutBody("t1", "op-pay", nil))
+	o, resp, stop := h.openPurchase(context.Background(), id, prop, marked, block)
+	if stop || o == nil || o.row.Case.CaseID != purchase.CaseIDFor("t1", "op-pay") || o.row.Case.Price.Total != 8420 {
+		t.Fatalf("the marked pay's case: %+v %+v", o, resp)
+	}
+	if page := f.pages[o.row.Case.CaseID]; page.Tool != "browse_pay_k3x9" || page.PayTool() != "browse_pay_k3x9" {
+		t.Fatalf("the case's pay page: %+v", page)
+	}
+}
+
+// Invariant: a purchase runs without its owner only up to the figure they signed, held against the most it can charge
+// Category: money
+// Attack: the shop shows 84.20 under a figure of 85.00, and the Card lets it charge 5.00 more; or the week's total is used;
+// or the room can't be read
+// Refused: the first two wait for the owner, with nothing decided and nothing refused; the last buys nothing. One past the
+// ceiling they set is refused, and never asked
+func TestACardBuysAloneUpToItsFigureAndAsksPastIt(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
+	pay := &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t1/g_web",
+		Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`)}
+	for _, c := range []struct {
+		name   string
+		rule   func(*mandate.PurchaseRule)
+		alone  error
+		want   string // decided, held or refused
+		reason string
+	}{
+		{"under the figure", func(r *mandate.PurchaseRule) { r.AloneUpTo = 8420 }, nil, "decided", ""},
+		{"over the figure", func(r *mandate.PurchaseRule) { r.AloneUpTo = 8419 }, nil, "held", ""},
+		{"under it as shown, over it as it may charge", func(r *mandate.PurchaseRule) {
+			r.AloneUpTo, r.PriceRule = 8500, &mandate.PurchasePriceRule{UpTo: 500, For: []string{"shipping"}}
+		}, nil, "held", ""},
+		{"past its total", func(r *mandate.PurchaseRule) { r.AloneUpTo = 9000 }, purchase.ErrOutsideLimits, "held", ""},
+		{"its room unread", func(r *mandate.PurchaseRule) { r.AloneUpTo = 9000 }, errors.New("away"), "refused", reasonPurchaseCase},
+		{"past the ceiling they set", func(r *mandate.PurchaseRule) { r.AloneUpTo, r.PerPurchase = 3000, 8000 }, nil, "refused", reasonPurchaseOverCard},
+	} {
+		rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseAsksAbove, Currency: "EUR", PerWeek: 50000,
+			Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}
+		c.rule(rule)
+		f := &fakeOpener{rows: map[string]purchase.Row{}, alone: c.alone}
+		h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
+			purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}
+		o, resp, stop := h.openPurchase(context.Background(), id, kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_web"},
+			pay, signUnder(t, key, planqueCheckoutLabel, checkoutBody("t1", "op-pay", nil)))
+		got := "held"
+		switch {
+		case stop:
+			got = "refused"
+		case o.decided:
+			got = "decided"
+		}
+		if got != c.want || (f.decided != nil) != (c.want == "decided") {
+			t.Errorf("%s: %s, want %s (%+v)", c.name, got, c.want, resp)
+		}
+		if c.reason != "" && (len(resp.Reasons) != 1 || resp.Reasons[0] != c.reason) {
+			t.Errorf("%s: refused for %v, want %s", c.name, resp.Reasons, c.reason)
 		}
 	}
 }

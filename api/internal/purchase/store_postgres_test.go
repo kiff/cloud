@@ -2,6 +2,7 @@ package purchase
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -11,7 +12,11 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/testdb"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func testStore(t *testing.T) (*Store, *time.Time) {
@@ -29,15 +34,43 @@ func testStore(t *testing.T) (*Store, *time.Time) {
 	if err := ApplySchema(ctx, pool); err != nil {
 		t.Fatal(err)
 	}
+	if err := permit.ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `DELETE FROM cloud_meta.permit_bindings WHERE tenant_id = 't_acme'`); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room, purchase.authorizations, purchase.accounts, purchase.events, purchase.card_events, purchase.paused, purchase.card_exceptions, purchase.checkout_nonces, purchase.known_merchants, purchase.merchant_asks, purchase.merchant_changes, purchase.issuer_declines`); err != nil {
 		t.Fatal(err)
 	}
 	now := time.Date(2026, 11, 28, 9, 15, 0, 0, time.UTC)
-	s := &Store{Pool: pool, Now: func() time.Time { return now }}
+	s := &Store{Pool: pool, Now: func() time.Time { return now }, Ceiling: Ceiling{Currency: "EUR", Account: 1 << 40, All: 1 << 40}}
+	// The contract's Card stands as the case names it, and its shop is one its owner has bought from.
+	c, _ := contractCase(t)
+	s.Stands = &CardStands{Pays: func(string) bool { return true }, Paused: s.PausedCard,
+		Card: func(context.Context, string, string) (mandate.Mandate, int, bool, error) {
+			return mandate.Mandate{ID: c.Card.ID, Subject: c.Agent, Grants: []mandate.Grant{{Action: "pay", Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: c.Currency}}}}, c.Card.Version, true, nil
+		}}
+	boughtFrom(t, s, "pc_known_shop", c.Tenant, c.Merchant.Site)
 	if err := s.SetAccount(ctx, "t_acme", "acct_acme"); err != nil {
 		t.Fatal(err)
 	}
 	return s, &now
+}
+
+// boughtFrom keeps a purchase tenant's owner approved themselves at site, months ago, and the bank's word that it was charged.
+func boughtFrom(t *testing.T, s *Store, caseID, tenant, site string) {
+	t.Helper()
+	at := time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC)
+	if _, err := s.Pool.Exec(context.Background(), `INSERT INTO purchase.cases (tenant_id, case_id, version, digest, body, state, card_id, currency, max_amount, decided, decided_at, approved_once, outcome, created_at, updated_at)
+		VALUES ($1, $2, 1, 'sha256:first', jsonb_build_object('merchant', jsonb_build_object('site', $3::text)), 'done', 'card_first', 'EUR', 100, '{"decided_by":"owner"}', $4, true, 'ordered', $4, $4)`,
+		tenant, caseID, site, at); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Pool.Exec(context.Background(), `INSERT INTO purchase.card_events (event_id, tenant_id, case_id, version, card, kind, authorization_id, amount, at) VALUES ('evt_' || $2, $1, $2, 1, 'ic_first', 'capture', 'iauth_first', 100, $3)`,
+		tenant, caseID, at); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // newCase is the contract's case under another id (and, for a second
@@ -46,7 +79,19 @@ func newCase(t *testing.T, id string) Case {
 	c, _ := contractCase(t)
 	c.CaseID = id
 	c.Reference.Checkout = "chk_" + id
+	// Each is for things of its own: the same things twice wait for word of the first (UnsettledBefore).
+	c.Lines = append([]Line(nil), c.Lines...)
+	c.Lines[0].Name += " " + id
 	return c
+}
+
+// payMinted has KIFF have minted the pay's permit of the case that holder executes.
+func payMinted(t *testing.T, s *Store, tenant, holder string, minted bool) {
+	t.Helper()
+	if _, err := s.Pool.Exec(context.Background(), `INSERT INTO cloud_meta.permit_bindings (tenant_id, op, tool, args_sha256, audience, permit_jti, minted_at, created_at)
+		VALUES ($1, $2::text, 'browse_pay', 'x', 'https://planque.test/mcp/t/g', CASE WHEN $3::boolean THEN $2::text END, CASE WHEN $3::boolean THEN now() END, now())`, tenant, PayOp(holder), minted); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func open(t *testing.T, s *Store, c Case) string {
@@ -239,8 +284,9 @@ func TestTheSameCaseExecutedTwiceAtOnceGivesOneExecution(t *testing.T) {
 	}
 }
 
-// An unknown outcome blocks every retry until it's reconciled: as not
-// ordered, the same case goes on once; as ordered, never again.
+// An unknown outcome blocks every retry until it's reconciled, and either
+// word ends the case for good, with time left: as not ordered, its room is
+// back and what's bought next is a purchase of its own.
 func TestAnUnknownOutcomeBlocksARetryUntilReconciled(t *testing.T) {
 	s, _ := testStore(t)
 	ctx := context.Background()
@@ -259,11 +305,9 @@ func TestAnUnknownOutcomeBlocksARetryUntilReconciled(t *testing.T) {
 			t.Fatal(err)
 		}
 		r, ok, _ := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_2")
-		if ordered && (ok || r.State != StateDone) {
-			t.Fatalf("reconciled as ordered, then a retry: %v %s", ok, r.State)
-		}
-		if !ordered && !ok {
-			t.Fatalf("reconciled as not ordered, the retry: %s", r.State)
+		want := map[bool]string{true: StateDone, false: StateNotBought}[ordered]
+		if ok || r.State != want || r.Ended != "" || !ordered && r.Reserved != 0 {
+			t.Fatalf("reconciled, ordered %v, then a retry: taken %v, %s, reserved %d, ended %q; want %s", ordered, ok, r.State, r.Reserved, r.Ended, want)
 		}
 	}
 }
@@ -399,6 +443,11 @@ func TestTwoWithinLimitsDecisionsAtOnceCountEachOther(t *testing.T) {
 		if _, err := s.Pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room`); err != nil {
 			t.Fatal(err)
 		}
+		k := newCase(t, "x")
+		if _, err := s.Pool.Exec(ctx, `DELETE FROM purchase.card_events`); err != nil {
+			t.Fatal(err)
+		}
+		boughtFrom(t, s, "pc_known_shop", k.Tenant, k.Merchant.Site)
 		var wg sync.WaitGroup
 		errs := make([]error, 2)
 		for i := range errs {
@@ -471,6 +520,7 @@ func TestADeadLeaseHolderLeavesTheCaseUnknown(t *testing.T) {
 	if _, ok, _ := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_dead"); !ok {
 		t.Fatal("lease")
 	}
+	payMinted(t, s, c.Tenant, "exe_dead", true)
 	if n, _ := s.SweepLeases(ctx); n != 0 {
 		t.Fatalf("swept a live lease: %d", n)
 	}
@@ -480,6 +530,228 @@ func TestADeadLeaseHolderLeavesTheCaseUnknown(t *testing.T) {
 	}
 	if r, ok, _ := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_2"); ok || r.State != StateUnknown {
 		t.Fatalf("after the sweep: %v %s", ok, r.State)
+	}
+}
+
+// Invariant: a purchase whose pay KIFF never let go is over, and nobody is asked whether it happened
+// Category: truth of what's said
+// Attack: no card could be made, or KIFF stopped before the pay's permit: nothing was sent, and past its lease its owner is asked
+// "Did this happen?", with the same things held back until they answer; or a pay that may have gone is called not bought
+// Refused: with no permit ever minted for its pay it ends as not bought, its room back, and the same things can be bought; one
+// minted, one submitted, or one with money on its card is never ended so
+func TestAPurchaseWhosePayNeverWentOutIsOver(t *testing.T) {
+	// Either pass may come first, and each knows by itself which are its own.
+	t.Run("the sweep first", func(t *testing.T) { payNeverWentOut(t, true) })
+	t.Run("the ending first", func(t *testing.T) { payNeverWentOut(t, false) })
+}
+
+func payNeverWentOut(t *testing.T, sweepFirst bool) {
+	t.Helper()
+	s, now := testStore(t)
+	ctx := context.Background()
+	leased := func(id string) Case {
+		t.Helper()
+		c := newCase(t, id)
+		yes := owner
+		yes.Limits = Limits{PerDay: 100000} // room for all four in one day
+		if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), yes); err != nil {
+			t.Fatal(id, err)
+		}
+		if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_"+id); !ok || err != nil {
+			t.Fatal(id, err)
+		}
+		return c
+	}
+	never, bound, gone, money := leased("pc_never"), leased("pc_bound"), leased("pc_gone"), leased("pc_money")
+	payMinted(t, s, bound.Tenant, "exe_pc_bound", false) // asked for, and never given
+	payMinted(t, s, gone.Tenant, "exe_pc_gone", true)
+	if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET authorized = 100 WHERE case_id = 'pc_money'`); err != nil {
+		t.Fatal(err)
+	}
+	run := func(what string, f func(context.Context) (int, error), want int) {
+		t.Helper()
+		if n, err := f(ctx); err != nil || n != want {
+			t.Fatalf("%s: %d, %v; want %d", what, n, err, want)
+		}
+	}
+	run("the sweep within their lease", s.SweepLeases, 0)
+	run("ended within their lease", s.EndUnsent, 0)
+	// Just past its lease a permit asked for in time may still be on its way.
+	*now = now.Add(ValidFor*time.Second + time.Minute)
+	run("ended a minute past their lease", s.EndUnsent, 0)
+	*now = now.Add(2 * time.Minute)
+	if sweepFirst {
+		run("the sweep, of the two that may have been paid", s.SweepLeases, 2)
+	}
+	run("ended, whose pay never went", s.EndUnsent, 2)
+	if !sweepFirst {
+		run("the sweep, of the two that may have been paid", s.SweepLeases, 2)
+	}
+	run("ended again", s.EndUnsent, 0)
+	for _, c := range []struct {
+		c     Case
+		state string
+	}{{never, StateNotBought}, {bound, StateNotBought}, {gone, StateUnknown}, {money, StateUnknown}} {
+		r, err := s.Get(ctx, c.c.Tenant, c.c.CaseID, 1)
+		if err != nil || r.State != c.state || (c.state == StateNotBought) != (r.Reserved == 0) {
+			t.Errorf("%s: %s, %d reserved, %v; want %s", c.c.CaseID, r.State, r.Reserved, err, c.state)
+		}
+		again := c.c
+		again.CaseID = c.c.CaseID + "_again"
+		if u, err := s.UnsettledBefore(ctx, again); err != nil || (u != nil) != (c.state == StateUnknown) {
+			t.Errorf("the same things after %s: %+v %v", c.c.CaseID, u, err)
+		}
+	}
+}
+
+// Invariant: a pay the connection server refused with nothing sent is over at its lease's end, and nobody is asked about it
+// Category: money
+// Attack: the word is kept for another execution, other terms or a pay that was handed over; its card is charged after it; or the
+// case ends on that word with something of the bank's on it, or before its lease is over
+// Refused: each: the word is this execution's alone, no charge is approved after it, and with an authorization or a capture on
+// the case, one the bank declined too, it stays unknown and its person is asked
+func TestAPayRefusedWithNothingSentIsOver(t *testing.T) {
+	t.Run("the sweep first", func(t *testing.T) { payRefused(t, true) })
+	t.Run("the ending first", func(t *testing.T) { payRefused(t, false) })
+}
+
+func payRefused(t *testing.T, sweepFirst bool) {
+	t.Helper()
+	s, now := testStore(t)
+	ctx := context.Background()
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO purchase.accounts (tenant_id, account) VALUES ('t_acme', 'acct_acme') ON CONFLICT DO NOTHING`); err != nil {
+		t.Fatal(err)
+	}
+	digests := map[string]string{}
+	leased := func(id string) Case {
+		t.Helper()
+		c := newCase(t, id)
+		yes := owner
+		yes.Limits = Limits{PerDay: 100000}
+		digests[id] = open(t, s, c)
+		if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, digests[id], yes); err != nil {
+			t.Fatal(id, err)
+		}
+		if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_"+id); !ok || err != nil {
+			t.Fatal(id, err)
+		}
+		if err := s.AttachCard(ctx, c.Tenant, c.CaseID, 1, "ic_"+id); err != nil {
+			t.Fatal(id, err)
+		}
+		payMinted(t, s, c.Tenant, "exe_"+id, true)
+		return c
+	}
+	refuse := func(c Case, holder, digest, code string) error {
+		return s.PayRefused(ctx, c.Tenant, c.CaseID, 1, holder, digest, code)
+	}
+	over, off, charged, captured, silent, sent := leased("pc_over"), leased("pc_off"), leased("pc_charged"), leased("pc_captured"), leased("pc_silent"), leased("pc_sent")
+	if err := s.Submitted(ctx, sent.Tenant, sent.CaseID, 1, "exe_pc_sent", "grt_1", "as_1"); err != nil {
+		t.Fatal(err)
+	}
+	for name, err := range map[string]error{
+		"another holder's": refuse(silent, "exe_other", digests["pc_silent"], "checkout_changed"),
+		"other terms":      refuse(silent, "exe_pc_silent", "sha256:other", "checkout_changed"),
+		"no code":          refuse(silent, "exe_pc_silent", digests["pc_silent"], ""),
+		"one handed over":  refuse(sent, "exe_pc_sent", digests["pc_sent"], "checkout_changed"),
+	} {
+		if !errors.Is(err, ErrNotExecuting) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	for c, code := range map[*Case]string{&over: "checkout_changed", &off: "pay_off", &charged: "checkout_changed", &captured: "checkout_changed"} {
+		for range 2 { // said again, it's the same
+			if err := refuse(*c, "exe_"+c.CaseID, digests[c.CaseID], code); err != nil {
+				t.Fatal(c.CaseID, err)
+			}
+		}
+	}
+	if a := s.Authorize(ctx, auth("iauth_after", "ic_pc_charged", charged.Price.Total)); a.Approved {
+		t.Fatalf("a charge after the refusal: %+v", a)
+	}
+	if _, err := s.RecordMoney(ctx, MoneyEvent{EventID: "ev_late", Account: "acct_acme", Card: "ic_pc_captured", Kind: EventCapture, Amount: 100, Currency: "eur"}); err != nil {
+		t.Fatal(err)
+	}
+	run := func(what string, f func(context.Context) (int, error), want int) {
+		t.Helper()
+		if n, err := f(ctx); err != nil || n != want {
+			t.Fatalf("%s: %d, %v; want %d", what, n, err, want)
+		}
+	}
+	run("ended within their lease", s.EndUnsent, 0)
+	*now = now.Add(ValidFor*time.Second + 3*time.Minute)
+	if sweepFirst {
+		run("the sweep, of the three that may have been paid", s.SweepLeases, 3)
+	}
+	run("ended, refused with nothing sent", s.EndUnsent, 2)
+	if !sweepFirst {
+		run("the sweep, of the three that may have been paid", s.SweepLeases, 3)
+	}
+	for _, c := range []struct {
+		c            Case
+		state, ended string
+	}{{over, StateNotBought, "checkout_changed"}, {off, StateNotBought, ""}, {charged, StateUnknown, ""}, {captured, StateUnknown, ""}, {silent, StateUnknown, ""}, {sent, StateExecuting, ""}} {
+		r, err := s.Get(ctx, c.c.Tenant, c.c.CaseID, 1)
+		if err != nil || r.State != c.state || r.Ended != c.ended || (c.state == StateNotBought) != (r.Reserved == 0) || (c.state == StateNotBought) != (r.Outcome == OutcomeNotOrdered) {
+			t.Errorf("%s: %s %q %s, %d reserved, %v; want %s %q", c.c.CaseID, r.State, r.Ended, r.Outcome, r.Reserved, err, c.state, c.ended)
+		}
+	}
+	// What the bank says later wins: a capture on the one that's over pauses its Card, and its person is told.
+	if _, err := s.RecordMoney(ctx, MoneyEvent{EventID: "ev_later", Account: "acct_acme", Card: "ic_pc_over", Kind: EventCapture, Amount: 100, Currency: "eur"}); err != nil {
+		t.Fatal(err)
+	}
+	if p, err := s.PausedCard(ctx, over.Tenant, over.Card.ID); err != nil || p.Reason == "" {
+		t.Errorf("a capture after the end: %+v %v", p, err)
+	}
+}
+
+// The ending and the pay's permit meet at the case's own lock. Asked while the ending is under way, StillExecuting waits for it;
+// and a case whose permit was marked after the ending's look at the list isn't ended.
+func TestAnEndingAndAPaysPermitNeverBothGoThrough(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := decided(t, s, "pc_meet")
+	if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_meet"); !ok || err != nil {
+		t.Fatal(err)
+	}
+	if still, err := s.StillExecuting(ctx, c.Tenant, c.CaseID, 1, "exe_meet"); !still || err != nil {
+		t.Fatalf("executing: %v %v", still, err)
+	}
+	if still, _ := s.StillExecuting(ctx, c.Tenant, c.CaseID, 1, "exe_other"); still {
+		t.Fatal("another call's")
+	}
+	payMinted(t, s, c.Tenant, "exe_meet", true)
+	end := func(unless string, before func()) int {
+		n := 0
+		if err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+			var err error
+			// The list as it stood before the mark.
+			n, err = endAll(ctx, tx, StateNotBought, s.now(), `SELECT tenant_id, case_id, version FROM purchase.cases WHERE case_id = 'pc_meet' AND $1::timestamptz IS NOT NULL FOR UPDATE`, s.now(), unless)
+			before()
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if n := end(payPermit, func() {}); n != 0 {
+		t.Fatal("ended with its pay's permit marked")
+	}
+	answer := make(chan bool, 1)
+	if n := end("", func() {
+		go func() {
+			still, err := s.StillExecuting(ctx, c.Tenant, c.CaseID, 1, "exe_meet")
+			answer <- still || err != nil
+		}()
+		select {
+		case <-answer:
+			t.Error("answered while the ending was under way")
+		case <-time.After(300 * time.Millisecond):
+		}
+	}); n != 1 {
+		t.Fatal("not ended")
+	}
+	if <-answer {
+		t.Fatal("still executing, after its end")
 	}
 }
 
@@ -508,10 +780,13 @@ func TestAHoldNamesItsCase(t *testing.T) {
 	ctx := context.Background()
 	c := newCase(t, "pc_hold")
 	digest := open(t, s, c)
-	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1"); err != nil {
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1", false); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_2"); !errors.Is(err, ErrNotHeld) {
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1", false); err != nil {
+		t.Fatalf("the same hold said again: %v", err)
+	}
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_2", false); !errors.Is(err, ErrNotHeld) {
 		t.Fatalf("a second hold: %v", err)
 	}
 	r, err := s.ByException(ctx, c.Tenant, "exc_1")
@@ -724,5 +999,101 @@ func TestThePausedSwitchDeclinesAnApprovedCasesCard(t *testing.T) {
 	paused = false
 	if a := s.Authorize(ctx, auth("iauth_p2", "ic_paused", 8570)); !a.Approved {
 		t.Fatalf("switched back on: %+v", a)
+	}
+}
+
+// A case keeps the pay's served name from its opening, so its pay permit is
+// bound to the name the relay checks; a case kept without one mints the plain name.
+func TestACaseKeepsItsPaysServedName(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	for _, tc := range []struct{ id, kept, want string }{{"pc_marked", "browse_pay_k3x9", "browse_pay_k3x9"}, {"pc_plain", "browse_pay", "browse_pay"}, {"pc_none", "", "browse_pay"}} {
+		c := newCase(t, tc.id)
+		open(t, s, c)
+		page := PayPage{Audience: "https://planque.test/mcp/t/grt_1", URL: "https://shop.example/pay", Ref: "e7", Tool: tc.kept}
+		if err := s.KeepOpening(ctx, c.Tenant, c.CaseID, c.Version, json.RawMessage(`{}`), page); err != nil {
+			t.Fatal(err)
+		}
+		got, err := s.PageOf(ctx, c.Tenant, c.CaseID, c.Version)
+		if err != nil || got != page {
+			t.Fatalf("%s: kept %+v, read %+v %v", tc.id, page, got, err)
+		}
+		if got.PayTool() != tc.want {
+			t.Errorf("%s: the pay permit's tool %q, want %q", tc.id, got.PayTool(), tc.want)
+		}
+	}
+}
+
+// Invariant: a total over a week or a month bounds the purchases of its last days, whoever decided them
+// Category: money
+// Attack: a week's total is spent day after day, or on both sides of the 1st; two purchases take the last room at once; an
+// ended purchase keeps the room it took
+// Refused: past the total nothing is decided by the Card; where it asks above a figure the case stays held, its owner's yes
+// goes through and is counted, and where it doesn't, not even that yes does
+func TestATotalOverDaysBoundsWhatACardDecides(t *testing.T) {
+	ctx := context.Background()
+	card := CardRef{ID: "card_9f2c", Version: 4}
+	// The contract's case is €86.20 (8620 at most): two fit in 17500, three don't.
+	for _, c := range []struct {
+		name string
+		days int
+		with func(*Limits)
+	}{
+		{"a week", 7, func(l *Limits) { l.PerWeek = 17500 }},
+		{"a month", 30, func(l *Limits) { l.PerMonth = 17500 }},
+	} {
+		for _, asks := range []bool{true, false} {
+			t.Run(fmt.Sprintf("%s, asks past it: %v", c.name, asks), func(t *testing.T) {
+				s, now := testStore(t)
+				start := *now
+				l := Limits{Categories: []string{"5943"}}
+				c.with(&l)
+				past := ErrOverCard
+				if asks {
+					l.AloneUpTo, past = 9000, ErrOutsideLimits
+				}
+				decide := func(id, by string) error {
+					pc := newCase(t, id)
+					return s.Decide(ctx, pc.Tenant, pc.CaseID, 1, open(t, s, pc), Decision{By: by, Signature: "sig", Card: card, Limits: l})
+				}
+				if err := decide("pc_1", ByCardLimits); err != nil {
+					t.Fatal(err)
+				}
+				*now = start.AddDate(0, 0, c.days-1) // the last day the first still counts
+				if err := decide("pc_2", ByCardLimits); err != nil {
+					t.Fatal(err)
+				}
+				if err := decide("pc_3", ByCardLimits); !errors.Is(err, past) {
+					t.Fatalf("past the total: %v", err)
+				}
+				var state string
+				if err := s.Pool.QueryRow(ctx, `SELECT state FROM purchase.cases WHERE case_id = 'pc_3'`).Scan(&state); err != nil || state != StateHeld {
+					t.Fatalf("the case past the total: %q %v", state, err)
+				}
+				err := decide("pc_4", ByOwner)
+				if asks && err != nil || !asks && !errors.Is(err, ErrOverCard) {
+					t.Fatalf("its owner's yes past the total: %v", err)
+				}
+				*now = start.AddDate(0, 0, c.days) // the first counts no more, and the owner's own does
+				err = decide("pc_5", ByCardLimits)
+				if asks && !errors.Is(err, past) || !asks && err != nil {
+					t.Fatalf("once the first is out of its days: %v", err)
+				}
+			})
+		}
+	}
+	s, _ := testStore(t)
+	l := Limits{Categories: []string{"5943"}, AloneUpTo: 9000, PerWeek: 9000}
+	a, b := newCase(t, "pc_a"), newCase(t, "pc_b")
+	da, db := open(t, s, a), open(t, s, b)
+	errs := make(chan error, 2)
+	for c, d := range map[string]string{a.CaseID: da, b.CaseID: db} {
+		go func() {
+			errs <- s.Decide(ctx, a.Tenant, c, 1, d, Decision{By: ByCardLimits, Card: card, Limits: l})
+		}()
+	}
+	first, second := <-errs, <-errs
+	if (first == nil) == (second == nil) || !errors.Is(errors.Join(first, second), ErrOutsideLimits) {
+		t.Fatalf("two at once for the last room: %v, %v", first, second)
 	}
 }

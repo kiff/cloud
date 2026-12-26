@@ -60,7 +60,7 @@ func TestThePinnedChargeReadIsARead(t *testing.T) {
 	if c, _ := named.ClassBy(); c != ClassMoney || named.ownerAsk() != OwnerAskEachCall {
 		t.Errorf("STRIPE_RETRIEVE_CHARGE: %s, asks %q; want money, each call", c, named.ownerAsk())
 	}
-	// The charges list and search answer whole charges, receipt_url included: they still ask as their twins do.
+	// Off planque's grants the charges list and search answer whole charges, receipt_url included: they ask as their twins do.
 	for op, twin := range map[string]string{"GetCharges": "STRIPE_LIST_CHARGES", "GetChargesSearch": "STRIPE_SEARCH_CHARGES"} {
 		pinnedLinkAsks(t, op, twin)
 	}
@@ -142,49 +142,11 @@ func TestTheChargeReadLowersOnlyOnPlanquesGrant(t *testing.T) {
 	}
 }
 
-// Invariant: the Eval's fake payments server (app kiff-eval-payments, Stripe's stand-in, which planque names only for
-// its own test accounts' sign-in and cuts as Stripe's) reads a charge and lists refunds by the same reviewed rows as
-// Stripe's server: a read on one of planque's grants, money anywhere else or with expand open; any other app is
-// classed as without them
-// Category: money and sends
-// Attack: the Eval's refund job's charge read asks every call and Setup's own read is refused, so Setup connects the
-// app twice (Setup Eval run 10); or another app takes the stand-in's rows
-func TestTheEvalsPaymentsServerReadsAChargeAsStripesDoes(t *testing.T) {
-	besidePlanque(t)
-	eval := func(op string) Tool {
-		tool := pinnedCharge(op)
-		tool.App = "kiff-eval-payments"
-		return tool
-	}
-	if c, by := eval("GetChargesCharge").ClassBy(); c != ClassRead || by != "" {
-		t.Errorf("the Eval's charge read: %s (%q), want read", c, by)
-	}
-	if c, _ := eval("GetRefunds").ClassBy(); c != ClassRead {
-		t.Errorf("the Eval's refunds list: %s, want read", c)
-	}
-	off := eval("GetChargesCharge")
-	off.UpstreamURL, off.Audience = "https://relay.example/mcp/ten_1/grt_refunds", "https://relay.example/mcp/ten_1/grt_refunds"
-	if c, _ := off.ClassBy(); c == ClassRead {
-		t.Error("the Eval's charge read off planque's grant: read, want it classed as without the row")
-	}
-	open := eval("GetChargesCharge")
-	open.InputSchema = json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"expand":{"type":"array"}},"additionalProperties":false}`)
-	if c, _ := open.ClassBy(); c == ClassRead {
-		t.Error("the Eval's charge read with expand open: read")
-	}
-	other := pinnedCharge("GetChargesCharge")
-	other.App = "kiff-eval-desk"
-	if c, _ := other.ClassBy(); c == ClassRead {
-		t.Error("another Eval app with the charge pin: read")
-	}
-}
-
 // Invariant: the charge read on planque's grant is recorded read only while the planques beside KIFF are known; recorded before them (the gateway's start, before cmd/gateway set them), the same grant is recorded money
 // Category: money and sends
 // Attack: each gateway start records the charge read money, so the setup's charge lookup gets a Card of its own and an owner ask before every call, and Coach's redraft is refused
 func TestTheChargeReadIsRecordedReadOnlyBesideItsPlanque(t *testing.T) {
 	tool := pinnedCharge("GetChargesCharge")
-	tool.App = "kiff-eval-payments"
 	SetPlanqueURLs(nil)
 	if got := tool.ClassRecord().Class; got != string(ClassMoney) {
 		t.Fatalf("with no planque known: %s, want money (the row holds only on planque's grant)", got)

@@ -88,13 +88,19 @@ func TestNothingFilledIsADigestAndAnAgentsDraftNeedsNone(t *testing.T) {
 	t.Parallel()
 	tools := classedTools{"refund": {Class: "write"}}
 	r := newDraftRig(t, WithMandatesToolTitles(tools))
-	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "sam", "cards": []any{cardMax("sam-refund", "sam", 10000)}})
+	// It says how long a question waits, so KIFF writes nothing on it.
+	whole := func(id, agent string) map[string]any {
+		c := cardMax(id, agent, 10000)
+		c["hold_expiry"] = "1h"
+		return c
+	}
+	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "sam", "cards": []any{whole("sam-refund", "sam")}})
 	var out map[string]any
 	_ = json.Unmarshal(rr.Body.Bytes(), &out)
 	if out["openings_digest"] != openingsDigest(nil, nil, nil) {
 		t.Fatalf("a preview that fills nothing: %s", rr.Body.String())
 	}
-	if code, out := r.submit(admin(), map[string]any{"agent_id": "sam", "cards": []any{cardMax("sam-refund", "sam", 10000)}}); code != http.StatusCreated {
+	if code, out := r.submit(admin(), map[string]any{"agent_id": "sam", "cards": []any{whole("sam-refund", "sam")}}); code != http.StatusCreated {
 		t.Fatalf("an owner's submit that fills nothing, no digest: %d %v", code, out)
 	}
 

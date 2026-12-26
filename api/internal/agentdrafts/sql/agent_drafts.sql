@@ -57,8 +57,64 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS from_hold TEXT NOT 
 -- NULL for a draft with none, drawn from its Cards as before.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS lines JSONB NULL;
 
--- What a sheet that drew its rows signed back (kiff_rows_digest, kiff_lines_digest and the lines' language): the
--- approval must carry the same. '' for every other draft.
-ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS kiff_rows_digest TEXT NOT NULL DEFAULT '';
-ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS kiff_lines_digest TEXT NOT NULL DEFAULT '';
-ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS kiff_lines_lang TEXT NOT NULL DEFAULT '';
+-- Unused: no draft takes another's place any more. Nothing reads or writes these three, and they stay until the table's
+-- next clean-up, so the KIFF before this one still runs on it.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaces_draft TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaces_version TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaced_by TEXT NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX IF NOT EXISTS agent_drafts_replaces_idx ON cloud_meta.agent_drafts (tenant_id, replaces_draft)
+    WHERE replaces_draft <> '';
+
+-- The new taf waits for its person's Start: nothing it calls is sent until then
+-- (cloud_meta.agent_starts, written as it's confirmed).
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS waits_for_start BOOLEAN NOT NULL DEFAULT false;
+-- Read at each call of an agent with no such record (SignedToWait).
+CREATE INDEX IF NOT EXISTS agent_drafts_waits_idx ON cloud_meta.agent_drafts (tenant_id, agent_id)
+    WHERE waits_for_start;
+
+-- The connections a draft's one approval also connects, as planque named them and as its version holds them; and that
+-- approval as its person signed it, for planque to check itself. NULL for every other draft.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS connects JSONB NULL;
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS inner_version TEXT NOT NULL DEFAULT ''; -- the version before they were folded in
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS approval JSONB NULL;
+
+-- The rules its owner agreed, for a draft whose Cards KIFF wrote from them, and their digest, which its version names.
+-- NULL and '' for a draft made from Cards.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS rules JSONB NULL;
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS rules_digest TEXT NOT NULL DEFAULT '';
+-- Which of the account's tools each rule is for, and what of the rules was the assistant's idea ('[]': nothing was). NULL
+-- until it's said, on its owner's own session.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS rule_actions JSONB NULL;
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS suggested JSONB NULL;
+
+-- Who gets the agent's work when it's done, by id, with the name each was read by and what's handed over, as the draft's
+-- version holds them. NULL for a draft whose agent hands its work to nobody.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS hands_to JSONB NULL;
+
+-- Who discarded the draft, and when: a no is kept with whose it was, as a yes is (confirmed_by). '' and NULL for one nobody
+-- discarded, and for one discarded before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS withdrawn_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS withdrawn_at TIMESTAMPTZ NULL;
+
+-- The names the draft's tools were read by on its lines, as its version holds them: what tells two accounts of one app apart,
+-- to the agent and on a call that waits. NULL for a draft with no lines, and for one made before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS tool_names JSONB NULL;
+CREATE INDEX IF NOT EXISTS agent_drafts_tool_names_idx ON cloud_meta.agent_drafts (tenant_id, confirmed_at)
+    WHERE tool_names IS NOT NULL;
+
+-- The tools of Coach's own that the draft's confirm also gave, each with the terms its person was shown: what's ever connected
+-- on that yes. NULL for a yes to the job alone, and for every draft confirmed before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS coach_given JSONB NULL;
+-- When those were connected and their Cards issued: a yes is carried out once. NULL until then.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS coach_done_at TIMESTAMPTZ NULL;
+CREATE INDEX IF NOT EXISTS agent_drafts_coach_pending_idx ON cloud_meta.agent_drafts (tenant_id, confirmed_at)
+    WHERE coach_given IS NOT NULL AND coach_done_at IS NULL;
+-- When Coach was last given its tools on an account: a card made before that gives them no more.
+CREATE INDEX IF NOT EXISTS agent_drafts_coach_done_idx ON cloud_meta.agent_drafts (tenant_id, coach_done_at)
+    WHERE coach_done_at IS NOT NULL;
+
+-- What the taf is for, in one line, as its version holds it: its person signs it, and it stands on no Card. '' for a draft that
+-- says nothing of it, and for every one made before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS job TEXT NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS agent_drafts_job_idx ON cloud_meta.agent_drafts (tenant_id, agent_id, confirmed_at)
+    WHERE job <> '';

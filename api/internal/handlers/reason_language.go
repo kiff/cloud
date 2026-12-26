@@ -86,6 +86,7 @@ var callReasons = []string{
 	"mandate_" + string(mandate.OutcomeUnreadableResource),
 	"mandate_" + string(mandate.OutcomeNotCovered),
 	"mandate_" + string(mandate.OutcomeCategoryClosed),
+	"mandate_" + string(mandate.OutcomeRecipientUnbound),
 	"mandate_" + string(mandate.OutcomeExpired),
 	reasonNoMandateIssued,
 	reasonUnitMismatch,

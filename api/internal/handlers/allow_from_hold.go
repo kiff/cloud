@@ -106,7 +106,7 @@ func (h *MandatesHandler) allowDraft(w http.ResponseWriter, r *http.Request) {
 	for i, m := range cards {
 		raw[i], _ = json.Marshal(cardBodyOf(m))
 	}
-	d, _, status, msg := h.newDraft(r, id, tenantID, e.Subject, "", raw, false, false, e.ID)
+	d, _, status, msg := h.newDraft(r, id, tenantID, e.Subject, "", raw, false, retiring{}, e.ID)
 	if status != 0 {
 		if status == http.StatusInternalServerError {
 			h.logger.ErrorContext(r.Context(), "allow draft not made", slog.String("exception", e.ID), slog.String("err", msg))
@@ -218,6 +218,7 @@ func (h *MandatesHandler) draftOverInForce(r *http.Request, tenantID string, d a
 		if err != nil {
 			return nil, err
 		}
+		c = asRead(d, h.signedNow(r, tenantID, c))
 		if i := slices.IndexFunc(out, func(m mandate.Mandate) bool { return m.ID == c.ID }); i >= 0 {
 			out[i] = mandate.AsIssuedOver(c, &out[i])
 		} else {

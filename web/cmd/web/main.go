@@ -181,7 +181,8 @@ const (
 	planquePublic = "https://planque.kiff.dev"
 	// envDesktopReleases ("on") takes whether each computer's app can be
 	// downloaded from its repository's published GitHub release
-	// (desktop.Source), read at start and every 10 minutes. Off, nothing is
+	// (desktop.Source), read at start and again within 10 minutes of a new
+	// one. Off, nothing is
 	// read and every computer is coming soon.
 	envDesktopReleases = "KIFF_DESKTOP_RELEASES"
 	// envDesktopNotAvailable names, comma-separated, the computers the page
@@ -189,10 +190,6 @@ const (
 	envDesktopNotAvailable = "KIFF_DESKTOP_NOT_AVAILABLE"
 	// envGitHubAPI is GitHub's API root for that read; unset, api.github.com.
 	envGitHubAPI = "KIFF_GITHUB_API"
-	// envGitHubReadToken, when set, is a read-only token the site sends with
-	// the releases' and the stores' reads, for GitHub's higher rate limit, so
-	// a busy hour's limit never freezes the pages on an old release.
-	envGitHubReadToken = "KIFF_GITHUB_READ_TOKEN"
 	// envStoreState ("on") reads stores.json, where the apps stand in the app
 	// stores (kiff/tafs's store-state prerelease), at start and every 10
 	// minutes. Off, the pages' store lines follow the switches above, as before.
@@ -874,7 +871,7 @@ func startDesktopReleases(ctx context.Context, getenv func(string) string, logge
 		return false
 	}
 	desktop.HoldNotAvailable(getenv(envDesktopNotAvailable))
-	src := &desktop.Source{API: strings.TrimSpace(getenv(envGitHubAPI)), Token: strings.TrimSpace(getenv(envGitHubReadToken)), Logf: func(format string, args ...any) {
+	src := &desktop.Source{API: strings.TrimSpace(getenv(envGitHubAPI)), Logf: func(format string, args ...any) {
 		logger.Warn(fmt.Sprintf(format, args...))
 	}}
 	src.Start(ctx)
@@ -887,7 +884,7 @@ func startStoreState(ctx context.Context, getenv func(string) string, logger *sl
 	if strings.TrimSpace(getenv(envStoreState)) != "on" {
 		return false
 	}
-	src := &stores.Source{API: strings.TrimSpace(getenv(envGitHubAPI)), Token: strings.TrimSpace(getenv(envGitHubReadToken)), Logf: func(format string, args ...any) {
+	src := &stores.Source{Logf: func(format string, args ...any) {
 		logger.Warn(fmt.Sprintf(format, args...))
 	}}
 	src.Start(ctx)

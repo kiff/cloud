@@ -17,6 +17,7 @@ func init() {
 		HoldNothingUntil:        "Nada é comprado antes de aprovar.",
 		HoldReasonOutsideLimits: "Está fora dos limites do seu Card.",
 		HoldReasonAsksEachTime:  "O seu Card pergunta-lhe sempre.",
+		HoldReasonAgain:         "É a mesma compra que outra nesta tarefa.",
 		HoldBoughtFor:           func(shop string) string { return fmt.Sprintf("Vendido por %s, comprado para si por tafs.", shop) },
 		HoldUnderCard:           func(card string) string { return fmt.Sprintf("Com o seu Card «%s».", card) },
 		HoldStatement:           func(name string) string { return fmt.Sprintf("O seu extrato vai mostrar «%s».", name) },

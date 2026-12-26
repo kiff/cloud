@@ -1,6 +1,7 @@
 package agentdrafts
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"encoding/json"
@@ -33,14 +34,16 @@ type PostgresStore struct{ pool *pgxpool.Pool }
 func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
-confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines, kiff_rows_digest, kiff_lines_digest, kiff_lines_lang`
+confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
+waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at, job`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
 	var status string
-	var cardIDs, revises, retires, trial, lines []byte
+	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo, toolNames, coachGiven []byte
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
-		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines, &d.KiffRowsDigest, &d.KiffLinesDigest, &d.KiffLinesLang)
+		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
+		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames, &coachGiven, &d.CoachDoneAt, &d.Job)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -50,6 +53,18 @@ func scan(row pgx.Row) (D, error) {
 	d.Status = Status(status)
 	if len(lines) > 0 {
 		d.Lines = json.RawMessage(lines)
+	}
+	if len(rules) > 0 {
+		d.Rules = json.RawMessage(rules)
+	}
+	if len(ruleActions) > 0 {
+		d.RuleActions = json.RawMessage(ruleActions)
+	}
+	if len(coachGiven) > 0 {
+		d.CoachGiven = json.RawMessage(coachGiven)
+	}
+	if len(suggested) > 0 {
+		d.Suggested = json.RawMessage(suggested)
 	}
 	if len(cardIDs) > 0 {
 		if err := json.Unmarshal(cardIDs, &d.CardIDs); err != nil {
@@ -71,6 +86,26 @@ func scan(row pgx.Row) (D, error) {
 			return D{}, fmt.Errorf("agent draft trial: %w", err)
 		}
 	}
+	if len(handsTo) > 0 {
+		if err := json.Unmarshal(handsTo, &d.HandsTo); err != nil {
+			return D{}, fmt.Errorf("agent draft hands_to: %w", err)
+		}
+	}
+	if len(toolNames) > 0 {
+		if err := json.Unmarshal(toolNames, &d.ToolNames); err != nil {
+			return D{}, fmt.Errorf("agent draft tool_names: %w", err)
+		}
+	}
+	if len(connects) > 0 {
+		if err := json.Unmarshal(connects, &d.Connects); err != nil {
+			return D{}, fmt.Errorf("agent draft connects: %w", err)
+		}
+	}
+	if len(approval) > 0 {
+		if err := json.Unmarshal(approval, &d.Approval); err != nil {
+			return D{}, fmt.Errorf("agent draft approval: %w", err)
+		}
+	}
 	return d, nil
 }
 
@@ -89,20 +124,67 @@ func (p *PostgresStore) Create(ctx context.Context, d D) error {
 	if d.Retires == nil {
 		retires = []byte("[]")
 	}
-	_, err = p.pool.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts
     (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold, lines,
-     kiff_rows_digest, kiff_lines_digest, kiff_lines_lang)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
+     waits_for_start, connects, inner_version, rules, rules_digest, rule_actions, suggested, hands_to, tool_names, job)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27)`,
 		d.ID, d.TenantID, d.AgentID, d.Label, []byte(d.Cards), d.Version, string(d.Status), d.CreatedBy, d.CreatedAt.UTC(), d.ExpiresAt.UTC(), d.ClaimHash,
-		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines), d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang)
+		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines),
+		d.WaitsForStart, connectsColumn(d.Connects), d.Inner, linesColumn(d.Rules), d.RulesDigest, linesColumn(d.RuleActions), linesColumn(d.Suggested), handsToColumn(d.HandsTo), toolNamesColumn(d.ToolNames), d.Job)
 	if err != nil {
 		return fmt.Errorf("create agent draft: %w", err)
 	}
-	return nil
+	return tx.Commit(ctx)
 }
 
 func (p *PostgresStore) Get(ctx context.Context, tenantID, id string) (D, error) {
 	return scan(p.pool.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts WHERE tenant_id = $1 AND id = $2`, tenantID, id))
+}
+
+func (p *PostgresStore) SignedNames(ctx context.Context, tenantID string) (NamesByAgent, error) {
+	rows, err := p.pool.Query(ctx, `SELECT agent_id, tool_names FROM cloud_meta.agent_drafts
+WHERE tenant_id = $1 AND tool_names IS NOT NULL AND status IN ('confirmed', 'claimed') ORDER BY confirmed_at, id`, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := NamesByAgent{}
+	for rows.Next() {
+		var agent string
+		var raw []byte
+		var names []ToolName
+		if err := rows.Scan(&agent, &raw); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(raw, &names); err != nil {
+			return nil, fmt.Errorf("agent draft tool_names: %w", err)
+		}
+		out.add(agent, names)
+	}
+	return out, rows.Err()
+}
+
+func (p *PostgresStore) SignedJobs(ctx context.Context, tenantID string) (map[string]string, error) {
+	rows, err := p.pool.Query(ctx, `SELECT DISTINCT ON (agent_id) agent_id, job FROM cloud_meta.agent_drafts
+WHERE tenant_id = $1 AND job <> '' AND status IN ('confirmed', 'claimed') ORDER BY agent_id, confirmed_at DESC, id DESC`, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var agent, job string
+		if err := rows.Scan(&agent, &job); err != nil {
+			return nil, err
+		}
+		out[agent] = job
+	}
+	return out, rows.Err()
 }
 
 func (p *PostgresStore) Waiting(ctx context.Context, tenantID string, at time.Time) ([]D, error) {
@@ -140,20 +222,77 @@ func (p *PostgresStore) why(ctx context.Context, tenantID, id, version string, a
 	return ErrState
 }
 
-func (p *PostgresStore) Confirm(ctx context.Context, tenantID, id, version, by, role string, cardIDs []string, at time.Time) (D, error) {
+func (p *PostgresStore) Confirm(ctx context.Context, tenantID, id, version, by, role string, cardIDs []string, coach json.RawMessage, at time.Time) (D, error) {
 	ids, err := json.Marshal(append([]string{}, cardIDs...))
 	if err != nil {
 		return D{}, err
 	}
 	// Installing a version being tried ends its trial in the same update.
-	d, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET status = 'confirming', confirmed_by = $4, confirmed_at = $5, confirmed_role = $6, card_ids = $7,
+	d, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET status = 'confirming', confirmed_by = $4, confirmed_at = $5, confirmed_role = $6, card_ids = $7, coach_given = $9,
     trial = CASE WHEN status = 'trying' THEN trial || jsonb_build_object('ended_at', $5::timestamptz, 'ended_by', $8::text) ELSE trial END
 WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status IN ('draft', 'trying') AND expires_at > $5
-RETURNING `+columns, tenantID, id, version, by, at.UTC(), role, ids, EndedInstall))
+RETURNING `+columns, tenantID, id, version, by, at.UTC(), role, ids, EndedInstall, []byte(coach)))
 	if errors.Is(err, ErrNotFound) {
 		return D{}, p.why(ctx, tenantID, id, version, at)
 	}
 	return d, err
+}
+
+// CoachPending implements Store.
+func (p *PostgresStore) CoachPending(ctx context.Context, tenantID string) (D, error) {
+	return scan(p.pool.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts d
+WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL AND status = ANY($2)
+  AND NOT EXISTS (SELECT 1 FROM cloud_meta.agent_drafts o WHERE o.tenant_id = $1 AND o.coach_done_at >= d.created_at) ORDER BY confirmed_at DESC, id DESC LIMIT 1`, tenantID, coachGave))
+}
+
+// CoachGivenSince implements Store.
+func (p *PostgresStore) CoachGivenSince(ctx context.Context, tenantID string, made time.Time) (bool, error) {
+	var since bool
+	err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.agent_drafts WHERE tenant_id = $1 AND coach_done_at >= $2)`, tenantID, made.UTC()).Scan(&since)
+	return since, err
+}
+
+// CoachDone implements Store.
+func (p *PostgresStore) CoachDone(ctx context.Context, tenantID, id string, at time.Time) error {
+	tag, err := p.pool.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET coach_done_at = $3
+WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL
+  AND confirmed_at <= (SELECT confirmed_at FROM cloud_meta.agent_drafts WHERE tenant_id = $1 AND id = $2)`, tenantID, id, at.UTC())
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return err
+}
+
+// Mark implements Store.
+func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error) {
+	d, err := p.Get(ctx, tenantID, id)
+	if err := cmp.Or(err, markable(d, true, version, at)); err != nil {
+		return D{}, err
+	}
+	d = d.Marked(suggested, cards)
+	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7, cards = $8
+WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND suggested IS NULL AND expires_at > $4
+RETURNING `+columns, tenantID, id, version, at.UTC(), []byte(suggested), d.Version, d.Inner, []byte(d.Cards)))
+	if errors.Is(err, ErrNotFound) {
+		return D{}, p.why(ctx, tenantID, id, version, at)
+	}
+	return got, err
+}
+
+func (p *PostgresStore) Sign(ctx context.Context, tenantID, id, version string, a Approval, at time.Time) error {
+	raw, err := json.Marshal(a)
+	if err != nil {
+		return err
+	}
+	tag, err := p.pool.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET approval = $5
+WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND expires_at > $4`, tenantID, id, version, at.UTC(), raw)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return p.why(ctx, tenantID, id, version, at)
+	}
+	return nil
 }
 
 func (p *PostgresStore) StartTrial(ctx context.Context, tenantID, id, version string, t Trial, at time.Time) (D, error) {
@@ -207,6 +346,12 @@ WHERE tenant_id = $1 AND agent_id = $2 AND status = 'trying' ORDER BY created_at
 		out = append(out, d)
 	}
 	return out, rows.Err()
+}
+
+func (p *PostgresStore) SignedToWait(ctx context.Context, tenantID, agentID string) (signed bool, err error) {
+	err = p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.agent_drafts
+WHERE tenant_id = $1 AND agent_id = $2 AND waits_for_start AND status IN ('confirmed', 'claimed'))`, tenantID, agentID).Scan(&signed)
+	return signed, err
 }
 
 // move changes a draft's status from one of `from`, setting reason when
@@ -297,7 +442,7 @@ WHERE tenant_id = $1 AND id = $2 AND status = 'claimed' AND key_id = ''`, tenant
 	return err
 }
 
-func (p *PostgresStore) Discard(ctx context.Context, tenantID, id string) (D, error) {
+func (p *PostgresStore) Discard(ctx context.Context, tenantID, id, by string, at time.Time) (D, error) {
 	tx, err := p.pool.Begin(ctx)
 	if err != nil {
 		return D{}, err
@@ -319,7 +464,9 @@ func (p *PostgresStore) Discard(ctx context.Context, tenantID, id string) (D, er
 	default:
 		return D{}, ErrState
 	}
-	if _, err := tx.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET status = $3 WHERE tenant_id = $1 AND id = $2`, tenantID, id, string(to)); err != nil {
+	if _, err := tx.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET status = $3,
+    withdrawn_by = CASE WHEN withdrawn_at IS NULL THEN $4 ELSE withdrawn_by END, withdrawn_at = COALESCE(withdrawn_at, $5)
+WHERE tenant_id = $1 AND id = $2`, tenantID, id, string(to), by, at.UTC()); err != nil {
 		return D{}, err
 	}
 	return d, tx.Commit(ctx)
@@ -327,6 +474,15 @@ func (p *PostgresStore) Discard(ctx context.Context, tenantID, id string) (D, er
 
 var _ Store = (*PostgresStore)(nil)
 var _ Store = (*MemoryStore)(nil)
+
+// handsToColumn is hs as its column keeps it: NULL for none.
+func handsToColumn(hs []HandsTo) []byte {
+	if len(hs) == 0 {
+		return nil
+	}
+	b, _ := json.Marshal(hs)
+	return b
+}
 
 // linesColumn is a draft's lines as stored: NULL for a draft with none.
 func linesColumn(lines json.RawMessage) any {

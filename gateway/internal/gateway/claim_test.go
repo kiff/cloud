@@ -100,7 +100,7 @@ func TestAClaimHoldsWhileAnyOfItsAgentsCallsCounts(t *testing.T) {
 	*r.now = r.now.Add(10 * time.Minute)
 	expiry := r.now.Add(time.Hour)
 	r.api.holdExpiry = &expiry
-	if second := r.callAs(t, "agent-key", orderCall(5000, "o-dsp", "op-held-hour")); second.call["state"] != "held" {
+	if second := r.callAs(t, "agent-key", orderCall(5001, "o-dsp", "op-held-hour")); second.call["state"] != "held" {
 		t.Fatalf("second: %+v", second)
 	}
 	// Past the first's lease, the second still waits: another agent is refused.

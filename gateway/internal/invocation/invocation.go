@@ -114,11 +114,12 @@ type Call struct {
 	OperationID string
 	// Arguments are the tool's arguments without kiff_operation_id.
 	Arguments json.RawMessage
-	// ReadOnly is the owner's declaration that the tool only reads. Such
-	// a call without an operation id joins an identical call only while
-	// that call is unfinished; after it finishes, an identical call is a
-	// new invocation, so it is never answered with a stale result.
-	ReadOnly bool
+	// Afresh is a call KIFF knows only looks. Without an operation id it
+	// joins an identical call only while that call is unfinished; after it
+	// finishes, an identical call is a new invocation, so it is never
+	// answered with a stale result. Any other is a retry of the first for
+	// the length of the window, whatever its connection marks the tool.
+	Afresh bool
 	// ProfileRevision is the tool's profile in force when the call began.
 	ProfileRevision *int64
 	// Measure is what its amount means as decided: {unit, scale, title}.
@@ -127,6 +128,8 @@ type Call struct {
 	// call's outcome line says the class KIFF was told, never one worked out
 	// again later.
 	KiffClass string
+	// Alike is what says later that another call asks for the same change, or zero for one that's never compared.
+	Alike Alike
 }
 
 // CanonicalJSON re-encodes v with object keys sorted (encoding/json
@@ -298,6 +301,18 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 
 	var key string
 	if c.OperationID != "" {
+		// An operation id that joined a waiting question names that call for
+		// good, sent or not: its retry never becomes a call of its own.
+		in, err := scan(tx.QueryRow(ctx, `SELECT `+cols+` FROM gateway.invocations
+			WHERE key = (SELECT invocation_key FROM gateway.joined_operations WHERE key = $1)`, operationKey(c)))
+		switch {
+		case err == nil && in.ArgsHash != argsHash:
+			return Invocation{}, false, ErrOperationReused
+		case err == nil:
+			return in, false, tx.Commit(ctx)
+		case !errors.Is(err, ErrNotFound):
+			return Invocation{}, false, err
+		}
 		// An operation id that is the key of this credential's own
 		// call made without one names that call, so a hold kiff_pending
 		// lists can be collected after the identical-call window has
@@ -317,8 +332,8 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 		}
 		key = operationKey(c)
 	} else {
-		if c.ReadOnly {
-			k, joined, err := s.readOnlySlot(ctx, tx, c, argsHash, now)
+		if c.Afresh {
+			k, joined, err := s.afreshSlot(ctx, tx, c, argsHash, now)
 			if err != nil {
 				return Invocation{}, false, err
 			}
@@ -359,11 +374,11 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 
 	in, err := scan(tx.QueryRow(ctx, `
 		INSERT INTO gateway.invocations
-		  (key, tenant_id, credential_id, agent_id, tool, operation_id, args_hash, arguments, state, created_at, updated_at, profile_revision, measure, kiff_class)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13)
+		  (key, tenant_id, credential_id, agent_id, tool, operation_id, args_hash, arguments, state, created_at, updated_at, profile_revision, measure, kiff_class, alike)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13, $14)
 		ON CONFLICT (key) DO NOTHING
 		RETURNING `+cols,
-		key, c.TenantID, c.CredentialID, c.AgentID, c.Tool, c.OperationID, argsHash, canon, StateDeciding, now, c.ProfileRevision, nullableJSON(c.Measure), c.KiffClass))
+		key, c.TenantID, c.CredentialID, c.AgentID, c.Tool, c.OperationID, argsHash, canon, StateDeciding, now, c.ProfileRevision, nullableJSON(c.Measure), c.KiffClass, c.Alike.hashed(c.TenantID)))
 	if err == nil {
 		return in, true, tx.Commit(ctx)
 	}
@@ -381,8 +396,97 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 	return in, false, tx.Commit(ctx)
 }
 
-// readOnlySlot resolves the dedup slot for a read-only call without an
-// operation id. An identical read joins the slot's call only
+// maxWaiting is the most waiting calls Waiting answers: one person's, or
+// one that is over and not collected yet, can stand before another's.
+const maxWaiting = 5
+
+// Waiting is the credential's held calls c is the very same call as (its
+// tool and its arguments), newest first, when c is new: one with an
+// operation id already begun or joined is its own call's retry, and has none.
+// Whether c joins one is KIFF's to say (Join).
+func (s *Store) Waiting(ctx context.Context, c Call) ([]Invocation, error) {
+	if c.OperationID == "" {
+		return nil, nil
+	}
+	canon, err := CanonicalJSON(c.Arguments)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := s.pool.Query(ctx, `SELECT `+cols+` FROM gateway.invocations
+		WHERE credential_id = $1 AND tool = $2 AND args_hash = $3 AND tenant_id = $4 AND state = 'held' AND exception_id <> ''
+		  AND key <> $5
+		  AND NOT EXISTS (SELECT 1 FROM gateway.invocations WHERE key = $6)
+		  AND NOT EXISTS (SELECT 1 FROM gateway.joined_operations WHERE key = $6)
+		ORDER BY created_at DESC, key DESC LIMIT $7`,
+		c.CredentialID, c.Tool, hash(string(canon)), c.TenantID, c.OperationID, operationKey(c), maxWaiting)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Invocation
+	for rows.Next() {
+		in, err := scan(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, in)
+	}
+	return out, rows.Err()
+}
+
+// Alike is what tells that two calls of one operation ask for one change, once their arguments are gone: a finished call keeps
+// none (Transition). Change is the whole of it; Record and Amount are the record it acts on and how much, "" where a call names
+// none. Kept as hashes of the account's own.
+type Alike struct {
+	Change string `json:"change,omitempty"`
+	Record string `json:"record,omitempty"`
+	Amount string `json:"amount,omitempty"`
+}
+
+// hashed is a as it's kept, or nil for a call that isn't compared.
+func (a Alike) hashed(tenant string) *Alike {
+	if a == (Alike{}) {
+		return nil
+	}
+	of := func(kind, v string) string {
+		if v == "" {
+			return ""
+		}
+		return hash("alike", kind, tenant, v)
+	}
+	return &Alike{Change: of("change", a.Change), Record: of("record", a.Record), Amount: of("amount", a.Amount)}
+}
+
+// Lost is the keys of the account's calls to tools that were sent, whose answer was lost, and that ask for the change a does,
+// newest first, whichever agent made them: the same change whole, or the same record and amount. An amount that one of the two
+// leaves out is taken for the same: what's left out is the app's to fill. in is the call that asks, never one of them.
+func (s *Store) Lost(ctx context.Context, in Invocation, tools []string, a Alike) ([]string, error) {
+	h := a.hashed(in.TenantID)
+	if h == nil {
+		return nil, nil
+	}
+	rows, err := s.pool.Query(ctx, `SELECT key FROM gateway.invocations
+		WHERE tenant_id = $1 AND state = 'unknown' AND tool = ANY($2) AND key <> $3
+		  AND (alike->>'change' = $4 OR args_hash = $5
+		       OR ($6 <> '' AND alike->>'record' = $6 AND ($7 = '' OR COALESCE(alike->>'amount', '') IN ('', $7))))
+		ORDER BY updated_at DESC, key DESC`, in.TenantID, tools, in.Key, h.Change, in.ArgsHash, h.Record, h.Amount)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+
+// Join keeps that c, by its operation id, is the call in: every later try of
+// it answers with that call's, so what runs asked for twice is done once.
+func (s *Store) Join(ctx context.Context, c Call, in Invocation) error {
+	_, err := s.pool.Exec(ctx, `
+		INSERT INTO gateway.joined_operations (key, invocation_key, tenant_id, joined_at)
+		VALUES ($1, $2, $3, $4) ON CONFLICT (key) DO NOTHING`, operationKey(c), in.Key, in.TenantID, s.now().UTC())
+	return err
+}
+
+// afreshSlot resolves the dedup slot for a look (Call.Afresh) without an
+// operation id. An identical one joins the slot's call only
 // while that call is unfinished (deciding, held, forwarding), whatever
 // the time; otherwise the call gets a new key. It returns the call to
 // join, or the key for a new call with the slot already pointing at it.
@@ -391,7 +495,7 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 // state read sees what a concurrent identical call committed. (A
 // condition inside ON CONFLICT DO UPDATE would read the statement's
 // older snapshot and miss it.)
-func (s *Store) readOnlySlot(ctx context.Context, tx pgx.Tx, c Call, argsHash string, now time.Time) (string, *Invocation, error) {
+func (s *Store) afreshSlot(ctx context.Context, tx pgx.Tx, c Call, argsHash string, now time.Time) (string, *Invocation, error) {
 	fresh := windowKey(c, argsHash, now)
 	var key string
 	err := tx.QueryRow(ctx, `

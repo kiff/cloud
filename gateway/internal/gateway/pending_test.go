@@ -141,7 +141,7 @@ func TestPendingSaysEachStateAndAnswer(t *testing.T) {
 	r.gw.Catalog = catalog{{Name: "issue_refund", InputSchema: schema, AmountArg: "amount_eur", IdempotencyArg: "idempotency_key"}}
 	exc := map[string]string{}
 	for _, op := range []string{"op-refused", "op-ended", "op-expired", "op-withdrawn", "op-waiting", "op-no-room", "op-unavailable"} {
-		a := amount(5000, op)
+		a := apart(5000, op)
 		a["idempotency_key"] = "agent-set"
 		got := r.call(t, "agent-key", a)
 		exc[op], _ = got.call["exception_id"].(string)
@@ -200,7 +200,7 @@ func TestPendingSaysTheOwnersNextStep(t *testing.T) {
 	r := newRig(t)
 	exc := map[string]string{}
 	for _, op := range []string{"op-return", "op-plain"} {
-		got := r.call(t, "agent-key", amount(5000, op))
+		got := r.call(t, "agent-key", apart(5000, op))
 		exc[op], _ = got.call["exception_id"].(string)
 		*r.now = r.now.Add(time.Second)
 	}
@@ -254,7 +254,7 @@ func TestPendingAnswersMoreThanTwentyHolds(t *testing.T) {
 	r.api.holds = map[string]kiffapi.Hold{}
 	var last string
 	for i := 0; i < 25; i++ {
-		got := r.call(t, "agent-key", amount(5000, fmt.Sprintf("op-%02d", i)))
+		got := r.call(t, "agent-key", apart(5000, fmt.Sprintf("op-%02d", i)))
 		exc, _ := got.call["exception_id"].(string)
 		r.api.holds[exc] = kiffapi.Hold{ExceptionID: exc, Status: "held"}
 		last = exc
@@ -324,7 +324,7 @@ func TestPendingCollectsACallThatCarriedTheIdempotencyArgument(t *testing.T) {
 // newer unknown calls is found on the second page and collected.
 func TestPendingPagesPastTheNewestFifty(t *testing.T) {
 	r := newRig(t)
-	held := r.call(t, "agent-key", amount(5000, "op-old-hold"))
+	held := r.call(t, "agent-key", apart(5000, "op-old-hold"))
 	exc, _ := held.call["exception_id"].(string)
 	for i := 0; i < 55; i++ {
 		*r.now = r.now.Add(time.Second)
@@ -381,14 +381,14 @@ func TestPendingLeavesOutHoldsTheAgentWithdrew(t *testing.T) {
 	for _, withdrawn := range []int{40, 60, 260} {
 		t.Run(fmt.Sprint(withdrawn), func(t *testing.T) {
 			r := newRig(t)
-			waiting := r.call(t, "agent-key", amount(5000, "op-waiting"))
+			waiting := r.call(t, "agent-key", apart(5000, "op-waiting"))
 			if _, ok := waiting.call["exception_id"].(string); !ok {
 				t.Fatalf("the waiting call wasn't held: %+v", waiting)
 			}
 			r.api.holds = map[string]kiffapi.Hold{}
 			for i := 0; i < withdrawn; i++ {
 				*r.now = r.now.Add(time.Second)
-				got := r.call(t, "agent-key", amount(5000, fmt.Sprintf("op-withdrawn-%03d", i)))
+				got := r.call(t, "agent-key", apart(5000, fmt.Sprintf("op-withdrawn-%03d", i)))
 				exc, _ := got.call["exception_id"].(string)
 				r.api.holds[exc] = kiffapi.Hold{ExceptionID: exc, Status: "invalidated", Withdrawn: true}
 			}
@@ -432,7 +432,7 @@ func TestPendingPagesPastWithdrawnHolds(t *testing.T) {
 	r.api.holds = map[string]kiffapi.Hold{}
 	for i := 0; i < 10; i++ {
 		*r.now = r.now.Add(time.Second)
-		got := r.call(t, "agent-key", amount(5000, fmt.Sprintf("op-withdrawn-%02d", i)))
+		got := r.call(t, "agent-key", apart(5000, fmt.Sprintf("op-withdrawn-%02d", i)))
 		exc, _ := got.call["exception_id"].(string)
 		r.api.holds[exc] = kiffapi.Hold{ExceptionID: exc, Status: "invalidated", Withdrawn: true}
 	}
@@ -468,13 +468,13 @@ func TestPendingPagesPastWithdrawnHolds(t *testing.T) {
 // the withdrawn ones were left out).
 func TestPendingLeavesOutHoldsThatEnded(t *testing.T) {
 	r := newRig(t)
-	if got := r.call(t, "agent-key", amount(5000, "op-waiting")); got.call["exception_id"] == nil {
+	if got := r.call(t, "agent-key", apart(5000, "op-waiting")); got.call["exception_id"] == nil {
 		t.Fatalf("the waiting call wasn't held: %+v", got)
 	}
 	r.api.holds = map[string]kiffapi.Hold{}
 	for i := 0; i < 60; i++ {
 		*r.now = r.now.Add(time.Second)
-		got := r.call(t, "agent-key", amount(5000, fmt.Sprintf("op-ended-%02d", i)))
+		got := r.call(t, "agent-key", apart(5000, fmt.Sprintf("op-ended-%02d", i)))
 		exc, _ := got.call["exception_id"].(string)
 		status := "expired"
 		if i%2 == 1 {
@@ -487,7 +487,7 @@ func TestPendingLeavesOutHoldsThatEnded(t *testing.T) {
 		t.Fatalf("60 ended and 1 waiting: %d calls, next %q: %q", len(calls), next, text)
 	}
 	// A refusal is the owner's answer and stays listed: it says what to do.
-	exc, _ := r.call(t, "agent-key", amount(5000, "op-refused")).call["exception_id"].(string)
+	exc, _ := r.call(t, "agent-key", apart(5000, "op-refused")).call["exception_id"].(string)
 	r.api.holds[exc] = kiffapi.Hold{ExceptionID: exc, Status: "rejected"}
 	if _, calls, _ := r.pendingPage(t, "agent-key", ""); len(calls) != 2 || calls[0].Answer != "refused" {
 		t.Fatalf("with a refusal: %+v", calls)
@@ -501,14 +501,14 @@ func TestPendingLeavesOutHoldsThatEnded(t *testing.T) {
 // A live hold and one KIFF couldn't be asked about stay listed.
 func TestPendingLeavesOutHoldsKIFFNoLongerHas(t *testing.T) {
 	r := newRig(t)
-	live, _ := r.call(t, "agent-key", amount(5000, "op-live")).call["exception_id"].(string)
+	live, _ := r.call(t, "agent-key", apart(5000, "op-live")).call["exception_id"].(string)
 	if live == "" {
 		t.Fatal("the live call wasn't held")
 	}
 	r.api.pruned = map[string]bool{}
 	for i := 0; i < 60; i++ {
 		*r.now = r.now.Add(time.Second)
-		exc, _ := r.call(t, "agent-key", amount(5000, fmt.Sprintf("op-pruned-%02d", i))).call["exception_id"].(string)
+		exc, _ := r.call(t, "agent-key", apart(5000, fmt.Sprintf("op-pruned-%02d", i))).call["exception_id"].(string)
 		r.api.pruned[exc] = true
 	}
 	text, calls, next := r.pendingPage(t, "agent-key", "")
@@ -528,7 +528,7 @@ func TestPendingLeavesOutHoldsKIFFNoLongerHas(t *testing.T) {
 // Refused: the text line carries the refused call's order and amount, and says the refusal covers this call only, so a call with other arguments is decided on its own
 func TestPendingTextNamesTheCallTheOwnerRefused(t *testing.T) {
 	r := newRig(t)
-	refused := amount(5000, "op-refused")
+	refused := apart(5000, "op-refused")
 	refused["order"] = "o-refused-7"
 	exc, _ := r.call(t, "agent-key", refused).call["exception_id"].(string)
 	*r.now = r.now.Add(time.Second)

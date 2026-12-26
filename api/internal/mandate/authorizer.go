@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -421,6 +422,13 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		}
 	}
 
+	// What it waited to hear of became known on another way (the app found it, or proved that it did nothing): it's decided
+	// anew, as after an answer.
+	if found && ex.Status == ExceptionHeld && ex.WaitsOnLost() && !req.waitsOnLost() {
+		resolve(&ex, ExceptionChanged, "", now)
+		ex.Reason = "what became of the earlier call is known"
+	}
+
 	if found && ex.Status == ExceptionHeld && ex.LegacyApproval != nil && ex.ResolvedAt == nil {
 		d := ownerRequired(ex)
 		d.Reason = ex.Reason
@@ -451,16 +459,30 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		}
 	}
 
+	// A held send keeps its recipient check: a retry that carries none (a
+	// poll that didn't read the mailbox again) is decided on the hold's own
+	// reading, never on less.
+	if found && ex.Request.RecipientChecked && !req.RecipientChecked && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
+		req.RecipientChecked, req.RecipientWroteAt = true, ex.Request.RecipientWroteAt
+	}
+	if found && ex.Request.ReachesUnbound && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
+		req.ReachesUnbound = true
+		if req.ReachesBy == "" {
+			req.ReachesBy = ex.Request.ReachesBy
+		}
+	}
+
 	if a.purchaseTerms {
 		ms, req = purchaseTermsFor(ms, req)
 	}
-	req = CardsAnswer(ms, req, now)
+	req = StoppedOnly(ms, CardsAnswer(ms, req, now), now)
 	d, err := Evaluate(ms, req, usage, now)
 	if err != nil {
 		return Decision{}, err
 	}
 	d = ownerAsks(d, req)
-	if d.Allowed() && d.Outcome != OutcomeNotCovered {
+	lost := req.waitsOnLost() && proposalID != "" && d.Outcome != OutcomeNotCovered
+	if d.Allowed() && d.Outcome != OutcomeNotCovered && !lost {
 		// It fits the Cards as they stand: the owner changed a Card, or
 		// the window reset since it came home. It draws like any other
 		// authorized action, and the exception leaves the owner's queue.
@@ -475,7 +497,7 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		}
 		return a.drawAll(ctx, tx, ms, nil, tenantID, proposalID, req, now, d)
 	}
-	if !ownerBreach(d.Outcome) || proposalID == "" {
+	if !d.Allowed() && !ownerBreach(d.Outcome) || proposalID == "" {
 		return d, nil
 	}
 
@@ -486,7 +508,7 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	if ok && req.OwnerAsk != "" {
 		breaches = withOwnerAsk(breaches, ms, req, now)
 	}
-	if !ok || len(breaches) == 0 {
+	if (!ok || len(breaches) == 0) && !lost {
 		return d, nil
 	}
 
@@ -517,12 +539,22 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 			Decision{Outcome: OutcomeWithinLimit, Reason: ReasonCaseReadUnasked})
 	}
 
-	if found && ex.Status == ExceptionApproved {
+	if lost {
+		// Nothing refuses it. It waits to hear what became of the first, before anything its Cards would ask, and before an
+		// approval it has already is used.
+		breaches = lostBreaches(ms, req, now)
+	}
+
+	if found && ex.Status == ExceptionApproved && !lost {
 		// Approve once, used now. It still stands only if every Card it
 		// named is in force and held by this subject (read under their
 		// locks), and nothing outside the approved set is breached.
 		if reason := grantStillStands(ex, byID, now); reason != "" {
 			ex.Status, ex.Reason = ExceptionInvalidated, reason
+		} else if !strings.EqualFold(ex.Request.AmountUnit, req.AmountUnit) {
+			// The yes was to an amount in one currency. In another, or in one nobody says now, it's another question:
+			// its owner is asked it, below.
+			ex.Reason = "the amount's currency isn't the one its owner was asked about"
 		} else if reviewedThresholds(breaches, ex.Breaches) && unwaivedCumulative(breaches, ex.Breaches) {
 			// Approval reserved no room. Keep the reviewed answer unconsumed;
 			// the locked redemption must wait for a deliberate revision or
@@ -542,15 +574,16 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		Request: req, Breaches: breaches, Status: ExceptionHeld, CreatedAt: now, ExpiresAt: &expires,
 		AccountingVersion: CumulativeAccountingVersion,
 	}
-	if req.Observe || req.TrialDraft != "" {
-		// A trial's call never waits for its owner (the owner's (A)): the
-		// trial is told it would be asked, and nothing is held.
+	if req.Observe || req.AsksNoOne || req.TrialDraft != "" {
+		// A trial's call, or a practice run's read, never waits for its owner
+		// (the owner's (A)): it's told it would be asked, and nothing is held.
 		return ownerRequired(e), nil
 	}
 	if found && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
 		// A retry of a held action: it keeps its place and its expiry, so
 		// retrying never buys more time.
 		e.CreatedAt, e.ExpiresAt = ex.CreatedAt, ex.ExpiresAt
+		e.Count, e.LastAt = ex.Count, ex.LastAt
 		e.LegacyApproval = ex.LegacyApproval
 	}
 	if found {

@@ -16,7 +16,8 @@ Pick a window, raise a limit with **Limits**, or add room with **Extra room**.
 
 Set the account's time zone in **Settings → Account** (such as
 `Europe/Paris`; UTC if unset). It applies to new Cards only; existing
-Cards keep theirs.
+Cards keep theirs. A new Card can say another place than the account's.
+A limit for each day says which on its line: "3 calls a day, Paris time".
 
 ## A total for each item
 

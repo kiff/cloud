@@ -3,6 +3,7 @@ package mandate_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
@@ -77,6 +78,35 @@ func TestPostgres_WithdrawAndExpireHeld(t *testing.T) {
 	if waiting.ExpiresAt == nil {
 		t.Fatal("a held call without an expiry")
 	}
+	// Listed by when its wait ended, before anything writes that down and
+	// after; never one withdrawn or refused, nor from a moment later.
+	ranOut := func(since, now time.Time) []string {
+		t.Helper()
+		es, err := store.RanOut(ctx, "t-wd", since, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids := []string{}
+		for _, x := range es {
+			ids = append(ids, x.ID)
+		}
+		return ids
+	}
+	end := *waiting.ExpiresAt
+	if ids := ranOut(end, end.Add(-time.Second)); len(ids) != 0 {
+		t.Fatalf("ran out while it waits: %v", ids)
+	}
+	if ids := ranOut(end, end); !slices.Equal(ids, []string{waiting.ID}) {
+		t.Fatalf("ran out, not written down: %v", ids)
+	}
+	defer func() {
+		if ids := ranOut(end, end); !slices.Contains(ids, waiting.ID) || slices.Contains(ids, refused.ID) || slices.Contains(ids, e.ID) {
+			t.Errorf("ran out, written down: %v", ids)
+		}
+		if ids := ranOut(end.Add(time.Second), end.Add(time.Hour)); slices.Contains(ids, waiting.ID) {
+			t.Errorf("ran out since a moment later: %v", ids)
+		}
+	}()
 	if es, err := store.ExpireHeld(ctx, waiting.ExpiresAt.Add(-time.Second), 10); err != nil || len(es) != 0 {
 		t.Fatalf("before its expiry: %d %v", len(es), err)
 	}

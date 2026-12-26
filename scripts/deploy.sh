@@ -271,8 +271,17 @@ KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS-https://planque.kiff.dev}"
 # Optional, K4: the platform's own control servers (URLs, comma-separated; unset: none). Only on these hosts are its own
 # tools named with their class; elsewhere a tool with the same name is classed as any vendor's.
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS:-}"
-# Optional: "on" makes KIFF add its own safety ceiling to a Card on accept (KIFF_GUARD_ON_ACCEPT). Unset or anything else: off.
-KIFF_GUARD_ON_ACCEPT="${KIFF_GUARD_ON_ACCEPT:-}"
+# Optional: where Coach's own tools are, one https address on one of those hosts. A new job's card then offers them, and its one
+# yes connects them there. "-" or unset: no card offers them.
+KIFF_COACH_URL="${KIFF_COACH_URL:-}"
+if [ "$KIFF_COACH_URL" = "-" ]; then KIFF_COACH_URL=""; fi
+if [ -n "$KIFF_COACH_URL" ]; then
+	coach_origin=$(printf '%s' "$KIFF_COACH_URL" | grep -Eo '^https://[A-Za-z0-9.:-]+' || true)
+	case ",$(printf '%s' "$KIFF_CONTROL_HOSTS" | tr -d ' ')," in
+	*",${coach_origin:-none},"* | *",${coach_origin:-none}/"*) ;;
+	*) fail "KIFF_COACH_URL isn't an https address on one of KIFF_CONTROL_HOSTS; refusing to deploy" 2 ;;
+	esac
+fi
 # The apps allowed to make and use kiff.dev's passkeys (the desktop client
 # contract, §2.6). Apple's: "<Team ID>.<bundle ID>", comma separated, served in
 # /.well-known/apple-app-site-association. Android's: "<package>=<signing
@@ -308,6 +317,12 @@ KIFF_STORE_STATE="${KIFF_STORE_STATE:-}"
 # Product pictures from any site (KIFF_PICTURE_HOSTS=on): the API serves POST /v1/commerce/picture-hosts and the thumb
 # route from a registered, live host (api/cmd/api/main.go, commercePictures). Empty: off, neither route is served.
 KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS:-}"
+# Optional: tafs cloud's public key ("<kid>:<base64url X25519 key>"), which seals the claim of Coach's first draft from a
+# session that can't approve, so that only tafs cloud opens it. Public, never the private half. Unset: no such claim is given.
+KIFF_TAFS_CLOUD_CLAIM_KEY="${KIFF_TAFS_CLOUD_CLAIM_KEY:-}"
+if [ -n "$KIFF_TAFS_CLOUD_CLAIM_KEY" ] && ! [[ "$KIFF_TAFS_CLOUD_CLAIM_KEY" =~ ^[A-Za-z0-9_-]+:[A-Za-z0-9_-]{43}$ ]]; then
+	fail "KIFF_TAFS_CLOUD_CLAIM_KEY must be <kid>:<base64url X25519 public key>; refusing to deploy" 2
+fi
 # The hosts a computer's ask to its phone may name (the api's asks.Hosts, api/internal/asks): KIFF_ASK_HOST_KIFF is
 # KIFF's API host, KIFF_ASK_HOST_TAFS tafs cloud's, KIFF_ASK_HOST_GATEWAY KIFF's gateway's (Coach's tools batch), KIFF_ASK_HOST_PLANQUE planque's (a Coach connection's approval), each
 # one bare lowercase host (api.kiff.dev), never a URL. The api
@@ -348,6 +363,8 @@ if [ "$KIFF_CLASS_LOG" != "on" ]; then KIFF_CLASS_LOG=""; fi
 # planque's list last.
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS:-}"
 if [ "$KIFF_SIGN_PINS" = "-" ]; then KIFF_SIGN_PINS=""; fi
+KIFF_PLANQUE_TEST_GRANTS="${KIFF_PLANQUE_TEST_GRANTS:-}"
+if [ "$KIFF_PLANQUE_TEST_GRANTS" = "-" ]; then KIFF_PLANQUE_TEST_GRANTS=""; fi
 # KIFF_CONTROL_TRANSPORT_ORIGINS: the control server's origins (https://<tafs cloud's API host>), comma-separated,
 # that get the control transport (control_transport_secret) on a verify-mode call. "-" or unset: none.
 KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS:-}"
@@ -355,8 +372,9 @@ if [ "$KIFF_CONTROL_TRANSPORT_ORIGINS" = "-" ]; then KIFF_CONTROL_TRANSPORT_ORIG
 # Optional: where a dashboard deletion's steps go (design/account-deletion.md): KIFF_DELETION_TAFS_URL is tafs
 # cloud's https://<tafs cloud's API host>/v1/kiff-deletion, KIFF_DELETION_PLANQUE_URL planque's
 # https://<planque's host>/v1/accounts/{tenant}/kiff-deletion ({tenant} becomes the account). Each step is signed with
-# the permit key. "-" or unset: that service gets no step. The api reads them.
-for v in KIFF_DELETION_TAFS_URL KIFF_DELETION_PLANQUE_URL; do
+# the permit key. "-" or unset: that service gets no step. The api reads them. KIFF_RESUME_TAFS_URL is where KIFF says
+# that a person lifted a halt: https://<tafs cloud's API host>/v1/kiff-halt.
+for v in KIFF_DELETION_TAFS_URL KIFF_DELETION_PLANQUE_URL KIFF_RESUME_TAFS_URL; do
 	u="${!v:-}"
 	if [ "$u" = "-" ]; then u=""; fi
 	if [ -n "$u" ] && ! printf '%s' "$u" | grep -Eq '^https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~{}-]+)*/?$'; then
@@ -384,6 +402,19 @@ if [ "$KIFF_CHECKOUT_V2_ONLY" != "on" ]; then KIFF_CHECKOUT_V2_ONLY=""; fi
 # leaves the Card deciding as before.
 KIFF_PURCHASE_TERMS="${KIFF_PURCHASE_TERMS:-}"
 if [ "$KIFF_PURCHASE_TERMS" != "on" ]; then KIFF_PURCHASE_TERMS=""; fi
+# KIFF_CARD_PAYS_TENANTS names the test accounts for which KIFF pays what a Card decides by itself, and KIFF_CARD_PAYS_DAY
+# its own stop on that in a day (EUR:25000:100000, an account's most and everybody's, in cents). "-" or unset is none. The
+# API reads both and doesn't start on a live phase, on "all", or without a stop.
+KIFF_CARD_PAYS_TENANTS="${KIFF_CARD_PAYS_TENANTS:-}"
+if [ "$KIFF_CARD_PAYS_TENANTS" = "-" ]; then KIFF_CARD_PAYS_TENANTS=""; fi
+KIFF_CARD_PAYS_DAY="${KIFF_CARD_PAYS_DAY:-}"
+if [ "$KIFF_CARD_PAYS_DAY" = "-" ]; then KIFF_CARD_PAYS_DAY=""; fi
+if [ -n "$KIFF_CARD_PAYS_TENANTS" ] && [ -n "$KIFF_PURCHASES_LIVE" ]; then
+	fail "KIFF_CARD_PAYS_TENANTS is only for the test phase, and KIFF_PURCHASES_LIVE is on; refusing to deploy" 2
+fi
+if [ -n "$KIFF_CARD_PAYS_TENANTS" ] && ! printf '%s' "$KIFF_CARD_PAYS_DAY" | grep -Eq '^[A-Z]{3}:[1-9][0-9]*:[1-9][0-9]*$'; then
+	fail "KIFF_CARD_PAYS_TENANTS needs KIFF's own stop for a day in KIFF_CARD_PAYS_DAY, as EUR:25000:100000; refusing to deploy" 2
+fi
 KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL:-}"
 if [ "$KIFF_PURCHASE_CARD_FILL" != "test" ]; then KIFF_PURCHASE_CARD_FILL=""; fi
 KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION:-}"
@@ -639,7 +670,7 @@ KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS}"
 KIFF_OPS_MONEY_SUBJECTS="${KIFF_OPS_MONEY_SUBJECTS}"
 KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS}"
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS}"
-KIFF_GUARD_ON_ACCEPT="${KIFF_GUARD_ON_ACCEPT}"
+KIFF_COACH_URL="${KIFF_COACH_URL}"
 KIFF_APPLE_APP_IDS="${KIFF_APPLE_APP_IDS}"
 KIFF_ANDROID_APPS="${KIFF_ANDROID_APPS}"
 KIFF_APPS_PROVED="${KIFF_APPS_PROVED}"
@@ -650,6 +681,7 @@ KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE}"
 KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL}"
 KIFF_STORE_STATE="${KIFF_STORE_STATE}"
 KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS}"
+KIFF_TAFS_CLOUD_CLAIM_KEY="${KIFF_TAFS_CLOUD_CLAIM_KEY}"
 KIFF_ASK_HOST_KIFF="${KIFF_ASK_HOST_KIFF}"
 KIFF_ASK_HOST_TAFS="${KIFF_ASK_HOST_TAFS}"
 KIFF_ASK_HOST_GATEWAY="${KIFF_ASK_HOST_GATEWAY}"
@@ -665,14 +697,18 @@ KIFF_PROOF_TEST_KEYS="${KIFF_PROOF_TEST_KEYS}"
 KIFF_PROOF_SHORT_SESSION_TENANTS="${KIFF_PROOF_SHORT_SESSION_TENANTS}"
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG}"
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS}"
+KIFF_PLANQUE_TEST_GRANTS="${KIFF_PLANQUE_TEST_GRANTS}"
 KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS}"
 KIFF_DELETION_TAFS_URL="${KIFF_DELETION_TAFS_URL}"
 KIFF_DELETION_PLANQUE_URL="${KIFF_DELETION_PLANQUE_URL}"
+KIFF_RESUME_TAFS_URL="${KIFF_RESUME_TAFS_URL}"
 KIFF_PURCHASES="${KIFF_PURCHASES}"
 KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE}"
 KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS}"
 KIFF_CHECKOUT_V2_ONLY="${KIFF_CHECKOUT_V2_ONLY}"
 KIFF_PURCHASE_TERMS="${KIFF_PURCHASE_TERMS}"
+KIFF_CARD_PAYS_TENANTS="${KIFF_CARD_PAYS_TENANTS}"
+KIFF_CARD_PAYS_DAY="${KIFF_CARD_PAYS_DAY}"
 KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL}"
 KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION}"
 KIFF_PROOF_RUNNER_VERSIONS="${KIFF_PROOF_RUNNER_VERSIONS}"
@@ -976,6 +1012,7 @@ KIFF_ANCHOR_INTERVAL=\${KIFF_ANCHOR_INTERVAL}
 KIFF_OPS_SUBJECTS=\${KIFF_OPS_SUBJECTS}
 KIFF_OPS_MONEY_SUBJECTS=\${KIFF_OPS_MONEY_SUBJECTS}
 KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}
+KIFF_TAFS_CLOUD_CLAIM_KEY=\${KIFF_TAFS_CLOUD_CLAIM_KEY}
 KIFF_ASK_HOST_KIFF=\${KIFF_ASK_HOST_KIFF}
 KIFF_ASK_HOST_TAFS=\${KIFF_ASK_HOST_TAFS}
 KIFF_ASK_HOST_GATEWAY=\${KIFF_ASK_HOST_GATEWAY}
@@ -1009,16 +1046,20 @@ KIFF_PURCHASES_LIVE=\${KIFF_PURCHASES_LIVE}
 KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
 KIFF_DELETION_TAFS_URL=\${KIFF_DELETION_TAFS_URL}
 KIFF_DELETION_PLANQUE_URL=\${KIFF_DELETION_PLANQUE_URL}
+KIFF_RESUME_TAFS_URL=\${KIFF_RESUME_TAFS_URL}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
-KIFF_GUARD_ON_ACCEPT=\${KIFF_GUARD_ON_ACCEPT}
+KIFF_COACH_URL=\${KIFF_COACH_URL}
 KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
 KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
 KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}
 KIFF_CHECKOUT_V2_ONLY=\${KIFF_CHECKOUT_V2_ONLY}
 KIFF_PURCHASE_TERMS=\${KIFF_PURCHASE_TERMS}
+KIFF_CARD_PAYS_TENANTS=\${KIFF_CARD_PAYS_TENANTS}
+KIFF_CARD_PAYS_DAY=\${KIFF_CARD_PAYS_DAY}
 KIFF_PURCHASE_CARD_FILL=\${KIFF_PURCHASE_CARD_FILL}
 KIFF_STRIPE_API_VERSION=\${KIFF_STRIPE_API_VERSION}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
+KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
 KIFF_ANDROID_APPS=\${KIFF_ANDROID_APPS}
 KIFF_PRUNE_TENANTS=\${KIFF_PRUNE_TENANTS}
 KIFF_PRUNE_AFTER=\${KIFF_PRUNE_AFTER}
@@ -1101,11 +1142,13 @@ KIFF_APP_BASE_URL=https://\${KIFF_APP_HOST}
 KIFF_LOG_FORMAT=\${KIFF_LOG_FORMAT}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
+KIFF_COACH_URL=\${KIFF_COACH_URL}
 KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
 KIFF_CONTROL_TRANSPORT_SECRET=\${control_transport_secret}
 KIFF_CLASSIFY_TEST_SECRET=\${classify_test_secret}
 KIFF_CLASS_LOG=\${KIFF_CLASS_LOG}
 KIFF_SIGN_PINS=\${KIFF_SIGN_PINS}
+KIFF_PLANQUE_TEST_GRANTS=\${KIFF_PLANQUE_TEST_GRANTS}
 KIFF_CONTROL_TRANSPORT_ORIGINS=\${KIFF_CONTROL_TRANSPORT_ORIGINS}
 KIFF_PURCHASES=\${KIFF_PURCHASES}
 KIFF_PURCHASES_LIVE=\${KIFF_PURCHASES_LIVE}

@@ -16,7 +16,7 @@ import (
 func moneyAsk(cents int64) mandate.Request {
 	r := countedAsk("money")
 	r.Parameters = map[string]int64{"amount_cents": cents}
-	r.AmountArg = "amount_cents"
+	r.AmountArg, r.AmountUnit = "amount_cents", "EUR"
 	return r
 }
 
@@ -448,7 +448,7 @@ func TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes(t *testi
 		{"the served grant without a cap beside a state-scoped grant with one", twice(noCap(a), uncapped, stateWithin), noCap(noTotal(gateway("b"))), nil},
 	} {
 		cards := []mandate.Mandate{c.card, c.beside}
-		served := mandate.MoneyBounded(c.card, c.card.Grants[0], "amount_cents", cards, base, false)
+		served := mandate.MoneyBounded(c.card, c.card.Grants[0], mandate.Amount{Arg: "amount_cents", Unit: "EUR"}, cards, base, false)
 		decided := mandate.BoundedMoney(cards, withArgs(call, c.args), base)
 		if served != decided {
 			t.Errorf("%s: served bounded %v, decided %v", c.why, served, decided)
@@ -464,7 +464,7 @@ func TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes(t *testi
 	if !mandate.BoundedMoney(cards, withArgs(call, eur), base) || mandate.BoundedMoney(cards, withArgs(call, map[string]string{"currency": "USD"}), base) {
 		t.Fatal("the split Card isn't decided as its openings say")
 	}
-	if mandate.MoneyBounded(split, split.Grants[0], "amount_cents", cards, base, false) {
+	if mandate.MoneyBounded(split, split.Grants[0], mandate.Amount{Arg: "amount_cents", Unit: "EUR"}, cards, base, false) {
 		t.Error("a grant served limits while its USD calls ask")
 	}
 	// Each opening's own calls are read as the decision reads them, on the
@@ -485,7 +485,7 @@ func TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes(t *testi
 	} {
 		cards := append([]mandate.Mandate{split}, b.beside...)
 		for _, o := range split.Grants[0].Opens {
-			served := mandate.MoneyOpeningBounded(split, split.Grants[0], o, "amount_cents", cards, base)
+			served := mandate.MoneyOpeningBounded(split, split.Grants[0], o, mandate.Amount{Arg: "amount_cents", Unit: "EUR"}, cards, base)
 			decided := mandate.BoundedMoney(cards, withArgs(call, map[string]string{o.Argument: o.Value}), base)
 			if served != decided {
 				t.Errorf("%s, the %s opening: served bounded %v, decided %v", b.why, o.Value, served, decided)
@@ -495,8 +495,8 @@ func TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes(t *testi
 	// The case the beside read exists for: on its own the split Card runs
 	// EUR within, and a second Card opening EUR without within makes it ask.
 	notWithin := []mandate.Mandate{split, opened(gateway("b"), false, "EUR")}
-	if !mandate.MoneyOpeningBounded(split, split.Grants[0], split.Grants[0].Opens[0], "amount_cents", cards, base) ||
-		mandate.MoneyOpeningBounded(split, split.Grants[0], split.Grants[0].Opens[0], "amount_cents", notWithin, base) {
+	if !mandate.MoneyOpeningBounded(split, split.Grants[0], split.Grants[0].Opens[0], mandate.Amount{Arg: "amount_cents", Unit: "EUR"}, cards, base) ||
+		mandate.MoneyOpeningBounded(split, split.Grants[0], split.Grants[0].Opens[0], mandate.Amount{Arg: "amount_cents", Unit: "EUR"}, notWithin, base) {
 		t.Error("the EUR opening's read doesn't follow the second Card")
 	}
 }

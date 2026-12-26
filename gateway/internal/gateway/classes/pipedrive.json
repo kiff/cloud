@@ -5,10 +5,64 @@
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Pipedrive's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "tools": [
+   "PIPEDRIVE_CTIVITYIELDS_GET_ALL_ACTIVITYFIELDS",
+   "PIPEDRIVE_DOWNLOAD_FILE",
+   "PIPEDRIVE_ENUMERATE_ACCESSIBLE_USERS_FOR_LEAD",
+   "PIPEDRIVE_FIND_USERS_BY_NAME",
+   "PIPEDRIVE_GET_ALL_ACTIVITIES_ASSIGNED_TO_A_PARTICULAR_USER",
+   "PIPEDRIVE_GET_ALL_PERMISSION_SETS",
+   "PIPEDRIVE_GET_ALL_ROLES",
+   "PIPEDRIVE_GET_ALL_TEAMS",
+   "PIPEDRIVE_GET_ALL_TEAMS_OF_A_USER",
+   "PIPEDRIVE_GET_ALL_USERS",
+   "PIPEDRIVE_GET_ALL_USERS_IN_A_TEAM",
+   "PIPEDRIVE_GET_ALL_USER_CONNECTIONS",
+   "PIPEDRIVE_GET_CURRENT_USER_DATA",
+   "PIPEDRIVE_GET_DEALS_CONVERT_STATUS",
+   "PIPEDRIVE_GET_DEAL_USERS",
+   "PIPEDRIVE_GET_LEAD_CONVERSION_STATUS",
+   "PIPEDRIVE_GET_LEAD_USERS",
+   "PIPEDRIVE_GET_ORGANIZATION_USERS",
+   "PIPEDRIVE_GET_PERMISSION_SET",
+   "PIPEDRIVE_GET_PERMISSION_SET_ASSIGNMENTS",
+   "PIPEDRIVE_GET_PERSON_USERS",
+   "PIPEDRIVE_GET_PRODUCT_IMAGES",
+   "PIPEDRIVE_GET_PRODUCT_USERS",
+   "PIPEDRIVE_GET_ROLE",
+   "PIPEDRIVE_GET_ROLE_ASSIGNMENTS",
+   "PIPEDRIVE_GET_ROLE_PIPELINES",
+   "PIPEDRIVE_GET_ROLE_SETTINGS",
+   "PIPEDRIVE_GET_TEAM",
+   "PIPEDRIVE_GET_USER",
+   "PIPEDRIVE_GET_USER_CALL_LOGS",
+   "PIPEDRIVE_GET_USER_FOLLOWERS",
+   "PIPEDRIVE_GET_USER_PERMISSIONS",
+   "PIPEDRIVE_GET_USER_ROLE_ASSIGNMENTS",
+   "PIPEDRIVE_GET_USER_ROLE_SETTINGS",
+   "PIPEDRIVE_LIST_DEAL_USERS",
+   "PIPEDRIVE_LIST_PERMISSION_SET_ASSIGNMENTS",
+   "PIPEDRIVE_LIST_PERSON_USERS",
+   "PIPEDRIVE_LIST_PRODUCT_USERS",
+   "PIPEDRIVE_LIST_ROLE_ASSIGNMENTS",
+   "PIPEDRIVE_LIST_ROLE_PIPELINE_VISIBILITY",
+   "PIPEDRIVE_LIST_ROLE_SETTINGS",
+   "PIPEDRIVE_LIST_USER_FOLLOWERS",
+   "PIPEDRIVE_LIST_USER_PERMISSIONS",
+   "PIPEDRIVE_LIST_USER_ROLE_ASSIGNMENTS",
+   "PIPEDRIVE_LIST_USER_ROLE_SETTINGS",
+   "PIPEDRIVE_LIST_USER_SETTINGS",
+   "PIPEDRIVE_ORGANIZATION_ACCESSIBLE_USER_LIST",
+   "PIPEDRIVE_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "PIPEDRIVE_DOWNLOAD_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -16,6 +70,7 @@
   {
    "name": "PIPEDRIVE_GET_PRODUCT_IMAGES",
    "hands_out": "link",
+   "link_in": ["public_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each product image with its public_url, which in Pipedrive's reference is a public URL with \"a limited lifetime of 7 days\". Anyone holding it opens the account's product image with no sign-in for a week, and no argument keeps it out. So the read hands out a link and asks every call, like PIPEDRIVE_DOWNLOAD_FILE."
@@ -53,6 +108,105 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the status, the redirect location and a short body of Pipedrive's authorization page for the app and callback the call names (GET oauth.pipedrive.com/oauth/authorize). It doesn't use the connection's own sign-in. A person who completes it grants their own Pipedrive to that app, and the code goes to the app's callback, not to the caller, so it hands nothing of the account's out. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "PIPEDRIVE_GET_PERSON",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers one person by id.",
+   "looks": {
+    "call": "GET /api/v2/persons/{id}",
+    "page": "https://developers.pipedrive.com/docs/api/v1/Persons#getPerson",
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": [
+     "custom_fields",
+     "id",
+     "include_fields"
+    ]
+   }
+  },
+  {
+   "name": "PIPEDRIVE_LIST_PERSONS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of persons.",
+   "looks": {
+    "call": "GET /api/v2/persons",
+    "page": "https://developers.pipedrive.com/docs/api/v1/Persons#getPersons",
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": [
+     "cursor",
+     "custom_fields",
+     "deal_id",
+     "filter_id",
+     "ids",
+     "include_fields",
+     "include_labels",
+     "include_option_labels",
+     "limit",
+     "org_id",
+     "owner_id",
+     "sort_by",
+     "sort_direction",
+     "updated_since",
+     "updated_until"
+    ]
+   }
+  },
+  {
+   "name": "PIPEDRIVE_LIST_DEALS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of deals that are not archived.",
+   "looks": {
+    "call": "GET /api/v2/deals",
+    "page": "https://developers.pipedrive.com/docs/api/v1/Deals#getDeals",
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": [
+     "cursor",
+     "custom_fields",
+     "filter_id",
+     "ids",
+     "include_fields",
+     "include_labels",
+     "include_option_labels",
+     "limit",
+     "org_id",
+     "owner_id",
+     "person_id",
+     "pipeline_id",
+     "sort_by",
+     "sort_direction",
+     "stage_id",
+     "status",
+     "updated_since",
+     "updated_until"
+    ]
+   }
+  },
+  {
+   "name": "PIPEDRIVE_GET_ORGANIZATION",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers one organization by id.",
+   "looks": {
+    "call": "GET /api/v2/organizations/{id}",
+    "page": "https://developers.pipedrive.com/docs/api/v1/Organizations#getOrganization",
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": [
+     "custom_fields",
+     "id",
+     "include_fields"
+    ]
+   }
   }
  ]
 }

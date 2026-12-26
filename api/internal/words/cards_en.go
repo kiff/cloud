@@ -11,8 +11,20 @@ func init() {
 	en.Cards = Cards{
 		Money: MoneyStyle{Thousands: ",", CurrencyGap: ""}, NoCurrency: "(no currency)",
 
-		UpToEach:          func(amount string) string { return "up to " + amount + " each" },
-		AtMost:            func(total string) string { return "so at most " + total },
+		UpToEach: func(amount string) string { return "up to " + amount + " each" },
+		AtMost:   func(total string) string { return "so at most " + total },
+		PhoneClaim: func(number, credits string) string {
+			return number + ": " + credits + " credits a month, until you give it back. Your yes claims this number, once: its first month's credits are held, and charged only once it's yours."
+		},
+		PhoneNotice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
+		PhoneRelease: func(number string) string {
+			return "Giving " + number + " back asks you each time, and can't be undone."
+		},
+		PhoneClaimName:    "Get a phone number",
+		Suggested:         func(term string) string { return "Coach's suggestion: " + term },
+		Needed:            func(term string) string { return "Needed for what you asked: " + term },
+		FromWords:         func(quote, term string) string { return "Your words " + quote + ": " + term },
+		PhoneReleaseName:  "Give a phone number back",
 		LabelSep:          ": ",
 		ListSep:           ", ",
 		MoreAsksFirst:     "; more asks you first",
@@ -25,21 +37,21 @@ func init() {
 		EachCallRefused:   "Each call is refused",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "A call that asks you is refused if you don't answer within 1 minute"
+				return "If you don't answer within 1 minute, nothing is done."
 			}
-			return "A call that asks you is refused if you don't answer within " + en.Count(n) + " minutes"
+			return "If you don't answer within " + en.Count(n) + " minutes, nothing is done."
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "A call that asks you is refused if you don't answer within 1 hour"
+				return "If you don't answer within 1 hour, nothing is done."
 			}
-			return "A call that asks you is refused if you don't answer within " + en.Count(n) + " hours"
+			return "If you don't answer within " + en.Count(n) + " hours, nothing is done."
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "A call that asks you is refused if you don't answer within 1 day"
+				return "If you don't answer within 1 day, nothing is done."
 			}
-			return "A call that asks you is refused if you don't answer within " + en.Count(n) + " days"
+			return "If you don't answer within " + en.Count(n) + " days, nothing is done."
 		},
 		GroupGoesAhead:       "goes ahead",
 		GroupAsksFirst:       "asks you first",
@@ -52,9 +64,10 @@ func init() {
 		CatIdentity:          "Sign in or identity",
 		CatDataOut:           "Data leaving",
 		CatMoney:             "Money",
-		CatClosed:            "Anything else that changes something, sends or shares data",
 		LineUnclearAsks:      "If it can't tell what a step would do, it asks you first.",
 		LineUnclearCant:      "If it can't tell what a step would do, it doesn't do it.",
+		LineClosedCant:       "It can't send, change or share anything else.",
+		LineClosedCantAll:    "It can't send, change or share anything.",
 		KindYouSaidUndoable:  func(tool string) string { return "You said “" + tool + "” can be undone." },
 		KindYouSaidOnlyReads: func(tool string) string { return "You said “" + tool + "” only reads." },
 		KindYouSaidNoDelete:  func(tool string) string { return "You said “" + tool + "” only changes, it doesn't delete." },
@@ -104,7 +117,8 @@ func init() {
 		OverCalls: func(limit int64, ordinal string) string {
 			return "Over its limit of " + en.Count(limit) + " calls: this would be the " + ordinal
 		},
-		SafetyCeiling: func(n int64) string { return "KIFF's safety ceiling: " + en.Count(n) + " calls a day." },
+		KiffStopAsks:    "If it ever runs far more than usual in a day, KIFF asks you first.",
+		KiffStopRefused: "If it ever runs far more than usual in a day, KIFF stops it.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			return "Over KIFF's safety ceiling of " + en.Count(limit) + " calls a day: this would be the " + ordinal
 		},
@@ -134,17 +148,25 @@ func init() {
 			}
 			return label + "'s Card"
 		},
-		TafCard:           "The taf's Card",
-		OpensMoney:        "May move money",
-		OpensDelete:       "May delete",
-		OpensIrreversible: "May do what can't be undone",
-		OnlyWhen:          func(arg, value string) string { return "only when " + arg + " is " + value + "" },
-		OnlyTo:            func(list string) string { return "only to: " + list },
-		OnlyOneOf:         func(arg, list string) string { return "only when " + arg + " is one of: " + list },
-		BuysAsks:          "Buys: asks you each time",
-		BuysWithin:        "Buys within these limits without asking you",
-		PerPurchase:       func(amount string) string { return "up to " + amount + " a purchase" },
-		PerDayBuys:        func(amount string) string { return "up to " + amount + " a day" },
+		TafCard:               "The taf's Card",
+		OpensMoney:            "May move money",
+		OpensDelete:           "May delete",
+		OpensIrreversible:     "May do what can't be undone",
+		OnlyWhen:              func(arg, value string) string { return "only when " + arg + " is " + value + "" },
+		OnlyTo:                func(list string) string { return "only to: " + list },
+		OnlyOneOf:             func(arg, list string) string { return "only when " + arg + " is one of: " + list },
+		BuysAsks:              "Buys: asks you each time",
+		BuysWithin:            "Buys within these limits without asking you",
+		PerPurchase:           func(amount string) string { return "up to " + amount + " a purchase" },
+		PerDayBuys:            func(amount string) string { return "up to " + amount + " a day" },
+		PerWeekBuys:           func(amount string) string { return "up to " + amount + " in any 7 days" },
+		PerMonthBuys:          func(amount string) string { return "up to " + amount + " in any 30 days" },
+		FillsInToBuy:          "to buy, it fills in and clicks on the shop's pages by itself, but a form that asks for your details asks you",
+		BuysAloneUpTo:         func(amount string) string { return "Buys up to " + amount + " a purchase without asking you" },
+		PurchasePastAsks:      "past any of these limits, asks you each time",
+		PurchaseNewShop:       "the first time at a shop where you haven't approved a purchase before, asks you",
+		PurchaseOwnStop:       "past KIFF's own safety stop for the day, asks you",
+		PurchaseOverRefusedAt: func(amount string) string { return "a purchase over " + amount + " is refused" },
 		PurchasesADay: func(n int64) string {
 			if n == 1 {
 				return "1 purchase a day"
@@ -165,11 +187,11 @@ func init() {
 		PriceUpTo: func(amount, reasons string) string {
 			return "may cost up to " + amount + " more than shown, for " + reasons + ""
 		},
-		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "stationery shops", "stationery_office_supplies_printing_and_writing_paper": "office supply and paper shops", "book_stores": "bookshops", "electronics_stores": "electronics shops", "grocery_stores_supermarkets": "grocery shops and supermarkets"},
+		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "stationery shops", "stationary_office_supplies_printing_and_writing_paper": "office supply and paper shops", "book_stores": "bookshops", "electronics_stores": "electronics shops", "grocery_stores_supermarkets": "grocery shops and supermarkets"},
 		PurchaseOverRefused: "a purchase over a limit is refused",
 		PriceReasons:        map[string]string{"shipping": "shipping", "tax": "tax"},
 		PaysOnly:            func(list string) string { return "pays only these ways, in this order: " + list },
-		PayWays:             map[string]string{"shop_system": "a card made just for this order, through the shop's own system", "card_on_page": "a card made just for this order, on the shop's page", "chrome_ready": "ready in your Chrome, and you pay with your own card", "shop_page": "the shop's page, opened for you to pay yourself"},
+		PayWays:             map[string]string{"shop_system": "a payment card made just for this order, through the shop's own system", "card_on_page": "a payment card made just for this order, on the shop's page", "chrome_ready": "ready in your Chrome, and you pay with your own card", "shop_page": "the shop's page, opened for you to pay yourself"},
 	}
 }
 

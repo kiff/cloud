@@ -34,7 +34,7 @@ var tafsNL = tafsWords{
 
 	H1: "De assistent die het routinewerk", H1Em: "van je bedrijf doet.",
 	Lede:     "In de apps die je al gebruikt. Jij stelt de grenzen in, wat ertoe doet wacht op jouw ja, en de AI ziet nooit je wachtwoorden.",
-	Jobs:     [4]string{"Elk ticket bevestigen", "Nieuwe leads opvolgen", "Vertraagde pakketten nagaan", "Een klant behouden die opzegt"},
+	Jobs:     [4]string{"Elk ticket bevestigen", "Nieuwe leads opvolgen", "Vertraagde pakketten nagaan", "Bonnetjes archiveren"},
 	HeroRing: "geen blinde toegang · getekend op je telefoon ·", YesNo: "ja/nee",
 
 	Taf: tafsScreen{Big: "Een taf is een taak die je aan een agent geeft.", Small: "tafs voert ze uit voor je bedrijf.", Giant: "taf", Idx: "Wat het is",
@@ -43,7 +43,7 @@ var tafsNL = tafsWords{
 		Small: "Dus het werk dat ertoe doet, wordt nooit uit handen gegeven. Wij vinden dat de omgekeerde wereld.", Giant: "Blindelings?", Idx: "Het probleem",
 		Ring: "je klanten · je gegevens · je deadlines ·", Stickers: []string{"volledige toegang", "✕ nee, bedankt"}},
 	Stop:      "stop",
-	Does:      tafsScreen{Idx: "Wat het doet", Ring: "tickets · leads · pakketten · opzeggingen · opvolging ·"},
+	Does:      tafsScreen{Idx: "Wat het doet", Ring: "tickets · leads · pakketten · bonnetjes · opvolging ·"},
 	DoesLines: [3][2]string{{"Haalt de routine", "van je bord."}, {"Elke klant krijgt", "antwoord."}, {"Houdt je uit de", "problemen."}},
 	Different: tafsScreen{Big: "Geen antwoord betekent nee.",
 		Small: "Elk taf werkt onder een Card die jij tekent. De limieten liggen buiten de AI, dus die kan zich er niet langs praten.",
@@ -59,7 +59,7 @@ var tafsNL = tafsWords{
 		Stickers: []string{"Jij houdt de controle", "Bewijs van alles", "Open code", "Privacy voorop"}},
 	Price: tafsScreen{Big: "Begin klein. Schaal op als het druk is.",
 		Small: "%s per maand om te beginnen, met %s credits, inclusief btw. Draait op %s.", Idx: "Wat het kost",
-		Ring: "credits verlopen nooit · geen verrassingen op de rekening ·", Stickers: []string{"Bijkopen", "vanaf %s", "Veel gebruik", "~€ 160 / maand"}},
+		Ring: "pakketten verlopen nooit · geen verrassingen op de rekening ·", Stickers: []string{"Bijkopen", "vanaf %s", "Veel gebruik", "~€ 160 / maand"}},
 	Get: tafsScreen{Big: "Nu op Google Play en in de App Store.", Small: "Android: op Google Play in 110 landen en regio's. iPhone en iPad: in de App Store.", Giant: "haal 'm.", Idx: "Download",
 		Stickers: []string{"Wij geloven in open code. Lees hem op GitHub.", "Voor je computer: macOS, Windows en Linux →"}},
 	GetSoon: tafsLines{Big: "Nu op Google Play.", Small: "Android: op Google Play in 110 landen en regio's. iPhone en iPad: binnenkort in de App Store."},

@@ -91,7 +91,14 @@ func TestPlanqueClosesAConnectionsAskThroughDeviceVerifyByTheRequestsFields(t *t
 			req["device_id"] = phone.ID
 		}
 		req["capability"] = "tools.connect"
-		b, _ := json.Marshal(req)
+		sent := map[string]any{}
+		for k, v := range req {
+			sent[k] = v
+		}
+		if req["says"] != "" {
+			sent["says"] = true
+		}
+		b, _ := json.Marshal(sent)
 		rec := httptest.NewRecorder()
 		withFakeIdentity(mux, connector).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/devices/verify", bytes.NewReader(b)))
 		var out map[string]any
@@ -152,9 +159,20 @@ func TestPlanqueClosesAConnectionsAskThroughDeviceVerifyByTheRequestsFields(t *t
 	if _, out := verify(fields("x1", signedRight, http.MethodPost, path, bodySHA)); out["valid"] != false || out["reason"] != asks.ClosedNone {
 		t.Errorf("another account's ask: %v", out)
 	}
-	// The phone's approval key over exactly the request asked: the ask closes.
-	if code, out := verify(fields("a1", signedRight, http.MethodPost, path, bodySHA)); code != http.StatusOK || out["valid"] != true || out["key"] != auth.KeyCritical || out["ask"] != asks.ClosedDone {
+	// The phone's approval key over exactly the request asked: the ask closes, and planque, which said that it says what its act
+	// came to, has the slip for it.
+	slipped := fields("a1", signedRight, http.MethodPost, path, bodySHA)
+	slipped["says"] = "yes"
+	code, out := verify(slipped)
+	if code != http.StatusOK || out["valid"] != true || out["key"] != auth.KeyCritical || out["ask"] != asks.ClosedDone {
 		t.Fatalf("the asked request: %d %v", code, out)
+	}
+	slip, _ := out["slip"].(string)
+	if kept, err := (asks.Closer{Store: store}).SlipAsk(ctx, "a1", "t1", "", slip, http.StatusConflict, now.Add(time.Minute)); err != nil || !kept {
+		t.Errorf("planque's slip %q: %v %v", slip, kept, err)
+	}
+	if got, _ := store.Get(ctx, "a1", now.Add(time.Minute)); got.CameToAt(now.Add(time.Minute)) != asks.CameToRefused {
+		t.Errorf("what planque's act came to: %+v", got)
 	}
 	if got, _ := store.Get(ctx, "a1", now.Add(time.Minute)); got.Status != asks.StatusDone {
 		t.Errorf("the ask after: %+v", got)

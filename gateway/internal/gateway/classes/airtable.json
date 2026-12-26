@@ -5,10 +5,19 @@
   "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
   "A record read whose answer would carry an attachment's two-hour link stays a read only because planque takes the link out first (hosted file links stripped by planque)."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "tools": [
+   "AIRTABLE_GET_ATTACHMENT_INFO",
+   "AIRTABLE_GET_USER_INFO",
+   "AIRTABLE_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "AIRTABLE_GET_ATTACHMENT_INFO",
    "hands_out": "link",
+   "link_in": ["url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the attachment's download URLs, which Airtable's help on attachment URLs says \"can be opened in a browser without Airtable access\" until they expire a couple of hours later: anyone holding one opens the file with no sign-in, so the read hands out access."

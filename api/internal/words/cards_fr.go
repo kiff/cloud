@@ -8,8 +8,20 @@ func init() {
 	fr.Cards = Cards{
 		Money: MoneyStyle{Thousands: " ", CurrencyAfter: true, CurrencyGap: " "}, NoCurrency: "(sans devise)",
 
-		UpToEach:          func(amount string) string { return "jusqu'à " + amount + " par appel" },
-		AtMost:            func(total string) string { return "soit au plus " + total },
+		UpToEach:    func(amount string) string { return "jusqu'à " + amount + " par appel" },
+		AtMost:      func(total string) string { return "soit au plus " + total },
+		PhoneNotice: "Les appelants doivent savoir qu'une IA répond sur cette ligne, qui vous êtes et comment vous joindre, pourquoi leurs appels sont reçus, comment ils sont conservés et quels sont leurs droits. Votre approbation confirme que vous publierez cet avis avant de communiquer le numéro.",
+		PhoneClaim: func(number, credits string) string {
+			return number + " : " + credits + " crédits par mois, jusqu’à ce que vous le rendiez. Votre accord réserve ce numéro, une fois : les crédits du premier mois sont retenus, et débités seulement une fois qu’il est à vous."
+		},
+		PhoneRelease: func(number string) string {
+			return "Rendre " + number + " vous demande votre accord à chaque fois, et ne peut pas être annulé."
+		},
+		PhoneClaimName:    "Obtenir un numéro de téléphone",
+		Suggested:         func(term string) string { return "Suggestion de Coach : " + term },
+		Needed:            func(term string) string { return "Nécessaire pour ce que vous avez demandé\u00a0: " + term },
+		FromWords:         func(quote, term string) string { return "Vos mots " + quote + "\u00a0: " + term },
+		PhoneReleaseName:  "Rendre un numéro de téléphone",
 		LabelSep:          " : ",
 		ListSep:           ", ",
 		MoreAsksFirst:     " ; au-delà, votre accord est demandé d'abord",
@@ -22,21 +34,21 @@ func init() {
 		EachCallRefused:   "Chaque appel est refusé",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de 1 minute"
+				return "Sans réponse de votre part sous 1 minute, rien n'est fait."
 			}
-			return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de " + fr.Count(n) + " minutes"
+			return "Sans réponse de votre part sous " + fr.Count(n) + " minutes, rien n'est fait."
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de 1 heure"
+				return "Sans réponse de votre part sous 1 heure, rien n'est fait."
 			}
-			return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de " + fr.Count(n) + " heures"
+			return "Sans réponse de votre part sous " + fr.Count(n) + " heures, rien n'est fait."
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de 1 jour"
+				return "Sans réponse de votre part sous 1 jour, rien n'est fait."
 			}
-			return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de " + fr.Count(n) + " jours"
+			return "Sans réponse de votre part sous " + fr.Count(n) + " jours, rien n'est fait."
 		},
 		GroupGoesAhead:       "agit sans demander",
 		GroupAsksFirst:       "vous demande d'abord",
@@ -49,9 +61,10 @@ func init() {
 		CatIdentity:          "Connexion ou identité",
 		CatDataOut:           "Données qui sortent",
 		CatMoney:             "Argent",
-		CatClosed:            "Tout le reste qui modifie quelque chose, envoie ou partage des données",
 		LineUnclearAsks:      "S'il ne peut pas savoir ce que ferait une étape, il vous demande d'abord.",
 		LineUnclearCant:      "S'il ne peut pas savoir ce que ferait une étape, il ne la fait pas.",
+		LineClosedCant:       "Il ne peut rien envoyer, modifier ni partager d'autre.",
+		LineClosedCantAll:    "Il ne peut rien envoyer, modifier ni partager.",
 		KindYouSaidUndoable:  func(tool string) string { return "Vous avez dit que « " + tool + " » peut se défaire." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Vous avez dit que « " + tool + " » ne fait que lire." },
 		KindYouSaidNoDelete: func(tool string) string {
@@ -89,7 +102,8 @@ func init() {
 		OverCalls: func(limit int64, ordinal string) string {
 			return "Au-delà de sa limite de " + fr.Count(limit) + " appels : ce serait le " + ordinal
 		},
-		SafetyCeiling: func(n int64) string { return "Plafond de sécurité de KIFF : " + fr.Count(n) + " appels par jour." },
+		KiffStopAsks:    "Si un jour il s'exécute bien plus souvent que d'habitude, KIFF vous demande d'abord.",
+		KiffStopRefused: "Si un jour il s'exécute bien plus souvent que d'habitude, KIFF l'arrête.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			return "Au-delà du plafond de sécurité de KIFF (" + fr.Count(limit) + " appels par jour) : ce serait le " + ordinal
 		},
@@ -113,18 +127,26 @@ func init() {
 			return amount + " en viennent de " + frRefused(calls) + ". Ce montant compte jusqu'à ce que KIFF puisse confirmer que rien n'a bougé."
 		},
 
-		CardOf:            func(label string) string { return "Card de " + label },
-		TafCard:           "La Card du taf",
-		OpensMoney:        "Peut déplacer de l'argent",
-		OpensDelete:       "Peut supprimer",
-		OpensIrreversible: "Peut faire ce qui ne peut pas être annulé",
-		OnlyWhen:          func(arg, value string) string { return "uniquement si " + arg + " vaut " + value + "" },
-		OnlyTo:            func(list string) string { return "uniquement à : " + list },
-		OnlyOneOf:         func(arg, list string) string { return "uniquement si " + arg + " vaut l'une de ces valeurs : " + list },
-		BuysAsks:          "Achats : votre accord est demandé à chaque fois",
-		BuysWithin:        "Achète dans ces limites sans vous demander",
-		PerPurchase:       func(amount string) string { return "jusqu'à " + amount + " par achat" },
-		PerDayBuys:        func(amount string) string { return "jusqu'à " + amount + " par jour" },
+		CardOf:                func(label string) string { return "Card de " + label },
+		TafCard:               "La Card du taf",
+		OpensMoney:            "Peut déplacer de l'argent",
+		OpensDelete:           "Peut supprimer",
+		OpensIrreversible:     "Peut faire ce qui ne peut pas être annulé",
+		OnlyWhen:              func(arg, value string) string { return "uniquement si " + arg + " vaut " + value + "" },
+		OnlyTo:                func(list string) string { return "uniquement à : " + list },
+		OnlyOneOf:             func(arg, list string) string { return "uniquement si " + arg + " vaut l'une de ces valeurs : " + list },
+		BuysAsks:              "Achats : votre accord est demandé à chaque fois",
+		BuysWithin:            "Achète dans ces limites sans vous demander",
+		PerPurchase:           func(amount string) string { return "jusqu'à " + amount + " par achat" },
+		PerDayBuys:            func(amount string) string { return "jusqu'à " + amount + " par jour" },
+		PerWeekBuys:           func(amount string) string { return "jusqu'à " + amount + " sur 7 jours glissants" },
+		PerMonthBuys:          func(amount string) string { return "jusqu'à " + amount + " sur 30 jours glissants" },
+		FillsInToBuy:          "pour acheter, il remplit et clique lui-même sur les pages de la boutique, mais pour un formulaire qui demande vos informations, il vous demande",
+		BuysAloneUpTo:         func(amount string) string { return "Achète jusqu'à " + amount + " par achat sans vous demander" },
+		PurchasePastAsks:      "au-delà de l'une de ces limites, votre accord est demandé à chaque fois",
+		PurchaseNewShop:       "la première fois dans une boutique où vous n'avez jamais acheté, votre accord est demandé",
+		PurchaseOwnStop:       "au-delà de la limite de sécurité propre à KIFF pour la journée, votre accord est demandé",
+		PurchaseOverRefusedAt: func(amount string) string { return "un achat de plus de " + amount + " est refusé" },
 		PurchasesADay: func(n int64) string {
 			if n == 1 {
 				return "1 achat par jour"
@@ -145,7 +167,7 @@ func init() {
 		PriceUpTo: func(amount, reasons string) string {
 			return "peut coûter jusqu'à " + amount + " de plus qu'affiché, pour " + reasons + ""
 		},
-		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "papeteries", "stationery_office_supplies_printing_and_writing_paper": "magasins de fournitures de bureau et de papier", "book_stores": "librairies", "electronics_stores": "magasins d'électronique", "grocery_stores_supermarkets": "épiceries et supermarchés"},
+		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "papeteries", "stationary_office_supplies_printing_and_writing_paper": "magasins de fournitures de bureau et de papier", "book_stores": "librairies", "electronics_stores": "magasins d'électronique", "grocery_stores_supermarkets": "épiceries et supermarchés"},
 		PurchaseOverRefused: "un achat au-delà d'une limite est refusé",
 		PriceReasons:        map[string]string{"shipping": "la livraison", "tax": "les taxes"},
 		PaysOnly:            func(list string) string { return "paie uniquement de ces façons, dans cet ordre : " + list },

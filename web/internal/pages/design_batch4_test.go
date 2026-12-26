@@ -3,6 +3,7 @@ package pages
 import (
 	"bytes"
 	"context"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -64,5 +65,35 @@ func TestGovernKeepsTheModeOverAnEmptyWindowAndNoneWithoutEvidence(t *testing.T)
 	none := renderGovern(t, nil, nil)
 	if strings.Contains(none, `class="cr-mode-now"`) || strings.Contains(none, "cr-metrics-period") {
 		t.Error("with no evidence, a mode or a period is shown")
+	}
+}
+
+// Below 720 px Govern's posture switch puts its caption on a row of its own
+// and the four postures in four equal columns, so all four show down to a
+// 320 px screen with nothing to scroll (design book, small screens).
+func TestGovernsPostureSwitchFitsASmallScreen(t *testing.T) {
+	css, err := os.ReadFile("../assets/static/css/control-room.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(css)
+	// The 720 px block that holds the switch.
+	var small string
+	for _, block := range strings.Split(s, "@media (max-width: 720px)")[1:] {
+		block = block[:strings.Index(block, "\n}\n")+2]
+		if strings.Contains(block, ".cr-state-switch") {
+			small = block
+		}
+	}
+	if small == "" {
+		t.Fatal("no 720 px block for the posture switch in control-room.css")
+	}
+	for _, want := range []string{"display: grid;", "grid-template-columns: repeat(4, minmax(0, 1fr));", "grid-column: 1 / -1;", "min-width: 0;"} {
+		if !strings.Contains(small, want) {
+			t.Errorf("the 720 px block lacks %q", want)
+		}
+	}
+	if strings.Contains(small, "overflow-x: auto") {
+		t.Error("the posture switch scrolls below 720 px")
 	}
 }

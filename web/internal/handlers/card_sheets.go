@@ -66,6 +66,13 @@ func (h *DashboardHandler) cardSheet(kind string) http.HandlerFunc {
 			if err != nil {
 				v.WarningError = "Budget warning settings could not be read. Reload and try again."
 			}
+		case "buying":
+			flash, _ := h.sessions.ReadFlash(w, r)
+			v.Flash = convertFlash(flash)
+			if v.Buying, err = h.api.CardBuyingBearer(r.Context(), bearer, id); err != nil {
+				fail("This Card doesn't buy without asking, or it couldn't be read.")
+				return
+			}
 		case "only-for":
 			back += "/settings"
 			if !pages.IsToolCard(v.Card) {

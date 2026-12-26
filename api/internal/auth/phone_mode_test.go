@@ -74,7 +74,22 @@ func TestAComputerInPhoneModeAsksThroughItsPhoneWhileItStands(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, rec = r.serve(http.MethodGet, "/v1/me", tok.Plaintext)
-	if rec.Code != http.StatusOK || got.ApprovalMode != ApprovalModeView || got.ApprovesThrough != "" || !got.ViewOnly() {
+	if rec.Code != http.StatusOK || got.ApprovalMode != ApprovalModeView || got.ApprovesThrough != "" || !got.ViewOnly() || !got.PhoneAway {
 		t.Errorf("after the phone's removal: %d %q %q", rec.Code, got.ApprovalMode, got.ApprovesThrough)
+	}
+	// Another phone of theirs, signed in, with an app that says who asks: the computer asks that one, and needs no joining again.
+	_, npub := testDeviceKey(t, elliptic.P256())
+	nder, _ := ParseDeviceKey(npub)
+	next := ApprovalDevice{ID: NewDeviceID(), Tenant: "tenant-9", Subject: "human-1", Name: "new phone", Platform: "ios", PublicKey: nder, HasApprovalKey: true, SaysWhoAsks: true, CreatedAt: r.now}
+	if err := r.devices.Insert(r.ctx, next); err != nil {
+		t.Fatal(err)
+	}
+	in, _ := NewDevSessionToken()
+	if err := r.sessions.Insert(r.ctx, DeveloperSession{ID: "sess-next", Subject: "human-1", Tenant: "tenant-9", TokenHash: in.Hash, CreatedAt: r.now,
+		ExpiresAt: r.now.Add(time.Hour), DeviceID: next.ID, ApprovalMode: ApprovalModeKey}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ = r.serve(http.MethodGet, "/v1/me", tok.Plaintext); got.ApprovalMode != ApprovalModePhone || got.ApprovesThrough != next.ID || !got.ViewOnly() || got.PhoneAway {
+		t.Errorf("with a new phone: %q %q", got.ApprovalMode, got.ApprovesThrough)
 	}
 }

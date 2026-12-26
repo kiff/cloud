@@ -34,7 +34,7 @@ var tafsFR = tafsWords{
 
 	H1: "L'assistant qui prend en charge", H1Em: "le travail courant de votre entreprise.",
 	Lede:     "Dans les apps que vous utilisez déjà. Vous fixez ses limites, les actions qui comptent attendent votre oui, et l'IA ne voit jamais vos mots de passe.",
-	Jobs:     [4]string{"Accuser réception de chaque ticket", "Relancer les nouveaux prospects", "Suivre les colis en retard", "Retenir un client qui résilie"},
+	Jobs:     [4]string{"Accuser réception de chaque ticket", "Relancer les nouveaux prospects", "Suivre les colis en retard", "Classer les justificatifs"},
 	HeroRing: "aucun accès à l'aveugle · signé sur votre téléphone ·", YesNo: "oui/non",
 
 	Taf: tafsScreen{Big: "Un taf, c'est une tâche que vous confiez à un agent.", Small: "tafs les fait tourner pour votre entreprise.", Giant: "taf", Idx: "Ce que c'est",
@@ -43,7 +43,7 @@ var tafsFR = tafsWords{
 		Small: "Alors les tâches qui comptent ne sont jamais confiées. Pour nous, c'est le monde à l'envers.", Giant: "À l'aveugle\u00a0?", Idx: "Le problème",
 		Ring: "vos clients · vos données · vos échéances ·", Stickers: []string{"accès total", "✕ non merci"}},
 	Stop:      "stop",
-	Does:      tafsScreen{Idx: "Ce que ça fait", Ring: "tickets · prospects · colis · résiliations · relances ·"},
+	Does:      tafsScreen{Idx: "Ce que ça fait", Ring: "tickets · prospects · colis · justificatifs · relances ·"},
 	DoesLines: [3][2]string{{"Vous décharge", "de la routine."}, {"Chaque client", "a sa réponse."}, {"Vous évite", "les ennuis."}},
 	Different: tafsScreen{Big: "Pas de réponse veut dire non.",
 		Small: "Chaque taf travaille sous une Card que vous signez. Les limites sont hors de l'IA, donc elle ne peut pas les contourner à force d'arguments.",
@@ -59,7 +59,7 @@ var tafsFR = tafsWords{
 		Stickers: []string{"Vous gardez le contrôle", "La preuve de tout", "Code ouvert", "La vie privée d'abord"}},
 	Price: tafsScreen{Big: "Commencez petit. Montez quand vous êtes débordé.",
 		Small: "%s par mois pour commencer, avec %s crédits, TVA incluse. Fonctionne avec %s.", Idx: "Ce que ça coûte",
-		Ring: "les crédits n'expirent jamais · pas de facture surprise ·", Stickers: []string{"Recharge", "dès %s", "Usage intensif", "~160 € / mois"}},
+		Ring: "les packs n'expirent jamais · pas de facture surprise ·", Stickers: []string{"Recharge", "dès %s", "Usage intensif", "~160 € / mois"}},
 	Get: tafsScreen{Big: "Disponible sur Google Play et l'App Store.", Small: "Android : sur Google Play dans 110 pays et régions. iPhone et iPad : sur l'App Store.", Giant: "à vous.", Idx: "À vous",
 		Stickers: []string{"Nous croyons au code ouvert. Lisez-le sur GitHub.", "Pour votre ordinateur\u00a0: macOS, Windows et Linux →"}},
 	GetSoon: tafsLines{Big: "Disponible sur Google Play.", Small: "Android\u00a0: sur Google Play dans 110 pays et régions. iPhone et iPad\u00a0: bientôt sur l'App Store."},

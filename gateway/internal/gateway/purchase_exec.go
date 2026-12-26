@@ -32,6 +32,7 @@ type PurchaseAPI interface {
 	PurchaseCard(ctx context.Context, key, caseID string, version int, holder, card string) error
 	PurchasePay(ctx context.Context, key, caseID string, version int, holder string) (kiffapi.PurchaseCall, error)
 	PurchaseSubmitted(ctx context.Context, key, caseID string, version int, holder, grant, assignment string) error
+	PurchaseRefused(ctx context.Context, key, caseID string, version int, holder string, refusal json.RawMessage) error
 	PurchasePulled(ctx context.Context, key string, s kiffapi.PurchaseSubmission, p kiffapi.PurchasePulled) (string, error)
 }
 
@@ -41,9 +42,11 @@ type RelayCaller interface {
 }
 
 // DefaultPurchasePulls are when, after a pay is submitted, the gateway pulls
-// planque's answer: past the claim window (not_started), and past the
-// task's life (its report, or unknown). KIFF asks the owner only later.
-var DefaultPurchasePulls = []time.Duration{3 * time.Minute, 12 * time.Minute}
+// planque's answer: once a shop that's quick has its order, so its person
+// hears of it within the minute; past the claim window (not_started); and
+// past the task's life (its report, or unknown). A look before either of
+// these settles only what the task reported. KIFF asks the owner only later.
+var DefaultPurchasePulls = []time.Duration{45 * time.Second, 3 * time.Minute, 12 * time.Minute}
 
 func (a *agent) executePurchase(ctx context.Context, t Tool, in invocation.Invocation, from []invocation.State, c kiffapi.PurchaseRef) (json.RawMessage, error) {
 	notSent := func(msg string, cause error) (json.RawMessage, error) {
@@ -95,6 +98,7 @@ func (a *agent) executePurchase(ctx context.Context, t Tool, in invocation.Invoc
 	}
 	assignment := submittedAssignment(out)
 	if assignment == "" {
+		a.payRefused(ctx, pa, rc, t, credential, c, holder)
 		return out, nil
 	}
 	grant := relayGrantOf(t.UpstreamURL)
@@ -105,6 +109,20 @@ func (a *agent) executePurchase(ctx context.Context, t Tool, in invocation.Invoc
 	sub := kiffapi.PurchaseSubmission{CaseID: c.CaseID, Version: c.Version, Holder: holder, Grant: grant, Assignment: assignment}
 	go a.pullLater(context.WithoutCancel(ctx), pa, rc, t, credential, sub)
 	return out, nil
+}
+
+// payRefused asks the connection server for its signed word on a pay it answered with no assignment, and brings it to KIFF as it
+// is. It has one only where it refused the pay before anything left and cancelled its card: with none, or where either can't
+// be reached, the case stays as it is, and its person is asked whether it happened.
+func (a *agent) payRefused(ctx context.Context, pa PurchaseAPI, rc RelayCaller, t Tool, credential string, c kiffapi.PurchaseRef, holder string) {
+	ctx = context.WithoutCancel(ctx)
+	said, err := rc.CallMethod(ctx, t.UpstreamURL, credential, contract.MethodPayRefused, map[string]any{"case": c.CaseID, "version": c.Version, "holder": holder})
+	if err == nil {
+		err = pa.PurchaseRefused(ctx, a.key, c.CaseID, c.Version, holder, said)
+	}
+	if a.g.Logger != nil {
+		a.g.Logger.InfoContext(ctx, "gateway: a pay with no assignment", slog.String("case", c.CaseID), slog.Bool("refused_with_nothing_sent", err == nil))
+	}
 }
 
 // submittedAssignment is the assignment planque answered a pay with, from

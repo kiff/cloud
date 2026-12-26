@@ -47,6 +47,14 @@ type HaltsHandler struct {
 	windows  auth.WindowStore
 	logger   *slog.Logger
 	now      func() time.Time
+	resumed  func() // told of each halt lifted, once it's stored
+}
+
+// WithResumed has fn hear of each halt a person lifted, once it's stored:
+// tafs cloud is owed its word (halts.TellOwed). fn never waits.
+func (h *HaltsHandler) WithResumed(fn func()) *HaltsHandler {
+	h.resumed = fn
+	return h
 }
 
 // WithWindows ends every approval window of the account on a halt
@@ -87,13 +95,19 @@ type haltView struct {
 	HaltedAt   *time.Time `json:"halted_at,omitempty"`
 	KIFFAck    bool       `json:"kiff_ack"`
 	PlanqueAck bool       `json:"planque_ack"`
+	// OwnResumedAt and AccountResumedAt are when the agent's own halt and the
+	// account's were last lifted by a signature KIFF took, apart, as the halts
+	// are. "running" with neither isn't "resumed": KIFF may never have held it.
+	OwnResumedAt     *time.Time `json:"own_resumed_at,omitempty"`
+	AccountResumedAt *time.Time `json:"account_resumed_at,omitempty"`
 	// Receipt is this request's event's receipt, when it halted or
 	// resumed something.
 	Receipt string `json:"receipt,omitempty"`
 }
 
 func viewHalt(agent string, e halts.Effective) haltView {
-	v := haltView{Agent: agent, Halted: e.On(), Own: e.Own.On, Account: e.Account.On, KIFFAck: e.On(), PlanqueAck: e.On() && e.Confirmed()}
+	v := haltView{Agent: agent, Halted: e.On(), Own: e.Own.On, Account: e.Account.On, KIFFAck: e.On(), PlanqueAck: e.On() && e.Confirmed(),
+		OwnResumedAt: e.Own.ResumedAt, AccountResumedAt: e.Account.ResumedAt}
 	switch {
 	case !e.On():
 		v.State = "running"
@@ -208,6 +222,9 @@ func (h *HaltsHandler) resume(w http.ResponseWriter, r *http.Request) {
 	var trace string
 	if ended {
 		trace = h.log(r.Context(), id.Tenant, agent, halts.KindResume, at, by)
+		if h.resumed != nil {
+			h.resumed()
+		}
 	}
 	h.answer(w, r, id.Tenant, agent, trace)
 }

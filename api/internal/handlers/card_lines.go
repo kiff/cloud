@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"reflect"
+	"slices"
 	"strings"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 )
 
 // Card lines: the words the owner reads before
@@ -22,7 +24,7 @@ import (
 // when their classes can't be read): their irreversible openings read that
 // the app doesn't say what they do.
 func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
-	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"]), HoldFor: shownHold(shown)}
+	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"]), HoldFor: shownHold(shown), Zone: shownZone(shown)}
 	for _, g := range jsonObjects(shown["grants"]) {
 		gr := cardwords.Grant{Action: jsonStr(g["action"]), Title: jsonStr(g["title"])}
 		gr.Amount = unproved.amounts[gr.Action]
@@ -33,6 +35,7 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		// every call asks, the opening in the class it was decided in says so.
 		asksIn, accessIn := everyCallAsksIn(g), accessAsksIn(g)
 		gr.EveryCallAsks = asksIn != ""
+		gr.Runs = jsonStr(g["gate"]) == gateLimits && jsonStr(g["gate_why"]) == "" && jsonStr(g["gate_else"]) == ""
 		gr.HomeBeside = g[homeBesideKey] == true
 		// An opening whose calls run within the Cards' figures, while the
 		// grant's other calls ask (gate_within), says nothing of asking.
@@ -49,11 +52,19 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.
 		gr.Kind, gr.Class = jsonStr(g["kind"]), jsonStr(g["tool_class"])
-		gr.Purchase = shownPurchase(g["purchase"])
+		if gr.Purchase = shownPurchase(g["purchase"]); gr.Purchase != nil {
+			gr.Purchase.Zone = c.Zone
+		}
 		if r, ok := g["resources"].(map[string]any); ok {
 			gr.Resources = &cardwords.Resources{Parameter: jsonStr(r["parameter"]), Values: jsonStrings(r["values"])}
 		}
 		c.Grants = append(c.Grants, gr)
+	}
+	for i, g := range c.Grants {
+		if g.Purchase != nil && g.Purchase.Mode != mandate.PurchaseAskEachTime {
+			pages := contract.ActBesidePay(g.Action)
+			c.Grants[i].Purchase.FillsIn = pages != "" && slices.ContainsFunc(c.Grants, func(o cardwords.Grant) bool { return o.Action == pages })
+		}
 	}
 	for _, a := range jsonObjects(shown["aggregates"]) {
 		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"]), Actions: jsonStrings(a["actions"]), Origin: jsonStr(a["origin"]),
@@ -221,7 +232,8 @@ func shownPurchase(v any) *cardwords.Purchase {
 		}
 	}
 	out := &cardwords.Purchase{Mode: jsonStr(p["mode"]), Currency: jsonStr(p["currency"]), PerPurchase: jsonInt(p["per_purchase"]),
-		PerDay: jsonInt(p["per_day"]), PerHour: jsonInt(p["purchases_per_hour"]), PerDayCount: jsonInt(p["purchases_per_day"])}
+		PerDay: jsonInt(p["per_day"]), PerHour: jsonInt(p["purchases_per_hour"]), PerDayCount: jsonInt(p["purchases_per_day"]),
+		PerWeek: jsonInt(p["per_week"]), PerMonth: jsonInt(p["per_month"]), AloneUpTo: jsonInt(p["alone_up_to"])}
 	out.Categories = jsonStrings(p["categories"])
 	out.Ways = jsonStrings(p["ways"])
 	if r, ok := p["price_rule"].(map[string]any); ok {
@@ -269,10 +281,14 @@ func jsonStrings(v any) []string {
 
 // withLines puts "lines" on each shown Card, and on the terms it revises
 // ("current"): two grants that read alike, on one Card or two of the cards
-// the owner reads together, each add their action. A Card's terms now read
-// alike among themselves only, as the owner reads them on their own. The
-// lines are in w's language.
-func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
+// the owner reads together, each add their action, and so do the terms a Card
+// has now, which the owner reads beside them. The
+// lines are in w's language. Cards read together, or a Card of several tools
+// that an owner's rules made (rules), say of each total which tools it counts
+// (cardwords.Card.Together). It answers the Cards' terms among them, for the
+// lines by kind, which hold none (withTerms).
+func withLines(cards []map[string]any, unproved cardTools, rules bool, w *words.Words) []cardTerm {
+	var terms []cardTerm
 	var all []cardwords.Grant
 	for _, c := range cards {
 		all = append(all, shownCard(c, unproved).Grants...)
@@ -287,14 +303,26 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 	for _, c := range cards {
 		// A window without words was refused at submit (draftCards); a Card
 		// that has one anyway shows no lines rather than a guessed one.
-		if lines, err := cardwords.Lines(shownCard(c, unproved), alike, w); err == nil {
+		card := shownCard(c, unproved)
+		together := len(cards) > 1 || rules && len(card.Grants) > 1
+		card.Together = together
+		if said, err := cardwords.Say(card, alike, w); err == nil {
+			lines := make([]string, len(said))
+			for i, l := range said {
+				lines[i] = l.Words
+				if !l.ByKind {
+					terms = append(terms, cardTerm{Said: l, card: jsonStr(c["id"]), asks: card.OnExceed == mandate.OnExceedOwner})
+				}
+			}
 			c["lines"] = lines
 		}
 		withGateWhen(c, w)
+		closeStop(c)
 		if cur, ok := c["current"].(map[string]any); ok {
-			withOwnLines(cur, unproved, w)
+			withLinesRead(cur, unproved, together, all, w)
 		}
 	}
+	return terms
 }
 
 // withInForceLines puts "lines" on a Card in force (mandateView), read as
@@ -315,6 +343,7 @@ func withInForceLines(v map[string]any, self *mandate.Mandate, unproved cardTool
 	if json.Unmarshal(b, &shown) != nil {
 		return
 	}
+	askingWhereUnpaid(shown, unproved.unpaid)
 	withKindFloorsBeside(shown, self, classes, beside, now)
 	withOwnLines(shown, unproved, w)
 	dropHomeBeside(shown)
@@ -327,6 +356,24 @@ func withInForceLines(v map[string]any, self *mandate.Mandate, unproved cardTool
 	}
 	gs, _ := v["grants"].([]map[string]any)
 	withShownGrants(gs, jsonObjects(shown["grants"]))
+}
+
+// askingWhereUnpaid words a Card in force that buys by itself, on an account KIFF doesn't pay such a purchase for any more, as
+// what it does now: every purchase asks. The figures that bound only what it decides alone say nothing then, and what its owner
+// signed stands as it is in the Card's own terms.
+func askingWhereUnpaid(shown map[string]any, unpaid func(currency string) bool) {
+	for _, g := range jsonObjects(shown["grants"]) {
+		p, ok := g["purchase"].(map[string]any)
+		if !ok || unpaid == nil || !unpaid(jsonStr(p["currency"])) {
+			continue
+		}
+		if jsonStr(p["mode"]) == mandate.PurchaseAsksAbove {
+			for _, k := range []string{"alone_up_to", "per_day", "per_week", "per_month", "per_hour", "per_day_count"} {
+				delete(p, k)
+			}
+		}
+		p["mode"] = mandate.PurchaseAskEachTime
+	}
 }
 
 // withShownGrants puts each shown grant's display fields (inForceGrantKeys)
@@ -369,20 +416,56 @@ var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_choices", "kin
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
 func withOwnLines(shown map[string]any, unproved cardTools, w *words.Words) {
+	withLinesRead(shown, unproved, false, nil, w)
+}
+
+// withLinesRead is withOwnLines, for a Card read together with others or not (cardwords.Card.Together): the Card a draft
+// revises reads as the draft's does, its tools told apart among the draft's too (beside), so what's the same on both reads the
+// same.
+func withLinesRead(shown map[string]any, unproved cardTools, together bool, beside []cardwords.Grant, w *words.Words) {
 	c := shownCard(shown, unproved)
-	if lines, err := cardwords.Lines(c, cardwords.Alike(c.Grants), w); err == nil {
+	c.Together = together
+	if lines, err := cardwords.Lines(c, cardwords.Alike(slices.Concat(c.Grants, beside)), w); err == nil {
 		shown["lines"] = lines
 	}
 	withGateWhen(shown, w)
+	closeStop(shown)
+}
+
+// closeStop serves a shown stop on money (mandate.StopsOnly) as closed on each
+// grant whose every call it refuses: KIFF asks on them, and no Card read beside
+// it comes home for the ask (homeBesideKey). Its lines already say so ("Each call
+// is refused"), and they're written first, from the ask. The gate then says what
+// the call gets, so an app never draws "asks you" above a call no one is asked
+// about.
+func closeStop(shown map[string]any) {
+	m, ok := shownMandate(shown)
+	if !ok || !m.StopsOnly() {
+		return
+	}
+	for _, g := range jsonObjects(shown["grants"]) {
+		if jsonStr(g["gate"]) != gateAsks || g[homeBesideKey] == true {
+			continue
+		}
+		g["gate"] = gateClosed
+		for _, k := range []string{"gate_why", "gate_else", "gate_limit", "gate_within"} {
+			delete(g, k)
+		}
+	}
 }
 
 // cardTitle is "Refunds assistant's Card": the name a draft was submitted
 // with, never its agent id, in w's language.
-func cardTitle(label string, w *words.Words) string {
+func cardTitle(label, job string, w *words.Words) string {
+	title := w.TafCard
 	if name := strings.TrimSpace(label); name != "" {
-		return w.CardOf(name)
+		title = w.CardOf(name)
 	}
-	return w.TafCard
+	if job != "" {
+		// Every app draws this above the lines. The quote is a double mark in every language: an apostrophe may stand in a job.
+		title += ": “" + job + "”"
+	}
+	return title
 }
 
 func jsonStr(v any) string {
@@ -459,6 +542,26 @@ func unworded(card json.RawMessage) string {
 // seconds. It is taken off before the terms are shown: a Card body can't
 // carry it.
 const holdKeptKey = "hold_kept_seconds"
+
+// zoneKeptKey marks, for its lines alone, where the day of a Card that names no location will be counted: the Card in
+// force's, which leaving it out keeps, else the account's (tenant.TimeZoneFor), as issuing it writes (issue). It is
+// taken off with holdKeptKey.
+const zoneKeptKey = "location_kept"
+
+// shownZone is where a shown Card's day begins and ends: its own location, else zoneKeptKey's, else UTC, as a Card with
+// none counts it (mandate.Mandate.Loc).
+func shownZone(shown map[string]any) *time.Location {
+	for _, name := range []string{jsonStr(shown["location"]), jsonStr(shown[zoneKeptKey])} {
+		if name = strings.TrimSpace(name); name == "" {
+			continue
+		}
+		if loc, err := time.LoadLocation(name); err == nil {
+			return loc
+		}
+		return time.UTC
+	}
+	return time.UTC
+}
 
 // shownHold is how long a shown Card's held calls wait for the owner: a
 // Card in force serves it as hold_expiry_seconds (mandateView), a draft's

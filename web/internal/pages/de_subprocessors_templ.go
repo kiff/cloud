@@ -105,7 +105,7 @@ func subprocessorsHeadDE() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Unterauftragsverarbeiter · v0.1</p><h1>Unterauftragsverarbeiter</h1><p class=\"legal-meta\"><strong>Zuletzt aktualisiert:</strong> 16. Dezember 2026.</p><p class=\"legal-disclaimer\">Die Unternehmen, die Kiff Agents OÜ für den Betrieb von KIFF Cloud und tafs einsetzt und die in ihrem Auftrag personenbezogene Daten verarbeiten. Dies ist die offizielle Liste. Der <a href=\"/de/legal/dpa\">Auftragsverarbeitungsvertrag (AVV)</a> regelt, wie wir sie beauftragen. Fragen: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Unterauftragsverarbeiter · v0.1</p><h1>Unterauftragsverarbeiter</h1><p class=\"legal-meta\"><strong>Zuletzt aktualisiert:</strong> 24. Dezember 2026.</p><p class=\"legal-disclaimer\">Die Unternehmen, die Kiff Agents OÜ für den Betrieb von KIFF Cloud und tafs einsetzt und die in ihrem Auftrag personenbezogene Daten verarbeiten. Dies ist die offizielle Liste. Der <a href=\"/de/legal/dpa\">Auftragsverarbeitungsvertrag (AVV)</a> regelt, wie wir sie beauftragen. Fragen: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -247,7 +247,7 @@ func subprocessorsChangesDE() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"changes\"><h2>3. Änderungen</h2><p>Bevor wir einen Unterauftragsverarbeiter hinzufügen oder ersetzen, der deine personenbezogenen Daten verarbeitet, sagen wir es dir mindestens dreißig Tage vorher, und du kannst widersprechen, wie § 10 des <a href=\"/de/legal/dpa#sub-processors\">AVV</a> es festlegt. Wir aktualisieren diese Seite innerhalb von 30 Tagen nach jeder Änderung.</p><hr><p class=\"legal-footnote\"><strong>Dokumentversion:</strong> v0.1.<br><strong>Zuletzt aktualisiert:</strong> 16. Dezember 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"changes\"><h2>3. Änderungen</h2><p>Bevor wir einen Unterauftragsverarbeiter hinzufügen oder ersetzen, der deine personenbezogenen Daten verarbeitet, sagen wir es dir mindestens dreißig Tage vorher, und du kannst widersprechen, wie § 10 des <a href=\"/de/legal/dpa#sub-processors\">AVV</a> es festlegt. Wir aktualisieren diese Seite innerhalb von 30 Tagen nach jeder Änderung.</p><hr><p class=\"legal-footnote\"><strong>Dokumentversion:</strong> v0.1.<br><strong>Zuletzt aktualisiert:</strong> 24. Dezember 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

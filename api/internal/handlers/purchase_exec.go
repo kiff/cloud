@@ -14,6 +14,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/contract"
 )
 
 // A decided case's execution (Thune, planque-pay), as the gateway drives it
@@ -28,15 +29,22 @@ import (
 // PurchaseExecStore is the purchase store as an execution uses it.
 type PurchaseExecStore interface {
 	Lease(ctx context.Context, tenant, caseID string, version int, holder string) (purchase.Row, bool, error)
+	// UnsettledBefore is another pay for the same things at the same shop that's under way or has no known end, or nil.
+	UnsettledBefore(ctx context.Context, c purchase.Case) (*purchase.Unsettled, error)
 	AttachCard(ctx context.Context, tenant, caseID string, version int, card string) error
 	Pay(ctx context.Context, tenant, caseID string, version int) (purchase.Row, json.RawMessage, error)
 	Submitted(ctx context.Context, tenant, caseID string, version int, holder, grant, assignment string) error
 	SubmissionsOf(ctx context.Context, tenant string, limit int) ([]purchase.Submission, error)
 	PageOf(ctx context.Context, tenant, caseID string, version int) (purchase.PayPage, error)
 	OwnerApproval(ctx context.Context, tenant, caseID string, version int) (string, error)
+	CardDecided(ctx context.Context, tenant, caseID string, version int) (bool, error)
+	// StillExecuting is whether the case still executes under holder, read once anything that ends it has.
+	StillExecuting(ctx context.Context, tenant, caseID string, version int, holder string) (bool, error)
 	KeepMinted(ctx context.Context, tenant, op, token string, expires time.Time) error
 	Minted(ctx context.Context, tenant, op string) (string, error)
 	Submission(ctx context.Context, tenant, caseID string, version int, holder, assignment string) (purchase.Submission, error)
+	// PayRefused keeps why the connection server refused the case's pay with nothing sent.
+	PayRefused(ctx context.Context, tenant, caseID string, version int, holder, digest, code string) error
 }
 
 // PurchaseSettler judges a pulled pay (purchase.Reconciler).
@@ -53,8 +61,8 @@ type PurchasePermits interface {
 
 // PurchaseExec serves the execution routes. The case's decision is the
 // authority for its card and its pay: KIFF mints their permits from the case
-// alone, once each, only for a case the owner approved, never on a second
-// decide.
+// alone, once each, only for a case the owner approved, or one its Card
+// decided and still would (ByCard), never on a second decide.
 type PurchaseExec struct {
 	Store   PurchaseExecStore
 	Settle  PurchaseSettler
@@ -67,6 +75,35 @@ type PurchaseExec struct {
 	// switches unread): no case's card or pay permit is minted while it
 	// says so. Nil: never paused.
 	Paused func(context.Context) bool
+	// ByCard is nil for a case its Card decided while that Card stands as it
+	// was (purchase.CardStands). Nil itself: only what the owner approved is
+	// executed.
+	ByCard func(context.Context, purchase.Row) error
+	// Verify is whether sig is the connection server's signature over block under label. Nil: its published key's.
+	Verify func(label string, block json.RawMessage, sig string) bool
+}
+
+// authority is on whose word a case is paid: the hold its owner approved,
+// or its Card (byCard). why otherwise. Asked again at each step.
+func (h *PurchaseExec) authority(ctx context.Context, tenant string, row purchase.Row) (approval string, byCard bool, why string) {
+	const none = "the owner didn't approve this case"
+	approval, err := h.Store.OwnerApproval(ctx, tenant, row.Case.CaseID, row.Case.Version)
+	if err != nil {
+		return "", false, none
+	}
+	if approval != "" {
+		return approval, false, ""
+	}
+	if h.ByCard == nil {
+		return "", false, none
+	}
+	if by, err := h.Store.CardDecided(ctx, tenant, row.Case.CaseID, row.Case.Version); err != nil || !by {
+		return "", false, none
+	}
+	if err := h.ByCard(ctx, row); err != nil {
+		return "", false, err.Error()
+	}
+	return "", true, ""
 }
 
 // Register attaches the routes.
@@ -77,6 +114,7 @@ func (h *PurchaseExec) Register(authed *http.ServeMux) {
 	authed.HandleFunc("POST /v1/purchases/{case_id}/pay", h.pay)
 	authed.HandleFunc("POST /v1/purchases/{case_id}/submitted", h.submitted)
 	authed.HandleFunc("POST /v1/purchases/{case_id}/pulled", h.pulled)
+	authed.HandleFunc("POST /v1/purchases/{case_id}/refused", h.refused)
 	authed.HandleFunc("GET /v1/purchases/submitted", h.submissions)
 }
 
@@ -98,6 +136,8 @@ type execBody struct {
 	OrderRef   string `json:"order_ref,omitempty"`
 	// Ended is the step a not_ordered pay ended at (contract.PayEndedStep).
 	Ended string `json:"ended,omitempty"`
+	// Refusal is the connection server's signed word on a pay it refused, {block, sig} (contract.PayRefused).
+	Refusal json.RawMessage `json:"refusal,omitempty"`
 }
 
 // begin reads the caller (a runtime's key on the account) and the body, and
@@ -140,6 +180,9 @@ func execBodyOf(w http.ResponseWriter, r *http.Request, max int64) []byte {
 	return raw
 }
 
+// sameUnsettled is why a purchase isn't paid beside one of the same things that may have been made.
+const sameUnsettled = "another purchase of the same things at this shop is under way or has no known end"
+
 // lease takes the case's one execution for its pay, or answers that the pay
 // already holds it (a retry); any other state is a 409.
 func (h *PurchaseExec) lease(w http.ResponseWriter, r *http.Request) {
@@ -147,18 +190,26 @@ func (h *PurchaseExec) lease(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	// Only a case the owner approved is executed here (planque runs a pay
-	// only under the owner's approval): one Card limits decided is never
-	// leased, so it ends unused in its time, never as "Did this happen?".
-	if approval, err := h.Store.OwnerApproval(r.Context(), tenant, caseID, b.Version); err != nil || approval == "" {
-		h.refuse(r, caseID, "the owner didn't approve this case", http.StatusConflict)
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "the owner didn't approve this case: it isn't executed here"})
+	// Only a case the owner approved, or its Card decided and still would, is
+	// executed here: any other is never leased, so it ends unused in its
+	// time, never as "Did this happen?".
+	decided, _, err := h.Store.Pay(r.Context(), tenant, caseID, b.Version)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the case couldn't be read"})
+		return
+	}
+	if _, _, why := h.authority(r.Context(), tenant, decided); why != "" {
+		h.refuse(r, caseID, why, http.StatusConflict)
+		writeJSON(w, http.StatusConflict, map[string]string{"error": why + ": it isn't executed here"})
 		return
 	}
 	row, taken, err := h.Store.Lease(r.Context(), tenant, caseID, b.Version, b.Holder)
 	switch {
 	case errors.Is(err, purchase.ErrNoCase):
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no such case version"})
+	case errors.Is(err, purchase.ErrUnsettled):
+		h.refuse(r, caseID, sameUnsettled, http.StatusConflict)
+		writeJSON(w, http.StatusConflict, map[string]string{"error": sameUnsettled + ": it isn't executed here", "state": row.State})
 	case err != nil:
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the case couldn't be leased"})
 	case taken || (row.State == purchase.StateExecuting && row.LeaseHolder == b.Holder):
@@ -200,32 +251,42 @@ func (h *PurchaseExec) refuse(r *http.Request, caseID, why string, status int) {
 	}
 }
 
-// mintable is the case version, its owner's approval, and why not: a case
-// its holder's own agent executes, within its time, decided by the owner.
-func (h *PurchaseExec) mintable(r *http.Request, tenant, caseID string, b execBody) (purchase.Row, json.RawMessage, string, string) {
+// mintable is the case version, on whose word it's paid (authority), and why
+// not: a case its holder's own agent executes, within its time. The request
+// it answers mints under that word.
+func (h *PurchaseExec) mintable(r *http.Request, tenant, caseID string, b execBody) (purchase.Row, json.RawMessage, string, *http.Request, string) {
 	if h.Permits == nil {
-		return purchase.Row{}, nil, "", "this KIFF mints no purchase permits"
+		return purchase.Row{}, nil, "", r, "this KIFF mints no purchase permits"
 	}
 	if h.Paused != nil && h.Paused(r.Context()) {
-		return purchase.Row{}, nil, "", "purchases are paused right now; nothing is minted"
+		return purchase.Row{}, nil, "", r, "purchases are paused right now; nothing is minted"
 	}
 	row, checkout, err := h.Store.Pay(r.Context(), tenant, caseID, b.Version)
 	switch {
 	case err != nil:
-		return purchase.Row{}, nil, "", "no such case version"
+		return purchase.Row{}, nil, "", r, "no such case version"
 	case row.State != purchase.StateExecuting || row.LeaseHolder != b.Holder:
-		return purchase.Row{}, nil, "", "the case isn't executing under this pay"
+		return purchase.Row{}, nil, "", r, "the case isn't executing under this pay"
 	case !h.now().Before(row.ValidUntil):
-		return purchase.Row{}, nil, "", "the case's time is up"
+		return purchase.Row{}, nil, "", r, "the case's time is up"
 	}
 	if id, _ := auth.IdentityFrom(r.Context()); id.AgentID == "" || id.AgentID != row.Case.Agent {
-		return purchase.Row{}, nil, "", "only the case's own agent's key"
+		return purchase.Row{}, nil, "", r, "only the case's own agent's key"
 	}
-	approval, err := h.Store.OwnerApproval(r.Context(), tenant, caseID, b.Version)
-	if err != nil || approval == "" {
-		return purchase.Row{}, nil, "", "the owner didn't approve this case: nothing is minted for a case Card limits decided"
+	approval, byCard, why := h.authority(r.Context(), tenant, row)
+	if why != "" {
+		return purchase.Row{}, nil, "", r, why + ": nothing is minted"
 	}
-	return row, checkout, approval, ""
+	// The lease lets one through at a time; asked again before its card and before its pay, as whose word it's on is.
+	if u, err := h.Store.UnsettledBefore(r.Context(), row.Case); err != nil {
+		return purchase.Row{}, nil, "", r, "earlier purchases couldn't be read; nothing is minted"
+	} else if u != nil {
+		return purchase.Row{}, nil, "", r, sameUnsettled + ": nothing is minted"
+	}
+	if byCard {
+		r = r.WithContext(permit.WithDecidedByCard(r.Context()))
+	}
+	return row, checkout, approval, r, ""
 }
 
 // mint binds op to b once and mints its one permit; "" with why otherwise.
@@ -237,7 +298,7 @@ func (h *PurchaseExec) mint(r *http.Request, tenant string, row purchase.Row, op
 	if !got.Same(b) {
 		return "", "this operation is bound to another call"
 	}
-	tok, minted, err := h.Permits.Mint(r.Context(), tenant, row.Case.Agent, op, row.Case.Card.ID, "", "", approval, b)
+	tok, minted, err := h.Permits.Mint(permit.WithDoes(r.Context(), contract.DoesChange), tenant, row.Case.Agent, op, row.Case.Card.ID, "", "", approval, b)
 	if err != nil {
 		return "", "the permit couldn't be minted"
 	}
@@ -267,7 +328,7 @@ func (h *PurchaseExec) cardPermit(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	row, _, approval, why := h.mintable(r, tenant, caseID, b)
+	row, _, approval, r, why := h.mintable(r, tenant, caseID, b)
 	var args json.RawMessage
 	var audience string
 	if why == "" {
@@ -305,7 +366,7 @@ func (h *PurchaseExec) pay(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	row, checkout, approval, why := h.mintable(r, tenant, caseID, b)
+	row, checkout, approval, r, why := h.mintable(r, tenant, caseID, b)
 	var args json.RawMessage
 	var page purchase.PayPage
 	if why == "" {
@@ -330,7 +391,14 @@ func (h *PurchaseExec) pay(w http.ResponseWriter, r *http.Request) {
 			if perr != nil {
 				why = "the pay's amount can't be signed"
 			} else {
-				tok, why = h.mint(r, tenant, row, purchase.PayOp(b.Holder), approval, permit.Binding{Tool: purchase.ToolBrowsePay, ArgsSHA256: sum, Audience: page.Audience, Pins: pins})
+				r = r.WithContext(settledPaysInto(r.Context(), h.Store, h.Logger, tenant))
+				tok, why = h.mint(r, tenant, row, purchase.PayOp(b.Holder), approval, permit.Binding{Tool: page.PayTool(), ArgsSHA256: sum, Audience: page.Audience, Pins: pins})
+				// Marked, and not out yet: a case that ended meanwhile, as one whose pay never went (Store.EndUnsent), is never paid.
+				if why == "" {
+					if still, err := h.Store.StillExecuting(r.Context(), tenant, caseID, b.Version, b.Holder); err != nil || !still {
+						tok, why = "", "the case ended before its pay"
+					}
+				}
 			}
 		}
 	}
@@ -363,6 +431,55 @@ func (h *PurchaseExec) submitted(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// refused keeps the connection server's word that it refused the case's pay with nothing sent. The word is its signature's:
+// whoever brings it, a taf's own key included, can say nothing that the connection server didn't.
+func (h *PurchaseExec) refused(w http.ResponseWriter, r *http.Request) {
+	tenant, caseID, b, ok := h.begin(w, r)
+	if !ok {
+		return
+	}
+	verify := h.Verify
+	if verify == nil {
+		verify = verifyPlanqueCheckout
+	}
+	said, why := payRefusedOf(b.Refusal, verify)
+	if why == "" {
+		if _, nothing := said.NothingLeft(); !nothing {
+			why = "it doesn't say that nothing left"
+		} else if said.Tenant != tenant || said.Case != caseID || said.Version != b.Version || said.Holder != b.Holder {
+			why = "it's another pay's"
+		}
+	}
+	if why != "" {
+		h.refuse(r, caseID, why, http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": why})
+		return
+	}
+	switch err := h.Store.PayRefused(r.Context(), tenant, caseID, b.Version, b.Holder, said.Digest, said.Code); {
+	case errors.Is(err, purchase.ErrNotExecuting):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "a pay is refused by its holder's own case, while it executes and before it's handed over"})
+	case err != nil:
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the refusal couldn't be kept"})
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+// payRefusedOf reads a signed refusal, {block, sig}: the signature first, under its own label, then its fields, each once.
+func payRefusedOf(raw json.RawMessage, verify func(string, json.RawMessage, string) bool) (contract.PayRefused, string) {
+	var s signedBrowserBlock
+	var said contract.PayRefused
+	switch {
+	case len(raw) == 0 || len(raw) > maxBrowserBlock || !plainKeys(raw) || strictDecode(raw, &s) != nil || len(s.Block) == 0 || s.Sig == "":
+		return said, "a refusal travels as {block, sig}"
+	case !verify(contract.PayRefusedLabel, s.Block, s.Sig):
+		return said, "the refusal isn't signed by the connection server"
+	case !plainKeys(s.Block) || strictDecode(s.Block, &said) != nil:
+		return contract.PayRefused{}, "the refusal doesn't read"
+	}
+	return said, ""
 }
 
 // pulled takes what the gateway pulled from planque for a submission and

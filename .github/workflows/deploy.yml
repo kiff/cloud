@@ -81,8 +81,20 @@ jobs:
           grep -q '^KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}$' "$RUNNER_TEMP/command.txt"
           KIFF_PICTURE_HOSTS=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/picture-hosts.txt"
           grep -q '^KIFF_PICTURE_HOSTS="on"$' "$RUNNER_TEMP/picture-hosts.txt"
-          # KIFF's safety ceiling on accept reaches api.env the same way: unset, written empty (off); "on", as given.
-          grep -q '^KIFF_GUARD_ON_ACCEPT=\${KIFF_GUARD_ON_ACCEPT}$' "$RUNNER_TEMP/command.txt"
+          # tafs cloud's public key reaches api.env: unset, written empty (no sealed claim); set, as given; another shape
+          # stops the deploy (exit 2), a second line included.
+          grep -q '^KIFF_TAFS_CLOUD_CLAIM_KEY=\${KIFF_TAFS_CLOUD_CLAIM_KEY}$' "$RUNNER_TEMP/command.txt"
+          grep -q '^KIFF_TAFS_CLOUD_CLAIM_KEY=""$' "$RUNNER_TEMP/command.txt"
+          key="k1:$(printf 'A%.0s' {1..43})"
+          KIFF_TAFS_CLOUD_CLAIM_KEY="$key" bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/claim-key.txt"
+          grep -q "^KIFF_TAFS_CLOUD_CLAIM_KEY=\"$key\"$" "$RUNNER_TEMP/claim-key.txt"
+          for bad in "${key#k1:}" "${key}A" "$(printf '%s\nKIFF_ENV=x' "$key")"; do
+            set +e
+            KIFF_TAFS_CLOUD_CLAIM_KEY="$bad" bash scripts/deploy.sh --dry-run --git-sha=$sha > /dev/null 2>&1
+            code=$?
+            set -e
+            [ "$code" = 2 ] || { echo "a claim key of the wrong shape answered $code, want 2"; exit 1; }
+          done
           # The money operators reach api.env: unset, written empty (every money write refused); set, as given.
           grep -q '^KIFF_OPS_MONEY_SUBJECTS=\${KIFF_OPS_MONEY_SUBJECTS}$' "$RUNNER_TEMP/command.txt"
           grep -q '^KIFF_OPS_MONEY_SUBJECTS=""$' "$RUNNER_TEMP/command.txt"
@@ -96,8 +108,6 @@ jobs:
             set -e
             [ "$code" = 2 ] || { echo "a money operator list of the wrong shape answered $code, want 2"; exit 1; }
           done
-          KIFF_GUARD_ON_ACCEPT=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/guard-on-accept.txt"
-          grep -q '^KIFF_GUARD_ON_ACCEPT="on"$' "$RUNNER_TEMP/guard-on-accept.txt"
           # The ask hosts reach api.env: unset, written empty (every ask refused); set, as given.
           grep -q '^KIFF_ASK_HOST_KIFF=\${KIFF_ASK_HOST_KIFF}$' "$RUNNER_TEMP/command.txt"
           grep -q '^KIFF_ASK_HOST_TAFS=\${KIFF_ASK_HOST_TAFS}$' "$RUNNER_TEMP/command.txt"
@@ -182,6 +192,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      older: ${{ steps.older.outputs.older }}
     steps:
       - name: test.yml passed on this commit
         env:
@@ -202,10 +214,31 @@ jobs:
             sleep 30
           done
           echo "::error::test.yml didn't finish on $SHA within 40 minutes: nothing is deployed"; exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      # A commit that main has moved past while its tests ran leaves here, and asks nobody for an approval: the newer
+      # one's run deploys both. One that can't be told goes on: the deploy asks again after the approval, and that check
+      # is the one that holds.
+      - name: Older than main's head
+        id: older
+        run: |
+          set -euo pipefail
+          verdict=deploy
+          if git fetch --quiet --filter=blob:none origin main; then
+            verdict=$(bash scripts/deploy-newest.sh "$GITHUB_SHA" FETCH_HEAD) || verdict=deploy
+          fi
+          if [ "$verdict" != deploy ]; then
+            echo "older=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::no approval asked: $verdict"
+            echo "- no approval asked: $verdict" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   deploy:
     needs: [dry-run, tested]
-    if: github.event_name == 'push' && vars.KIFF_DEPLOY == 'on' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && vars.KIFF_DEPLOY == 'on' && github.ref == 'refs/heads/main' && needs.tested.outputs.older != 'true'
     # One deploy at a time, in merge order: two overlapping would race the slot
     # swap on the box.
     concurrency:
@@ -269,6 +302,9 @@ jobs:
       KIFF_STORE_STATE: ${{ vars.KIFF_STORE_STATE }}
       # Product pictures from any site: KIFF_PICTURE_HOSTS=on serves the API's picture-host and thumb routes. Off, neither is.
       KIFF_PICTURE_HOSTS: ${{ vars.KIFF_PICTURE_HOSTS }}
+      # tafs cloud's public key, which seals the claim of Coach's first draft from a session that can't approve. Its private
+      # half is tafs cloud's alone. Unset: no such claim is given.
+      KIFF_TAFS_CLOUD_CLAIM_KEY: ${{ secrets.KIFF_TAFS_CLOUD_CLAIM_KEY }}
       # The hosts a computer's ask to its phone may name: KIFF's API host and tafs cloud's, each a bare host. Unset: none,
       # and every ask is refused.
       KIFF_ASK_HOST_KIFF: ${{ vars.KIFF_ASK_HOST_KIFF }}
@@ -300,11 +336,14 @@ jobs:
       # The accounts whose permits sign their tools' vendor pins ("-" or unset: none). Each goes on only after
       # planque refuses a differing pin for it (PLANQUE_ENFORCE_PINS).
       KIFF_SIGN_PINS: ${{ secrets.KIFF_SIGN_PINS }}
+      # A test stack's planque, each with the one account it's read for: https://<planque>/mcp/<account>, comma-separated
+      # ("-" or unset: none). A secret, since it names accounts. A wrong entry stops the gateway's start.
+      KIFF_PLANQUE_TEST_GRANTS: ${{ secrets.KIFF_PLANQUE_TEST_GRANTS }}
       # K4: the platform's own control servers (URLs, comma-separated). Only there are its own tools named with
       # their class; unset, none is, and each is irreversible as unknown.
       KIFF_CONTROL_HOSTS: ${{ vars.KIFF_CONTROL_HOSTS }}
-      # "on": KIFF adds its own safety ceiling to a Card on accept. Unset: off, as before.
-      KIFF_GUARD_ON_ACCEPT: ${{ vars.KIFF_GUARD_ON_ACCEPT }}
+      # Where Coach's own tools are, on one of those hosts ("-" or unset: no job's card offers them).
+      KIFF_COACH_URL: ${{ vars.KIFF_COACH_URL }}
       # The control server's https origins that get the control transport (control_transport_secret, in KIFF's
       # one secret) on its tools' verify-mode calls, comma-separated (unset or "-": none). Optional: unset changes nothing.
       KIFF_CONTROL_TRANSPORT_ORIGINS: ${{ vars.KIFF_CONTROL_TRANSPORT_ORIGINS }}
@@ -313,6 +352,9 @@ jobs:
       # and an account deleted from the dashboard is erased at KIFF only.
       KIFF_DELETION_TAFS_URL: ${{ vars.KIFF_DELETION_TAFS_URL }}
       KIFF_DELETION_PLANQUE_URL: ${{ vars.KIFF_DELETION_PLANQUE_URL }}
+      # Where KIFF says that a person lifted a halt (docs/a-halt-has-one-keeper.md): tafs cloud's /v1/kiff-halt, an
+      # https URL. Unset or "-": nobody is told, and the app that asked tells tafs cloud itself, as before.
+      KIFF_RESUME_TAFS_URL: ${{ vars.KIFF_RESUME_TAFS_URL }}
       # Purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS (a secret: it names accounts) names
       # the accounts they're on for, or "all" (live phase only); deploy.sh refuses purchases on without it, in either
       # phase. The issuing endpoints' secrets and the accounts' issuing accounts are fields of KIFF's one secret.
@@ -321,6 +363,10 @@ jobs:
       KIFF_PURCHASES_TENANTS: ${{ secrets.KIFF_PURCHASES_TENANTS }}
       KIFF_CHECKOUT_V2_ONLY: ${{ vars.KIFF_CHECKOUT_V2_ONLY }}
       KIFF_PURCHASE_TERMS: ${{ vars.KIFF_PURCHASE_TERMS }}
+      # For which test accounts KIFF pays what a Card decides by itself (a secret: it names accounts), and its own stop
+      # on that in a day. Unset: for none. deploy.sh refuses them in the live phase.
+      KIFF_CARD_PAYS_TENANTS: ${{ secrets.KIFF_CARD_PAYS_TENANTS }}
+      KIFF_CARD_PAYS_DAY: ${{ vars.KIFF_CARD_PAYS_DAY }}
       KIFF_PURCHASE_CARD_FILL: ${{ vars.KIFF_PURCHASE_CARD_FILL }}
       KIFF_STRIPE_API_VERSION: ${{ vars.KIFF_STRIPE_API_VERSION }}
       KIFF_PROOF_RUNNER_VERSIONS: ${{ vars.KIFF_PROOF_RUNNER_VERSIONS }}

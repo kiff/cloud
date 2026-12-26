@@ -1,0 +1,27 @@
+{
+ "app": "zoho-people",
+ "what": "Zoho People: the reviewed rows for the looks that answer somebody else's pay. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A look that answers what other people earn starts closed: it asks, until its owner opens it by what it reads. What the person's own account earns (ZOHO_PEOPLE_GET_MY_COMPENSATION) is theirs, and pay scales (ZOHO_PEOPLE_LIST_COMPENSATION_REFERENCE_DATA) are nobody's."
+ ],
+ "tools": [
+  {
+   "name": "ZOHO_PEOPLE_LIST_COMPENSATION_REVISIONS",
+   "class": "irreversible",
+   "kind": "others_record",
+   "about": [
+    "pay"
+   ],
+   "why": "Answers a page of compensation revisions, pending, processed, rejected and cancelled: what each employee's pay was changed to (docs.composio.dev/toolkits/zoho_people, read on 26 December 2026)."
+  },
+  {
+   "name": "ZOHO_PEOPLE_LIST_EMPLOYEE_SALARIES",
+   "class": "irreversible",
+   "kind": "others_record",
+   "about": [
+    "pay"
+   ],
+   "why": "Answers a page of salary records, of a team or of everybody (docs.composio.dev/toolkits/zoho_people, read on 26 December 2026)."
+  }
+ ]
+}

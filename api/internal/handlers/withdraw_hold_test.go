@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"slices"
 	"testing"
 	"time"
 
@@ -298,5 +299,71 @@ func TestAgentHoldsSayWhichWereWithdrawn(t *testing.T) {
 	}
 	if h := got[revoked.ID]; h["status"] != string(mandate.ExceptionInvalidated) || h["withdrawn"] != nil {
 		t.Errorf("the revoked Card's hold: %v", h)
+	}
+}
+
+// Invariant: the questions that ran out from an hour on are asked of the store by that hour, and are the ones the whole list says ran out then
+// Category: completeness
+// Attack: an app asks for its last week and gets an account's whole past, a question still open, or none of what nobody had written down as run out
+// Refused: each is found by when its wait ended, written down or not; one answered or still waiting isn't; and a since beside any other status is refused
+func TestTheQuestionsThatRanOutSinceAnHour(t *testing.T) {
+	mux, store, _ := withdrawRig(t)
+	now := time.Date(2026, 9, 12, 12, 0, 0, 0, time.UTC)
+	hold := func(proposal string, ago time.Duration) mandate.Exception {
+		a := mandate.NewAuthorizer(store, nil, func() time.Time { return now.Add(-ago) })
+		d, err := a.Authorize(t.Context(), "t1", proposal, mandate.Request{Subject: "agent://a", Action: "REFUND_INVOICE",
+			Parameters: map[string]int64{"amount": 500}})
+		if err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+			t.Fatalf("hold: %+v %v", d, err)
+		}
+		e, err := store.Exception(t.Context(), "t1", d.ExceptionID)
+		if err != nil || e.ExpiresAt == nil {
+			t.Fatalf("%+v %v", e, err)
+		}
+		return e
+	}
+	const day = 24 * time.Hour
+	old, answered, written, unwritten := hold("p-old", 20*day), hold("p-answered", 3*day), hold("p-written", 4*day), hold("p-unwritten", 2*day)
+	hold("p-open", 0)
+	if _, err := store.Reject(t.Context(), "t1", answered.ID, "owner@x", answered.CreatedAt, mandate.Refusal{}); err != nil {
+		t.Fatal(err)
+	}
+	if es, err := store.ExpireHeld(t.Context(), *written.ExpiresAt, 10); err != nil || len(es) == 0 {
+		t.Fatalf("written down: %d %v", len(es), err)
+	}
+	list := func(query string) (int, []string) {
+		rr := do(t, mux, owner(), http.MethodGet, "/v1/me/card-exceptions?"+query, nil)
+		var got struct {
+			Exceptions []struct{ ID, Status string }
+		}
+		_ = json.Unmarshal(rr.Body.Bytes(), &got)
+		ids := []string{}
+		for _, e := range got.Exceptions {
+			if e.Status != string(mandate.ExceptionExpired) {
+				t.Errorf("%s: %s is %s", query, e.ID, e.Status)
+			}
+			ids = append(ids, e.ID)
+		}
+		return rr.Code, ids
+	}
+	at := func(when time.Time) string { return "status=expired&since=" + when.Format(time.RFC3339) }
+	for name, c := range map[string]struct {
+		query string
+		want  []string
+	}{
+		"all of them":            {"status=expired", []string{unwritten.ID, written.ID, old.ID}},
+		"the last week's":        {at(now.Add(-7 * day)), []string{unwritten.ID, written.ID}},
+		"from the very moment":   {at(*unwritten.ExpiresAt), []string{unwritten.ID}},
+		"from a second after it": {at(unwritten.ExpiresAt.Add(time.Second)), []string{}},
+		"from an hour yet to be": {at(now.Add(day)), []string{}},
+	} {
+		if code, ids := list(c.query); code != http.StatusOK || !slices.Equal(ids, c.want) {
+			t.Errorf("%s: %d %v, want %v", name, code, ids, c.want)
+		}
+	}
+	for _, q := range []string{"since=" + now.Format(time.RFC3339), "status=held&since=" + now.Format(time.RFC3339), "status=expired&since=yesterday"} {
+		if code, _ := list(q); code != http.StatusBadRequest {
+			t.Errorf("%s: %d", q, code)
+		}
 	}
 }

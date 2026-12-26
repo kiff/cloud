@@ -9,9 +9,7 @@ func recordFill() map[string]any {
 	return steps(map[string]any{"fill": "f1", "value": "INV-2041", "label": "Order number", "submits": no})
 }
 
-func browserOpen() Tool {
-	return Tool{Name: "browse_open_tjog", UpstreamTool: "browse_open", VendorTool: "browse_open", App: "browser"}
-}
+func browserOpen(t *testing.T) Tool { return PlanqueTool(t, "browse_open", true) }
 
 // Invariant: a browser call that carries a value from the person's records (a browse_act fill or a browse_open address the runtime marked records) asks its owner every call, as a hand-out does, whatever a Card counts; the person's own words, or no records mark, don't
 // Category: authority
@@ -29,7 +27,7 @@ func TestACallCarryingARecordAsksEveryCall(t *testing.T) {
 			map[string]any{"fill": "f1", "value": "hp", "label": "Search", "submits": false},
 			map[string]any{"fill": "f2", "value": "INV-2041", "label": "Order", "submits": false},
 		), map[string]string{"f1": MarkRequest, "f2": MarkRecords}},
-		"an address carrying a record": {browserOpen(), map[string]any{"url": "https://shop.example/orders/INV-2041"}, map[string]string{"u": MarkRecords}},
+		"an address carrying a record": {browserOpen(t), map[string]any{"url": "https://shop.example/orders/INV-2041"}, map[string]string{"u": MarkRecords}},
 	}
 	for name, c := range cases {
 		tl := c.tool
@@ -54,7 +52,7 @@ func TestACallCarryingARecordAsksEveryCall(t *testing.T) {
 	}{
 		"a box search with the job's own words": {browserAct(), boxSearch("hp 305xl"), map[string]string{"f1": MarkRequest}},
 		"a fill with no mark":                   {browserAct(), recordFill(), nil},
-		"an address with no mark":               {browserOpen(), map[string]any{"url": "https://shop.example/"}, nil},
+		"an address with no mark":               {browserOpen(t), map[string]any{"url": "https://shop.example/"}, nil},
 	} {
 		tl := c.tool
 		tl.marks = c.marks
@@ -73,7 +71,7 @@ func TestACallCarryingARecordAsksEveryCall(t *testing.T) {
 // Attack: a Card's line says a page step goes ahead while a records fill through it asks, so the owner is told less than KIFF does
 // Refused: browse_act and browse_open record "some", never "none"
 func TestABrowserToolMaySendARecordOut(t *testing.T) {
-	for _, tl := range []Tool{browserAct(), browserOpen()} {
+	for _, tl := range []Tool{browserAct(), browserOpen(t)} {
 		if got := tl.HandsOutCalls(); got != HandsOutSome {
 			t.Errorf("%s: class_hands_out %q, want some", tl.UpstreamTool, got)
 		}

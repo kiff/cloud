@@ -38,12 +38,23 @@ type Connection struct {
 	// App is the app the tool belongs to, when the connector names it
 	// (K4): its calls are classed by that app's reviewed table.
 	App string `json:"app,omitempty"`
+	// AppName is the app's name for people (contract.Connection.AppName).
+	AppName string `json:"app_name,omitempty"`
 	// DestructiveHint: the vendor marks the tool destructive (K4); it
 	// only raises the tool's class.
 	DestructiveHint bool `json:"destructive_hint,omitempty"`
 	// VendorPins: what the relay sets in the vendor's body, signed into
 	// the permit for a tenant on KIFF_SIGN_PINS.
-	VendorPins   []gateway.VendorPin `json:"vendor_pins,omitempty"`
+	VendorPins []gateway.VendorPin `json:"vendor_pins,omitempty"`
+	// DraftFixed: the relay's evidence that the tool creates a draft and
+	// leaves nothing to send it; KIFF lowers it on its own terms (gateway
+	// Tool.draftFixed). Kept only for a relay's tool, as VendorPins is.
+	DraftFixed *gateway.DraftFixed `json:"draft_fixed,omitempty"`
+	// VendorArgs: the relay says the arguments the tool takes are the vendor's
+	// own, and all that's sent (contract.Connection.VendorArgs).
+	VendorArgs bool `json:"vendor_args,omitempty"`
+	// Calls is where its calls go, on a person's own key (contract.Registration.Calls).
+	Calls        *gateway.VendorCall `json:"calls,omitempty"`
 	Description  string              `json:"description"`
 	URL          string              `json:"url"`
 	UpstreamTool string              `json:"tool"`
@@ -71,6 +82,12 @@ type Connection struct {
 	// AmountLookup is the read that says a call's amount, for a tool whose
 	// calls don't carry one.
 	AmountLookup *gateway.UnitLookup `json:"amount_lookup,omitempty"`
+	// RecipientLookup is the read that says whether a send's recipient
+	// wrote in, made at the call.
+	RecipientLookup *gateway.RecipientLookup `json:"recipient_lookup,omitempty"`
+	// HandOver marks a read whose answer comes with the ways in it holds
+	// (contract.Registration.HandOver): each of its calls asks.
+	HandOver bool `json:"hand_over,omitempty"`
 	// ReadOnly is the owner's declaration that the tool only reads.
 	ReadOnly bool `json:"read_only"`
 	// Control marks the account's own control server (kiff/tafs#206):
@@ -86,7 +103,7 @@ type Connection struct {
 	InputSchema   json.RawMessage `json:"input_schema"`
 	// OutputSchema is the output schema the tool's server listed at
 	// connect, or nil: a read whose output schema hands out access asks
-	// every call (gateway shapeHandsOut).
+	// every call (gateway answerHandsOut).
 	OutputSchema json.RawMessage `json:"output_schema,omitempty"`
 	CreatedAt    time.Time       `json:"created_at"`
 	UpdatedAt    time.Time       `json:"updated_at"`
@@ -124,7 +141,7 @@ type querier interface {
 
 const cols = `name, description, upstream_url, upstream_tool, amount_arg, amount_unit, amount_scale, idempotency_arg, read_only,
 	mode, audience, credential IS NOT NULL, input_schema, created_at, updated_at, outcome_contract, outcome_lookup_tool, resource_arg,
-	amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, profile_revision, amount_format, app, destructive_hint, vendor_pins, output_schema,
+	amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, profile_revision, amount_format, app, app_name, destructive_hint, vendor_pins, draft_fixed, vendor_args, output_schema,
 	COALESCE(NULLIF(gateway.tools.paused_reason, ''),
 		(SELECT CASE WHEN i.verify_evidence->>'result' = 'pending' THEN 'the check of an earlier call hasn''t finished'
 		             ELSE 'a check of an earlier call didn''t hold' END
@@ -133,21 +150,33 @@ const cols = `name, description, upstream_url, upstream_tool, amount_arg, amount
 		   AND i.updated_at > COALESCE(gateway.tools.resumed_at, '-infinity'::timestamptz)
 		   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 		 ORDER BY i.updated_at DESC LIMIT 1), ''),
-	class, class_floor, (class_unknown OR class_floor = '')`
+	class, class_floor, (class_unknown OR class_floor = ''), recipient_lookup, hand_over, calls`
 
 func scanConn(row pgx.Row) (Connection, error) {
 	var c Connection
-	var schema, fixed, unit, amount, pins, output []byte
+	var schema, fixed, unit, amount, pins, draft, output, recipient, calls []byte
 	err := row.Scan(&c.Name, &c.Description, &c.URL, &c.UpstreamTool, &c.AmountArg, &c.AmountUnit, &c.AmountScale, &c.IdempotencyArg, &c.ReadOnly,
 		&c.Mode, &c.Audience, &c.HasCredential, &schema, &c.CreatedAt, &c.UpdatedAt, &c.OutcomeContract, &c.OutcomeLookupTool, &c.ResourceArg,
-		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.DestructiveHint, &pins, &output, &c.Paused,
-		&c.Class, &c.ClassFloor, &c.ClassUnknown)
+		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.AppName, &c.DestructiveHint, &pins, &draft, &c.VendorArgs, &output, &c.Paused,
+		&c.Class, &c.ClassFloor, &c.ClassUnknown, &recipient, &c.HandOver, &calls)
 	c.InputSchema = schema
 	if len(output) > 0 {
 		c.OutputSchema = output
 	}
 	if err == nil {
 		c.VendorPins, err = gateway.DecodeVendorPins(pins)
+	}
+	if err == nil && len(draft) > 0 {
+		var d gateway.DraftFixed
+		if err = json.Unmarshal(draft, &d); err == nil {
+			c.DraftFixed = &d
+		}
+	}
+	if err == nil && len(calls) > 0 {
+		var at gateway.VendorCall
+		if err = json.Unmarshal(calls, &at); err == nil {
+			c.Calls = &at
+		}
 	}
 	if len(fixed) > 0 {
 		c.FixedArgs = fixed
@@ -162,6 +191,12 @@ func scanConn(row pgx.Row) (Connection, error) {
 		var l gateway.UnitLookup
 		if err = json.Unmarshal(amount, &l); err == nil {
 			c.AmountLookup = &l
+		}
+	}
+	if err == nil && len(recipient) > 0 {
+		var l gateway.RecipientLookup
+		if err = json.Unmarshal(recipient, &l); err == nil {
+			c.RecipientLookup = &l
 		}
 	}
 	return c, err
@@ -293,17 +328,23 @@ func (t *Tx) Insert(ctx context.Context, c Connection, credential string) error 
 		INSERT INTO gateway.tools (tenant_id, name, description, input_schema, upstream_url, upstream_tool,
 		                           amount_arg, idempotency_arg, credential_key_id, credential, read_only,
 		                           amount_unit, amount_scale, mode, audience, outcome_contract, outcome_lookup_tool, resource_arg,
-		                           amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, amount_format, app, destructive_hint, vendor_pins, class, class_opens, class_conditioned, class_unknown, class_unproved, class_floor, class_known, output_schema, class_hands_out)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37, $38, $39, $40)
+		                           amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, amount_format, app, destructive_hint, vendor_pins, class, class_opens, class_conditioned, class_unknown, class_unproved, class_floor, class_known, output_schema, class_hands_out, draft_fixed, amount_unit_said, class_sheds, vendor_args, hand_over, app_name, class_platform, calls)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37, $38, $39, $40, $41, $42, $43, $44, $45, $46, $47, $48)
 		ON CONFLICT (tenant_id, name) DO NOTHING`,
 		t.tenantID, c.Name, c.Description, []byte(c.InputSchema), c.URL, c.UpstreamTool,
 		c.AmountArg, c.IdempotencyArg, keyID, sealed, c.ReadOnly, c.AmountUnit, c.AmountScale, modeOrSealed(c.Mode), c.Audience, c.OutcomeContract, c.OutcomeLookupTool, c.ResourceArg,
-		c.AmountPath, c.ResourcePath, nullJSON(c.FixedArgs), c.CreatedBy, c.Title, unitJSON(c.UnitLookup), c.Control, c.VendorTool, unitJSON(c.AmountLookup), c.AmountFormat, c.App, c.DestructiveHint, pinsJSON(c.VendorPins), rec.Class, rec.Opens, rec.Conditioned, rec.Unknown, rec.Unproved, rec.Floor, rec.Known, nullJSON(c.OutputSchema), rec.HandsOut)
+		c.AmountPath, c.ResourcePath, nullJSON(c.FixedArgs), c.CreatedBy, c.Title, unitJSON(c.UnitLookup), c.Control, c.VendorTool, unitJSON(c.AmountLookup), c.AmountFormat, c.App, c.DestructiveHint, pinsJSON(c.VendorPins), rec.Class, rec.Opens, rec.Conditioned, rec.Unknown, rec.Unproved, rec.Floor, rec.Known, nullJSON(c.OutputSchema), rec.HandsOut, draftJSON(c.DraftFixed), rec.UnitSaid, rec.Sheds, c.VendorArgs, c.HandOver, c.AppName, rec.Platform, callsJSON(c.Calls))
 	if err != nil {
 		return err
 	}
 	if tag.RowsAffected() == 0 {
 		return ErrExists
+	}
+	if c.RecipientLookup != nil {
+		b, _ := json.Marshal(c.RecipientLookup)
+		if _, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET recipient_lookup = $3 WHERE tenant_id = $1 AND name = $2`, t.tenantID, c.Name, b); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -565,7 +606,8 @@ func classOf(c Connection) gateway.ClassRecord {
 // them the class stored at connect is not the one a call gets.
 func classedToolOf(c Connection) gateway.Tool {
 	ct := toolOf(c)
-	ct.VendorTool, ct.App, ct.DestructiveHint, ct.FixedArgs = c.VendorTool, c.App, c.DestructiveHint, c.FixedArgs
+	ct.VendorTool, ct.App, ct.DestructiveHint, ct.FixedArgs, ct.DraftFixed = c.VendorTool, c.App, c.DestructiveHint, c.FixedArgs, c.DraftFixed
+	ct.VendorArgs, ct.VendorPins, ct.Calls = c.VendorArgs, c.VendorPins, c.Calls
 	ct.UpstreamURL, ct.InputSchema, ct.Description = c.URL, c.InputSchema, c.Description
 	return ct
 }
@@ -573,6 +615,24 @@ func classedToolOf(c Connection) gateway.Tool {
 func toolOf(c Connection) gateway.Tool {
 	return gateway.Tool{Name: c.Name, UpstreamTool: c.UpstreamTool, AmountArg: c.AmountArg, AmountUnit: c.AmountUnit,
 		AmountScale: c.AmountScale, ResourceArg: c.ResourceArg, ReadOnly: c.ReadOnly, Mode: c.Mode, Audience: c.Audience, OutcomeContract: c.OutcomeContract, OutcomeLookupTool: c.OutcomeLookupTool, ConnectionCreatedAt: c.CreatedAt,
-		UnitLookup: c.UnitLookup, AmountLookup: c.AmountLookup, Control: c.Control, AmountFormat: c.AmountFormat,
-		AmountPath: c.AmountPath, ResourcePath: c.ResourcePath, OutputSchema: c.OutputSchema}
+		UnitLookup: c.UnitLookup, AmountLookup: c.AmountLookup, RecipientLookup: c.RecipientLookup, Control: c.Control, AmountFormat: c.AmountFormat,
+		AmountPath: c.AmountPath, ResourcePath: c.ResourcePath, OutputSchema: c.OutputSchema, HandOver: c.HandOver}
+}
+
+// callsJSON is c as stored: NULL for none.
+func callsJSON(c *gateway.VendorCall) []byte {
+	if c == nil {
+		return nil
+	}
+	b, _ := json.Marshal(c)
+	return b
+}
+
+// draftJSON is d as stored: NULL for none.
+func draftJSON(d *gateway.DraftFixed) []byte {
+	if d == nil {
+		return nil
+	}
+	b, _ := json.Marshal(d)
+	return b
 }

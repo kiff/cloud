@@ -2,6 +2,7 @@ package halts
 
 import (
 	"context"
+	"slices"
 	"sync"
 	"time"
 )
@@ -10,11 +11,14 @@ import (
 type MemoryStore struct {
 	mu     sync.Mutex
 	halts  map[[2]string]Halt
+	told   map[[2]string]time.Time // each latest resume taken, by its hour
 	events []Event
 }
 
 // NewMemoryStore returns an empty MemoryStore.
-func NewMemoryStore() *MemoryStore { return &MemoryStore{halts: map[[2]string]Halt{}} }
+func NewMemoryStore() *MemoryStore {
+	return &MemoryStore{halts: map[[2]string]Halt{}, told: map[[2]string]time.Time{}}
+}
 
 func (s *MemoryStore) Halt(_ context.Context, tenant, agent string, at time.Time, by string) (Halt, bool, error) {
 	if err := checkAgent(agent); err != nil {
@@ -69,6 +73,26 @@ func (s *MemoryStore) AckPlanque(_ context.Context, tenant, agent string, halted
 		h.PlanqueAck = &t
 		s.halts[k] = h
 	}
+	return nil
+}
+
+func (s *MemoryStore) Owed(_ context.Context, since time.Time, limit int) ([]Halt, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []Halt
+	for k, h := range s.halts {
+		if told, ok := s.told[k]; !h.On && h.ResumedAt != nil && !h.ResumedAt.Before(since) && (!ok || !told.Equal(*h.ResumedAt)) {
+			out = append(out, h)
+		}
+	}
+	slices.SortFunc(out, func(a, b Halt) int { return a.ResumedAt.Compare(*b.ResumedAt) })
+	return out[:min(limit, len(out))], nil
+}
+
+func (s *MemoryStore) Told(_ context.Context, tenant, agent string, resumedAt, _ time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.told[[2]string{tenant, agent}] = resumedAt.UTC()
 	return nil
 }
 

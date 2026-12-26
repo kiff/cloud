@@ -235,9 +235,16 @@ func TestGatewayTrialAgainstADraftsCards(t *testing.T) {
 	}
 	r.revision(t, "drf_other", "other-agent", agentdrafts.Draft, time.Now().Add(time.Hour))
 	r.revision(t, "drf_old", "refund-agent", agentdrafts.Draft, time.Now().Add(-time.Minute))
+	r.revision(t, "drf_gone", "refund-agent", agentdrafts.Discarded, time.Now().Add(time.Hour))
+	// Signed: the Cards in force decide, never what the draft still says.
 	r.revision(t, "drf_done", "refund-agent", agentdrafts.Confirmed, time.Now().Add(time.Hour))
+	signed := refundTrial(9000)
+	signed["draft"], signed["run"] = "drf_done", "run-3"
+	if _, a := r.try(t, agent, signed); a.Decision != "held" {
+		t.Errorf("9,000 under a draft signed already: %+v, want the live Card's answer", a)
+	}
 	for draft, reason := range map[string]string{"drf_other": "trial_draft_other_agent", "drf_old": "trial_draft_expired",
-		"drf_done": "trial_draft_not_waiting", "drf_none": "trial_draft_not_found"} {
+		"drf_gone": "trial_draft_not_waiting", "drf_none": "trial_draft_not_found"} {
 		body := refundTrial(100)
 		body["draft"] = draft
 		if _, a := r.try(t, agent, body); a.Decision != "refused" || len(a.Reasons) == 0 || a.Reasons[0] != reason {

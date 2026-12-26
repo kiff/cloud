@@ -221,7 +221,7 @@ Guidance:
   a payout nobody should approve past the limit is Stop.
 - An approval is not the tool's result: after an approved call runs, read
   what the tool reported.
-- Hold expiry is 10 minutes by default, from 1 minute to 7 days. An
+- Hold expiry is a day by default, from 1 minute to 7 days. An
   unanswered hold is refused, never approved by silence.
 - Several agents doing one job can **share** a Card (up to 20); they draw on
   one balance. An agent holding several Cards is bound by the tightest.
@@ -231,9 +231,9 @@ Guidance:
   `sum(<parameter>)` to effects. Propose overrides explicitly. A trusted,
   final no-effect outcome may release effect quantities once; generic
   errors and timeouts do not, and attempt quantities are never returned.
-- Approval waives only a reviewed per-action threshold and still charges
-  full quantities. A cumulative ceiling needs an explicit management
-  revision. Extra room defaults to **this window only**, with a fixed end
+- Approval lets one exact call past the limits its owner was shown, a
+  total included, and still charges full quantities, so the next one asks
+  again. It never passes a Card set to refuse. Extra room defaults to **this window only**, with a fixed end
   confirmed by the owner; never suggest approval as a way past a budget.
 
 ## Handle a KIFF result
@@ -261,7 +261,7 @@ in either.
 | `forwarded` (with `repeat: true`) | An earlier call was sent; this is its recorded result | Read whether the tool reported success or error. Do not describe an error as done, and do not send the action again. |
 | `refused` | Nothing was sent | Do what the text and `retry` say. `none`: stop and report. `new_call`: a new attempt with a **new** `kiff_operation_id`, only after the step the text names (the owner changes the Card, the period has room, or a short wait because KIFF was briefly unavailable). Never make the change another way. |
 | `failed` | The tool returned an error | Report it. Follow `retry`. |
-| `unknown` | The call may have reached the tool, and the answer was lost | **Do not retry.** KIFF will not send it again. Tell the person to check the tool's own records. |
+| `unknown` | The call may have reached the tool, and the answer was lost | **Do not retry.** KIFF will not send it again. Tell the person to check the tool's own records. If you ask for the same change again, it's `held` until they say whether the first went through. |
 
 Follow the `retry` field over any habit of your own: `same_call` means repeat
 the identical call; `new_call` means this call is over and a new attempt
@@ -277,6 +277,12 @@ not a refusal. Only a collectible approval permits collection.
 nothing was sent and the owner didn't decide, so the item is still to do.
 If it still needs doing, make the call again with a new `kiff_operation_id`.
 `ended` (the hold expired, or its Card was revoked) is not a reason to retry.
+
+One thing is one question: if another run of yours already made the very
+same call (the same tool and arguments, for the same person) and it still
+waits, yours joins it. Its `operation_id` is the first call's, one answer
+serves both, and it's done once. If you really mean a second one, tell the
+person, and make it after they have answered.
 
 If your run is cancelled while a call is held, the runtime running you
 withdraws it (`POST /v1/me/holds/{exception_id}/withdraw`, with your own

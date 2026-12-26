@@ -770,8 +770,8 @@ func Test_NewRouter_RequestLogNamesTheRoute(t *testing.T) {
 	if r, _ := got[0]["route"].(string); !strings.HasPrefix(r, "GET /v1/receipts/{") || got[0]["status"] != float64(404) {
 		t.Errorf("an authenticated read: %v", got[0])
 	}
-	// Refused before the sub-mux: the route is the public mux's.
-	if got[1]["status"] != float64(401) || got[1]["route"] == "" {
+	// Refused before the sub-mux: the route is the public mux's, and the line says which one was asked for.
+	if asked, _ := got[1]["asked"].(string); got[1]["status"] != float64(401) || got[1]["route"] == "" || asked != got[0]["route"] {
 		t.Errorf("an unauthenticated read: %v", got[1])
 	}
 }

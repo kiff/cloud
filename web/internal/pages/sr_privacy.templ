@@ -37,7 +37,7 @@ templ privacyHeadSR() {
 		<p class="legal-badge">Politika privatnosti · v0.1</p>
 		<h1>Politika privatnosti</h1>
 		<p class="legal-meta">
-			<strong>Poslednje ažuriranje:</strong> 16. decembar 2026. <strong>Datum stupanja na snagu:</strong> 24. maj 2026.
+			<strong>Poslednje ažuriranje:</strong> 24. decembar 2026. <strong>Datum stupanja na snagu:</strong> 24. maj 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Ova politika objašnjava kako KIFF Cloud obrađuje podatke o ličnosti na veb-sajtu, kontrolnoj tabli, API-ju i u aplikaciji tafs za iPhone, iPad, Android i računare. Pitanja: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -180,6 +180,7 @@ templ privacyLawfulBasesSR() {
 		<p>Anthropic je naveden na <a href="/subprocessors">/subprocessors</a> (na engleskom), sa mestom obrade i kada može duže da čuva podatke.</p>
 		<h3 id="taf-buys">Kada taf kupuje za vas</h3>
 		<p>Da bi kupovao za vas, taf koristi <strong>profil za kupovinu</strong> vašeg naloga: ime i imejl kupca (i telefon, ako ga dodate), adrese za isporuku, podatke za račun (naziv, adresu i PIB firme) i gde idu potvrde i računi. Mogu da ga vide ili menjaju samo osobe koje upravljaju naplatom naloga. Taf iz profila dobija samo ono što mu daje Card koji ste potpisali.</p>
+		<p>Ako profil nema adresu za isporuku, Coach vas pita za nju kada podešava taf koji kupuje. Ta adresa pripada samom taf-u: stoji na njegovom Card-u, koristi se samo za kupovine tog taf-a i čuva se dok se čuva njegov Card.</p>
 		<ul>
 			<li><strong>Prodavnica</strong> dobija ono što je potrebno njenoj kasi: ime, imejl, telefon (ako ste ga dodali) i adresu za isporuku kupca, podatke za račun i plaćanje. Od tada se na ono što je primila primenjuje politika privatnosti same prodavnice.</li>
 			<li><strong>Pružalac platnih usluga</strong> koji izdaje jednokratnu karticu ili token dobija iznos, prodavnicu i referencu kupovine. Broj vaše kartice ostaje kod vaše banke, novčanika ili kartičnog računa. KIFF ga nikada ne dobija.</li>
@@ -239,6 +240,9 @@ templ privacyRetentionSR() {
 			</li>
 			<li>
 				<strong>Zapisi API ključeva</strong> — do brisanja naloga, uključujući i posle opoziva ključa. Ključ koji pripada vezi za prijavu agenta briše se zajedno sa tom vezom, 30 dana pošto se završi.
+			</li>
+			<li>
+				<strong>Nacrti Carda</strong> — do brisanja naloga, potpisani ili ne, uključujući nekoliko reči koje ograničenje u njima citira iz onoga što je napisano Coachu. Nacrt koji niko ne potpiše ne može se koristiti posle 24 sata.
 			</li>
 			<li>
 				<strong>Kolačići sesije</strong> — do isteka (podrazumevano 24 sata) ili dok se ne odjavite.
@@ -425,7 +429,7 @@ templ privacyContactSR() {
 		<hr/>
 
 		<p class="legal-footnote">
-			<strong>Verzija dokumenta:</strong> v0.1.<br/> <strong>Poslednje ažuriranje:</strong> 16. decembar 2026.
+			<strong>Verzija dokumenta:</strong> v0.1.<br/> <strong>Poslednje ažuriranje:</strong> 24. decembar 2026.
 		</p>
 	</section>
 }

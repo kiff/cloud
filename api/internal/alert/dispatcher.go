@@ -53,6 +53,7 @@ type webhookPayload struct {
 	Connection    *Connection  `json:"connection,omitempty"`
 	Handoff       *Handoff     `json:"handoff,omitempty"`
 	Session       *Session     `json:"session,omitempty"`
+	Member        *Member      `json:"member,omitempty"`
 	Ask           *Ask         `json:"ask,omitempty"`
 	DecidedAt     time.Time    `json:"decided_at"`
 	EventID       string       `json:"event_id"`
@@ -314,6 +315,10 @@ func (d *Dispatcher) buildPayload(ev Event) webhookPayload {
 		s := *ev.Session
 		p.Session = &s
 	}
+	if ev.Member != nil {
+		m := *ev.Member
+		p.Member = &m
+	}
 	if ev.Ask != nil {
 		a := *ev.Ask
 		p.Ask = &a
@@ -333,6 +338,8 @@ func (d *Dispatcher) buildPayload(ev Event) webhookPayload {
 		p.Type = "kiff.ask.waiting"
 	case AskEnded:
 		p.Type = "kiff.ask.ended"
+	case MemberJoined:
+		p.Type = "kiff.member.joined"
 	}
 	return p
 }

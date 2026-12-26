@@ -208,6 +208,8 @@ func (h *DashboardHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /cards/{id}/test", h.sendCardTest)
 	mux.HandleFunc("POST /cards/{id}/warnings", h.cardWarningSettings)
 	mux.HandleFunc("GET /cards/{id}/warnings", h.cardSheet("warnings"))
+	mux.HandleFunc("GET /cards/{id}/buying", h.cardSheet("buying"))
+	mux.HandleFunc("POST /cards/{id}/buying", h.stopCardBuying)
 	mux.HandleFunc("POST /cards/{id}/approvers", h.connectApprover)
 	mux.HandleFunc("POST /cards/{id}/approvers/{grant}/revoke", h.revokeCardApprover)
 	mux.HandleFunc("POST /cards/{id}/key", h.createCardAgentKey)

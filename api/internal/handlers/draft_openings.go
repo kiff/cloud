@@ -94,7 +94,7 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 	for i := range body.Grants {
 		g := &body.Grants[i]
 		tc, ok := classes[g.Action]
-		if len(g.Opens) > 0 || !ok || tc.Conditioned || tc.Unknown || tc.Class != mandate.ClassIrreversible {
+		if len(g.Opens) > 0 || !ok || tc.Conditioned || tc.Unknown || tc.Class != mandate.ClassIrreversible || tc.About() != "" {
 			continue
 		}
 		if len(tc.Opens) == 0 {
@@ -140,6 +140,9 @@ func isUnproved(unproved map[string]bool, action string) bool {
 type cardTools struct {
 	unproved map[string]bool
 	amounts  map[string]string
+	// unpaid says that KIFF doesn't pay what a Card of the account decides by itself in a currency. Nil where the Card at hand
+	// can't say that it buys alone (prepareCard).
+	unpaid func(currency string) bool
 }
 
 // toolsOf is cardTools from the account's classes, read or not: unread, every
@@ -210,14 +213,15 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 // openingsDigest is what KIFF filled into before to make after: each filled
 // grant's Card id, action and openings (class, argument, value), in the
 // body's own order, then each Card KIFF added its safety ceiling to
-// (guarded, by index), with the ceiling itself, hashed. The preview answers
+// (guarded, by index), with the ceiling itself, then each new Card it wrote
+// how long a question waits on (waited), with the wait, hashed. The preview answers
 // it, and a submit carries it back in its signed body
 // (agentDraftBody.OpeningsDigest), so what KIFF adds to the Cards signed is
 // what the owner read. Nothing filled is the digest of nothing, never absent.
 //
 // Each line is one JSON array, so no field can spell another line: a
 // draft's argument or value may carry any byte, a newline included.
-func openingsDigest(before, after []json.RawMessage, guarded []int) string {
+func openingsDigest(before, after []json.RawMessage, guarded []int, waited ...int) string {
 	var b bytes.Buffer
 	line := func(fields ...any) {
 		l, _ := json.Marshal(fields)
@@ -241,15 +245,21 @@ func openingsDigest(before, after []json.RawMessage, guarded []int) string {
 			}
 		}
 	}
-	for _, i := range guarded {
+	id := func(i int) string {
 		var c struct {
 			ID string `json:"id"`
 		}
 		if i < len(after) {
 			_ = json.Unmarshal(after[i], &c)
 		}
+		return c.ID
+	}
+	for _, i := range waited {
+		line("wait", i, id(i), mandate.DefaultHoldExpiry.String())
+	}
+	for _, i := range guarded {
 		g := mandate.KIFFGuard()
-		line("guard", i, c.ID, string(g.Quantity.Kind), g.Limit, string(g.Window), string(g.Origin))
+		line("guard", i, id(i), string(g.Quantity.Kind), g.Limit, string(g.Window), string(g.Origin))
 	}
 	sum := sha256.Sum256(b.Bytes())
 	return "sha256:" + hex.EncodeToString(sum[:])

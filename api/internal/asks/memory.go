@@ -12,11 +12,13 @@ type MemoryStore struct {
 	mu     sync.Mutex
 	asks   map[string]Ask
 	lifted map[string]time.Time // tenant/computer → the last pause lifted
+	yes    map[string]Ask       // tenant/computer → the last yes of a phone it had moved to
+	slips  map[string][]byte    // ask → the hash of its slip, while its act runs
 }
 
 // NewMemoryStore returns an empty store.
 func NewMemoryStore() *MemoryStore {
-	return &MemoryStore{asks: map[string]Ask{}, lifted: map[string]time.Time{}}
+	return &MemoryStore{asks: map[string]Ask{}, lifted: map[string]time.Time{}, yes: map[string]Ask{}, slips: map[string][]byte{}}
 }
 
 // end leaves a open as status, at at, with its body deleted. Under mu.
@@ -53,6 +55,31 @@ func (s *MemoryStore) paused(tenant, computer string) bool {
 	return pausedBy(misses)
 }
 
+// unpaired is whether a person's computers nobody paired may ask now. Under mu.
+func (s *MemoryStore) unpaired(tenant, subject string, now time.Time) error {
+	since := s.lifted[tenant+"/"+UnpairedPause(subject)]
+	var theirs []Ask
+	for _, a := range s.asks {
+		if a.Tenant != tenant || a.Subject != subject || !a.counted() {
+			continue
+		}
+		if a.Pending() {
+			return ErrOpen
+		}
+		if a.Status == StatusDone && a.EndedAt != nil && a.EndedAt.After(since) {
+			since = *a.EndedAt
+		}
+		theirs = append(theirs, a)
+	}
+	var misses []time.Time
+	for _, a := range theirs {
+		if a.Missed() && a.EndedAt != nil && a.EndedAt.After(since) {
+			misses = append(misses, *a.EndedAt)
+		}
+	}
+	return unpairedHeld(misses, now)
+}
+
 func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -62,7 +89,11 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 			return ErrOpen
 		}
 	}
-	if s.paused(a.Tenant, a.Computer) {
+	if a.counted() {
+		if err := s.unpaired(a.Tenant, a.Subject, now); err != nil {
+			return err
+		}
+	} else if s.paused(a.Tenant, a.Computer) {
 		return ErrPaused
 	}
 	var stales []time.Time
@@ -73,6 +104,20 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 	}
 	if staleCapped(stales, now) {
 		return ErrStaleCapped
+	}
+	if a.Rests > 0 {
+		var missed time.Time
+		for _, o := range s.asks {
+			if o.sameThing(a) && o.Pending() {
+				return ErrOpenElsewhere
+			}
+			if o.same(a) && o.Computer == a.Computer && o.Missed() && o.EndedAt != nil && o.EndedAt.After(missed) {
+				missed = *o.EndedAt
+			}
+		}
+		if until := missed.Add(a.Rests); now.Before(until) {
+			return &WaitError{Until: until.UTC(), Same: true}
+		}
 	}
 	a.Status, a.EndedAt = StatusOpen, nil
 	s.asks[a.ID] = copyAsk(a)
@@ -143,7 +188,46 @@ func (s *MemoryStore) Close(_ context.Context, id, phone, method, path, bodySHA2
 	if !a.Pending() || a.Method != method || a.Path != path || a.BodySHA256 != bodySHA256 {
 		return copyAsk(a), false, nil
 	}
-	return s.end(a, StatusDone, now), true, nil
+	a = s.end(a, StatusDone, now)
+	if a.Moved {
+		s.yes[a.Tenant+"/"+a.Computer] = a
+	}
+	return a, true, nil
+}
+
+func (s *MemoryStore) Acting(_ context.Context, id, service string, slipSum []byte) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a, ok := s.asks[id]
+	if !ok || a.Status != StatusDone || a.Service != service || a.CameTo != "" {
+		return false, nil
+	}
+	a.CameTo = CameToActing
+	s.asks[id], s.slips[id] = a, slipSum
+	return true, nil
+}
+
+func (s *MemoryStore) CameTo(_ context.Context, id, tenant, service string, slipSum []byte, cameTo string, now time.Time) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a, ok := s.asks[id]
+	if !ok || a.Tenant != tenant || a.Service != service || a.CameToAt(now) != CameToActing || !sameSlip(s.slips[id], slipSum) {
+		return false, nil
+	}
+	a.CameTo = cameTo
+	s.asks[id] = a
+	delete(s.slips, id)
+	return true, nil
+}
+
+func (s *MemoryStore) AnsweredBy(_ context.Context, tenant, computer string) (string, time.Time, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a, ok := s.yes[tenant+"/"+computer]
+	if !ok {
+		return "", time.Time{}, ErrNotFound
+	}
+	return a.Phone, *a.EndedAt, nil
 }
 
 func (s *MemoryStore) EndFor(_ context.Context, tenant, device string, now time.Time) (int, error) {
@@ -164,6 +248,9 @@ func (s *MemoryStore) Paused(_ context.Context, tenant, computer string, now tim
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.expire(now)
+	if subject, ok := unpairedSubject(computer); ok {
+		return s.unpaired(tenant, subject, now) == ErrPaused, nil
+	}
 	return s.paused(tenant, computer), nil
 }
 

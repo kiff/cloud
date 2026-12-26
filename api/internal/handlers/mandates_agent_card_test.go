@@ -813,3 +813,38 @@ func TestCardsListCarriesUnitsAndUse(t *testing.T) {
 		t.Errorf("agent key lists %+v, want only its own Card", got)
 	}
 }
+
+// Invariant: a taf reads that it keeps its own list with no Card, and no other agent does
+// Category: authority
+// Attack: an agent of the account's own is told the list tools need no Card, so the gateway offers them
+// Refused: only a taf's own_list is true, read by itself or by Setup
+func TestATafReadsThatItsListNeedsNoCard(t *testing.T) {
+	reg := agents.NewMemoryStore()
+	for id, kind := range map[string]string{"rae": agents.KindTaf, "mine": ""} {
+		if err := reg.Create(t.Context(), agents.Agent{TenantID: "t1", ID: id, Kind: kind, CreatedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mux := http.NewServeMux()
+	NewMandatesHandler(mandate.NewMemoryStore(), nil, WithMandatesAgents(reg)).Register(mux)
+	setup := agentKey("setup", "")
+	setup.Roles = []string{auth.RoleSetupReader}
+	for _, row := range []struct {
+		key  auth.Identity
+		path string
+		want bool
+	}{
+		{agentKey("rae", ""), "/v1/me/card", true},
+		{agentKey("mine", ""), "/v1/me/card", false},
+		{setup, "/v1/me/card?agent=rae", true},
+		{setup, "/v1/me/card?agent=mine", false},
+	} {
+		rr := do(t, mux, row.key, http.MethodGet, row.path, nil)
+		var out struct {
+			OwnList bool `json:"own_list"`
+		}
+		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK || out.OwnList != row.want {
+			t.Errorf("%s at %s reads own_list %v (%d %s), want %v", row.key.AgentID, row.path, out.OwnList, rr.Code, rr.Body, row.want)
+		}
+	}
+}

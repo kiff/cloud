@@ -25,7 +25,7 @@ func TestAgentDraftSaysItsCardsLines(t *testing.T) {
 		t.Fatalf("submit: %d %v", code, d)
 	}
 	// A new Card holds for the owner past its limits: each line says it asks.
-	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, then it asks you", "20 calls a day, then it asks you"}
+	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, UTC, then it asks you", "20 calls a day, UTC, then it asks you", "If you don't answer within 10 minutes, nothing is done."}
 	check := func(where string, v map[string]any) {
 		t.Helper()
 		if v["card_title"] != "Stripe refunds' Card" {
@@ -50,13 +50,15 @@ func TestAgentDraftSaysItsCardsLines(t *testing.T) {
 	check("read", got)
 }
 
-// KIFF's safety ceiling on a drafted Card is never one of its lines (no call
-// counts shown), and its origin stays on the Card's terms the owner signs,
-// so it's still enforced and still KIFF's.
-func TestAgentDraftNeverSaysKIFFsSafetyCeiling(t *testing.T) {
-	r := newDraftRig(t, WithMandatesToolTitles(fakeTitles{"refund": "Refund a payment"}))
+// KIFF's safety ceiling on a drafted Card is said in words, never as a count
+// (no call counts shown, d-2026-12-09-owner-protect-job; a stop the person
+// never set is still said, d-2026-12-05-send-words-shown), and its origin
+// stays on the Card's terms the owner signs, so it's still enforced and
+// still KIFF's.
+func TestAgentDraftSaysKIFFsSafetyStopInWords(t *testing.T) {
+	r := newDraftRig(t, WithMandatesToolTitles(classedTools{"refund": {Class: "read", Known: true, HandsOutRead: true}}))
 	c := card("rae-refund", "rae")
-	c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"})
+	c["aggregates"] = []map[string]any{{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"}}
 	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Stripe refunds", "cards": []any{c}})
 	if code != http.StatusCreated {
 		t.Fatalf("submit: %d %v", code, d)
@@ -66,7 +68,7 @@ func TestAgentDraftNeverSaysKIFFsSafetyCeiling(t *testing.T) {
 	for _, l := range shown["lines"].([]any) {
 		got = append(got, l.(string))
 	}
-	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, then it asks you"}
+	want := []string{"refund: up to €150 each; more asks you first", words.Of(words.EN).KiffStopAsks, "If you don't answer within 10 minutes, nothing is done."}
 	if !slices.Equal(got, want) {
 		t.Errorf("lines = %q, want %q", got, want)
 	}
@@ -76,32 +78,32 @@ func TestAgentDraftNeverSaysKIFFsSafetyCeiling(t *testing.T) {
 	}
 	// A guard that isn't KIFF's figure is refused: a draft can't mark its own count as KIFF's.
 	c = card("rae-refund", "rae")
-	c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 200, "window": "calendar_day", "origin": "guard"})
+	c["aggregates"] = []map[string]any{{"quantity": "count", "limit": 200, "window": "calendar_day", "origin": "guard"}}
 	if code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Stripe refunds", "cards": []any{c}}); code != http.StatusBadRequest {
 		t.Fatalf("a guard of 200: %d %v", code, d)
 	}
 }
 
 // Two grants that read alike, on two Cards the owner confirms together, each
-// add their action in words; the terms a Card has now read on their own.
+// add their action in words, and so do the terms a Card has now.
 func TestCardLinesTellAlikeToolsApart(t *testing.T) {
 	a := map[string]any{"grants": []any{map[string]any{"action": "refund", "title": "Write Stripe API data",
 		"per_action_max": []any{map[string]any{"quantity": "sum(amount)", "max": float64(4000), "unit": "USD", "scale": 2}}}},
 		"current": map[string]any{"grants": []any{map[string]any{"action": "refund", "title": "Write Stripe API data"}}}}
 	b := map[string]any{"grants": []any{map[string]any{"action": "x9k2ab_capture", "title": "Write Stripe API data"}},
 		"aggregates": []any{map[string]any{"quantity": "count", "limit": float64(1), "window": "calendar_day"}}}
-	withLines([]map[string]any{a, b}, cardTools{}, wordsIn(langEN))
+	withLines([]map[string]any{a, b}, cardTools{}, false, wordsIn(langEN))
 	if got := a["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · refund: up to $40 each; more is refused"}) {
 		t.Errorf("first: %q", got)
 	}
-	if got := b["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · capture", "1 call a day, then calls are refused"}) {
+	if got := b["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · capture", "Write Stripe API data · capture: 1 call a day, UTC, then calls are refused"}) {
 		t.Errorf("second: %q", got)
 	}
-	if got := a["current"].(map[string]any)["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data"}) {
+	if got := a["current"].(map[string]any)["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · refund"}) {
 		t.Errorf("now: %q", got)
 	}
-	if cardTitle("", wordsIn(langEN)) != "The taf's Card" || cardTitle("Rae", wordsIn(langEN)) != "Rae's Card" {
-		t.Errorf("titles: %q, %q", cardTitle("", wordsIn(langEN)), cardTitle("Rae", wordsIn(langEN)))
+	if cardTitle("", "", wordsIn(langEN)) != "The taf's Card" || cardTitle("Rae", "", wordsIn(langEN)) != "Rae's Card" {
+		t.Errorf("titles: %q, %q", cardTitle("", "", wordsIn(langEN)), cardTitle("Rae", "", wordsIn(langEN)))
 	}
 }
 
@@ -113,7 +115,7 @@ func TestCardLinesShowAGrantsScope(t *testing.T) {
 		"resources": map[string]any{"parameter": "to", "values": []any{"sandbox-operator@desk.example"}}}},
 		"current": map[string]any{"grants": []any{map[string]any{"action": "door_send_x1", "title": "Send an email",
 			"resources": map[string]any{"parameter": "to", "values": []string{"a@x.example", "b@y.example"}}}}}}
-	withLines([]map[string]any{body}, cardTools{}, wordsIn(langEN))
+	withLines([]map[string]any{body}, cardTools{}, false, wordsIn(langEN))
 	if got := body["lines"].([]string); !slices.Equal(got, []string{"Send an email · only to: sandbox-operator@desk.example"}) {
 		t.Errorf("draft: %q", got)
 	}
@@ -270,5 +272,26 @@ func TestADraftKIFFCantWordIsRefusedAtSubmit(t *testing.T) {
 	}
 	if why := unworded(json.RawMessage(`[1, 2]`)); !strings.Contains(why, "can't read this Card") {
 		t.Fatalf("a Card that isn't an object: %q", why)
+	}
+}
+
+// A total that a draft leaves as it is reads the same on the Card in force and on the draft's, or its person sees a change
+// where there's none.
+func TestAnUnchangedTotalReadsTheSameBeforeAndAfter(t *testing.T) {
+	terms := func() map[string]any {
+		return map[string]any{"grants": []any{map[string]any{"action": "refund", "title": "Refund"}}, "aggregates": []any{map[string]any{"quantity": "count", "limit": float64(3), "window": "calendar_day"}}}
+	}
+	changed, beside := terms(), map[string]any{"grants": []any{map[string]any{"action": "add_note", "title": "Add a note"}}}
+	changed["current"] = terms()
+	withLines([]map[string]any{changed, beside}, cardTools{}, false, wordsIn(langEN))
+	want := []string{"Refund", "Refund: 3 calls a day, UTC, then calls are refused"}
+	if now, was := changed["lines"].([]string), changed["current"].(map[string]any)["lines"].([]string); !slices.Equal(now, want) || !slices.Equal(was, want) {
+		t.Errorf("now %q, was %q", now, was)
+	}
+	// So where the tool beside it has the same name, and each says its action too.
+	alike := map[string]any{"grants": []any{map[string]any{"action": "shop_b_refund", "title": "Refund"}}}
+	withLines([]map[string]any{changed, alike}, cardTools{}, false, wordsIn(langEN))
+	if now, was := changed["lines"].([]string), changed["current"].(map[string]any)["lines"].([]string); !slices.Equal(now, was) || now[0] == "Refund" {
+		t.Errorf("beside one of its name, now %q, was %q", now, was)
 	}
 }

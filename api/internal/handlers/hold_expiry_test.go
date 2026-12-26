@@ -41,15 +41,15 @@ func TestIssueHoldExpiry(t *testing.T) {
 		return b
 	}
 	if rr := do(t, mux, owner(), http.MethodPost, "/v1/me/mandates", body("")); rr.Code != http.StatusCreated ||
-		!strings.Contains(rr.Body.String(), `"hold_expiry_seconds":600`) {
+		!strings.Contains(rr.Body.String(), `"hold_expiry_seconds":86400`) {
 		t.Fatalf("new card: %d %s", rr.Code, rr.Body.String())
 	}
-	if rr := do(t, mux, owner(), http.MethodPost, "/v1/me/mandates", body("24h")); rr.Code != http.StatusCreated ||
-		!strings.Contains(rr.Body.String(), `"hold_expiry_seconds":86400`) {
-		t.Fatalf("24h: %d %s", rr.Code, rr.Body.String())
+	if rr := do(t, mux, owner(), http.MethodPost, "/v1/me/mandates", body("3h")); rr.Code != http.StatusCreated ||
+		!strings.Contains(rr.Body.String(), `"hold_expiry_seconds":10800`) {
+		t.Fatalf("3h: %d %s", rr.Code, rr.Body.String())
 	}
 	if rr := do(t, mux, owner(), http.MethodPost, "/v1/me/mandates", body("")); rr.Code != http.StatusCreated ||
-		!strings.Contains(rr.Body.String(), `"hold_expiry_seconds":86400`) {
+		!strings.Contains(rr.Body.String(), `"hold_expiry_seconds":10800`) {
 		t.Fatalf("a reissue without hold_expiry reset it: %d %s", rr.Code, rr.Body.String())
 	}
 	for _, bad := range []string{"10", "30s", "8d", "200h", "soon"} {

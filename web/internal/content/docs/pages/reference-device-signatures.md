@@ -211,7 +211,11 @@ more, with `{"nonce", "pub", "proof"}`: `proof` is its device key's
 signature over `kiff.pair.claim.v1`, the nonce and the SHA-256 of `pub`.
 It answers `authorization_pending`, `slow_down`, `expired_token` or
 `invalid_proof`, then, once, a session bound to the keys the phone
-approved, with its `device_id`. For an already-paired computer, a claim
+approved, with its `device_id`. KIFF takes the phone's yes until the code's
+expiry, and the computer can claim it for a minute from that yes even when the
+code has run out meanwhile, so go on asking for a few seconds past the expiry.
+KIFF doesn't know a code before a phone approves it: one nobody approved goes on
+answering `authorization_pending`, and the computer ends it itself. For an already-paired computer, a claim
 proving its key answers `409 already_paired`, with no new session: the
 computer goes on as the device it is.
 
@@ -242,9 +246,36 @@ view_only`, as a view device's does, and it never takes an approval key.
 Any paired computer, whatever its approval mode, may ask the phone whose
 approval paired it: a computer with a security key or a passkey that can't
 use it right now asks too. The phone asked is the pairing's approver, when
-that device is a phone of the same person, still on the account. A computer
-paired by another computer, or whose phone was removed, gets `403
-no_phone_to_ask`.
+that device is a phone of the same person, still on the account. Once it's
+removed or signed out, the computer asks another phone of the same person, by
+the rule for a computer that no phone paired (below), and that phone says which
+computer asks. Its first yes makes it the computer's phone. A new pairing
+chooses again. Where the approver's sign-in ran out by its time, the computer
+stays with it and gets `403 no_phone_to_ask` with `phone_name`: its person signs
+in again there. Where somebody signed that phone out, and the person has no other
+that can answer, `phone_name` says which one it was, beside `go_on: add_phone`: to
+sign in again there is the shorter way. A phone that was removed is never named, nor
+is another person's. A computer paired by another computer, or whose person has no
+phone that can answer, gets `403 no_phone_to_ask`.
+
+**What a refusal says about going on.** To a device's session, KIFF's `403` for want of
+a signature (`view_only`, `approval_key_required`, `critical_key_required`,
+`signature_required`) carries `go_on`, whichever route refused:
+
+| `go_on` | The act |
+|---|---|
+| `sign` | is signed by this device |
+| `ask` | is asked of the person's phone: `POST /v1/me/asks` |
+| `add_phone` | needs a phone that approves, and they have none this computer can ask. `403 no_phone_to_ask` carries it too |
+| `not_yet` | may be asked, and the app on their phone doesn't show it yet: it's done on the phone |
+| `on_phone` | is never asked for from a computer: it's done on the phone |
+
+A device that can't approve, whose own signature was taken and whose request is still refused,
+isn't told `sign` again.
+
+An app reads `go_on` and keeps no list of its own. With no `go_on`, KIFF couldn't tell, and
+the app says only that the act didn't go through. An ask can still be refused for what its
+body says, `400 not_askable`.
 
 - `POST /v1/me/asks`, signed by its device key, with `{"method", "url",
   "body"}` and an optional earlier `until`, answers `201 {"id", "status":
@@ -269,7 +300,7 @@ no_phone_to_ask`.
   again an hour after that first one), and `403 view_only` for any other
   session.
   The phone learns which computer is paused from its devices read (`GET /v1/me/devices`):
-  each computer that asks through this phone carries `ask_paused` (`true` or `false`),
+  each computer that asks this phone now carries `ask_paused` (`true` or `false`),
   from the same pause, so the phone offers the lift exactly where it would be taken. No
   other device's read carries it, and a pause KIFF can't read leaves it off.
 - **Approving a Coach connection** (planque's `POST
@@ -304,9 +335,11 @@ no_phone_to_ask`.
   is asked with an empty `body`, `""`: the phone reads the held call itself
   and signs its own answer over KIFF's record of it. The ask is taken only
   when the held call is the account's, still held, and can be approved once.
-  A purchase, a sealed fill and Coach's install are answered on the phone
-  itself, over what it shows, so they are never askable, and neither is a
-  held call KIFF can't check. Changing the Card, allowing a draft and
+  A purchase and a sealed fill are answered on the phone itself, over what
+  it shows, so they are never askable, and neither is a held call KIFF can't
+  check. A held version of an agent is asked only of a phone that says it
+  shows one (`says=held_version` on its read of its asks), and the phone's
+  confirm of the version's draft, naming the held call, answers the ask too. Changing the Card, allowing a draft and
   reading the held call are never askable.
 - **Coach's tools batch** is asked only as the account's control server's
   tools: every connection `control: true`, and no key named twice anywhere
@@ -314,6 +347,51 @@ no_phone_to_ask`.
   shown one that connects another server. The phone sends the batch to the
   gateway with `Kiff-Ask`, and Coach's draft after it under the same
   signature, as its own act, drawn from its own read of the step.
+- **A computer signed in through the browser,** which no phone paired, asks
+  its person's own phone: the same person's, on the same account, not
+  removed, signed in, holding an approval key: of several, the one on the account
+  the longest. Only a phone whose app
+  says who asks: it reads its asks with
+  `GET /v1/me/asks?for=me&says=who_asks`, and one that reads them without it
+  isn't asked by such a computer. With no such phone the ask is
+  `403 no_phone_to_ask`. The phone reads `unpaired: {since}` on that ask, with
+  `computer_name`: KIFF's own record of the sign-in, never the ask's words.
+  An ask that moved to another phone has it too. "This wasn't me" is the
+  decline with `{"reason": "not_me"}`: the ask is
+  declined, that computer is removed and its sessions end, and the answer
+  carries `signed_out: true` only when they did. A computer's ask to the phone
+  that paired it has neither: remove that computer in Devices.
+- A paired computer's misses count by themselves, whichever phone it asks. The
+  misses of a person's unpaired computers on an account count together, a
+  new computer's with the others. After one they wait a minute, after two in
+  a row ten (`429 asks_wait`, with `retry_at`), and the third pauses them
+  (`403 asks_paused`) until the phone they ask lifts it. One of their asks the
+  phone signs starts the count again, and time never does. One such ask is
+  open at a time.
+- **Resuming, and "No" to "Did this happen?",** are asked only of a phone whose app
+  says that it shows them, as it reads its asks: `says=resume` for `POST
+  /v1/agents/{id}/resume` and `POST /v1/resume`, each with no body, and
+  `says=did_happen` for `POST /v1/me/did-this-happen/{proposal}` with exactly
+  `{"answer":"no"}`. KIFF keeps what the phone's last read said. A phone that didn't
+  say it isn't asked: `400 not_askable` with `go_on: "not_yet"`.
+- **Removing a taf for good, and sending the reply that one of its cases
+  holds,** are tafs cloud's, and asked the same way: `says=remove_taf` for
+  `DELETE /v1/tafs/{taf}` with no body, and `says=case_send` for `POST
+  /v1/tafs/{taf}/cases/{case}/actions` with exactly
+  `{"action":"send","reply_sha256":"<hex>"}`, the hash of the reply as it
+  would go out, recipients included. A hash and no text: the phone reads the
+  reply itself, and shows no words of the computer's. Of each such thing one
+  ask is open at a time, whichever computer asks (`409 ask_open`). After one
+  that was declined, taken back or ran out, that computer can't ask for the
+  same again for ten minutes (`429 asks_wait`, with `retry_at`); a reply that
+  changed since is another question.
+- An act that no computer asks its phone for is `400 not_askable` too, and
+  `go_on` says how it's done: `sign` with this computer's own key, `on_phone`,
+  or `add_phone` when there's none. An act of tafs cloud's or the gateway's
+  that isn't askable is `on_phone`. One KIFF doesn't know has no `go_on`.
+- **Confirming a draft** is asked only while the draft waits, at the version
+  the body names, and by somebody who may confirm it: they manage Cards, and
+  an editor only a taf they made. Any other is `400 not_askable`.
 - An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`,
   with the ask's id and its `expires_at`, never its request), and hears
   again only if the computer cancels it (`ask_ended`). It reads it with `GET /v1/me/asks?for=me`: the request, its
@@ -335,8 +413,11 @@ no_phone_to_ask`.
   <id>`. KIFF closes the ask as `done` when the method, path and body are
   the ask's, and answers `Kiff-Ask-Status: done`. An approve-once closes it
   when its approval key approves the held call the ask names, since the
-  answer's body is the phone's own signature. A different request runs
-  as the phone's own act and answers `changed`, and the ask stays open. A
+  answer's body is the phone's own signature. A draft's confirm may have
+  `coach` added to the asked body, and nothing else changed. A different
+  request that names an ask still open never runs: `409 ask_other_request`,
+  and the ask stays open. Once the ask has ended, it runs as the phone's own
+  act and answers `changed`. A
   service that checks a signature here (tafs cloud, the gateway) passes the
   header on as `ask`, and the answer carries `ask`. The ask closes only under
   the service the request's route belongs to. `done` means signed, not ran.

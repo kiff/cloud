@@ -156,6 +156,11 @@ type DeveloperSessionStore interface {
 	// non-expired sessions, newest first.
 	ListActiveForSubject(ctx context.Context, subject string, now time.Time) ([]DeveloperSession, error)
 
+	// DeviceSignedOut reports whether device's newest session was ended
+	// before its time, by its person or for them. False for one that ran
+	// out, and with none kept.
+	DeviceSignedOut(ctx context.Context, device string) (bool, error)
+
 	// RevokeAllForSubject revokes every active session for a subject —
 	// the "log out everywhere" shape (`kiff auth logout --all`).
 	// Idempotent. Returns the number of sessions revoked.
@@ -545,4 +550,17 @@ func (s *MemoryDeveloperSessionStore) RevokeForDevice(_ context.Context, deviceI
 		}
 	}
 	return nil
+}
+
+// DeviceSignedOut implements DeveloperSessionStore.
+func (s *MemoryDeveloperSessionStore) DeviceSignedOut(_ context.Context, device string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var last DeveloperSession
+	for _, sess := range s.byID {
+		if sess.DeviceID == device && sess.Purpose == "" && (last.ID == "" || sess.CreatedAt.After(last.CreatedAt)) {
+			last = sess
+		}
+	}
+	return last.RevokedAt != nil && last.RevokedAt.Before(last.ExpiresAt), nil
 }

@@ -48,7 +48,7 @@ func TestTheSheetIsInEachEULanguage(t *testing.T) {
 			"PurchasesNotInCountry": {w.PurchasesNotInCountry("ZZ"), en.PurchasesNotInCountry("ZZ")},
 		}
 		for _, n := range []string{"HoldTotalNote", "HoldShowMore", "HoldShowLess", "HoldBuysNow", "HoldNothingUntil",
-			"HoldReasonOutsideLimits", "HoldReasonAsksEachTime", "HoldStatementUnknown", "HoldShipping", "HoldVATIncluded",
+			"HoldReasonOutsideLimits", "HoldReasonAsksEachTime", "HoldReasonAgain", "HoldStatementUnknown", "HoldShipping", "HoldVATIncluded",
 			"HoldVATOnTop", "HoldAnd", "DeliveryElsewhere", "DeliveryUnread", "DeliveryNoAddress", "PurchasesNotForAccount"} {
 			lines[n] = [2]string{reflect.ValueOf(*w).FieldByName(n).String(), reflect.ValueOf(*en).FieldByName(n).String()}
 		}
@@ -110,7 +110,7 @@ func TestTheCardsTermsAreInEachEULanguage(t *testing.T) {
 			}
 		}
 		for _, n := range []int64{1, 2, 3, 5, 11, 21, 102} {
-			for name, got := range map[string]string{"PurchasesADay": w.PurchasesADay(n), "PurchasesAnHour": w.PurchasesAnHour(n), "SafetyCeiling": w.SafetyCeiling(n)} {
+			for name, got := range map[string]string{"PurchasesADay": w.PurchasesADay(n), "PurchasesAnHour": w.PurchasesAnHour(n)} {
 				if !strings.Contains(got, w.Count(n)) || strings.ContainsAny(got, "{}|=") {
 					t.Errorf("%s: %s(%d) reads %q", l, name, n, got)
 				}

@@ -8,6 +8,87 @@
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without GitHub's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "tools": [
+   "GITHUB_ACTIONS_DOWNLOAD_STEP_LOGS_FOR_WORKFLOW_RUN_JOB",
+   "GITHUB_ACTIONS_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
+   "GITHUB_API_ROOT",
+   "GITHUB_CHECK_FOLLOWING",
+   "GITHUB_CHECK_IF_GIST_IS_STARRED",
+   "GITHUB_CHECK_IF_PULL_REQUEST_HAS_BEEN_MERGED",
+   "GITHUB_CHECK_IF_PULL_REQUEST_MERGED",
+   "GITHUB_CHECK_IF_USER_CAN_BE_ASSIGNED",
+   "GITHUB_CHECK_IF_USER_CAN_BE_ASSIGNED_TO_ISSUE",
+   "GITHUB_CHECK_IF_USER_FOLLOWS_ANOTHER_USER",
+   "GITHUB_CHECK_IF_USER_IS_BLOCKED_BY_AUTHENTICATED_USER",
+   "GITHUB_CHECK_IF_USER_IS_BLOCKED_BY_ORGANIZATION",
+   "GITHUB_CHECK_IF_USER_IS_REPOSITORY_COLLABORATOR",
+   "GITHUB_CHECK_ORGANIZATION_MEMBERSHIP_FOR_USER",
+   "GITHUB_CHECK_PERSON_FOLLOWED_BY_AUTH_USER",
+   "GITHUB_CHECK_PRIVATE_VULNERABILITY_REPORTING_STATUS",
+   "GITHUB_CHECK_PUBLIC_ORGANIZATION_MEMBERSHIP_FOR_USER",
+   "GITHUB_CHECK_REPOSITORY_STARRED",
+   "GITHUB_CHECK_TEAM_PERMISSIONS_FOR_A_PROJECT",
+   "GITHUB_CHECK_TEAM_PERMISSIONS_FOR_A_REPOSITORY",
+   "GITHUB_COMPARE_TWO_COMMITS",
+   "GITHUB_DOWNLOAD_AN_ARTIFACT",
+   "GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_TAR",
+   "GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_ZIP",
+   "GITHUB_DOWNLOAD_JOB_LOGS_FOR_A_WORKFLOW_RUN",
+   "GITHUB_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
+   "GITHUB_DOWNLOAD_WORKFLOW_RUN_LOGS",
+   "GITHUB_EXPORT_SBOM_FOR_REPO",
+   "GITHUB_GET_AN_ORGANIZATION_ROLE",
+   "GITHUB_GET_AUTHENTICATED_USER_ORGANIZATION_MEMBERSHIP",
+   "GITHUB_GET_A_REPOSITORY_README",
+   "GITHUB_GET_A_REPOSITORY_README_FOR_A_DIRECTORY",
+   "GITHUB_GET_A_TEAM_BY_NAME",
+   "GITHUB_GET_COMMIT_STATUSES",
+   "GITHUB_GET_DEFAULT_WORKFLOW_PERMISSIONS_FOR_AN_ORGANIZATION",
+   "GITHUB_GET_DEFAULT_WORKFLOW_PERMISSIONS_FOR_A_REPOSITORY",
+   "GITHUB_GET_DEPLOYMENT_STATUS",
+   "GITHUB_GET_ENTERPRISE_MEMBER_INVITATION",
+   "GITHUB_GET_GITHUB_ACTIONS_PERMISSIONS_FOR_AN_ORGANIZATION",
+   "GITHUB_GET_GITHUB_ACTIONS_PERMISSIONS_FOR_A_REPOSITORY",
+   "GITHUB_GET_ORGANIZATION_MEMBERSHIP_FOR_USER",
+   "GITHUB_GET_ORGANIZATION_TEAMS",
+   "GITHUB_GET_PROJECT_PERMISSION_FOR_A_USER",
+   "GITHUB_GET_RATE_LIMIT_STATUS_FOR_THE_AUTHENTICATED_USER",
+   "GITHUB_GET_RAW_REPOSITORY_CONTENT",
+   "GITHUB_GET_REPOSITORY_CONTENT",
+   "GITHUB_GET_REPOSITORY_PERMISSIONS_FOR_A_USER",
+   "GITHUB_GET_STATUS_CHECKS_PROTECTION",
+   "GITHUB_GET_TEAMS_WITH_ACCESS_TO_THE_PROTECTED_BRANCH",
+   "GITHUB_GET_TEAM_MEMBERS",
+   "GITHUB_GET_TEAM_MEMBERSHIP_FOR_A_USER",
+   "GITHUB_GET_THE_COMBINED_STATUS_FOR_A_SPECIFIC_REFERENCE",
+   "GITHUB_GET_THE_STATUS_OF_A_GITHUB_PAGES_DEPLOYMENT",
+   "GITHUB_IS_REPOSITORY_STARRED_BY_THE_USER",
+   "GITHUB_LIST_CHILD_TEAMS",
+   "GITHUB_LIST_DEPLOYMENT_STATUSES",
+   "GITHUB_LIST_ORGANIZATION_MEMBERS",
+   "GITHUB_LIST_ORGANIZATION_MEMBERSHIPS_FOR_THE_AUTHENTICATED_U",
+   "GITHUB_LIST_ORGANIZATION_ROLES_FOR_AN_ORGANIZATION",
+   "GITHUB_LIST_ORG_FINE_GRAINED_PERMISSIONS",
+   "GITHUB_LIST_PENDING_TEAM_INVITATIONS",
+   "GITHUB_LIST_PUBLIC_ORGANIZATION_MEMBERS",
+   "GITHUB_LIST_REACTIONS_FOR_A_TEAM_DISCUSSION",
+   "GITHUB_LIST_REACTIONS_FOR_A_TEAM_DISCUSSION_COMMENT",
+   "GITHUB_LIST_REPOSITORY_TEAMS",
+   "GITHUB_LIST_REPO_INVITATIONS_FOR_AUTH_USER",
+   "GITHUB_LIST_STATUS_CHECK_CONTEXTS",
+   "GITHUB_LIST_TEAMS",
+   "GITHUB_LIST_TEAMS_FOR_THE_AUTHENTICATED_USER",
+   "GITHUB_LIST_TEAMS_THAT_ARE_ASSIGNED_TO_AN_ORGANIZATION_ROLE",
+   "GITHUB_LIST_TEAM_MEMBERS",
+   "GITHUB_LIST_TEAM_PROJECTS",
+   "GITHUB_LIST_TEAM_REPOSITORIES",
+   "GITHUB_LIST_USERS_THAT_ARE_ASSIGNED_TO_AN_ORGANIZATION_ROLE",
+   "GITHUB_VERIFY_DEV_CONTAINER_PERMISSIONS_ACCEPTED",
+   "GITHUB_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "GITHUB_CREATE_A_REGISTRATION_TOKEN_FOR_AN_ORGANIZATION",
@@ -54,6 +135,8 @@
   {
    "name": "GITHUB_GET_REPOSITORY_CONTENT",
    "hands_out": "link",
+   "link_in": ["download_url"],
+   "links_kept": ["url", "html_url", "git_url", "_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
@@ -61,6 +144,8 @@
   {
    "name": "GITHUB_GET_A_REPOSITORY_README",
    "hands_out": "link",
+   "link_in": ["download_url"],
+   "links_kept": ["url", "html_url", "git_url", "_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
@@ -68,6 +153,8 @@
   {
    "name": "GITHUB_GET_A_REPOSITORY_README_FOR_A_DIRECTORY",
    "hands_out": "link",
+   "link_in": ["download_url"],
+   "links_kept": ["url", "html_url", "git_url", "_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
@@ -131,6 +218,7 @@
   {
    "name": "GITHUB_DOWNLOAD_AN_ARTIFACT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download an artifact), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -138,6 +226,7 @@
   {
    "name": "GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_TAR",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download a repository archive tar), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -145,6 +234,7 @@
   {
    "name": "GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_ZIP",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download a repository archive zip), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -152,6 +242,7 @@
   {
    "name": "GITHUB_DOWNLOAD_JOB_LOGS_FOR_A_WORKFLOW_RUN",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download job logs for a workflow run), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
@@ -159,6 +250,7 @@
   {
    "name": "GITHUB_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download workflow run attempt logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
@@ -166,6 +258,7 @@
   {
    "name": "GITHUB_DOWNLOAD_WORKFLOW_RUN_LOGS",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download workflow run logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
@@ -229,6 +322,7 @@
   {
    "name": "GITHUB_ACTIONS_DOWNLOAD_STEP_LOGS_FOR_WORKFLOW_RUN_JOB",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (a workflow job step's logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
@@ -236,6 +330,7 @@
   {
    "name": "GITHUB_ACTIONS_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download workflow run attempt logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
@@ -243,6 +338,7 @@
   {
    "name": "GITHUB_GET_RAW_REPOSITORY_CONTENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a repository file's raw content as a downloadable file (the tool's own words), the file its held twin's contents read answers a download_url to, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."

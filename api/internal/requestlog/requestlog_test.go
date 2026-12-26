@@ -62,8 +62,51 @@ func router() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("User-agent: *")) })
-	mux.Handle("/v1/", copying(requestlog.Mark(authed)))
+	// The door: a key it doesn't let in never reaches authed.
+	door := func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Header.Get("X-Key") == "another" {
+				w.WriteHeader(http.StatusForbidden)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+	mux.Handle("/v1/", requestlog.Asked(authed, door(copying(requestlog.Mark(authed)))))
 	return mux
+}
+
+// Invariant: a request turned away at the door says which route it asked for, as its pattern
+// Category: truth of what's said
+// Attack: one of our servers is refused every five minutes for weeks, and each line says "/v1/"; or the line gives the path, with
+// the id of somebody's draft in it
+// Refused: the line names the route's pattern and no id; a served request's line, and one with no such route, say nothing more
+func TestARefusalAtTheDoorSaysWhichRouteItAskedFor(t *testing.T) {
+	var buf bytes.Buffer
+	h := requestlog.Wrap(router(), slog.New(slog.NewJSONHandler(&buf, nil)))
+	for _, c := range []struct{ path, key string }{
+		{"/v1/agent-drafts/drf_01M7J02JSECRETID", "another"}, {"/v1/agent-drafts/drf_01M7J02JSECRETID", ""}, {"/v1/nowhere/drf_01M7J02JSECRETID", "another"},
+	} {
+		req := httptest.NewRequest(http.MethodGet, c.path, nil)
+		req.Header.Set("X-Key", c.key)
+		h.ServeHTTP(httptest.NewRecorder(), req)
+	}
+	if strings.Contains(buf.String(), "SECRETID") {
+		t.Errorf("an id is in the log: %s", buf.String())
+	}
+	got := lines(t, &buf)
+	want := []struct {
+		route string
+		asked any
+	}{{"/v1/", "GET /v1/agent-drafts/{id}"}, {"GET /v1/agent-drafts/{id}", nil}, {"/v1/", nil}}
+	if len(got) != len(want) {
+		t.Fatalf("%d lines: %v", len(got), got)
+	}
+	for i, w := range want {
+		if got[i]["route"] != w.route || got[i]["asked"] != w.asked {
+			t.Errorf("line %d: route %v, asked %v; want %v, %v", i, got[i]["route"], got[i]["asked"], w.route, w.asked)
+		}
+	}
 }
 
 // One line per request: the route as matched, never the path or its id;

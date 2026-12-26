@@ -70,6 +70,12 @@ type Hold struct {
 	Status    string     `json:"status"`
 	ReviewURL string     `json:"review_url,omitempty"`
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	// Title is what people call the held call's tool ("Refund a payment"),
+	// as its connection gives it, so a receiver never shows the action, its
+	// name in KIFF. Never the name its person signed it by, which can hold
+	// an account's name: this may go through a phone maker's push service.
+	// Absent when KIFF knows none, and the receiver then names no tool.
+	Title string `json:"title,omitempty"`
 	// MoneyOut says whether the held call moves money when approved: true
 	// when its operation's owner-approved profile says moves_money, false
 	// when the profile says it does anything else. Absent when KIFF can't
@@ -124,6 +130,12 @@ const ConnectionSignedOut = "connection_signed_out"
 // when it lists it.
 const SessionEnded = "session_ended"
 
+// MemberJoined is sent when somebody comes into an account that already had
+// somebody: an invitation accepted, or a suspended person let back in. The
+// app backend then stops using what one person wrote for themselves alone.
+// Like SessionEnded, a target receives it only when it lists it.
+const MemberJoined = "member_joined"
+
 // AskWaiting is sent when a computer paired by a phone asks it to approve an
 // act (design/add-this-mac.md): the app backend tells that phone, which reads
 // the ask from KIFF with its own session. It carries the ask's id and the
@@ -165,10 +177,10 @@ type Handoff struct {
 // PhoneOutcomesAdded are the outcomes added since phones first registered
 // their targets: at start, KIFF gives them to targets an earlier app
 // registered at an app backend, since a phone registers its target once.
-var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded}
+var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded, MemberJoined}
 
 // optIn are the outcomes a target receives only when it lists them.
-var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded}
+var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded, MemberJoined}
 
 // Connection is the connection an alert is about, on connection_signed_out:
 // planque's grant, the agent it serves, the vendor by its name for people,
@@ -190,6 +202,12 @@ type Session struct {
 	Subject string `json:"subject"`
 	// ExpiresAt is when the ask runs out (RFC 3339), for the phone's alert to go then; empty on an older event.
 	ExpiresAt string `json:"expires_at,omitempty"`
+}
+
+// Member is the person an alert is about, on member_joined, by their
+// sign-in subject. Never their name or email, nor who invited them.
+type Member struct {
+	Subject string `json:"subject"`
 }
 
 // Ask is the ask an alert is about, on ask_waiting: its id, the phone it
@@ -231,6 +249,8 @@ type Event struct {
 	Handoff *Handoff
 	// Session is the session that ended, on session_ended.
 	Session *Session
+	// Member is the person who joined, on member_joined.
+	Member *Member
 	// Ask is the ask waiting, on ask_waiting.
 	Ask       *Ask
 	DecidedAt time.Time

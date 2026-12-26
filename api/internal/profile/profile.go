@@ -108,6 +108,10 @@ type Operation struct {
 	// and a Card set to refuse what's outside it refuses the call. For a
 	// tool whose every call the owner must see (a website's checkout).
 	AskEachCall bool `json:"ask_each_call,omitempty"`
+	// CardMayBuy says of a browser's pay held so that a Card its owner signed may still let one by, up to its figure. It
+	// changes the line they read and nothing else: whether one goes by is the Card's own rule (mandate.PurchaseRule). A
+	// profile signed without it reads as it did.
+	CardMayBuy bool `json:"card_may_buy,omitempty"`
 	// ClaimRelated names a related object the agent is shown what was
 	// already done on: {kind: "refund", path}, the path in the read the
 	// operation's amount lookup makes (a dispute's charge). It shows, and
@@ -459,6 +463,9 @@ func (p Profile) validateOp(o Operation, byTool map[string]Operation) error {
 	}
 	if r := o.ClaimRelated; r != nil && (o.Kind != "write" || r.Kind != "refund" || !pathExpr.MatchString(r.Path)) {
 		return errors.New(`claim_related is {kind: "refund", path} on a write: the dotted path of the related charge in its amount lookup's read`)
+	}
+	if o.CardMayBuy && !p.browserPay(o) {
+		return errors.New("card_may_buy is only on the reviewed browser entry's pay, held for its owner by ask_each_call")
 	}
 	switch o.Kind {
 	case "read":

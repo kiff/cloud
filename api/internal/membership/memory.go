@@ -2,6 +2,8 @@ package membership
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -22,12 +24,15 @@ type memState struct {
 	invites    []Invite
 	governance map[string]Governance
 	audit      []AuditEvent
+	// When a membership last became active in an account that had somebody,
+	// and the last such time its app backend was told of, by membership id.
+	joined, joinTold map[string]time.Time
 }
 
 // NewMemoryStore returns an empty store.
 func NewMemoryStore() *MemoryStore {
 	return &MemoryStore{
-		state:   memState{governance: map[string]Governance{}},
+		state:   memState{governance: map[string]Governance{}, joined: map[string]time.Time{}, joinTold: map[string]time.Time{}},
 		answers: map[string]HoldAnswer{},
 		now:     func() time.Time { return time.Now().UTC() },
 	}
@@ -45,6 +50,8 @@ func (st memState) clone() memState {
 		invites:    append([]Invite(nil), st.invites...),
 		governance: make(map[string]Governance, len(st.governance)),
 		audit:      append([]AuditEvent(nil), st.audit...),
+		joined:     maps.Clone(st.joined),
+		joinTold:   maps.Clone(st.joinTold),
 	}
 	for k, v := range st.governance {
 		c.governance[k] = v
@@ -279,6 +286,9 @@ func (t *memTx) InsertMember(m Member) error {
 	if m.Version == 0 {
 		m.Version = 1
 	}
+	if m.Status == StatusActive && slices.ContainsFunc(t.st.members, func(o Member) bool { return o.TenantID == t.tenant }) {
+		t.st.joined[m.ID] = m.CreatedAt
+	}
 	t.st.members = append(t.st.members, m)
 	return nil
 }
@@ -286,6 +296,9 @@ func (t *memTx) InsertMember(m Member) error {
 func (t *memTx) UpdateMember(m Member) error {
 	for i := range t.st.members {
 		if t.st.members[i].ID == m.ID && t.st.members[i].TenantID == t.tenant {
+			if m.Status == StatusActive && t.st.members[i].Status != StatusActive {
+				t.st.joined[m.ID] = m.UpdatedAt
+			}
 			m.Version = t.st.members[i].Version + 1
 			t.st.members[i] = m
 			return nil

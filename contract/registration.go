@@ -39,8 +39,17 @@ type Registration struct {
 	// AmountLookup names the read that says a call's amount (a dispute's),
 	// for a tool whose calls don't carry one: KIFF reads it, never the agent.
 	AmountLookup *UnitLookup `json:"amount_lookup"`
-	Credential   string      `json:"credential"`
-	Description  string      `json:"description"`
+	// RecipientLookup names the read that says whether a send's recipient
+	// wrote in (RecipientLookup): KIFF reads it at the call, never the agent,
+	// and a Card's opening lets the send run unasked only to someone who did.
+	RecipientLookup *RecipientLookup `json:"recipient_lookup"`
+	// HandOver connects a read's second form: the same read, whose answer comes
+	// with the links and codes that let somebody in, where the read beside it
+	// leaves them out. KIFF asks about each of its calls. A relay's tool only, and
+	// never read_only too: a read-only tool is the setup reader's as well.
+	HandOver    bool   `json:"hand_over"`
+	Credential  string `json:"credential"`
+	Description string `json:"description"`
 	// Title is the name people see. Empty: the vendor's own MCP title, or
 	// its tool's name in words.
 	Title string `json:"title"`
@@ -51,6 +60,11 @@ type Registration struct {
 	// lowercase slug, or empty. Its calls are classed by that app's reviewed
 	// table; an app with no table is classed by the rules.
 	App string `json:"app"`
+	// AppName is App as its people know it ("Google Calendar"), from the
+	// connector's own catalog, never from who asked for the connection. The
+	// lines somebody approves name the app by it. It decides nothing. Kept
+	// only for a relay's tool, as App is.
+	AppName string `json:"app_name,omitempty"`
 	// DestructiveHint is the vendor's own destructiveHint for the tool, as
 	// its connector listed it. It only ever raises the tool's class: at
 	// least irreversible, or delete for a delete. Default false changes
@@ -60,8 +74,26 @@ type Registration struct {
 	// permit: a value at a vendor path, or a marker that takes the permit's
 	// op. Kept only for a relay's tool, as App is.
 	VendorPins []Pin `json:"vendor_pins"`
+	// DraftFixed is the relay's reading, from the vendor's own description,
+	// that the tool creates a draft and leaves nothing to send it
+	// (DraftFixed). It lowers the class of a create the rules otherwise hold
+	// irreversible, on KIFF's own terms (gateway Tool.draftFixed), and
+	// nothing else. Kept only for a relay's tool, as App is.
+	DraftFixed *DraftFixed `json:"draft_fixed"`
+	// VendorArgs says the arguments the tool takes are its vendor's own, each
+	// under the vendor's own name, and that nothing else is sent: its relay
+	// renames none, nests none, and sets none but the FixedArgs. Only then does a
+	// call's own list of arguments say what the vendor gets, and a reviewed row
+	// that reads it lower that call (gateway Tool.sheds). Kept only for a relay's
+	// tool, as App is.
+	VendorArgs bool `json:"vendor_args,omitempty"`
+	// Calls is where the tool's calls go, for one on a person's own key or of an app's own server: KIFF finds its reviewed row by that (VendorCall). Said when
+	// the tool is made and never after, so nothing that a signed Card asks about stops asking. Left out, KIFF knows nothing of the
+	// call. Kept only for a relay's tool, as App is.
+	Calls *VendorCall `json:"calls,omitempty"`
 	// ReadOnly declares the tool only reads; default false keeps the safe
-	// behaviour (identical calls within the window are one).
+	// behaviour (identical calls within the window are one). They're one too
+	// where KIFF knows the call changes something, whatever this says.
 	ReadOnly bool `json:"read_only"`
 	// Mode and Audience choose who holds the downstream credential: sealed
 	// (the default), verify or relay.
@@ -88,6 +120,12 @@ type RelayUpdate struct {
 	DestructiveHint *bool           `json:"destructive_hint"`
 	VendorPins      *[]Pin          `json:"vendor_pins"`
 	FixedArgs       json.RawMessage `json:"fixed_arguments,omitempty"`
+	// AppName is the app's name for people (Connection.AppName). Left out, the
+	// tool's is kept.
+	AppName string `json:"app_name,omitempty"`
+	// VendorArgs is the tool's as registering it says it (Connection.VendorArgs).
+	// Left out, it's false: the tool's arguments then say nothing of what's sent.
+	VendorArgs bool `json:"vendor_args,omitempty"`
 }
 
 // Custody modes.
@@ -116,6 +154,61 @@ type UnitLookup struct {
 	Tool     string `json:"tool"`
 	Argument string `json:"argument"`
 	Path     string `json:"path"`
+}
+
+// RecipientLookup is where a send's recipient is checked at the call: the
+// call's RecipientArg is one address; the read tool Tool, called with it as
+// Argument and with Fixed's values, lists the mailbox's messages at Items, and
+// each message's sender at From, when the mailbox received it at Received
+// (RFC 3339, the mailbox's own time, never a header the sender wrote), and its
+// mail provider's verdict on that sender at Authenticated (true only on a
+// pass). A message counts only when all three say so. Others are the call's
+// other arguments that reach someone (cc, bcc, reply_to): a call that sets any
+// of them is never bound, so no one rides beside the one who wrote in.
+type RecipientLookup struct {
+	RecipientArg  string            `json:"recipient_argument"`
+	Others        []string          `json:"others,omitempty"`
+	Tool          string            `json:"tool"`
+	Argument      string            `json:"argument"`
+	Fixed         map[string]string `json:"fixed,omitempty"`
+	Items         string            `json:"items"`
+	From          string            `json:"from"`
+	Received      string            `json:"received"`
+	Authenticated string            `json:"authenticated"`
+}
+
+// Valid reports what is wrong with l as t's recipient lookup, "" when
+// nothing: t is a write, the read is another tool, and every name and path
+// is one KIFF can read.
+func (l RecipientLookup) Valid(t LookupTool) string {
+	switch {
+	case t.ReadOnly:
+		return "recipient_lookup is for a send: a read reaches no one"
+	case !ValidToolName(l.RecipientArg) || l.RecipientArg == t.AmountArg || l.RecipientArg == t.ResourceArg:
+		return "recipient_lookup.recipient_argument must name the call's argument that takes its one recipient"
+	case !ValidToolName(l.Tool) || l.Tool == t.Name:
+		return "recipient_lookup.tool must name another of the account's tools: a read on the same connection"
+	case !ValidToolName(l.Argument):
+		return "recipient_lookup.argument must name the read's argument that takes the address"
+	}
+	seen := map[string]bool{l.RecipientArg: true}
+	for _, o := range l.Others {
+		if !ValidToolName(o) || seen[o] {
+			return "recipient_lookup.others must name the call's other arguments that reach someone, each once and never the recipient_argument"
+		}
+		seen[o] = true
+	}
+	for k, v := range l.Fixed {
+		if !ValidToolName(k) || k == l.Argument || len(v) > 256 {
+			return "recipient_lookup.fixed must name the read's other arguments, each with a short value"
+		}
+	}
+	for name, p := range map[string]string{"items": l.Items, "from": l.From, "received": l.Received, "authenticated": l.Authenticated} {
+		if _, ok := PathSegments(p); !ok {
+			return "recipient_lookup." + name + " must be a dotted path in the read's result, such as messages"
+		}
+	}
+	return ""
 }
 
 // LookupTool is what a lookup is checked against: the tool it looks up for.
@@ -241,4 +334,16 @@ func pinPath(path string) bool {
 		}
 	}
 	return true
+}
+
+// DraftFixed is a relay's evidence that a create makes a draft and leaves
+// nothing to send it, all read from the vendor's own description by the
+// schema's types alone: the body's one switch is Field, an enum the grant
+// fixes to Value ("draft"); no other boolean or enum, at any depth; no object
+// whose fields the schema doesn't list. DescriptionSHA256 names the
+// description it was read from.
+type DraftFixed struct {
+	Field             string `json:"field"`
+	Value             string `json:"value"`
+	DescriptionSHA256 string `json:"description_sha256"`
 }

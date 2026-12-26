@@ -167,7 +167,9 @@ func applyExternalAnswer(g ApproverGrant, m Mandate, e *Exception, r ExternalRev
 	}
 	switch a.Decision {
 	case "approve":
-		if !e.CanApproveOnce() {
+		// A service's answer isn't the owner's own yes: past a total, a call
+		// still waits for theirs.
+		if !e.CanApproveOnce() || slices.ContainsFunc(e.Breaches, func(b Breach) bool { return b.Outcome == OutcomeLimitReached && !askEachCall(b) }) {
 			return ErrCumulativeApproval
 		}
 		resolve(e, ExceptionApproved, g.Principal, now)

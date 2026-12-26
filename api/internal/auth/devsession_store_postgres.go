@@ -488,3 +488,17 @@ func (s *PostgresDeveloperSessionStore) RevokeForDevice(ctx context.Context, dev
 	}
 	return nil
 }
+
+// DeviceSignedOut implements DeveloperSessionStore.
+func (s *PostgresDeveloperSessionStore) DeviceSignedOut(ctx context.Context, device string) (bool, error) {
+	var out bool
+	err := s.pool.QueryRow(ctx, `SELECT revoked_at IS NOT NULL AND revoked_at < expires_at FROM cloud_meta.developer_sessions
+		WHERE device_id = $1 AND purpose = '' ORDER BY created_at DESC LIMIT 1`, device).Scan(&out)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("read how a device's session ended: %w", err)
+	}
+	return out, nil
+}

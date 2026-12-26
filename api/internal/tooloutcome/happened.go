@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/kiff/cloud/api/internal/profile"
+	"github.com/kiff/cloud/contract"
 )
 
 // Probation: one of the first sent calls of an untried money operation.
@@ -44,6 +45,13 @@ type Unproven struct {
 	// record_url filled with the resource's id; "" when the profile names
 	// none, or the id gives no link.
 	RecordURL string `json:"record_url,omitempty"`
+	// WaitsBy is the agent whose call like it waits for this answer (mandate.Request.LostBefore); "" when none does.
+	WaitsBy string `json:"waits_by,omitempty"`
+	// Uncounted says that no Card counted an amount for it: it's asked about only while a second one waits.
+	Uncounted bool `json:"-"`
+	// WaitsAtApp says that the app keeps the call until its owner approves it there (contract.CodeWaitsAtApp), so its answer
+	// wasn't lost: its Status is Unknown.
+	WaitsAtApp bool `json:"-"`
 	// HasStatusRead: the profile names a read that finds the operation at
 	// the vendor without sending it again.
 	HasStatusRead bool `json:"-"`
@@ -86,40 +94,46 @@ type HappenedAnswer struct {
 // change or removal of the connection never rewords it (connection profiles: a call keeps the profile it was decided under). A call from before that falls back to its profile revision, then to
 // the connection as it is now.
 const unprovenSelect = `SELECT i.key, i.agent_id, i.tool,
-	COALESCE(NULLIF(i.measure->>'title', ''), NULLIF(op->>'title', ''), NULLIF(t.title, ''), i.tool), i.state, COALESCE(i.tool_outcome, ''), d.amount,
+	COALESCE(NULLIF(i.measure->>'title', ''), NULLIF(op->>'title', ''), NULLIF(t.title, ''), i.tool), i.state, COALESCE(i.tool_outcome, ''), COALESCE(d.amount, 0),
 	COALESCE(i.measure->>'unit', op->'amount'->>'unit', t.amount_unit, ''),
 	COALESCE((i.measure->>'scale')::int, (op->'amount'->>'scale')::int, t.amount_scale, 0), i.updated_at,
 	COALESCE(p.profile->>'vendor', ''), i.arguments, op->'resource', COALESCE(op->>'record_url', ''), COALESCE(op ? 'status_read', false),
-	COALESCE(i.measure->>'counterparty', ''), COALESCE(c.checked_by, ''), c.until_at
+	COALESCE(i.measure->>'counterparty', ''), COALESCE(c.checked_by, ''), c.until_at,
+	d.proposal_id IS NULL, w.waits_by, i.state = 'unknown' AND '` + contract.CodeWaitsAtApp + `' = ANY(i.reasons)
 	FROM gateway.invocations i
-	JOIN cloud_meta.mandate_draws d ON d.tenant_id = i.tenant_id AND d.proposal_id = i.key AND d.quantity_key LIKE 'sum(%'
+	LEFT JOIN cloud_meta.mandate_draws d ON d.tenant_id = i.tenant_id AND d.proposal_id = i.key AND d.quantity_key LIKE 'sum(%'
 	LEFT JOIN gateway.tools t ON t.tenant_id = i.tenant_id AND t.name = i.tool
 	LEFT JOIN gateway.profiles p ON p.tenant_id = i.tenant_id AND p.revision = i.profile_revision
 	LEFT JOIN LATERAL (SELECT o FROM jsonb_array_elements(p.profile->'operations') o WHERE o->>'tool' = i.tool LIMIT 1) ops(op) ON true
 	LEFT JOIN cloud_meta.happened_checking c ON c.tenant_id = i.tenant_id AND c.proposal_id = i.key AND c.until_at > $4
+	CROSS JOIN LATERAL (SELECT COALESCE((SELECT e.subject FROM cloud_meta.mandate_exceptions e WHERE e.tenant_id = i.tenant_id AND e.status = 'held'
+	    AND e.request->>'LostBefore' = i.key AND (e.expires_at IS NULL OR e.expires_at > $4) ORDER BY e.created_at DESC LIMIT 1), '') AS waits_by) w
 	WHERE i.tenant_id = $1`
 
 // unprovenRest is the rest of unprovenQuery's filter, after its tenant.
 const unprovenRest = `
 	  AND (i.state = 'unknown' OR (i.state = 'forwarded' AND i.tool_outcome = 'error' AND i.no_effect_evidence IS NULL)
-	       OR (i.state = 'forwarded' AND i.tool_outcome = 'done' AND i.probation))
+	       OR (i.state = 'forwarded' AND i.tool_outcome = 'done' AND i.probation) OR i.key = ANY($5)
+	       OR $3 AND EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key))
 	  AND ($3 OR (NOT EXISTS (SELECT 1 FROM cloud_meta.mandate_effect_releases r WHERE r.tenant_id = d.tenant_id AND r.mandate_id = d.mandate_id
 	      AND r.proposal_id = d.proposal_id AND r.quantity_key = d.quantity_key)
 	  AND NOT EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key)))
 	  AND ($2 = '' OR i.key = $2)
+	  AND (d.proposal_id IS NOT NULL OR i.key = ANY($5) OR i.state = 'unknown' AND w.waits_by <> ''
+	       OR ($3 AND EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key)))
 	ORDER BY i.updated_at DESC
 	LIMIT 100`
 
 // Unproven lists the tenant's unanswered unproven money calls, newest
 // first; proposal, when set, only that one.
 func (p *Postgres) Unproven(ctx context.Context, tenant, proposal string) ([]Unproven, error) {
-	return p.unproven(ctx, tenant, proposal, false)
+	return p.UnprovenAnd(ctx, tenant, proposal, false, nil)
 }
 
 // UnprovenCall is proposal as an unproven money call, answered or not: an
 // answer that was kept and whose effect didn't finish is finished from it.
 func (p *Postgres) UnprovenCall(ctx context.Context, tenant, proposal string) (Unproven, bool, error) {
-	calls, err := p.unproven(ctx, tenant, proposal, true)
+	calls, err := p.UnprovenAnd(ctx, tenant, proposal, true, nil)
 	if err != nil || len(calls) == 0 {
 		return Unproven{}, false, err
 	}
@@ -142,13 +156,18 @@ func unprovenQuery(held bool) string {
 	return unprovenSelect + unprovenRest
 }
 
-func (p *Postgres) unproven(ctx context.Context, tenant, proposal string, answered bool) ([]Unproven, error) {
+// UnprovenAnd is Unproven, or with answered UnprovenCall's own read, and also the calls whose keys another record of theirs says
+// have no known end, whatever the gateway kept of them: a pay's, whose purchase says it.
+func (p *Postgres) UnprovenAnd(ctx context.Context, tenant, proposal string, answered bool, also []string) ([]Unproven, error) {
 	held, err := p.held(ctx)
 	if err != nil {
 		return nil, err
 	}
 	q := unprovenQuery(held)
-	rows, err := p.pool.Query(ctx, q, tenant, proposal, answered, p.clock())
+	if also == nil {
+		also = []string{}
+	}
+	rows, err := p.pool.Query(ctx, q, tenant, proposal, answered, p.clock(), also)
 	if err != nil {
 		return nil, err
 	}
@@ -161,7 +180,7 @@ func (p *Postgres) unproven(ctx context.Context, tenant, proposal string, answer
 		var args, resource []byte
 		var until *time.Time
 		if err := rows.Scan(&u.Proposal, &u.Agent, &u.Tool, &u.Title, &state, &outcome, &u.Amount, &u.Unit, &u.Scale, &u.At,
-			&u.Vendor, &args, &resource, &recordURL, &u.HasStatusRead, &counterpartyWords, &checkedBy, &until); err != nil {
+			&u.Vendor, &args, &resource, &recordURL, &u.HasStatusRead, &counterpartyWords, &checkedBy, &until, &u.Uncounted, &u.WaitsBy, &u.WaitsAtApp); err != nil {
 			return nil, err
 		}
 		// A call drawn on several Cards is one question.
@@ -179,6 +198,9 @@ func (p *Postgres) unproven(ctx context.Context, tenant, proposal string, answer
 		u.Status = RefusedByTool
 		u.StatusWords = "The app refused it. KIFF can't confirm that no money moved."
 		switch {
+		case u.WaitsAtApp:
+			u.Status = Unknown
+			u.StatusWords = "It waits at the app for its owner's approval, so KIFF can't tell whether it will happen."
 		case state == "unknown":
 			u.Status = Unknown
 			u.StatusWords = "It was sent, but its answer was lost, so KIFF can't tell whether it happened."
@@ -186,7 +208,10 @@ func (p *Postgres) unproven(ctx context.Context, tenant, proposal string, answer
 			u.Status = Probation
 			u.StatusWords = "One of the first calls of a connection KIFF hasn't tried with a test account: confirm what happened."
 		}
-		u.Words = u.Title + ": " + formatAmount(u.Amount, u.Scale, u.Unit) + "."
+		u.Words = u.Title + "."
+		if !u.Uncounted {
+			u.Words = u.Title + ": " + formatAmount(u.Amount, u.Scale, u.Unit) + "."
+		}
 		out = append(out, u)
 	}
 	return out, rows.Err()
@@ -338,4 +363,15 @@ func formatAmount(n int64, scale int, unit string) string {
 		return digits
 	}
 	return digits + " " + unit
+}
+
+// StillLost is the newest of keys, the account's calls that were sent and whose answer was lost, that nobody has said of yet
+// whether it went through; "" when each of them is known by now.
+func (p *Postgres) StillLost(ctx context.Context, tenant string, keys []string) (string, error) {
+	var key string
+	err := p.pool.QueryRow(ctx, `SELECT COALESCE((SELECT i.key FROM gateway.invocations i
+		WHERE i.tenant_id = $1 AND i.key = ANY($2) AND i.state = 'unknown'
+		  AND NOT EXISTS (SELECT 1 FROM cloud_meta.happened_answers a WHERE a.tenant_id = i.tenant_id AND a.proposal_id = i.key)
+		ORDER BY i.updated_at DESC, i.key DESC LIMIT 1), '')`, tenant, keys).Scan(&key)
+	return key, err
 }

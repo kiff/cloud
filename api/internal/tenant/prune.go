@@ -137,6 +137,8 @@ var cloudMetaPruned = []pruneStep{
 	// to the balance or to Stripe stays until it's settled.
 	{"billable_runs", `DELETE FROM cloud_meta.billable_runs WHERE tenant_id = $1 AND ended_at < $2
 		AND (NOT counted OR settled_at IS NOT NULL)`},
+	// What was set aside for a run at KIFF's cost that never reported.
+	{"making_holds", `DELETE FROM cloud_meta.making_holds WHERE tenant_id = $1 AND made_at < $2`},
 	// Voice calls' holds once settled, and the periods' counts of included
 	// voice seconds, by when the period started; an open hold stays until
 	// it's settled.
@@ -203,6 +205,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"switches":                       "not an account's: the kill switches, platform-wide (switches)",
 	"tenants":                        "the account itself",
 	"device_ask_pauses":              "settings: when the person last lifted a computer's ask pause, one row per computer",
+	"device_ask_phones":              "settings: the phone a computer asks since that phone's yes, one row per computer",
 	"app_terms_consents":             "evidence: the terms each person agreed to at sign-in, kept while the account is",
 	"signin_settings":                "a person's own setting (code sign-in), kept while they have a sign-in",
 	"signin_codes":                   "no tenant column: a code lapses in ten minutes and codesignin sweeps it",
@@ -222,6 +225,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"alert_targets":                  "settings: where alerts go",
 	"guard_connections":              "the guards connected; their observations are pruned",
 	"guard_decision_cursors":         "how far each guard has reconciled",
+	"agent_starts":                   "whether a taf was started; without it, one that waits would run",
 	"halts":                          "each agent's halt, on or off; a resumed one's time refuses permits from before it",
 	"payment_reports":                "a payment its owner reported as unexpected: kept with its receipt",
 	"mandate_draws":                  "what a live Card has drawn, its accounting; goes with its Card",

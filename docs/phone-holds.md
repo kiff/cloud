@@ -9,6 +9,33 @@ claim's permit is minted, so no line is claimed on credits the account doesn't h
 This page is KIFF's half. tafs cloud's relay claims only on a permit that names the
 hold.
 
+## What the person reads and signs
+
+A number is a line on a draft of the taf's own: one Card that claims it, one that gives it
+back, and the draft's one signature for both.
+
+- **The claim's line** (`cardwords`, `PhoneClaim`) says the number, its month in credits, that
+  it goes on until it's given back, and that the yes claims it once, its first month held and
+  charged only when it's theirs. It's said only of a Card it's true of: one number, its credits
+  capped, one call in the Card's whole life, and a claim that goes ahead: where it would ask
+  again (a count `per` number, a money opening without `within`, a count of 0 beside it), the
+  Card says that it asks.
+- **What callers must be told** (`PhoneNotice`) is under every grant that can claim a number,
+  whatever else its Card says. Its version (`cardwords.PhoneNoticeVersion`) is kept with the
+  draft's lines, so it's in what is signed. A draft kept under another version shows no lines,
+  and KIFF refuses its confirm (409): it's drafted again. New words are a new version.
+- **Giving it back** asks each time, whatever its Card holds: no figure bounds it
+  (`TestANumberIsClaimedOnceAndNeverGivenBackUnasked`).
+
+## The two tools
+
+`phone_number_claim` and `phone_number_release` are connected with no signature
+(`POST /v1/connections/coach`), once the account has given Coach its tools with one. That
+allows nothing: KIFF refuses both until a Card is signed. They're on a list of their own
+(`contract.PhoneListed`), apart from Coach's, where nothing moves money. Each is connected only
+as KIFF writes it there, and only at tafs cloud's phone address, on the host where the
+account's Coach tools are (`contract.PhoneAddress`).
+
 ## At the decision
 
 - **A balance that can't pay the month claims nothing.** Before the decision, a

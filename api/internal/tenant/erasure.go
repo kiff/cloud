@@ -44,6 +44,7 @@ var cloudMetaErased = []string{
 	"access_backfill_invites",
 	"access_group_members", // the account's groups' people
 	"access_groups",
+	"agent_starts", // which new tafs wait for their person to start them
 	"agents",
 	"guard_observations",
 	"guard_connections",
@@ -70,6 +71,7 @@ var cloudMetaErased = []string{
 	// holds the request it asks for; and when its pause was last lifted.
 	"device_asks",
 	"device_ask_pauses",
+	"device_ask_phones",
 	"developer_sessions",
 	"pairings",              // computers a phone approved, with their keys and names
 	"passkey_browser_flows", // a browser's passkey adds: their flow and code, only hashed
@@ -96,6 +98,8 @@ var cloudMetaErased = []string{
 	"call_requesters",
 	// Each run of a taf or of Coach that used AI, and its credits.
 	"billable_runs",
+	// What each run going at KIFF's cost may still cost.
+	"making_holds",
 	// Each voice call's hold (its seconds), and the periods' counts of
 	// included voice seconds.
 	"voice_holds",

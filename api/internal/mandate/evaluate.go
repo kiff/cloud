@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // Outcome is what the mandate check contributes to a decision.
@@ -55,6 +57,11 @@ const (
 	// owner didn't open that category for. Refused, never held: opening a
 	// category is a change to the Card, with the approval key.
 	OutcomeCategoryClosed Outcome = "category_closed"
+	// OutcomeRecipientUnbound is a send a Card set to refuse opened, to an
+	// address that isn't someone who wrote in: the gateway read, at the call,
+	// no message from it that its own mail provider vouched for, within the
+	// Card's window for the action (Request.RecipientChecked).
+	OutcomeRecipientUnbound Outcome = "recipient_unbound"
 )
 
 // Request is the proposal being evaluated, reduced to what a mandate
@@ -74,6 +81,10 @@ type Request struct {
 	// invoice and the call's recipients, subject and message, so the hold is
 	// worded with them in the reader's language (words.Words.OwnerAskText).
 	OwnerAskValues map[string]string `json:",omitempty"`
+	// LostBefore is an earlier call like this one that was sent, whose answer was lost, and of which nobody has said yet whether
+	// it went through. While it stands, nothing of this one is authorized: it waits for that answer (AnswerLost), whatever its
+	// Cards say. What refuses it still does.
+	LostBefore string `json:",omitempty"`
 	// CaseRead: the call is a refund case's own read, KIFF reading the
 	// charge for a refund it then decides, its answer never reaching the
 	// agent (apps/api takes it only from a call the gateway signed). It is
@@ -111,7 +122,30 @@ type Request struct {
 	// gateway read its tables for this call (kiff_class_floor). Empty: the
 	// class itself.
 	ClassFloor string `json:",omitempty"`
-	Subject    string
+	// RecipientChecked: the gateway read, at the call, who it reaches (a send
+	// whose tool names its recipient and a lookup for it). RecipientWroteAt is
+	// when that address last wrote in, as the mailbox received the message and
+	// its own mail provider vouched for its From, or zero when it never did, or
+	// the read failed. Set only from a call the gateway signed. A Card's opening
+	// lets such a send run unasked only to an address that wrote in within the
+	// Card's own window (recipientBound).
+	RecipientChecked bool      `json:",omitempty"`
+	RecipientWroteAt time.Time `json:",omitempty"`
+	// ReachesUnbound: the call can reach someone (its tool takes an address,
+	// or is named a send) with nothing binding who (no recipient lookup, no
+	// recipients on file), and no review says it reaches no one. It asks its
+	// owner whatever its class or a Card's kind or count says (reachBound). Set
+	// only from a call the gateway signed.
+	ReachesUnbound bool `json:",omitempty"`
+	// ReachUnsaid: a write only because a Card's signed kind lowered its class.
+	// The person said what the tool does, and no one said who sees what it
+	// writes. It asks its owner until they give it a number (reachBound).
+	ReachUnsaid bool `json:",omitempty"`
+	// ReachesBy, with ReachesUnbound, is the call's one address argument when
+	// it's also its resource: a Card whose grant scopes it to listed addresses
+	// binds who (scopedRecipient), so its count may answer the call.
+	ReachesBy string `json:",omitempty"`
+	Subject   string
 	// Domain is the current name (slug) of the domain the request is in;
 	// DomainID is that domain's immutable id. A card issued with a
 	// DomainID matches the id, so it survives a rename; one issued before
@@ -153,6 +187,10 @@ type Request struct {
 	// sum bounds a money call only on it: a cap or a total on any other
 	// number the call carries is not a bound. Empty: no sum bounds it.
 	AmountArg string
+	// AmountUnit is the currency that amount is in, as the gateway knows it for
+	// the tool; "" when it doesn't, and no total alone bounds the call then
+	// (sumBounds). Set only from a call the gateway signed.
+	AmountUnit string `json:",omitempty"`
 	// Uncountable names present proposal parameters that could not be
 	// represented exactly as int64. Only a covering sum card consults it.
 	Uncountable map[string]bool
@@ -174,6 +212,9 @@ type Request struct {
 	// whose Cards Subject (its TrialSubject) holds. Kept on a held call
 	// for its owner's record; it takes no part in the decision.
 	TrialDraft string `json:",omitempty"`
+	// AsksNoOne: a practice run's read, made for real, or a trial's call: one
+	// that would ask its owner is told so, and nothing is held for them.
+	AsksNoOne bool `json:"-"`
 	// AskedBy is the person whose run made the call, as their run grant
 	// says: the hold is theirs ("asked by"), and they may never answer it.
 	// It takes no part in the decision or the fingerprint.
@@ -184,6 +225,11 @@ type Request struct {
 	// It words the hold for its owner and takes no part in the decision or
 	// the fingerprint.
 	EachCallWhy string `json:",omitempty"`
+	// FormTo and FormFrom are the site a page's form is sent to and the
+	// page's own, where the browser read that they differ. They word the hold
+	// for its owner and take no part in the decision or the fingerprint.
+	FormTo   string `json:",omitempty"`
+	FormFrom string `json:",omitempty"`
 	// TafAbout and TafReason are the taf's own words about the call: what
 	// it's about ("Order 1042") and why, already one plain line each. Kept
 	// on a held call for its owner to read as the taf's; they take no part
@@ -400,9 +446,21 @@ func Evaluate(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, 
 	// for this action, before anything is counted.
 	if req.K4 && GatedClass(req.Class) {
 		for _, m := range covering {
-			if !Opened(m, req) {
+			if !Opened(m, req) && !(req.othersRecord() && req.OwnerAsk != "") {
 				return Decision{Outcome: OutcomeCategoryClosed, MandateID: m.ID,
 					Reason: fmt.Sprintf("this Card doesn't open %s calls for %s", req.Class, req.Action)}, nil
+			}
+		}
+	}
+	// A send the gateway checked the recipient of, on a Card set to refuse:
+	// to anyone who didn't write in within the Card's window, it's refused,
+	// as a Card set to refuse can't ask, whatever the call's class. A Card that
+	// holds asks instead (reachBound).
+	if req.K4 && req.RecipientChecked {
+		for _, m := range covering {
+			if m.OnExceed == OnExceedRefuse && !recipientBound(m, req, now) {
+				return Decision{Outcome: OutcomeRecipientUnbound, MandateID: m.ID,
+					Reason: "KIFF couldn't confirm the send goes only to one person who wrote in within this Card's window, as their own mail provider vouched"}, nil
 			}
 		}
 	}
@@ -613,61 +671,138 @@ const ClassByUnproved = "unproved"
 // CountedOpening reports whether every Card of ms that covers req and is in
 // force opened req's class for it (Opened) and holds a count total of the owner's above 0 for the whole Card (never
 // KIFF's own ceiling): the owner chose how
-// many of these calls run on their own. No covering Card is false.
+// many of these calls run on their own. No covering Card is false. A look at somebody else's record needs no count: what its
+// owner opened is what it reads (othersRecord), and it runs then like any look.
 func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 	n := 0
 	for _, m := range ms {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
 		}
-		if !Opened(m, req) || !m.OwnerCountsFor(req.Action) {
+		if !Opened(m, req) || !req.othersRecord() && !m.OwnerCountsFor(req.Action) {
 			return false
 		}
 		n++
 	}
-	return n > 0
+	return n > 0 && reachBound(ms, req, now)
+}
+
+// reachBound says whether who req reaches is known: it reaches no one the
+// gateway said it can, or every Card of ms that covers it and is in force binds
+// who, by the addresses it lists (scopedRecipient) or by who wrote in
+// (recipientBound). It rests on that fact and never on req's class: a person who
+// signs a tool as a write says what it does, not who it may write to: where
+// that kind alone makes it a write (ReachUnsaid), a number of theirs that counts
+// it bounds it, and KIFF's own ceiling doesn't.
+func reachBound(ms []Mandate, req Request, now time.Time) bool {
+	numbered := false
+	for _, m := range ms {
+		if !appliesTo(m, req) || !m.Active(now) {
+			continue
+		}
+		if (req.ReachesUnbound && !scopedRecipient(m, req)) || (req.RecipientChecked && !recipientBound(m, req, now)) {
+			return false
+		}
+		numbered = numbered || m.NumberedFor(req.Action)
+	}
+	return !req.ReachUnsaid || numbered
+}
+
+// scopedRecipient says whether m binds who req reaches by its own terms: every
+// grant of m for req's action scopes the call's one address argument
+// (ReachesBy) to the addresses it lists, so a call to any other is outside the
+// Card (resourceBreach). A door's answer to its listed recipient.
+func scopedRecipient(m Mandate, req Request) bool {
+	if req.ReachesBy == "" {
+		return false
+	}
+	gs := m.grantsFor(req.Action, req.EntityState)
+	for _, g := range gs {
+		if g.Resources == nil || !strings.EqualFold(g.Resources.Parameter, req.ReachesBy) || len(g.Resources.Values) == 0 {
+			return false
+		}
+	}
+	return len(gs) > 0
+}
+
+// recipientBound says whether req's recipient wrote in within m's own window
+// for req's action: the window of the person's count on it (OwnerCountOf),
+// from its start to now, and with several, within every one of them (the
+// narrowest), so a wider count never stretches it. With no such count, a
+// window KIFF can't read, or no message the gateway read, it isn't: a send is
+// opened only on a count the person typed, and only to someone who wrote in.
+func recipientBound(m Mandate, req Request, now time.Time) bool {
+	if req.RecipientWroteAt.IsZero() || req.RecipientWroteAt.After(now) {
+		return false
+	}
+	counted := false
+	for _, a := range m.Aggregates {
+		if !a.OwnerCountOf(req.Action) {
+			continue
+		}
+		start, err := a.Window.Start(now, m.Loc())
+		if err != nil || req.RecipientWroteAt.Before(start) {
+			return false
+		}
+		counted = true
+	}
+	return counted
 }
 
 // BoundedMoney reports whether every Card of ms that covers req and is in
 // force opened money for it (Opened) under
 // the words that it runs within the Card's bounds (Opening.Within: a money
 // Card signed before them asks each call until it's signed again), and
-// whether those Cards together bound it as the owner signed, twice: a
-// per-action limit on an amount the call carries, and a total of the owner's
-// over a window that counts the call (a count, or a sum of an amount the call
-// carries; never KIFF's own guard, a total per item, or one of 0). Every
+// whether those Cards together bound it as the owner signed: a total of the
+// owner's over a window, in the amount the call carries, which no payment can
+// pass either; or a count of its calls, with a per-action limit on that amount
+// (never KIFF's own guard, a total per item, or one of 0). Every
 // covering Card's limits apply to the call (Evaluate), so a rule written as
 // two Cards, one that holds over a per-action amount and one that stops at a
 // day's total, bounds it as one Card holding both would. Then a money call
 // runs within those bounds on its own, as the Cards say, and over either it
-// is outside them. A call count alone never bounds money. No covering Card is
-// false.
+// is outside them. A call count alone never bounds money: it says nothing of
+// how much, and neither does a figure in a currency nobody knows the call to
+// be in (Request.AmountUnit): 50 of another isn't the 50 they signed. No
+// covering Card is false.
 func BoundedMoney(ms []Mandate, req Request, now time.Time) bool {
+	if req.AmountUnit == "" {
+		return false
+	}
 	n, perAction, total := 0, false, false
 	for _, m := range ms {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
 		}
-		if !Opened(m, req) || !openedWithin(m, req) {
+		if !Opened(m, req) || !openedAs(m, req, Opening.within) {
 			return false
 		}
-		perAction = perAction || perActionBounds(m, req)
+		perAction = perAction || perActionBounds(m, req) || sumBounds(m, req)
 		total = total || totalBounds(m, req)
 		n++
 	}
 	return n > 0 && perAction && total
 }
 
-// openedWithin says whether m opened req's money for it with Within: the
-// owner signed it reading that a money call runs within the Card's bounds.
+func (o Opening) within() bool { return o.Within }
+
+// totalIn says o was signed with its Card's total in unit as enough. No unit
+// known is never one.
+func totalIn(unit string) func(Opening) bool {
+	return func(o Opening) bool { return o.Within && unit != "" && strings.EqualFold(o.Total, unit) }
+}
+
+// openedAs says whether m opened req's money for it under the words as says:
+// with Within, the owner signed it reading that a money call runs within the
+// Card's bounds; with Total, that its total alone is enough, in its currency.
 // Matched as Opened matches.
-func openedWithin(m Mandate, req Request) bool {
+func openedAs(m Mandate, req Request, as func(Opening) bool) bool {
 	for _, g := range m.Grants {
 		if g.Action != req.Action {
 			continue
 		}
 		for _, o := range g.Opens {
-			if o.Class != req.Class || !o.Within {
+			if o.Class != req.Class || !as(o) {
 				continue
 			}
 			if o.Argument == "" {
@@ -705,6 +840,15 @@ func totalBounds(m Mandate, req Request) bool {
 	return false
 }
 
+// sumBounds says whether m holds a total of the owner's in the amount req
+// carries (totalBounds, a sum), signed as enough in the currency the call is in
+// (Opening.Total): then each payment is bounded by it too.
+func sumBounds(m Mandate, req Request) bool {
+	return openedAs(m, req, totalIn(req.AmountUnit)) && slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool {
+		return a.OwnerSumOn(req.Action, req.AmountArg) && carriesAmount(req, a.Quantity.Parameter)
+	})
+}
+
 // carriesAmount says whether req carries param once, as a whole number of 0
 // or more that can be counted exactly.
 func carriesAmount(req Request, param string) bool {
@@ -723,6 +867,13 @@ func carriesAmount(req Request, param string) bool {
 		}
 	}
 	return found
+}
+
+// othersRecord says the call looks at somebody else's pay, ids, bank or health, as the gateway says of its tool's row
+// (contract.ClassArgAbout). It asks until a Card opens it by what it reads, whole: an opening of the class whole says nothing of
+// whose record is read, so it opens none.
+func (r Request) othersRecord() bool {
+	return r.Class == ClassIrreversible && r.ClassArgs[contract.ClassArgAbout] != ""
 }
 
 // cardsAnswer says whether req's Cards answer its class in place of its
@@ -746,9 +897,66 @@ func cardsAnswer(ms []Mandate, req Request, now time.Time) bool {
 // instead (Request.OwnerAskUnlessCounted, cardsAnswer). The Card's limits
 // then decide it as they decide any call: within them it runs, outside them
 // it is held or refused as the Card says. Anything else keeps its ask.
+//
+// A call that can reach someone none of its Cards binds (reachBound) asks
+// whatever else is true of it, a run's hold on it included.
 func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
 	if req.OwnerAskUnlessCounted && cardsAnswer(ms, req, now) {
 		req.OwnerAsk, req.OwnerAskWhy = "", ""
+	}
+	if req.K4 && !reachBound(ms, req, now) {
+		switch req.OwnerAsk {
+		case "":
+			req.OwnerAsk, req.OwnerAskWhy = contract.OwnerAskEachCall, "KIFF can't tell who this call reaches, so it waits for approval"
+		case OwnerAskRunRecord:
+			req = WithOwnAsk(req, false)
+		}
+	}
+	return req
+}
+
+// StopsOnly says whether m is a stop on money and nothing more ("never over
+// €5"): it holds no total, says it refuses past its limits (one that doesn't
+// say is stored as one that asks), and each of its grants
+// opens money, caps each call and buys nothing (a purchase rule lets a buy
+// run). Its limits refuse what goes past them, and it lets no call run, since
+// nothing on it counts them (StoppedOnly). It is the one Card Validate takes
+// with no total. A Card KIFF writes with none (Setup's reads) is no stop: it
+// opens no money, and decides as it did.
+//
+// This reads the Card's shape alone. Whether a cap is on the money the tool
+// moves is read against the tool when the Card is signed.
+func (m Mandate) StopsOnly() bool {
+	if len(m.Aggregates) > 0 || len(m.Grants) == 0 || m.OnExceed != OnExceedRefuse {
+		return false
+	}
+	for _, g := range m.Grants {
+		if !g.OpensClass(ClassMoney) || len(g.PerAction) == 0 || g.Purchase != nil {
+			return false
+		}
+	}
+	return true
+}
+
+// StoppedOnly is req asking on every call (contract.OwnerAskEachCall) when every Card
+// covering it in force only stops (StopsOnly), whatever the call's class: a
+// stop never lets one run by itself. None of them comes home, so the ask is
+// refused (withOwnerAsk). Beside any other Card, that Card decides under the
+// stop's limits, as it would alone. A request that already
+// asks keeps its own ask, and one no Card covers is left as it is.
+func StoppedOnly(ms []Mandate, req Request, now time.Time) Request {
+	covered := false
+	for _, m := range ms {
+		if !appliesTo(m, req) || !m.Active(now) {
+			continue
+		}
+		if !m.StopsOnly() {
+			return req
+		}
+		covered = true
+	}
+	if covered && req.OwnerAsk == "" {
+		req.OwnerAsk, req.OwnerAskWhy = contract.OwnerAskEachCall, "the Cards covering this call only stop it past a limit, so none lets it run on its own"
 	}
 	return req
 }
@@ -772,6 +980,7 @@ func WithOwnAsk(req Request, unlessCounted bool) Request {
 }
 
 func Opened(m Mandate, req Request) bool {
+	about := req.othersRecord()
 	for _, g := range m.Grants {
 		if g.Action != req.Action {
 			continue
@@ -780,7 +989,7 @@ func Opened(m Mandate, req Request) bool {
 			if o.Class != req.Class {
 				continue
 			}
-			if o.Argument == "" {
+			if o.Argument == "" && !about {
 				return true
 			}
 			if v, ok := req.ClassArgs[o.Argument]; ok && v == o.Value {

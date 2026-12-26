@@ -30,4 +30,4 @@ KIFF și tafs nu sunt pentru persoane sub 16 ani.
 
 ## 7. Unde puteți depune o plângere
 
-Puteți depune o plângere la Centrul Național pentru Protecția Datelor cu Caracter Personal al Republicii Moldova (CNPDCP).
+Puteți depune o plângere la Centrul Național pentru Protecția Datelor cu Caracter Personal al Republicii Moldova (CNPDCP): datepersonale.md.

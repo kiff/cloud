@@ -6,6 +6,23 @@
   "A read whose call can itself write is never a plain read: it's a write, and a person may never say it only reads.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Ashby's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/ashby, read on 23 December 2026).",
+  "tools": [
+   "ASHBY_GET_INTERVIEWER_USER_SETTINGS",
+   "ASHBY_GET_USER_INFO",
+   "ASHBY_INFO_INTERVIEW_BRIEFING",
+   "ASHBY_INFO_PROJECT",
+   "ASHBY_INFO_SEQUENCE",
+   "ASHBY_INFO_SEQUENCE_TEMPLATE",
+   "ASHBY_LIST_APPLICATION_HIRING_TEAM_ROLE",
+   "ASHBY_LIST_EMAIL_SENDER",
+   "ASHBY_LIST_HIRING_TEAM_ROLE",
+   "ASHBY_LIST_INTERVIEWER_PAUSES_USER",
+   "ASHBY_LIST_USERS",
+   "ASHBY_SEARCH_USERS"
+  ]
+ },
  "tools": [
   {
    "name": "ASHBY_INFO_NOTETAKER_TRANSCRIPT",

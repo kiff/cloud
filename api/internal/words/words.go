@@ -241,6 +241,10 @@ var catalogs = map[Lang]*Words{EN: &en, DE: &de, FR: &fr, ES: &es, IT: &it, PT: 
 // Words are KIFF's lines for people in one language. Every field is set
 // in every language (TestEveryLanguageHasEveryLine).
 type Words struct {
+	// lang is the language they're in, so a table by language is read by it. Of makes some languages' words when they're first
+	// asked for: looking through them for one's own made all of them.
+	lang Lang
+
 	// DecimalComma: amounts are written 150,00 rather than 150.00.
 	DecimalComma bool
 
@@ -275,6 +279,10 @@ type Words struct {
 	HappenedNo, HappenedNoDetail           string
 	HappenedNotSure, HappenedNotSureDetail string
 	HappenedNoAfter                        string
+	// The same question of a call no amount was counted for, asked because a second one like it waits for the answer (Again).
+	HappenedAgain HappenedAgain
+	// The same question of a call that waits at its app for its owner's approval (Waits).
+	HappenedWaits HappenedWaits
 	// Why KIFF can't tell what became of a call: it was sent and its
 	// answer lost, or the vendor refused it without saying; and whether
 	// KIFF's reads of the vendor's records haven't settled it (read) or

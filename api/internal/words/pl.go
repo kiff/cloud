@@ -4,6 +4,7 @@ import "fmt"
 
 // Polish (Ty), in the glossary's terms.
 var pl = Words{
+	lang:         PL,
 	DecimalComma: true,
 
 	WindowNextApproval:     "Twój odcisk palca lub twarz przy następnym zatwierdzeniu",
@@ -24,9 +25,11 @@ var pl = Words{
 	HappenedYesDetail:     "Nadal liczy się na Card.",
 	HappenedNo:            "Nie, nie przeszło",
 	HappenedNoDetail:      "Card odzyskuje swój zapas. U dostawcy nic nie jest cofane.",
-	HappenedNotSure:       "Nie jestem pewien, pomóż mi sprawdzić",
+	HappenedNotSure:       "Nie wiem, pomóż mi to sprawdzić",
 	HappenedNotSureDetail: "Coach sprawdzi z Tobą historię dostawcy. Pytanie zostaje u Ciebie na jeden dzień.",
 	HappenedNoAfter:       "Card odzyskała swój zapas. U dostawcy nic nie zostało cofnięte: sprawdź tam, czy płatność jednak przeszła, a jeśli tak, powiedz o tym Coachowi.",
+	HappenedAgain:         happenedAgainPL,
+	HappenedWaits:         happenedWaitsPL,
 	WhyLost: func(vendor string, read bool) string {
 		of := "dostawcy"
 		if vendor != "" {
@@ -74,6 +77,7 @@ var pl = Words{
 		"mandate_unreadable_resource":      "KIFF nie mógł odczytać, czego dotyczyło.",
 		"mandate_not_covered":              "Żadna Card nie obejmuje tego narzędzia.",
 		"mandate_category_closed":          "Jest zamknięte na Twojej Card, dopóki go nie otworzysz.",
+		"mandate_recipient_unbound":        "Twoja Card pozwala wysłać to samodzielnie tylko do jednej osoby, która napisała do Ciebie w okresie Twojej Card, a KIFF nie mógł tego tu potwierdzić, więc Twoja Card to odrzuciła.",
 		"mandate_expired":                  "Jego Card wygasła.",
 		"no_mandate_issued":                "Żadna Card nie obejmuje tego narzędzia.",
 		"amount_unit_mismatch":             "Było w innej walucie niż waluta Card.",

@@ -4,6 +4,7 @@ import "fmt"
 
 // English: the source of every line.
 var en = Words{
+	lang:                   EN,
 	WindowNextApproval:     "Your fingerprint or face at the next approval",
 	WindowAgainUnderMinute: "Your fingerprint or face again in under a minute",
 	WindowNoneNextMinute:   "No fingerprint or face for the next minute",
@@ -66,6 +67,7 @@ var en = Words{
 		"mandate_unreadable_resource":      "KIFF couldn't read what it acted on.",
 		"mandate_not_covered":              "No Card covers this tool.",
 		"mandate_category_closed":          "It's closed on your Card until you open it.",
+		"mandate_recipient_unbound":        "Your Card lets it go out on its own only to one person who wrote to you in your Card's period, and KIFF couldn't confirm that here, so your Card refused it.",
 		"mandate_expired":                  "Its Card has expired.",
 		"no_mandate_issued":                "No Card covers this tool.",
 		"amount_unit_mismatch":             "It was in another currency than the Card's.",

@@ -14,13 +14,40 @@ import (
 type moneyStates struct {
 	*fakeStates
 	money map[string]string
+	paid  Paid
 	err   error
 	read  []string
 }
 
-func (m *moneyStates) MoneyOf(_ context.Context, _ string, caseID string) (string, error) {
+func (m *moneyStates) MoneyOf(_ context.Context, _ string, caseID string) (string, Paid, error) {
 	m.read = append(m.read, caseID)
-	return m.money[caseID], m.err
+	return m.money[caseID], m.paid, m.err
+}
+
+// Invariant: a sum is said only of money that went, and only whole
+// Category: truth of what's said
+// Attack: a refunded or a reversed pay says what it had cost; or a sum with no shop, no amount, or in a currency KIFF doesn't know
+// Refused: each of them says no sum, and the pay's end stands
+func TestAPaySaysWhatWasPaidOrNothingOfIt(t *testing.T) {
+	const tenant = "t_acme"
+	id := CaseIDFor(tenant, "p1")
+	pens := Paid{Shop: "Test Pens", Currency: "EUR", Total: 250}
+	for name, c := range map[string]struct {
+		money string
+		paid  Paid
+		want  bool
+	}{
+		"captured": {MoneyCaptured, pens, true}, "authorized": {MoneyAuthorized, pens, true}, "more than authorized": {MoneyOverCapture, pens, true},
+		"refunded": {MoneyRefunded, pens, false}, "reversed": {MoneyReversed, pens, false}, "no money yet": {MoneyNone, pens, false},
+		"no shop": {MoneyCaptured, Paid{Currency: "EUR", Total: 250}, false}, "no amount": {MoneyCaptured, Paid{Shop: "Test Pens", Currency: "EUR"}, false},
+		"no currency KIFF knows": {MoneyCaptured, Paid{Shop: "Test Pens", Currency: "XQQ", Total: 250}, false},
+	} {
+		m := &moneyStates{fakeStates: &fakeStates{states: map[string]string{id: StateDone}}, money: map[string]string{id: c.money}, paid: c.paid}
+		got, err := PayOutcomes{Tools: fakeTools{"p1": {Status: tooloutcome.Done}}, Cases: m}.Pay(context.Background(), tenant, "p1")
+		if err != nil || got.Status != tooloutcome.Done || (got.Paid != nil) != c.want || (c.want && *got.Paid != c.paid) {
+			t.Errorf("%s: %+v %v", name, got, err)
+		}
+	}
 }
 
 // Invariant: a taf's runtime reads its pay's outcome as Activity does, and "done" with captured money only when KIFF's

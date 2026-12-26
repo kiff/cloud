@@ -193,9 +193,10 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
-    "10 calls a day, then it asks you",
+    "10 calls a day, UTC, then it asks you",
     "so at most 5,000 (no currency) in total a day",
-    "5,000 (no currency) in total a day, then it asks you"
+    "5,000 (no currency) in total a day, UTC, then it asks you",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ],
@@ -390,7 +391,8 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD",
-    "Each call asks you first"
+    "Each call asks you first",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ],
@@ -588,8 +590,9 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
-    "20 calls a day, then it asks you",
-    "so at most 10,000 (no currency) in total a day"
+    "20 calls a day, UTC, then it asks you",
+    "so at most 10,000 (no currency) in total a day",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ],
@@ -782,7 +785,8 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
-    "5,000 (no currency) in total a day, then it asks you"
+    "5,000 (no currency) in total a day, UTC, then it asks you",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ],
@@ -790,8 +794,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "per_call",
-   "gate_why": "no_owner_figures",
+   "gate_why": "signed_before_within",
    "kind_choices": [
     "money"
    ],
@@ -923,9 +926,8 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "per_call",
    "gate_when": "only when livemode is false",
-   "gate_why": "no_owner_figures",
+   "gate_why": "signed_before_within",
    "kind_choices": [
     "money"
    ],
@@ -936,9 +938,8 @@
   {
    "action": "payout",
    "gate": "asks",
-   "gate_limit": "per_call",
    "gate_when": "only when currency is one of: EUR, USD",
-   "gate_why": "no_owner_figures",
+   "gate_why": "signed_before_within",
    "kind_choices": [
     "money"
    ],
@@ -977,7 +978,8 @@
     "payout: fee_cents up to 500 (no currency) each",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "5,000 (no currency) in total a day, then it asks you"
+    "5,000 (no currency) in total a day, UTC, then it asks you",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ],
@@ -1172,7 +1174,8 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "fee_cents 5,000 (no currency) in total a day, then it asks you"
+    "fee_cents 5,000 (no currency) in total a day, UTC, then it asks you",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ],
@@ -1370,8 +1373,10 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
-    "5 calls a day, then it asks you",
-    "so at most 2,500 (no currency) in total a day"
+    "5 calls a day, UTC, then it asks you",
+    "so at most 2,500 (no currency) in total a day",
+    "If it ever runs far more than usual in a day, KIFF asks you first.",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ],
@@ -1566,7 +1571,9 @@
     "May move money · only when livemode is false · Each call asks you first",
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
-    "May move money · only when currency is USD · Each call asks you first"
+    "May move money · only when currency is USD · Each call asks you first",
+    "If it ever runs far more than usual in a day, KIFF asks you first.",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ],
@@ -1760,7 +1767,8 @@
     "May move money · only when livemode is false · Each call asks you first",
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
-    "May move money · only when currency is USD · Each call asks you first"
+    "May move money · only when currency is USD · Each call asks you first",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ],
@@ -1955,7 +1963,8 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "1 call in total for each invoice, then it asks you"
+    "1 call in total for each invoice, then it asks you",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ],
@@ -2150,7 +2159,8 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "0 (no currency) in total a day, then it asks you"
+    "0 (no currency) in total a day, UTC, then it asks you",
+    "If you don't answer within 10 minutes, nothing is done."
    ]
   }
  ]

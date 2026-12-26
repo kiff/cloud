@@ -1,0 +1,12 @@
+{
+  "note": "KIFF's word of a halt, as it's sent. The answers are GET /v1/agents/{agent}/halt or, with no agent, GET /v1/halt, and GET /v1/resume-steps/{tenant} with the step gives the same. The step's bearer is a JWT of this typ with these claims.",
+  "step": {"path": "/v1/kiff-halt", "read_back": "/v1/resume-steps/{tenant}", "typ": "kiff-resume-step+jwt", "claims": ["agent", "aud", "exp", "iat", "iss", "jti", "tenant"], "claims_for_all": ["aud", "exp", "iat", "iss", "jti", "tenant"], "body": {"tenant": "ten_1", "agent": "agt_1"}},
+  "answers": [
+    {"id": "never halted", "agent": "agt_1", "answer": {"agent": "agt_1", "state": "running", "halted": false, "own": false, "account": false, "kiff_ack": false, "planque_ack": false}},
+    {"id": "halted by itself", "agent": "agt_1", "answer": {"agent": "agt_1", "state": "halted", "halted": true, "own": true, "account": false, "halted_at": "2026-12-26T06:00:00Z", "kiff_ack": true, "planque_ack": true}},
+    {"id": "halted, and planque hasn't said so yet", "agent": "agt_1", "answer": {"agent": "agt_1", "state": "halting", "halted": true, "own": true, "account": false, "halted_at": "2026-12-26T06:00:00Z", "kiff_ack": true, "planque_ack": false}},
+    {"id": "resumed", "agent": "agt_1", "answer": {"agent": "agt_1", "state": "running", "halted": false, "own": false, "account": false, "halted_at": "2026-12-26T06:00:00Z", "kiff_ack": false, "planque_ack": false, "own_resumed_at": "2026-12-26T06:30:00Z"}},
+    {"id": "all resumed, and it stays halted by itself", "agent": "agt_1", "answer": {"agent": "agt_1", "state": "halted", "halted": true, "own": true, "account": false, "halted_at": "2026-12-26T06:10:00Z", "kiff_ack": true, "planque_ack": true, "account_resumed_at": "2026-12-26T06:30:00Z"}},
+    {"id": "the account, resumed", "agent": "", "answer": {"state": "running", "halted": false, "own": false, "account": false, "halted_at": "2026-12-26T06:10:00Z", "kiff_ack": false, "planque_ack": false, "account_resumed_at": "2026-12-26T06:30:00Z"}}
+  ]
+}

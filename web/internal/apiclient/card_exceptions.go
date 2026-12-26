@@ -114,6 +114,8 @@ type CardBreach struct {
 	// what this amount means (USD on one, EUR on another), so its total
 	// is in no one unit.
 	UnitAmbiguous bool `json:"unit_ambiguous,omitempty"`
+	// Origin is "guard" on a total that is KIFF's own ceiling, "" on the owner's.
+	Origin string `json:"origin,omitempty"`
 	// Window is, for limit_reached, the window of the total it is past
 	// (calendar_day, rolling_24h, rolling_1h, rolling_7d, lifetime). The dashboard
 	// reads it from the Card when the API does not send it; empty when the Card

@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"embed"
 	"encoding/hex"
@@ -59,8 +60,11 @@ func worse(a, b Class) Class {
 // (planque's name, before KIFF's suffix), its app when the connection names
 // one, planque's read_only, and the profile's money mark.
 type ClassedTool struct {
-	App      string
-	Name     string
+	App  string
+	Name string
+	// Row is the name its reviewed row is under, where that isn't Name
+	// (Tool.rowName).
+	Row      string
 	ReadOnly bool
 	Money    bool
 	// Destructive is the vendor's destructiveHint: it only raises.
@@ -79,6 +83,18 @@ type ClassedTool struct {
 	// operation row (operationRow) lowers a class only when none of its
 	// held arguments is settable, so an unknown set lowers nothing.
 	Settable map[string]bool
+	// Held are the arguments its connection holds at one text
+	// (Tool.heldArgs), which a reviewed act's class can rest on (pinnedAct).
+	Held map[string]string
+	// Own is the argument among them that KIFF sets itself on every call, lower-cased (Tool.IdempotencyArg): no agent is shown
+	// it, and what one sends there goes nowhere.
+	Own string
+	// DraftFixed: the tool is a create its relay read as making a draft and
+	// nothing else, on KIFF's own terms (Tool.draftFixed). The name rule's
+	// raise for creating an invoice (which may issue it) is lifted; every
+	// other raise stands: a send or access word, a delete, money, the
+	// vendor's destructive mark, a reviewed or draft row.
+	DraftFixed bool
 	// Planque: the tool is one of planque's grants (onPlanqueGrant), whose
 	// answers planque cuts to its allow-lists.
 	Planque bool
@@ -117,7 +133,8 @@ const ClassReviewedParam = contract.ParamClassReviewed
 // Classify is the tool's class: the worse of what the rules give and what a
 // reviewed table for its app says (classes/<app>.json). Neither can lower the
 // other, so a table only ever adds strictness, and a read always needs
-// planque's read_only and a read verb.
+// planque's read_only and a read verb, or, on planque's grants, planque's
+// read_only and somebody who read what the call does (onlyLooksAt).
 func Classify(t ClassedTool) Class {
 	c, _ := ClassifyBy(t)
 	return c
@@ -126,12 +143,25 @@ func Classify(t ClassedTool) Class {
 // ClassifyBy is Classify and why: ClassByUnknown when the universal rule's
 // "unknown is closed" alone made it irreversible, else "".
 func ClassifyBy(t ClassedTool) (Class, string) {
+	if onlyLooksAt(t) {
+		return ClassRead, ""
+	}
+	if row, ok := tableEntry(t.App, cmp.Or(t.Row, t.Name)); ok && row.about != "" && t.ReadOnly && !t.Money && !t.Destructive {
+		// Its review read whose record it answers, and that it changes nothing: a word such as salary in its name moves no money.
+		return row.class, ""
+	}
 	c, unknown := ruleClassBy(t)
-	if tc, ok := tableClass(t.App, t.Name); ok {
+	if tc, ok := tableClass(t.App, cmp.Or(t.Row, t.Name)); ok {
 		if tc.rank() > ClassWrite.rank() {
 			// A reviewed table that says irreversible or worse is a signal
 			// of its own: the class no longer rests on "unknown" alone.
 			unknown = false
+		}
+		if unknown && t.Row != "" && t.Row != t.Name {
+			// The review read what the vendor does with the arguments KIFF holds
+			// (rowName): a verb no rule knows says nothing more. A word a rule
+			// does know still raises it.
+			c, unknown = tc, false
 		}
 		c = worse(c, tc)
 	}
@@ -141,6 +171,11 @@ func ClassifyBy(t ClassedTool) (Class, string) {
 		if tc.rank() > ClassWrite.rank() {
 			unknown = false
 		}
+		c = worse(c, tc)
+	}
+	// One that does what a reviewed named tool does takes its class (pinnedAct).
+	if tc, ok := actClass(t); ok {
+		unknown = false
 		c = worse(c, tc)
 	}
 	if dc, ok := draftEntry(t.App, t.Name); ok {
@@ -184,10 +219,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	}
 	// A camelCase name (an OpenAPI operation id: searchTickets, postReply) is
 	// read as its words joined by underscores, so its verb is a verb.
-	name := t.Name
-	if !strings.ContainsRune(name, '_') && strings.ToLower(name) != name {
-		name = snake(name)
-	}
+	name := camelWords(t.Name)
 	decisive := strings.ToLower(name)
 	c := nameClass(t, decisive)
 	// A name that starts with its app's name (Composio's STRIPE_VOID_INVOICE,
@@ -307,7 +339,7 @@ func nameClass(t ClassedTool, n string) Class {
 	if access {
 		c = worse(c, ClassIrreversible)
 	}
-	if hasPrefix(n, irreversibleVerbs) || containsAny(n, irreversibleWords) || (strings.HasPrefix(n, "create_") && strings.Contains(n, "invoice")) {
+	if hasPrefix(n, irreversibleVerbs) || containsAny(n, irreversibleWords) || (strings.HasPrefix(n, "create_") && strings.Contains(n, "invoice") && !t.DraftFixed) {
 		// Creating an invoice may issue it (a vendor that finalises unless
 		// told draft): irreversible until a signed draft pin says otherwise.
 		c = worse(c, ClassIrreversible)
@@ -388,17 +420,21 @@ func markedRead(app, name string) bool {
 			if !ok || rest == "" {
 				continue
 			}
-			words := strings.Split(rest, "_")
-			known := false
-			for i := range words {
-				if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs()) {
-					known = true
-					break
-				}
-			}
-			if !known {
+			if !holdsAVerb(rest) {
 				return true
 			}
+		}
+	}
+	return false
+}
+
+// holdsAVerb says whether any word of rest, what follows a name's first verb,
+// starts a verb a rule knows.
+func holdsAVerb(rest string) bool {
+	words := strings.Split(rest, "_")
+	for i := range words {
+		if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs()) {
+			return true
 		}
 	}
 	return false
@@ -502,6 +538,20 @@ func plainOperation(op string) bool {
 	return true
 }
 
+// camelWords is a camelCase name (an OpenAPI operation id: searchTickets,
+// postReply) as its words joined by underscores, so its verb is a verb; any
+// other name as it is.
+func camelWords(name string) string {
+	if !strings.ContainsRune(name, '_') && strings.ToLower(name) != name {
+		return snake(name)
+	}
+	return name
+}
+
+// ruleName is a tool's name as the rules read it (ruleClassBy): its words
+// (camelWords), lower-cased.
+func ruleName(name string) string { return strings.ToLower(camelWords(name)) }
+
 func snake(op string) string {
 	var b strings.Builder
 	for i, r := range op {
@@ -589,6 +639,18 @@ var controlReads = []string{"tafs_state", "taf_run", "taf_check", "taf_estimate"
 var controlWrites = []string{"taf_task", "run_stop", "taf_pause", "taf_resume", "taf_door_api", "taf_dial", "version_try", "taf_labels",
 	"mission_create", "mission", "business_context", "app_act", "create_item", "update_item"}
 
+// ownListTools keep and read a taf's own items (create_item and update_item above, and their reads).
+var ownListTools = []string{"create_item", "update_item", "list_items", "read_item"}
+
+// OwnListParam tells KIFF a call is on the taf's own list (ownList).
+const OwnListParam = contract.ParamOwnList
+
+// ownList says whether t keeps or reads the calling taf's own list: one of those tools, control-marked, on one of the
+// platform's own control servers. A person's own server marked control is none, whatever it names its tools.
+func (t Tool) ownList() bool {
+	return t.Control && OnControlHost(t.UpstreamURL) && slices.Contains(ownListTools, strings.ToLower(t.classedName()))
+}
+
 // controlHosts are the platform's own control servers (KIFF_CONTROL_HOSTS, URLs), set once at start. The control mark
 // alone isn't the platform's: a person can mark any verify-mode server of theirs as control, so the platform's own tools
 // are named only on a control-marked tool on one of these hosts. None set: none is named.
@@ -624,6 +686,9 @@ func SetPlanqueURLs(urls []string) {
 // on a planque this KIFF runs beside, with that address as its permit audience (planqueGrant). A verify-mode or sealed
 // tool on planque's host is none: KIFF can't tell its answers come from a grant.
 func onPlanqueGrant(t Tool) bool {
+	if t.onTestGrant() != "" {
+		return true
+	}
 	ps := planqueURLs.Load()
 	if ps == nil {
 		return false
@@ -665,7 +730,7 @@ func containsAny(s string, ws []string) bool {
 // NarrowOpenings are the one-value openings the tool's app table gives it,
 // or none: then a Card opens its class whole.
 func (t Tool) NarrowOpenings() []NarrowOpening {
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	if !ok {
 		return nil
 	}
@@ -698,8 +763,11 @@ func (t Tool) Class() Class {
 // stands as the worst unless the condition raises it.
 func (t Tool) WorstClass() Class {
 	c := t.Class()
-	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.condition != nil {
+	if tt, ok := tableEntry(t.App, t.rowName()); ok && tt.condition != nil {
 		c = worse(c, worse(tt.condition.Then, minimumOf(ClassedTool{ReadOnly: t.ReadOnly, Money: t.Money})))
+	}
+	if t.sheds() && !t.neverCarriesItsFact() {
+		c = worse(c, ClassIrreversible)
 	}
 	return c
 }
@@ -712,10 +780,16 @@ func (t Tool) WorstClass() Class {
 // Card's count; a call no Card opens is refused as closed, and the taf asks.
 func (t Tool) ClassBy() (Class, string) {
 	c, by := ClassifyBy(t.classedTool())
-	if c == ClassWrite && t.unproved() {
+	if t.neverCarriesItsFact() {
+		return ClassWrite, ""
+	}
+	if t.HandOver && c.rank() < ClassIrreversible.rank() {
+		return ClassIrreversible, ""
+	}
+	if c == ClassWrite && t.unproved() && !t.draftFixed() {
 		return ClassIrreversible, ClassByUnproved
 	}
-	if c == ClassRead && t.shapeHandsOut() {
+	if c == ClassRead && t.answerHandsOut() {
 		// A read whose output schema hands out access is no read: it's
 		// irreversible and asks every call (handsOut), whatever its name.
 		return ClassIrreversible, ""
@@ -723,9 +797,44 @@ func (t Tool) ClassBy() (Class, string) {
 	return c, by
 }
 
+// draftFixed says whether t is a create its relay read as making a draft
+// and leaving nothing to send it, on KIFF's own terms: the relay's evidence
+// names a field fixed to "draft" (the owner's own term), and the tool's own
+// fixed arguments hold it there, so no call can set another; its name at the
+// vendor is a create, by KIFF's own verb rule; nothing marks it money, read,
+// destructive or the platform's own; it pins no vendor operation; and no
+// reviewed or draft row of its app names it, a row standing over any
+// evidence (Qonto's reviewed create_client_invoice keeps its condition).
+// Then the rules' raise for an unproved write, and for creating an invoice,
+// is lifted, and only those (ClassBy, nameClass).
+func (t Tool) draftFixed() bool {
+	d := t.DraftFixed
+	if d == nil || d.Field == "" || d.Value != "draft" {
+		return false
+	}
+	if t.Money || t.ReadOnly || t.DestructiveHint || t.Control || t.pinnedOperation() != "" {
+		return false
+	}
+	if !strings.HasPrefix(ruleName(t.classedName()), "create_") {
+		return false
+	}
+	if _, ok := tableEntry(t.App, t.rowName()); ok {
+		return false
+	}
+	if _, ok := draftEntry(t.App, t.Name); ok {
+		return false
+	}
+	fixed, err := t.fixedArgs()
+	if err != nil {
+		return false
+	}
+	v, ok := fixed[d.Field].(string)
+	return ok && v == "draft"
+}
+
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: t.asked || onPlanqueGrant(t)}
+	return ClassedTool{Held: t.heldArgs(), App: t.App, Name: t.classedName(), Row: t.rowName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.destructive(), Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Own: argName(t.IdempotencyArg), Planque: t.asked || onPlanqueGrant(t), DraftFixed: t.draftFixed()}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:
@@ -741,7 +850,7 @@ func (t Tool) classReviewed(c Class) bool {
 	if t.Control && OnControlHost(t.UpstreamURL) {
 		return true
 	}
-	tc, ok := tableClass(t.App, t.classedName())
+	tc, ok := tableClass(t.App, t.rowName())
 	return ok && tc == ClassIrreversible
 }
 
@@ -752,13 +861,13 @@ func (t Tool) classReviewed(c Class) bool {
 // does: a subscription bills a saved card, a mail rule forwards every later
 // mail, a deploy key lets someone in, and each is named as a plain write.
 func (t Tool) unproved() bool {
-	if t.ReviewedEffect {
+	if t.ReviewedEffect || t.opensPages() {
 		return false
 	}
 	if t.Control && OnControlHost(t.UpstreamURL) && controlNamed(ClassedTool{Name: t.classedName(), Control: true}) {
 		return false
 	}
-	_, ok := tableEntry(t.App, t.classedName())
+	_, ok := tableEntry(t.App, t.rowName())
 	return !ok
 }
 
@@ -766,7 +875,7 @@ func (t Tool) unproved() bool {
 // lower this tool's class on a call (create_client_invoice with status:
 // draft).
 func (t Tool) Conditioned() bool {
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	return ok && tt.condition != nil
 }
 
@@ -882,8 +991,12 @@ var classFS fs.FS = classFiles
 // with status draft is a write), plus the categories' openings, whose
 // arguments a call's class carries to KIFF.
 type ClassTable struct {
-	App   string `json:"app"`
-	Tools []struct {
+	App string `json:"app"`
+	// OnlyLooks are the app's looks somebody read against the vendor's API,
+	// and what they read (onlyLooks): on planque's grants each is a read,
+	// whatever its name says.
+	OnlyLooks *onlyLooks `json:"only_looks"`
+	Tools     []struct {
 		Name      string          `json:"name"`
 		Class     Class           `json:"class"`
 		Condition *classCondition `json:"condition"`
@@ -892,6 +1005,9 @@ type ClassTable struct {
 		// connection says, and the agent can't set (send_client_invoice:
 		// by_einvoice false, the email channel only).
 		Fixed map[string]any `json:"fixed"`
+		// WhenFixed is the tool with arguments KIFF fixes on every call of it,
+		// where they make each call do less than its worst (rowName).
+		WhenFixed *whenFixed `json:"when_fixed"`
 		// InvoiceAsk is the read that says what an invoice call's owner ask
 		// shows, and a send's recipients on file (invoice_ask.go).
 		InvoiceAsk *invoiceAsk `json:"invoice_ask"`
@@ -908,6 +1024,9 @@ type ClassTable struct {
 		// lowers a class: a row only raises, as before, so a kind read on a
 		// tool a name raises (a reviewed read of users) stays raised.
 		Kind string `json:"kind"`
+		// About says whose-record facts of a look whose answer is somebody else's (kind others_record): one or more of
+		// contract.Abouts, from the vendor's page or a real answer, which its why names.
+		About []string `json:"about"`
 		// Draft marks a row no person has checked against the vendor's
 		// reference yet (Coach's first draft of an app's table). A draft row
 		// only raises the tool's class, and counts for nothing as review: it
@@ -915,6 +1034,28 @@ type ClassTable struct {
 		// known (known) or named (TableNames), and it carries no condition,
 		// operation, fixed argument, invoice read or category opening.
 		Draft bool `json:"draft"`
+		// Does is the fact its review found (takes_out, outside, lets_in,
+		// money, held, plain, read), as a listed tool carries it (MetaDoes).
+		Does string `json:"does"`
+		// UnlessOnly are the arguments that don't carry that fact, on a tool
+		// whose fact sits in one of its arguments: an event's guests, a new
+		// file's folder. A call that sends only these isn't held for it
+		// (shed.go). The harmless ones are named, never the ones that carry it:
+		// an argument the vendor adds later keeps the fact until it's read.
+		UnlessOnly []string `json:"unless_only"`
+		// LinkIn and LinkSigned say where the link the tool hands out is in its answer: the fields the vendor's reference
+		// puts it in (a dot for one inside another: attachments.url), or a link signed the way a published format says.
+		// A password or a secret that lets its holder in as that link does, and that planque leaves out with it, is named here too.
+		// planque takes it out by this, and never by how a link looks (linkPlace). LinksKept are the fields of the same answer
+		// whose link stays: an address that asks who opens it, or a list's next page. In a field that's in
+		// neither, one that holds an id of the answer goes, so an app that renames its cancel link hands nobody's booking
+		// out; an ordinary one stays, since a person may have written it.
+		LinkIn     []string `json:"link_in"`
+		LinksKept  []string `json:"links_kept"`
+		LinkSigned bool     `json:"link_signed"`
+		// Looks says which vendor call a read makes, where that's written, and
+		// how we know: only a read that says it is made in a practice run.
+		Looks *looks `json:"looks"`
 	} `json:"tools"`
 	// HandsOutWhen are the app's calls that hand out access only by what
 	// they ask for: a read whose select names a field that is a bearer link
@@ -937,8 +1078,14 @@ type ClassTable struct {
 	Nouns []nounRow `json:"nouns"`
 	// Twins are the app's pinned operations of a broad tool that answer what
 	// a reviewed named tool of the same table answers (pinnedTwin): they take
-	// that tool's class and hands_out, and only ever raise.
-	Twins      []pinnedTwin `json:"pinned_twins"`
+	// that tool's class and hands_out, and one whose row says which arguments it
+	// holds is a look where that tool is one (sameLook).
+	Twins []pinnedTwin `json:"pinned_twins"`
+	// Acts are the app's pinned operations of a broad tool that do what a
+	// reviewed named tool of the same table does (pinnedAct).
+	Acts []pinnedAct `json:"pinned_acts"`
+	// Called are the rows of calls on the vendor's own API, by where each goes (calledRow).
+	Called     []calledRow `json:"called"`
 	Categories map[string]struct {
 		Opens []struct {
 			Name      string          `json:"name"`
@@ -1084,6 +1231,8 @@ type tableTool struct {
 	// value (send_invoices: change_client_invoice_status for operation =
 	// finalize), the narrowest a Card's draft is given.
 	narrow []NarrowOpening
+	// about is what somebody else's record in its answer is about (contract.AboutValue), or "".
+	about string
 	// fixed are the table's fixed arguments for the tool (Tool.fixedArgs).
 	fixed map[string]any
 	// invoiceAsk is the table's invoice read for the tool, or nil.
@@ -1091,6 +1240,19 @@ type tableTool struct {
 	// handsOut is the table's hands_out for the tool: "credential", "link"
 	// or "".
 	handsOut string
+	// linkSaid: the row says where that link is in the answer (linkPlace).
+	linkSaid bool
+	// linkIn are the fields that hold it, which the relay leaves out of a look's answer (Tool.rowLeavesOut).
+	linkIn []string
+	// does is the fact the row's review found, and unlessOnly the arguments
+	// that don't carry it (shed.go).
+	does       string
+	unlessOnly []string
+	// looks is how we know which vendor call the tool makes (looks, practice.go),
+	// or "" when nobody read what it does.
+	looks string
+	// looksInputs are the inputs its row was read with.
+	looksInputs []string
 }
 
 // NarrowOpening is an opening for one argument's value, as a reviewed
@@ -1122,8 +1284,10 @@ var (
 	// appNouns are each app's reviewed noun rows (nounRow), by app.
 	appNouns map[string][]nounRow
 	// twins are each app's pinned twins, by tool and operation
-	// (operationKey): the named tool each one answers as.
-	twins     map[string]map[string]string
+	// (twinKey).
+	twins map[string]map[string]pinnedTwin
+	// looksOnly are each app's looks somebody read (onlyLooks), by app.
+	looksOnly map[string][]string
 	tablesErr error
 )
 
@@ -1135,7 +1299,10 @@ func loadTables() {
 	operations = map[string]map[string]operationRow{}
 	describers = map[string]map[string]describerRow{}
 	appNouns = map[string][]nounRow{}
-	twins = map[string]map[string]string{}
+	twins = map[string]map[string]pinnedTwin{}
+	acts = map[string]map[string]pinnedAct{}
+	called = map[string]calledRow{}
+	looksOnly = map[string][]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
 		tablesErr = err
@@ -1203,6 +1370,10 @@ func loadTables() {
 				tablesErr = fmt.Errorf("classes/%s: %s has class %q", e.Name(), tool.Name, tool.Class)
 				return
 			}
+			if !aboutHolds(tool.Kind, tool.Class, tool.About) {
+				tablesErr = fmt.Errorf("classes/%s: %s is kind %q as %s about %q", e.Name(), tool.Name, tool.Kind, tool.Class, tool.About)
+				return
+			}
 			if !kindHolds(tool.Kind, tool.Class, tool.HandsOut) {
 				tablesErr = fmt.Errorf("classes/%s: %s is kind %q as %s with hands_out %q", e.Name(), tool.Name, tool.Kind, tool.Class, tool.HandsOut)
 				return
@@ -1218,17 +1389,40 @@ func loadTables() {
 			if tool.Draft {
 				// A draft only raises: it carries its class, kind and
 				// hands_out, and nothing that answers or lowers a call.
-				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil {
+				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil || tool.Looks != nil || tool.UnlessOnly != nil || tool.WhenFixed != nil || tool.About != nil {
 					tablesErr = fmt.Errorf("classes/%s: %s is a draft with more than its class", e.Name(), tool.Name)
 					return
 				}
 				dm[tool.Name] = tableTool{class: tool.Class, handsOut: tool.HandsOut}
 				continue
 			}
-			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut}
+			said, ok := linkPlace(tool.HandsOut, tool.LinkIn, tool.LinksKept, tool.LinkSigned)
+			if !ok {
+				tablesErr = fmt.Errorf("classes/%s: %s says where a link is, and hands none out, names no field or names one twice", e.Name(), tool.Name)
+				return
+			}
+			tt := tableTool{linkSaid: said, linkIn: tool.LinkIn, class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut, does: tool.Does, unlessOnly: tool.UnlessOnly}
+			if tt.unlessOnly != nil && (!shedHolds(tool.Does, tool.Class, tt.unlessOnly) || tool.HandsOut != "" || tool.Condition != nil || tool.Operation != nil) {
+				tablesErr = fmt.Errorf("classes/%s: %s has an unless_only that isn't one", e.Name(), tool.Name)
+				return
+			}
 			if !handsOutHolds(tool.HandsOut, tool.Class) {
 				tablesErr = fmt.Errorf("classes/%s: %s hands out %q as %s", e.Name(), tool.Name, tool.HandsOut, tool.Class)
 				return
+			}
+			if about := contract.AboutValue(tool.About); about != "" {
+				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.UnlessOnly != nil || tool.WhenFixed != nil {
+					tablesErr = fmt.Errorf("classes/%s: %s reads somebody else's record, on conditions", e.Name(), tool.Name)
+					return
+				}
+				tt.about, tt.narrow = about, []NarrowOpening{{Argument: contract.ClassArgAbout, Value: about}}
+			}
+			if tool.Looks != nil {
+				if msg := tool.Looks.fault(tool.Class); msg != "" {
+					tablesErr = fmt.Errorf("classes/%s: %s's look %s", e.Name(), tool.Name, msg)
+					return
+				}
+				tt.looks, tt.looksInputs = tool.Looks.Known, tool.Looks.Inputs
 			}
 			if o := tool.Operation; o != nil && (o.Name == "" || len(o.OneOf) == 0 || slices.Contains(o.OneOf, o.Name) || slices.Contains(o.OneOf, OperationMixed) ||
 				o.Else == OperationMixed || slices.Contains(o.OneOf, o.Else)) {
@@ -1243,6 +1437,14 @@ func loadTables() {
 				tt.args = append(tt.args, c.Argument)
 			}
 			m[tool.Name] = tt
+			if f := tool.WhenFixed; f != nil {
+				if msg := f.fault(tool.Class); msg != "" || tt.fixed != nil || tt.unlessOnly != nil || tt.condition != nil || tt.operation != nil || tt.handsOut != "" {
+					tablesErr = fmt.Errorf("classes/%s: %s has a when_fixed that isn't one %s", e.Name(), tool.Name, msg)
+					return
+				}
+				fixing[t.App+" "+tool.Name] = f.Fixed
+				m[tool.Name+rowWhenFixed] = tableTool{class: f.Class, fixed: f.Fixed, does: f.Does}
+			}
 		}
 		// In the categories' name order, so a tool's recorded openings read
 		// the same at every start.
@@ -1257,6 +1459,10 @@ func loadTables() {
 				if !ok || o.Condition == nil || o.Condition.Argument == "" {
 					continue
 				}
+				if tt.about != "" || o.Condition.Argument == contract.ClassArgAbout {
+					tablesErr = fmt.Errorf("classes/%s: category %s opens %s by what KIFF alone says", e.Name(), name, o.Name)
+					return
+				}
 				tt.args = append(tt.args, o.Condition.Argument)
 				tt.narrow = append(tt.narrow, NarrowOpening{Argument: o.Condition.Argument, Value: o.Condition.Equals, Category: name})
 				m[o.Name] = tt
@@ -1264,6 +1470,13 @@ func loadTables() {
 		}
 		tables[app] = m
 		drafts[app] = dm
+		if t.OnlyLooks != nil {
+			if msg := t.OnlyLooks.fault(m, dm); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: only_looks %s", e.Name(), msg)
+				return
+			}
+			looksOnly[app] = t.OnlyLooks.Tools
+		}
 		for _, o := range t.Operations {
 			if msg := o.fault(); msg != "" {
 				tablesErr = fmt.Errorf("classes/%s: operation %s %s %s", e.Name(), o.Tool, o.Operation, msg)
@@ -1312,14 +1525,33 @@ func loadTables() {
 				return
 			}
 			if twins[app] == nil {
-				twins[app] = map[string]string{}
+				twins[app] = map[string]pinnedTwin{}
 			}
 			k := twinKey(w.Tool, w.Operation)
 			if _, twice := twins[app][k]; twice {
 				tablesErr = fmt.Errorf("classes/%s: pinned twin %s %s has two rows", e.Name(), w.Tool, w.Operation)
 				return
 			}
-			twins[app][k] = w.Twin
+			twins[app][k] = w
+		}
+		if why := takeCalled(t.Called); why != "" {
+			tablesErr = fmt.Errorf("classes/%s: %s", e.Name(), why)
+			return
+		}
+		for _, a := range t.Acts {
+			if msg := a.fault(m, operations[app], twins[app]); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: pinned act %s %s %s", e.Name(), a.Tool, a.Operation, msg)
+				return
+			}
+			if acts[app] == nil {
+				acts[app] = map[string]pinnedAct{}
+			}
+			k := twinKey(a.Tool, a.Operation)
+			if _, twice := acts[app][k]; twice {
+				tablesErr = fmt.Errorf("classes/%s: pinned act %s %s has two rows", e.Name(), a.Tool, a.Operation)
+				return
+			}
+			acts[app][k] = a
 		}
 	}
 }
@@ -1327,6 +1559,19 @@ func loadTables() {
 // The kinds a class table row says a call is (design/class-by-kind.md): its
 // class's name, or KindHandsOut.
 const KindHandsOut = "hands_out"
+
+// KindOthersRecord is the kind of a look whose answer is somebody else's pay, ids, bank or health (contract.Abouts): classed as
+// what starts closed, since that person never met the agent, and a look all the same.
+const KindOthersRecord = "others_record"
+
+// aboutHolds says whether a row's about agrees with its kind: said, in contract.Abouts' words, on a row that reads somebody
+// else's record, and on no other.
+func aboutHolds(kind string, class Class, about []string) bool {
+	if kind != KindOthersRecord {
+		return len(about) == 0
+	}
+	return class == ClassIrreversible && contract.AboutValue(about) != ""
+}
 
 // kindHolds says whether a row's kind agrees with its class and hands_out:
 // hands_out on a row that hands out a credential or a link, classed
@@ -1337,6 +1582,8 @@ func kindHolds(kind string, class Class, handsOut string) bool {
 	switch kind {
 	case KindHandsOut:
 		return handsOut != "" && (class == ClassIrreversible || class == ClassDelete)
+	case KindOthersRecord:
+		return handsOut == "" && class == ClassIrreversible
 	case string(ClassMoney):
 		return class == ClassMoney
 	case string(ClassRead), string(ClassWrite), string(ClassIrreversible), string(ClassDelete):
@@ -1381,6 +1628,10 @@ func TableNames(app, vendorName string) bool {
 
 func tableEntry(app, name string) (tableTool, bool) {
 	tablesOnce.Do(loadTables)
+	if strings.HasPrefix(name, byCall) {
+		row, ok := called[name]
+		return tableTool{class: row.Class}, ok && tablesErr == nil
+	}
 	if tablesErr != nil || app == "" {
 		return tableTool{}, false
 	}
@@ -1388,20 +1639,35 @@ func tableEntry(app, name string) (tableTool, bool) {
 	return t, ok
 }
 
+// ruleHolds says a hands_out rule about what (a credential or a link, as the
+// rule itself says) holds t's calls: not one about a link, on a look whose
+// links are left out of its answer (linksLeftOut), since the link such a call
+// asks for never reaches the taf. A credential always holds.
+func (t Tool) ruleHolds(what string) bool { return what != HandsOutLink || !t.linksLeftOut() }
+
 // handsOutOnCall says this call of t hands out access by what it asks for:
 // one of its app's hands_out_when rules names an argument the call sends,
 // and that argument's value names one of the rule's fields, or isn't text
-// or a list of text KIFF can read.
+// or a list of text KIFF can read. A rule about a link counts for nothing on a
+// look whose links are left out of its answer (ruleHolds). A call of a narrowed
+// look that sends more than its grant names isn't that look (sameLook), and
+// hands out what its twin does.
 func (t Tool) handsOutOnCall(callArgs map[string]any) bool {
+	if t.narrowedLook() && t.sendsUnnamed(callArgs) {
+		return true
+	}
 	tablesOnce.Do(loadTables)
 	app := strings.ToLower(t.raiseApp())
 	if tablesErr != nil || app == "" {
 		return false
 	}
-	if u, ok := handsOutUnlessRules[app][t.classedName()]; ok && !u.leftOut(callArgs) {
+	if u, ok := handsOutUnlessRules[app][t.classedName()]; ok && t.ruleHolds(u.HandsOut) && !u.leftOut(callArgs) {
 		return true
 	}
 	for _, r := range handsOutRules[app] {
+		if !t.ruleHolds(r.HandsOut) {
+			continue
+		}
 		for k, v := range callArgs {
 			if v == nil || !slices.Contains(r.Arguments, strings.ToLower(k)) {
 				continue
@@ -1493,13 +1759,14 @@ const (
 // (hands_out): a credential or a bearer link that lets whoever holds it in.
 func (t Tool) handsOut() bool {
 	app := t.raiseApp()
-	if tt, ok := tableEntry(app, t.classedName()); ok && tt.handsOut != "" {
+	if tt, ok := tableEntry(app, t.classedName()); ok && t.rowHolds(tt.handsOut) {
 		return true
 	}
 	// A pinned operation hands out what its reviewed twin hands out
-	// (pinnedTwin): the same answer, the same link. A refund case's own read
-	// hands nothing out: its answer never reaches the agent.
-	if tt, ok := twinEntry(app, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" && !t.caseRead {
+	// (pinnedTwin): the same answer, the same link, left out where it's the
+	// twin's look (rowHolds). A refund case's own read hands nothing out: its
+	// answer never reaches the agent.
+	if tt, ok := twinEntry(app, t.classedName(), t.pinnedOperation()); ok && t.rowHolds(tt.handsOut) && !t.caseRead {
 		return true
 	}
 	// A pinned read whose row holds only by planque's cut hands out a link
@@ -1517,9 +1784,9 @@ func (t Tool) handsOut() bool {
 	if dt, ok := draftEntry(t.App, t.classedName()); ok && dt.handsOut != "" {
 		return true
 	}
-	// So does an output schema that hands out access, on any class: the
-	// shape only raises (shapeHandsOut).
-	return t.shapeHandsOut()
+	// So does an answer that hands out access, on any class: it only raises
+	// (answerHandsOut).
+	return t.answerHandsOut()
 }
 
 func tableClass(app, name string) (Class, bool) {
@@ -1562,6 +1829,9 @@ func (t Tool) CallClassMarked(callArgs map[string]any, marks map[string]string) 
 
 func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string) (Class, map[string]string, string) {
 	c, args, by := t.callClassBy(callArgs, marks)
+	if t.pageWaits() {
+		c, by = worse(c, ClassIrreversible), ClassByUnproved
+	}
 	if t.opensARecord(marks) {
 		c, by = worse(c, ClassIrreversible), ""
 	}
@@ -1576,9 +1846,11 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 	// row weren't there. KIFF doesn't check the call against the closed input
 	// the row relied on, so it holds here whatever reaches the tool.
 	// So is a call of a reviewed describing tool that sends an argument
-	// its grant doesn't name (the row's are the only ones it may name).
-	_, describes := t.describerRow()
-	if row, ok := t.operationRow(); ok && (sendsAny(callArgs, row.HeldArgs) || t.sendsUnnamed(callArgs)) || describes && t.sendsUnnamed(callArgs) {
+	// its grant doesn't name, or anything but the row's own (describerRow.asks),
+	// and one of a narrowed look that does (sameLook).
+	details, describes := t.describerRow()
+	row, reviewed := t.operationRow()
+	if (reviewed || describes || t.narrowedLook()) && t.sendsUnnamed(callArgs) || reviewed && sendsAny(callArgs, row.HeldArgs) || describes && !details.asks(callArgs) {
 		ct := t.classedTool()
 		ct.Settable = nil
 		if uc, uby := ClassifyBy(ct); uc.rank() > c.rank() {
@@ -1586,6 +1858,29 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 		}
 	}
 	return c, args, by
+}
+
+// opensPages says whether t is one of planque's own browser tools that open a
+// page (browseWrites), which their rows in classes/browser.json say of each.
+// planque registers its browser under no app, so the tool is known as a
+// purchase's pay and clicks are: by its own name at the vendor, on one of
+// planque's grants, or under the app itself, which the gateway keeps only on a
+// relay's host. The same name anywhere else is nobody's.
+func (t Tool) opensPages() bool {
+	_, row := tableEntry(browserApp, t.classedName())
+	return row && slices.Contains(browseWrites, t.classedName()) && (strings.EqualFold(t.App, browserApp) || onPlanqueGrant(t))
+}
+
+// browserApp is planque's browser in KIFF's reviewed tables.
+const browserApp = "browser"
+
+// pageWaits says whether t opens a page (opensPages) on a connection with no
+// reviewed profile in force: nobody approved it yet. What the tool does is
+// known from its row, so a Card can be drafted for the one yes over both;
+// whether a call of it may run by itself waits for that yes, here too and not
+// only at planque, which refuses the call.
+func (t Tool) pageWaits() bool {
+	return !t.ReviewedEffect && t.opensPages()
 }
 
 // namesMoney says whether a call's arguments, at any depth, carry money:
@@ -1666,9 +1961,18 @@ func moneyArgName(name string) bool {
 
 func (t Tool) callClassBy(callArgs map[string]any, marks map[string]string) (Class, map[string]string, string) {
 	c, by := t.ClassBy()
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	if !ok {
 		return c, nil, by
+	}
+	if tt.about != "" {
+		return c, map[string]string{contract.ClassArgAbout: tt.about}, by
+	}
+	if t.sheds() {
+		if t.onlySends(callArgs) {
+			return ClassWrite, nil, ""
+		}
+		return worse(c, ClassIrreversible), nil, ""
 	}
 	// The call's own value for each argument the table names, but the
 	// operation: that one is derived from its flags, never taken as sent.

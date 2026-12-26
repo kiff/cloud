@@ -4,6 +4,7 @@ package gateway
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
@@ -61,7 +62,7 @@ type Tool struct {
 	Description string
 	InputSchema json.RawMessage
 	// OutputSchema is the output schema the tool's server listed for it, as
-	// stored at connect, or nil: it only raises a read (shapeHandsOut).
+	// stored at connect, or nil: it only raises a read (answerHandsOut).
 	OutputSchema json.RawMessage
 	UpstreamURL  string
 	UpstreamTool string
@@ -84,8 +85,12 @@ type Tool struct {
 	// FixedArgs are arguments KIFF always sends and the agent can't set,
 	// e.g. {"stripe_api_operation_id": "PostRefunds"}.
 	FixedArgs json.RawMessage
-	// ReadOnly: the owner declared the tool only reads. Its calls are
-	// decided as any other, but never treated as retries.
+	// HandOver: the tool is a read's second form, whose answer comes with the
+	// links and codes that let somebody in (contract.Registration.HandOver).
+	HandOver bool
+	// ReadOnly: its connection says the tool only reads. What KIFF makes of a
+	// call is its own to say (Class), and so is whether one asked again is a
+	// look made afresh (looksAfresh).
 	ReadOnly bool
 	// VendorTool is the tool's own name at its vendor, when its connector
 	// gave one, and App the app it belongs to (K4): what its class is
@@ -98,6 +103,15 @@ type Tool struct {
 	// VendorPins are what its relay sets in the vendor's body after the
 	// permit, signed into the permit for a tenant on SignPins.
 	VendorPins []VendorPin
+	// DraftFixed is its relay's evidence that the tool creates a draft and
+	// leaves nothing to send it: KIFF lowers such a create on its own terms
+	// (draftFixed), and only from irreversible to write.
+	DraftFixed *DraftFixed
+	// VendorArgs: its relay says the arguments it takes are the vendor's own, and
+	// all that's sent (contract.Connection.VendorArgs).
+	VendorArgs bool
+	// Calls is where its calls go, on a person's own key, or nil (contract.Registration.Calls).
+	Calls *VendorCall
 	// PinsSigned: the tenant is on SignPins, so the permit signs
 	// VendorPins (Gateway.tools sets it).
 	PinsSigned bool
@@ -157,6 +171,10 @@ type Tool struct {
 	// dispute's): the call doesn't carry one, and KIFF puts what the read
 	// says under AmountArg before deciding (amount.go).
 	AmountLookup *UnitLookup
+	// RecipientLookup, when set, is the read that says whether a send's
+	// recipient wrote in: KIFF makes it at the call and tells the decision
+	// (recipient.go), so a Card's opening answers only a send to someone who did.
+	RecipientLookup *RecipientLookup
 	// Case, when set, is the profile operation's case block: a refund
 	// that goes through thune's governed path (refund.go).
 	Case *CaseProfile
@@ -169,6 +187,9 @@ type Tool struct {
 	// answer carries, and here no one gets that link. Its class is the twin's
 	// as on any call. Set only by callTool, from the context caseReader marks.
 	caseRead bool
+	// practice: how KIFF knows what a practice run's read does (howLookIsKnown),
+	// on one made for real; "" on any other call. Set only by callTool.
+	practice string
 	// asked: the tool is one the connection service asked KIFF to class
 	// before it connects it (classify_route.go), so it is on one of its
 	// grants, as onPlanqueGrant reads a connected tool. Set only by that
@@ -337,26 +358,61 @@ const EachCallWhyParam = contract.ParamEachCallWhy
 // (GatewayAmountArgParam). Sent only when the amount is under that name.
 const AmountArgParam = contract.ParamAmountArg
 
+// AmountCurrencyParam is the currency that amount is in, as apps/api reads it
+// (GatewayAmountCurrencyParam). Sent only when this call's is known
+// (saysCurrency): a connection's own currency isn't what its vendor charges in.
+const AmountCurrencyParam = contract.ParamAmountCurrency
+
 // The values of EachCallWhyParam.
 const (
 	EachCallWhyHandsOutRead = "hands_out_read"
-	EachCallWhyRecords      = "records"
+	// EachCallWhyHandsOut: its answer hands out access, and nothing marks the tool
+	// a read, so whether it only looks isn't known: a reviewed row says what a tool
+	// hands out, never whether it made it. It words nothing.
+	EachCallWhyHandsOut = "hands_out"
+	EachCallWhyRecords  = "records"
+	// EachCallWhyHandOver: a read connected to hand its links over (HandOver),
+	// and the one why whose yes lets them through: the hold says they go to the
+	// agent, and the permit says hand_over (contract.DoesHandOver). Never what
+	// KIFF read in a row or guessed from an answer's shape.
+	EachCallWhyHandOver = "hand_over"
+	// EachCallWhyPlain: a call that sheds its row's fact (onlySends), which doesn't
+	// ask. It words nothing: its permit says plain (contract.DoesPlain), so the
+	// relay leaves any way in out of its answer.
+	EachCallWhyPlain = "plain"
 )
 
 // eachCallWhy is EachCallWhyParam for a call sent with params: "" unless it
-// asks each_call for a records value, or as a read (the owner declared the
-// tool only reads) whose answer hands out access.
+// asks each_call for a records value, or as a call whose answer hands out
+// access: a read, where the owner declared the tool only reads.
 func (t Tool) eachCallWhy(args, params map[string]any) string {
+	if params[OwnerAskParam] == nil && t.onlySends(args) {
+		return EachCallWhyPlain
+	}
 	if params[OwnerAskParam] != OwnerAskEachCall {
 		return ""
 	}
 	switch {
 	case t.carriesARecord(t.marks):
 		return EachCallWhyRecords
-	case t.ReadOnly && (t.handsOut() || t.handsOutOnCall(args)):
+	case !t.handsOut() && !t.handsOutOnCall(args):
+		return ""
+	case t.HandOver && t.looksWithoutTheMark():
+		return EachCallWhyHandOver
+	case t.ReadOnly:
 		return EachCallWhyHandsOutRead
 	}
-	return ""
+	return EachCallWhyHandsOut
+}
+
+// looksWithoutTheMark says whether a tool connected to hand its links over is
+// the form of a read: KIFF classes it a read once it's marked as one alone.
+// Its registration never marks it read-only itself, since a read-only tool is
+// the setup reader's too (Contract).
+func (t Tool) looksWithoutTheMark() bool {
+	t.HandOver, t.ReadOnly = false, true
+	c, _ := t.ClassBy()
+	return c == ClassRead
 }
 
 // OwnerAskToolParam carries, beside a run's hold (OwnerAskRunRecord), the
@@ -426,6 +482,8 @@ type API interface {
 	RequestToolCall(ctx context.Context, key, domain, entityID, agentID string, at time.Time) error
 	Decide(ctx context.Context, key string, p kiffapi.Proposal) (kiffapi.Decision, error)
 	Holds(ctx context.Context, key string, ids []string) ([]kiffapi.Hold, error)
+	// AskAgain asks whether another run's identical call joins a held one.
+	AskAgain(ctx context.Context, key, exception, runGrant string) (kiffapi.Hold, bool, error)
 	Trial(ctx context.Context, key string, t kiffapi.TrialCall) (kiffapi.TrialDecision, error)
 	// TrialOpen reports whether a draft is being tried (kiff/tafs#173).
 	TrialOpen(ctx context.Context, key, draft string) (bool, error)
@@ -446,6 +504,9 @@ type Forwarder interface {
 type Store interface {
 	Begin(ctx context.Context, c invocation.Call) (invocation.Invocation, bool, error)
 	Get(ctx context.Context, key string) (invocation.Invocation, error)
+	Waiting(ctx context.Context, c invocation.Call) ([]invocation.Invocation, error)
+	Lost(ctx context.Context, in invocation.Invocation, tools []string, a invocation.Alike) ([]string, error)
+	Join(ctx context.Context, c invocation.Call, in invocation.Invocation) error
 	Transition(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update) (bool, error)
 	BindExecution(ctx context.Context, key string, binding json.RawMessage) (bool, error)
 	KeepCheckoutBlock(ctx context.Context, key string, block json.RawMessage) error
@@ -683,6 +744,9 @@ type agent struct {
 	// trialDraft is set once KIFF said the KIFF-Trial draft is being tried
 	// (kiff/tafs#173): its calls are sent, decided on its trial Cards.
 	trialDraft string
+	// waits: the agent is a new taf its person hasn't started: nothing it
+	// calls is sent.
+	waits bool
 	// related is the related object the call's amount lookup named (a
 	// dispute's charge), for ClaimRelated; "" for none.
 	related string
@@ -725,10 +789,19 @@ func (g *Gateway) authenticate(r *http.Request, resource string, link bool) (mcp
 	case oauth && resource != "" && me.Resource != resource:
 		return nil, errors.New("this token was issued for another KIFF gateway URL")
 	}
-	return &agent{g: g, key: key, credentialID: credentialID(key, me), me: me,
+	a := &agent{g: g, key: key, credentialID: credentialID(key, me), me: me,
 		trial: strings.TrimSpace(r.Header.Get(TrialHeader)), trialRun: strings.TrimSpace(r.Header.Get(TrialRunHeader)),
 		runGrant: strings.TrimSpace(r.Header.Get(RunGrantHeader)), agentRun: strings.TrimSpace(r.Header.Get(AgentRunHeader)),
-		hold: len(r.Header.Values(HoldHeader)) > 0}, nil
+		hold: len(r.Header.Values(HoldHeader)) > 0}
+	if me.WaitsForStart {
+		// Every call of it is a trial's, whatever the request says: KIFF
+		// decides each and nothing is sent. KIFF's API refuses to let one
+		// through too (its startRefusal). Its Cards in force decide, unless the
+		// request names a draft.
+		a.waits = true
+		a.trial, a.trialRun = cmp.Or(a.trial, "live"), cmp.Or(a.trialRun, a.agentRun, "waits-for-start")
+	}
+	return a, nil
 }
 
 // OAuthTokenPrefix marks an OAuth access token.
@@ -789,7 +862,8 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 	// listed as they are: every call is still decided when it is made.
 	// In a trial, the Cards its calls are decided on (kiff/tafs#107).
 	card, cardErr := a.g.API.AgentCard(ctx, a.key, a.trial)
-	// An agent is shown only the account's tools a Card of its own covers.
+	// An agent is shown only the account's tools a Card of its own covers,
+	// and a taf the ones that keep its own list, which need no Card.
 	// A taf isn't shown another taf's tools on the same account, or a tool
 	// of its own connection no Card covers: a call to one is refused, and a
 	// refused read stops the taf's writes for the session (a version's trial
@@ -810,7 +884,7 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 		var covered []Tool
 		if cardErr == nil {
 			for _, t := range tools {
-				if slices.ContainsFunc(card.Cards, func(c kiffapi.Card) bool { return covers(c, t.Name) }) {
+				if card.OwnList && t.ownList() || slices.ContainsFunc(card.Cards, func(c kiffapi.Card) bool { return covers(c, t.Name) }) {
 					covered = append(covered, t)
 				}
 			}
@@ -826,7 +900,7 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 		if note := t.fixedNote(); note != "" {
 			desc = strings.TrimSpace(desc + "\n\n" + note)
 		}
-		if cardErr == nil {
+		if cardErr == nil && !(card.OwnList && t.ownList()) {
 			desc = withCardLine(desc, card, t)
 		}
 		var schema map[string]any
@@ -901,11 +975,14 @@ func toolMeta(t Tool, relays []string) map[string]any {
 		m = map[string]any{}
 	}
 	m[MetaClass] = string(t.WorstClass())
+	if d := t.does(); d != nil {
+		m[MetaDoes] = d
+	}
 	return m
 }
 
 func vendorToolMeta(t Tool, relays []string) map[string]any {
-	if t.VendorTool == "" || !onRelayHost(t.UpstreamURL, relays) {
+	if t.VendorTool == "" || !onRelayHost(t.UpstreamURL, relays) && t.onTestGrant() == "" {
 		return nil
 	}
 	return map[string]any{MetaVendorTool: t.VendorTool}
@@ -1131,7 +1208,7 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	// allowed only once, with the phone's release.
 	if namesSealed(args) {
 		params[OwnerAskParam] = OwnerAskSealedFill
-	} else if code := t.ownerAsk(); code != "" {
+	} else if code := t.ownerAskOn(args); code != "" {
 		params[OwnerAskParam] = code
 	} else if t.handsOutOnCall(args) || t.carriesARecord(t.marks) {
 		// A read that asks for a bearer link (a select naming OneDrive's
@@ -1160,8 +1237,32 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		params[ClassReviewedParam] = true
 	}
 	params[ClassFloorParam] = string(t.ClassFloor(class, by))
+	// A call classed a write or a read here is one a review says reaches no one
+	// (a contact saved, a draft made): any other write that may is irreversible
+	// (unproved). A person's kind never reaches the gateway, so it can't take
+	// the mark off, and KIFF decides on the mark whatever the class
+	// (mandate.reachBound).
+	// A tool the person may say only reads isn't marked, and nothing else its vendor calls a look is let off.
+	if class == ClassIrreversible && !t.PersonMaySayRead(class, by) && t.reachesUnbound() && !t.boundByRecord(args) {
+		params[ReachesUnboundParam] = true
+		if by := t.addressResource(args); by != "" {
+			params[ReachesByParam] = by
+		}
+	}
+	if typed, byWords, ok := t.toBuy(args); ok {
+		params[contract.ParamToBuy] = append([]string{}, typed...)
+		if byWords {
+			params[ClassWordsParam] = true
+		}
+	}
+	if to, from, ok := t.formSentTo(args); ok {
+		params[contract.ParamFormTo], params[contract.ParamFormFrom] = to, from
+	}
 	if t.caseRead {
 		params[CaseReadParam] = true
+	}
+	if t.ownList() {
+		params[OwnListParam] = true
 	}
 	return params, nil
 }
@@ -1211,17 +1312,34 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	// A pay's purchase is KIFF's alone: the gateway builds it from the case
 	// KIFF leased (purchase_exec.go). One in a taf's own arguments is refused,
 	// never dropped, and nothing is decided, held or sent.
-	if t.UpstreamTool == payTool {
+	// A connection named like the browser's pay that KIFF can't read as one
+	// is never decided as a plain call: refused before anything is decided,
+	// held or sent.
+	if contract.LooksBrowsePay(t.UpstreamTool) {
+		return kiffResult("Not sent: this connection is named like a browser's pay, but KIFF can't read it as one, so nothing was decided or paid.",
+			Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no", Reasons: []string{ReasonPayNameUnread}, Retry: "none"}), "", nil
+	}
+	if isPay(t) {
 		if _, ok := args[PurchaseArg]; ok {
 			return nil, "", invalid(PurchaseArg + " is set by KIFF, never by the caller: send the pay without it")
 		}
-		// With purchases on, a pay is a purchase case or nothing: one whose
+		// A pay is a purchase case or nothing. With purchases on, one whose
 		// connection takes no permit (sealed) can't be described by planque,
 		// open a case or carry KIFF's permits, so it's refused before
 		// anything is decided, held or sent.
 		if a.purchases() && !t.needsPermit() {
 			return kiffResult("Not sent: a pay goes through planque's relay, where KIFF opens its purchase from planque's signed checkout. This connection can't, so nothing was decided or paid.",
 				Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no", Reasons: []string{ReasonPayNotRelayed}, Retry: "none"}), "", nil
+		}
+		// With purchases off for this account, a pay opens no case and is
+		// never described, so KIFF can't read its amount, and planque pays
+		// only a pay KIFF described (its browsePay checks that first). Held,
+		// it would ask the owner to approve an amount nobody read, for a pay
+		// that can't be made; so it's refused before anything is decided,
+		// held or sent.
+		if !a.purchases() {
+			return kiffResult("Not sent: purchases aren't on for this account, so KIFF opens no purchase for this pay and can't read its amount. Nothing was decided, held or paid.",
+				Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no", Reasons: []string{ReasonPurchasesOff}, Retry: "none"}), "", nil
 		}
 	}
 	// A call that doesn't fit its tool's schema is refused before anything is
@@ -1238,6 +1356,9 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	if err != nil {
 		return nil, "", err
 	}
+	if name := t.missingCurrency(asJSON(args)); name != "" {
+		return nil, "", invalid(name + " is required: say the currency this amount is in")
+	}
 	// A tool that reads its amount does so before anything else, trials and
 	// retries included: no path decides it without the amount (amount.go).
 	if why := a.withLookedUpAmount(ctx, t, params, asJSON(args)); why != "" {
@@ -1248,6 +1369,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		}
 		return a.amountRefused(ctx, t, name, op, args, params, why)
 	}
+	a.withRecipient(ctx, t, params, asJSON(args))
 	if a.trial != "" && a.trialDraft == "" {
 		sends, err := a.trialSends(ctx)
 		if err != nil {
@@ -1259,20 +1381,29 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		}
 		if !sends {
 			// A trial's call is decided and never sent: no invocation, no
-			// proposal, nothing forwarded. Reads included: a tool's read-only
-			// flag can be a model's claim no vendor confirmed (kiff/agents#139),
-			// so it can't decide what a trial sends.
-			return a.trialResult(ctx, t, params), "", nil
+			// proposal, nothing forwarded. But for a read KIFF is sure of, which
+			// goes on below as any call, once the Cards allow it (practice.go).
+			out, read := a.trialResult(ctx, t, params)
+			if !read {
+				return out, "", nil
+			}
+			t.practice = t.howLookIsKnown()
+		} else {
+			a.trialDraft = a.trial
 		}
-		a.trialDraft = a.trial
 	}
 	argsJSON, _ := json.Marshal(args)
 
-	in, created, err := a.g.Store.Begin(ctx, invocation.Call{
+	c := invocation.Call{
 		TenantID: a.me.TenantID, CredentialID: a.credentialID, AgentID: a.me.AgentID,
-		Tool: name, OperationID: op, Arguments: argsJSON, ReadOnly: t.ReadOnly, ProfileRevision: t.ProfileRevision,
-		Measure: measureOf(t), KiffClass: classSent(params),
-	})
+		Tool: name, OperationID: op, Arguments: argsJSON, Afresh: t.looksAfresh(params), ProfileRevision: t.ProfileRevision,
+		Measure: measureOf(t), KiffClass: classSent(params), Alike: t.alike(classSent(params), argsJSON),
+	}
+	joined, key, err := a.joinWaiting(ctx, t, c, params)
+	if joined != nil || err != nil {
+		return withResource(joined, t), key, err
+	}
+	in, created, err := a.g.Store.Begin(ctx, c)
 	if errors.Is(err, invocation.ErrOperationReused) {
 		return operationReused(op), "", nil
 	}
@@ -1306,7 +1437,7 @@ func operationReused(op string) json.RawMessage {
 func (a *agent) proposal(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, body json.RawMessage) kiffapi.Proposal {
 	words := tafWordsFrom(ctx)
 	p := kiffapi.Proposal{ID: in.Key, Domain: Domain, EntityID: in.Key, EntityType: "ToolCall",
-		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: a.withHold(params), TrialDraft: a.trialDraft, RunGrant: a.runGrant, AgentRun: a.agentRun,
+		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: a.withHold(params), TrialDraft: a.trialDraft, Practice: t.practice, RunGrant: a.runGrant, AgentRun: a.agentRun,
 		TafAbout: words.About, TafReason: words.Reason, BrowserBlock: browserBlockFrom(ctx)}
 	if t.needsPermit() {
 		p.Permit = &kiffapi.PermitRequest{Audience: t.Audience, Tool: t.UpstreamTool, Arguments: body}
@@ -1333,17 +1464,8 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 			Reasons: []string{ReasonNotRecorded},
 		}, err)
 	}
-	// A call in another unit than its Card counts is never decided on the
-	// Card: KIFF records it as blocked, for the owner's record, and it is
-	// refused here whatever KIFF answers.
-	if reason, msg, unit := a.checkUnit(ctx, t, params, in.Arguments); reason != "" {
-		blocked := maps.Clone(params)
-		blocked[UnitParam] = unit
-		if _, err := a.g.API.Decide(ctx, a.key, a.proposal(ctx, t, in, blocked, forwardArgs(t, in))); err != nil && a.g.Logger != nil {
-			a.g.Logger.WarnContext(ctx, "gateway: a call refused for its unit was not recorded by KIFF",
-				slog.String("invocation", in.Key), slog.String("err", err.Error()))
-		}
-		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: []string{reason}}, nil)
+	if out, ended, err := a.withCurrency(ctx, t, in, params, from); ended || err != nil {
+		return out, err
 	}
 	// An invoice's finalise or send asks its owner with what KIFF read of the
 	// invoice, and a send goes only to the client's address on file
@@ -1371,7 +1493,7 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 	// A pay is described before it's decided: its case is built from
 	// planque's read of the checkout (pay_describe.go).
 	if a.describesPay(t) {
-		block, why := a.describePay(ctx, t, in, 1)
+		block, why, _ := a.describePay(ctx, t, in, 1)
 		if why != "" {
 			return a.payNotDescribed(ctx, in, from, why)
 		}
@@ -1390,6 +1512,10 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 // same proposal never draws twice.
 func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, from []invocation.State) (json.RawMessage, error) {
 	body := forwardArgs(t, in)
+	params, err := a.withLostBefore(ctx, t, in, params)
+	if err != nil {
+		return a.lostUnread(ctx, in, from, err)
+	}
 	d, err := a.g.API.Decide(ctx, a.key, a.proposal(ctx, t, in, params, body))
 	if err == nil && t.caseRead && slices.Contains(d.Reasons, ReasonCaseReadUnasked) {
 		if n := caseNoteFrom(ctx); n != nil {
@@ -1414,6 +1540,15 @@ func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, p
 			// A pay that decided a purchase's case is executed from the case,
 			// never sent as the taf wrote it (purchase_exec.go).
 			return a.executePurchase(ctx, t, in, from, *d.Purchase)
+		}
+		// A described pay KIFF allowed with no purchase case is never sent
+		// as the taf wrote it: a pay is a case or nothing, so nothing pays
+		// outside a case's amount, card and delivery.
+		if a.describesPay(t) {
+			return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
+				Message: "Not sent: KIFF allowed this pay without opening its purchase, so nothing was paid. Read the checkout again and pay it once more.",
+				Reasons: []string{ReasonPayNoCase},
+			}, nil)
 		}
 		return a.forward(ctx, t, in, from, body, d)
 	case "approved_no_room":
@@ -1569,11 +1704,19 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		// that echoes its credential must not hand it to either, and it
 		// cannot speak for KIFF in the dev.kiff/ _meta namespace, but for a
 		// planque connection's word on the session a page was read with.
+		if grant := OnTestGrant(a.me.TenantID, t.Mode, t.UpstreamURL, t.Audience); grant != "" {
+			slog.InfoContext(ctx, "gateway: a test planque's word", "tenant", a.me.TenantID, "grant", grant)
+		}
 		answered := forwardedResult(t, a.g.Relays, a.me.TenantID, secret.RedactJSON(res, credential, a.g.ControlTransport))
 		// What KIFF keeps (and replays) has no image in it; the agent gets
 		// this answer's images once, below.
 		stored, media := keptWithoutMedia(answered)
 		te := toolError(stored)
+		if t.practice != "" {
+			// What a practice run looked at goes to the agent once, below, and
+			// is kept nowhere: its person hasn't started the taf.
+			stored, media = mcp.TextResult(practiceNotKept, te != ""), true
+		}
 		// Read from the answer itself, so what the kept copy leaves out
 		// never decides them.
 		noEffect, refusal := terminalNoEffect(t, in, answered), connectionRefusal(t, a.g.Relays, a.me.TenantID, answered)
@@ -1584,12 +1727,21 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		if held != "" {
 			noEffect, refusal = nil, ""
 		}
+		// The connection's word that the app's answer was lost, or that the app keeps the call for its owner's approval, is no
+		// answer: looked for at the app first, then kept as not known, as an answer lost between KIFF and the connection is.
+		if why := connectionLost(t, in.KiffClass, a.g.Relays, a.me.TenantID, answered); why != "" {
+			return a.lost(ctx, t, in, forwarding, why, nil)
+		}
 		// The vendor's error, with nothing proving no effect and not the
 		// connection's own refusal: looked for at the vendor first.
 		if te != "" && len(noEffect) == 0 && refusal == "" && held == "" && a.checks(t) {
 			if ev := a.checkFirst(ctx, t, in, "error"); ev != nil {
 				return a.found(ctx, in.Key, forwarding, ev, te)
 			}
+		}
+		// The app's own definite no, which nothing found at the vendor speaks against.
+		if len(noEffect) == 0 && refusal == "" && held == "" {
+			noEffect = appRefusedEvidence(t, a.g.Relays, a.me.TenantID, in, answered)
 		}
 		verifies := te == "" && t.Verify != nil && !t.ReadOnly
 		out, moved, err := a.finishMoved(ctx, in.Key, forwarding, invocation.StateForwarded,
@@ -1628,13 +1780,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 			Reasons: []string{ReasonToolUnreachable},
 		}, logged)
 	case errors.As(err, &ce):
-		if ev := a.lostCheck(ctx, t, in); ev != nil {
-			return a.found(ctx, in.Key, forwarding, ev, "")
-		}
-		return a.finish(ctx, in.Key, forwarding, invocation.StateUnknown, invocation.Update{
-			Message: "Sent to the tool, but its response was lost. KIFF will not send it again; check the tool before retrying with a new " + OperationArg + ".",
-			Reasons: []string{ReasonResponseLost},
-		}, logged)
+		return a.lost(ctx, t, in, forwarding, ReasonResponseLost, logged)
 	case errors.As(err, &rpc):
 		// The tool answered with an error: delivered, and its answer.
 		msg := secret.Redact(rpc.Message, credential, a.g.ControlTransport)
@@ -1646,14 +1792,26 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		return a.finish(ctx, in.Key, forwarding, invocation.StateForwarded, invocation.Update{
 			Result: mcp.TextResult("The tool returned an error: "+msg, true), ToolError: toolErrorText(msg), ToolOutcome: "error"}, nil)
 	default:
-		if ev := a.lostCheck(ctx, t, in); ev != nil {
-			return a.found(ctx, in.Key, forwarding, ev, "")
-		}
-		return a.finish(ctx, in.Key, forwarding, invocation.StateUnknown, invocation.Update{
-			Message: "Sent to the tool, but its response was lost. KIFF will not send it again; check the tool before retrying with a new " + OperationArg + ".",
-			Reasons: []string{ReasonResponseLost},
-		}, logged)
+		return a.lost(ctx, t, in, forwarding, ReasonResponseLost, logged)
 	}
+}
+
+// lost ends a call that was sent and whose end isn't known, for reason: done where its status read finds it at the app, else
+// not known.
+func (a *agent) lost(ctx context.Context, t Tool, in invocation.Invocation, from []invocation.State, reason string, cause error) (json.RawMessage, error) {
+	if ev := a.lostCheck(ctx, t, in); ev != nil {
+		return a.found(ctx, in.Key, from, ev, "")
+	}
+	msg := "Sent to the tool, but its response was lost, so nobody knows whether it was done. KIFF will not send it again. Tell the person, and check in the tool. " +
+		"The same change asked for again waits until they say whether this one went through."
+	switch {
+	case reason == ReasonWaitsAtApp:
+		msg = "Sent to the app, where it waits for its owner's approval: neither refused nor done. Once it's approved there, the app does it by itself. " +
+			"KIFF will not send it again. Tell the person to approve or decline it in the app. The same change asked for again waits until they say what became of this one."
+	case changesNothing(in.KiffClass):
+		msg = "Its response was lost. It only reads, so ask again with a new " + OperationArg + "."
+	}
+	return a.finish(ctx, in.Key, from, invocation.StateUnknown, invocation.Update{Message: msg, Reasons: []string{reason}}, cause)
 }
 
 func (a *agent) finish(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update, cause error) (json.RawMessage, error) {
@@ -1765,12 +1923,23 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 		// checkout again), whose total apps/api compares with the case's.
 		// One that can't be described again ends the pay, nothing sent.
 		if a.describesPay(t) {
-			if block, why := a.heldPayBlock(ctx, t, in); why != "" {
+			if blockExpired(in.CheckoutBlock, a.g.now()) {
+				if out, done, err := a.heldPayAnswered(ctx, in); done || err != nil {
+					return out, err
+				}
+			}
+			if block, why, later := a.heldPayBlock(ctx, t, in); later {
+				return payReadLater(in, why), nil
+			} else if why != "" {
 				return a.payNotDescribed(ctx, in, []invocation.State{invocation.StateHeld}, why)
 			} else {
 				in.CheckoutBlock = block
 				ctx = withBrowserBlock(ctx, block)
 			}
+		}
+		// The same call, held to what its first try was held to, and told to KIFF with the same currency.
+		if out, ended, err := a.withCurrency(ctx, t, in, params, []invocation.State{invocation.StateHeld}); ended || err != nil {
+			return out, err
 		}
 		// Ask again: the answer is the owner's, once they have given it.
 		if a.governsRefund(t) {
@@ -1787,7 +1956,7 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 		return a.decided(ctx, t, in, params, []invocation.State{invocation.StateHeld})
 	}
 	out, cur, err := a.replayed(ctx, in.Key)
-	if err != nil || in.OperationID != "" || t.ReadOnly {
+	if err != nil || in.OperationID != "" || t.looksAfresh(params) {
 		return out, err
 	}
 	// Without an operation id this may have been a deliberate second
@@ -1921,7 +2090,7 @@ type PostgresCatalog struct{ Pool *pgxpool.Pool }
 
 func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, error) {
 	rows, err := c.Pool.Query(ctx, `SELECT name, title, description, input_schema, upstream_url, upstream_tool, amount_arg, amount_unit, amount_scale, idempotency_arg, read_only,
-		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, output_schema,
+		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, draft_fixed, vendor_args, output_schema,
 		COALESCE(NULLIF(t.paused_reason, ''),
 			(SELECT CASE WHEN i.verify_evidence->>'result' = 'pending' THEN 'the check of an earlier call hasn''t finished'
 			             ELSE 'a check of an earlier call didn''t hold' END
@@ -1930,7 +2099,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			   AND i.updated_at > COALESCE(t.resumed_at, '-infinity'::timestamptz)
 			   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 			 ORDER BY i.updated_at DESC LIMIT 1), ''),
-		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision)
+		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over, t.calls
 		FROM gateway.tools t WHERE tenant_id = $1 ORDER BY name`, tenantID)
 	if err != nil {
 		return nil, err
@@ -1939,14 +2108,28 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 	var out []Tool
 	for rows.Next() {
 		var t Tool
-		var schema, fixed, unit, amount, profile, pins, output []byte
+		var schema, fixed, unit, amount, profile, pins, draft, output, recipient, calls []byte
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
-			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &output,
-			&t.Paused, &profile); err != nil {
+			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &t.VendorArgs, &output,
+			&t.Paused, &profile, &recipient, &t.HandOver, &calls); err != nil {
 			return nil, err
 		}
 		if t.VendorPins, err = DecodeVendorPins(pins); err != nil {
 			return nil, fmt.Errorf("gateway: vendor pins of %s: %w", t.Name, err)
+		}
+		if len(draft) > 0 {
+			var d DraftFixed
+			if err := json.Unmarshal(draft, &d); err != nil {
+				return nil, fmt.Errorf("gateway: draft evidence of %s: %w", t.Name, err)
+			}
+			t.DraftFixed = &d
+		}
+		if len(calls) > 0 {
+			var c VendorCall
+			if err := json.Unmarshal(calls, &c); err != nil {
+				return nil, fmt.Errorf("gateway: where %s goes: %w", t.Name, err)
+			}
+			t.Calls = &c
 		}
 		if len(profile) > 0 {
 			f, err := profileOp(profile, t.Name)
@@ -1972,6 +2155,13 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 				return nil, fmt.Errorf("gateway: amount_lookup of %s: %w", t.Name, err)
 			}
 			t.AmountLookup = &l
+		}
+		if len(recipient) > 0 {
+			var l RecipientLookup
+			if err := json.Unmarshal(recipient, &l); err != nil {
+				return nil, fmt.Errorf("gateway: recipient_lookup of %s: %w", t.Name, err)
+			}
+			t.RecipientLookup = &l
 		}
 		t.InputSchema = schema
 		if len(output) > 0 {

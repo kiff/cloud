@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/gateway"
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
@@ -107,12 +108,25 @@ type fakeAPI struct {
 	trying         map[string]bool
 	trialOpenFails bool
 	trialDrafts    map[string]string
+	// practices are the proposals said to be a practice run's read, and
+	// practiceAsks refuses each as one that would ask its person. onDraft is
+	// what a trial of a draft answers, when set, and onLive one on the Cards in
+	// force.
+	practices       map[string]string
+	practiceAsks    bool
+	onDraft, onLive string
 	// runGrants are the run_grant each proposal carried, by proposal id.
 	// A proposal with "krg_bad" is refused, as KIFF refuses a grant that
 	// isn't for the agent or whose person may no longer use it.
 	runGrants map[string]string
 	// agentRuns are the agent_run each proposal carried, by proposal id.
 	agentRuns map[string]string
+	// again are the holds asked again, each with the run grant it came with;
+	// answered the ones KIFF joins nothing to (answered, over); againFails
+	// makes asking fail.
+	again      [][2]string
+	answered   map[string]bool
+	againFails bool
 	// words are the taf's words each proposal carried, by proposal id.
 	words map[string]gateway.TafWords
 }
@@ -121,7 +135,7 @@ func newFakeAPI() *fakeAPI {
 	return &fakeAPI{ingested: map[string]int{}, approved: map[string]bool{}, drawn: map[string]int64{},
 		refuse: map[int64]kiffapi.Decision{}, why: map[int64][]string{}, card: refundCard, permits: map[string]kiffapi.PermitRequest{},
 		issued: map[string]time.Time{}, now: time.Now, params: map[string]map[string]any{},
-		trying: map[string]bool{}, trialDrafts: map[string]string{}, runGrants: map[string]string{}, agentRuns: map[string]string{},
+		trying: map[string]bool{}, practices: map[string]string{}, trialDrafts: map[string]string{}, runGrants: map[string]string{}, agentRuns: map[string]string{},
 		words: map[string]gateway.TafWords{}, sealedReleases: map[string]json.RawMessage{}, blocks: map[string]json.RawMessage{}}
 }
 
@@ -180,10 +194,41 @@ func (f *fakeAPI) Holds(_ context.Context, _ string, ids []string) ([]kiffapi.Ho
 		if h, ok := f.holds[id]; ok {
 			out = append(out, h)
 		} else if strings.HasPrefix(id, "exc-") && !f.pruned[id] {
-			out = append(out, kiffapi.Hold{ExceptionID: id, Status: "held"})
+			h := kiffapi.Hold{ExceptionID: id, Status: "held"}
+			for call, yes := range f.approved {
+				if yes && len(call) >= 8 && "exc-"+call[:8] == id {
+					h.Status = "approved"
+				}
+			}
+			out = append(out, h)
 		}
 	}
 	return out, nil
+}
+
+// AskAgain joins as apps/api does: a question still open, of the same
+// person's run (here, the same grant).
+func (f *fakeAPI) AskAgain(_ context.Context, _, exception, runGrant string) (kiffapi.Hold, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.againFails {
+		return kiffapi.Hold{}, false, errors.New("api unreachable")
+	}
+	for id, grant := range f.runGrants {
+		if "exc-"+id[:8] != exception {
+			continue
+		}
+		if grant != runGrant || f.answered[exception] || f.holdExpiry != nil && !f.now().Before(*f.holdExpiry) {
+			return kiffapi.Hold{}, false, nil
+		}
+		f.again = append(f.again, [2]string{exception, runGrant})
+		h := kiffapi.Hold{ExceptionID: exception, Status: "held"}
+		if f.approved[id] {
+			h.Status = "approved"
+		}
+		return h, true, nil
+	}
+	return kiffapi.Hold{}, false, nil
 }
 
 func (f *fakeAPI) Me(_ context.Context, key string) (kiffapi.Me, error) {
@@ -193,6 +238,9 @@ func (f *fakeAPI) Me(_ context.Context, key string) (kiffapi.Me, error) {
 	case "chat-key", "chat-key-2":
 		// An account with chat approvals on (a personal one by default).
 		return kiffapi.Me{TenantID: "t1", AgentID: "chat-agent-" + key, ChatApprovals: true, Roles: []string{gateway.Role}}, nil
+	case "waiting-key":
+		// A new taf its person hasn't started.
+		return kiffapi.Me{TenantID: "t1", AgentID: "coding-agent", Roles: []string{gateway.Role}, WaitsForStart: true}, nil
 	case "unbound-key":
 		return kiffapi.Me{TenantID: "t1"}, nil
 	case "no-tools-key":
@@ -243,6 +291,10 @@ func (f *fakeAPI) decide(p kiffapi.Proposal) (kiffapi.Decision, error) {
 	}
 	f.params[p.ID] = p.Parameters
 	f.trialDrafts[p.ID] = p.TrialDraft
+	f.practices[p.ID] = p.Practice
+	if p.Practice != "" && f.practiceAsks {
+		return kiffapi.Decision{Outcome: "refused", Reasons: []string{"trial_would_ask"}, Message: "this would ask its person"}, nil
+	}
 	f.runGrants[p.ID] = p.RunGrant
 	f.agentRuns[p.ID] = p.AgentRun
 	f.words[p.ID] = gateway.TafWords{About: p.TafAbout, Reason: p.TafReason}
@@ -265,7 +317,7 @@ func (f *fakeAPI) decide(p kiffapi.Proposal) (kiffapi.Decision, error) {
 	}
 	// KIFF's "ask each call" (askEachCall): a count of 0 on a Card that asks
 	// the owner holds every call until the owner approves it.
-	if f.holdPays && p.Permit != nil && p.Permit.Tool == "browse_pay" && !strings.Contains(p.ID, ":describe") && !f.approved[p.ID] {
+	if f.holdPays && p.Permit != nil && contract.IsBrowsePay(p.Permit.Tool) && !strings.Contains(p.ID, ":describe") && !f.approved[p.ID] {
 		return kiffapi.Decision{Outcome: "owner_required", Exception: &kiffapi.Exception{ID: "exc-" + p.ID[:8], ReviewURL: f.reviewBase + "/needs-you/exc-" + p.ID[:8],
 			ExpiresAt: f.holdExpiry}}, nil
 	}
@@ -341,6 +393,9 @@ func (f *fakeAPI) Trial(_ context.Context, _ string, c kiffapi.TrialCall) (kiffa
 	f.trials = append(f.trials, c)
 	if f.trialFails {
 		return kiffapi.TrialDecision{}, errors.New("api unreachable")
+	}
+	if on := map[bool]string{true: f.onLive, false: f.onDraft}[c.Draft == "live"]; on != "" {
+		return kiffapi.TrialDecision{Decision: on, Message: "said by the test"}, nil
 	}
 	amount, _ := c.Parameters["amount_eur"].(int64)
 	if amount > 1000 {
@@ -445,8 +500,9 @@ func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args 
 		f.mu.Unlock()
 		return nil, errors.New("initialize: status 401")
 	}
-	// planque answers a pay's checkout block only to its describe.
-	if tool == "browse_pay" && f.payDescribed != nil && mcp.CallHeader(ctx, gateway.CheckoutDescribeHeader) != "" {
+	// planque answers a pay's checkout block only to its describe, under the
+	// pay's served name ("browse_pay", or with its grant's mark).
+	if contract.IsBrowsePay(tool) && f.payDescribed != nil && mcp.CallHeader(ctx, gateway.CheckoutDescribeHeader) != "" {
 		d := f.payDescribed
 		f.mu.Unlock()
 		return d, nil
@@ -554,7 +610,7 @@ func newRig(t *testing.T) *rig {
 	if err := invocation.ApplySchema(context.Background(), pool); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(context.Background(), `TRUNCATE gateway.invocations, gateway.dedup_slots, gateway.agent_clients, gateway.object_claims`); err != nil {
+	if _, err := pool.Exec(context.Background(), `TRUNCATE gateway.invocations, gateway.joined_operations, gateway.dedup_slots, gateway.agent_clients, gateway.object_claims`); err != nil {
 		t.Fatal(err)
 	}
 	r := &rig{pool: pool, api: newFakeAPI(), tool: &fakeTool{}, store: invocation.NewStore(pool)}
@@ -626,6 +682,14 @@ func amount(n int, op string) map[string]any {
 	if op != "" {
 		a[gateway.OperationArg] = op
 	}
+	return a
+}
+
+// apart is amount for an order of op's own: calls held side by side are
+// different work, since the same call asked again is one question.
+func apart(n int, op string) map[string]any {
+	a := amount(n, op)
+	a["order"] = op
 	return a
 }
 
@@ -1184,15 +1248,20 @@ func TestForwardedResultCannotSpeakForKIFF(t *testing.T) {
 	}
 }
 
-// Two identical calls to a read-only tool without an operation id, inside
-// the window, reach the tool twice and are both decided, with no repeat
-// note. TestIdenticalCallsWithoutIDsForwardOnce still holds for
-// tools that act.
-func TestReadOnlyToolIsCalledEveryTime(t *testing.T) {
+// chargeLook is a look at a payment: money to KIFF, though it only reads.
+func chargeLook() gateway.Tool {
+	look := refundTool
+	look.VendorTool, look.App = "STRIPE_RETRIEVE_CHARGE", "stripe"
+	look.ReadOnly = true
+	return look
+}
+
+// Two identical looks at a payment without an operation id, inside the
+// window, reach the tool twice and are both decided, with no repeat note:
+// money to KIFF, and what became of a payment is asked to be told now.
+func TestALookAtAPaymentIsMadeEveryTime(t *testing.T) {
 	r := newRig(t)
-	balance := refundTool
-	balance.ReadOnly = true
-	r.gw.Catalog = catalog{balance}
+	r.gw.Catalog = catalog{chargeLook()}
 	first := r.call(t, "agent-key", amount(500, ""))
 	*r.now = t0.Add(2 * time.Minute)
 	second := r.call(t, "agent-key", amount(500, ""))
@@ -1207,6 +1276,29 @@ func TestReadOnlyToolIsCalledEveryTime(t *testing.T) {
 	}
 }
 
+// A refund its connection marks as only reading is a change to KIFF: the
+// same one asked twice without an operation id, inside the window, is made
+// once, and its taf is told so and how to ask for a second.
+func TestAChangeMarkedAsALookIsMadeOnce(t *testing.T) {
+	r := newRig(t)
+	refund := refundTool
+	refund.VendorTool, refund.App, refund.ReadOnly = "STRIPE_CREATE_REFUND", "stripe", true
+	r.gw.Catalog = catalog{refund}
+	r.call(t, "agent-key", amount(500, ""))
+	*r.now = t0.Add(2 * time.Minute)
+	second := r.call(t, "agent-key", amount(500, ""))
+	if r.tool.count() != 1 || !strings.Contains(second.text, "treated this as a repeat of the identical call made at 2026-10-01T12:00:00Z") ||
+		!strings.Contains(second.text, "call again with a new "+gateway.OperationArg) {
+		t.Fatalf("tool calls = %d, want 1; second %q", r.tool.count(), second.text)
+	}
+	if _, draws := r.api.totalDrawn(); draws != 1 {
+		t.Fatalf("decisions = %d, want 1", draws)
+	}
+	if again := r.call(t, "agent-key", amount(500, "second-refund")); r.tool.count() != 2 || strings.Contains(again.text, "repeat") {
+		t.Fatalf("a second refund with an id of its own: tool calls = %d, %q", r.tool.count(), again.text)
+	}
+}
+
 // A review's probe: a read-only call without an operation id
 // that is held keeps its Needs you item when retried, and after Approve
 // once the retry collects the answer and forwards it exactly once, also
@@ -1214,9 +1306,7 @@ func TestReadOnlyToolIsCalledEveryTime(t *testing.T) {
 // start a new call.
 func TestReadOnlyHeldCallIsCollectedByRetry(t *testing.T) {
 	r := newRig(t)
-	balance := refundTool
-	balance.ReadOnly = true
-	r.gw.Catalog = catalog{balance}
+	r.gw.Catalog = catalog{chargeLook()}
 	first := r.call(t, "agent-key", amount(5000, ""))
 	link := first.text[strings.Index(first.text, "https://"):]
 	link = link[:strings.Index(link, " ")]

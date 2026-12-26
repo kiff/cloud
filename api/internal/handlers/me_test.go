@@ -429,10 +429,10 @@ func TestMe_SaysWhetherCardsThatBuyAreAvailable(t *testing.T) {
 		err  error
 		want map[string]any
 	}{
-		"a business in France":      {a: purchase.Availability{Available: true, Country: "FR"}, want: map[string]any{"available": true}},
-		"a business in Switzerland": {a: purchase.Availability{Country: "CH", Why: purchase.WhyCountryNotServed}, want: map[string]any{"available": false, "words": "Cards that buy aren't available yet for your business's country (Switzerland)."}},
-		"a country not known yet":   {a: purchase.Availability{Why: purchase.WhyCountryUnknown}, want: map[string]any{"available": false, "words": "Cards that buy aren't available for this account yet."}},
-		"KIFF couldn't read it":     {err: errors.New("down"), want: map[string]any{"available": false, "words": "Cards that buy aren't available for this account yet."}},
+		"a business in France":      {a: purchase.Availability{Available: true, Country: "FR"}, want: map[string]any{"available": true, "card_pays": []any{}}},
+		"a business in Switzerland": {a: purchase.Availability{Country: "CH", Why: purchase.WhyCountryNotServed}, want: map[string]any{"available": false, "card_pays": []any{}, "words": "Cards that buy aren't available yet for your business's country (Switzerland)."}},
+		"a country not known yet":   {a: purchase.Availability{Why: purchase.WhyCountryUnknown}, want: map[string]any{"available": false, "card_pays": []any{}, "words": "Cards that buy aren't available for this account yet."}},
+		"KIFF couldn't read it":     {err: errors.New("down"), want: map[string]any{"available": false, "card_pays": []any{}, "words": "Cards that buy aren't available for this account yet."}},
 	} {
 		rig := newMeRig(t, nil, handlers.WithMePurchases(func(context.Context, string) (purchase.Availability, error) { return c.a, c.err }))
 		if got := driveGetMe(t, rig)["purchases"]; !reflect.DeepEqual(got, c.want) {
@@ -444,9 +444,33 @@ func TestMe_SaysWhetherCardsThatBuyAreAvailable(t *testing.T) {
 	}
 }
 
-// /v1/me's purchases list the account's open card exceptions as codes and facts, for tafs cloud to word: [] when
+// /v1/me says in which currencies the account's Card may buy by itself, for that account alone, and none where it can't
+// have a Card that buys, though it's listed: an assistant that reads it promises no more than KIFF signs.
+func TestMe_SaysWhatACardMayBuyByItself(t *testing.T) {
+	t.Parallel()
+	for name, c := range map[string]struct {
+		pays      func(string) []string
+		available bool
+		want      []any
+	}{
+		"its Card may, in euros":        {func(string) []string { return []string{"EUR"} }, true, []any{"EUR"}},
+		"another account's may":         {func(tenant string) []string { return map[string][]string{"another": {"EUR"}}[tenant] }, true, []any{}},
+		"listed, and it can't have one": {func(string) []string { return []string{"EUR"} }, false, []any{}},
+		"nobody's may":                  {nil, true, []any{}},
+	} {
+		rig := newMeRig(t, nil, handlers.WithMeCardPays(c.pays), handlers.WithMePurchases(func(context.Context, string) (purchase.Availability, error) {
+			return purchase.Availability{Available: c.available}, nil
+		}))
+		p, _ := driveGetMe(t, rig)["purchases"].(map[string]any)
+		if got := p["card_pays"]; !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: %v, want %v", name, got, c.want)
+		}
+	}
+}
+
+// /v1/me's purchases list the account's open card exceptions, the facts with KIFF's words for them: [] when
 // there are none, and absent when they couldn't be read, which is never read as none.
-func TestMe_ListsTheCardExceptionsAsCodesAndFacts(t *testing.T) {
+func TestMe_ListsTheCardExceptionsInFactsAndWords(t *testing.T) {
 	t.Parallel()
 	available := handlers.WithMePurchases(func(context.Context, string) (purchase.Availability, error) {
 		return purchase.Availability{Available: true, Country: "FR"}, nil
@@ -469,11 +493,18 @@ func TestMe_ListsTheCardExceptionsAsCodesAndFacts(t *testing.T) {
 		"one in another currency": {x: []purchase.CardException{{ID: "evt_g", Code: purchase.CaptureNoCase, Card: purchase.AllCards, Merchant: "GADGETS INC",
 			Amount: 4620, Currency: "eur", MerchantAmount: 4990, MerchantCurrency: "usd", At: at}},
 			want: []any{map[string]any{"id": "evt_g", "code": "capture_no_case", "card": "*", "merchant": "GADGETS INC", "amount": float64(4620),
-				"currency": "eur", "merchant_amount": float64(4990), "merchant_currency": "usd", "at": "2026-12-04T11:00:00Z"}}},
+				"currency": "EUR", "merchant_amount": float64(4990), "merchant_currency": "USD", "at": "2026-12-04T11:00:00Z", "scale": float64(2),
+				"words": map[string]any{"title": "GADGETS INC charged €46.20 on a payment card made for buying, and no purchase goes with it.",
+					"line":   "GADGETS INC charged €46.20 on a payment card made for buying, and no purchase goes with it.",
+					"paused": "Every taf asks you before every purchase until you let them buy by themselves again.",
+					"ask":    "If you don't know what it's for, ask GADGETS INC for the money back.", "resume": "Let them buy by themselves again"}}}},
 		"one on a purchase that didn't go through": {x: []purchase.CardException{{ID: "evt_nb", Code: purchase.CaptureAfterEnd, Card: "card_9f2c",
 			Case: "pc_nb", Agent: "agt_supplies", Merchant: "PAPETERIE", Amount: 1200, Currency: "eur", At: at}},
 			want: []any{map[string]any{"id": "evt_nb", "code": "capture_after_end", "card": "card_9f2c", "case": "pc_nb", "agent": "agt_supplies",
-				"merchant": "PAPETERIE", "amount": float64(1200), "currency": "eur", "at": "2026-12-04T11:00:00Z"}}},
+				"merchant": "PAPETERIE", "amount": float64(1200), "currency": "EUR", "at": "2026-12-04T11:00:00Z", "scale": float64(2),
+				"words": map[string]any{"title": "PAPETERIE charged €12.00 after a purchase was over", "line": "PAPETERIE charged €12.00 after this purchase was over.",
+					"paused": "This taf asks you before every purchase until you let it buy by itself again.",
+					"ask":    "If you don't know what it's for, ask PAPETERIE for the money back.", "resume": "Let it buy by itself again"}}}},
 		"KIFF couldn't read them": {err: errors.New("down")},
 	} {
 		rig := newMeRigAs(t, owner, available, handlers.WithMeCardExceptions(func(context.Context, string) ([]purchase.CardException, error) { return c.x, c.err }, nil))

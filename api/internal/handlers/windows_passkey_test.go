@@ -453,8 +453,8 @@ func TestAnotherServiceAsksWhetherTheComputersPasskeyApprovedIt(t *testing.T) {
 	if code, _ := ask(pc, map[string]string{"passkey": header(hello, ""), "signature": "t=x,v1=y"}); code != http.StatusBadRequest {
 		t.Fatalf("both a signature and a passkey: %d", code)
 	}
-	if code, _ := ask(pc, nil); code != http.StatusBadRequest {
-		t.Fatalf("neither: %d", code)
+	if code, out := ask(pc, nil); code != http.StatusForbidden || out["error"] != "signature_required" || out["signed"] != nil {
+		t.Fatalf("neither: %d %v", code, out)
 	}
 }
 

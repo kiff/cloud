@@ -19,10 +19,11 @@ type PurchaseHold struct {
 	HoldGrant        func(max string) string
 	HoldBuysNow      string
 	HoldNothingUntil string
-	// Why this purchase waits: outside the Card's limits, or a Card that
-	// asks each time.
+	// Why this purchase waits: outside the Card's limits, a Card that asks
+	// each time, or the same bought already in the run that asks.
 	HoldReasonOutsideLimits string
 	HoldReasonAsksEachTime  string
+	HoldReasonAgain         string
 	// Who sells and who buys, the Card it's under, and the statement name.
 	HoldBoughtFor        func(shop string) string
 	HoldUnderCard        func(card string) string

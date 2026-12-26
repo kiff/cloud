@@ -21,7 +21,7 @@ var updateServedGates = flag.Bool("update-served-gates", false, "rewrite testdat
 func TestTheServedGatesOfCardsInForceArePinned(t *testing.T) {
 	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
 	classes := map[string]tooloutcome.ToolClass{
-		"refund":       {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
+		"refund":       {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: "EUR"},
 		"lookup":       {Class: "money", Known: true, HandsOutRead: true},
 		"send_invoice": {Class: "irreversible", Known: true, HandsOutRead: true},
 		"void_invoice": {Class: "irreversible", HandsOutRead: true},
@@ -32,7 +32,7 @@ func TestTheServedGatesOfCardsInForceArePinned(t *testing.T) {
 		"share_every":  {Class: "irreversible", Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true},
 		"stored":       {Class: "irreversible", Known: true},
 		"list_orders":  {Class: "read", Known: true, HandsOutRead: true},
-		"payout":       {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
+		"payout":       {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: "EUR"},
 	}
 	sum := func(p string) mandate.Quantity { return mandate.Quantity{Kind: mandate.KindSum, Parameter: p} }
 	count := mandate.Quantity{Kind: mandate.KindCount}
@@ -82,7 +82,7 @@ func TestTheServedGatesOfCardsInForceArePinned(t *testing.T) {
 		m := mandate.Mandate{ID: "card-" + name, TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
 			Grants: grants(sh.cap), Aggregates: sh.aggs, OnExceed: mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
 		v := mandateView(m, now)
-		withInForceLines(v, nil, toolsOf(classes, true), classes, wordsIn("en"), nil, time.Time{})
+		withInForceLines(v, &m, toolsOf(classes, true), classes, wordsIn("en"), nil, time.Time{})
 		b, _ := json.Marshal(v)
 		var shown map[string]any
 		_ = json.Unmarshal(b, &shown)

@@ -426,59 +426,106 @@ func askCard(limit int64) mandate.Mandate {
 	return m
 }
 
-// Invariant: an approve-once waives a Card's total only when it is a count of
-// 0 the owner reviewed on that hold ("Each call asks you first"), and only
-// for that call: the call counts as used, and the next one asks again. A
-// non-zero total, or any money total, is never waived by approving once.
-// Category: accounting
-// Attack: approve one call on a Card that asks about each call, then send more calls hoping the approval carries them; or approve once past a 1-a-day count or a money total
-// Refused: the next call is held again; a non-zero count or a money total gets can_approve_once false, and an approve-once of it waits as approved_no_room
-func TestApproveOnceWaivesOnlyACountOfZero(t *testing.T) {
-	r := newRig(t, askCard(0))
-	d := r.decide("p1", 1000)
-	if d.Outcome != mandate.OutcomeOwnerRequired {
-		t.Fatalf("a count of 0 asks first: %+v", d)
-	}
-	e, _ := r.store.Exception(context.Background(), tenantID, d.ExceptionID)
-	if !e.CanApproveOnce() {
-		t.Fatalf("a count of 0 can be approved once: %+v", e.Breaches)
-	}
-	if _, err := r.store.ApproveOnce(context.Background(), tenantID, d.ExceptionID, "owner@x", r.clock); err != nil {
-		t.Fatal(err)
-	}
-	if got := r.decide("p1", 1000); got.Outcome != mandate.OutcomeWithinLimit {
-		t.Fatalf("the approved call: %+v", got)
-	}
-	if r.used("card-ask") != 1000 {
-		t.Fatalf("the approved call counts as used: %d", r.used("card-ask"))
-	}
-	// The next call asks again: the approval carried one call.
-	if next := r.decide("p2", 1000); next.Outcome != mandate.OutcomeOwnerRequired {
-		t.Fatalf("the next call: %+v", next)
-	}
-
-	// A count of 1, already used: approving once can't pass it.
-	one := newRig(t, askCard(1))
-	if first := one.decide("q1", 1000); first.Outcome != mandate.OutcomeWithinLimit {
-		t.Fatalf("the first of 1 a day: %+v", first)
-	}
-	held := one.decide("q2", 1000)
-	he, _ := one.store.Exception(context.Background(), tenantID, held.ExceptionID)
-	if held.Outcome != mandate.OutcomeOwnerRequired || he.CanApproveOnce() {
-		t.Fatalf("a non-zero count: %+v, can approve once %v", held, he.CanApproveOnce())
-	}
-	if _, err := one.store.ApproveOnce(context.Background(), tenantID, held.ExceptionID, "owner@x", one.clock); err == nil {
-		if got := one.decide("q2", 1000); got.Allowed() {
-			t.Fatalf("an approve-once carried a call past a count of 1: %+v", got)
+// Invariant: a yes to a held call passes the totals its owner was shown, on Cards that ask, for that call alone; a Card that
+// refuses is never moved by it, nor KIFF's own ceiling
+// Category: money and sends
+// Attack: "ask me past 135 euros a day, never more than 410": one yes is used to send a second payment, to pass the 410, to pass a
+// total the owner wasn't shown or one lowered since, or to go on past KIFF's own ceiling
+// Refused: the approved payment counts whole, so the next one asks; past 410 it's refused with the yes in hand; a total not shown,
+// or lowered, waits; KIFF's ceiling takes no yes
+func TestAYesPassesTheTotalItsOwnerWasShown(t *testing.T) {
+	ctx := context.Background()
+	never := homeCard("card-never", 1_000_000, 41_000)
+	never.OnExceed = mandate.OnExceedRefuse
+	ask := homeCard("card-ask", 1_000_000, 13_500)
+	yes := func(r *rig, d mandate.Decision) {
+		t.Helper()
+		if e, _ := r.store.Exception(ctx, tenantID, d.ExceptionID); !e.CanApproveOnce() {
+			t.Fatalf("can't be approved: %+v", e.Breaches)
+		}
+		if _, err := r.store.ApproveOnce(ctx, tenantID, d.ExceptionID, "owner@x", r.clock); err != nil {
+			t.Fatal(err)
 		}
 	}
 
-	// A money total of 0 is not a count: never waived.
-	money := homeCard("card-m", 1000000, 0)
-	m := newRig(t, money)
-	md := m.decide("r1", 1000)
-	me, _ := m.store.Exception(context.Background(), tenantID, md.ExceptionID)
-	if me.CanApproveOnce() {
-		t.Fatalf("a money total of 0 can be approved once: %+v", me.Breaches)
+	r := newRig(t, never, ask)
+	if d := r.decide("p1", 12_000); d.Outcome != mandate.OutcomeWithinLimit {
+		t.Fatalf("120, alone: %+v", d)
+	}
+	held := r.decide("p2", 9_000)
+	if held.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("90 more, past 135: %+v", held)
+	}
+	yes(r, held)
+	if d := r.decide("p2", 9_000); d.Outcome != mandate.OutcomeWithinLimit {
+		t.Fatalf("90, approved: %+v", d)
+	}
+	if a, n := r.used("card-ask"), r.used("card-never"); a != 21_000 || n != 21_000 {
+		t.Fatalf("the approved 90 counts on both Cards: %d and %d, want 21000", a, n)
+	}
+	if d := r.decide("p3", 100); d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("1 more, after the yes: %+v, want it asked", d)
+	}
+	if d := r.decide("p4", 20_100); d.Outcome != mandate.OutcomeLimitReached || d.MandateID != "card-never" {
+		t.Fatalf("past 410: %+v, want it refused", d)
+	}
+
+	// Approved, then others use the day up: the yes is still in hand, and 410 holds.
+	r = newRig(t, never, ask)
+	r.decide("q1", 12_000)
+	held = r.decide("q2", 9_000)
+	yes(r, held)
+	other := r.decide("q3", 25_000)
+	yes(r, other)
+	r.decide("q3", 25_000)
+	if d := r.decide("q2", 9_000); d.Allowed() || d.Outcome != mandate.OutcomeLimitReached {
+		t.Fatalf("an approved 90 that would reach 460: %+v, want it refused", d)
+	}
+
+	// A total lowered since is another question than the one answered.
+	r = newRig(t, ask)
+	r.decide("s1", 12_000)
+	held = r.decide("s2", 9_000)
+	yes(r, held)
+	lower := homeCard("card-ask", 1_000_000, 5_000)
+	if err := r.store.Issue(ctx, lower, "owner@x"); err != nil {
+		t.Fatal(err)
+	}
+	if d := r.decide("s2", 9_000); d.Allowed() {
+		t.Fatalf("approved at 135, then the day's total lowered to 50: %+v", d)
+	}
+
+	// Another Card's total filled up after the yes: they weren't shown that one.
+	second := homeCard("card-second", 1_000_000, 22_000)
+	r = newRig(t, ask, second)
+	r.decide("t1", 12_000)
+	held = r.decide("t2", 9_000)
+	yes(r, held)
+	yes(r, r.decide("t3", 5_000))
+	r.decide("t3", 5_000)
+	if d := r.decide("t2", 9_000); d.Allowed() {
+		t.Fatalf("approved past one Card's 135, then another Card's 220 filled up: %+v", d)
+	}
+
+	// The day's total became the week's since the yes.
+	r = newRig(t, ask)
+	r.decide("u1", 12_000)
+	held = r.decide("u2", 9_000)
+	yes(r, held)
+	week := homeCard("card-ask", 1_000_000, 13_500)
+	week.Aggregates[0].Window = mandate.WindowRollingWeek
+	if err := r.store.Issue(ctx, week, "owner@x"); err != nil {
+		t.Fatal(err)
+	}
+	if d := r.decide("u2", 9_000); d.Allowed() {
+		t.Fatalf("approved past a day's total, now a week's: %+v", d)
+	}
+
+	// KIFF's own ceiling is no limit of the owner's.
+	for origin, want := range map[mandate.Origin]bool{"": true, mandate.OriginGuard: false} {
+		e := mandate.Exception{Breaches: []mandate.Breach{{MandateID: "m", Outcome: mandate.OutcomeLimitReached, Limit: 10_000, Origin: origin}}}
+		if e.CanApproveOnce() != want {
+			t.Errorf("origin %q: can be approved %v, want %v", origin, !want, want)
+		}
 	}
 }

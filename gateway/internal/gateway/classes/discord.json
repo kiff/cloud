@@ -1,0 +1,18 @@
+{
+ "app": "discord",
+ "what": "Discord (discord): the looks its tools' names would hold. A tool not listed here is classed by the rules, as before.",
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "DISCORD_GET_APPLICATION_COMMAND_PERMISSIONS",
+   "DISCORD_GET_BATCH_APPLICATION_COMMAND_PERMISSIONS",
+   "DISCORD_GET_CURRENT_USER_APPLICATION_ENTITLEMENTS",
+   "DISCORD_GET_MY_GUILD_MEMBER",
+   "DISCORD_GET_MY_USER",
+   "DISCORD_GET_OPENID_CONNECT_USERINFO",
+   "DISCORD_GET_USER",
+   "DISCORD_GET_USER_APPLICATION_ROLE_CONNECTION"
+  ]
+ },
+ "tools": []
+}

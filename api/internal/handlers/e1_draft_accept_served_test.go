@@ -101,7 +101,7 @@ func TestE1DraftAcceptDraftsOwnRefusals(t *testing.T) {
 // serves carries it with its mark, and no line of the Card draws it as a
 // count: the owner never set it.
 func TestE1DraftAcceptServesTheCeilingMarkedAndUndrawn(t *testing.T) {
-	r := newDraftRig(t, WithGuardOnAccept(true), WithMandatesToolTitles(classedTools{"refund": tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true}}))
+	r := newDraftRig(t, WithMandatesToolTitles(classedTools{"refund": tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true}}))
 	c := card("e1-e8", "rae")
 	c["aggregates"] = []map[string]any{}
 	rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}})

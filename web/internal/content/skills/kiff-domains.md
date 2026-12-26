@@ -222,11 +222,14 @@ Get the contract onto the tenant:
   (none yet, or only domains added beside one) gets the signed domain as its
   default, its own row promoted in place if it's already there. Signing one domain never changes another, and the `lines` say
   "replaces" only when the draft's own domain is in force.
-- **If you're an agent drafting for a person** (the setup agent's key): you
-  may save the draft, never activate it. Show the person what it says, and
-  they activate it with their own signature. If the person has a draft of
-  their own open, your save is refused with 409 `persons_draft`: tell them,
-  and don't replace it.
+- **If you're an agent setting up a taf for a person** (the setup agent's
+  key): you save no domain. A taf's calls are held by its Cards, and a domain
+  holds none of them yet, so the save is refused with 409
+  `domain_holds_no_taf`. What the person wants held goes on the taf's Card.
+- **If an app or a script saves a draft with an API key**, only the person
+  activates it, with their own signature. If they have a draft of their own
+  open, the save is refused with 409 `persons_draft`: tell them, and don't
+  replace it.
 - A prebuilt template (`GET /v1/templates` lists them) comes into force only
   as a draft the person signs, like any other domain: there's no route that
   applies one directly.

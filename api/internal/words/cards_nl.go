@@ -7,8 +7,20 @@ func init() {
 	nl.Cards = Cards{
 		Money: MoneyStyle{Thousands: ".", CurrencyGap: "\u00a0"}, NoCurrency: "(geen valuta)",
 
-		UpToEach:          func(amount string) string { return "tot " + amount + " per aanroep" },
-		AtMost:            func(total string) string { return "dus hooguit " + total },
+		UpToEach:    func(amount string) string { return "tot " + amount + " per aanroep" },
+		AtMost:      func(total string) string { return "dus hooguit " + total },
+		PhoneNotice: "Bellers moeten horen dat een AI deze lijn beantwoordt, wie je bent en hoe ze je bereiken, waarom hun gesprekken worden aangenomen, hoe ze worden bewaard en welke rechten ze hebben. Met je goedkeuring bevestig je dat je die melding publiceert voordat je het nummer bekendmaakt.",
+		PhoneClaim: func(number, credits string) string {
+			return number + ": " + credits + " credits per maand, tot je het teruggeeft. Met je ja claim je dit nummer, één keer: de credits van de eerste maand worden vastgehouden en pas afgeschreven als het van jou is."
+		},
+		PhoneRelease: func(number string) string {
+			return "Voor het teruggeven van " + number + " wordt het je elke keer gevraagd, en het kan niet ongedaan worden gemaakt."
+		},
+		PhoneClaimName:    "Een telefoonnummer krijgen",
+		Suggested:         func(term string) string { return "Voorstel van Coach: " + term },
+		Needed:            func(term string) string { return "Nodig voor wat je vroeg: " + term },
+		FromWords:         func(quote, term string) string { return "Je eigen woorden " + quote + ": " + term },
+		PhoneReleaseName:  "Een telefoonnummer teruggeven",
 		LabelSep:          ": ",
 		ListSep:           ", ",
 		MoreAsksFirst:     "; voor meer vraagt het je eerst",
@@ -21,21 +33,21 @@ func init() {
 		EachCallRefused:   "Elke aanroep wordt geweigerd",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen 1 minuut antwoordt"
+				return "Als je niet binnen 1 minuut antwoordt, gebeurt er niets."
 			}
-			return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen " + nl.Count(n) + " minuten antwoordt"
+			return "Als je niet binnen " + nl.Count(n) + " minuten antwoordt, gebeurt er niets."
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen 1 uur antwoordt"
+				return "Als je niet binnen 1 uur antwoordt, gebeurt er niets."
 			}
-			return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen " + nl.Count(n) + " uur antwoordt"
+			return "Als je niet binnen " + nl.Count(n) + " uur antwoordt, gebeurt er niets."
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen 1 dag antwoordt"
+				return "Als je niet binnen 1 dag antwoordt, gebeurt er niets."
 			}
-			return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen " + nl.Count(n) + " dagen antwoordt"
+			return "Als je niet binnen " + nl.Count(n) + " dagen antwoordt, gebeurt er niets."
 		},
 		GroupGoesAhead:       "gaat door zonder te vragen",
 		GroupAsksFirst:       "vraagt het je eerst",
@@ -48,9 +60,10 @@ func init() {
 		CatIdentity:          "Inloggen of identiteit",
 		CatDataOut:           "Gegevens die naar buiten gaan",
 		CatMoney:             "Geld",
-		CatClosed:            "Al het andere dat iets wijzigt, verzendt of gegevens deelt",
 		LineUnclearAsks:      "Als het niet kan zien wat een stap zou doen, vraagt het je eerst.",
 		LineUnclearCant:      "Als het niet kan zien wat een stap zou doen, doet het die niet.",
+		LineClosedCant:       "Verder kan het niets versturen, wijzigen of delen.",
+		LineClosedCantAll:    "Het kan niets versturen, wijzigen of delen.",
 		KindYouSaidUndoable:  func(tool string) string { return "Je zei dat “" + tool + "” ongedaan kan worden gemaakt." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Je zei dat “" + tool + "” alleen leest." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Je zei dat “" + tool + "” alleen wijzigt en niets verwijdert." },
@@ -81,7 +94,8 @@ func init() {
 		OverCalls: func(limit int64, ordinal string) string {
 			return "Boven de limiet van " + nl.Count(limit) + " aanroepen: dit zou de " + ordinal + " zijn"
 		},
-		SafetyCeiling: func(n int64) string { return "Veiligheidsplafond van KIFF: " + nl.Count(n) + " aanroepen per dag." },
+		KiffStopAsks:    "Als het op een dag veel vaker draait dan normaal, vraagt KIFF het je eerst.",
+		KiffStopRefused: "Als het op een dag veel vaker draait dan normaal, stopt KIFF het.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			return "Boven het veiligheidsplafond van KIFF (" + nl.Count(limit) + " aanroepen per dag): dit zou de " + ordinal + " zijn"
 		},
@@ -107,18 +121,26 @@ func init() {
 			return amount + " daarvan komt van " + nlRefused(calls) + ". Dat telt mee tot KIFF kan bevestigen dat er niets is verplaatst."
 		},
 
-		CardOf:            func(label string) string { return "Card van " + label },
-		TafCard:           "De Card van het taf",
-		OpensMoney:        "Mag geld verplaatsen",
-		OpensDelete:       "Mag verwijderen",
-		OpensIrreversible: "Mag doen wat niet ongedaan kan worden",
-		OnlyWhen:          func(arg, value string) string { return "alleen als " + arg + " " + value + " is" },
-		OnlyTo:            func(list string) string { return "alleen aan: " + list },
-		OnlyOneOf:         func(arg, list string) string { return "alleen als " + arg + " een van deze is: " + list },
-		BuysAsks:          "Aankopen: vraagt het je elke keer",
-		BuysWithin:        "Koopt binnen deze grenzen zonder het je te vragen",
-		PerPurchase:       func(amount string) string { return "tot " + amount + " per aankoop" },
-		PerDayBuys:        func(amount string) string { return "tot " + amount + " per dag" },
+		CardOf:                func(label string) string { return "Card van " + label },
+		TafCard:               "De Card van het taf",
+		OpensMoney:            "Mag geld verplaatsen",
+		OpensDelete:           "Mag verwijderen",
+		OpensIrreversible:     "Mag doen wat niet ongedaan kan worden",
+		OnlyWhen:              func(arg, value string) string { return "alleen als " + arg + " " + value + " is" },
+		OnlyTo:                func(list string) string { return "alleen aan: " + list },
+		OnlyOneOf:             func(arg, list string) string { return "alleen als " + arg + " een van deze is: " + list },
+		BuysAsks:              "Aankopen: vraagt het je elke keer",
+		BuysWithin:            "Koopt binnen deze grenzen zonder het je te vragen",
+		PerPurchase:           func(amount string) string { return "tot " + amount + " per aankoop" },
+		PerDayBuys:            func(amount string) string { return "tot " + amount + " per dag" },
+		PerWeekBuys:           func(amount string) string { return "tot " + amount + " in elke periode van 7 dagen" },
+		PerMonthBuys:          func(amount string) string { return "tot " + amount + " in elke periode van 30 dagen" },
+		FillsInToBuy:          "om te kopen vult hij zelf velden in en klikt hij op de pagina's van de winkel, maar bij een formulier dat om je gegevens vraagt, vraagt hij het je",
+		BuysAloneUpTo:         func(amount string) string { return "Koopt tot " + amount + " per aankoop zonder het je te vragen" },
+		PurchasePastAsks:      "boven een van deze grenzen vraagt het je elke keer",
+		PurchaseNewShop:       "de eerste keer bij een winkel waar je nog niet hebt gekocht, vraagt het je",
+		PurchaseOwnStop:       "boven de eigen veiligheidsgrens van KIFF voor de dag vraagt het je",
+		PurchaseOverRefusedAt: func(amount string) string { return "een aankoop boven " + amount + " wordt geweigerd" },
 		PurchasesADay: func(n int64) string {
 			if n == 1 {
 				return "1 aankoop per dag"
@@ -139,7 +161,7 @@ func init() {
 		PriceUpTo: func(amount, reasons string) string {
 			return "mag tot " + amount + " meer kosten dan getoond, voor " + reasons + ""
 		},
-		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "kantoorboekhandels", "stationery_office_supplies_printing_and_writing_paper": "winkels voor kantoorartikelen en papier", "book_stores": "boekhandels", "electronics_stores": "elektronicawinkels", "grocery_stores_supermarkets": "levensmiddelenwinkels en supermarkten"},
+		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "kantoorboekhandels", "stationary_office_supplies_printing_and_writing_paper": "winkels voor kantoorartikelen en papier", "book_stores": "boekhandels", "electronics_stores": "elektronicawinkels", "grocery_stores_supermarkets": "levensmiddelenwinkels en supermarkten"},
 		PurchaseOverRefused: "een aankoop boven een grens wordt geweigerd",
 		PriceReasons:        map[string]string{"shipping": "verzending", "tax": "belasting"},
 		PaysOnly:            func(list string) string { return "betaalt alleen op deze manieren, in deze volgorde: " + list },

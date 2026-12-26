@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/mcp"
 )
@@ -197,12 +198,13 @@ func allowedWait(t Tool, w *Wait, relays []string, tenant string) *Wait {
 // upstream is <planque>/mcp/<tenant>/<grant> on one of the planques this
 // KIFF runs beside (KIFF_PLANQUE_URLS), for the caller's own tenant, and
 // whose permit audience is that same address. "" for any other tool, a
-// sealed or verify one, or one naming another account, included.
+// sealed or verify one, or one naming another account, included. A test
+// grant's (OnTestGrant) is one of that tenant's own.
 func connectionGrant(t Tool, relays []string, tenant string) string {
 	if account, grant := planqueGrant(t, relays); account == tenant && tenant != "" {
 		return grant
 	}
-	return ""
+	return OnTestGrant(tenant, t.Mode, t.UpstreamURL, t.Audience)
 }
 
 // planqueGrant is the account and grant of t's planque address, for any
@@ -243,6 +245,7 @@ const (
 	ReasonCredentialUnreadable = "credential_unreadable"
 	ReasonToolUnreachable      = "tool_unreachable"
 	ReasonResponseLost         = "response_lost"
+	ReasonWaitsAtApp           = contract.CodeWaitsAtApp
 	// ReasonPermitMissing: the connection is in verify or relay mode and
 	// apps/api allowed the call without its execution permit, so
 	// it was not sent: the tool would refuse it.
@@ -302,6 +305,7 @@ var nextSteps = map[string]struct {
 	// K4: the Card covers the tool, but this kind of call (irreversible, money or delete) starts closed until the
 	// owner opens it. The taf says so, never that the Card doesn't cover what the owner just approved.
 	"mandate_category_closed":      {"This kind of call is closed on the agent's Card until the account owner opens it; the Card does cover the tool. Nothing was sent. Tell the owner it's closed on their Card until they open it, never that the Card doesn't cover it, then call again with a new " + OperationArg + " once they have.", "new_call"},
+	"mandate_recipient_unbound":    {"This send can go out on its own only to one person who wrote in within the Card's period, and KIFF couldn't confirm that here (an address it couldn't read, someone else on the send, or a read that failed). Nothing was sent. Tell the account owner who it was for; never send it another way.", "none"},
 	"mandate_per_action_exceeded":  {"This call is above the Card's per-call limit. Ask the account owner to raise the limit, then call again with a new " + OperationArg + ".", "new_call"},
 	"mandate_resource_not_on_card": {"This call is on something the agent's Card does not cover. Ask the account owner to add it to the Card, then call again with a new " + OperationArg + ".", "new_call"},
 	"mandate_limit_reached":        {"This call would go over what is left on the Card for its period. Ask the account owner to raise the limit, or call again with a new " + OperationArg + " once the period has room.", "new_call"},
@@ -649,6 +653,34 @@ func connectionRefusal(t Tool, relays []string, tenant string, res json.RawMessa
 		return ""
 	}
 	return code
+}
+
+// connectionLost is why nobody knows the end of a call, when res is a planque connection's word that it sent it: no answer
+// came (contract.CodeAnswerLost), or the app keeps it for its owner's approval there (contract.CodeWaitsAtApp). "" for
+// anything else, and for a look by its class (changesNothing): nothing of it is held or asked about, so its taf hears the
+// connection's own words, with what the app answered. Read as connectionRefusal is, from the same connections.
+func connectionLost(t Tool, class string, relays []string, tenant string, res json.RawMessage) string {
+	if changesNothing(class) || connectionGrant(t, relays, tenant) == "" || toolError(res) == "" {
+		return ""
+	}
+	var r struct {
+		Structured struct {
+			RefusedBy string          `json:"refused_by"`
+			Code      string          `json:"code"`
+			Sent      json.RawMessage `json:"sent"`
+		} `json:"structuredContent"`
+	}
+	if json.Unmarshal(res, &r) != nil || r.Structured.RefusedBy != contract.RefusedByConnection ||
+		strings.TrimSpace(string(r.Structured.Sent)) != `"`+contract.SentUnknown+`"` {
+		return ""
+	}
+	switch r.Structured.Code {
+	case contract.CodeAnswerLost:
+		return ReasonResponseLost
+	case contract.CodeWaitsAtApp:
+		return ReasonWaitsAtApp
+	}
+	return ""
 }
 
 // connectionHeld is the connection's code when res says it held the call's

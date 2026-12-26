@@ -59,9 +59,14 @@ refuses a Card outside it whatever a client draws.
 
 ## Held calls
 
-`GET /v1/me/card-exceptions` and `/{id}` describe a held call:
+`GET /v1/me/card-exceptions` lists an account's held calls, or with
+`status` those of one state. `status=expired&since=<RFC 3339 time>` lists
+only the ones whose wait ended, unanswered, from that time on.
 
-- `summary`: the tool's title ("Refund a payment");
+It and `/{id}` describe a held call:
+
+- `summary`: the name its person signed the tool by, else the tool's
+  title ("Refund a payment");
 - `amount` (`{minor, unit, scale}`) and `amount_text` ("$45");
 - `moves`, on a call of class money only: what it moves, as KIFF read it. `{read: true, minor, currency, scale, text}` when KIFF read the call's amount in a currency (`currency` is the ISO 4217 code, `text` is `amount_text`), or `{read: false}` when it couldn't, so an app shows no amount for it. It never comes from the agent's words. Absent for any other call;
 - `reason_text`: why it's held ("$45 is over the $40 limit for one call");
@@ -78,8 +83,10 @@ refuses a Card outside it whatever a client draws.
   the call once (`POST /v1/me/asks`), by the rule the ask is held to.
   Show "Ask your phone" from it alone. When it's `false`,
   `askable_reason` says why: `not_held`, `expired`,
-  `not_approvable_once`, `install`, `phone_only` (a purchase or a sealed
-  fill, answered on the phone) or `unchecked`.
+  `not_approvable_once`, `install` (a held version of an agent, and the
+  phone doesn't show one a computer asks for yet: it's answered there, in
+  Needs you), `phone_only` (a purchase or a sealed fill, answered on the
+  phone) or `unchecked`.
 - `allowable`: whether the call offers "Allow this from now on", a
   lasting change to its Card. It's `true` only when KIFF can draft that
   change: each breach is a per-call amount passed, a total reached or a

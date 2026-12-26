@@ -8,6 +8,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/profile"
@@ -31,7 +32,9 @@ import (
 //     when KIFF couldn't read an amount in a currency; never from the
 //     taf's words;
 //   - reason_text: "$45 is over the $40 limit for one call", or the
-//     breach's own words when its amount isn't in one unit;
+//     breach's own words when its amount isn't in one unit; and, once
+//     another run asked for the same call while it waited, that it's one
+//     question and done once (count and last_at say how often, and when);
 //   - on each breach, outcome_text: what it is ("Over the Card's total"),
 //     so an app labels a breach with KIFF's words, never its own;
 //   - mail {to, cc, bcc, from, subject, body, format, attachments, ...}: a
@@ -56,7 +59,13 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 	}
 	title, _ := v["title"].(string)
 	vendor, _ := v["vendor_tool"].(string)
-	name := heldName(e.Action, title, vendor)
+	name := ""
+	if signed, ok := v["title"].(signedTitle); ok {
+		v["title"] = string(signed)
+		name = cardwords.Name(e.Action, string(signed))
+	} else {
+		name = heldName(e.Action, title, vendor)
+	}
 	args, _ := v["arguments"].(json.RawMessage)
 	if len(args) == 0 {
 		v["summary"] = cut(strings.TrimSpace(name+" "+e.EntityID), heldLineMax)
@@ -78,6 +87,11 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		v["moves"] = heldMoves(amount, ok, v["amount_text"])
 	}
 	v["reason_text"] = heldReason(e, breaches, amount, ok, w)
+	if line := w.HeldAskedAgain(); e.KindOf() == mandate.KindHold && e.Count > 1 && line != "" {
+		// Said where every app already shows why it waits, so its person
+		// reads it before they answer, on the app they have.
+		v["reason_text"] = v["reason_text"].(string) + " · " + line
+	}
 	for _, b := range breaches {
 		b["outcome_text"] = outcomeWords(b, w)
 	}
@@ -135,10 +149,47 @@ func heldInstall(action string, arguments any) map[string]any {
 	return map[string]any{"taf": a.Taf, "n": n}
 }
 
-// heldName is what the owner reads for a held call's action: its tool's
-// title, with the action in words unless the title already names it (a
-// vendor's shared label, "Write Stripe API data · refund payment"), so
-// the one call the owner approves says which tool.
+// signedTitle is a held call's title where the name its person signed the
+// tool by says which tool it is: it stands as they signed it, with nothing
+// of the tool's own name after it.
+type signedTitle string
+
+// titleHeld puts on v what a held call's tool is called: the name its person
+// signed it by, else its tool's title. One draft never signs two tools by one
+// name, and two drafts can: there the title stays a plain one, so heldName
+// says which tool, but only where that tells them apart. The same tool of a
+// connection made again reads the same with it, and gets nothing added.
+func titleHeld(v map[string]any, e mandate.Exception, signed agentdrafts.NamesByAgent, titles, vendors map[string]string) {
+	name := signed.Of(e.Subject, e.Action)
+	if name == "" {
+		if t := titles[e.Action]; t != "" {
+			v["title"] = t
+		}
+		return
+	}
+	v["title"] = signedTitle(name)
+	called := func(action string) string { // the signed names' actions are in lower case, the vendors' as they came
+		for a, vendor := range vendors {
+			if strings.EqualFold(a, action) {
+				return heldName(action, name, vendor)
+			}
+		}
+		return heldName(action, name, "")
+	}
+	said := called(e.Action)
+	for other, n := range signed[e.Subject] {
+		if !strings.EqualFold(other, e.Action) && strings.EqualFold(n, name) && called(other) != said {
+			v["title"] = name
+			return
+		}
+	}
+}
+
+// heldName is what the owner reads for a held call's action where no signed
+// name says which tool it is (signedTitle): its tool's title, with the action
+// in words unless the title already names it (a vendor's shared label, "Write
+// Stripe API data · refund payment"), so the one call the owner approves says
+// which tool.
 func heldName(action, title, vendorTool string) string {
 	name := cardwords.Name(action, title)
 	if strings.TrimSpace(title) == "" {
@@ -266,10 +317,29 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			if (e.Request.OwnerAsk == words.OwnerAskRunRecord || asksRunRecord(breaches)) && w.HeldRunRecord != "" {
 				return w.HeldRunRecord
 			}
+			// A step that sends a page's form to another site names both, whether
+			// it asks for what's in the form or because KIFF can't tell what it
+			// does: where it goes is the one thing known of it. In a language
+			// without its line, the reason below stands.
+			if line := w.HeldFormSentTo(e.Request.FormTo, e.Request.FormFrom); line != "" {
+				return line
+			}
+			// A look at somebody else's record says whose and what, and never that it can't be undone.
+			if about := e.Request.ClassArgs[contract.ClassArgAbout]; about != "" && e.Request.Class == mandate.ClassIrreversible {
+				if line := w.OthersRecord(about); line != "" {
+					return line
+				}
+			}
 			// A read that asks every call for what its answer hands out says
 			// so (Request.EachCallWhy), and never that it moves money: it's
 			// set only on a read, so no money line below can apply. In a
 			// language without its line, each call asks.
+			if e.Request.EachCallWhy == eachCallWhyHandOver {
+				if line := w.HeldHandOver(); line != "" {
+					return line
+				}
+				return w.EachCallAsks
+			}
 			if e.Request.EachCallWhy == eachCallWhyHandsOutRead {
 				if line := w.HeldHandsOutRead(); line != "" {
 					return line

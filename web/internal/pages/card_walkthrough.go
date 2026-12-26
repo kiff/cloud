@@ -127,7 +127,7 @@ func wkWindowChoices(sel string) []WalkOption {
 // Card's own wait that the forms do not offer is kept as a further choice.
 func wkHoldChoices(sel string) []WalkOption {
 	if sel == "" {
-		sel = "10m"
+		sel = "24h" // what KIFF gives a new Card that says none
 	}
 	out := []WalkOption{
 		{Value: "10m", Label: "10 min"},

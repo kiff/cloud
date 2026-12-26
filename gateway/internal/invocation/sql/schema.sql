@@ -174,6 +174,9 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS unit_lookup jsonb;
 -- the read says under amount_arg before deciding; a call that carries the
 -- amount itself, or whose amount can't be read, is refused. NULL: none.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS amount_lookup jsonb;
+-- recipient_lookup is the read that says whether a send's recipient wrote in
+-- (contract.RecipientLookup): KIFF makes it at the call. NULL: none.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS recipient_lookup jsonb;
 
 -- The account's own control server (kiff/tafs#206): a tool in verify mode
 -- that a person connected, never a connector key, and whose tools the
@@ -191,6 +194,9 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS vendor_tool text NOT NULL DEF
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS app text NOT NULL DEFAULT '';
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS destructive_hint boolean NOT NULL DEFAULT false;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS vendor_pins jsonb;
+-- A relay's evidence that a create makes a draft and leaves nothing to send
+-- it (contract.DraftFixed): KIFF lowers such a create on its own terms only.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS draft_fixed jsonb;
 
 -- Connection profiles: each profile the owner approved, kept by
 -- revision so a decided call keeps the profile it was decided under (floor
@@ -330,6 +336,38 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_known boolean NOT NULL 
 -- gateway that doesn't write it, never says less asking than KIFF does.
 -- Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_hands_out text CHECK (class_hands_out IN ('none', 'some', 'every'));
+
+-- class_sheds: a call of the tool that sends only the arguments its reviewed
+-- row names harmless is a plain change, never of class (gateway shed.go).
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_sheds boolean NOT NULL DEFAULT false;
+
+-- class_platform: the tool is the platform's own (a control-marked tool on one of
+-- KIFF_CONTROL_HOSTS, never a person's server marked control). A Card of such
+-- tools alone is one the platform drafts for itself, as a door's or a phone
+-- line's, so no rule of its owner's writes over it. NULL until written: KIFF
+-- then writes no Card over one of its tools. Written again at each gateway start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_platform boolean;
+
+-- app_name: the app as its people know it ("Google Calendar"), from the relay's
+-- own catalog (contract.Connection.AppName). For the lines somebody approves,
+-- and nothing else. '' for a tool whose relay hasn't said.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS app_name text NOT NULL DEFAULT '';
+
+-- vendor_args: the tool's relay says that the arguments it takes are the
+-- vendor's own, and all that's sent (contract.Connection.VendorArgs).
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS vendor_args boolean NOT NULL DEFAULT false;
+
+-- calls: where the tool's calls go at its vendor, {method, address}, for one
+-- on a person's own key; NULL for none (contract.Registration.Calls). Written
+-- when the tool is made, and never after.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS calls jsonb;
+-- amount_unit_said: each of the tool's calls is known to be in amount_unit
+-- (gateway Tool.EveryCallSaysCurrency): a lookup reads it, the connection fixes
+-- it, or the tool requires an argument that names it, and a call that leaves it
+-- off goes back to the agent. Only then does a Card's
+-- total in money read as enough by itself. false until written, and while a
+-- relay's change is being recorded. Written again at each gateway start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS amount_unit_said boolean NOT NULL DEFAULT false;
 -- output_schema: the output schema the tool's server listed for it at connect
 -- (MCP's outputSchema), or NULL for none. A read whose output schema hands
 -- out access is irreversible and asks every call (gateway shapeHandsOut); it
@@ -381,3 +419,31 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_held text NO
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_hand text NOT NULL DEFAULT '';
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_end text NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS invocations_held_hand ON gateway.invocations (tenant_id, held_hand) WHERE held_hand <> '';
+
+-- A read's second form, whose answer comes with the links and codes that let
+-- somebody in (contract.Registration's hand_over): KIFF asks about each of its
+-- calls. false for every tool connected before it.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS hand_over boolean NOT NULL DEFAULT false;
+
+-- An operation id whose call joined one already waiting for its person: the
+-- same tool and arguments, asked for by another run. It names that call for
+-- good, so a later try of it is answered with what became of it, never sent
+-- again. Goes with the call (invocation_key).
+CREATE TABLE IF NOT EXISTS gateway.joined_operations (
+    key            text        PRIMARY KEY,
+    invocation_key text        NOT NULL REFERENCES gateway.invocations (key) ON DELETE CASCADE,
+    tenant_id      text        NOT NULL,
+    joined_at      timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS joined_operations_call ON gateway.joined_operations (invocation_key);
+CREATE INDEX IF NOT EXISTS joined_operations_tenant ON gateway.joined_operations (tenant_id);
+-- The held calls an identical call is looked for among.
+CREATE INDEX IF NOT EXISTS invocations_held_same
+    ON gateway.invocations (credential_id, tool, args_hash) WHERE state = 'held';
+
+-- What tells that two calls ask for one change, as hashes: a finished call keeps no arguments (invocation.Alike).
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS alike jsonb;
+
+-- What was sent and whose answer was lost, by account and tool: looked for before each change is sent (Store.Lost).
+CREATE INDEX IF NOT EXISTS invocations_lost
+    ON gateway.invocations (tenant_id, tool) WHERE state = 'unknown';

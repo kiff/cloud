@@ -4,11 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/gateway"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
 	"github.com/kiff/cloud/gateway/internal/mcp"
@@ -22,8 +24,11 @@ type purchaseAPI struct {
 	steps     []string
 	noCard    bool
 	submitted []string
+	refused   []string
 	pulled    []kiffapi.PurchasePulled
 	verdict   string
+	// waits is how many pulls KIFF answers "wait" to before its verdict.
+	waits int
 	// pulledOnce hears each pull KIFF is told of, so a test waits for the
 	// pull's goroutine instead of sleeping.
 	pulledOnce chan struct{}
@@ -64,6 +69,12 @@ func (p *purchaseAPI) PurchaseSubmitted(_ context.Context, _, _ string, _ int, h
 	p.mu.Unlock()
 	return nil
 }
+func (p *purchaseAPI) PurchaseRefused(_ context.Context, _, caseID string, _ int, holder string, refusal json.RawMessage) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.refused = append(p.refused, caseID+"|"+holder+"|"+string(refusal))
+	return nil
+}
 func (p *purchaseAPI) PurchasePulled(_ context.Context, _ string, s kiffapi.PurchaseSubmission, pl kiffapi.PurchasePulled) (string, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -71,6 +82,9 @@ func (p *purchaseAPI) PurchasePulled(_ context.Context, _ string, s kiffapi.Purc
 	select {
 	case p.pulledOnce <- struct{}{}:
 	default:
+	}
+	if len(p.pulled) <= p.waits {
+		return "wait", nil
 	}
 	return p.verdict, nil
 }
@@ -84,6 +98,9 @@ type relayTool struct {
 	holders []string
 	// result is planque's purchase_result answer, ordered when "".
 	result string
+	// refusal is planque's signed word on a pay it refused, or "" for none, and askedOf what it was asked for it by.
+	refusal string
+	askedOf []string
 }
 
 func (r *relayTool) CallMethod(ctx context.Context, _, _, method string, params any) (json.RawMessage, error) {
@@ -103,6 +120,11 @@ func (r *relayTool) CallMethod(ctx context.Context, _, _, method string, params 
 			return json.RawMessage(r.result), nil
 		}
 		return json.RawMessage(`{"outcome":"ordered","last4":"4242","order_ref":"A-1"}`), nil
+	}
+	if method == contract.MethodPayRefused && r.refusal != "" {
+		b, _ := json.Marshal(params)
+		r.askedOf = append(r.askedOf, string(b))
+		return json.RawMessage(r.refusal), nil
 	}
 	return nil, &mcp.RPCError{Code: -32601, Message: "method not found"}
 }
@@ -260,5 +282,83 @@ func TestASealedPayIsRefusedWithPurchasesOn(t *testing.T) {
 	}
 	if len(r.tool.tools) != 0 || len(rt.methods) != 0 || len(api.steps) != 0 || len(api.permits) != 0 {
 		t.Fatalf("went on: sent %v, relay %v, steps %v, permits %v", r.tool.tools, rt.methods, api.steps, api.permits)
+	}
+}
+
+// Invariant: a pay's end is looked for within the minute, and an early look that finds none ends nothing
+// Category: truth of what's said
+// Attack: a shop has its order in twenty-five seconds and its person hears nothing for three minutes; or the early look, met by a
+// pay still at work, is the last one
+// Refused: the first look comes within the minute, the others stay where they were, and each goes on until KIFF has its answer
+func TestAPaysEndIsLookedForSoonAndUntilItsKnown(t *testing.T) {
+	if want := []time.Duration{45 * time.Second, 3 * time.Minute, 12 * time.Minute}; !slices.Equal(gateway.DefaultPurchasePulls, want) {
+		t.Errorf("the looks: %v, want %v", gateway.DefaultPurchasePulls, want)
+	}
+	r, api, _ := purchaseRig(t)
+	r.gw.PurchasePulls = []time.Duration{0, time.Millisecond, 2 * time.Millisecond}
+	api.waits = 1
+	r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-buy"})
+	for n := range 2 {
+		select {
+		case <-api.pulledOnce:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("look %d never came", n+1)
+		}
+	}
+	time.Sleep(50 * time.Millisecond) // a third would have come by now
+	api.mu.Lock()
+	defer api.mu.Unlock()
+	if len(api.pulled) != 2 {
+		t.Errorf("%d looks, want it to end with KIFF's answer at the second", len(api.pulled))
+	}
+}
+
+// Invariant: a refused pay's word goes from the connection server to KIFF as it was signed, and only where no pay was handed over
+// Category: money
+// Attack: the gateway words a refusal itself, asks for one of a pay that's under way, or takes "no such word" for one
+// Refused: it brings what it was given and nothing else; the taf's own answer has no word of it
+func TestARefusedPaysSignedWordIsBroughtToKIFF(t *testing.T) {
+	const word = `{"block":{"code":"checkout_changed"},"sig":"c2ln"}`
+	refused := `{"content":[{"type":"text","text":"Not sent: the checkout changed."}],"isError":true,"structuredContent":{"refused_by":"connection","sent":false,"code":"checkout_changed"}}`
+	for name, c := range map[string]struct {
+		answer, refusal string
+		brought         bool
+	}{
+		"refused with nothing sent":            {refused, word, true},
+		"refused, and it has no word":          {refused, "", false},
+		"handed over, whatever word there was": {"", word, false},
+	} {
+		r, api, rt := purchaseRig(t)
+		rt.refusal = c.refusal
+		if c.answer != "" {
+			r.tool.answer = json.RawMessage(c.answer)
+		}
+		call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-buy"})
+		key, _ := call["invocation"].(string)
+		if c.answer == "" {
+			select {
+			case <-api.pulledOnce:
+			case <-time.After(5 * time.Second):
+				t.Fatal("the pay was never pulled")
+			}
+		}
+		api.mu.Lock()
+		got := append([]string(nil), api.refused...)
+		api.mu.Unlock()
+		rt.mu.Lock()
+		asked := append([]string(nil), rt.askedOf...)
+		rt.mu.Unlock()
+		if !c.brought {
+			if len(got) != 0 {
+				t.Errorf("%s: brought %v", name, got)
+			}
+			continue
+		}
+		if len(got) != 1 || !strings.HasSuffix(got[0], "|"+key+"|"+word) || len(asked) != 1 || !strings.Contains(asked[0], `"holder":"`+key+`"`) {
+			t.Errorf("%s: brought %v, asked %v", name, got, asked)
+		}
+		if said, _ := json.Marshal(call); strings.Contains(string(said), "c2ln") {
+			t.Errorf("%s: the taf was given it: %s", name, said)
+		}
 	}
 }

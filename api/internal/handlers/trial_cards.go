@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -86,6 +85,28 @@ func trialDraftFrom(ctx context.Context) string {
 	return s
 }
 
+type practiceKey struct{}
+
+// withPractice marks ctx as deciding a practice run's read, made for real on
+// the Cards in force, with how the gateway knows it reads. It's only ever stricter
+// than a call without it.
+func withPractice(ctx context.Context, known string) context.Context {
+	return context.WithValue(ctx, practiceKey{}, known)
+}
+
+// practiceFrom is how a practice run's read is known to read, or "" for any other
+// call.
+func practiceFrom(ctx context.Context) string {
+	s, _ := ctx.Value(practiceKey{}).(string)
+	return s
+}
+
+func practicing(ctx context.Context) bool { return practiceFrom(ctx) != "" }
+
+// asksNoOne says a call that would ask its owner is refused instead
+// (trialWouldAsk): a trial's, and a practice run's.
+func asksNoOne(ctx context.Context) bool { return trialDraftFrom(ctx) != "" || practicing(ctx) }
+
 // trialRefusal refuses a trial's call unless its trial is open: the
 // draft is the agent's own and being tried, its Cards not lapsed. Recorded
 // under the trial, so its counts include it.
@@ -156,18 +177,18 @@ func (h *MandatesHandler) startTrial(r *http.Request, id auth.Identity, draftID,
 	if err != nil {
 		return agentdrafts.D{}, draftStatus(err), draftMessage(err)
 	}
-	// A trial is held to the rows its approval signs, as a confirm is.
-	if why := kiffDigestsHeldTo(r, cur); why != "" {
-		return agentdrafts.D{}, http.StatusConflict, why
+	if cur.Unmarked() {
+		return agentdrafts.D{}, http.StatusConflict, errUnmarked
 	}
 	if !cur.Revision {
 		return agentdrafts.D{}, http.StatusConflict, "only a new version of an agent that already holds Cards can be tried; confirm a new agent's draft instead"
 	}
-	var raw []json.RawMessage
-	_ = json.Unmarshal(cur.Cards, &raw)
-	plan, status, msg := h.draftCards(r, tenantID, cur.AgentID, raw, len(raw) == 0, cur.RetireRest)
+	plan, status, msg := h.storedDraft(r, tenantID, cur)
 	if status != 0 {
 		return agentdrafts.D{}, status, "the version could not be tried: " + msg
+	}
+	if noticeChanged(keptLines(cur.Lines)) {
+		return agentdrafts.D{}, http.StatusConflict, noticeChangedMsg
 	}
 	if !slices.Equal(plan.revises, cur.Revises) || !slices.Equal(plan.retires, cur.Retires) {
 		return agentdrafts.D{}, http.StatusConflict, cardRevisedMsg

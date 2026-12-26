@@ -77,6 +77,8 @@ type D struct {
 	TenantID string
 	AgentID  string
 	Label    string
+	// Job is what the taf is for, as its person signs it (CheckJob), or "" where the draft says nothing of it.
+	Job string
 	// Cards are the Card bodies as submitted (a JSON array), issued as is
 	// on confirmation.
 	Cards json.RawMessage
@@ -92,6 +94,10 @@ type D struct {
 	// keys.
 	ConfirmedRole string
 	ConfirmedAt   *time.Time
+	// WithdrawnBy is who discarded it, and WithdrawnAt when: the first time, however often it's sent again. "" and nil for a
+	// draft nobody discarded, and for one discarded before this was kept.
+	WithdrawnBy string
+	WithdrawnAt *time.Time
 	// CardIDs are the Cards its confirmation issues, recorded before the
 	// first is issued, so an interrupted confirmation can be undone.
 	CardIDs   []string
@@ -116,6 +122,9 @@ type D struct {
 	// together. Revoked in the same transaction as its Cards are issued,
 	// and refused the same way once one has moved on.
 	Retires []Revised
+	// WaitsForStart makes the new taf wait for its person's Start: nothing it
+	// calls is sent until then. In its version (VersionWaiting).
+	WaitsForStart bool
 	// RetireRest is a restore (kiff/tafs#107): confirming retires every
 	// other Card the agent holds alone then, even one issued after the
 	// draft was made, which then refuses the confirmation. Kept apart from
@@ -132,9 +141,31 @@ type D struct {
 	// Cards as before. Its version names them: what's confirmed is what was
 	// read. They never change what a Card enforces.
 	Lines json.RawMessage
-	// KiffRowsDigest, KiffLinesDigest and KiffLinesLang are what a sheet that drew its rows signed back
-	// (kiff/cloud handlers, kiff_rows_digest.go): its approval must carry the same. "" for every other draft.
-	KiffRowsDigest, KiffLinesDigest, KiffLinesLang string
+	// Rules are the rules its owner agreed, as its Cards were written from them (cardrules), and RulesDigest theirs, in its
+	// version (VersionRuled); nil for a draft made from Cards.
+	Rules       json.RawMessage
+	RulesDigest string
+	// RuleActions are which of the account's tools each rule is for, in its version beside the rules.
+	RuleActions json.RawMessage
+	// Suggested is what of its rules was the assistant's idea and not its owner's, as said on their own session (Mark): an
+	// empty list says nothing was. Nil until it's said, and a draft of rules isn't confirmed before.
+	Suggested json.RawMessage
+	// CoachGiven are the tools of Coach's own its confirm also gave, each as its person was shown it ([]contract.CoachGiven):
+	// what's ever connected on that yes. Nil for a yes to the job alone.
+	CoachGiven json.RawMessage
+	// CoachDoneAt is when those were connected and their Cards issued: the yes is carried out once, so what its person takes
+	// away later never comes back by it.
+	CoachDoneAt *time.Time
+	// HandsTo is who gets its agent's work, in its version (VersionHandingTo); nil for one that hands it to nobody.
+	HandsTo []HandsTo
+	// ToolNames are its tools by the names on its lines, in its version (VersionNaming); nil for a draft with no lines.
+	ToolNames []ToolName
+	// Connects are the connections its one approval also connects, in its version (VersionConnecting); nil for a draft
+	// that connects nothing. Inner is its version before they were folded in, and Approval that approval as signed, once
+	// there is one.
+	Connects []Connect
+	Inner    string
+	Approval *Approval
 }
 
 // Trial is a draft's trial: the trial Cards it issued, when it started,
@@ -229,6 +260,52 @@ func VersionWithLines(agentID, label string, cards, lines json.RawMessage, retir
 	return hex.EncodeToString(h.Sum(nil))
 }
 
+// VersionWaiting is version for a draft whose taf waits for its Start, so the
+// owner signs that too.
+func VersionWaiting(version string) string {
+	sum := sha256.Sum256([]byte(version + "\x00waits_for_start"))
+	return hex.EncodeToString(sum[:])
+}
+
+// VersionRuled is version for a draft made from the rules its owner agreed, so what they sign names those too.
+func VersionRuled(version, rulesDigest string, actions json.RawMessage) string {
+	sum := sha256.Sum256([]byte(version + "\x00rules.v1\x00" + rulesDigest + "\x00" + string(actions)))
+	return hex.EncodeToString(sum[:])
+}
+
+// VersionMarked is version once what was the assistant's idea is said, so what they sign says that too.
+func VersionMarked(version string, suggested json.RawMessage) string {
+	sum := sha256.Sum256([]byte(version + "\x00suggested.v1\x00" + string(suggested)))
+	return hex.EncodeToString(sum[:])
+}
+
+// Unmarked says d waits for what was the assistant's idea to be said.
+func (d D) Unmarked() bool { return d.RulesDigest != "" && d.Suggested == nil }
+
+// VersionDelivered is version once where a purchase goes is said, so what they sign is the Cards that say it.
+func VersionDelivered(version string, cards json.RawMessage) string {
+	sum := sha256.Sum256([]byte(version + "\x00cards.v1\x00" + string(cards)))
+	return hex.EncodeToString(sum[:])
+}
+
+// Marked is d with suggested said, at the version that names it. Its connections stay the outermost. cards are its Cards with
+// where a purchase is delivered, which only its owner says; nil leaves them as they are.
+func (d D) Marked(suggested, cards json.RawMessage) D {
+	d.Suggested = suggested
+	version := d.Version
+	if len(d.Connects) > 0 {
+		version = d.Inner
+	}
+	if cards != nil {
+		d.Cards, version = cards, VersionDelivered(version, cards)
+	}
+	d.Version = VersionMarked(version, suggested)
+	if len(d.Connects) > 0 {
+		d.Connect(d.Connects)
+	}
+	return d
+}
+
 // NewClaimSecret returns a claim secret and the hash a store keeps.
 func NewClaimSecret() (secret, hash string) {
 	var b [32]byte
@@ -261,8 +338,9 @@ type Store interface {
 	Waiting(ctx context.Context, tenantID string, at time.Time) ([]D, error)
 	// Confirm moves a draft of this version, unexpired at `at`, to
 	// confirming by `by`, recording the Cards it will issue. A draft being
-	// tried is confirmed too (Install), and its trial ends then.
-	Confirm(ctx context.Context, tenantID, id, version, by, role string, cardIDs []string, at time.Time) (D, error)
+	// tried is confirmed too (Install), and its trial ends then. coach is
+	// what the same yes gave Coach (CoachGiven), or nil.
+	Confirm(ctx context.Context, tenantID, id, version, by, role string, cardIDs []string, coach json.RawMessage, at time.Time) (D, error)
 	// StartTrial moves a revision draft of this version, unexpired at
 	// `at`, to trying with its trial t; the draft can be confirmed until
 	// the trial's Cards lapse.
@@ -272,6 +350,27 @@ type Store interface {
 	EndTrial(ctx context.Context, tenantID, id, by string, at time.Time) (D, error)
 	// TryingFor lists the agent's drafts being tried, lapsed or not.
 	TryingFor(ctx context.Context, tenantID, agentID string) ([]D, error)
+	// SignedToWait says whether a confirmed draft of agentID's says it waits
+	// for its person's Start (WaitsForStart).
+	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
+	// CoachPending is the newest confirmed draft whose yes gave Coach tools that aren't all connected yet (CoachGiven,
+	// CoachDoneAt), or ErrNotFound. A job given up since still gave them: that yes was signed. One made before another was
+	// carried out gives nothing (CoachGivenSince), whenever it was confirmed: what its person took away since stays away.
+	CoachPending(ctx context.Context, tenantID string) (D, error)
+	// CoachGivenSince reports whether such a yes was carried out at made or later: a draft made then gives Coach nothing more.
+	CoachGivenSince(ctx context.Context, tenantID string, made time.Time) (bool, error)
+	// CoachDone says that every such yes of the account's, up to draft id's, is carried out.
+	CoachDone(ctx context.Context, tenantID, id string, at time.Time) error
+	// SignedNames is an account's tools by the names on the drafts their person confirmed.
+	SignedNames(ctx context.Context, tenantID string) (NamesByAgent, error)
+	// SignedJobs is what each of an account's agents is for, by the newest confirmed draft that says it. One that says nothing
+	// of it leaves it as it was.
+	SignedJobs(ctx context.Context, tenantID string) (map[string]string, error)
+	// Mark says what of a waiting draft of rules was the assistant's idea, at the version it was read at, and answers it at
+	// its new one (Marked): the version read before is confirmed no more. Said once.
+	Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error)
+	// Sign keeps the approval of a waiting draft that names connections, at the version it's over, before its confirm.
+	Sign(ctx context.Context, tenantID, id, version string, a Approval, at time.Time) error
 	// Finish moves a confirming draft to confirmed: its Cards are issued.
 	Finish(ctx context.Context, tenantID, id string) (D, error)
 	// Fail moves a confirming draft to rolling_back.
@@ -293,7 +392,8 @@ type Store interface {
 	// returning it as it was: a draft is discarded at once, a confirmed
 	// one moves to discarding until its Cards are revoked. Discarding a
 	// draft already discarding returns it again, so a retry can finish it.
-	Discard(ctx context.Context, tenantID, id string) (D, error)
+	// The draft keeps who did it, by, and when.
+	Discard(ctx context.Context, tenantID, id, by string, at time.Time) (D, error)
 }
 
 // Cards is what undoing a draft needs of the Card store.
@@ -448,6 +548,65 @@ func (m *MemoryStore) Get(_ context.Context, tenantID, id string) (D, error) {
 	return D{}, ErrNotFound
 }
 
+func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	d, ok := m.get(tenantID, id)
+	if err := markable(d, ok, version, at); err != nil {
+		return D{}, err
+	}
+	d = d.Marked(suggested, cards)
+	m.drafts[id] = d
+	return d, nil
+}
+
+// Markable is why d can't be marked at version, or nil.
+func Markable(d D, version string, at time.Time) error { return markable(d, true, version, at) }
+
+// markable is Markable, for a draft that may not have been found.
+func markable(d D, found bool, version string, at time.Time) error {
+	switch {
+	case !found:
+		return ErrNotFound
+	case d.Status != Draft || !d.Unmarked():
+		return ErrState
+	case !at.Before(d.ExpiresAt):
+		return ErrExpired
+	case d.Version != version:
+		return ErrVersion
+	}
+	return nil
+}
+
+func (m *MemoryStore) SignedNames(_ context.Context, tenantID string) (NamesByAgent, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var signed []D
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && (d.Status == Confirmed || d.Status == Claimed) && d.ConfirmedAt != nil && len(d.ToolNames) > 0 {
+			signed = append(signed, d)
+		}
+	}
+	sort.Slice(signed, func(i, j int) bool { return signed[i].ConfirmedAt.Before(*signed[j].ConfirmedAt) })
+	out := NamesByAgent{}
+	for _, d := range signed {
+		out.add(d.AgentID, d.ToolNames)
+	}
+	return out, nil
+}
+
+func (m *MemoryStore) SignedJobs(_ context.Context, tenantID string) (map[string]string, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out, at := map[string]string{}, map[string]time.Time{}
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && (d.Status == Confirmed || d.Status == Claimed) && d.ConfirmedAt != nil && d.Job != "" && !d.ConfirmedAt.Before(at[d.AgentID]) {
+			out[d.AgentID], at[d.AgentID] = d.Job, *d.ConfirmedAt
+		}
+	}
+	return out, nil
+}
+
 func (m *MemoryStore) Waiting(_ context.Context, tenantID string, at time.Time) ([]D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -469,7 +628,7 @@ func (m *MemoryStore) Waiting(_ context.Context, tenantID string, at time.Time) 
 	return out, nil
 }
 
-func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role string, cardIDs []string, at time.Time) (D, error) {
+func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role string, cardIDs []string, coach json.RawMessage, at time.Time) (D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
@@ -488,9 +647,77 @@ func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role
 		d.Trial = endedTrial(d.Trial, EndedInstall, at)
 	}
 	d.Status, d.ConfirmedBy, d.ConfirmedRole, d.ConfirmedAt = Confirming, by, role, &when
-	d.CardIDs = append([]string(nil), cardIDs...)
+	d.CardIDs, d.CoachGiven = append([]string(nil), cardIDs...), coach
 	m.drafts[id] = d
 	return d, nil
+}
+
+// coachGave are the statuses of a draft whose confirmation went through, whatever became of its job since.
+var coachGave = []Status{Confirmed, Claimed, Discarding, Discarded}
+
+// CoachPending implements Store.
+func (m *MemoryStore) CoachPending(_ context.Context, tenantID string) (D, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out D
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.CoachGiven != nil && d.CoachDoneAt == nil && slices.Contains(coachGave, d.Status) && !m.coachGivenSince(tenantID, d.CreatedAt) && (out.ID == "" || d.ConfirmedAt.After(*out.ConfirmedAt)) {
+			out = d
+		}
+	}
+	if out.ID == "" {
+		return D{}, ErrNotFound
+	}
+	return out, nil
+}
+
+// CoachGivenSince implements Store.
+func (m *MemoryStore) CoachGivenSince(_ context.Context, tenantID string, made time.Time) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.coachGivenSince(tenantID, made), nil
+}
+
+func (m *MemoryStore) coachGivenSince(tenantID string, made time.Time) bool {
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.CoachDoneAt != nil && !d.CoachDoneAt.Before(made) {
+			return true
+		}
+	}
+	return false
+}
+
+// CoachDone implements Store.
+func (m *MemoryStore) CoachDone(_ context.Context, tenantID, id string, at time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	last, ok := m.get(tenantID, id)
+	if !ok || last.ConfirmedAt == nil {
+		return ErrNotFound
+	}
+	for k, d := range m.drafts {
+		if d.TenantID == tenantID && d.CoachGiven != nil && d.CoachDoneAt == nil && d.ConfirmedAt != nil && !d.ConfirmedAt.After(*last.ConfirmedAt) {
+			d.CoachDoneAt = &at
+			m.drafts[k] = d
+		}
+	}
+	return nil
+}
+
+// Sign implements Store.
+func (m *MemoryStore) Sign(_ context.Context, tenantID, id, version string, a Approval, at time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	d, ok := m.get(tenantID, id)
+	if !ok {
+		return ErrNotFound
+	}
+	if err := approvable(d, version, at); err != nil {
+		return err
+	}
+	d.Approval = &a
+	m.drafts[id] = d
+	return nil
 }
 
 // backExpiry is when a draft whose trial ended at `at` expires: as a
@@ -559,6 +786,17 @@ func (m *MemoryStore) TryingFor(_ context.Context, tenantID, agentID string) ([]
 		}
 	}
 	return out, nil
+}
+
+func (m *MemoryStore) SignedToWait(_ context.Context, tenantID, agentID string) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.AgentID == agentID && d.WaitsForStart && (d.Status == Confirmed || d.Status == Claimed) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // move changes a draft's status from one of `from`; s.mu must be held.
@@ -659,7 +897,7 @@ func (m *MemoryStore) Unclaim(_ context.Context, tenantID, id string) error {
 	return nil
 }
 
-func (m *MemoryStore) Discard(_ context.Context, tenantID, id string) (D, error) {
+func (m *MemoryStore) Discard(_ context.Context, tenantID, id, by string, at time.Time) (D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
@@ -678,6 +916,10 @@ func (m *MemoryStore) Discard(_ context.Context, tenantID, id string) (D, error)
 		return D{}, ErrState
 	}
 	was := m.drafts[id]
+	if d.WithdrawnAt == nil {
+		when := at.UTC()
+		d.WithdrawnBy, d.WithdrawnAt = by, &when
+	}
 	m.drafts[id] = d
 	return was, nil
 }

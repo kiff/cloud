@@ -26,4 +26,4 @@ Contacto de protección de datos, que actúa como nuestro delegado de protecció
 
 ## 6. Dónde reclamar
 
-Puedes reclamar ante la autoridad que supervisa la Ley para la Protección de Datos Personales. La nombraremos aquí cuando esté constituida. Mientras tanto, escríbenos primero a privacy@kiff.dev.
+Escríbenos primero, a privacy@kiff.dev. También puedes reclamar ante la Agencia de Ciberseguridad del Estado, que supervisa la Ley para la Protección de Datos Personales.

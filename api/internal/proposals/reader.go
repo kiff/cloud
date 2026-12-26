@@ -82,6 +82,10 @@ type DecisionRow struct {
 	// agent. False for an unbound key, a session, or a row recorded
 	// before this existed — ActorID is then the caller's claim.
 	ActorVerified bool `json:"actor_verified,omitempty"`
+	// OwnLook is true when the decision was the gateway's own look at a
+	// checkout before a pay, signed by it: stamped by KIFF as it decides,
+	// and never read from the request.
+	OwnLook bool `json:"-"`
 
 	// ToolOutcome is how an allowed gateway call ended at the tool, as
 	// the gateway recorded it: done, refused by the tool, unknown,

@@ -63,10 +63,13 @@ var ErrNoSuchAgent = errors.New("kiffapi: no such agent on the account")
 
 // Me is who a key speaks for.
 type Me struct {
-	APIKey   bool     `json:"api_key"`
-	TenantID string   `json:"tenant_id"`
-	AgentID  string   `json:"agent_id"`
-	Roles    []string `json:"roles"`
+	APIKey   bool   `json:"api_key"`
+	TenantID string `json:"tenant_id"`
+	AgentID  string `json:"agent_id"`
+	// WaitsForStart: the agent is a new taf its person hasn't started, so
+	// each of its calls is decided and none is sent.
+	WaitsForStart bool     `json:"waits_for_start"`
+	Roles         []string `json:"roles"`
 	// CredentialID is the key the caller authenticated with, also the
 	// key behind an OAuth access token.
 	CredentialID string `json:"credential_id"`
@@ -214,6 +217,10 @@ type Proposal struct {
 	// TrialDraft is the draft whose trial makes the call (kiff/tafs#173):
 	// sent, and decided on the trial's own Cards.
 	TrialDraft string `json:"trial_draft,omitempty"`
+	// Practice says the call is a practice run's read, made for real, and how
+	// KIFF knows it reads (contract.PracticeKnown): it is decided on the Cards in
+	// force and never asks anyone.
+	Practice string `json:"practice,omitempty"`
 	// RunGrant is the run's grant, as its KIFF-Run-Grant header carried
 	// it: KIFF checks it is for this agent and that the person it names
 	// may still use it, refuses the call otherwise, and records the call,
@@ -437,6 +444,42 @@ func (c *Client) CoachGrant(ctx context.Context, key, contract string, targets [
 	return "", CoachGrantBefore{}, errors.Join(ErrNotSigned, apiError(status, raw))
 }
 
+// CoachGiven are the tools a job's signed yes gave Coach on the caller's
+// account and that aren't connected yet, as apps/api keeps them. An apps/api
+// that doesn't say has none.
+func (c *Client) CoachGiven(ctx context.Context, key string) ([]string, error) {
+	status, raw, err := c.do(ctx, key, http.MethodGet, "/v1/me/coach-given", nil)
+	if err != nil {
+		return nil, err
+	}
+	if status == http.StatusNotFound {
+		return nil, nil
+	}
+	if status != http.StatusOK {
+		return nil, apiError(status, raw)
+	}
+	var out struct {
+		Tools []string `json:"tools"`
+	}
+	return out.Tools, json.Unmarshal(raw, &out)
+}
+
+// CoachCards has apps/api issue the Cards for those tools, on the terms it
+// kept, once they're connected, and answers the ids it issued.
+func (c *Client) CoachCards(ctx context.Context, key string) ([]string, error) {
+	status, raw, err := c.do(ctx, key, http.MethodPost, "/v1/me/coach-given/cards", map[string]any{})
+	if err != nil {
+		return nil, err
+	}
+	if status != http.StatusOK {
+		return nil, apiError(status, raw)
+	}
+	var out struct {
+		Issued []string `json:"issued"`
+	}
+	return out.Issued, json.Unmarshal(raw, &out)
+}
+
 type deviceGrantKey struct{}
 
 // WriteBeforeHeader carries the digest of what a coach grant's write
@@ -521,6 +564,13 @@ func (c *Client) Me(ctx context.Context, key string) (Me, error) {
 type AgentCard struct {
 	AgentID string `json:"agent_id"`
 	Cards   []Card `json:"cards"`
+	// OwnList: the agent is a taf, which keeps its own list of items with no
+	// Card. False from an API that doesn't say.
+	OwnList bool `json:"own_list"`
+	// ToolNames is, for each of the agent's tools that has the same tool of the
+	// same app beside it, for another account, the name its person signed it by:
+	// "" where that isn't known. Empty for an agent with one account of each app.
+	ToolNames map[string]string `json:"tool_names,omitempty"`
 }
 
 // Card is one Card in an AgentCard.
@@ -846,6 +896,11 @@ type ToolClass struct {
 	// Floor is the lowest kind a Card may sign for the tool
 	// (ClassRecord.Floor).
 	Floor string `json:"floor,omitempty"`
+	// Sheds: a call that sends only harmless arguments is a plain change
+	// (ClassRecord.Sheds).
+	Sheds bool `json:"sheds,omitempty"`
+	// Platform: the tool is the platform's own (ClassRecord.Platform).
+	Platform *bool `json:"platform,omitempty"`
 }
 
 type rawResp struct {
@@ -948,6 +1003,30 @@ func (c *Client) Holds(ctx context.Context, key string, ids []string) ([]Hold, e
 		return nil, err
 	}
 	return out.Holds, nil
+}
+
+// AskAgain says that another run of the agent makes the call the hold waits
+// for. joined: it's the same question, still open, and the same person's
+// (runGrant, as KIFF checks it), and KIFF counted the ask; hold says whether
+// it's waiting or approved. Not joined: the call asks for itself.
+func (c *Client) AskAgain(ctx context.Context, key, exception, runGrant string) (hold Hold, joined bool, err error) {
+	body := map[string]string{}
+	if runGrant != "" {
+		body["run_grant"] = runGrant
+	}
+	status, raw, err := c.do(ctx, key, http.MethodPost, "/v1/me/holds/"+url.PathEscape(exception)+"/again", body)
+	switch {
+	case err != nil:
+		return Hold{}, false, err
+	case status == http.StatusConflict || status == http.StatusNotFound:
+		return Hold{}, false, nil
+	case status != http.StatusOK:
+		return Hold{}, false, apiError(status, raw)
+	}
+	if err := json.Unmarshal(raw, &hold); err != nil {
+		return Hold{}, false, err
+	}
+	return hold, true, nil
 }
 
 // ProfileApproval is apps/api's check that the owner's signed approval

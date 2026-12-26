@@ -33,7 +33,7 @@ func TrialAgent(subject string) (string, bool) { return strings.CutSuffix(subjec
 // Card set to refuse is that Card's refusal, as in Authorize, where refuse
 // takes precedence.
 func Trial(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, error) {
-	req = CardsAnswer(ms, req, now)
+	req = StoppedOnly(ms, CardsAnswer(ms, req, now), now)
 	d, err := Evaluate(ms, req, usage, now)
 	if err != nil {
 		return d, err
@@ -292,7 +292,7 @@ func AsIssuedOver(c Mandate, cur *Mandate) Mandate {
 		}
 	}
 	if c.HoldExpiry == HoldExpiryKeep {
-		c.HoldExpiry = 0
+		c.HoldExpiry = DefaultHoldExpiry
 		if cur != nil {
 			c.HoldExpiry = cur.HoldExpiry
 		}

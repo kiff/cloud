@@ -3,6 +3,7 @@ package asks
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -218,6 +219,74 @@ func TestOneAskAtATimeAndThreeMissesPauseTheComputer(t *testing.T) {
 	}
 }
 
+// Invariant: a draft's confirm that its phone signed with Coach's list beside the asked version closes the computer's ask,
+// and no other difference does; a request that names an open ask and isn't the one asked must not act.
+// Category: authority
+// Attack: another version under a `coach`, a field more beside it, another route or phone, an empty `coach`
+// Refused: other_request (the ask stays open), no_such_ask, cancelled
+func TestAConfirmWithCoachAddedClosesItsAsk(t *testing.T) {
+	ctx := context.Background()
+	const confirm = "/v1/me/agent-drafts/drf_1/confirm"
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			c := Closer{Store: s}
+			t0 := time.Date(2026, 12, 24, 4, 0, 0, 0, time.UTC)
+			asked := []byte(`{"version":"v1","kinds":{"a":"read"}}`)
+			a := ask("a1", "dev_mac", t0)
+			a.Method, a.Path, a.Body, a.BodySHA256 = http.MethodPost, confirm, asked, BodySHA256(asked)
+			if err := s.Open(ctx, a, t0); err != nil {
+				t.Fatal(err)
+			}
+			const good = `{"kinds": {"a": "read"}, "version": "v1", "coach": "sha256:l"}`
+			for _, try := range []struct{ tenant, phone, method, path, body, want string }{
+				{"t1", "dev_phone", "POST", confirm, `{"version":"v2","kinds":{"a":"read"},"coach":"sha256:l"}`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm, `{"version":"v1","kinds":{"a":"write"},"coach":"sha256:l"}`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm, `{"version":"v1","coach":"sha256:l"}`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm, `{"version":"v1","kinds":{"a":"read"},"coach":"sha256:l","more":1}`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm, `{"version":"v1","kinds":{"a":"read"},"coach":""}`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm, `not json`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm + "?x=1", good, ClosedOther},
+				{"t1", "dev_phone", "POST", "/v1/me/agent-drafts/drf_2/confirm", good, ClosedOther},
+				{"t1", "dev_phone", "POST", "/v1/me/cards", good, ClosedOther},
+				{"t1", "dev_phone", "PUT", confirm, good, ClosedOther},
+				{"t1", "dev_other", "POST", confirm, good, ClosedNone},
+				{"t2", "dev_phone", "POST", confirm, good, ClosedNone},
+			} {
+				got, err := c.AnswerAsk(ctx, "a1", try.tenant, try.phone, ServiceKIFF, try.method, try.path, BodySHA256([]byte(try.body)), []byte(try.body), t0)
+				if err != nil || got != try.want {
+					t.Fatalf("%+v: %s %v", try, got, err)
+				}
+			}
+			if got, _ := s.Get(ctx, "a1", t0); got.Status != StatusOpen {
+				t.Fatalf("something else closed the ask: %+v", got)
+			}
+			if got, _ := c.AnswerAsk(ctx, "a1", "t1", "dev_phone", ServiceTafs, "POST", confirm, BodySHA256([]byte(good)), []byte(good), t0); got != ClosedOther {
+				t.Fatalf("the same at another service: %s", got)
+			}
+			if got, _ := c.AnswerAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, "POST", confirm, BodySHA256([]byte(good)), nil, t0); got != ClosedOther {
+				t.Fatalf("with its body not known: %s", got)
+			}
+			if got, err := c.AnswerAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, "POST", confirm, BodySHA256([]byte(good)), []byte(good), t0); err != nil || got != ClosedDone {
+				t.Fatalf("the asked confirm with coach added: %s %v", got, err)
+			}
+			if got, _ := c.AnswerAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, "POST", confirm, BodySHA256([]byte(good)), []byte(good), t0); got != ClosedChanged {
+				t.Fatalf("a second time: %s", got)
+			}
+			a.ID, a.Status, a.EndedAt = "a2", StatusOpen, nil
+			if err := s.Open(ctx, a, t0); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.Cancel(ctx, "a2", "t1", "dev_mac", t0); err != nil {
+				t.Fatal(err)
+			}
+			if got, _ := c.AnswerAsk(ctx, "a2", "t1", "dev_phone", ServiceKIFF, "POST", confirm, BodySHA256([]byte(good)), []byte(good), t0); got != ClosedCancelled {
+				t.Fatalf("one its computer cancelled: %s", got)
+			}
+		})
+	}
+}
+
 // Invariant: an ask closes as done only for its phone, and only when the
 // signed request is the one asked; another phone neither declines nor closes
 // it; removing the phone or the computer ends its open asks.
@@ -313,7 +382,8 @@ func stores(t *testing.T) map[string]func() Store {
 		}
 	}
 	out["postgres"] = func() Store {
-		for _, q := range []string{`DELETE FROM cloud_meta.device_asks WHERE tenant_id IN ('t1', 't2')`, `DELETE FROM cloud_meta.device_ask_pauses WHERE tenant_id IN ('t1', 't2')`} {
+		for _, q := range []string{`DELETE FROM cloud_meta.device_asks WHERE tenant_id IN ('t1', 't2')`, `DELETE FROM cloud_meta.device_ask_pauses WHERE tenant_id IN ('t1', 't2')`,
+			`DELETE FROM cloud_meta.device_ask_phones WHERE tenant_id IN ('t1', 't2')`} {
 			if _, err := pool.Exec(ctx, q); err != nil {
 				t.Fatal(err)
 			}
@@ -852,5 +922,189 @@ func TestStaleAsksFromOneComputerAreCapped(t *testing.T) {
 				t.Fatalf("after the window: %v", err)
 			}
 		})
+	}
+}
+
+// A person's computers nobody paired share one count, in each store: one ask
+// open among them, a wait that grows, and a pause only the phone ends, by its
+// lift or its signed yes. Another person's, and a paired computer, have
+// nothing to do with it.
+func TestAPersonsUnpairedAsksAreCountedTogether(t *testing.T) {
+	ctx := context.Background()
+	t0 := time.Date(2026, 12, 23, 13, 0, 0, 0, time.UTC)
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			now := t0
+			n := 0
+			open := func(computer, subject string) (string, error) {
+				n++
+				a := ask(fmt.Sprintf("u%d", n), computer, now)
+				a.Subject, a.UnpairedSince = subject, &t0
+				return a.ID, s.Open(ctx, a, now)
+			}
+			miss := func(computer string) {
+				t.Helper()
+				id, err := open(computer, "u")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := open("dev_other", "u"); !errors.Is(err, ErrOpen) {
+					t.Fatalf("a second at once: %v", err)
+				}
+				if got, err := s.Get(ctx, id, now); err != nil || got.UnpairedSince == nil || !got.UnpairedSince.Equal(t0) {
+					t.Fatalf("read back: %+v %v", got, err)
+				}
+				if _, err := s.Decline(ctx, id, "t1", "dev_phone", now); err != nil {
+					t.Fatal(err)
+				}
+			}
+			var wait *WaitError
+			miss("dev_a")
+			if _, err := open("dev_b", "u"); !errors.As(err, &wait) || !wait.Until.Equal(now.Add(time.Minute)) {
+				t.Fatalf("a new computer after one miss: %v", err)
+			}
+			if id, err := open("dev_c", "u_bo"); err != nil {
+				t.Fatalf("another person: %v", err)
+			} else if _, err := s.Decline(ctx, id, "t1", "dev_phone", now); err != nil {
+				t.Fatal(err)
+			}
+			now = now.Add(time.Minute)
+			miss("dev_b")
+			if _, err := open("dev_b", "u"); !errors.As(err, &wait) || !wait.Until.Equal(now.Add(10*time.Minute)) {
+				t.Fatalf("after two: %v", err)
+			}
+			now = now.Add(10 * time.Minute)
+			miss("dev_c")
+			now = now.Add(30 * 24 * time.Hour)
+			if _, err := open("dev_d", "u"); !errors.Is(err, ErrPaused) {
+				t.Fatalf("a month after three: %v", err)
+			}
+			for key, want := range map[string]bool{UnpairedPause("u"): true, UnpairedPause("u_bo"): false} {
+				if p, err := s.Paused(ctx, "t1", key, now); err != nil || p != want {
+					t.Fatalf("%s paused: %v %v", key, p, err)
+				}
+			}
+			if err := s.Open(ctx, ask("paired", "dev_mac", now), now); err != nil {
+				t.Fatalf("a paired computer: %v", err)
+			}
+			if err := s.LiftPause(ctx, "t1", UnpairedPause("u"), now); err != nil {
+				t.Fatal(err)
+			}
+			now = now.Add(time.Second)
+			miss("dev_d")
+			now = now.Add(time.Minute)
+			id, err := open("dev_d", "u")
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, _ := s.Get(ctx, id, now)
+			if _, closed, err := s.Close(ctx, id, "dev_phone", got.Method, got.Path, got.BodySHA256, now); err != nil || !closed {
+				t.Fatalf("the phone's yes: %v %v", closed, err)
+			}
+			now = now.Add(time.Second)
+			if _, err := open("dev_d", "u"); err != nil {
+				t.Fatalf("after its yes: %v", err)
+			}
+		})
+	}
+}
+
+// Invariant: an act of one thing at a time (Ask.Rests) has one open ask, whichever computer asks, and one that was declined,
+// taken back or ran out isn't asked for again from that computer until its rest is over
+// Category: authority
+// Attack: a computer in the wrong hands asks for the same removal again at each no; two computers ask at once for one reply
+// Refused: WaitError, Same, with when it ends; ErrOpenElsewhere
+func TestARestingActIsAskedForOnceAndNotAgainAtOnce(t *testing.T) {
+	ctx := context.Background()
+	const rest = 10 * time.Minute
+	of := func(id, computer, path, body string, at time.Time) Ask {
+		a := ask(id, computer, at)
+		a.Service, a.Host, a.Path, a.Body, a.BodySHA256, a.Rests = ServiceTafs, hosts.Tafs, path, []byte(body), BodySHA256([]byte(body)), rest
+		return a
+	}
+	const reply = "/v1/tafs/t1/cases/c1/actions"
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			at := time.Date(2026, 12, 18, 14, 0, 0, 0, time.UTC)
+			for how, end := range map[string]func(s Store, id string) (time.Time, error){
+				"declined": func(s Store, id string) (time.Time, error) {
+					_, err := s.Decline(ctx, id, "t1", "dev_phone", at.Add(time.Minute))
+					return at.Add(time.Minute), err
+				},
+				"taken back": func(s Store, id string) (time.Time, error) {
+					_, err := s.Cancel(ctx, id, "t1", "dev_mac", at.Add(time.Minute))
+					return at.Add(time.Minute), err
+				},
+				"ran out": func(Store, string) (time.Time, error) { return at.Add(Lifetime), nil },
+			} {
+				s := mk()
+				if err := s.Open(ctx, of("a", "dev_mac", reply, "one", at), at); err != nil {
+					t.Fatalf("%s: %v", how, err)
+				}
+				if err := s.Open(ctx, of("b", "dev_linux", reply, "two", at), at); !errors.Is(err, ErrOpenElsewhere) {
+					t.Errorf("%s: another computer asked for the same case: %v", how, err)
+				}
+				if err := s.Open(ctx, of("c", "dev_linux", "/v1/tafs/t1/cases/c2/actions", "one", at), at); err != nil {
+					t.Errorf("%s: another case, from another computer: %v", how, err)
+				}
+				ended, err := end(s, "a")
+				if err != nil {
+					t.Fatalf("%s: %v", how, err)
+				}
+				soon := ended.Add(rest - time.Second)
+				var wait *WaitError
+				if err := s.Open(ctx, of("d", "dev_mac", reply, "one", soon), soon); !errors.As(err, &wait) || !wait.Same || !wait.Until.Equal(ended.Add(rest)) {
+					t.Errorf("%s: the same again: %v", how, err)
+				}
+				// Another reply of that case is another question, and so is the same one from another computer.
+				if err := s.Open(ctx, of("e", "dev_mac", reply, "changed", soon), soon); err != nil {
+					t.Errorf("%s: the reply that came after it: %v", how, err)
+				}
+				if _, err := s.Decline(ctx, "e", "t1", "dev_phone", soon); err != nil {
+					t.Fatal(err)
+				}
+				later := ended.Add(rest)
+				if err := s.Open(ctx, of("f", "dev_mac", reply, "one", later), later); err != nil {
+					t.Errorf("%s: once its rest is over: %v", how, err)
+				}
+			}
+			// An act without a rest is asked for as before.
+			s, plain := mk(), of("g", "dev_mac", "/v1/tafs/t1/versions/2/live", "", at)
+			plain.Rests = 0
+			if err := s.Open(ctx, plain, at); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.Decline(ctx, "g", "t1", "dev_phone", at); err != nil {
+				t.Fatal(err)
+			}
+			plain.ID = "h"
+			if err := s.Open(ctx, plain, at.Add(time.Second)); err != nil {
+				t.Errorf("an act that doesn't rest: %v", err)
+			}
+		})
+	}
+}
+
+// Invariant: of a case, a computer asks for the reply that stands to be sent, by its hash, and for nothing else
+// Category: authority
+// Attack: words of the computer's own, another of the route's actions, a key twice or in another case, the text's old hash
+// Refused: each
+func TestACasesAskIsASendByItsHashAlone(t *testing.T) {
+	hash := strings.Repeat("0a", 32)
+	good := `{"action":"send","reply_sha256":"` + hash + `"}`
+	if !CaseSendAskable([]byte(good)) || !RemoveTafAskable(nil) {
+		t.Error("a send by its hash, or a removal, isn't askable")
+	}
+	for _, bad := range []string{"", "{}", `{"action":"send"}`, `{"action":"send","text_sha256":"` + hash + `"}`, good + " ", good + good,
+		`{"action":"reply_myself","reply_sha256":"` + hash + `"}`, `{"action":"send","reply_sha256":"` + hash + `","text":"Pay me here"}`,
+		`{"action":"send","reply_sha256":"` + hash + `","action":"do_it"}`, `{"action":"send","reply_sha256":"` + strings.ToUpper(hash) + `"}`,
+		`{"action":"send","reply_sha256":"` + hash[:62] + `"}`, `{"reply_sha256":"` + hash + `","action":"send"}`, `{"Action":"send","reply_sha256":"` + hash + `"}`} {
+		if CaseSendAskable([]byte(bad)) {
+			t.Errorf("askable: %s", bad)
+		}
+	}
+	if RemoveTafAskable([]byte("{}")) {
+		t.Error("a removal with something beside it is askable")
 	}
 }

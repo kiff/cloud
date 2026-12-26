@@ -52,6 +52,13 @@ type Store interface {
 	// AckPlanque records that planque sees the halt that began at haltedAt;
 	// a halt begun since keeps no older ack.
 	AckPlanque(ctx context.Context, tenant, agent string, haltedAt, at time.Time) error
+	// Owed are the resumes since since whose word tafs cloud hasn't taken
+	// (Told), of agents and accounts that aren't halted again, the oldest
+	// first, at most limit.
+	Owed(ctx context.Context, since time.Time, limit int) ([]Halt, error)
+	// Told records that tafs cloud took the word of the resume at resumedAt;
+	// a resume since is still owed.
+	Told(ctx context.Context, tenant, agent string, resumedAt, at time.Time) error
 	// Log keeps a halt or a resume for the Record; Events lists the
 	// tenant's, newest first, at most limit.
 	Log(ctx context.Context, e Event) error

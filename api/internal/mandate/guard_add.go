@@ -25,12 +25,18 @@ func KIFFGuard() Aggregate {
 //  2. a Card of money lookups: held for its owner, every grant opening money
 //     for every call and nothing else, with no per-call cap. KIFF asks before
 //     each of those calls; the ceiling only stops a loop;
-//  3. a Card of reads alone: every grant's tool is classed read (classOf,
-//     the class KIFF decides its calls in), and no grant opens anything;
+//  3. a Card whose every call flows or asks (flowsOrAsks): each grant's tool,
+//     in the class KIFF decides its calls in (classOf), is a read or a write
+//     the grant opens nothing on, or money or a call that can't be undone,
+//     opened for every call. With no total of the owner's, KIFF asks before
+//     each of the last two. A Card with a write or an opening comes home, so
+//     past the ceiling a call asks and is never refused. Reads alone may
+//     refuse there;
 //  4. a browser pay's Card, held or refused: at least one grant buys
 //     (Grant.Purchase, opening money for every call and nothing else), and
 //     every other grant opens nothing on a tool classed read (the
-//     checkout's describe). The purchase rule bounds what each purchase
+//     checkout's describe), or is what a purchase that goes by itself needs
+//     on the shop's pages (FillsToBuy). The purchase rule bounds what each purchase
 //     spends; the ceiling only stops a loop.
 //
 // The ceiling only narrows: it never answers an ask (OwnerCountsFor and
@@ -40,7 +46,7 @@ func NeedsGuard(card Mandate, others []Mandate, classOf func(action string) stri
 	if len(card.Aggregates) > 0 || len(card.Grants) == 0 {
 		return false
 	}
-	return heldBoundedElsewhere(card, others, now) || moneyLookups(card) || readsAlone(card, classOf) || payAndReads(card, classOf)
+	return heldBoundedElsewhere(card, others, now) || moneyLookups(card) || flowsOrAsks(card, classOf) || payAndReads(card, classOf)
 }
 
 // heldBoundedElsewhere is rule 1.
@@ -76,27 +82,49 @@ func moneyLookups(card Mandate) bool {
 	return true
 }
 
-// readsAlone is rule 3.
-func readsAlone(card Mandate, classOf func(string) string) bool {
+// flowsOrAsks is rule 3. A look at somebody else's record that its owner opened flows as any look does. A tool KIFF has no
+// class for, a delete, an opening for some calls or beside a per-call cap, and a kind the Card signs in place
+// of the tool's class are none of it.
+func flowsOrAsks(card Mandate, classOf func(string) string) bool {
 	if classOf == nil {
 		return false
 	}
 	for _, g := range card.Grants {
-		if len(g.Opens) > 0 || classOf(g.Action) != ClassRead {
+		c := classOf(g.Action)
+		if g.Purchase != nil || g.Kind != "" && g.Kind != c {
+			return false
+		}
+		switch c {
+		case ClassRead:
+			if len(g.Opens) > 0 {
+				return false
+			}
+		case ClassWrite:
+			if len(g.Opens) > 0 || !card.ComesHome() {
+				return false
+			}
+		case ClassMoney, ClassIrreversible:
+			if len(g.Opens) != 1 || !g.OpensEveryCall(c) && !g.Opens[0].look() || len(g.PerAction) > 0 || !card.ComesHome() {
+				return false
+			}
+		default:
 			return false
 		}
 	}
 	return true
 }
 
-// payAndReads is rule 4. A Card with no pay that passes it is reads alone,
-// which rule 3 already covers.
+// payAndReads is rule 4. A Card with no pay that passes it is reads
+// alone, which rule 3 already covers.
 func payAndReads(card Mandate, classOf func(string) string) bool {
 	for _, g := range card.Grants {
 		if g.Purchase != nil {
 			if len(g.Opens) != 1 || !g.OpensEveryCall(ClassMoney) {
 				return false
 			}
+			continue
+		}
+		if len(g.Opens) == 1 && g.OpensEveryCall(ClassIrreversible) && card.FillsToBuy(g.Action) {
 			continue
 		}
 		if len(g.Opens) > 0 || classOf == nil || classOf(g.Action) != ClassRead {

@@ -61,12 +61,12 @@ func TestEveryPinnedTwinAsksAsItsTwinDoes(t *testing.T) {
 	for app, byOp := range twins {
 		for k, twin := range byOp {
 			tool, op, _ := strings.Cut(k, "\x00")
-			tt, _ := tableEntry(app, twin)
+			tt, _ := tableEntry(app, twin.Twin)
 			for _, ro := range []bool{true, false} {
 				p := pin(app, tool, op, ro)
 				c, _ := p.ClassBy()
 				if c.rank() < tt.class.rank() || p.ownerAsk() != OwnerAskEachCall {
-					t.Errorf("%s %s pinned to %s (readOnly %v): %s, ask %q; its twin %s is %s and asks each call", app, tool, op, ro, c, p.ownerAsk(), twin, tt.class)
+					t.Errorf("%s %s pinned to %s (readOnly %v): %s, ask %q; its twin %s is %s and asks each call", app, tool, op, ro, c, p.ownerAsk(), twin.Twin, tt.class)
 				}
 			}
 			n++

@@ -323,3 +323,28 @@ func TestAConnectionRefusalGivesTheCallsDrawBack(t *testing.T) {
 		})
 	}
 }
+
+// Invariant: a payment the app refused gives its room back before the next one is counted
+// Category: money
+// Attack: a plumber's €120 is refused by the payments app, nobody is charged, and his next €90 asks because the €120 still counts
+// Refused: a refusal that proves nothing (appRefusedEvidence) gives nothing back
+func TestARefusedPaymentGivesItsRoomBackAtOnce(t *testing.T) {
+	for status, released := range map[string]int{"402": 1, "500": 0} {
+		r := newRig(t)
+		a := &reconciliationAPI{fakeAPI: r.api}
+		relay := refundTool
+		relay.Mode, relay.UpstreamURL = gateway.ModeRelay, "https://planque.example/mcp/t1/grt_1"
+		relay.Audience = relay.UpstreamURL
+		r.gw.API, r.gw.Catalog, r.gw.Relays = a, catalog{relay}, []string{"https://planque.example"}
+		r.gw.Credentials = creds{"t1/issue_refund": "relay-transport"}
+		r.tool.answer = json.RawMessage(`{"content":[{"type":"text","text":"refused"}],"isError":true,"structuredContent":{"refused_by":"app","status":` + status + `,"whole":true,"one":true}}`)
+		if got := r.call(t, "agent-key", amount(500, "op-no")); !got.isError || r.tool.count() != 1 {
+			t.Fatalf("%s: %+v, tool calls = %d", status, got, r.tool.count())
+		}
+		a.mu.Lock()
+		if len(a.releases) != released {
+			t.Errorf("%s: releases %v, want %d", status, a.releases, released)
+		}
+		a.mu.Unlock()
+	}
+}

@@ -1493,7 +1493,7 @@ func discoveredTool(v ToolsNewView, t gatewayclient.DiscoveredTool) templ.Compon
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 138, "> This tool only reads</label><p class=\"dash-note\">Calls are still checked against the Card. A read-only tool is never answered with an earlier call's result. Leave it unchecked for anything that changes something: identical calls within 10 minutes are then done once. KIFF can't check this. To change it, remove the tool and connect it again.</p><button class=\"btn btn-primary\" type=\"submit\">Connect ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 138, "> This tool only reads</label><p class=\"dash-note\">Calls are still checked against the Card. A look asked again is made again, never answered with an earlier call's result. Leave it unchecked for anything that changes something: identical calls within 10 minutes are then done once. They are too where KIFF knows that the tool changes something, whatever you say here. KIFF doesn't know every tool. To change it, remove the tool and connect it again.</p><button class=\"btn btn-primary\" type=\"submit\">Connect ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"strings"
 
@@ -43,6 +44,30 @@ func noEffectEvidence(t Tool, in invocation.Invocation, res json.RawMessage, dir
 		return nil
 	}
 	e, _ := json.Marshal(map[string]any{"contract": TerminalNoEffectV1, "operation_id": in.Key, "agent_id": in.AgentID, "action": in.Tool, "reason": o.Reason})
+	return e
+}
+
+// AppRefusedV1 is the evidence of a call its relay connection sent and the app refused with a definite no.
+const AppRefusedV1 = "app_refused_v1"
+
+// appRefusedEvidence is the evidence that a call did nothing, read from its relay connection's word on the app's answer
+// (contract.AppRefused), or nil. Only a planque connection's tool for this account is read so, as connectionRefusal is:
+// planque takes refused_by out of any app's own answer, so an app can't write it.
+func appRefusedEvidence(t Tool, relays []string, tenant string, in invocation.Invocation, res json.RawMessage) json.RawMessage {
+	if connectionGrant(t, relays, tenant) == "" || toolError(res) == "" {
+		return nil
+	}
+	var r struct {
+		Structured struct {
+			RefusedBy string `json:"refused_by"`
+			contract.AppRefused
+		} `json:"structuredContent"`
+	}
+	if json.Unmarshal(res, &r) != nil || r.Structured.RefusedBy != contract.RefusedByApp || !r.Structured.NothingHappened() {
+		return nil
+	}
+	e, _ := json.Marshal(map[string]any{"contract": AppRefusedV1, "operation_id": in.Key, "agent_id": in.AgentID, "action": in.Tool,
+		"reason": fmt.Sprintf("the app refused it (%d)", r.Structured.Status)})
 	return e
 }
 

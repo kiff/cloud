@@ -16,6 +16,7 @@ import (
 
 	"github.com/kiff/cloud/contract/gatewaysig"
 
+	"github.com/kiff/cloud/api/internal/agents"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/permit"
@@ -292,5 +293,44 @@ func TestADecideBodyPastTheCapIsRefusedUnread(t *testing.T) {
 	rec := post(h, "/v1/gateway/trial", big, signed(gatewaysig.RouteTrial, big))
 	if rec.Code != http.StatusRequestEntityTooLarge || !bytes.Contains(rec.Body.Bytes(), []byte(`"body_too_large"`)) {
 		t.Fatalf("a trial past the cap: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// Invariant: a taf's call on its own list, with no Card, gets the one permit the platform's server asks for
+// Category: idempotency
+// Attack: the call is allowed with no permit, so nothing is ever kept; or the same operation gets two and is kept twice
+// Refused: one permit for the operation, none on its retry, and none at all for an agent that isn't a taf
+func TestATafsOwnListCallGetsItsOnePermit(t *testing.T) {
+	t.Parallel()
+	reg := agents.NewMemoryStore()
+	account := tenant.NewID()
+	for id, kind := range map[string]string{"rae": agents.KindTaf, "mine": ""} {
+		if err := reg.Create(t.Context(), agents.Agent{TenantID: account, ID: id, Kind: kind, CreatedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := newSentTrialRigFor(t, account, handlers.WithProposalsPermits(gatewayIssuer(t)), handlers.WithProposalsLocker(&memLocker{}), handlers.WithProposalsAgents(reg))
+	decide := func(agent, call string) decideResult {
+		t.Helper()
+		key := gatewayKey(agent, "")
+		var body map[string]any
+		if err := json.Unmarshal(r.refundCall(t, key, call, "write"), &body); err != nil {
+			t.Fatal(err)
+		}
+		body["parameters"].(map[string]any)[handlers.GatewayOwnListParam] = true
+		raw, _ := json.Marshal(body)
+		rec := post(r.serve(key), "/v1/proposals/decide", raw, signed(gatewaysig.RouteDecide, raw))
+		var d decideResult
+		_ = json.Unmarshal(rec.Body.Bytes(), &d)
+		return d
+	}
+	if d := decide("rae", "tc-item"); d.Outcome != "allowed" || d.Permit == "" {
+		t.Fatalf("a taf's own item: %+v, want allowed with its permit", d)
+	}
+	if d := decide("rae", "tc-item"); d.Permit != "" {
+		t.Errorf("the same operation got a second permit: %+v", d)
+	}
+	if d := decide("mine", "tc-mine"); d.Outcome == "allowed" || d.Permit != "" {
+		t.Errorf("an agent of the account's own: %+v, want refused", d)
 	}
 }

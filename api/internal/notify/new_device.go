@@ -64,31 +64,6 @@ type newDeviceView struct {
 	Rows                                           []newDeviceRow
 }
 
-// zoneName names a time zone for the person: "Paris time" for
-// Europe/Paris, its own name for one without a city ("UTC").
-func zoneName(w *words.Words, loc *time.Location, isolate bool) string {
-	// The city or the zone stays as its database spells it, Latin: isolated
-	// inside right-to-left words, so it doesn't move them.
-	latin := func(s string) string {
-		if isolate {
-			return isolated(s)
-		}
-		return s
-	}
-	if loc == nil {
-		return latin("UTC")
-	}
-	name := loc.String()
-	i := strings.LastIndex(name, "/")
-	if i < 0 || strings.HasPrefix(name, "Etc/") {
-		if name == "" || name == "Local" {
-			return latin("UTC")
-		}
-		return latin(strings.TrimPrefix(name, "Etc/"))
-	}
-	return w.NewDeviceZone(latin(strings.ReplaceAll(name[i+1:], "_", " ")))
-}
-
 // country is the provider's country: a code named in the language, any
 // other word as given.
 func country(c string, lang words.Lang) string {
@@ -137,7 +112,7 @@ func newNewDeviceView(d NewDevice) newDeviceView {
 	if d.Password {
 		v.NotYou = w.NewDeviceNotYou
 	}
-	v.Rows = append(v.Rows, newDeviceRow{Label: w.NewDeviceWhen, Value: w.DateTimeIn(d.At, d.Zone) + " (" + zoneName(w, d.Zone, rtl(d.Lang)) + ")"})
+	v.Rows = append(v.Rows, newDeviceRow{Label: w.NewDeviceWhen, Value: w.DateTimeIn(d.At, d.Zone) + " (" + w.ZoneTime(d.Zone) + ")"})
 	device, browser := strings.TrimSpace(d.Device), strings.TrimSpace(d.Browser)
 	switch {
 	case device != "" && browser != "":

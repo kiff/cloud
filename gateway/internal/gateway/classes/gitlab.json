@@ -1,0 +1,11 @@
+{
+ "app": "gitlab",
+ "what": "gitlab: the looks its tools' names would hold. A tool not listed here is classed by the rules, as before.",
+ "only_looks": {
+  "read": "Read one by one on 23 December 2026, in its vendor's reference (docs.gitlab.com/api/projects): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
+  "tools": [
+   "GITLAB_LIST_PROJECT_TRANSFER_LOCATIONS"
+  ]
+ },
+ "tools": []
+}

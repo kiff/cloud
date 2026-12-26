@@ -72,6 +72,25 @@ func TestTheSignedKindDecidesTheCallsClass(t *testing.T) {
 	if lowered.Class != "write" || lowered.OwnerAsk != "" {
 		t.Errorf("lowered: %s, ask %q", lowered.Class, lowered.OwnerAsk)
 	}
+	// The person said what it does, and no one said who sees it. A write by its own class, or one signed stricter, isn't that.
+	if !lowered.ReachUnsaid {
+		t.Error("lowered to a write by the person alone, and not marked so")
+	}
+	for name, r := range map[string]mandate.Request{
+		"a write by its class":                       run(&kindAuthorizer{kind: "write"}, callClass{class: "write", floor: "write"}),
+		"a write signed as one that can't be undone": run(&kindAuthorizer{kind: "irreversible"}, callClass{class: "write", floor: "write"}),
+	} {
+		if r.ReachUnsaid {
+			t.Errorf("%s: marked as lowered", name)
+		}
+	}
+	// Who the call reaches stays on it, whatever kind the person signed.
+	for _, kind := range []string{"write", "read"} {
+		r := run(&kindAuthorizer{kind: kind}, callClass{class: "irreversible", by: mandate.ClassByUnproved, floor: "write", reachesUnbound: true, reachesBy: "attendees"})
+		if r.Class != kind || !r.ReachesUnbound || r.ReachesBy != "attendees" {
+			t.Errorf("signed as a %s: %s, reaches %v by %q, want the reach kept", kind, r.Class, r.ReachesUnbound, r.ReachesBy)
+		}
+	}
 	raised := run(&kindAuthorizer{kind: "irreversible"}, callClass{class: "write", floor: "write"})
 	if raised.Class != "irreversible" || raised.OwnerAsk != words.OwnerAskEachCall || !raised.OwnerAskUnlessCounted {
 		t.Errorf("raised: %s, ask %q, unless counted %v", raised.Class, raised.OwnerAsk, raised.OwnerAskUnlessCounted)

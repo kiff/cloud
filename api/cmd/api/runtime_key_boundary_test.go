@@ -190,11 +190,16 @@ func TestRuntimeKeysReachOnlyRuntimeRoutes(t *testing.T) {
 		// A cancelled run's runtime withdraws its held call with the key
 		// it has, an agent key or a gateway key.
 		{"POST", "/v1/me/holds/ex-1/withdraw", []string{"runtime-agent", "gateway"}, []string{"runtime-unbound"}},
+		// The gateway asks, with the agent's key, whether a call joins its
+		// question that waits.
+		{"POST", "/v1/me/holds/ex-1/again", []string{"runtime-agent", "gateway"}, []string{"runtime-unbound"}},
 		// A taf hands a step to its owner, reads it and names its read of the
 		// vendor with a key bound to its agent ("Your step"); answering
 		// stays a person's.
 		{"POST", "/v1/me/handoffs", []string{"runtime-agent", "gateway"}, []string{"runtime-unbound"}},
 		{"GET", "/v1/me/handoffs/ho_1", []string{"runtime-agent", "gateway"}, []string{"runtime-unbound"}},
+		// How one of its own pays ended, so the taf can say it.
+		{"GET", "/v1/me/pays/p-1", []string{"runtime-agent", "gateway"}, []string{"runtime-unbound"}},
 		{"POST", "/v1/me/handoffs/ho_1/check", []string{"runtime-agent", "gateway"}, []string{"runtime-unbound"}},
 		// A run's runtime reports what it used with the key it has, an agent
 		// key or a taf's gateway key; one bound to no agent has no runs.

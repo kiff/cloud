@@ -56,7 +56,8 @@ type gateView struct {
 	// the signed kind that replaces it (gateClassOf). Not served.
 	class string
 	// why is "access" when the calls of the grant's tool that may hand out
-	// access (tooloutcome.ToolClass.HandsOut) get another gate than its
+	// access (tooloutcome.ToolClass.HandsOut), or reach or let in somebody by
+	// an argument they send (ToolClass.Sheds), get another gate than its
 	// other calls: gate is then theirs (asks, or closed where the Card
 	// doesn't open their class); else "".
 	why string
@@ -106,20 +107,45 @@ func gateOf(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass) gateVi
 // signed_before_within: signed again under them, it would run within its
 // figures. beside nil reads m alone.
 func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) gateView {
+	v := toolGate(m, g, tc, beside, now)
+	// What its purchases need on the shop's pages goes under their yes (mandate.ToBuy), and the purchase's line says so, and
+	// what still asks. Only where every Card read for the call holds it so.
+	if v.gate == gateAsks && v.why == "" && m.FillsToBuy(g.Action) &&
+		!slices.ContainsFunc(mandate.CoveringBeside(m, g, beside, now), func(b mandate.Mandate) bool { return !b.FillsToBuy(g.Action) }) {
+		v.gate = gateLimits
+	}
+	return v
+}
+
+// toolGate is gateOfBeside by the tool's class alone.
+func toolGate(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) gateView {
 	class, provedBy := gateClassOf(tc, g.Kind)
 	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc.Amount)}
+	// A look at somebody else's record asks until its own opening is signed, and runs then like any look (mandate.Opened).
+	if about := tc.About(); about != "" {
+		v.gate = gateAsks
+		if g.OpensLook(about) {
+			v.gate = gateNone
+		}
+	}
+	pay := mandate.Amount{Arg: tc.Amount, Unit: tc.AmountUnit}
 	if class == mandate.ClassMoney && (v.gate == gateAsks || v.gate == gateLimits) {
 		switch {
-		case mandate.MoneyBounded(m, g, tc.Amount, beside, now, false):
+		case g.Purchase.DecidesAlone():
+			// Its purchase rule decides, and not the opening: inside its
+			// figures a purchase goes by itself, and its line says when one asks.
 			v.gate = gateLimits
-		case mandate.MoneyBounded(m, g, tc.Amount, beside, now, true):
+		case mandate.MoneyBounded(m, g, pay, beside, now, false):
+			v.gate = gateLimits
+		case mandate.MoneyBounded(m, g, pay, beside, now, true):
 			v.gate, v.why = gateAsks, gateWhySignedBeforeWithin
 		default:
 			v.gate = gateAsks
 			// Asks because the owner set no figure that bounds it: which
 			// one is missing, from the same read, for a tool that carries an
-			// amount (a lookup has none to bound).
-			if b := mandate.MoneyBoundsOf(m, g, tc.Amount, beside, now, true); tc.Amount != "" && b.Opens {
+			// amount (a lookup has none to bound). Where nobody knows the
+			// currency, no figure would bound it, so none is named as missing.
+			if b := mandate.MoneyBoundsOf(m, g, pay, beside, now, true); tc.Amount != "" && tc.AmountUnit != "" && b.Opens {
 				v.why, v.limit = gateWhyNoOwnerFigures, missingFigures(b)
 			}
 		}
@@ -128,11 +154,17 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 		// those openings' lines don't say each call asks.
 		if v.gate == gateAsks {
 			for i, o := range g.Opens {
-				if o.Class == mandate.ClassMoney && mandate.MoneyOpeningBounded(m, g, o, tc.Amount, beside, now) {
+				if o.Class == mandate.ClassMoney && mandate.MoneyOpeningBounded(m, g, o, pay, beside, now) {
 					v.within = append(v.within, i)
 				}
 			}
 		}
+	}
+	// A write only because the person said so asks until they give it a number,
+	// on this Card or one beside it (mandate.Request.ReachUnsaid).
+	if v.gate == gateNone && class == mandate.ClassWrite && mandate.ClassRank(class) < mandate.ClassRank(tc.Class) && !m.NumberedFor(g.Action) &&
+		!slices.ContainsFunc(mandate.CoveringBeside(m, g, beside, now), func(b mandate.Mandate) bool { return b.NumberedFor(g.Action) }) {
+		v.gate = gateAsks
 	}
 	// A Card whose count of 0 holds every call of the action (StopsCallsOf,
 	// in any window, or per an item the tool declares; "Each call asks you
@@ -160,6 +192,9 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 	// what the others get. With no word from the gateway yet, KIFF can't say
 	// which, unless both are the same.
 	access := accessGate(g, class)
+	if tc.About() != "" {
+		access = v.gate // it hands out nothing
+	}
 	switch {
 	case access == v.gate:
 	case tc.HandsOut && tc.HandsOutEvery:
@@ -210,6 +245,15 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 	allHome := !slices.ContainsFunc(unsure, func(b mandate.Mandate) bool { return !b.ComesHome() })
 	if len(unsure) > 0 && v.gate != gateClosed && !(allHome && v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks)) {
 		v = gateView{class: v.class, gate: gateUnknown}
+	}
+	// Only some calls of the tool do what its class is for: an event with a
+	// guest reaches them, a file made in a shared folder is seen by everyone on
+	// it. The others are a plain change, which K4 doesn't gate: they run where
+	// no count of 0 stops every call. So the gate is what the first get, said
+	// as the calls that would give someone access, and gate_else the others'.
+	stops := zero || stoppedBeside || len(perItem) > 0 || len(unsure) > 0
+	if tc.Sheds && class == tc.Class && class == mandate.ClassIrreversible && v.why == "" && !stops && (v.gate == gateAsks || v.gate == gateClosed) {
+		v.why, v.otherwise = gateWhyAccess, gateNone
 	}
 	return v
 }
@@ -407,6 +451,9 @@ func shownMandate(card map[string]any) (mandate.Mandate, bool) {
 				return mandate.Mandate{}, false
 			}
 			gr.PerAction = append(gr.PerAction, mandate.PerActionLimit{Quantity: q, Max: int64(jsonNumber(p["max"]))})
+		}
+		if p, ok := g["purchase"].(map[string]any); ok {
+			gr.Purchase = &mandate.PurchaseRule{Mode: jsonStr(p["mode"])} // who decides its calls
 		}
 		m.Grants = append(m.Grants, gr)
 	}

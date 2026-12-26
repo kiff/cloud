@@ -382,6 +382,7 @@ func decodeDecisionRow(row DecisionRow, kind string, actorID *string, dataBytes 
 		row.PrincipalSubject = d.PrincipalSubject
 		row.PrincipalAPIKeyID = d.PrincipalAPIKeyID
 		row.ActorVerified = d.ActorVerified
+		row.OwnLook = d.OwnLook
 		row.ControlID = d.ControlID
 		row.Environment = d.Environment
 		row.ControlVersion = d.ControlVersion
@@ -453,6 +454,7 @@ type auditDecisionData struct {
 	PrincipalSubject  string   `json:"principal_subject"`
 	PrincipalAPIKeyID string   `json:"principal_api_key_id"`
 	ActorVerified     bool     `json:"actor_verified"`
+	OwnLook           bool     `json:"own_look"`
 	ControlID         string   `json:"control_id"`
 	Environment       string   `json:"environment"`
 	ControlVersion    int      `json:"control_version"`

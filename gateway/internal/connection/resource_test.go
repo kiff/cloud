@@ -271,3 +271,27 @@ func TestConnectWithAUnitLookup(t *testing.T) {
 		t.Fatalf("stored: %+v", conns)
 	}
 }
+
+// Invariant: a recipient lookup is connected only as the send's own schema allows it, and stored as said.
+// Category: authority
+// Attack: connect a lookup whose recipient argument isn't one of the send's string arguments, so KIFF reads no one
+// and the opening answers the send to anyone
+// Refused: the connect answers 400 with the schema check's reason; a lookup that fits is stored with every field
+func TestConnectWithARecipientLookup(t *testing.T) {
+	r := newRig(t, dev)
+	lookup := map[string]any{"recipient_argument": "note", "tool": "refund_status", "argument": "idem",
+		"items": "data", "from": "from", "received": "received_at", "authenticated": "authenticated"}
+	req := r.refund(toolSecret)
+	req["recipient_lookup"] = lookup
+	if status, body := r.do(t, "owner-a", http.MethodPost, "/v1/connections", req); status != http.StatusBadRequest || !strings.Contains(body, "string arguments") {
+		t.Fatalf("a number as the recipient: %d %s", status, body)
+	}
+	lookup["recipient_argument"] = "order"
+	if status, body := r.do(t, "owner-a", http.MethodPost, "/v1/connections", req); status != http.StatusCreated {
+		t.Fatalf("create: %d %s", status, body)
+	}
+	if conns, _ := r.store.List(context.Background(), "tenant-a"); len(conns) != 1 || conns[0].RecipientLookup == nil ||
+		conns[0].RecipientLookup.RecipientArg != "order" || conns[0].RecipientLookup.Authenticated != "authenticated" {
+		t.Fatalf("stored: %+v", conns)
+	}
+}

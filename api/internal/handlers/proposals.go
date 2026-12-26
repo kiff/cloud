@@ -27,9 +27,11 @@ import (
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 	kiffruntime "github.com/kiff/kiff/pkg/kiff/runtime"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/contract/gatewaysig"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/agents"
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
@@ -43,10 +45,12 @@ import (
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/runcontext"
+	"github.com/kiff/cloud/api/internal/starts"
 	"github.com/kiff/cloud/api/internal/stream"
 	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/usage"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // ProposalsHandler exposes the cloud's pre-execution decision
@@ -139,6 +143,8 @@ type MeterLimits interface {
 }
 
 type ProposalsHandler struct {
+	lostCalls LostCalls    // optional; which lost calls nobody has spoken of yet
+	starts    starts.Store // optional; the tafs that wait for their Start
 	// switches are the kill switches: with purchases off (or unread), no
 	// purchase starts, no case's card is made and no pay is sent.
 	switches    *switches.Reader
@@ -150,6 +156,7 @@ type ProposalsHandler struct {
 	metrics     MetricsRecorderFactory
 	limiter     Limiter
 	meterLimits MeterLimits
+	agents      agents.Store // optional; which agents are tafs (ownListCall)
 	// mandates is the cumulative-authority check. Nil means
 	// this deployment issues no mandates and behaves as before.
 	mandates MandateAuthorizer
@@ -200,6 +207,8 @@ type ProposalsHandler struct {
 	// held call's alert says whether it moves money and whether it may wait
 	// (alert.Hold.MoneyOut, alert.Hold.CanWait); nil leaves both out.
 	toolProfiles GatewayToolProfiles
+	// toolTitles names a held call's tool in its alert; optional.
+	toolTitles GatewayToolTitles
 	// purchases reads purchase cases, so issue_card's permit is signed
 	// only for the exact case KIFF approved and is executing. Nil: no
 	// purchase card is ever allowed.
@@ -413,6 +422,16 @@ func WithProposalsToolProfiles(p GatewayToolProfiles) ProposalsOption {
 	}
 }
 
+// WithProposalsToolTitles lets a held call's alert name its tool as people do
+// (alert.Hold.Title). nil is ignored: the alert leaves the title out.
+func WithProposalsToolTitles(t GatewayToolTitles) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		if t != nil {
+			h.toolTitles = t
+		}
+	}
+}
+
 // WithProposalsLocker installs the per-(tenant, key) locker that
 // makes the idempotency dedup atomic under concurrent retries.
 // Production wires idempotency.AdvisoryLocker; tests pass
@@ -561,6 +580,10 @@ type proposalRequest struct {
 	// Cards alone (mandate.TrialSubject), and refused once the trial ends.
 	// Only a key bound to the draft's agent may name it.
 	TrialDraft string `json:"trial_draft,omitempty"`
+	// Practice says a practice run's read made this call, and how the gateway
+	// knows it reads (contract.PracticeKnown): decided on the Cards in force as
+	// any call, but it asks no one (asksNoOne).
+	Practice string `json:"practice,omitempty"`
 
 	// RunGrant is the run grant of the person whose run makes the call,
 	// sent by the gateway from the run's KIFF-Run-Grant. KIFF checks it is
@@ -571,7 +594,8 @@ type proposalRequest struct {
 
 	// AgentRun is the run making the call, sent by the gateway from the
 	// call's KIFF-Run header. KIFF signs it into the call's permit as
-	// "run", so the tool can tell which run asked; it decides nothing.
+	// "run", so the tool can tell which run asked. It gives nothing: a purchase
+	// is kept with it, and the same bought twice in one run asks its owner.
 	// Only a key bound to the agent may send one.
 	AgentRun string `json:"agent_run,omitempty"`
 
@@ -1003,6 +1027,11 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		// Signed, and verified just above: the class the gateway adds is
 		// read only under this mark (takeClass), whatever path reads it.
 		ctx = withGatewaySigned(ctx)
+		// The gateway's own look at a checkout before a pay, by the name it
+		// gives one. Outside its signature the same name says nothing.
+		if req.Permit != nil && contract.IsBrowsePay(req.Permit.Tool) && contract.IsDescribeID(prop.ID) {
+			ctx = withOwnLook(ctx)
+		}
 	}
 
 	// A trial's call (kiff/tafs#173): only the draft's agent names it, and
@@ -1018,6 +1047,13 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		ctx = withTrialDraft(ctx, draft)
+	}
+
+	if known := req.Practice; known != "" {
+		if !contract.ValidPractice(known) {
+			known = "unknown" // still practice, so still the stricter of the two
+		}
+		ctx = withPractice(ctx, known)
 	}
 
 	ctx = withTafWords(ctx, string(req.TafAbout), string(req.TafReason))
@@ -1101,6 +1137,13 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, statusForResponse(refusal), refusal)
 		return
 	}
+	// A new taf nobody started yet, in the same place for the same reason.
+	if refusal, refused := h.startRefusal(ctx, id, prop); refused {
+		h.incCounter(ctx, id.Tenant, usage.CloudCounterProposalsSubmitted)
+		refusal.Mode = string(mode)
+		writeJSON(w, statusForResponse(refusal), refusal)
+		return
+	}
 
 	// Idempotency dedup runs BEFORE the plan-limit check so a
 	// retry storm sharing one key is free: a duplicate neither
@@ -1178,7 +1221,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			// executing: that case's decision is the owner's one decision.
 			ctx = withPurchaseDecided(ctx)
 		}
-		if raw, ok := purchaseArgOf(req.Permit.Arguments); ok && b.Tool == purchase.ToolBrowsePay {
+		if raw, ok := purchaseArgOf(req.Permit.Arguments); ok && contract.IsBrowsePay(b.Tool) {
 			// The same for the case's pay: permitGate checked its purchase is
 			// exactly the case's, under the lease KIFF took. Its permit names
 			// the owner's approval of the case, as planque requires of a pay.
@@ -1198,6 +1241,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		// compared the same way: with them in, every retry of a call that
 		// carries them read as another request (idempotency_key_reuse).
 		_, recorded := takeObservedUnit(spec, prop)
+		_, recorded = takeLostBefore(true, recorded)
 		_, recorded = takeAmountUnverified(spec, recorded)
 		_, recorded = takeOwnerAsk(spec, recorded)
 		_, recorded = takeClass(ctx, spec, recorded)
@@ -1266,9 +1310,11 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// The meters: a call that would count past what the
-	// plan allows is refused before anything is sent. A trial decides and
-	// sends nothing, so it never counts and is never stopped here.
-	if h.meterLimits != nil && trialDraftFrom(ctx) == "" {
+	// plan allows is refused before anything is sent. So is a tried version's
+	// (trial_draft): its call is sent when its Cards allow it, so it needs a
+	// plan as any call does. A trial that sends nothing never comes here
+	// (POST /v1/gateway/trial).
+	if h.meterLimits != nil {
 		reason, msg, merr := h.meterLimits.Refusal(ctx, id.Tenant, prop.ActorID, prop.ActionName)
 		if merr != nil {
 			h.logger.WarnContext(r.Context(), "proposals: meter limit check failed",
@@ -1292,6 +1338,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	// A relay's pay opens its purchase's case first (purchase_open.go): with
 	// purchases on, a pay without planque's signed checkout is refused, never
 	// decided as a plain call.
+	ctx = h.withSettledPays(ctx, id.Tenant, req.Permit, prop.ID)
 	var opened *openedCase
 	if h.purchaseOpening != nil && h.purchaseOpening.tenants.Allows(id.Tenant) && isPay(req.Permit, prop.ID) {
 		o, refusal, stop := h.openPurchase(ctx, id, prop, req.Permit, req.BrowserBlock)
@@ -1327,7 +1374,9 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	// is executed from KIFF's own card and pay permits, minted from the case
 	// (handlers.PurchaseExec), so the opening pay gets no permit of its own.
 	if req.Permit != nil && opened == nil {
-		h.mintPermit(ctx, id, prop, binding, &resp)
+		// As it was decided on: only the gateway's own word says it.
+		class, _ := takeClass(ctx, spec, prop)
+		h.mintPermit(permit.WithDoes(ctx, class.does()), id, prop, binding, &resp)
 	}
 	h.applyMode(ctx, id.Tenant, mode, &resp)
 	h.recordBillableOperation(ctx, id.Tenant, prop.ID, resp.Outcome)
@@ -1405,9 +1454,27 @@ func isGovernedOperation(oc string) bool {
 	}
 }
 
-// heldEffectRead bounds the profile read a held call's alert makes: past
-// it, the alert goes without MoneyOut and CanWait rather than waiting.
-const heldEffectRead = 500 * time.Millisecond
+// heldAlertRead bounds each read a held call's alert makes, its tool's
+// profile and its title: past it, the alert goes without what was asked
+// rather than waiting.
+const heldAlertRead = 500 * time.Millisecond
+
+// heldTitle is what people call a held call's tool, written as a Card's lines
+// write it, or "" when KIFF knows no title for it or can't read it
+// (alert.Hold.Title).
+func (h *ProposalsHandler) heldTitle(ctx context.Context, tenantID, action string) string {
+	if h.toolTitles == nil || action == "" {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(ctx, heldAlertRead)
+	defer cancel()
+	titles, err := h.toolTitles.ToolTitles(ctx, tenantID)
+	if err != nil {
+		h.logger.WarnContext(ctx, "proposals: a held call's title unread", slog.String("err", err.Error()))
+		return ""
+	}
+	return words.Named(titles[action], maxToolRead)
+}
 
 // heldEffect is the held call's operation's effect when approved, from the
 // tool's owner-approved profile, and whether KIFF knows it: not when there's
@@ -1417,7 +1484,7 @@ func (h *ProposalsHandler) heldEffect(ctx context.Context, tenantID, action stri
 	if h.toolProfiles == nil || action == "" {
 		return "", false
 	}
-	ctx, cancel := context.WithTimeout(ctx, heldEffectRead)
+	ctx, cancel := context.WithTimeout(ctx, heldAlertRead)
 	defer cancel()
 	profiles, err := h.toolProfiles.ToolProfiles(ctx, tenantID)
 	if err != nil {
@@ -1504,6 +1571,7 @@ func (h *ProposalsHandler) maybeAlert(ctx context.Context, id auth.Identity, pro
 	if x := resp.Exception; x != nil && resp.Outcome == string(outcomeOwnerRequired) {
 		effect, known := h.heldEffect(ctx, id.Tenant, prop.ActionName)
 		ev.Hold = &alert.Hold{ID: x.ID, Status: x.Status, ReviewURL: x.ReviewURL, ExpiresAt: x.ExpiresAt,
+			Title:    h.heldTitle(ctx, id.Tenant, prop.ActionName),
 			MoneyOut: moneyOut(effect, known), CanWait: canWait(effect, known)}
 		// A person's run asked for it: it goes to those who may answer it,
 		// never to them.
@@ -1779,7 +1847,7 @@ func (h *ProposalsHandler) resolveApproval(ctx context.Context, id auth.Identity
 		return append(append([]string{}, gateReasons...), rs...)
 	}
 
-	if trialDraftFrom(ctx) != "" {
+	if asksNoOne(ctx) {
 		// A trial's call never waits for a person (the owner's (A)): no
 		// approval is opened for it.
 		return h.trialWouldAsk(ctx, id, prop, "the account's contract asks for a person's approval for this tool")
@@ -2037,6 +2105,10 @@ func proposalFingerprint(ctx context.Context, p kiffproposal.ActionProposal) str
 		h.Write([]byte{0})
 		h.Write([]byte(draft))
 	}
+	if practicing(ctx) {
+		h.Write([]byte{0})
+		h.Write([]byte("practice"))
+	}
 	if rc, ok := runcontext.FromContext(ctx); ok {
 		h.Write([]byte{0})
 		h.Write([]byte("run_context"))
@@ -2077,17 +2149,20 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	// The gateway's read of the call's unit is a fact about the call, not
 	// one of its parameters.
 	observedUnit, prop := takeObservedUnit(spec, prop)
+	lostBefore, prop := takeLostBefore(spec.Domain == gatewayDomain, prop)
+	ctx = h.withLostBefore(ctx, tenantID, lostBefore)
 	amountUnverified, prop := takeAmountUnverified(spec, prop)
 	invoiceRefused, prop := takeInvoiceRefused(spec, prop)
 	askValues, prop := takeOwnerAskValues(spec, prop)
 	toolAsk, prop := takeToolOwnerAsk(spec, prop)
 	ownerAsk, prop := takeOwnerAsk(spec, prop)
+	class, prop := takeClass(ctx, spec, prop)
+	ownerAsk, toolAsk = purchaseAsks(ctx, ownerAsk, toolAsk, class.eachCallWhy)
 	ctx = withOwnerAsk(ctx, ownerAsk)
 	if ownerAsk == mandate.OwnerAskRunRecord {
 		ctx = withToolOwnerAsk(ctx, toolAsk)
 	}
 	ctx = withOwnerAskValues(ctx, ownerAsk, askValues)
-	class, prop := takeClass(ctx, spec, prop)
 	ctx = withClass(ctx, class)
 	// Record the proposal regardless of outcome so the audit
 	// trail captures what the caller asked us to decide on. A
@@ -2795,6 +2870,12 @@ func attributionData(ctx context.Context, id auth.Identity, prop kiffproposal.Ac
 	// and the trial's counts.
 	if draft := trialDraftFrom(ctx); draft != "" {
 		data["trial_draft"] = draft
+	}
+	if known := practiceFrom(ctx); known != "" {
+		data["practice"] = known
+	}
+	if ownLook(ctx) {
+		data["own_look"] = true
 	}
 	// Run context, stamped only when the harness actually
 	// asserted one. The three states a reader must be able to tell

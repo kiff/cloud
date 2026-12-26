@@ -239,6 +239,11 @@ func TestCrashMidBatchRecoversWithoutDoubleProcessing(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer freshPool.Close()
+	// The dead worker's lock goes when the database notices, a moment after its client is gone: until then a new one finds
+	// it taken, and leaves the batch to the next pass. So it's waited for, by asking for the same lock.
+	if _, err := freshPool.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, "attention:"+id); err != nil {
+		t.Fatal(err)
+	}
 	restarted := attention.NewStore(tenant.NewSchemaPool(freshPool))
 	var wg sync.WaitGroup
 	for n := 0; n < 4; n++ {

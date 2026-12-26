@@ -42,4 +42,38 @@ const (
 	// ParamAmountArg names the argument the call carries its money amount
 	// under: a money call's sums bound it only on that argument.
 	ParamAmountArg = "kiff_amount_arg"
+	// ParamAmountCurrency is the currency this call's amount is known to be in:
+	// read by a lookup, fixed by the connection, or named by the call. Absent
+	// otherwise, and a total in money alone doesn't let the call run then.
+	ParamAmountCurrency = "kiff_amount_currency"
+	// ParamRecipientChecked is true when the gateway read, at the call, who a
+	// send reaches (a recipient lookup).
+	ParamRecipientChecked = "kiff_recipient_checked"
+	// ParamRecipientWroteAt is when that recipient last wrote in, as the
+	// mailbox received a message its provider vouched for (RFC 3339), or
+	// empty when it never did or the read failed.
+	ParamRecipientWroteAt = "kiff_recipient_wrote_at"
+	// ParamReachesUnbound is true for an irreversible call on a tool that can
+	// reach someone (an address argument, or a send verb) with nothing that
+	// binds who: no recipient lookup and no recipients on file. It asks its
+	// owner whatever kind a Card signs for the tool, and no count answers it.
+	ParamReachesUnbound = "kiff_reaches_unbound"
+	// ParamReachesBy names, beside ParamReachesUnbound, the call's one
+	// address argument when it's also the tool's resource argument: a Card
+	// whose grant scopes that argument to the addresses it lists binds who
+	// (a door's listed recipient), so its count may answer the call.
+	ParamReachesBy = "kiff_reaches_by"
+	// ParamOwnList is true for a call on the platform's own control server
+	// that keeps or reads the calling agent's own list of items. Nothing leaves
+	// the platform by it, it reaches and charges no one, and it deletes
+	// nothing, so a taf makes it with no Card.
+	ParamOwnList = "kiff_own_list"
+	// ParamToBuy is there for a browser's call whose steps do no more than a purchase needs: they choose, click, search, set a
+	// quantity, or send a form with no field a person writes in. Its value is each text they type beside those, which only the
+	// Card that buys can say is its person's own delivery address. Without it, or on any other Card, the call asks.
+	ParamToBuy = "kiff_to_buy"
+	// ParamFormTo and ParamFormFrom are there together, for a step on a page that sends a form to another site than the page's
+	// own: the site the form goes to, and the page's. They word the hold and take no part in the decision.
+	ParamFormTo   = "kiff_form_to"
+	ParamFormFrom = "kiff_form_from"
 )

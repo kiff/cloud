@@ -122,7 +122,7 @@ func TestAnApproveOnceAskClosesOnlyOnItsPhonesApprovalOfItsHold(t *testing.T) {
 	if rr.Code != http.StatusOK || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedDone {
 		t.Fatalf("its phone's approval of its hold: %d %q %s", rr.Code, rr.Header().Get(auth.AskStatusHeader), rr.Body.String())
 	}
-	if a, err := store.Get(context.Background(), a5, now); err != nil || a.Status != asks.StatusDone {
+	if a, err := store.Get(context.Background(), a5, now); err != nil || a.Status != asks.StatusDone || a.CameToAt(now) != asks.CameToTaken {
 		t.Errorf("the ask after its approval: %q (%v)", a.Status, err)
 	}
 }

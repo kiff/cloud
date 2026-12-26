@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/gateway/internal/gateway"
 )
@@ -242,6 +243,31 @@ func TestLookupsNeverCallEachOtherInALoop(t *testing.T) {
 	}
 }
 
+// Invariant: a call refused for its amount, asked again with no id of its own, is a repeat of the first where it changes
+// something, whatever its connection marks the tool, and is read again where it only looks.
+// Category: money
+// Attack: a change marked read-only, asked twice while its amount can't be read
+// Refused: both, and the owner's record has the change blocked once
+func TestACallRefusedForItsAmountIsARepeatByItsClass(t *testing.T) {
+	for name, want := range map[string]int{"STRIPE_UPDATE_DISPUTE": 1, "STRIPE_RETRIEVE_CHARGE": 2} {
+		r := newRig(t)
+		tool := disputeAnswer
+		tool.VendorTool, tool.App, tool.ReadOnly = name, "stripe", true
+		r.gw.Catalog = catalog{tool, orderDetails}
+		ask := disputeCall("o-1", "")
+		delete(ask, gateway.OperationArg)
+		for i := 0; i < 2; i++ {
+			if got := r.call(t, "agent-key", ask); !strings.Contains(got.text, "couldn't read this call's amount") {
+				t.Fatalf("%s: %+v", name, got)
+			}
+			*r.now = r.now.Add(time.Minute)
+		}
+		if n := unread(r); n != want || answers(r) != 0 {
+			t.Errorf("%s: blocked %d times in the record, want %d; made %d", name, n, want, answers(r))
+		}
+	}
+}
+
 // unread is how many calls KIFF was told the amount of couldn't be read.
 func unread(r *rig) int {
 	n := 0
@@ -251,4 +277,26 @@ func unread(r *rig) int {
 		}
 	}
 	return n
+}
+
+// Invariant: KIFF's own read of a write's amount is never held by a Card that asks the owner before each lookup.
+// Category: authority
+// Attack: none; with the read asking each call, the amount read waited for the owner and the write couldn't be decided
+// Refused: nothing; the amount read carries the case-read mark and isn't held, and the write reaches its own Card
+func TestAWritesAmountReadIsntHeldWhenTheLookupAsksEachCall(t *testing.T) {
+	r := newRig(t)
+	r.gw.Catalog = catalog{disputeAnswer, orderDetails}
+	r.tool.amounts = map[string]any{"o-small": 30}
+	r.api.mu.Lock()
+	r.api.holdTools = map[string]bool{"order_details": true}
+	r.api.mu.Unlock()
+	got := r.call(t, "agent-key", disputeCall("o-small", "op-small"))
+	if got.isError || answers(r) != 1 {
+		t.Fatalf("the dispute: %+v, answers %d", got, answers(r))
+	}
+	r.api.mu.Lock()
+	defer r.api.mu.Unlock()
+	if p := r.api.params[got.call["invocation"].(string)]; p["amount_eur"] != int64(30) || p[gateway.CaseReadParam] != nil {
+		t.Fatalf("KIFF decided the write on %v", p)
+	}
 }

@@ -21,6 +21,7 @@ import (
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
@@ -46,14 +47,22 @@ const (
 type PurchaseOpener interface {
 	OpenOnce(ctx context.Context, c purchase.Case) (purchase.Row, error)
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
-	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error
+	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string, again bool) error
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
 	// OverCard says whether a case is over its Card's own limits
 	// (purchase.ErrOverCard), and Refuse ends it then: no decision would let
 	// it through, so it is never held for one.
 	OverCard(ctx context.Context, c purchase.Case, l purchase.Limits) error
 	Refuse(ctx context.Context, tenant, caseID string, version int, digest string) error
+	// Alone says whether the Card would decide a case by itself: past what it
+	// decides (purchase.ErrOutsideLimits) the case waits for its owner.
+	Alone(ctx context.Context, c purchase.Case, l purchase.Limits) error
 	KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page purchase.PayPage) error
+	// UnsettledBefore is a pay with no known end for the same things at the
+	// same shop, or nil.
+	UnsettledBefore(ctx context.Context, c purchase.Case) (*purchase.Unsettled, error)
+	// NotOrdered are the pays whose person said that they ordered nothing.
+	NotOrdered(ctx context.Context, tenant string) ([]contract.SettledPay, error)
 	// TakeNonce takes a v2 block's nonce for the pay op at its release;
 	// another op's is purchase.ErrNonceTaken.
 	TakeNonce(ctx context.Context, tenant, nonce, op string) error
@@ -167,6 +176,13 @@ type openedCase struct {
 	// and the Card's ledger commit together. approved says it did.
 	along    func(ctx context.Context, tx mandate.CardTx, d mandate.Decision) error
 	approved bool
+	// lost is the call of an earlier pay for the same things whose end nobody
+	// knows: this one waits, unsent, until its owner has said what became of
+	// that (mandate.Request.LostBefore).
+	lost string
+	// again says its Card doesn't decide it because the same was bought in
+	// this run already (purchase.ErrAgainInRun).
+	again bool
 }
 
 // purchaseCardTx decides a case in its Card's transaction
@@ -212,6 +228,9 @@ const (
 	// reasonPurchaseOverCard: over a limit of the Card itself, so nothing is
 	// bought and nothing is held: the owner widens the Card to allow it.
 	reasonPurchaseOverCard = "purchase_over_card"
+	// reasonPurchaseUnsettled: the same things may have been bought at this
+	// shop already, and nobody knows yet, so nothing is bought.
+	reasonPurchaseUnsettled = "purchase_unsettled"
 	// reasonPurchaseNeedsWay: the Card's ways to pay don't include this one,
 	// so nothing is bought and no card is made: the taf asks the owner which
 	// way, offering the ways that fit (WaysThatFit), and never steps to one
@@ -230,19 +249,51 @@ const payWayHere = mandate.WayCardOnPage
 var waysThatFit = []string{mandate.WayCardOnPage, mandate.WayShopPage}
 
 // isPay says the permit request is a relay's pay (browse_pay), not its
-// describe. The gateway sends a describe as the proposal "<call>:describe"
+// describe. The gateway sends a describe as a proposal of its own name
+// (contract.DescribeID), a late answer's describe again among them
 // (planque answers it from the checkout it kept, under its
 // KIFF-Checkout-Describe header, and acts on nothing). A call's own id is
 // the gateway's "tc-<hex>", so a taf can't name a pay as a describe; no
 // argument is read, since each relay names its operation argument its way.
 func isPay(req *permit.Request, proposalID string) bool {
-	if req == nil || req.Tool != purchase.ToolBrowsePay || strings.HasSuffix(proposalID, ":describe") {
+	if req == nil || !contract.IsBrowsePay(req.Tool) || contract.IsDescribeID(proposalID) {
 		return false
 	}
 	// A pay that carries a purchase executes a case already decided: its
 	// permit is checked against that case (permitGate), never opened anew.
 	_, executes := purchaseArgOf(req.Arguments)
 	return !executes
+}
+
+// withSettledPays is ctx for the describe of a pay, whose permit tells the
+// connection server which earlier pays its person said ordered nothing. Where
+// they can't be read none is told, and what it holds back stays held.
+func (h *ProposalsHandler) withSettledPays(ctx context.Context, tenant string, req *permit.Request, proposalID string) context.Context {
+	po := h.purchaseOpening
+	if po == nil || !po.tenants.Allows(tenant) || req == nil || !contract.IsBrowsePay(req.Tool) || !contract.IsDescribeID(proposalID) {
+		return ctx
+	}
+	return settledPaysInto(ctx, po.cases, h.logger, tenant)
+}
+
+// settledPaysInto is ctx with the pays their person said ordered nothing, as
+// store knows them.
+func settledPaysInto(ctx context.Context, store any, logger *slog.Logger, tenant string) context.Context {
+	s, ok := store.(interface {
+		NotOrdered(ctx context.Context, tenant string) ([]contract.SettledPay, error)
+	})
+	if !ok {
+		return ctx
+	}
+	pays, err := s.NotOrdered(ctx, tenant)
+	if err != nil {
+		logger.WarnContext(ctx, "purchase: pays their owner spoke of not read", slog.String("tenant", tenant), slog.String("err", err.Error()))
+		return ctx
+	}
+	if len(pays) == 0 {
+		return ctx
+	}
+	return permit.WithSettledPays(ctx, pays)
 }
 
 // relayGrant is the planque account and grant a relay's audience names:
@@ -355,7 +406,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		for _, way := range waysThatFit {
 			said = append(said, en[way])
 		}
-		o, resp, stop := refuse(reasonPurchaseNeedsWay, "this Card doesn't let this agent pay with a card made just for this order on the shop's page: ask the owner which way to pay: "+strings.Join(said, "; or ")+"; nothing was bought")
+		o, resp, stop := refuse(reasonPurchaseNeedsWay, "this Card doesn't let this agent pay with a payment card made just for this order on the shop's page: ask the owner which way to pay: "+strings.Join(said, "; or ")+"; nothing was bought")
 		resp.WaysThatFit = waysThatFit
 		return o, resp, stop
 	}
@@ -430,7 +481,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	checkout, err := purchase.CheckoutOf(b)
 	if err == nil {
 		err = po.cases.KeepOpening(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, checkout,
-			purchase.PayPage{Audience: pay.Audience, URL: b.URL, Ref: b.Ref})
+			purchase.PayPage{Audience: pay.Audience, URL: b.URL, Ref: b.Ref, Tool: pay.Tool, Run: agentRunOf(ctx)})
 	}
 	if err != nil {
 		h.logger.ErrorContext(ctx, "proposals: purchase checkout not kept", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
@@ -453,9 +504,22 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		}
 		return nil, proposalResponse{}, false
 	}
+	// The same things at the same shop, while nobody knows whether they were
+	// bought already.
+	earlier, err := po.cases.UnsettledBefore(ctx, row.Case)
+	if err != nil {
+		h.logger.ErrorContext(ctx, "proposals: earlier purchases not read", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		return refuse(reasonPurchaseCase, "KIFF couldn't look whether the same was bought already; nothing was bought")
+	}
 	switch row.State {
 	case purchase.StateApproved, purchase.StateExecuting:
-		// Decided already: a retry of the same pay.
+		// Decided already: a retry of the same pay. A yes given before the
+		// earlier one's end was lost isn't a yes to buying twice: it runs
+		// out unused, and a new checkout asks.
+		if earlier != nil && row.State == purchase.StateApproved {
+			return refuse(reasonPurchaseUnsettled, "an earlier purchase of the same things at this shop has no known end, so nothing was bought. "+
+				"Its owner says whether that one happened; then a new checkout is a new purchase")
+		}
 		if out, refusal, stop := released(); stop {
 			return out, refusal, stop
 		}
@@ -468,7 +532,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	// The Card is the ceiling in every mode: a purchase over one of its own
 	// limits is refused now and its case ended, never held for an approval
 	// that couldn't let it through.
-	limits := purchase.LimitsFrom(rule.PerPurchase, rule.PerDay, rule.PerHour, rule.PerDayCount, rule.Categories).In(card.Location)
+	limits := purchase.LimitsFrom(rule).In(card.Location)
 	overCard := func(err error) (*openedCase, proposalResponse, bool) {
 		if rerr := po.cases.Refuse(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest); rerr != nil && !errors.Is(rerr, purchase.ErrNotHeld) {
 			h.logger.ErrorContext(ctx, "proposals: purchase over its Card not ended", slog.String("tenant", id.Tenant), slog.String("err", rerr.Error()))
@@ -483,7 +547,28 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		h.logger.ErrorContext(ctx, "proposals: purchase not checked against its Card", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		return refuse(reasonPurchaseCase, "KIFF couldn't check this purchase against its Card; nothing was bought")
 	}
-	if rule.Mode == mandate.PurchaseWithinLimits {
+	// Whatever the Card lets go by itself, and whatever its owner would say
+	// of this one alone, what became of the earlier one comes first.
+	switch {
+	case earlier != nil && !earlier.Asks:
+		if rerr := po.cases.Refuse(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest); rerr != nil && !errors.Is(rerr, purchase.ErrNotHeld) {
+			h.logger.ErrorContext(ctx, "proposals: purchase beside an unsettled one not ended", slog.String("tenant", id.Tenant), slog.String("err", rerr.Error()))
+		}
+		return refuse(reasonPurchaseUnsettled, "a purchase of the same things at this shop was just made, and its answer isn't in yet, so nothing was bought. "+
+			"Look again in 15 minutes: by then it's known, or its owner is asked")
+	case earlier != nil:
+		o.lost = earlier.Call
+		return o, proposalResponse{}, false
+	}
+	if rule.DecidesAlone() {
+		switch err := po.cases.Alone(ctx, row.Case, limits); {
+		case errors.Is(err, purchase.ErrOutsideLimits):
+			o.again = errors.Is(err, purchase.ErrAgainInRun)
+			return o, proposalResponse{}, false // the owner's
+		case err != nil:
+			h.logger.ErrorContext(ctx, "proposals: purchase not checked against what its Card decides", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+			return refuse(reasonPurchaseCase, "KIFF couldn't check this purchase against its Card; nothing was bought")
+		}
 		if out, refusal, stop := released(); stop {
 			return out, refusal, stop
 		}
@@ -510,6 +595,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		case errors.Is(err, purchase.ErrOutsideLimits), errors.Is(err, purchase.ErrRoomTaken):
 			// A paused Card or a category it doesn't open, or the room just
 			// taken: the owner's.
+			o.again = errors.Is(err, purchase.ErrAgainInRun)
 		default:
 			h.logger.ErrorContext(ctx, "proposals: purchase not decided within limits", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 			return refuse(reasonPurchaseCase, "KIFF couldn't decide this purchase; nothing was bought")
@@ -526,6 +612,10 @@ type purchaseCase struct {
 	most     int64
 	currency string
 	along    func(ctx context.Context, tx mandate.CardTx, d mandate.Decision) error
+	// mode is its Card's rule: whether it asks before each purchase.
+	mode string
+	// again says the same was bought in this run already.
+	again bool
 }
 
 // purchaseCaseInto marks req as a purchase drawn at its case's most, in its
@@ -542,15 +632,37 @@ func purchaseCaseInto(ctx context.Context, req *mandate.Request) {
 // Either is drawn at the case's most (purchaseCaseInto).
 func withPurchaseOpened(ctx context.Context, o *openedCase) context.Context {
 	c := o.row.Case
-	ctx = context.WithValue(ctx, purchaseCaseKey{}, purchaseCase{most: c.Price.Max, currency: c.Currency, along: o.along})
+	ctx = context.WithValue(ctx, purchaseCaseKey{}, purchaseCase{most: c.Price.Max, currency: c.Currency, along: o.along, mode: c.Mode, again: o.again})
 	if o.decided {
 		return withPurchaseDecided(ctx)
+	}
+	if o.lost != "" {
+		ctx = context.WithValue(ctx, lostBeforeKey{}, o.lost)
 	}
 	return withOwnerAsk(ctx, words.OwnerAskPurchase)
 }
 
-// afterPurchase links a held pay's hold to its case, so the owner's answer
-// decides that case, and names the case on the answer.
+// purchaseAsks is what a pay with an opened case asks its owner with: its Card's rule alone says whether it asks. ownerAsk and
+// toolAsk are the codes the gateway sent, the call's own and, beside a run's hold, its tool's. A pay's registration asks each
+// call, which is true of a pay with no Card that buys: here the Card decided the purchase, and it isn't asked again, or it
+// didn't, and the case's own ask stands (withPurchaseOpened). A call with no case keeps both codes, and so does every other
+// reason to ask: a run's hold, a value from the person's records, an answer that hands out access (why), a sealed fill.
+func purchaseAsks(ctx context.Context, ownerAsk, toolAsk, why string) (string, string) {
+	if _, ok := ctx.Value(purchaseCaseKey{}).(purchaseCase); !ok || why != "" {
+		return ownerAsk, toolAsk
+	}
+	if ownerAsk == words.OwnerAskEachCall {
+		ownerAsk = ""
+	}
+	if toolAsk == words.OwnerAskEachCall {
+		toolAsk = ownerAskFrom(ctx)
+	}
+	return ownerAsk, toolAsk
+}
+
+// afterPurchase links a held pay's hold to its case, whoever asked for the
+// hold, so its owner sees the order and their answer decides that case, and
+// names the case on the answer. A hold that can't be linked is an error.
 func (h *ProposalsHandler) afterPurchase(ctx context.Context, tenant string, o *openedCase, resp *proposalResponse) {
 	if o.along != nil {
 		// Approved in the Card's transaction, or nothing is bought: an
@@ -560,15 +672,18 @@ func (h *ProposalsHandler) afterPurchase(ctx context.Context, tenant string, o *
 				*resp = proposalResponse{ProposalID: resp.ProposalID, Outcome: string(outcomeBlocked), Reasons: []string{reasonPurchaseCase},
 					Message: "KIFF couldn't approve this purchase with its Card's draw; nothing was bought"}
 			}
-			return
-		}
-		if r, err := h.purchaseOpening.cases.Latest(ctx, tenant, o.row.Case.CaseID); err == nil {
+			if resp.Outcome != string(outcomeOwnerRequired) {
+				return
+			}
+		} else if r, err := h.purchaseOpening.cases.Latest(ctx, tenant, o.row.Case.CaseID); err == nil {
 			o.row = r
 		}
 	}
 	c := o.row.Case
-	if resp.Outcome == string(outcomeOwnerRequired) && resp.Exception != nil && !o.decided {
-		if err := h.purchaseOpening.cases.Hold(ctx, tenant, c.CaseID, c.Version, resp.Exception.ID); err != nil && !errors.Is(err, purchase.ErrNotHeld) {
+	// One that waits for word of an earlier purchase isn't a hold of this order: nobody approves the order on it. Once that word is
+	// in, the order is asked about on a hold of its own.
+	if resp.Outcome == string(outcomeOwnerRequired) && resp.Exception != nil && o.lost == "" {
+		if err := h.purchaseOpening.cases.Hold(ctx, tenant, c.CaseID, c.Version, resp.Exception.ID, o.again); err != nil {
 			h.logger.ErrorContext(ctx, "proposals: purchase hold not linked", slog.String("tenant", tenant), slog.String("err", err.Error()))
 		}
 	}

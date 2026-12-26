@@ -256,32 +256,40 @@ func (s *PostgresStore) Issue(ctx context.Context, m Mandate, by string) error {
 	// The upsert destroys the previous ceiling, so a revision written
 	// afterwards on a best-effort basis would leave exactly the gap
 	// this closes whenever the second write failed.
-	return s.issueAll(ctx, []Mandate{m}, by, nil, nil, time.Time{}, nil, false)
+	return s.issueAll(ctx, m.TenantID, []Mandate{m}, by, nil, nil, time.Time{}, nil, false)
 }
 
 // IssueChange issues m only if, under its lock, the Card is still at
 // revision expect and, when it exists, Changeable at at.
 func (s *PostgresStore) IssueChange(ctx context.Context, m Mandate, by string, expect int64, at time.Time, covers []UnitCover) error {
-	return s.issueAll(ctx, []Mandate{m}, by, map[string]int64{m.ID: expect}, nil, at, covers, true)
+	return s.issueAll(ctx, m.TenantID, []Mandate{m}, by, map[string]int64{m.ID: expect}, nil, at, covers, true)
 }
 
 // IssueAll issues every Card in ms, each with its revision, in one
 // transaction holding all their locks: all of them, or none (kiff/tafs#107,
 // a version's Cards revised together). They share one tenant.
 func (s *PostgresStore) IssueAll(ctx context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time) error {
-	return s.issueAll(ctx, ms, by, expect, retire, at, nil, false)
+	return s.IssueAllCovering(ctx, ms, by, expect, retire, at, nil)
+}
+
+// EndAll revokes ids from at, all or none, in one transaction holding their locks.
+func (s *PostgresStore) EndAll(ctx context.Context, tenantID string, ids []string, expect map[string]int64, at time.Time) error {
+	return s.issueAll(ctx, tenantID, nil, "", expect, ids, at, nil, false)
 }
 
 // IssueAllCovering is IssueAll, and in the same transaction closes the held
 // KindCardUnit exceptions covers answers, as changed, at at.
 func (s *PostgresStore) IssueAllCovering(ctx context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time, covers []UnitCover) error {
-	return s.issueAll(ctx, ms, by, expect, retire, at, covers, false)
+	if len(ms) == 0 {
+		return nothingIssued(retire)
+	}
+	return s.issueAll(ctx, ms[0].TenantID, ms, by, expect, retire, at, covers, false)
 }
 
 // issueAll is IssueAllCovering; changing also asks each expected Card that
 // exists to be Changeable at at (IssueChange).
-func (s *PostgresStore) issueAll(ctx context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time, covers []UnitCover, changing bool) error {
-	if len(ms) == 0 {
+func (s *PostgresStore) issueAll(ctx context.Context, tenantID string, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time, covers []UnitCover, changing bool) error {
+	if len(ms) == 0 && len(retire) == 0 {
 		return nil
 	}
 	tx, err := s.pool.Begin(ctx)
@@ -293,12 +301,12 @@ func (s *PostgresStore) issueAll(ctx context.Context, ms []Mandate, by string, e
 	// with the draws against these Cards under the same locks.
 	ids := make([]string, len(ms))
 	for i, m := range ms {
-		if m.TenantID != ms[0].TenantID {
+		if m.TenantID != tenantID {
 			return errors.New("issue mandate: Cards issued together share one tenant")
 		}
 		ids[i] = m.ID
 	}
-	if err := lockCards(ctx, tx, ms[0].TenantID, append(slices.Clone(ids), retire...)); err != nil {
+	if err := lockCards(ctx, tx, tenantID, append(slices.Clone(ids), retire...)); err != nil {
 		return fmt.Errorf("issue mandate: %w", err)
 	}
 	// Read under the locks: nothing revises these Cards between this check
@@ -306,7 +314,7 @@ func (s *PostgresStore) issueAll(ctx context.Context, ms []Mandate, by string, e
 	for id, want := range expect {
 		var latest int64
 		if err := tx.QueryRow(ctx, `SELECT COALESCE(MAX(revision), 0) FROM cloud_meta.mandate_revisions WHERE tenant_id = $1 AND mandate_id = $2`,
-			ms[0].TenantID, id).Scan(&latest); err != nil {
+			tenantID, id).Scan(&latest); err != nil {
 			return fmt.Errorf("issue mandate: read revision: %w", err)
 		}
 		if latest != want {
@@ -317,7 +325,7 @@ func (s *PostgresStore) issueAll(ctx context.Context, ms []Mandate, by string, e
 			var revoked, archived *time.Time
 			var from, until *time.Time
 			err := tx.QueryRow(ctx, `SELECT revoked_at, archived_at, valid_from, valid_until FROM cloud_meta.mandates WHERE tenant_id = $1 AND id = $2`,
-				ms[0].TenantID, id).Scan(&revoked, &archived, &from, &until)
+				tenantID, id).Scan(&revoked, &archived, &from, &until)
 			if errors.Is(err, pgx.ErrNoRows) {
 				return ErrCardNotChangeable
 			}
@@ -350,20 +358,20 @@ func (s *PostgresStore) issueAll(ctx context.Context, ms []Mandate, by string, e
 	// Card's open exceptions withdrawn.
 	for _, id := range retire {
 		tag, err := tx.Exec(ctx, `UPDATE cloud_meta.mandates SET revoked_at = LEAST(COALESCE(revoked_at, $3), $3) WHERE tenant_id = $1 AND id = $2`,
-			ms[0].TenantID, id, at.UTC())
+			tenantID, id, at.UTC())
 		if err != nil {
 			return fmt.Errorf("issue mandate: retire %s: %w", id, err)
 		}
 		if tag.RowsAffected() == 0 {
 			return ErrNotFound
 		}
-		if err := invalidateFor(ctx, tx, ms[0].TenantID, id, "card_revoked", at); err != nil {
+		if err := invalidateFor(ctx, tx, tenantID, id, "card_revoked", at); err != nil {
 			return err
 		}
 	}
 	// The currency asks these Cards answer close with them, or not at all.
 	for _, c := range covers {
-		if err := closeUnit(ctx, tx, ms[0].TenantID, c.Subject, c.Unit, by, ReasonUnitCovered(c.Action, c.Unit), at); err != nil {
+		if err := closeUnit(ctx, tx, tenantID, c.Subject, c.Unit, by, ReasonUnitCovered(c.Action, c.Unit), at); err != nil {
 			return fmt.Errorf("issue mandate: close card unit: %w", err)
 		}
 	}
@@ -428,14 +436,14 @@ func (s *PostgresStore) issueTx(ctx context.Context, tx pgx.Tx, m Mandate, by st
 		}
 	}
 	// An unnamed hold expiry is the Card's current one, read under its
-	// lock; a new Card gets the default (stored as 0).
+	// lock; a new Card gets the default, written on it.
 	if m.HoldExpiry == HoldExpiryKeep {
 		var secs int64
 		err := tx.QueryRow(ctx, `SELECT hold_expiry_seconds FROM cloud_meta.mandates WHERE tenant_id = $1 AND id = $2`,
 			m.TenantID, m.ID).Scan(&secs)
 		switch {
 		case errors.Is(err, pgx.ErrNoRows):
-			m.HoldExpiry = 0
+			m.HoldExpiry = DefaultHoldExpiry
 		case err != nil:
 			return fmt.Errorf("issue mandate: read hold expiry: %w", err)
 		default:

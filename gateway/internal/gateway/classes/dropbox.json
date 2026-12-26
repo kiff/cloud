@@ -6,6 +6,69 @@
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Dropbox's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "tools": [
+   "DROPBOX_CHECK_COPY_BATCH",
+   "DROPBOX_CHECK_DELETE_BATCH",
+   "DROPBOX_CHECK_FOLDER_BATCH",
+   "DROPBOX_CHECK_JOB_STATUS",
+   "DROPBOX_CHECK_MOVE_BATCH",
+   "DROPBOX_CHECK_MOVE_FORMER_MEMBER_FILES_JOB_STATUS",
+   "DROPBOX_CHECK_REMOVE_MEMBER",
+   "DROPBOX_CHECK_SAVE_URL_STATUS",
+   "DROPBOX_CHECK_SHARE_JOB_STATUS",
+   "DROPBOX_CHECK_TEAM_FOLDER_ARCHIVE",
+   "DROPBOX_CHECK_UPLOAD_BATCH",
+   "DROPBOX_CHECK_USER",
+   "DROPBOX_DOWNLOAD_ZIP",
+   "DROPBOX_FILES_SEARCH",
+   "DROPBOX_GET_AVAILABLE_TEAM_MEMBER_ROLES",
+   "DROPBOX_GET_FILE_PREVIEW",
+   "DROPBOX_GET_SHARED_FILE_METADATA",
+   "DROPBOX_GET_SHARED_FOLDER_METADATA",
+   "DROPBOX_GET_SHARED_LINK_FILE",
+   "DROPBOX_GET_TEAM_FEATURE_VALUES",
+   "DROPBOX_GET_TEAM_FOLDER_INFO",
+   "DROPBOX_GET_TEAM_GROUPS_INFO",
+   "DROPBOX_GET_TEAM_GROUPS_JOB_STATUS",
+   "DROPBOX_GET_TEAM_INFO",
+   "DROPBOX_GET_TEAM_LOG_EVENTS",
+   "DROPBOX_GET_TEAM_LOG_EVENTS_CONTINUE",
+   "DROPBOX_GET_TEAM_MEMBERS_ADD_JOB_STATUS",
+   "DROPBOX_GET_TEAM_MEMBERS_INFO",
+   "DROPBOX_GET_TEAM_PROPERTIES_TEMPLATE",
+   "DROPBOX_GET_THUMBNAIL",
+   "DROPBOX_GET_THUMBNAIL_V2",
+   "DROPBOX_GET_USER_FEATURES",
+   "DROPBOX_LIST_EXCLUDED_USERS_CONTINUE",
+   "DROPBOX_LIST_FILE_MEMBERS",
+   "DROPBOX_LIST_FILE_MEMBERS_BATCH",
+   "DROPBOX_LIST_FOLDER_MEMBERS",
+   "DROPBOX_LIST_FOLDER_MEMBERS_CONTINUE",
+   "DROPBOX_LIST_MEMBER_LINKED_APPS",
+   "DROPBOX_LIST_MEMBER_SPACE_LIMITS_EXCLUDED_USERS",
+   "DROPBOX_LIST_SHARED_FOLDERS",
+   "DROPBOX_LIST_TEAM_DEVICES",
+   "DROPBOX_LIST_TEAM_FOLDERS",
+   "DROPBOX_LIST_TEAM_FOLDERS_CONTINUE",
+   "DROPBOX_LIST_TEAM_GROUPS",
+   "DROPBOX_LIST_TEAM_GROUPS_CONTINUE",
+   "DROPBOX_LIST_TEAM_GROUPS_MEMBERS_CONTINUE",
+   "DROPBOX_LIST_TEAM_GROUP_MEMBERS",
+   "DROPBOX_LIST_TEAM_LINKED_APPS",
+   "DROPBOX_LIST_TEAM_MEMBERS",
+   "DROPBOX_LIST_TEAM_MEMBERS_CONTINUE",
+   "DROPBOX_LIST_TEAM_MEMBER_DEVICES",
+   "DROPBOX_LIST_TEAM_NAMESPACES",
+   "DROPBOX_LIST_TEAM_NAMESPACES_CONTINUE",
+   "DROPBOX_LIST_TEAM_SHARING_ALLOWLIST_CONTINUE",
+   "DROPBOX_LIST_TEMPLATES_FOR_TEAM",
+   "DROPBOX_LIST_USER_TEMPLATES",
+   "DROPBOX_READ_FILE",
+   "DROPBOX_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "DROPBOX_GET_TEMPORARY_UPLOAD_LINK",
@@ -17,6 +80,7 @@
   {
    "name": "DROPBOX_DOWNLOAD_ZIP",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download zip), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -31,6 +95,7 @@
   {
    "name": "DROPBOX_READ_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (Dropbox's files/download, a content-download route: \"return downloadable content\" in the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The same file DROPBOX_DOWNLOAD_ZIP answers for a folder."
@@ -38,6 +103,7 @@
   {
    "name": "DROPBOX_GET_THUMBNAIL",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the image's thumbnail as a file (Dropbox's files/get_thumbnail, a content-download route), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -45,6 +111,7 @@
   {
    "name": "DROPBOX_GET_THUMBNAIL_V2",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the image's thumbnail as a file (Dropbox's files/get_thumbnail_v2, a content-download route, by path or by a shared link), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -52,6 +119,7 @@
   {
    "name": "DROPBOX_GET_FILE_PREVIEW",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a PDF or HTML rendering of the file's content as a file (Dropbox's files/get_preview, a content-download route), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -59,6 +127,7 @@
   {
    "name": "DROPBOX_GET_SHARED_LINK_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file behind a shared link (Dropbox's sharing/get_shared_link_file, a content-download route), even one the link keeps to the team or behind a password, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -169,6 +238,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Makes a file request and answers it, its url included. In Dropbox's API (file_requests.stone) a FileRequest's url is \"the URL of the file request\", for receiving files into the user's Dropbox account: anyone holding it uploads into the account with no sign-in. A Card's count can't say who ends up holding the link, so it asks every call, as the temporary upload link does."
+  },
+  {
+   "name": "DROPBOX_GET_COPY_REFERENCE",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a copy reference: a code that whoever holds it saves the file or folder with, into a Dropbox of their own (Dropbox's API, files/copy_reference/get and save). It's no link, so planque can't leave it out."
   },
   {
    "name": "DROPBOX_GET_FILE_REQUEST",

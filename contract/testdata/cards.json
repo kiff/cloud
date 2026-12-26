@@ -278,7 +278,8 @@
      {
       "quantity": "count",
       "limit": 10000,
-      "window": "calendar_day"
+      "window": "calendar_day",
+      "origin": "guard"
      }
     ]
    },
@@ -850,7 +851,6 @@
   {
    "id": "pay_guarded",
    "on": [
-    "browse_checkout",
     "browse_pay"
    ],
    "card": {
@@ -858,9 +858,6 @@
     "subject": "agt_purchases",
     "domain": "gateway",
     "grants": [
-     {
-      "action": "browse_checkout_h1"
-     },
      {
       "action": "browse_pay_h1",
       "opens": [
@@ -945,7 +942,6 @@
   {
    "id": "guard_not_kiffs",
    "on": [
-    "browse_checkout",
     "browse_pay"
    ],
    "card": {
@@ -953,9 +949,6 @@
     "subject": "agt_purchases",
     "domain": "gateway",
     "grants": [
-     {
-      "action": "browse_checkout_h1"
-     },
      {
       "action": "browse_pay_h1",
       "opens": [
@@ -1019,7 +1012,7 @@
    },
    "want": {
     "status": 400,
-    "error": "card 0: mandate: invalid: KIFF's safety ceiling is exactly 10000 calls a calendar day, for no item: got sum(amount_cents) 10000 calendar_day"
+    "error": "card 0: mandate: invalid: a mandate with no aggregate bounds nothing"
    }
   },
   {
@@ -1071,7 +1064,7 @@
    },
    "want": {
     "status": 400,
-    "error": "card 0: mandate: invalid: a Card has at most one of KIFF's safety ceilings"
+    "error": "card 0: mandate: invalid: a mandate with no aggregate bounds nothing"
    }
   },
   {

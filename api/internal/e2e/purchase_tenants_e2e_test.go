@@ -21,10 +21,10 @@ import (
 
 // In the test phase, purchases are on only for the accounts KIFF_PURCHASES_TENANTS names. The same relay pay that
 // opens its case for a listed account (TestAPayOpensItsCaseFromPlanquesSignedCheckout) is, for an account the list
-// doesn't name, or with no account named at all, an ordinary call outside the Card: held for the owner, with no case
-// opened and nothing sent to the tool, not even planque's describe. Through the gateway, the permit gate and the
-// decision, on this code.
-func TestAPayFromAnAccountPurchasesArentOnForIsHeld(t *testing.T) {
+// doesn't name, or with no account named at all, refused before it's decided (purchases_off): never held for the
+// owner with an amount nobody read, no case opened, and nothing sent to the tool, not even planque's describe.
+// Through the gateway, on this code.
+func TestAPayFromAnAccountPurchasesArentOnForIsRefused(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
 	}
@@ -82,7 +82,7 @@ func TestAPayFromAnAccountPurchasesArentOnForIsHeld(t *testing.T) {
 				"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "within_limits", "currency": "EUR",
 					"per_purchase": 5000, "per_day": 20000, "purchases_per_hour": 3, "purchases_per_day": 10, "deliver_to": map[string]any{"name": "E2E", "line1": "1 rue Test", "postal_code": "75001", "city": "Paris", "country": "FR"}, "categories": []string{"stationery_stores_office_and_school_supply_stores"}, "ways": []string{"shop_system", "card_on_page"}}}},
 				"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-			if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
+			if code, out := issueBuyingAlone(t, pool, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 				t.Fatalf("issue the Card: %d %v", code, out)
 			}
 
@@ -97,7 +97,7 @@ func TestAPayFromAnAccountPurchasesArentOnForIsHeld(t *testing.T) {
 				texts = append(texts, fmt.Sprint(c.(map[string]any)["text"]))
 			}
 			text := strings.Join(texts, " | ")
-			if isErr, _ := res["isError"].(bool); !isErr || !strings.Contains(text, "HELD") || strings.Contains(text, "Not paid") {
+			if isErr, _ := res["isError"].(bool); !isErr || !strings.Contains(text, "Not sent: purchases aren't on for this account") || strings.Contains(text, "HELD") {
 				t.Fatalf("the pay of an account purchases aren't on for: %v %s", isErr, text)
 			}
 

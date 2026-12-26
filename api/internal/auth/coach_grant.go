@@ -28,6 +28,14 @@ const CoachGrantPrefix = "kcg_"
 // CoachGrantRoutes are the two writes a coach grant admits.
 var CoachGrantRoutes = []string{"PUT /v1/me/domains/gateway", "PUT /v1/me/permit-targets"}
 
+// coachGrantFirst makes an account's first contract, which a grant over NoContract admits too: the write above finds none to
+// replace, and the gateway goes on to this one. It makes a contract only where there's none.
+const coachGrantFirst = "POST /v1/me/domains"
+
+// NoContract is what a coach grant's contract write replaces on an account that has none yet: no contract's digest, so over one
+// made meanwhile it isn't written.
+const NoContract = "none"
+
 // WriteBeforeHeader names the digest of what a coach grant's write replaces,
 // as apps/api read it when it issued the grant: the stored contract's
 // (ContractSHA) or the stored targets' (permit.TargetsSHA). The grant is
@@ -100,7 +108,11 @@ func IssueCoachGrant(ctx context.Context, made SignedRequests, id Identity, cont
 	}
 	token := CoachGrantPrefix + base64.RawURLEncoding.EncodeToString(raw)
 	until := now.Add(DeviceGrantLife)
-	for route, sha := range map[string][2]string{CoachGrantRoutes[0]: {contractSHA, beforeContract}, CoachGrantRoutes[1]: {targetsSHA, beforeTargets}} {
+	writes := map[string][2]string{CoachGrantRoutes[0]: {contractSHA, beforeContract}, CoachGrantRoutes[1]: {targetsSHA, beforeTargets}}
+	if beforeContract == NoContract {
+		writes[coachGrantFirst] = writes[CoachGrantRoutes[0]]
+	}
+	for route, sha := range writes {
 		fresh, err := made.Use(ctx, coachGrantID(id.Tenant, id.DeviceSessionID, token, route, sha[0], sha[1]), now, until)
 		if err != nil {
 			return "", err
@@ -125,8 +137,11 @@ func (p *RoutePolicy) useCoachGrant(w http.ResponseWriter, r *http.Request, id I
 		return refuse(http.StatusForbidden, "a coach grant is a phone session's")
 	}
 	// The policy's grant routes match the gateway's own domain by its path, so only it reaches here.
-	if route != CoachGrantRoutes[0] && route != CoachGrantRoutes[1] {
+	if route != CoachGrantRoutes[0] && route != CoachGrantRoutes[1] && route != coachGrantFirst {
 		return refuse(http.StatusForbidden, "a coach grant admits only the gateway's contract and its permit targets")
+	}
+	if r.URL.RawQuery != "" { // a query says something the body doesn't, and the grant is for the body
+		return refuse(http.StatusForbidden, "this isn't the write the grant was given for")
 	}
 	if r.Body == nil {
 		return refuse(http.StatusForbidden, "this isn't the write the grant was given for")

@@ -1,0 +1,59 @@
+{
+  "profile_sha256": "47f2f10848502b13829297cc44865ae86ef963bfff8e165357a627e5acd45d3d",
+  "words": {
+    "v": "kiff.words.v2",
+    "lines": [
+      {
+        "op": "browse_open",
+        "kind": "does",
+        "text": "Open a page: opens pages on shop.example."
+      },
+      {
+        "op": "browse_open",
+        "kind": "scope",
+        "text": "Open a page: a Card's \"Only for\" can name which page it acts on."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "does",
+        "text": "Read a checkout: opens pages on shop.example."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "scope",
+        "text": "Read a checkout: a Card's \"Only for\" can name which page it acts on."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "does",
+        "text": "Pay a checkout: moves money through shop.example. It pays out or charges."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "does",
+        "text": "Pay a checkout: each purchase waits for your approval, unless the Card you signed for this taf lets it buy by itself, up to the figure on it."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "scope",
+        "text": "Pay a checkout: a Card's \"Only for\" can name which page it acts on."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "counts",
+        "text": "Pay a checkout: counted in EUR, from the connection server's signed read of its checkout."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "missing",
+        "text": "Pay a checkout: if shop.example's answer is lost, you confirm whether it went through; until then it stays counted."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "probation",
+        "text": "Pay a checkout: not tried with a test account, so you confirm its first 3 outcomes."
+      }
+    ]
+  },
+  "words_sha256": "fb988ae83f7f9848a0de7a2651f7a2d738dcdc3db8a5fe8196322c6b79083a38"
+}

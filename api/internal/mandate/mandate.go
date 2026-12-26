@@ -145,7 +145,12 @@ func (q Quantity) countsAction(action string) bool {
 // forCall is q as it counts one call. A plain quantity counts every call.
 // A per-item one applies only to an action that declares its parameter
 // (applies); for such an action, a call that names no value (named false)
-// can't be counted, so it is held for the owner. counted keys the draw
+// can't be counted, so it is held for the owner. An action whose call
+// declares no such parameter is passed over only when another action the
+// total counts could be the one that declares it (soleCounted): on a Card
+// where this action is the only one counted, the total was accepted because
+// this action declared it, so a call that no longer does is held, never let
+// past its count. counted keys the draw
 // by a digest of the value, salted by the Card, never the value itself;
 // item is the value as sent, for the owner's words ("" when it is
 // unreadable, and then the digest of what was sent is counted).
@@ -158,6 +163,9 @@ func (q Quantity) forCall(m Mandate, req Request) (counted Quantity, item string
 	}
 	p := strings.ToLower(q.Per)
 	if !req.Declares[p] {
+		if q.soleCounted(m, req.Action) {
+			return q, "", true, false
+		}
 		return q, "", false, false
 	}
 	if sent, unreadable := req.Unreadable[p]; unreadable {
@@ -170,6 +178,17 @@ func (q Quantity) forCall(m Mandate, req Request) (counted Quantity, item string
 	}
 	q.item = itemDigest(m.ID, p, sameItem(v))
 	return q, v, true, true
+}
+
+// soleCounted says whether action is the only action of m's grants that q
+// counts (a total naming its actions counts no other grant).
+func (q Quantity) soleCounted(m Mandate, action string) bool {
+	for _, g := range m.Grants {
+		if q.countsAction(g.Action) && !strings.EqualFold(g.Action, action) {
+			return false
+		}
+	}
+	return true
 }
 
 // sameItem is a value as an item is counted: trimmed and case-folded, so
@@ -379,6 +398,56 @@ type Opening struct {
 	// signed before them carries none, and each of its calls asks its owner
 	// until they sign it again. Only money carries it (validateOpens).
 	Within bool `json:",omitempty"`
+	// Total marks such an opening on a Card signed under the words that its
+	// total in the amount is enough, with no cap on each call (sumBounds): the
+	// currency that total was signed in, KIFF's own read of the tool's
+	// (AsSignedNow), never a client's. "" asks each call: a Card signed before
+	// those words, which said so, or one whose tool names no currency.
+	Total string `json:",omitempty"`
+}
+
+// AsSignedNow is m as a Card signed under today's words: each money opening
+// that runs within the Card's bounds, on a grant the Card has a total of the
+// owner's for in an amount the grant doesn't cap, is marked with the currency
+// of that amount (Total). unitOf says the currency action's calls carry param
+// in, "" when KIFF doesn't know it. Only a Card read from what its owner is
+// about to sign goes through it, never one in force.
+func AsSignedNow(m Mandate, unitOf func(action, param string) string) Mandate {
+	m.Grants = slices.Clone(m.Grants)
+	for i, g := range m.Grants {
+		unit := ""
+		for _, a := range m.Aggregates {
+			if a.OwnerSumOn(g.Action, a.Quantity.Parameter) && !g.CapsAmount(a.Quantity.Parameter) && unit == "" {
+				unit = strings.ToUpper(strings.TrimSpace(unitOf(g.Action, a.Quantity.Parameter)))
+			}
+		}
+		g.Opens = slices.Clone(g.Opens)
+		for j, o := range g.Opens {
+			g.Opens[j].Total = ""
+			if o.Class == ClassMoney && o.Within {
+				g.Opens[j].Total = unit
+			}
+		}
+		m.Grants[i] = g
+	}
+	return m
+}
+
+// WithTotalsOf is m with the mark that a total is enough (Opening.Total) only
+// on the actions told says its owner was told go ahead, in the currency the
+// mark names: each payment of any other, or in any other, asks.
+func WithTotalsOf(m Mandate, told func(action, unit string) bool) Mandate {
+	m.Grants = slices.Clone(m.Grants)
+	for i, g := range m.Grants {
+		g.Opens = slices.Clone(g.Opens)
+		for j, o := range g.Opens {
+			if o.Total != "" && !told(g.Action, o.Total) {
+				g.Opens[j].Total = ""
+			}
+		}
+		m.Grants[i] = g
+	}
+	return m
 }
 
 // Classes K4 refuses until a grant opens them.
@@ -472,7 +541,7 @@ type Mandate struct {
 	// existed before the policy read as refuse.
 	OnExceed string
 	// HoldExpiry is how long work held for the owner waits for an answer
-	// before it is refused. Zero is DefaultHoldExpiry;
+	// before it is refused. Zero is UnsaidHoldExpiry;
 	// HoldExpiryKeep asks Issue to keep the Card's current value.
 	HoldExpiry time.Duration
 	// Revision is the Card's latest revision number, as read: what a change
@@ -523,21 +592,28 @@ func CleanTitle(s string) (string, error) {
 
 // Hold expiry bounds: a held action never runs on silence.
 const (
-	DefaultHoldExpiry = 10 * time.Minute
-	MinHoldExpiry     = time.Minute
-	MaxHoldExpiry     = 7 * 24 * time.Hour
+	// DefaultHoldExpiry is what a new Card gets when nobody says how long a
+	// question waits: a day, so that one asked while its owner sleeps or
+	// works is still there. It's written on the Card, and its lines say it.
+	DefaultHoldExpiry = 24 * time.Hour
+	// UnsaidHoldExpiry is what a Card with none written on it means: those
+	// signed before a new Card always had one. Their owners read "10
+	// minutes", so it never changes.
+	UnsaidHoldExpiry = 10 * time.Minute
+	MinHoldExpiry    = time.Minute
+	MaxHoldExpiry    = 7 * 24 * time.Hour
 
 	// HoldExpiryKeep asks Issue to keep the Card's current hold expiry,
 	// read under its lock, as OnExceedKeep does for the policy: a reissue
-	// that does not name one cannot reset it. A new Card gets the
-	// default. Never stored.
+	// that does not name one cannot reset it. A new Card gets
+	// DefaultHoldExpiry. Never stored.
 	HoldExpiryKeep time.Duration = -1
 )
 
 // HoldFor is how long work held under this Card waits for its owner.
 func (m Mandate) HoldFor() time.Duration {
 	if m.HoldExpiry <= 0 {
-		return DefaultHoldExpiry
+		return UnsaidHoldExpiry
 	}
 	return m.HoldExpiry
 }

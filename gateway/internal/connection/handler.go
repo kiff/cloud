@@ -2,6 +2,7 @@ package connection
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -44,6 +45,10 @@ type API interface {
 	// permit targets for the caller's session, which it does only when they
 	// add or replace Coach's listed tools and change nothing else.
 	CoachGrant(ctx context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, kiffapi.CoachGrantBefore, error)
+	// CoachGiven are the tools a job's signed yes gave Coach, not connected yet.
+	CoachGiven(ctx context.Context, key string) ([]string, error)
+	// CoachCards issues their Cards, and answers their ids.
+	CoachCards(ctx context.Context, key string) ([]string, error)
 }
 
 // Lister lists a remote server's tools.
@@ -62,6 +67,9 @@ type Handler struct {
 	// KIFF_PLANQUE_URLS): a tool on their host is a vendor's, never the
 	// account's control server, whichever is connected first.
 	RelayURLs []string
+	// CoachURL is where Coach's own tools are (KIFF_COACH_URL), for an account that has none yet: a job's signed yes connects
+	// them there and nowhere else. "" connects none that way.
+	CoachURL string
 	// ControlTransport is the secret the gateway's client sends the
 	// account's control server (gateway.ControlTransportHeader). A listing
 	// that echoes it, in its error or its tools, is redacted like the
@@ -207,6 +215,10 @@ func sameHost(a, b string) bool {
 // probeLimit bounds the probes of a phone's control-server connection, which
 // must save within its device grant's minute.
 const probeLimit = 15 * time.Second
+
+// relaySaysAlone refuses, from anybody but a connector key, what lowers a tool's class on its relay's word: where its calls go,
+// what is set in them, whose arguments they are, and that they make a draft. Whoever points a tool at the relay's address isn't the relay.
+const relaySaysAlone = "calls, vendor_pins, vendor_args and draft_fixed are the relay's to say, with its own connector key: leave them out"
 
 // controlRefused is why a connection can't be the account's control server.
 const controlRefused = "control is only for the account's own server: verify mode, connected by a person, not a connector key"
@@ -370,6 +382,16 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 	if msg != "" {
 		return Connection{}, http.StatusBadRequest, msg
 	}
+	h = h.besideTest(ctx, c, mode, u.String(), audience)
+	// Never read_only as well: a read-only tool is the setup reader's too.
+	if req.HandOver && (req.ReadOnly || req.AmountArg != "" || !h.onRelay(u.String())) {
+		return Connection{}, http.StatusBadRequest, "hand_over is for the form of a relay's read whose answer comes with its links: leave read_only and amount_argument out"
+	}
+	if l := req.RecipientLookup; l != nil {
+		if msg := contract.CheckRecipientArgs(remote.InputSchema, *l); msg != "" {
+			return Connection{}, http.StatusBadRequest, msg
+		}
+	}
 	desc := strings.TrimSpace(req.Description)
 	if desc == "" {
 		desc = remote.Description
@@ -391,10 +413,28 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 	if h.onRelay(u.String()) && len(req.VendorPins) > 0 {
 		pins = req.VendorPins
 	}
-	return Connection{Name: req.Name, Title: title, Description: desc, URL: u.String(), UpstreamTool: req.Tool,
+	// A relay's draft evidence, kept as it says it, as its pins are: KIFF
+	// reads it on its own terms (gateway Tool.draftFixed), never past them.
+	var draft *gateway.DraftFixed
+	if h.onRelay(u.String()) && req.DraftFixed != nil {
+		d := *req.DraftFixed
+		draft = &d
+	}
+	if !c.me.IsConnector() && (req.Calls != nil || req.DraftFixed != nil || req.VendorArgs || len(req.VendorPins) > 0) {
+		return Connection{}, http.StatusForbidden, relaySaysAlone
+	}
+	var calls *gateway.VendorCall
+	if h.onRelay(u.String()) && req.Calls != nil {
+		if msg := req.Calls.Fault(); msg != "" {
+			return Connection{}, http.StatusBadRequest, msg
+		}
+		at := *req.Calls
+		calls = &at
+	}
+	return Connection{Calls: calls, Name: req.Name, Title: title, Description: desc, URL: u.String(), UpstreamTool: req.Tool,
 		AmountArg: req.AmountArg, AmountUnit: strings.TrimSpace(req.AmountUnit), AmountScale: scale, AmountFormat: req.AmountFormat,
 		IdempotencyArg: req.IdempotencyArg, ResourceArg: req.ResourceArg, AmountPath: req.AmountPath, ResourcePath: req.ResourcePath, FixedArgs: req.FixedArgs, InputSchema: schema, OutputSchema: keptOutput(remote.OutputSchema), ReadOnly: req.ReadOnly, Mode: mode, Audience: audience, OutcomeContract: req.OutcomeContract, OutcomeLookupTool: req.OutcomeLookupTool,
-		UnitLookup: req.UnitLookup, AmountLookup: req.AmountLookup, CreatedBy: createdBy(c.me), Control: req.Control, VendorTool: h.relayVendorTool(u.String(), req.VendorTool), App: h.relayApp(u.String(), req.App), DestructiveHint: req.DestructiveHint && h.onRelay(u.String()), VendorPins: pins}, 0, ""
+		UnitLookup: req.UnitLookup, AmountLookup: req.AmountLookup, RecipientLookup: req.RecipientLookup, HandOver: req.HandOver, CreatedBy: createdBy(c.me), Control: req.Control, VendorTool: h.relayVendorTool(u.String(), req.VendorTool), App: cmp.Or(phoneApp(req.Control, u.String(), req.Tool), h.relayApp(u.String(), req.App)), AppName: h.relayAppName(u.String(), req.AppName), DestructiveHint: req.DestructiveHint && h.onRelay(u.String()), VendorPins: pins, DraftFixed: draft, VendorArgs: req.VendorArgs && h.onRelay(u.String())}, 0, ""
 }
 
 // discoveredTool is a remote tool as the connect form offers it: the
@@ -802,6 +842,9 @@ func (h *Handler) probe(ctx context.Context, url, credential, tool string) (*mcp
 			return &tools[i], ""
 		}
 	}
+	if len(tools) == 0 {
+		return nil, "the server has no tool named " + tool + ": it answered, and lists no tools"
+	}
 	names := make([]string, 0, len(tools))
 	for _, t := range tools {
 		names = append(names, t.Name)
@@ -928,6 +971,18 @@ func (h *Handler) relayApp(url, app string) string {
 	return ""
 }
 
+// relayAppName is the app's name for people, as one line, kept only for a tool
+// on a vendor relay's host, as its app is.
+func (h *Handler) relayAppName(url, name string) string {
+	if h.onRelay(url) {
+		return oneLine(name, maxAppName)
+	}
+	return ""
+}
+
+// maxAppName is the most runes of an app's name KIFF keeps.
+const maxAppName = 60
+
 // relayVendorTool is the tool's own name at its vendor, as one line, kept
 // only for a tool on a vendor relay's host: elsewhere the name KIFF calls and
 // a vendor name would be two free-text values, and a tool could call
@@ -937,6 +992,21 @@ func (h *Handler) relayVendorTool(url, name string) string {
 		return oneLine(name, 100)
 	}
 	return ""
+}
+
+// besideTest is h for one tool a planque's key connected at a test grant's address (gateway.SetTestGrants), read there as on a
+// relay this KIFF runs beside; else h as it is.
+func (h *Handler) besideTest(ctx context.Context, c caller, mode, address, audience string) *Handler {
+	grant := gateway.OnTestGrant(c.me.TenantID, mode, address, audience)
+	if grant == "" || !c.me.IsConnector() || c.me.CredentialID == "" {
+		return h
+	}
+	if h.Logger != nil {
+		h.Logger.InfoContext(ctx, "connections: a test planque's word", slog.String("tenant", c.me.TenantID), slog.String("grant", grant))
+	}
+	beside := *h
+	beside.RelayURLs = append(slices.Clone(h.RelayURLs), address)
+	return &beside
 }
 
 // onRelay says whether a tool's URL is on a vendor relay's host: only a

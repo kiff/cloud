@@ -30,4 +30,4 @@ KIFF and tafs are not for anyone under 16.
 
 ## 7. Where to complain
 
-You can complain to the Personal Data Protection Centre of Egypt.
+You can complain to the Personal Data Protection Centre of Egypt: pdpc.gov.eg.

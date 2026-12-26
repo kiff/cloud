@@ -32,6 +32,7 @@ import (
 	"maps"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"os"
 	"os/signal"
 	"slices"
@@ -92,12 +93,14 @@ import (
 	"github.com/kiff/cloud/api/internal/proofs"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/purchasenotice"
 	"github.com/kiff/cloud/api/internal/purchaserelease"
 	"github.com/kiff/cloud/api/internal/receipt"
 	"github.com/kiff/cloud/api/internal/region"
 	"github.com/kiff/cloud/api/internal/requestlog"
 	cloudruntime "github.com/kiff/cloud/api/internal/runtime"
 	"github.com/kiff/cloud/api/internal/settle"
+	"github.com/kiff/cloud/api/internal/starts"
 	"github.com/kiff/cloud/api/internal/stream"
 	"github.com/kiff/cloud/api/internal/support"
 	"github.com/kiff/cloud/api/internal/switches"
@@ -107,6 +110,11 @@ import (
 	"github.com/kiff/cloud/api/internal/usage"
 )
 
+// envPlanqueSecret is the secret planque signs its own requests with, the
+// gateway's KIFF_PLANQUE_EVENT_SECRET. Empty: planque is given no key here
+// (handlers.PlanqueKeyHandler), and an app hands it over.
+const envPlanqueSecret = "KIFF_PLANQUE_EVENT_SECRET"
+
 // Env-var names the binary reads. Centralized so the help banner
 // and the .env.example stay in sync.
 const (
@@ -115,6 +123,10 @@ const (
 	// permits, comma separated, such as https://planque.kiff.dev: each
 	// confirms a halt. Empty: none to confirm with.
 	envPlanqueURLs = "KIFF_PLANQUE_URLS"
+	// envCoachURL is where Coach's own tools are, on one of KIFF_CONTROL_HOSTS:
+	// a job's one yes offers them, and connects them there alone. Empty: no
+	// job's card offers them.
+	envCoachURL    = "KIFF_COACH_URL"
 	envDatabaseURL = "KIFF_DATABASE_URL"
 	envAuthProv    = "KIFF_AUTH_PROVIDER"
 	envClerkSecret = "CLERK_SECRET_KEY"
@@ -240,6 +252,12 @@ const (
 	// permit key's), and the published ones, kid:base64url(pub)[:revoked_at].
 	envPurchaseReceiptKey       = "KIFF_PURCHASE_RECEIPT_KEY"
 	envPurchaseReceiptPublished = "KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS"
+	// envCardPaysTenants names the test accounts for which KIFF pays what a
+	// Card decides by itself, and envCardPaysDay its own stop on that in a
+	// day (purchase.ReadCardPays). Unset: for none. In the live phase the
+	// API doesn't start with it.
+	envCardPaysTenants = "KIFF_CARD_PAYS_TENANTS"
+	envCardPaysDay     = "KIFF_CARD_PAYS_DAY"
 	// envIssuingWebhookSecret is the issuer's signing secret for its live
 	// authorization endpoint (set in its Issuing settings): it reads
 	// issuing_authorization.request only. Unset, the webhook isn't served.
@@ -418,6 +436,11 @@ const (
 	// planque's <base>/v1/accounts/{tenant}/kiff-deletion. Unset sends nothing.
 	envDeletionTafsURL    = "KIFF_DELETION_TAFS_URL"
 	envDeletionPlanqueURL = "KIFF_DELETION_PLANQUE_URL"
+
+	// A halt that a person lifted by their signature is told to tafs cloud,
+	// which holds a copy: the route the step
+	// goes to, https://<tafs cloud's API host>/v1/kiff-halt. Unset tells nobody.
+	envResumeTafsURL = "KIFF_RESUME_TAFS_URL"
 
 	// The keys the gateway's calls are verified with, "kid:base64url(pub),…"
 	// (gatewaysig): the one it signs with, and during a rotation the next or
@@ -624,6 +647,14 @@ func run() error {
 		}
 		haltStore = halts.NewPostgresStore(pool)
 	}
+	// The new tafs that wait for their person's Start.
+	startStore := starts.Checked(starts.NewMemoryStore(), agentDrafts)
+	if pool != nil {
+		if err := starts.ApplySchema(ctx, pool); err != nil {
+			return fmt.Errorf("apply agent_starts: %w", err)
+		}
+		startStore = starts.NewPostgresStore(pool, agentDrafts)
+	}
 	// The computers' asks to their phones (design/add-this-mac.md).
 	var askStore asks.Store = asks.NewMemoryStore()
 	if pool != nil {
@@ -644,6 +675,12 @@ func run() error {
 	// store's: a failure fails the boot, so a bad migration stops the rollout at
 	// its health check instead of serving live cards half wired. newRouter
 	// wires purchases only once it's applied.
+	if err := checkCoachURL(os.Getenv); err != nil {
+		return err
+	}
+	if _, err := cardPays(os.Getenv); err != nil {
+		return fmt.Errorf("%s: %w", envCardPaysTenants, err)
+	}
 	purchaseSchema, err := applyPurchaseSchema(ctx, pool, os.Getenv, purchase.ApplySchema)
 	if err != nil {
 		return err
@@ -705,6 +742,7 @@ func run() error {
 	}
 	kicks := newDeletionKicks()
 	startSweepExpired(ctx, pool, deletionReceivers(permitIssuer, logger), kicks, logger)
+	resumes := startTellResumes(ctx, pool, haltStore, permitIssuer, logger)
 
 	// Agent records. Same pattern: Postgres when there is a
 	// pool, in memory otherwise.
@@ -890,6 +928,15 @@ func run() error {
 			run = func(f func()) { onceAcross(ctx, pool, "kiff.session-ends", logger, f) }
 		}
 		go handlers.SweepSessionEnds(ctx, ends, alertDispatcher, time.Minute, run, logger)
+	}
+	// Somebody who came into an account that already had somebody is told to
+	// its app backend, which stops using what one person wrote for themselves.
+	if joins, ok := memberStore.(membership.Joins); ok && alertDispatcher != nil {
+		run := func(f func()) { f() }
+		if pool != nil {
+			run = func(f func()) { onceAcross(ctx, pool, "kiff.member-joins", logger, f) }
+		}
+		go handlers.SweepMemberJoins(ctx, joins, alertDispatcher, time.Minute, run, logger)
 	}
 	// Hand-offs nobody answered close as no_answer, their runtime is told,
 	// and every hand-off gets its receipts.
@@ -1400,6 +1447,37 @@ func run() error {
 		logger.Info("code sign-in: on")
 	}
 
+	// An account is told of each purchase its Card decided, once the bank
+	// said yes to it, and of each charge that comes after a purchase was
+	// over, whoever decided it. Where a Card pays by itself, this API must be
+	// able to tell.
+	alone, _ := cardPays(os.Getenv)
+	buys, tells := customerNotifier.(purchasenotice.Mailer)
+	tells = tells && ownerResolver != nil && purchaseSchema
+	if len(alone.Tenants) > 0 && purchaseSchema && !tells {
+		return fmt.Errorf("%s: an account has to be told what its Card buys, and this API sends no email", envCardPaysTenants)
+	}
+	if tells {
+		site := strings.TrimRight(os.Getenv(envAppBaseURL), "/")
+		if site == "" {
+			site = "https://app.kiff.dev"
+		}
+		told := &purchasenotice.Worker{Store: &purchase.Store{Pool: pool}, Mailer: buys, Recipients: ownerResolver, BaseURL: site, Logger: logger}
+		if tenantStore != nil {
+			told.Tenants = tenantStore
+		}
+		if agentStore != nil {
+			told.AgentName = func(ctx context.Context, tenant, agent string) string {
+				a, err := agentStore.Get(ctx, tenant, agent)
+				if err != nil {
+					return ""
+				}
+				return a.Name
+			}
+		}
+		go told.Run(ctx, 15*time.Second)
+	}
+
 	if warningStore, ok := mandateStore.(*mandate.PostgresStore); ok && attentionStore != nil {
 		worker := &cardwarnings.Worker{Store: warningStore, Attention: attentionStore,
 			Recipients: ownerResolver, Targets: alertStore, Sink: alert.NewHTTPSink(allowPrivateWebhooks),
@@ -1443,15 +1521,21 @@ func run() error {
 	// subscribers. In-process (single-binary deploy); see internal/stream.
 	broker := stream.NewBroker()
 
+	askHosts := asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
+		Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway)), Planque: strings.TrimSpace(os.Getenv(envAskHostPlanque))}
+	if missing := missingAskHosts(askHosts); len(missing) > 0 {
+		logger.Warn("settings missing: a computer can't ask its phone for what they serve", slog.Any("settings", missing))
+	}
 	handler := newRouter(routerDeps{
-		deletionKicks: kicks,
-		provider:      provider,
-		apiKeyStore:   apiKeyStore,
-		agentDrafts:   agentDrafts,
-		halts:         haltStore,
-		asks:          askStore,
-		askHosts: asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
-			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway)), Planque: strings.TrimSpace(os.Getenv(envAskHostPlanque))},
+		deletionKicks:            kicks,
+		provider:                 provider,
+		apiKeyStore:              apiKeyStore,
+		agentDrafts:              agentDrafts,
+		halts:                    haltStore,
+		resumed:                  resumes,
+		starts:                   startStore,
+		asks:                     askStore,
+		askHosts:                 askHosts,
 		payReports:               payReports,
 		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
@@ -1593,6 +1677,8 @@ type routerDeps struct {
 	// halts are the owner's halts, and planques the planques that confirm
 	// them.
 	halts    halts.Store
+	resumed  func() // told of each halt lifted (startTellResumes)
+	starts   starts.Store
 	planques halts.Confirmer
 	// asks are the computers' asks to their phones, and askHosts the hosts
 	// an ask may name (design/add-this-mac.md). Nil: no computer asks.
@@ -1784,6 +1870,11 @@ func newRouter(deps routerDeps) http.Handler {
 		// A dashboard deletion's receivers read the account's state with KIFF's own step for it.
 		if deps.tenantStore != nil {
 			mux.Handle("GET "+handlers.DeletionStepsPath, handlers.DeletionSteps{Tenants: deps.tenantStore, Iss: deps.permitIssuer.Iss,
+				Keys: append([]permit.PublicKey{deps.permitIssuer.Key.Public()}, deps.permitIssuer.Others...)})
+		}
+		// Told that a halt was lifted, tafs cloud reads where it stands with KIFF's own step for it.
+		if deps.halts != nil {
+			mux.Handle("GET "+handlers.ResumeStepsPath, handlers.ResumeSteps{Halts: deps.halts, Iss: deps.permitIssuer.Iss,
 				Keys: append([]permit.PublicKey{deps.permitIssuer.Key.Public()}, deps.permitIssuer.Others...)})
 		}
 	}
@@ -1996,19 +2087,34 @@ func newRouter(deps routerDeps) http.Handler {
 			verifier.WithAsks(deps.asks).WithSignedRequests(deps.signedRequests)
 		}
 		verifier.Register(authed)
+		// planque's first key for an account, at the first signature of a device of theirs.
+		if first, ok := deps.apiKeyStore.(auth.FirstConnectorStore); ok && members != nil && deps.tenantStore != nil {
+			(&handlers.PlanqueKeyHandler{Secret: os.Getenv(envPlanqueSecret), URLs: splitCSV(os.Getenv(envPlanqueURLs)), Devices: deps.deviceStore,
+				Members: members, Sessions: deps.devSessionStore, Keys: first, Record: memberSvc, Accounts: tenant.ErasingAccounts{Store: deps.tenantStore},
+				Made: deps.signedRequests, Restriction: keyRestriction, Logger: deps.logger}).RegisterPublic(mux)
+		}
 		sigs := handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger)
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})
 			// A computer's asks to its phone, and the phone's answers.
-			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool))
+			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool)).WithDrafts(deps.agentDrafts, deps.agentStore)
+			if deviceAuth != nil {
+				asksHandler.WithSignOut(deviceAuth.SignOutDevice)
+				deviceAuth.WithAsksOfThis(asksHandler.AsksOfThis)
+			}
 			asksHandler.Register(authed)
+			sigs.WithGoOn(asksHandler.GoOnChecked)
 		}
 		sigs.Register(authed)
 		// Coach's listed tools, connected with no new signature once the
 		// account's first consent gave Coach its tools: a grant for exactly
 		// the gateway's two writes, checked against the contract now.
 		if deps.domainSource != nil && deps.permitTargets != nil {
-			handlers.NewCoachGrantHandler(deps.signedRequests, deps.domainSource, deps.permitTargets).WithLogger(deps.logger).Register(authed)
+			grants := handlers.NewCoachGrantHandler(deps.signedRequests, deps.domainSource, deps.permitTargets).WithLogger(deps.logger)
+			if deps.agentDrafts != nil {
+				grants.WithSigned(handlers.CoachSigned(deps.agentDrafts), strings.TrimSpace(os.Getenv(envCoachURL)))
+			}
+			grants.Register(authed)
 		}
 		// The approval window (kiff/tafs#494): opened by the approval key,
 		// read and closed by the phone.
@@ -2017,7 +2123,7 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		// Connection profiles: KIFF's words, and the owner's approval of
 		// a profile, checked for the gateway (the connection-profiles design Appendix A).
-		handlers.NewProfilesHandler(deps.deviceStore, members).WithWindows(deps.devSessionStore, deps.windows).WithPasskeys(deps.passkeys).Register(authed)
+		handlers.NewProfilesHandler(deps.deviceStore, members).WithWindows(deps.devSessionStore, deps.windows).WithPasskeys(deps.passkeys).WithDrafts(deps.agentDrafts).Register(authed)
 	}
 	auth.NewWalletHandler(auth.NewWalletService(deps.walletNonceStore, deps.walletStore)).Register(authed)
 	// Live event stream (SSE): GET /v1/me/stream. Pushes decision/
@@ -2041,7 +2147,7 @@ func newRouter(deps routerDeps) http.Handler {
 			meOpts = append(meOpts, handlers.WithMeDevices(deps.deviceStore))
 		}
 		if available := purchaseAvailability(deps); available != nil {
-			meOpts = append(meOpts, handlers.WithMePurchases(available))
+			meOpts = append(meOpts, handlers.WithMePurchases(available), handlers.WithMeCardPays(cardPaysIn(os.Getenv)))
 			if deps.pool != nil {
 				// The captures the owner must see (card exceptions), as codes and facts for tafs cloud's Needs you.
 				meOpts = append(meOpts, handlers.WithMeCardExceptions((&purchase.Store{Pool: deps.pool}).OpenExceptions, ownUse))
@@ -2051,6 +2157,9 @@ func newRouter(deps routerDeps) http.Handler {
 		if rates := ratesStore(deps); rates != nil && sw != nil {
 			reader := &switches.Reader{Store: sw}
 			meOpts = append(meOpts, handlers.WithMeRate(rates, func(ctx context.Context) bool { return reader.On(ctx, switches.OpsDiscounts) }))
+		}
+		if deps.starts != nil {
+			meOpts = append(meOpts, handlers.WithMeStarts(deps.starts))
 		}
 		handlers.NewMeHandler(deps.tenantStore, meOpts...).Register(authed)
 		handlers.NewBillingPortalHandler(deps.tenantStore, deps.stripePortalClient, deps.appBaseURL, deps.logger).Register(authed)
@@ -2284,10 +2393,16 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.alertNotifier != nil {
 			propOpts = append(propOpts, handlers.WithProposalsAlerter(deps.alertNotifier))
 			// A held call's alert says whether it moves money, from its
-			// tool's owner-approved profile (alert.Hold.MoneyOut).
+			// tool's owner-approved profile (alert.Hold.MoneyOut), and what
+			// people call the tool (alert.Hold.Title).
 			if deps.pool != nil {
-				propOpts = append(propOpts, handlers.WithProposalsToolProfiles(tooloutcome.NewPostgres(deps.pool)))
+				propOpts = append(propOpts, handlers.WithProposalsToolProfiles(tooloutcome.NewPostgres(deps.pool)),
+					handlers.WithProposalsToolTitles(gatewayTitles(deps)))
 			}
+		}
+		// A change like one whose answer was lost waits until its person says what became of that one.
+		if deps.pool != nil {
+			propOpts = append(propOpts, handlers.WithProposalsLostCalls(tooloutcome.NewPostgres(deps.pool)))
 		}
 		// Live decision events → dashboard SSE (best-effort; nil-safe).
 		if deps.broker != nil {
@@ -2370,9 +2485,12 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		// A halted agent's calls are refused, and after a resume the ones
 		// asked before it.
+		if deps.starts != nil {
+			propOpts = append(propOpts, handlers.WithProposalsStarts(deps.starts))
+		}
 		if deps.halts != nil {
 			propOpts = append(propOpts, handlers.WithProposalsHalts(deps.halts))
-			haltsHandler := handlers.NewHaltsHandler(deps.halts, deps.planques, deps.receiptStore, deps.logger).WithWindows(deps.windows)
+			haltsHandler := handlers.NewHaltsHandler(deps.halts, deps.planques, deps.receiptStore, deps.logger).WithWindows(deps.windows).WithResumed(deps.resumed)
 			haltsHandler.Register(authed)
 			// "Report this payment": halts the payment's taf, through the same halt.
 			if calls := callsReader(deps.decisionsReader); calls != nil && deps.payReports != nil && deps.receiptStore != nil && deps.pool != nil {
@@ -2414,6 +2532,14 @@ func newRouter(deps routerDeps) http.Handler {
 			} else if why != "" {
 				deps.logger.Error("purchases: the issuing webhook isn't served", slog.String("why", why))
 			}
+			// What a Card decides by itself, for the accounts named: its Card
+			// is asked again before each step and when the bank asks.
+			pays, _ := cardPays(os.Getenv)
+			store.Ceiling = pays.Ceiling
+			if deps.mandateStore != nil {
+				store.Stands = &purchase.CardStands{Pays: func(tenant string) bool { return tenants.Allows(tenant) && pays.Tenants.Allows(tenant) },
+					Card: purchaseRules{deps.mandateStore}.InForce, Paused: store.PausedCard}
+			}
 			go sweepPurchases(store, purchaseReleases(deps), deps.logger)
 			receiptsFor(store, deps.logger).Register(authed, mux)
 			(&handlers.PurchaseMerchants{Store: store, Tenants: tenants}).Register(authed)
@@ -2422,7 +2548,7 @@ func newRouter(deps routerDeps) http.Handler {
 			// the gateway pulled from planque, judged against Stripe's
 			// money; unsettled past purchasePayWait, the owner is asked.
 			exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger, Tenants: tenants,
-				Paused: purchasesPaused}
+				Paused: purchasesPaused, ByCard: store.Stands.Check}
 			if deps.permitIssuer != nil {
 				// The case's card and pay permits, minted from the case.
 				exec.Permits = deps.permitIssuer
@@ -2442,6 +2568,9 @@ func newRouter(deps routerDeps) http.Handler {
 			if switchReader != nil {
 				propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
 			}
+		}
+		if deps.agentStore != nil {
+			propOpts = append(propOpts, handlers.WithProposalsAgents(deps.agentStore))
 		}
 		proposalsHandler = handlers.NewProposalsHandler(deps.tenantRuntime, propOpts...)
 		proposalsHandler.Register(authed)
@@ -2545,11 +2674,7 @@ func newRouter(deps routerDeps) http.Handler {
 		// The credits each run of a taf or of Coach used: kept from its
 		// runtime's report, read as the tasks are.
 		credits := handlers.NewCreditsHandler(deps.tenantStore, deps.meter, deps.logger).WithOwnUse(ownUse).WithCreditDays(deps.meter).
-			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).WithTiers(tiersOn).WithWebPrices(deps.soloPrices, deps.packPrices).WithSold(sold).
-			// App Review's and the store test accounts: Coach starts for them
-			// on no plan past the no-plan allowance.
-			WithReviewAccounts(append(strings.Split(os.Getenv(envAppleSandboxTenants), ","),
-				strings.Split(os.Getenv(envGoogleTestTenants), ",")...)...)
+			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).WithTiers(tiersOn).WithWebPrices(deps.soloPrices, deps.packPrices).WithSold(sold)
 		if deps.creditLedger != nil {
 			credits.WithCreditPacks(deps.creditLedger)
 			// Both ledgers say what an account bought: a pack sold once
@@ -2607,22 +2732,23 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesCardChangeNotice(members.NoticeCardChange),
 			handlers.WithMandatesToolOutcomes(toolOutcomes(deps)),
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
-			// KIFF_GUARD_ON_ACCEPT=on: KIFF adds its own safety ceiling to a
-			// drafted Card and strips a draft's own (2.4). Off by default,
-			// until every live guard is matched by KIFF's rules or kept.
-			handlers.WithGuardOnAccept(os.Getenv("KIFF_GUARD_ON_ACCEPT") == "on"),
 			// KIFF_TOTALS_FOR_ACTIONS=on: a Card total may count only some
 			// actions' calls. Off until every reader of Cards reads them.
 			handlers.WithTotalsForActions(os.Getenv("KIFF_TOTALS_FOR_ACTIONS") == "on"),
 			handlers.WithMandatesProofTestKeys(deps.proofTestKeys, deps.proofTestTenants),
 			handlers.WithMandatesPermitTargets(deps.permitTargets),
 			handlers.WithMandatesAlerts(deps.alertNotifier),
+			handlers.WithMandatesCoachTools(strings.TrimSpace(os.Getenv(envCoachURL)) != ""),
 			handlers.WithMandatesAgentDrafts(deps.agentDrafts, deps.apiKeyStore),
+			handlers.WithMandatesStarts(deps.starts),
+			handlers.WithMandatesRunGrants(runGrants),
 			mandatesClaimSeal(deps),
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),
 			mandatesAsks(deps),
+			handlers.WithMandatesSignedRequests(deps.signedRequests),
 			handlers.WithMandatesPurchaseCountry(purchaseAvailability(deps)),
+			handlers.WithMandatesCardPays(paysByCard(os.Getenv)),
 			handlers.WithMandatesSetupReads(setupReadDeps(deps, memberSvc)),
 			handlers.WithMandatesApprovalWindows(deps.devSessionStore, deps.windows),
 			handlers.WithMandatesApprovalPasskeys(deps.passkeys),
@@ -2635,6 +2761,7 @@ func newRouter(deps routerDeps) http.Handler {
 		// A purchase or a sealed fill is answered on the phone, never asked for.
 		if asksHandler != nil {
 			asksHandler.WithPhoneOnly(mandatesHandler)
+			mandatesHandler.AskingForVersions(asksHandler.AsksForVersions)
 		}
 		if builtMandates != nil {
 			builtMandates(mandatesHandler, asksHandler)
@@ -2651,6 +2778,7 @@ func newRouter(deps routerDeps) http.Handler {
 		handlers.WithAgentsSources(deps.mandateStore, deps.apiKeyStore, deps.guardStore),
 		handlers.WithAgentsAccess(deps.accessStore),
 		handlers.WithAgentsUnshare(accessHandler.RemoveAgentGrants),
+		handlers.WithAgentsStarts(deps.starts),
 		handlers.WithAgentsLogger(deps.logger),
 	).Register(authed)
 	accessHandler.Register(authed)
@@ -2788,6 +2916,9 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.asks != nil {
 		policy.WithAsks(asks.Closer{Store: deps.asks})
 	}
+	if asksHandler != nil {
+		policy.WithGoOn(asksHandler.GoOn)
+	}
 	// Mark: the route authed matches reaches the request log, through the
 	// middlewares that copy the request.
 	policed := policy.Wrap(requestlog.Mark(authed))
@@ -2796,8 +2927,8 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.tenantStore != nil {
 		policed = (&personlang.Recorder{Tenants: deps.tenantStore, Logger: deps.logger}).Wrap(policed)
 	}
-	mux.Handle("/v1/", mw.Wrap(policed))
-	mux.Handle("/v1", mw.Wrap(policed))
+	mux.Handle("/v1/", requestlog.Asked(authed, mw.Wrap(policed)))
+	mux.Handle("/v1", requestlog.Asked(authed, mw.Wrap(policed)))
 
 	return mux
 }
@@ -4489,6 +4620,57 @@ func startDeletionSteps(ctx context.Context, pool *pgxpool.Pool, receivers []ten
 	}()
 }
 
+// tellResumesEvery is how long after tafs cloud didn't take a resume's word
+// it's sent again.
+const tellResumesEvery = time.Minute
+
+// startTellResumes sends tafs cloud the word of each resume it's owed
+// (halts.TellOwed): when the function it returns is called, right after a
+// resume is stored, and every tellResumesEvery, on one API at a time. With no
+// address, or no permit key to sign with, nobody is told.
+func startTellResumes(ctx context.Context, pool *pgxpool.Pool, store halts.Store, issuer *permit.Issuer, logger *slog.Logger) func() {
+	url := strings.TrimSpace(os.Getenv(envResumeTafsURL))
+	if url == "" || pool == nil {
+		return nil
+	}
+	if issuer == nil {
+		logger.Warn("resumes: nobody is told without the permit key")
+		return nil
+	}
+	to := halts.TafsCloud{URL: url, Key: &issuer.Key, Iss: issuer.Iss}
+	kick := make(chan struct{}, 1)
+	go func() {
+		t := time.NewTicker(tellResumesEvery)
+		defer t.Stop()
+		for {
+			onceAcross(ctx, pool, "kiff.resumes", logger, func() {
+				if _, err := halts.TellOwed(ctx, store, to, time.Now().UTC(), func(h halts.Halt, err error) {
+					attrs := []any{slog.String("tenant", h.TenantID), slog.String("agent", h.AgentID)}
+					if err != nil {
+						logger.Error("resumes: tafs cloud didn't take one; it's sent again", append(attrs, slog.String("err", err.Error()))...)
+						return
+					}
+					logger.Info("resumes: told", attrs...)
+				}); err != nil {
+					logger.Error("resumes: failed", slog.String("err", err.Error()))
+				}
+			})
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+			case <-kick:
+			}
+		}
+	}()
+	return func() {
+		select {
+		case kick <- struct{}{}:
+		default: // one is on its way already
+		}
+	}
+}
+
 // startPrune prunes the accounts in envPruneTenants every hour, the first
 // time a minute after start. A malformed age stops the start; an account
 // that can't be pruned is logged and tried again next hour.
@@ -4753,6 +4935,11 @@ func sweepPurchases(store *purchase.Store, releases *purchaserelease.Sweep, logg
 		} else if n > 0 {
 			logger.Info("purchases: executions now unknown", slog.Int("cases", n))
 		}
+		if n, err := store.EndUnsent(ctx); err != nil {
+			logger.Error("purchases: end unsent", slog.String("err", err.Error()))
+		} else if n > 0 {
+			logger.Info("purchases: executions ended, their pay never sent", slog.Int("cases", n))
+		}
 		// Submitted pays still unsettled past purchasePayWait go to unknown:
 		// the owner is asked, even when no agent of the account calls again.
 		if moved, err := unsettled.Run(ctx); err != nil {
@@ -4828,7 +5015,12 @@ func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
 	if on, _ := purchasesOn(os.Getenv); !on || deps.pool == nil {
 		return func(*handlers.MandatesHandler) {}
 	}
-	return handlers.WithMandatesPurchaseHolds(&purchase.Store{Pool: deps.pool})
+	store := &purchase.Store{Pool: deps.pool}
+	return func(h *handlers.MandatesHandler) {
+		handlers.WithMandatesPurchaseHolds(store)(h)
+		handlers.WithMandatesAloneStops(store)(h)
+		handlers.WithMandatesChargeResumes(store)(h)
+	}
 }
 
 // purchasesOn says purchases are on: KIFF_PURCHASES=on, and, in the test
@@ -4844,6 +5036,16 @@ func purchasesOn(getenv func(string) string) (on bool, off string) {
 		return false, off
 	}
 	return true, ""
+}
+
+// cardPays is for which accounts KIFF pays what a Card decides, and its own
+// stop on it: none with purchases off.
+func cardPays(getenv func(string) string) (purchase.CardPays, error) {
+	pays, err := purchase.ReadCardPays(strings.TrimSpace(getenv(envPurchasesLive)) == "on", getenv(envCardPaysTenants), getenv(envCardPaysDay))
+	if on, _ := purchasesOn(getenv); !on {
+		return purchase.CardPays{}, err
+	}
+	return pays, err
 }
 
 // applyPurchaseSchema applies the purchase schema when purchases are on and
@@ -5001,8 +5203,45 @@ func receiptsFor(store *purchase.Store, logger *slog.Logger) *handlers.PurchaseR
 	return h
 }
 
+// paysByCard says for which accounts a Card that buys by itself may be
+// signed, and in which currency: those KIFF pays it for, and the one its own
+// stop for a day counts in. In another, every purchase would ask, whatever the
+// Card says.
+func paysByCard(getenv func(string) string) func(tenant, currency string) bool {
+	in := cardPaysIn(getenv)
+	return func(tenant, currency string) bool { return slices.Contains(in(tenant), currency) }
+}
+
+// cardPaysIn is the currencies in which an account's Card may buy by itself; none for most.
+func cardPaysIn(getenv func(string) string) func(tenant string) []string {
+	pays, err := cardPays(getenv)
+	live := strings.TrimSpace(getenv(envPurchasesLive)) == "on"
+	tenants, _ := purchase.Scope(live, getenv(envPurchaseTenants))
+	return func(tenant string) []string {
+		if err != nil || pays.Ceiling.Currency == "" || !tenants.Allows(tenant) || !pays.Tenants.Allows(tenant) {
+			return nil
+		}
+		return []string{pays.Ceiling.Currency}
+	}
+}
+
 // purchaseRules finds the Card a pay buys under, from the Cards in force.
 type purchaseRules struct{ store mandate.Store }
+
+// InForce is the Card of that id while it's in force, and its revision, as
+// PurchaseRule counts it.
+func (p purchaseRules) InForce(ctx context.Context, tenant, id string) (mandate.Mandate, int, bool, error) {
+	cards, err := p.store.List(ctx, tenant)
+	if err != nil {
+		return mandate.Mandate{}, 0, false, err
+	}
+	i := slices.IndexFunc(cards, func(m mandate.Mandate) bool { return m.ID == id && m.Active(time.Now()) })
+	if i < 0 {
+		return mandate.Mandate{}, 0, false, nil
+	}
+	revs, err := p.store.Revisions(ctx, tenant, id)
+	return cards[i], len(revs), err == nil, err
+}
 
 // PurchaseRule is the Card in force held by agent that grants action with a
 // purchase rule in currency, and its revision.
@@ -5091,4 +5330,21 @@ func draftAccountUnits(pool *pgxpool.Pool) handlers.AccountUnits {
 		return nil
 	}
 	return handlers.PostgresAccountUnits(pool)
+}
+
+// checkCoachURL refuses to start with an address for Coach's tools that isn't
+// on one of the platform's own control hosts: a yes to them couldn't be
+// carried out, since the gateway connects them nowhere else.
+func checkCoachURL(getenv func(string) string) error {
+	at := strings.TrimSpace(getenv(envCoachURL))
+	if at == "" {
+		return nil
+	}
+	u, err := url.Parse(at)
+	for _, raw := range strings.Split(getenv("KIFF_CONTROL_HOSTS"), ",") {
+		if host, herr := url.Parse(strings.TrimSpace(raw)); err == nil && herr == nil && u.Host != "" && u.Scheme == host.Scheme && strings.EqualFold(u.Host, host.Host) {
+			return nil
+		}
+	}
+	return fmt.Errorf("%s isn't on one of the platform's own control hosts (KIFF_CONTROL_HOSTS)", envCoachURL)
 }

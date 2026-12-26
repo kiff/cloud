@@ -81,8 +81,12 @@ func TestNewThresholdTakesPrecedenceOverNoRoomAndPreservesApprover(t *testing.T)
 	if len(e.PriorApprovals) != 1 {
 		t.Fatalf("retry duplicated consent: %+v", e.PriorApprovals)
 	}
-	if _, err := r.store.ApproveOnce(ctx, tenantID, d.ExceptionID, "bob", base); err != mandate.ErrCumulativeApproval {
-		t.Fatalf("approval waived total: %v", err)
+	// Bob sees both, the new threshold and the total, and his yes is to this call.
+	if _, err := r.store.ApproveOnce(ctx, tenantID, d.ExceptionID, "bob", base); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.decide("p", 150000); got.Outcome != mandate.OutcomeWithinLimit {
+		t.Fatalf("the call bob approved: %+v", got)
 	}
 }
 

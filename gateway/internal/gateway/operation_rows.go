@@ -3,6 +3,8 @@ package gateway
 import (
 	"encoding/json"
 	"net/url"
+	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -195,6 +197,25 @@ var schemaWalked = map[string]bool{
 	"uniqueItems": true, "minProperties": true, "maxProperties": true,
 	"nullable": true, "deprecated": true, "readOnly": true, "writeOnly": true,
 	"$schema": true, "$comment": true,
+	mcpHeader: true, // read by copiesItself
+}
+
+// mcpHeader is the Model Context Protocol's own keyword on a tool's argument (its specification, "Tools", x-mcp-header): the
+// client also sends that argument's value as the request header Mcp-Param-<the keyword's value>. It says where a value already
+// named is copied, so it lets nothing more be set.
+const mcpHeader = "x-mcp-header"
+
+var headerToken = regexp.MustCompile("^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
+
+// copiesItself says whether m's x-mcp-header, if it has one, is what the specification gives it: a header's name, on an argument
+// that is one text, whole number, or yes or no. Anything else under that name is a keyword nobody has read.
+func copiesItself(m map[string]any) bool {
+	v, has := m[mcpHeader]
+	if !has {
+		return true
+	}
+	name, _ := v.(string)
+	return headerToken.MatchString(name) && (m["type"] == "string" || m["type"] == "integer" || m["type"] == "boolean")
 }
 
 // schemaNames adds the argument every property a JSON schema names, at any
@@ -211,6 +232,9 @@ func schemaNames(v any, out map[string]bool) bool {
 		if !schemaWalked[k] {
 			return false
 		}
+	}
+	if !copiesItself(m) {
+		return false
 	}
 	props, hasProps := m["properties"].(map[string]any)
 	if m["properties"] != nil && !hasProps {
@@ -335,15 +359,24 @@ func sendsUnnamed(v any, settable map[string]bool) bool {
 // (STRIPE_LIST_INVOICES): the same call in the vendor's API, so the same
 // answer, a hosted invoice page with no sign-in included. The pinned tool
 // takes the twin's reviewed class and hands_out, so it asks on each call as
-// the twin does. It only ever raises: a twin is the worse of its class and
-// the rules', and a pinned operation with a twin has no reviewed read row.
+// the twin does. By itself it only raises: a twin is the worse of its class
+// and the rules', and a pinned operation with a twin has no reviewed read row.
+//
+// One that says which arguments make the call more than its twin's (HeldArgs)
+// is also as open as its twin: a look where somebody read that the twin only
+// looks (sameLook). One that says none only raises.
 type pinnedTwin struct {
 	Tool      string `json:"tool"`
 	Operation string `json:"operation"`
 	// Twin is the named tool of the same table whose answer the pinned
 	// operation's is.
 	Twin string `json:"twin"`
-	Why  string `json:"why"`
+	// HeldArgs are arguments the operation takes and the twin doesn't, each of
+	// which makes the call more than the twin's (Stripe's expand returns a linked
+	// object whole). A grant that fixes one or lets the agent set it isn't the
+	// twin's look, and nor is a call that sends one.
+	HeldArgs []string `json:"held_arguments"`
+	Why      string   `json:"why"`
 }
 
 // fault says what's wrong with the twin, given its table's rows, its drafts
@@ -369,6 +402,11 @@ func (w pinnedTwin) fault(rows, drafts map[string]tableTool, ops map[string]oper
 	}
 	if tt.handsOut == "" {
 		return "names a twin that hands out nothing: a twin row carries what the pinned read hands out"
+	}
+	for _, a := range w.HeldArgs {
+		if a == "" || a != argName(a) {
+			return "holds an argument that isn't a plain lower-case name"
+		}
 	}
 	return ""
 }
@@ -405,11 +443,29 @@ func twinEntry(app, tool, op string) (tableTool, bool) {
 	if tablesErr != nil || app == "" || tool == "" || foldedOperation(op) == "" {
 		return tableTool{}, false
 	}
-	twin, ok := twins[strings.ToLower(app)][twinKey(tool, op)]
+	w, ok := twins[strings.ToLower(app)][twinKey(tool, op)]
 	if !ok {
 		return tableTool{}, false
 	}
-	return tableEntry(app, twin)
+	return tableEntry(app, w.Twin)
+}
+
+// sameLook is the named tool whose look t's pinned operation is, or "". It
+// opens, so it asks more than twinEntry, which only raises:
+//   - the row says which arguments it holds, and names the operation exactly as
+//     t pins it, as a reviewed read row does;
+//   - t's settable arguments are known, and none of those is among them, nor
+//     does any object of its input take arguments it doesn't name.
+func sameLook(t ClassedTool) string {
+	tablesOnce.Do(loadTables)
+	if tablesErr != nil || t.Settable == nil || t.Settable["*"] {
+		return ""
+	}
+	w := twins[strings.ToLower(t.App)][twinKey(t.Name, t.Operation)]
+	if len(w.HeldArgs) == 0 || w.Operation != t.Operation || slices.ContainsFunc(w.HeldArgs, func(a string) bool { return t.Settable[a] }) {
+		return ""
+	}
+	return w.Twin
 }
 
 // twinUnsure says whether tool, which has pinned twins on app, is pinned to
@@ -478,6 +534,21 @@ func (d describerRow) fault() string {
 	return ""
 }
 
+// asks says whether a call sends the row's arguments and nothing else: each by its exact name (another spelling is another
+// argument to the vendor), and each a plain value, so nothing stands inside one.
+func (d describerRow) asks(callArgs map[string]any) bool {
+	for a, v := range callArgs {
+		if !slices.Contains(d.Arguments, a) {
+			return false
+		}
+		switch v.(type) {
+		case map[string]any, []any:
+			return false
+		}
+	}
+	return true
+}
+
 // describerEntry is the reviewed describing row for tool on app, matched
 // exactly: a renamed tool, or the same name on another app, has none.
 func describerEntry(app, tool string) (describerRow, bool) {
@@ -495,10 +566,15 @@ func describerEntry(app, tool string) (describerRow, bool) {
 //   - the row names t's tool exactly, on t's app;
 //   - planque marks the tool read-only, its vendor marks it neither
 //     destructive nor money, and it isn't on the control server;
-//   - the grant's settable arguments are known, every one is among the
-//     row's, and no object of its input takes arguments it doesn't name.
+//   - the grant's settable arguments are known, and every one it names is
+//     among the row's, beside the one KIFF sets itself on every call (Own).
+//
+// Its input needn't say that it takes no other: Stripe's own doesn't. What a
+// call sends is held to the row's instead (callClassMarkedBy,
+// describerRow.asks): one that sends any other is classed as if there were no
+// row.
 func reviewedDescriber(t ClassedTool) bool {
-	if !t.ReadOnly || t.Destructive || t.Money || t.Control || t.Settable == nil || t.Settable["*"] {
+	if !t.ReadOnly || t.Destructive || t.Money || t.Control || t.Settable == nil {
 		return false
 	}
 	d, ok := describerEntry(t.App, t.Name)
@@ -506,7 +582,7 @@ func reviewedDescriber(t ClassedTool) bool {
 		return false
 	}
 	for a := range t.Settable {
-		if !contains(d.Arguments, a) {
+		if a != "*" && a != t.Own && !contains(d.Arguments, a) {
 			return false
 		}
 	}

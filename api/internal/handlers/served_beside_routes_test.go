@@ -20,7 +20,7 @@ func TestBothRoutesServeACardInForceBesideTheOtherCards(t *testing.T) {
 	store := mandate.NewMemoryStore()
 	store.SetClock(func() time.Time { return now.Add(-time.Hour) })
 	h := NewMandatesHandler(store, nil, WithMandatesClock(func() time.Time { return now }),
-		WithMandatesToolTitles(classedTools{"payout": {Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", HandsOutRead: true}}))
+		WithMandatesToolTitles(classedTools{"payout": {Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", AmountUnit: "EUR", HandsOutRead: true}}))
 	mux := http.NewServeMux()
 	h.Register(mux)
 	within := []mandate.Opening{{Class: mandate.ClassMoney, Within: true}}

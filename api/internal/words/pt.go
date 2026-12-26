@@ -4,6 +4,7 @@ import "fmt"
 
 // Portuguese (você), European, in the glossary's terms.
 var pt = Words{
+	lang:         PT,
 	DecimalComma: true,
 
 	WindowNextApproval:     "A sua impressão digital ou rosto na próxima aprovação",
@@ -24,6 +25,8 @@ var pt = Words{
 	HappenedNotSure:       "Não tenho a certeza, ajude-me a verificar",
 	HappenedNotSureDetail: "O Coach consulta consigo o histórico do fornecedor. A pergunta fica consigo durante um dia.",
 	HappenedNoAfter:       "O Card recuperou a sua margem. Nada foi revertido no fornecedor: verifique lá se o pagamento chegou a ser feito e, se foi, diga ao Coach.",
+	HappenedAgain:         happenedAgainPT,
+	HappenedWaits:         happenedWaitsPT,
 	WhyLost: func(vendor string, read bool) string {
 		of := "do fornecedor"
 		if vendor != "" {
@@ -71,6 +74,7 @@ var pt = Words{
 		"mandate_unreadable_resource":      "O KIFF não conseguiu ler sobre o que incidia.",
 		"mandate_not_covered":              "Nenhuma Card cobre esta ferramenta.",
 		"mandate_category_closed":          "Está fechado no seu Card até o abrir.",
+		"mandate_recipient_unbound":        "O seu Card só o deixa sair sozinho para uma pessoa que lhe tenha escrito no período do seu Card, e o KIFF não conseguiu confirmá-lo aqui, por isso o seu Card recusou-o.",
 		"mandate_expired":                  "O seu Card expirou.",
 		"no_mandate_issued":                "Nenhuma Card cobre esta ferramenta.",
 		"amount_unit_mismatch":             "Era noutra moeda que não a do Card.",

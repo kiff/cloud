@@ -57,23 +57,26 @@ type Cards struct {
 	// person reads it under a Card. A group line is a category's name
 	// labelled with its group's words ("Money: asks you first"); the four
 	// groups and the seven categories are the apps' own words for them.
-	// CatClosed names every other change, send or share, under GroupCant.
+	// What a Card can't do is one sentence under GroupCant: LineClosedCantAll,
+	// "anything", where every line of a new taf's draft is a look, else
+	// LineClosedCant, "anything else".
 	// An unclear step reads LineUnclearAsks where a Card holds such calls,
 	// else LineUnclearCant. None of these carries a figure.
-	GroupGoesAhead  string
-	GroupAsksFirst  string
-	GroupHandsToYou string
-	GroupCant       string
-	CatRead         string
-	CatSearch       string
-	CatChange       string
-	CatSend         string
-	CatIdentity     string
-	CatDataOut      string
-	CatMoney        string
-	CatClosed       string
-	LineUnclearAsks string
-	LineUnclearCant string
+	GroupGoesAhead    string
+	GroupAsksFirst    string
+	GroupHandsToYou   string
+	GroupCant         string
+	CatRead           string
+	CatSearch         string
+	CatChange         string
+	CatSend           string
+	CatIdentity       string
+	CatDataOut        string
+	CatMoney          string
+	LineUnclearAsks   string
+	LineUnclearCant   string
+	LineClosedCant    string
+	LineClosedCantAll string
 	// A grant whose signed kind is below its tool's class says so on a line
 	// of its own, so the owner signs it in words: KindYouSaidUndoable for a
 	// write, KindYouSaidNoDelete for a delete lowered to irreversible,
@@ -102,17 +105,46 @@ type Cards struct {
 	WindowAmount map[string]string
 	WindowCount  map[string]string
 	ForEach      func(item string) string
-	// SafetyCeiling is the line of KIFF's own total on a Card whose other
-	// rules bind (a guard: n calls a calendar day), in place of a count's
-	// line: "KIFF's safety ceiling: 10,000 calls a day." It's KIFF's
-	// figure, never said as the owner's limit.
-	SafetyCeiling func(n int64) string
+	// KiffStopAsks and KiffStopRefused say KIFF's own safety stop on a Card
+	// that holds it (a guard), in words and with no figure: a stop the person
+	// never set is still said on the Card they sign
+	// (d-2026-12-05-send-words-shown), and no call count is shown
+	// (d-2026-12-09-owner-protect-job). It's a fixed number of calls a
+	// calendar day, not a measure of the taf's habits, so it says "a very
+	// large number of times in one day". Past it the Card's own answer
+	// applies: KiffStopAsks on a Card that comes home, KiffStopRefused on one
+	// that refuses.
+	KiffStopAsks    string
+	KiffStopRefused string
 	// AtMost says, on its own line after a count of all the Card's calls,
 	// the most money that count lets the Card move in its window, where a
 	// money grant caps each call: "so at most €50 in total a day". It takes
 	// that total as a sum's line writes it (the amount, then its window's
 	// WindowAmount words), so the window is never worded twice.
 	AtMost func(total string) string
+	// A taf's phone line, on the Card that claims its number: PhoneClaim says
+	// the number, its month in credits, that it goes on until it's given back,
+	// and that the one yes claims it once, its first month held and charged
+	// only when it's theirs. PhoneNotice is what callers must be told, whole,
+	// in its version cardwords.PhoneNoticeVersion. PhoneRelease says that
+	// giving the number back asks each time and can't be undone.
+	PhoneClaim   func(number, credits string) string
+	PhoneNotice  string
+	PhoneRelease func(number string) string
+	// PhoneClaimName and PhoneReleaseName are those two calls as a line names
+	// them ("Get a phone number: goes ahead").
+	PhoneClaimName string
+	// Suggested is a term, or a tool, that was the assistant's idea and not
+	// its owner's, on the line they read before they sign. The assistant is
+	// Coach, a name never translated.
+	Suggested func(term string) string
+	// Needed is a tool that the assistant chose and that what its owner asked for needs: the look that finds the payment to
+	// refund. In place of Suggested, which says that they can do without it.
+	Needed func(term string) string
+	// FromWords is a term whose figure its owner gave in words: quote is those words, as they typed them, between marks
+	// (SaidInWords).
+	FromWords        func(quote, term string) string
+	PhoneReleaseName string
 
 	// A held call's reason: which call it would be (Ordinal, "21st"),
 	// against a count ("20 calls a day: this would be the 21st"), or an
@@ -191,13 +223,29 @@ type Cards struct {
 	// shops are ShopKinds' words for the rule's categories, and a price
 	// rule's reasons PriceReasons', each list joined by ", "; a category or
 	// reason without words is refused when the draft is made.
-	BuysAsks        string
-	BuysWithin      string
-	PerPurchase     func(amount string) string
-	PerDayBuys      func(amount string) string
-	PurchasesAnHour func(n int64) string
-	PurchasesADay   func(n int64) string
-	AtShops         func(list string) string
+	BuysAsks    string
+	BuysWithin  string
+	PerPurchase func(amount string) string
+	PerDayBuys  func(amount string) string
+	// PerWeekBuys and PerMonthBuys are a rule's totals over its last 7 and 30 days.
+	PerWeekBuys  func(amount string) string
+	PerMonthBuys func(amount string) string
+	// BuysAloneUpTo is the mode of a rule that buys by itself up to a figure;
+	// PurchasePastAsks follows its last figure, in the place of
+	// PurchaseOverRefused, and PurchaseOverRefusedAt a ceiling its owner set.
+	BuysAloneUpTo func(amount string) string
+	// FillsInToBuy follows it where the Card also holds the shop's pages: what it does there by itself, and what still asks.
+	FillsInToBuy     string
+	PurchasePastAsks string
+	// PurchaseNewShop and PurchaseOwnStop are said of every rule that buys
+	// by itself: its first purchase at a shop asks, and so does one past
+	// KIFF's own stop for the day.
+	PurchaseNewShop       string
+	PurchaseOwnStop       string
+	PurchaseOverRefusedAt func(amount string) string
+	PurchasesAnHour       func(n int64) string
+	PurchasesADay         func(n int64) string
+	AtShops               func(list string) string
 	// DeliversOnlyTo is a purchase rule's delivery address, shown as typed.
 	DeliversOnlyTo func(address string) string
 	// OrdersFor is who a purchase rule's orders are in the name of, and

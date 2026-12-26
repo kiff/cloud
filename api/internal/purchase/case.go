@@ -16,6 +16,7 @@ import (
 
 	"golang.org/x/text/unicode/norm"
 
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/permit"
 )
 
@@ -152,7 +153,7 @@ type Grant struct {
 }
 
 var (
-	modes  = []string{"ask_each_time", "within_limits"}
+	modes  = []string{mandate.PurchaseAskEachTime, mandate.PurchaseWithinLimits, mandate.PurchaseAsksAbove}
 	routes = []string{"issued_card", "existing_method"}
 	paths  = []string{"token", "card_fill", "none"}
 	payers = []string{"account", "company"}
@@ -288,6 +289,7 @@ func oneOf(s string, list []string) bool {
 }
 
 // LimitsFrom is a Card's purchase rule as a decision checks it.
-func LimitsFrom(perPurchase, perDay int64, perHour, perDayCount int, categories []string) Limits {
-	return Limits{PerPurchase: perPurchase, PerDay: perDay, PerHourCount: perHour, PerDayCount: perDayCount, Categories: categories}
+func LimitsFrom(r mandate.PurchaseRule) Limits {
+	return Limits{PerPurchase: r.PerPurchase, PerDay: r.PerDay, PerWeek: r.PerWeek, PerMonth: r.PerMonth, PerHourCount: r.PerHour, PerDayCount: r.PerDayCount,
+		AloneUpTo: r.AloneUpTo, Categories: r.Categories}
 }

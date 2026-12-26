@@ -6,6 +6,29 @@
   "A write that answers a credential hands it out on every call too: it asks its owner each time (hands_out).",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Sentry's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "SENTRY_FETCH_ORGANIZATION_RELEASE_THRESHOLD_STATUSES",
+   "SENTRY_GET_SCIM_GROUP_BY_TEAM_ID",
+   "SENTRY_GET_TEAM_MEMBERS_BY_ID_OR_SLUG",
+   "SENTRY_LIST_A_PROJECTS_USER_FEEDBACK",
+   "SENTRY_LIST_ORGANIZATION_MEMBERS",
+   "SENTRY_LIST_ORGANIZATION_USER_TEAMS",
+   "SENTRY_LIST_PROJECT_USERS",
+   "SENTRY_LIST_SCIM_V2_ORGANIZATION_USERS",
+   "SENTRY_LIST_TEAMS_IN_ORGANIZATION",
+   "SENTRY_RETRIEVE_DATA_FORWARDERS_FOR_AN_ORGANIZATION",
+   "SENTRY_RETRIEVE_ORGANIZATION_MEMBER",
+   "SENTRY_RETRIEVE_PROJECT_MEMBERS_LIST",
+   "SENTRY_RETRIEVE_PROJECT_TEAMS",
+   "SENTRY_RETRIEVE_TEAM_INFO_VIA_ORGANIZATION_ID_OR_SLUG",
+   "SENTRY_RETRIEVE_TEAM_PROJECTS",
+   "SENTRY_RETRIEVE_USER_EMAIL_INFORMATION",
+   "SENTRY_RETRIEVE_USER_VIA_SCIM_API",
+   "SENTRY_VIEW_ORGANIZATION_NOTIFICATION_ACTIONS"
+  ]
+ },
  "tools": [
   {
    "name": "SENTRY_LIST_AN_ORGANIZATION_S_CLIENT_KEYS",

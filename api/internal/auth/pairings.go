@@ -66,6 +66,20 @@ const PairingMessage = "kiff.pair.v1"
 // expire.
 const MaxPairingAhead = 5 * time.Minute
 
+// ClaimAfterYes is how long a computer has to claim a pairing once KIFF took the phone's yes, where its code ends sooner: a
+// computer asks every few seconds, so a yes in a code's last ones was taken and never fetched.
+const ClaimAfterYes = time.Minute
+
+// ClaimableUntil is when a pairing can last be claimed: its code's end, or ClaimAfterYes past the yes where that's later. A
+// yes is taken only before the code's end, by KIFF's clock, so no code lives past it for anybody but the computer whose key
+// was approved.
+func (p Pairing) ClaimableUntil() time.Time {
+	if t := p.CreatedAt.Add(ClaimAfterYes); t.After(p.Expires) {
+		return t
+	}
+	return p.Expires
+}
+
 var (
 	ErrPairingNotFound = errors.New("auth: no such pairing")
 	ErrPairingUsed     = errors.New("auth: this pairing's nonce was already approved")
@@ -122,10 +136,6 @@ type PairingStore interface {
 	// RefusalByNonce returns the refusal kept for this nonce hash that hasn't
 	// expired at now. ErrPairingNotRefused when there's none.
 	RefusalByNonce(ctx context.Context, nonceHash []byte, now time.Time) (PairingRefusal, error)
-	// ApproverOf is the device whose approval paired the computer with
-	// publicKey on tenant: the newest claimed pairing's approved_by.
-	// ErrPairingNotFound when there's none.
-	ApproverOf(ctx context.Context, tenant string, publicKey []byte) (string, error)
 	// ByID returns the pairing with this id. ErrPairingNotFound when there's
 	// none.
 	ByID(ctx context.Context, id string) (Pairing, error)
@@ -282,27 +292,6 @@ func (s *MemoryPairingStore) ByNonce(_ context.Context, nonceHash []byte) (Pairi
 	return Pairing{}, ErrPairingNotFound
 }
 
-// ApproverOf returns the device whose approval paired the computer with
-// publicKey on tenant: the newest claimed pairing's approved_by.
-// ErrPairingNotFound when there's none.
-func (s *MemoryPairingStore) ApproverOf(_ context.Context, tenant string, publicKey []byte) (string, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	var best *Pairing
-	for _, p := range s.byID {
-		if p.Tenant != tenant || p.ClaimedAt == nil || len(publicKey) == 0 || !bytes.Equal(p.PublicKey, publicKey) {
-			continue
-		}
-		if best == nil || p.ClaimedAt.After(*best.ClaimedAt) {
-			best = &p
-		}
-	}
-	if best == nil {
-		return "", ErrPairingNotFound
-	}
-	return best.ApprovedBy, nil
-}
-
 func (s *MemoryPairingStore) ByID(_ context.Context, id string) (Pairing, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -385,7 +374,7 @@ func (s *MemoryPairingStore) DropUnclaimedBy(_ context.Context, deviceID string)
 }
 
 // PairingKeptAfterExpiry is how long an unclaimed pairing is kept once its exp has passed. Nothing reads
-// it then: it can't be claimed (expired_token), and its QR can't be approved again, since the
+// it past ClaimableUntil: it can't be claimed (expired_token), and its QR can't be approved again, since the
 // approval's signed exp is checked. The day is a margin for a claim in flight. A claimed pairing is
 // kept, since it is KIFF's only record of which phone let that computer in (approved_by); account
 // erasure deletes it with the rest.

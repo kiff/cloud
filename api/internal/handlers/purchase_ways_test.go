@@ -20,7 +20,7 @@ import (
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
-// A pay through the hosted browser is a card made just for this order, on
+// A pay through the hosted browser is a payment card made just for this order, on
 // the shop's page: it opens only under a Card whose ways name that way. A
 // Card that names none, or only others, holds the purchase for the owner's
 // way, with the ways that fit, and makes no case and no card: never a step
@@ -34,7 +34,7 @@ func TestAPayTakesOnlyAWayTheCardAllows(t *testing.T) {
 		Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`)}
 	open := func(ways ...string) (*openedCase, proposalResponse, bool, *fakeOpener) {
 		rule := &mandate.PurchaseRule{Ways: ways, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3,
-			PerDayCount: 5, Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+			PerDayCount: 5, Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}
 		f := &fakeOpener{rows: map[string]purchase.Row{}}
 		h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
 			purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}

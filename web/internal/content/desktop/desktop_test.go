@@ -216,7 +216,7 @@ func TestStartReadsNowAndAgain(t *testing.T) {
 	g, srv := newGitHub(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	src := &Source{API: srv.URL, Every: 20 * time.Millisecond}
+	src := &Source{API: srv.URL, GitHub: srv.URL, Every: 20 * time.Millisecond}
 	src.Start(ctx)
 	if n := g.reads.Load(); n != int32(len(Channels)) {
 		t.Fatalf("%d reads at start, want %d", n, len(Channels))

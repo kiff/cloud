@@ -118,6 +118,31 @@ func TestATrialListsItsDraftsTools(t *testing.T) {
 	}
 }
 
+// Invariant: a taf is listed the tools that keep its own list with no Card, and no other agent is
+// Category: authority
+// Attack: an agent of the account's own is offered them, or a person's own server gets a taf to call it as an item tool
+// Refused: neither is listed; the taf's tool says nothing of a Card
+func TestATafIsListedItsOwnListWithNoCard(t *testing.T) {
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
+	gateway.SetControlHosts([]string{"https://control.example/mcp"})
+	item := func(name, url string) gateway.Tool {
+		return gateway.Tool{Name: name, Description: "Keep an item", InputSchema: json.RawMessage(`{"type":"object"}`), UpstreamURL: url, UpstreamTool: "create_item", Control: true}
+	}
+	r := newRig(t)
+	r.gw.Catalog = catalog{refundTool, item("create_item_q1", "https://control.example/mcp"), item("create_item_mine", "https://mine.example/mcp")}
+	for _, taf := range []bool{true, false} {
+		card := cardFor("issue_refund")
+		card.OwnList = taf
+		r.api.mu.Lock()
+		r.api.trialCards = map[string]kiffapi.AgentCard{"live": card}
+		r.api.mu.Unlock()
+		got := r.listed(t, "agent-key", "live")
+		if slices.Contains(got, "create_item_q1") != taf || slices.Contains(got, "create_item_mine") || !slices.Contains(got, "issue_refund") {
+			t.Errorf("a taf %v is listed %v", taf, got)
+		}
+	}
+}
+
 // Setup's and a tool-less agent's keys are listed as before: a Card's tools
 // only, and KIFF's own without one.
 func TestKeysWithoutTheRoleAreListedAsBefore(t *testing.T) {

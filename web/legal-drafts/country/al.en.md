@@ -28,4 +28,4 @@ Privacy contact: the managing director, Kiff Agents OÜ, privacy@kiff.dev.
 
 ## 6. Where to complain
 
-You can complain to the Information and Data Protection Commissioner of Albania (Komisioneri për të Drejtën e Informimit dhe Mbrojtjen e të Dhënave Personale).
+You can complain to the Information and Data Protection Commissioner of Albania (Komisioneri për të Drejtën e Informimit dhe Mbrojtjen e të Dhënave Personale): idp.al.

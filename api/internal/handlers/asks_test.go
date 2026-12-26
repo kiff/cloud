@@ -19,10 +19,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/profile"
 )
@@ -69,6 +71,7 @@ type askRig struct {
 	store    *asks.MemoryStore
 	devices  *auth.MemoryDeviceStore
 	sess     *auth.MemoryDeveloperSessionStore
+	drafts   *agentdrafts.MemoryStore
 	pairings *auth.MemoryPairingStore
 	notes    *askNotes
 	now      time.Time
@@ -94,6 +97,7 @@ func newAskRig(t *testing.T) *askRig {
 		ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: askPhone}); err != nil {
 		t.Fatal(err)
 	}
+	r.signIn(askPhone)
 	// The Mac was paired by the phone's approval: the phone it asks.
 	r.pairings = auth.NewMemoryPairingStore()
 	claimed := r.now.Add(-24 * time.Hour)
@@ -101,16 +105,39 @@ func newAskRig(t *testing.T) *askRig {
 		ApprovedBy: askPhone, PublicKey: macKey, NonceHash: []byte("mac"), Expires: claimed.Add(time.Minute), CreatedAt: claimed, ClaimedAt: &claimed}); err != nil {
 		t.Fatal(err)
 	}
-	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithClock(func() time.Time { return r.now })
+	// The draft the asks confirm, waiting at v1.
+	r.drafts = agentdrafts.NewMemoryStore()
+	r.draft("drf_1", askTenant)
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithDrafts(r.drafts, nil).WithClock(func() time.Time { return r.now })
 	r.mux = http.NewServeMux()
 	h.Register(r.mux)
 	return r
 }
 
+// signIn gives the person's device a session that hasn't ended.
+func (r *askRig) signIn(device string) {
+	r.t.Helper()
+	var hash [32]byte
+	copy(hash[:], "in/"+device)
+	if err := r.sess.Insert(context.Background(), auth.DeveloperSession{ID: "ds_in_" + device, Subject: askSubject, Tenant: askTenant, TokenHash: hash,
+		CreatedAt: r.now, ExpiresAt: r.now.Add(90 * 24 * time.Hour), DeviceID: device, ApprovalMode: auth.ApprovalModeKey}); err != nil {
+		r.t.Fatal(err)
+	}
+}
+
+// draft keeps a draft that waits, at v1.
+func (r *askRig) draft(id, tenant string) {
+	r.t.Helper()
+	if err := r.drafts.Create(context.Background(), agentdrafts.D{ID: id, TenantID: tenant, AgentID: "agt_digest", Cards: json.RawMessage(`[]`),
+		Version: "v1", Status: agentdrafts.Draft, CreatedAt: r.now, ExpiresAt: r.now.Add(agentdrafts.DefaultTTL)}); err != nil {
+		r.t.Fatal(err)
+	}
+}
+
 // mac is the computer's session in phone mode, approving through the phone.
 func mac() auth.Identity {
-	return auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: askMac, DeviceName: "Ana's Mac", DeviceKey: []byte{2},
-		ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: askPhone}
+	return auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: askMac, DeviceSessionID: "ds_mac", DeviceName: "Ana's Mac", DeviceKey: []byte{2},
+		ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: askPhone, MemberRole: membership.RoleAdmin}
 }
 
 // phone is the person's phone with its approval key.
@@ -142,7 +169,7 @@ func (r *askRig) do(id *auth.Identity, key, method, path string, body any) (int,
 }
 
 func confirmAsk() map[string]any {
-	return map[string]any{"method": "POST", "url": "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", "body": `{"ok":true}`}
+	return map[string]any{"method": "POST", "url": "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", "body": `{"version":"v1"}`}
 }
 
 // The computer asks; its phone, told once, reads the request with the
@@ -173,7 +200,7 @@ func TestAComputerInPhoneModeAsksAndItsPhoneReadsIt(t *testing.T) {
 		t.Fatalf("the phone's asks: %d %v", st, list)
 	}
 	one := items[0].(map[string]any)
-	if one["computer_name"] != "Ana's Mac" || one["url"] != "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm" || one["body"] != `{"ok":true}` || one["method"] != "POST" {
+	if one["computer_name"] != "Ana's Mac" || one["url"] != "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm" || one["body"] != `{"version":"v1"}` || one["method"] != "POST" {
 		t.Errorf("the phone reads: %v", one)
 	}
 	if st, got := r.do(&p, "", "GET", "/v1/me/asks/"+id, nil); st != 200 || got["url"] == nil {
@@ -220,23 +247,30 @@ func TestOnlyAComputerInPhoneModeAsks(t *testing.T) {
 }
 
 // Nothing that adds a device, releases data or deletes an account is asked
-// for, nor anything on another host.
+// for, nor anything on another host. The refusal says how an act of ours is done, and never that it can be asked for.
 func TestAnAskForAnythingElseIsNotAskable(t *testing.T) {
 	r := newAskRig(t)
 	m := mac()
-	for _, u := range []struct{ method, url string }{
-		{"POST", "https://api.kiff.test/v1/me/pairings"},
-		{"POST", "https://tafs.kiff.test/v1/me/data-export"},
-		{"POST", "https://tafs.kiff.test/v1/account/delete"},
-		{"DELETE", "https://api.kiff.test/v1/me/devices/dev_phone"},
-		{"POST", "https://api.kiff.test/v1/me/devices/dev_mac/lift-ask-pause"},
-		{"POST", "https://evil.example/v1/me/agent-drafts/drf_1/confirm"},
-		{"POST", "http://api.kiff.test/v1/me/agent-drafts/drf_1/confirm"},
-		{"post", "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm"},
+	for _, u := range []struct{ method, url, goOn string }{
+		{"POST", "https://api.kiff.test/v1/me/pairings", auth.GoOnOnPhone},
+		{"POST", "https://tafs.kiff.test/v1/me/data-export", auth.GoOnOnPhone},
+		{"POST", "https://tafs.kiff.test/v1/account/delete", auth.GoOnOnPhone},
+		{"DELETE", "https://api.kiff.test/v1/me/devices/dev_phone", auth.GoOnOnPhone},
+		{"POST", "https://api.kiff.test/v1/me/devices/dev_mac/lift-ask-pause", auth.GoOnOnPhone},
+		{"POST", "https://api.kiff.test/v1/me/agents/agt_1/archive", auth.GoOnSign},
+		{"GET", "https://api.kiff.test/v1/me/nothing", ""},
+		// tafs cloud's: one that waits for the phone's app to draw it, and one that no line here names, a door's key.
+		{"DELETE", "https://tafs.kiff.test/v1/tafs/taf_1", auth.GoOnNotYet},
+		{"POST", "https://tafs.kiff.test/v1/tafs/taf_1/doors/d1/keys", auth.GoOnOnPhone},
+		// One that waits for the phone's app to draw it, asked for in small letters: asking was refused, so no word.
+		{"post", "https://api.kiff.test/v1/resume", ""},
+		{"POST", "https://evil.example/v1/me/agent-drafts/drf_1/confirm", ""},
+		{"POST", "http://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", ""},
+		{"post", "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", ""},
 	} {
 		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": u.method, "url": u.url, "body": "{}"})
-		if st != http.StatusBadRequest || out["error"] != "not_askable" {
-			t.Errorf("%s %s: %d %v", u.method, u.url, st, out)
+		if st != http.StatusBadRequest || out["error"] != "not_askable" || (u.goOn == "") != (out["go_on"] == nil) || u.goOn != "" && out["go_on"] != u.goOn {
+			t.Errorf("%s %s: %d %v, want go_on %q", u.method, u.url, st, out, u.goOn)
 		}
 	}
 	if st, _ := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://tafs.kiff.test/v1/tafs/taf_1/versions/3/live", "body": "{}"}); st != http.StatusCreated {
@@ -375,7 +409,7 @@ func TestThePhoneSendingTheAskedKIFFRequestClosesTheAsk(t *testing.T) {
 	device, approval := newPhoneRig(t), newPhoneRig(t)
 	phone := device.on(owner())
 	phone.DeviceID, phone.ApprovalKey, phone.ApprovalMode = askPhone, approval.der, auth.ApprovalModeKey
-	const path, body = "/v1/me/agent-drafts/drf_1/confirm", `{"ok":true}`
+	const path, body = "/v1/me/agent-drafts/drf_1/confirm", `{"version":"v1"}`
 	now := time.Now().UTC()
 	if err := store.Open(context.Background(), asks.Ask{ID: "ask_1", Tenant: phone.Tenant, Subject: phone.Subject, Computer: askMac,
 		Phone: askPhone, Service: asks.ServiceKIFF, Method: http.MethodPost, Host: askHosts.KIFF, Path: path, Body: []byte(body),
@@ -399,7 +433,7 @@ func TestThePhoneSendingTheAskedKIFFRequestClosesTheAsk(t *testing.T) {
 		}
 		return a.Status
 	}
-	if rr := send(`{"ok":false}`, "ask_1"); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedChanged || status() != asks.StatusOpen {
+	if rr := send(`{"ok":false}`, "ask_1"); rr.Code != http.StatusConflict || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedOther || status() != asks.StatusOpen {
 		t.Fatalf("another body: %d %q, ask %s", rr.Code, rr.Header().Get(auth.AskStatusHeader), status())
 	}
 	if rr := send(body, "ask_nope"); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedNone || status() != asks.StatusOpen {
@@ -411,8 +445,8 @@ func TestThePhoneSendingTheAskedKIFFRequestClosesTheAsk(t *testing.T) {
 	if rr := send(body, ""); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != "" {
 		t.Errorf("no ask named: %d %q", rr.Code, rr.Header().Get(auth.AskStatusHeader))
 	}
-	if reached != 4 {
-		t.Errorf("the requests ran %d times, want 4: an ask never stops one", reached)
+	if reached != 3 {
+		t.Errorf("the requests ran %d times, want 3: only another request than its open ask is stopped", reached)
 	}
 }
 
@@ -429,7 +463,7 @@ func TestAComputerInPhoneModeSigningAnApprovalItselfIsViewOnly(t *testing.T) {
 	computer := newPhoneRig(t)
 	m := computer.on(owner())
 	m.DeviceID, m.ApprovalMode, m.ApprovesThrough = askMac, auth.ApprovalModePhone, askPhone
-	const path, body = "/v1/me/agent-drafts/drf_1/confirm", `{"ok":true}`
+	const path, body = "/v1/me/agent-drafts/drf_1/confirm", `{"version":"v1"}`
 	rr := serve(policed, m, http.MethodPost, path, body, map[string]string{auth.DeviceSignatureHeader: computer.signedRequest(m.Tenant, http.MethodPost, path, body, time.Now())})
 	if rr.Code != http.StatusForbidden || !strings.Contains(rr.Body.String(), "view_only") || reached != 0 {
 		t.Fatalf("the computer's own signature: %d %s (reached %d)", rr.Code, rr.Body.String(), reached)
@@ -453,7 +487,7 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		{ID: "exc_done", TenantID: askTenant, ProposalID: "prp_done", Status: mandate.ExceptionApproved, Breaches: once, ExpiresAt: &later},
 		{ID: "exc_past", TenantID: askTenant, ProposalID: "prp_past", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &before},
 		{ID: "exc_day", TenantID: askTenant, ProposalID: "prp_day", Status: mandate.ExceptionHeld, ExpiresAt: &later,
-			Breaches: []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 5, Used: 5, Draw: 1}}},
+			Breaches: []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 5, Used: 5, Draw: 1, Origin: mandate.OriginGuard}}},
 		// Holds only the phone answers, over what it drew: a purchase, a sealed fill, and Coach's install.
 		{ID: "exc_purchase", TenantID: askTenant, ProposalID: "prp_purchase", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
 		{ID: "exc_sealed", TenantID: askTenant, ProposalID: "prp_sealed", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
@@ -474,7 +508,7 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		}
 		return false, nil
 	})
-	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithHolds(holds).WithPhoneOnly(only).WithClock(func() time.Time { return r.now })
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithDrafts(r.drafts, nil).WithHolds(holds).WithPhoneOnly(only).WithClock(func() time.Time { return r.now })
 	r.mux = http.NewServeMux()
 	h.Register(r.mux)
 	m := mac()
@@ -486,19 +520,54 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		{"another account's hold", "exc_theirs", ""},
 		{"a hold already answered", "exc_done", ""},
 		{"a hold past its time", "exc_past", ""},
-		{"a hold past a day's total", "exc_day", ""},
+		{"a hold at KIFF's own ceiling", "exc_day", ""},
 		{"a hold KIFF doesn't have", "exc_none", ""},
 		{"a body of {}", "exc_ok", "{}"},
 		{"a body of null", "exc_ok", "null"},
 		{"a body of whitespace", "exc_ok", " \n"},
 		{"a purchase", "exc_purchase", ""},
 		{"a sealed fill", "exc_sealed", ""},
-		{"Coach's install", "exc_install", ""},
+		{"a held version, the phone not saying it draws one", "exc_install", ""},
 		{"a hold KIFF can't check", "exc_unread", ""},
 	} {
 		if st, out := ask(c.id, c.body); st != http.StatusBadRequest || out["error"] != "not_askable" {
 			t.Errorf("%s: %d %v; want not_askable", c.name, st, out)
 		}
+	}
+	// A held version is asked only of a phone whose app says it draws one, on its latest read of its asks.
+	p := phone()
+	served := func() bool { return h.AsksForVersions(context.Background(), m) }
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=held_version", nil)
+	if !served() {
+		t.Error("a phone that draws a held version isn't served as one to ask")
+	}
+	other := m
+	other.Tenant = "acct_other"
+	if h.AsksForVersions(context.Background(), other) || h.AsksForVersions(context.Background(), p) {
+		t.Error("another account's session, or a phone, is served a phone to ask")
+	}
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=who_asks", nil)
+	if st, out := ask("exc_install", ""); st != http.StatusBadRequest || served() {
+		t.Errorf("a phone put back to an older app: %d %v", st, out)
+	}
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=who_asks&says=held_version", nil)
+	if d, _ := r.devices.Get(context.Background(), askPhone); !d.SaysWhoAsks || !d.DrawsVersions {
+		t.Errorf("a phone that says both: %+v", d)
+	}
+	// Only a computer asks, though this phone would do for its person's own session.
+	own := p
+	own.DeviceSessionID = "ds_own"
+	if err := r.sess.Insert(context.Background(), auth.DeveloperSession{ID: "ds_own", Subject: askSubject, Tenant: askTenant, TokenHash: [32]byte{0x4f, 0x77, 0x6e}, CreatedAt: r.now,
+		ExpiresAt: r.now.Add(time.Hour), DeviceID: askPhone, ApprovalMode: auth.ApprovalModeKey}); err != nil {
+		t.Fatal(err)
+	}
+	if h.AsksForVersions(context.Background(), own) {
+		t.Error("a phone is served a phone to ask")
+	}
+	if st, out := ask("exc_install", ""); st != http.StatusCreated {
+		t.Fatalf("a held version: %d %v", st, out)
+	} else if st, _ := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+out["id"].(string)+"/cancel", nil); st >= 300 {
+		t.Fatalf("its cancel: %d", st)
 	}
 	if st, out := ask("exc_ok", ""); st != http.StatusCreated {
 		t.Fatalf("a held call of the account, no body: %d %v", st, out)
@@ -506,7 +575,7 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 
 	// A hold reader that answers another account's hold (the store filters by account today): never taken.
 	cross := newAskRig(t)
-	ch := NewAsksHandler(cross.store, askHosts, cross.devices, cross.notes).WithSessions(cross.sess).WithPairings(cross.pairings).
+	ch := NewAsksHandler(cross.store, askHosts, cross.devices, cross.notes).WithSessions(cross.sess).WithPairings(cross.pairings).WithDrafts(cross.drafts, nil).
 		WithHolds(anyAccountHolds{mandate.Exception{ID: "exc_x", TenantID: "acct_other", ProposalID: "prp_x", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later}}).
 		WithPhoneOnly(only).WithClock(func() time.Time { return cross.now })
 	cross.mux = http.NewServeMux()
@@ -519,7 +588,7 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 
 	// With no way to tell a hold only the phone answers, an approve-once ask is never taken.
 	blind := newAskRig(t)
-	bh := NewAsksHandler(blind.store, askHosts, blind.devices, blind.notes).WithSessions(blind.sess).WithPairings(blind.pairings).WithHolds(holds).WithClock(func() time.Time { return blind.now })
+	bh := NewAsksHandler(blind.store, askHosts, blind.devices, blind.notes).WithSessions(blind.sess).WithPairings(blind.pairings).WithDrafts(blind.drafts, nil).WithHolds(holds).WithClock(func() time.Time { return blind.now })
 	blind.mux = http.NewServeMux()
 	bh.Register(blind.mux)
 	bl := mac()
@@ -582,12 +651,12 @@ func TestAComputerAsksThePhoneThatPairedIt(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(pairings).WithClock(func() time.Time { return r.now })
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(pairings).WithDrafts(r.drafts, nil).WithClock(func() time.Time { return r.now })
 	r.mux = http.NewServeMux()
 	h.Register(r.mux)
 	computer := func(id, name string) auth.Identity {
 		return auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: id, DeviceName: name, DeviceKey: keys[id],
-			ApprovalKey: []byte{4}, ApprovalMode: auth.ApprovalModeKey}
+			ApprovalKey: []byte{4}, ApprovalMode: auth.ApprovalModeKey, MemberRole: membership.RoleAdmin}
 	}
 	for _, c := range []struct{ name, id string }{
 		{"paired by another computer", "dev_pc2"},

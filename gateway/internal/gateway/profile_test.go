@@ -21,7 +21,7 @@ func TestAHeldCallIsNotSentUnderAnotherProfile(t *testing.T) {
 	}
 	under(&one)
 	for _, op := range []string{"op-kept", "op-moved"} {
-		if got := r.call(t, "agent-key", amount(5000, op)); !strings.Contains(got.text, "Waiting") {
+		if got := r.call(t, "agent-key", apart(5000, op)); !strings.Contains(got.text, "Waiting") {
 			t.Fatalf("%s held: %+v", op, got)
 		}
 	}
@@ -30,11 +30,11 @@ func TestAHeldCallIsNotSentUnderAnotherProfile(t *testing.T) {
 		t.Fatalf("calls recorded under revision 1: %d %v", n, err)
 	}
 	r.api.approveAll()
-	if got := r.call(t, "agent-key", amount(5000, "op-kept")); got.isError || r.tool.count() != 1 {
+	if got := r.call(t, "agent-key", apart(5000, "op-kept")); got.isError || r.tool.count() != 1 {
 		t.Fatalf("approved under the same profile: %+v, sent %d", got, r.tool.count())
 	}
 	under(&two)
-	got := r.call(t, "agent-key", amount(5000, "op-moved"))
+	got := r.call(t, "agent-key", apart(5000, "op-moved"))
 	if !got.isError || !strings.Contains(got.text, "profile changed") || r.tool.count() != 1 {
 		t.Fatalf("approved, then the profile moved: %+v, sent %d", got, r.tool.count())
 	}
@@ -42,7 +42,7 @@ func TestAHeldCallIsNotSentUnderAnotherProfile(t *testing.T) {
 		t.Fatalf("reasons: %v", got.call["reasons"])
 	}
 	// Asked again, it stays unsent: the refusal is recorded.
-	if got := r.call(t, "agent-key", amount(5000, "op-moved")); !strings.Contains(got.text, "profile changed") || r.tool.count() != 1 {
+	if got := r.call(t, "agent-key", apart(5000, "op-moved")); !strings.Contains(got.text, "profile changed") || r.tool.count() != 1 {
 		t.Fatalf("retried: %+v, sent %d", got, r.tool.count())
 	}
 }

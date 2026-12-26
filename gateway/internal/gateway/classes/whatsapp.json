@@ -4,10 +4,24 @@
  "rule": [
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "tools": [
+   "WHATSAPP_DOWNLOAD_MEDIA",
+   "WHATSAPP_GET_ASSIGNED_USERS",
+   "WHATSAPP_GET_CALL_PERMISSIONS",
+   "WHATSAPP_GET_FLOW_ASSETS",
+   "WHATSAPP_GET_OFFICIAL_BUSINESS_ACCOUNT_STATUS",
+   "WHATSAPP_GET_TEMPLATE_STATUS",
+   "WHATSAPP_LIST_BLOCKED_USERS",
+   "WHATSAPP_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "WHATSAPP_DOWNLOAD_MEDIA",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download media), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -22,6 +36,7 @@
   {
    "name": "WHATSAPP_GET_FLOW_ASSETS",
    "hands_out": "link",
+   "link_in": ["download_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls the Flows API's GET /{flow-id}/assets, which answers each asset's download_url: in Meta's reference sample a signed fbcdn.net CDN link to the Flow's flow.json, which carries no token of the account's. Anyone holding it downloads the Flow's definition while it lasts, and no argument keeps it out. So the read hands out a link and asks every call, like WHATSAPP_GET_FLOW's preview link."

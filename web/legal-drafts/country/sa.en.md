@@ -32,4 +32,4 @@ If a breach of personal data could harm you, we tell the Saudi Data and AI Autho
 
 ## 7. Where to complain
 
-You can complain to the Saudi Data and AI Authority (SDAIA).
+You can complain to the Saudi Data and AI Authority (SDAIA), through its National Data Governance Platform (dgp.sdaia.gov.sa), within 90 days of what happened or of when you learned of it.

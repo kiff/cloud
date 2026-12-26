@@ -12,8 +12,8 @@ name: download check
 #
 # A mismatch, or a check that couldn't be made, fails the run, and the run's
 # failure is the signal: the job prints what doesn't match. A release
-# published in the last 15 minutes is "pending", not a mismatch: the site
-# reads the releases every 10 minutes.
+# just published is "pending", not a mismatch: the site shows it within 10
+# minutes, or an hour for an app whose repository also releases others.
 
 on:
   schedule:

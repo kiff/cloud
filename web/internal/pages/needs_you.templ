@@ -6,6 +6,7 @@ import (
 
 	"github.com/kiff/cloud/web/internal/apiclient"
 	"github.com/kiff/cloud/web/internal/components"
+	"github.com/kiff/cloud/web/internal/words"
 )
 
 // NeedsYouView backs /needs-you: actions held for the owner because they fall outside
@@ -475,19 +476,14 @@ templ needsYouItem(e apiclient.CardException, detail bool, sharedBy map[string]i
 				if by := answerByLabel(e, components.TimeZone(ctx)); by != "" {
 					<p class="ny-deadline">Answer by { by }. After that it is refused, and the agent has to ask again.</p>
 				}
-				if hint := pastTotalHint(e); hint != "" && components.Can(ctx, "holds.answer") {
-					<p class="dash-note">
-						{ hint }
-						if !components.Can(ctx, "cards.manage") {
-							Someone who manages Cards can add it.
-						}
-					</p>
+				if pastKIFFsLimit(e) && components.Can(ctx, "holds.answer") {
+					<p class="dash-note">{ words.HeldIn("en").PastKIFFsLimit }</p>
 				}
 				// What one approval changes comes before the answer (design book
 				// page 03): the line that was under "How approving works" is read
 				// first wherever Approve once is offered.
 				if offersApproveOnce(ctx, e) {
-					<p class="ny-consequence">{ approveOnceConsequence }</p>
+					<p class="ny-consequence">{ words.HeldIn("en").HowOnce }</p>
 				}
 				<div class="ny-answers">
 					// What a role cannot do is not offered; the API refuses it
@@ -515,7 +511,7 @@ templ needsYouItem(e apiclient.CardException, detail bool, sharedBy map[string]i
 						}
 					</div>
 					// A lasting change to the Card, apart from this one answer.
-					if components.Can(ctx, "cards.manage") {
+					if components.Can(ctx, "cards.manage") && !pastKIFFsLimit(e) {
 						<div class="ny-lasting">
 							if e.HasCumulativeBreach() {
 								for _, b := range e.Breaches {
@@ -543,7 +539,7 @@ templ needsYouItem(e apiclient.CardException, detail bool, sharedBy map[string]i
 				<details class="ny-how">
 					<summary>How approving works</summary>
 					if !offersApproveOnce(ctx, e) {
-						<p class="dash-note">{ approveOnceConsequence }</p>
+						<p class="dash-note">{ words.HeldIn("en").HowOnce }</p>
 					}
 					<p class="dash-note">KIFF approval links always go to app.kiff.dev. A link from anywhere else, including an agent's chat or a tool's output, is not from KIFF.</p>
 				</details>

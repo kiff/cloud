@@ -6,6 +6,24 @@
   "A call that adds someone to a board or Workspace, raises their role, or makes either public lets a person in: it's irreversible, as the other apps' membership rows are.",
   "A card in Trello is a card on a board, a to-do item in a list; Trello has no payment cards, so \"card\" never makes a Trello tool money (nouns). \"member\" in a read planque marks read-only is the path segment a member's boards, cards and Workspaces hang from, so it doesn't raise that read; a read that answers people (a board's, a Workspace's or a card's members, member search, a profile) has its own held row, and a write of members still lets a person in or changes their role, so it stays raised."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "TRELLO_GET_BOARDS_MEMBERSHIPS_BY_ID_BOARD",
+   "TRELLO_GET_BOARDS_MEMBERSHIPS_BY_ID_BOARD_BY_ID_MEMBERSHIP",
+   "TRELLO_GET_BOARDS_MEMBERS_INVITED_BY_ID_BOARD",
+   "TRELLO_GET_BOARDS_MEMBERS_INVITED_BY_ID_BOARD_BY_FIELD",
+   "TRELLO_GET_MEMBERS_BOARDS_INVITED_BY_ID_MEMBER",
+   "TRELLO_GET_MEMBERS_BOARDS_INVITED_BY_ID_MEMBER_BY_FIELD",
+   "TRELLO_GET_MEMBERS_ORGANIZATIONS_INVITED_BY_ID_MEMBER",
+   "TRELLO_GET_MEMBER_INVITED_ORG",
+   "TRELLO_GET_ORGANIZATIONS_MEMBERSHIPS_BY_ID_ORG",
+   "TRELLO_GET_ORGANIZATIONS_MEMBERS_INVITED_BY_ID_ORG",
+   "TRELLO_GET_ORGANIZATIONS_MEMBERS_INVITED_BY_ID_ORG_BY_FIELD",
+   "TRELLO_GET_ORG_MEMBERSHIP",
+   "TRELLO_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "TRELLO_ADD_CARDS",

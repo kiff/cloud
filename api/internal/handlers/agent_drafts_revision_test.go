@@ -156,7 +156,7 @@ func TestAgentDraftSweepSettlesAStuckRevision(t *testing.T) {
 	stuck := func(max int, issue bool) string {
 		_, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", max)}})
 		id := d["id"].(string)
-		if _, err := r.drafts.Confirm(ctx, "t1", id, d["version"].(string), "alice", "admin", []string{"rae-refund"}, r.now); err != nil {
+		if _, err := r.drafts.Confirm(ctx, "t1", id, d["version"].(string), "alice", "admin", []string{"rae-refund"}, nil, r.now); err != nil {
 			t.Fatal(err)
 		}
 		if issue {
@@ -353,11 +353,19 @@ func TestAgentDraftRestoreRetiresACardTheVersionDidntHold(t *testing.T) {
 		t.Fatal("a restore retired a Card before an owner confirmed it")
 	}
 
+	// rae-read holds refunds to its own limits beside rae-refund: ended, they go, so it takes the fingerprint and never a tap.
+	if d["confirm_key"] != "critical" || !strings.Contains(mustJSON(t, d["widens"]), `"card":"rae-read"`) {
+		t.Fatalf("a restore that takes limits away: %v, %v", d["confirm_key"], d["widens"])
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)}); rr.Code != http.StatusForbidden || !r.cardActive("rae-read") {
+		t.Fatalf("limits taken away with no fingerprint: %d %s", rr.Code, rr.Body.String())
+	}
+
 	// rae-read moves on meanwhile: the confirmation is refused, nothing changes.
 	if code, _ := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-read", "rae", 100)}}); code != http.StatusCreated {
 		t.Fatal("revise rae-read")
 	}
-	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)})
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)})
 	if rr.Code != http.StatusConflict || !strings.Contains(rr.Body.String(), "card_revised") || !r.cardActive("rae-read") || r.perActionMax("rae-refund") != 30000 {
 		t.Fatalf("confirm over a moved retired Card: %d %s", rr.Code, rr.Body.String())
 	}
@@ -370,7 +378,7 @@ func TestAgentDraftRestoreRetiresACardTheVersionDidntHold(t *testing.T) {
 	if rr.Code != http.StatusCreated || len(again["retires"].([]any)) != 1 || again["version"] != d["version"] {
 		t.Fatalf("redraft of a restore: %d %v", rr.Code, again)
 	}
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+again["id"].(string)+"/confirm", map[string]string{"version": again["version"].(string)}); rr.Code != http.StatusOK {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+again["id"].(string)+"/confirm", map[string]string{"version": again["version"].(string)}); rr.Code != http.StatusOK {
 		t.Fatalf("confirm the restore: %d %s", rr.Code, rr.Body.String())
 	}
 	if r.cardActive("rae-read") || !r.cardActive("rae-refund") || r.perActionMax("rae-refund") != 15000 {
@@ -458,8 +466,9 @@ func TestAgentCardDuringATrialIsTheDrafts(t *testing.T) {
 	if code != http.StatusOK || len(trial.Cards) != 1 || maxOf(trial, "rae-refund") != 15000 || maxOf(trial, "rae-read") != -1 {
 		t.Fatalf("the Card during a trial of going back: %d %+v", code, trial)
 	}
-	if code, _ := read(d["id"].(string)); code != http.StatusConflict {
-		t.Fatalf("a confirmed draft, as a trial: %d", code)
+	// Signed: its Cards are the ones in force, so a trial that still names it reads those.
+	if code, trial := read(d["id"].(string)); code != http.StatusOK || len(trial.Cards) == 0 {
+		t.Fatalf("a confirmed draft, as a trial: %d %+v", code, trial)
 	}
 }
 

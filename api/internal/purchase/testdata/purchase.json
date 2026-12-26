@@ -184,7 +184,6 @@
         "means": "the execution may or may not have placed an order; every further execution is refused until reconciled",
         "next": [
           "done",
-          "approved",
           "not_bought"
         ]
       },
@@ -230,8 +229,7 @@
     "leave_unknown": {
       "about": "Reconciliation alone moves a case out of `unknown`.",
       "to_done": "an order exists for the case",
-      "to_approved": "no order exists, the money's status is `none` or `reversed` (no authorization standing on the card), and `valid_until` hasn't passed: the same case id may execute again",
-      "otherwise": "not_bought, its room released, its card cancelled and its token revoked"
+      "otherwise": "not_bought, for good, whatever time is left: its room released, its card cancelled and its token revoked. What's bought next is a purchase of its own"
     }
   },
   "decision": {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/starts"
 	"io"
 	"log/slog"
 	"net/http"
@@ -28,12 +29,15 @@ import (
 // when identity has no tenant (defence in depth — the auth
 // middleware already enforces this).
 type MeHandler struct {
+	starts     starts.Store
 	tenants    tenant.Store
 	emails     EmailLookup
 	logger     *slog.Logger
 	governance GovernanceReader
 	devices    auth.DeviceStore
 	purchases  PurchaseAvailability
+	// cardPays is the currencies in which an account's Card may buy by itself (WithMeCardPays). Nil: none.
+	cardPays func(tenant string) []string
 	// cardExceptions reads the account's open card exceptions; nil lists none.
 	cardExceptions CardExceptions
 	// ownUse keeps each person to their part of them (WithMeCardExceptions).
@@ -73,6 +77,13 @@ func WithMeGovernance(g GovernanceReader) MeOption {
 // buy, in KIFF's words for why not, for the apps to draw as sent.
 func WithMePurchases(available PurchaseAvailability) MeOption {
 	return func(h *MeHandler) { h.purchases = available }
+}
+
+// WithMeCardPays has /v1/me's purchases say in which currencies the
+// account's Card may buy by itself, from what decides whether such a Card is
+// signed (WithMandatesCardPays), so an assistant offers no more than that.
+func WithMeCardPays(in func(tenant string) []string) MeOption {
+	return func(h *MeHandler) { h.cardPays = in }
 }
 
 // CardExceptions reads an account's open card exceptions (purchase.Store's
@@ -228,6 +239,9 @@ type MeResponse struct {
 	ShownName string   `json:"shown_name,omitempty"`
 	APIKey    bool     `json:"api_key"`
 	Roles     []string `json:"roles,omitempty"`
+	// WaitsForStart: the key's agent is a new taf its person hasn't started,
+	// so nothing it calls is sent (starts.go).
+	WaitsForStart bool `json:"waits_for_start,omitempty"`
 	// AgentID is the agent the authenticating key is bound to, so a
 	// caller holding only that key (the KIFF gateway, the cards-for-any-agent design) can name
 	// the agent in the proposals it sends. Empty for unbound keys and
@@ -360,11 +374,15 @@ type MeRate struct {
 type MePurchases struct {
 	Available bool   `json:"available"`
 	Words     string `json:"words,omitempty"`
-	// Exceptions are the captures the owner must see that no purchase's
-	// outcome shows, each pausing buying until the owner resumes it: codes
-	// and facts, never words (purchase.CardException). [] when there are
-	// none; absent when they couldn't be read, which is never "none".
-	Exceptions *[]purchase.CardException `json:"exceptions,omitempty"`
+	// CardPays is the currencies in which the account's Card may buy by
+	// itself, up to its figure and inside its total. [] is none: each
+	// purchase asks.
+	CardPays []string `json:"card_pays"`
+	// Exceptions are the charges the owner must see, each pausing buying
+	// until the owner resumes it: the facts, and KIFF's words for them in the
+	// reader's language (chargeView). [] when there are none; absent when
+	// they couldn't be read, which is never "none".
+	Exceptions *[]chargeView `json:"exceptions,omitempty"`
 }
 
 func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
@@ -389,6 +407,14 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		writeInternal(w, r, err)
 		return
 	}
+	// Unread is no answer: the gateway sends nothing for a taf it can't place.
+	waits := false
+	if h.starts != nil && id.AgentID != "" {
+		if waits, _, err = h.starts.Waits(r.Context(), id.Tenant, id.AgentID); err != nil {
+			writeInternal(w, r, err)
+			return
+		}
+	}
 	limits := tenant.PlanFor(t)
 	email := h.email(r, id)
 	caps, sod := h.capabilities(r.Context(), id, t.ID)
@@ -406,12 +432,13 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		// The cloud's keys handler refuses any role escalation
 		// (rolesAreSubsetOf), so exposing the read here is safe:
 		// the caller already knows what they hold.
-		Roles:        append([]string(nil), id.Roles...),
-		AgentID:      id.AgentID,
-		CredentialID: id.Metadata["api_key_id"],
-		Resource:     id.Metadata["oauth_resource"],
-		MemberRole:   string(id.MemberRole),
-		Capabilities: caps,
+		Roles:         append([]string(nil), id.Roles...),
+		AgentID:       id.AgentID,
+		WaitsForStart: waits,
+		CredentialID:  id.Metadata["api_key_id"],
+		Resource:      id.Metadata["oauth_resource"],
+		MemberRole:    string(id.MemberRole),
+		Capabilities:  caps,
 		// A phone's session: other KIFF services, such as the
 		// gateway, let it read but not change the account.
 		DeviceSession:      len(id.DeviceKey) > 0,
@@ -484,9 +511,17 @@ func (h *MeHandler) purchasesOf(r *http.Request, id auth.Identity) *MePurchases 
 	if err != nil {
 		a = purchase.Availability{Why: purchase.WhyOff}
 	}
-	out := &MePurchases{Available: a.Available, Words: purchase.AvailabilityWords(a, r.Header.Get("Accept-Language"))}
+	out := &MePurchases{Available: a.Available, Words: purchase.AvailabilityWords(a, r.Header.Get("Accept-Language")), CardPays: []string{}}
+	if a.Available && h.cardPays != nil {
+		out.CardPays = append(out.CardPays, h.cardPays(tenant)...)
+	}
 	if x, ok := h.cardExceptionsFor(r.Context(), id); ok {
-		out.Exceptions = &x
+		lang := replyLanguage(r)
+		said := make([]chargeView, 0, len(x))
+		for _, c := range x {
+			said = append(said, chargeViewOf(c, lang))
+		}
+		out.Exceptions = &said
 	}
 	return out
 }

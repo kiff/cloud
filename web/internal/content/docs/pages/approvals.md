@@ -9,8 +9,9 @@ it. Nothing is sent to the tool until someone answers.
 
 ## How long a call waits
 
-Each Card sets the wait: **10 minutes** by default, from 1 minute to 7
-days. Silence never approves: if nobody answers in time, the call is
+Each Card sets the wait: **a day** by default, from 1 minute to 7
+days. Its lines say it. A Card signed when the default was 10 minutes
+keeps 10 minutes until you change it. Silence never approves: if nobody answers in time, the call is
 refused, a late answer is not accepted, and the agent must ask again.
 
 ## Where you hear about it
@@ -39,9 +40,12 @@ is the right order is for you to judge. The API fields are on
 ## The three answers
 
 - **Approve once** lets this exact call (same tool and arguments) past
-  the per-call limit. It still counts toward every total on the Card;
-  approving cannot lift a total.
-- **Review extra room** adds room to a total, until the current window
+  what the page shows it is outside of: a per-call limit, or a total. It
+  still counts in full toward every total on the Card, so the next call
+  past that total asks again. It never moves a Card set to refuse, or
+  KIFF's own ceiling on calls a day. An
+  [external approver](/docs/external-approvers) can't approve past a total.
+- **Review extra room** adds room to a total, for this call and others, until the current window
   ends by default. See [Extra room](/docs/card-limits#extra-room).
 - **Reject** refuses the call, and the agent is told not to retry it.
 

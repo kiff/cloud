@@ -5,6 +5,23 @@
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Microsoft's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "tools": [
+   "EXCEL_CALCULATE_FUNCTION",
+   "EXCEL_DOWNLOAD_WORKBOOK",
+   "EXCEL_GET_OPERATION_STATUS",
+   "EXCEL_GET_SHAREPOINT_RANGE",
+   "EXCEL_GET_SHAREPOINT_WORKSHEET",
+   "EXCEL_LIST_DRIVE_ITEM_CHILDREN",
+   "EXCEL_LIST_DRIVE_ITEM_VERSIONS",
+   "EXCEL_LIST_FILES",
+   "EXCEL_LIST_SHAREPOINT_TABLES",
+   "EXCEL_LIST_SHAREPOINT_WORKSHEETS",
+   "EXCEL_SEARCH_FILES",
+   "EXCEL_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "EXCEL_CREATE_UPLOAD_SESSION",
@@ -16,6 +33,7 @@
   {
    "name": "EXCEL_DOWNLOAD_WORKBOOK",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download workbook), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -23,6 +41,8 @@
   {
    "name": "EXCEL_LIST_DRIVE_ITEM_VERSIONS",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers driveItemVersions, and Microsoft Graph documents @microsoft.graph.downloadUrl on each (a version's content, no sign-in, about an hour); the tool takes no select to leave it out, so it hands out access."
@@ -30,6 +50,8 @@
   {
    "name": "EXCEL_LIST_FILES",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the driveItems in a folder, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
@@ -37,6 +59,8 @@
   {
    "name": "EXCEL_LIST_DRIVE_ITEM_CHILDREN",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a folder's child driveItems, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
@@ -44,6 +68,8 @@
   {
    "name": "EXCEL_SEARCH_FILES",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the driveItems it finds, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."

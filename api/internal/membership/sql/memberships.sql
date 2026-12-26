@@ -27,6 +27,24 @@ CREATE UNIQUE INDEX IF NOT EXISTS tenant_memberships_live_uq
 CREATE INDEX IF NOT EXISTS tenant_memberships_subject_idx
     ON cloud_meta.tenant_memberships (subject);
 
+-- When the person last came into an account that already had somebody (an
+-- invitation accepted, or let back in after a suspension), and the last such
+-- time the account's app backend was told of (alert.MemberJoined). Null for
+-- the account's first person, and for everybody who was here when the column
+-- came: nobody is told of them. From then on a row written by a KIFF from
+-- before the column counts as somebody who came in.
+ALTER TABLE cloud_meta.tenant_memberships
+    ADD COLUMN IF NOT EXISTS joined_at TIMESTAMPTZ;
+ALTER TABLE cloud_meta.tenant_memberships
+    ALTER COLUMN joined_at SET DEFAULT now();
+ALTER TABLE cloud_meta.tenant_memberships
+    ADD COLUMN IF NOT EXISTS join_told_at TIMESTAMPTZ;
+
+-- The joins not told yet: the pass reads only those.
+CREATE INDEX IF NOT EXISTS tenant_memberships_join_untold_idx
+    ON cloud_meta.tenant_memberships (joined_at, id)
+    WHERE joined_at IS NOT NULL AND (join_told_at IS NULL OR join_told_at < joined_at);
+
 CREATE TABLE IF NOT EXISTS cloud_meta.tenant_invites (
     id            TEXT        PRIMARY KEY,
     tenant_id     TEXT        NOT NULL REFERENCES cloud_meta.tenants (id),

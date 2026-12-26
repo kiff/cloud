@@ -35,6 +35,8 @@ func TestAHeldCallSaysWhetherItCanBeAskedOfAPhoneAndWhyNot(t *testing.T) {
 	answered.Status = mandate.ExceptionApproved
 	past.ExpiresAt = &before
 	day.Breaches = []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 5, Used: 5, Draw: 1}}
+	guard := held("guard")
+	guard.Breaches = []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 10_000, Used: 10_000, Draw: 1, Origin: mandate.OriginGuard}}
 	install.Action = installAction
 	for _, c := range []struct {
 		name string
@@ -44,22 +46,31 @@ func TestAHeldCallSaysWhetherItCanBeAskedOfAPhoneAndWhyNot(t *testing.T) {
 		{"a held call", held("ok"), ""},
 		{"a hold already answered", answered, askableNotHeld},
 		{"a hold past its time", past, askableExpired},
-		{"a hold past a day's total", day, askableNotOnce},
+		{"a hold past a day's total", day, ""},
+		{"a hold at KIFF's own ceiling", guard, askableNotOnce},
 		{"a purchase", held("purchase"), askablePhoneOnly},
 		{"a sealed fill", held("sealed"), askablePhoneOnly},
-		{"Coach's install", install, askableInstall},
+		{"a held version, no phone that draws one", install, askableInstall},
 		{"a hold KIFF can't check", held("unread"), askableUnchecked},
 	} {
-		ok, why, _ := heldAskable(context.Background(), "t1", c.e, now, only)
+		ok, why, _ := heldAskable(context.Background(), "t1", c.e, now, only, func() bool { return false })
 		if ok != (c.why == "") || why != c.why {
 			t.Errorf("%s: askable %v, why %q; want why %q", c.name, ok, why, c.why)
 		}
 	}
-	if ok, why, _ := heldAskable(context.Background(), "t2", held("ok"), now, only); ok || why != askableNotHeld {
+	if ok, why, _ := heldAskable(context.Background(), "t2", held("ok"), now, only, func() bool { return true }); ok || why != askableNotHeld {
 		t.Errorf("another account's hold: askable %v, why %q", ok, why)
 	}
+	// A held version is asked of a phone that draws one, by the same rule as any hold.
+	gone := install
+	gone.Status = mandate.ExceptionRejected
+	for why, e := range map[string]mandate.Exception{"": install, askableNotHeld: gone} {
+		if ok, got, _ := heldAskable(context.Background(), "t1", e, now, only, func() bool { return true }); ok != (why == "") || got != why {
+			t.Errorf("a held version, a phone that draws one: askable %v, why %q; want why %q", ok, got, why)
+		}
+	}
 	// With no way to tell a hold only the phone answers, none is askable.
-	if ok, why, _ := heldAskable(context.Background(), "t1", held("ok"), now, nil); ok || why != askableUnchecked {
+	if ok, why, _ := heldAskable(context.Background(), "t1", held("ok"), now, nil, func() bool { return true }); ok || why != askableUnchecked {
 		t.Errorf("no phone-only check: askable %v, why %q", ok, why)
 	}
 }

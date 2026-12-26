@@ -52,9 +52,57 @@ func TestFixedArgumentIsSentAndNestedAmountDecided(t *testing.T) {
 	for _, p := range r.api.params {
 		params = p
 	}
-	// Beside them, the call's class (K4), which the gateway always sends.
-	if params["amount"] != int64(2000) || params["charge"] != "ch_1" || params[gateway.ClassParam] == nil || params[gateway.ClassFloorParam] != params[gateway.ClassParam] || params[gateway.AmountArgParam] != "amount" || len(params) != 5 {
+	// Beside them, the call's class (K4), which the gateway always sends, and its amount's
+	// argument. No currency: this tool's schema doesn't say one, so what Stripe charges in isn't known.
+	if params["amount"] != int64(2000) || params["charge"] != "ch_1" || params[gateway.ClassParam] == nil || params[gateway.ClassFloorParam] != params[gateway.ClassParam] || params[gateway.AmountArgParam] != "amount" || params[gateway.AmountCurrencyParam] != nil || len(params) != 5 {
 		t.Fatalf("proposal parameters = %v, want the nested amount and charge under their Card names, and the class", params)
+	}
+}
+
+// Invariant: a payment's currency reaches KIFF only from the call itself
+// Category: money
+// Attack: on a connection somebody set to euros, a payment that names no currency is counted in euros
+// Refused: KIFF is told none for it; the same payment naming euros carries them
+func TestACallsOwnCurrencyReachesKIFF(t *testing.T) {
+	pay := refundTool
+	pay.AmountUnit, pay.AmountScale = "EUR", 0
+	pay.InputSchema = json.RawMessage(`{"type":"object","properties":{"amount_eur":{"type":"integer"},"order":{"type":"string"},"currency":{"type":"string"}},"required":["amount_eur"]}`)
+	for named, want := range map[string]any{"": nil, "eur": "EUR"} {
+		r := newRig(t)
+		r.gw.Catalog = catalog{pay}
+		args := amount(500, "op-currency-"+named)
+		if named != "" {
+			args["currency"] = named
+		}
+		if got := r.call(t, "agent-key", args); got.isError {
+			t.Fatalf("naming %q: %+v", named, got)
+		}
+		for _, p := range r.api.params {
+			if p[gateway.AmountArgParam] != "amount_eur" || p[gateway.AmountCurrencyParam] != want {
+				t.Errorf("naming %q, KIFF was told %v, want currency %v", named, p, want)
+			}
+		}
+	}
+}
+
+// Invariant: a payment that leaves off a currency its tool requires goes back to the agent
+// Category: money
+// Attack: an app whose schema requires a currency but whose server doesn't hold to it: the taf leaves it off, KIFF takes the
+// schema's word, and the app charges in its own
+// Refused: nothing is decided or sent, and the agent reads which argument is missing
+func TestAPaymentMissingItsRequiredCurrencyGoesBack(t *testing.T) {
+	pay := refundTool
+	pay.AmountUnit = "EUR"
+	pay.InputSchema = json.RawMessage(`{"type":"object","properties":{"amount_eur":{"type":"integer"},"order":{"type":"string"},"currency":{"type":"string"}},"required":["amount_eur","currency"]}`)
+	r := newRig(t)
+	r.gw.Catalog = catalog{pay}
+	_, out := r.rpc(t, "agent-key", "tools/call", map[string]any{"name": "issue_refund", "arguments": amount(500, "op-no-currency")})
+	e, _ := out["error"].(map[string]any)
+	if e == nil || e["code"] != float64(-32602) || !strings.Contains(e["message"].(string), "currency is required") {
+		t.Fatalf("got %v", out)
+	}
+	if r.tool.count() != 0 || len(r.api.params) != 0 {
+		t.Fatalf("decided %d, sent %d", len(r.api.params), r.tool.count())
 	}
 }
 

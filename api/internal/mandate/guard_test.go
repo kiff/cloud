@@ -256,7 +256,7 @@ func TestAllowRaisesOnlyTheHeldTotal(t *testing.T) {
 }
 
 func TestAnOriginIsExactlyOwnerOrGuard(t *testing.T) {
-	for _, s := range []string{" guard", "guard ", "Guard", " owner", "kiff"} {
+	for _, s := range []string{" guard", "guard ", "Guard", " owner", "kiff", "data"} {
 		if _, err := mandate.ParseOrigin(s); !errors.Is(err, mandate.ErrInvalidMandate) {
 			t.Errorf("ParseOrigin(%q) = %v, want refused: what's stored must be what's shown", s, err)
 		}
@@ -265,5 +265,21 @@ func TestAnOriginIsExactlyOwnerOrGuard(t *testing.T) {
 		if got, err := mandate.ParseOrigin(s); err != nil || got != want {
 			t.Errorf("ParseOrigin(%q) = %q, %v", s, got, err)
 		}
+	}
+}
+
+// Invariant: KIFF fills no total from a tool's data, so no Card may carry one marked as KIFF's that way: a total is the
+// owner's, or KIFF's safety ceiling, and nothing else
+// Category: authority
+// Attack: a draft marks a count of its own as KIFF's "data", so the owner never reads it as their limit
+// Refused: an origin of "data" is refused like any origin that isn't the owner's or the guard's
+func TestATotalMarkedAsKIFFsDataIsRefused(t *testing.T) {
+	refund := []domain.ActionSpec{{Name: "DEPLOY_SERVICE", AllowedStates: []string{"HEALTHY"},
+		Parameters: []domain.ParameterSpec{{Name: "charge", Type: "string"}}}}
+	m := countMandate(2, mandate.WindowCalendarDay)
+	m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "charge"},
+		Limit: 1, Window: mandate.WindowLifetime, Origin: "data"})
+	if err := mandate.Validate(m, refund); !errors.Is(err, mandate.ErrInvalidMandate) {
+		t.Fatalf("a total marked as KIFF's data: %v, want refused", err)
 	}
 }

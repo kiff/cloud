@@ -48,6 +48,14 @@ if [ -n "$depth" ] && [ -n "$check" ] && [ -n "$creds" ] && [ "$depth" -lt "$che
 else
   echo "FAIL the deploy job must check out full history, run scripts/deploy-newest.sh, then take AWS credentials"; fail=1
 fi
+# An older commit leaves before the approval is asked: `tested` runs the check, and the deploy job reads what it said.
+tested=$(awk '/^  tested:/{on=1; next} on && /^  [a-z_-]+:$/{exit} on' "$wf")
+if grep -qF 'scripts/deploy-newest.sh "$GITHUB_SHA"' <<<"$tested" && grep -qE '^      older: \$\{\{ steps\.older\.outputs\.older \}\}$' <<<"$tested" &&
+  grep -qE "^    if: .*needs\.tested\.outputs\.older != 'true'$" <<<"$job"; then
+  echo "ok   an older commit asks for no approval"
+else
+  echo "FAIL an older commit must leave before the deploy job's approval (tested's output older)"; fail=1
+fi
 if grep -qE '^      queue: max$' <<<"$job"; then
   echo "ok   waiting deploys keep their place (queue: max)"
 else

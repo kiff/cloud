@@ -13,10 +13,21 @@
    "why": "Wrike's task, folder and account attachment reads take withUrls: \"Get attachment URLs. The link for attachment from Wrike is valid for 24 hours from when you make the request.\" It's the attachment URL read's link, which Wrike calls a \"Public URL to an attachment\": whoever holds it opens the file with no sign-in for 24 hours, so a call that asks for the URLs hands out access. A call that doesn't send withUrls answers no link and stays as its row or the rules class it; one that sends it false asks too, since a flag is read as naming it."
   }
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "tools": [
+   "WRIKE_GET_ATTACHMENTS_DOWNLOAD",
+   "WRIKE_GET_ATTACHMENTS_URL",
+   "WRIKE_GET_JOB_ROLES",
+   "WRIKE_GET_SPECIFIC_USER",
+   "WRIKE_QUERY_JOB_ROLES"
+  ]
+ },
  "tools": [
   {
    "name": "WRIKE_GET_ATTACHMENTS_URL",
    "hands_out": "link",
+   "link_in": ["url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a public URL: anyone holding it opens the attachment with no sign-in, for as long as it lasts."
@@ -24,6 +35,7 @@
   {
    "name": "WRIKE_GET_ATTACHMENTS_DOWNLOAD",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (an attachment's bytes), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."

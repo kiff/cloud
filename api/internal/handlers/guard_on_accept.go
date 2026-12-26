@@ -11,13 +11,6 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
-// WithGuardOnAccept turns on KIFF adding its own safety ceiling to a drafted
-// Card (mandate.NeedsGuard) and stripping a draft's own. Off, a draft's
-// guard is accepted as validateGuard allows, as before.
-func WithGuardOnAccept(on bool) MandatesOption {
-	return func(h *MandatesHandler) { h.guardOnAccept = on }
-}
-
 // guardsOnAccept is raw with KIFF's ceiling as KIFF's rules give it: each
 // Card's own guard stripped, then KIFF's added where NeedsGuard says, so it
 // is in the bytes the person reads and signs. A Card that revises one in
@@ -113,7 +106,7 @@ func guardsApplied(raw []json.RawMessage, cards, inForce []mandate.Mandate, clas
 // Cards drafted with it and those in force, or a signed guard on the Card
 // in force that c revises, kept while c holds no total of the owner's own.
 func kiffWantsGuard(c mandate.Mandate, drafted, inForce []mandate.Mandate, classOf func(string) string, now time.Time) bool {
-	stripped := c
+	stripped := asStored(c, inForce)
 	stripped.Aggregates = slices.DeleteFunc(slices.Clone(c.Aggregates), mandate.Aggregate.Guard)
 	others := slices.Clone(drafted)
 	for _, o := range inForce {
@@ -132,8 +125,24 @@ func kiffWantsGuard(c mandate.Mandate, drafted, inForce []mandate.Mandate, class
 	})
 }
 
-// ceilingNotKIFFs is why a signed draft, or a preview, is refused with the
-// switch on: KIFF's rules would remove or reshape its ceiling, and a signed
+// asStored is c with what happens past its limits as the store will write it: a
+// Card that doesn't say keeps the policy of the one in force it revises, and a
+// new one asks its owner (mandate.OnExceedKeep). A rule that reads whether a
+// Card comes home reads the Card that will be in force.
+func asStored(c mandate.Mandate, inForce []mandate.Mandate) mandate.Mandate {
+	if c.OnExceed != mandate.OnExceedKeep && c.OnExceed != "" {
+		return c
+	}
+	c.OnExceed = mandate.OnExceedOwner
+	for _, o := range inForce {
+		if o.ID == c.ID {
+			c.OnExceed = o.OnExceed
+		}
+	}
+	return c
+}
+
+// ceilingNotKIFFs is why a signed draft, or a preview, is refused: KIFF's rules would remove or reshape its ceiling, and a signed
 // draft's Cards are never wider than the bytes signed.
 const ceilingNotKIFFs = "these Cards' safety ceiling isn't the one KIFF's rules give (count, 10000, calendar_day, origin guard, only where they put it): draft them again as KIFF words them, then sign"
 
@@ -171,30 +180,37 @@ func (h *MandatesHandler) guardsForDraft(r *http.Request, tenantID string, raw [
 // reads it beside the Cards in force (sameReader matches on the id whenever
 // either Card has one, and a Card in force always does).
 func (h *MandatesHandler) ceilingFirst(r *http.Request, tenantID string, raw []json.RawMessage, signed bool) ([]json.RawMessage, guardChange, int, string) {
+	cards, ok := h.asDrafted(r, tenantID, raw, domainReads{})
+	if !ok {
+		return raw, guardChange{}, 0, ""
+	}
+	return h.guardsForDraft(r, tenantID, raw, cards, signed)
+}
+
+// asDrafted is raw, a draft's Cards, as Cards, each with the id of its domain
+// (a Card in force is read beside it by that id), or false when one of them or
+// its domain can't be read.
+func (h *MandatesHandler) asDrafted(r *http.Request, tenantID string, raw []json.RawMessage, domains domainReads) ([]mandate.Mandate, bool) {
 	cards := make([]mandate.Mandate, len(raw))
-	ids := map[string]string{}
 	for i, c := range raw {
 		var body mandateBody
 		if json.Unmarshal(c, &body) != nil {
-			return raw, guardChange{}, 0, ""
+			return nil, false
 		}
 		m, err := draftMandate(body, tenantID)
 		if err != nil {
-			return raw, guardChange{}, 0, ""
+			return nil, false
 		}
 		if m.Domain != "" {
-			id, ok := ids[m.Domain]
-			if !ok {
-				if _, id, err = h.actionsFor(r, tenantID, m.Domain); err != nil {
-					return raw, guardChange{}, 0, ""
-				}
-				ids[m.Domain] = id
+			read := h.readDomain(r, tenantID, m.Domain, domains)
+			if read.err != nil {
+				return nil, false
 			}
-			m.DomainID = id
+			m.DomainID = read.id
 		}
 		cards[i] = m
 	}
-	return h.guardsForDraft(r, tenantID, raw, cards, signed)
+	return cards, true
 }
 
 type rewriteMarkKey struct{}
@@ -216,8 +232,7 @@ func rewroteDraft(r *http.Request) bool {
 	return ok && *p
 }
 
-// guardMismatch is why a Card issued directly is refused with the switch on:
-// it carries KIFF's ceiling where KIFF's rules wouldn't put it, or lacks it
+// guardMismatch is why a Card issued directly is refused: it carries KIFF's ceiling where KIFF's rules wouldn't put it, or lacks it
 // where they would. The Card stored is the body signed, byte for byte, so
 // KIFF never writes the ceiling in after the signature; it refuses instead.
 func guardMismatch(c mandate.Mandate, inForce []mandate.Mandate, classOf func(string) string, now time.Time) string {
@@ -247,12 +262,13 @@ func (h *MandatesHandler) guardRefusal(r *http.Request, tenantID string, m manda
 }
 
 // storedClassOf is the class KIFF decides an action's calls in, from the
-// gateway's stored classes; "" for a tool it has no known class for.
+// gateway's stored classes; "" for a tool it has none for. A tool no rule
+// knows is irreversible, as KIFF decides it: opened, each of its calls asks.
 func (h *MandatesHandler) storedClassOf(r *http.Request, tenantID string) func(string) string {
 	classes, _ := h.toolClassesRead(r, tenantID)
 	return func(action string) string {
 		tc, ok := toolClassOf(classes, action)
-		if !ok || tc.Unknown {
+		if !ok {
 			return ""
 		}
 		return tc.Class
@@ -297,12 +313,9 @@ func unmarkedCeilingWhy(cards, inForce []mandate.Mandate) string {
 }
 
 // unmarkedCeilingRefusal is unmarkedCeilingWhy against the account's Cards
-// in force, for a Card issued directly or drafted. It refuses only with KIFF's
-// ceiling on (KIFF_GUARD_ON_ACCEPT): until then a client may still send the
-// shape unmarked, as some did until the ceiling's mark was written, and its
-// Card is issued as before.
+// in force, for a Card issued directly or drafted.
 func (h *MandatesHandler) unmarkedCeilingRefusal(r *http.Request, tenantID string, cards []mandate.Mandate) (int, string) {
-	if !h.guardOnAccept || !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return slices.ContainsFunc(c.Aggregates, unmarkedCeiling) }) {
+	if !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return slices.ContainsFunc(c.Aggregates, unmarkedCeiling) }) {
 		return 0, ""
 	}
 	existing, err := h.store.List(r.Context(), tenantID)

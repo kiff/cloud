@@ -23,8 +23,9 @@
 
 ---
 
-AI agents can now refund an order, pay a bill or answer a dispute. That's
-useful right up until one of them is tricked, confused or compromised. Then
+AI agents can now pay a bill, write to every customer at once, or change a
+record nobody checks. That's useful right up until one of them is tricked,
+confused or compromised. Then
 the question isn't *"is the model smart?"* any more. It's *"what can it
 actually do?"*
 
@@ -45,25 +46,33 @@ and the parts of the API at `api.kiff.dev` that decide a call, mint its
 permit, apply a halt and write its receipt. Below is its blueprint, drawn
 from the code in this repository.
 
-## See it in a real product: tafs
+## What it's built for: tafs
 
-[tafs](https://github.com/kiff/tafs) is KIFF's own app, for iPhone, iPad and
-Android. It is in a closed test on Android and on TestFlight for iPhone and iPad.
-A business hands routine jobs to AI agents, called tafs, and each taf
-works under its own Card. Every action a taf takes goes through the gateway and
-the decision path in this repository:
+[tafs](https://github.com/kiff/tafs) is our app, and the reason this code
+exists. A person hands a job to an AI agent, called a taf, and it works in the
+apps they already use. tafs runs the agent. **The way to the
+tools, the limits and the person's yes are kept here, outside it,** so an agent that is tricked still
+can't go further than what was signed.
 
-- **Inside its Card, a taf acts,** and the action leaves a signed receipt. The
-  app's Record shows it, with the receipt checked on the owner's device.
-- **Outside its Card, it waits.** The held call appears in *Needs you*, and the
-  owner approves it once or refuses it, signed on their own device.
-- **Halt all** stops every taf, and nothing new is sent until the owner resumes.
-- **Coach mode** sets a taf up: it connects the tools, proposes the Card, and
-  the owner approves both.
+It's for people who would hand work over if they could check on it: someone who
+works alone, an employee in a large company, a business owner, an executive.
+They have different devices, so tafs is on phones, tablets, computers and
+watches.
 
-The tools' sign-ins stay in [planque](https://github.com/kiff/planque); the
-tafs themselves never hold them. The same code decides for tafs and for any
-agent you connect yourself.
+- **Coach builds a taf with the person.** It asks about the job, connects the
+  apps, suggests limits and writes the Card. The aim is a taf they have seen at
+  work and trust. The Card is what protects it.
+- **Inside its Card, a taf acts,** and every action leaves a signed receipt,
+  checked on the person's own device.
+- **Past its Card, it waits or it's refused,** as the Card says. A call that
+  waits shows in *Needs you*, and the person approves it once or refuses it,
+  signed on their own device.
+- **Halt all** stops every taf, and nothing new is sent until the person
+  resumes.
+
+A taf never holds a tool's sign-in: [planque](https://github.com/kiff/planque)
+keeps it, or a sign-in partner does. The same code decides for tafs and for any agent you connect
+yourself.
 
 ## The blueprint
 
@@ -111,9 +120,9 @@ A Card is authority you can hand over, watch being used, and take back.
 
 | On a Card you set | The owner can, at any time, without touching the agent |
 |---|---|
-| **The action**, such as refunding an order | **Raise or narrow** the limits: €5,000 a day, €20,000 for Black Friday, back on Monday |
-| **Which records** it applies to, such as one order or paid orders only | Give **extra room** once, for a busy hour |
-| **A limit per action**, such as €500 per refund | **Share** it, so several agents draw on one balance |
+| **The action**, such as paying a supplier | **Raise or narrow** the limits: €5,000 a day, €20,000 for the last week of the year, then back |
+| **Which records** it applies to, such as one project or approved invoices only | Give **extra room** once, for a busy hour |
+| **A limit per action**, such as €500 per payment | **Share** it, so several agents draw on one balance |
 | **A total** per day, week or month, as an amount or a count | Choose **approvers**, who answer the calls it holds |
 | **An expiry**, if you want one | **Revoke** it at 2 a.m., and only that authority stops |
 | **What happens over the limit**: it waits for you, or it's refused | Read its **statement**: what was drawn, what's left, every change and who made it |
@@ -137,10 +146,14 @@ better than a limit in code.
 
 A Card doesn't float on its own. It **narrows a domain**: a model of how your
 business actually works. The records you care about, the states they move
-through, the actions that are valid in each state, and who may take them. An
-order is `CART → PAID → FULFILLED → RETURNED`. A refund is valid on a paid
-order and refused on one already refunded, whoever asks and however the
+through, the actions that are valid in each state, and who may take them. A
+supplier's invoice is `RECEIVED → APPROVED → PAID`. A payment is valid on an
+approved invoice and refused on one already paid, whoever asks and however the
 prompt is worded.
+
+You write a domain for an agent you connect yourself. A taf's Card narrows one
+general domain today: its actions, its limits and when it asks, not yet the
+state of a record.
 
 - **The domain lives in a `kiff.yaml`** in your repository. Your coding agent
   writes it with the [kiff-domains skill](https://kiff.dev/docs/domains), from
@@ -231,7 +244,7 @@ redirects, no proxies.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/05-seq-hold-dark.png">
-  <img src=".github/readme/05-seq-hold.png" alt="Sequence of a held call: a €900 refund is over the €500 per-action limit, so the API holds it and nothing is sent. The agent is told to wait. The owner is asked to approve that exact call and approves once. The agent retries the same call with the same kiff_operation_id, the API allows it with one permit, and the gateway sends it once.">
+  <img src=".github/readme/05-seq-hold.png" alt="Sequence of a held call: a €900 payment is over the €500 per-action limit, so the API holds it and nothing is sent. The agent is told to wait. The owner is asked to approve that exact call and approves once. The agent retries the same call with the same kiff_operation_id, the API allows it with one permit, and the gateway sends it once.">
 </picture>
 
 When a call goes past the Card, **nothing runs until the owner answers**.
@@ -304,7 +317,7 @@ witness.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/09-components-dark.png">
-  <img src=".github/readme/09-components.png" alt="Components: the gateway module (cmd/gateway, gateway, invocation, secret, egress, kiffapi) and the api module (API HTTP layer, mandate, domain, permit, halts, receipt, anchor). The API HTTP layer is not yet published.">
+  <img src=".github/readme/09-components.png" alt="Components: the gateway module (cmd/gateway, gateway, invocation, secret, egress, kiffapi) and the api module (API HTTP layer, mandate, domain, permit, halts, receipt, anchor).">
 </picture>
 
 ```
@@ -328,13 +341,10 @@ api/                      the decision path (a second Go module)
   internal/receipt        receipts, their attestation and its verification
   internal/anchor         anchoring receipt batches; Merkle proofs
   cmd/kiff-verify         checks a record against an anchored batch
-  internal/...            what those packages import
+  internal/handlers       the API's HTTP layer: ties a decision together, and
+                          refuses a halted agent's calls at decision time
+  internal/...            what those packages use, accounts and billing included
 ```
-
-**Not yet published:** the orchestration that ties a decision together in the
-API's HTTP layer, including refusing a halted agent's calls at decision time.
-That layer is bundled with billing, support and operations code today; the
-orchestration moves to its own package after v1 and is published then.
 
 ## Data model
 
@@ -359,8 +369,8 @@ database foreign keys.
 
 Two services, two modules. The gateway reaches the API only over HTTP
 (`KIFF_API_URL`). Key material stays server-side: Ed25519 for permits and
-signed halt asks, secp256k1 for receipt attestations and anchoring. Hosting,
-networks and deploy configuration aren't part of this export.
+signed halt asks, secp256k1 for receipt attestations and anchoring. The deploy
+scripts are here; the values that name our servers aren't.
 [status.kiff.dev](https://status.kiff.dev) runs apart from KIFF's own
 services.
 
@@ -379,15 +389,15 @@ the sign-in planque keeps.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/13-cloud-dark.png">
-  <img src=".github/readme/13-cloud.png" alt="The KIFF family: tafs, KIFF's own app, runs on agents, and every task is decided by kiff/cloud. kiff/cloud is built on the kiff framework, sends permits to planque, which adds the sign-in for your tools, and anchors receipt roots on Base Sepolia. Below, the developer tools: kiff-plugins, kiff-guard and kiff-scan.">
+  <img src=".github/readme/13-cloud.png" alt="The KIFF family: tafs, on phones, tablets, computers and watches, runs on agents, and every action is decided by kiff/cloud. kiff/cloud is built on the kiff framework, sends permits to planque, which adds the sign-in for your tools, and anchors receipt roots on Base Sepolia. Below, the developer tools: kiff-plugins, kiff-guard and kiff-scan.">
 </picture>
 
 | Repository | What it is |
 |---|---|
 | **kiff/cloud** | You are here: the enforcement core. |
-| [kiff/tafs](https://github.com/kiff/tafs) | KIFF's own app: hand routine work to agents, each under its Card, and keep the keys. The app and its cloud service. |
+| [kiff/tafs](https://github.com/kiff/tafs) | Our app, and what KIFF is built for: hand a job to an agent, see it work, keep the keys and the last word. The phone and tablet apps and their cloud service. |
 | [kiff/planque](https://github.com/kiff/planque) | Keeps your tools' sign-ins and sends the calls KIFF allows. |
-| [kiff/agents](https://github.com/kiff/agents) | The runtime tafs' agents run on. |
+| [kiff/agents](https://github.com/kiff/agents) | The runtime tafs and Coach run on. |
 | [kiff/kiff](https://github.com/kiff/kiff) | The KIFF framework (MIT): the open-source engine behind KIFF Cards, run on your own machine. |
 | [kiff/status](https://github.com/kiff/status) | The source of [status.kiff.dev](https://status.kiff.dev). |
 | [kiff/kiff-plugins](https://github.com/kiff/kiff-plugins) | KIFF for Claude Code: the gateway, and skills to connect an agent and handle held calls. |
@@ -412,6 +422,7 @@ here is in this repository. Tests whose doc comment carries an
 | **What the vendor did is read back.** A verify read that differs pauses the operation, a vendor's larger figure is counted on the Card once, and an untried money operation starts on probation.<br><sub>`gateway/internal/gateway`, `api/internal/mandate`</sub> | <sub>`TestAVerifyReadThatDiffersPausesTheOperation`<br>`TestEffectSurchargeCountsTheLargerFigureOnce`<br>`TestTheFirstThreeCallsOfAnUntriedOperationAreOnProbation`</sub> |
 | **A profile needs the owner.** A connection profile applies only with the owner's signed approval.<br><sub>`gateway/internal/connection`</sub> | <sub>`TestProfileAppliesOnlyWithTheOwnersApproval`</sub> |
 | **One send per approval.** An approved call is sent once, even under concurrent retries. A call whose outcome is lost is recorded as unknown and never re-sent.<br><sub>`gateway/internal/gateway`</sub> | <sub>`TestApprovedHoldForwardsOnceUnderConcurrentRetries`<br>`TestCrashWhileForwardingIsUnknownAndNotResent`</sub> |
+| **A halted agent decides nothing.** Every call is refused while an agent, or the account, is halted, and nothing asked before the halt comes back after it.<br><sub>`api/internal/handlers`</sub> | <sub>`TestAHaltRefusesEveryCallAndNothingFromBeforeComesBack`</sub> |
 | **The halt reaches the vendor's side.** A halt is shown as done only once each planque has confirmed it, over a request signed for that halt.<br><sub>`api/internal/halts`</sub> | <sub>`TestPlanquesConfirmOnlyWhenEachSeesTheHalt`<br>`TestPlanquesAskIsSignedForThatHalt`</sub> |
 | **Receipts are verifiable.** A receipt's causal chain has one pinned encoding, its signature fails on any change, and a tampered receipt fails verification against its anchor.<br><sub>`api/internal/receipt`</sub> | <sub>`TestCausalChainCanonicalEncodingIsPinned`<br>`TestAnchorAttester_TamperedReceiptFailsOnchainVerify`</sub> |
 
@@ -424,14 +435,10 @@ here is in this repository. Tests whose doc comment carries an
   already sent may still complete.
 - **The trusted boundary** is KIFF, planque and your approval device. Attacks
   on your own servers, or on a device you approve with, are outside it.
-- **Part of the halt isn't here yet.** Refusing a halted agent's calls at
-  decision time lives in the API's HTTP layer, which isn't published yet.
-  planque's own check at dispatch is public in
-  [kiff/planque](https://github.com/kiff/planque).
 
 ## Build and test
 
-Go 1.25 or later. Each module builds and tests on its own:
+Go 1.26 or later. Each module builds and tests on its own:
 
 ```
 cd gateway && go test -race ./...
@@ -445,10 +452,8 @@ database the tests may create databases in, for example
 
 ## How this repository works
 
-It's an export of KIFF's private repository, taken at the commit named in
-[`SOURCE`](./SOURCE), so the code you read is the code that runs. Pull
-requests aren't merged here: changes land in the private repository and
-reach this one with the next export.
+KIFF is built and deployed from here: a change is a pull request to `main`,
+reviewed and tested in the open, and what runs is a commit of `main`.
 
 ## Security
 

@@ -32,17 +32,17 @@ type PostgresStore struct{ pool *pgxpool.Pool }
 // NewPostgresStore wraps pool; the caller applies the schema.
 func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
 
-const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at`
+const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at, unpaired_since, moved`
 
 // selected is columns as read: an open ask its phone's answer took
 // (taken_at) reads as answering.
 const selected = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256,
-	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at`
+	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since, moved, COALESCE(came_to, '')`
 
 func scan(row pgx.Row) (Ask, error) {
 	var a Ask
 	err := row.Scan(&a.ID, &a.Tenant, &a.Subject, &a.Computer, &a.ComputerName, &a.Phone, &a.Service, &a.Method, &a.Host, &a.Path,
-		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt)
+		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince, &a.Moved, &a.CameTo)
 	return a, err
 }
 
@@ -96,14 +96,46 @@ func paused(ctx context.Context, db pgx.Tx, tenant, computer string) (bool, erro
 	return pausedBy(misses), nil
 }
 
+// sqlUnpaired are a person's asks from computers nobody paired: whether one is
+// open, and the ends of the misses since the phone last signed one or lifted
+// the pause.
+const sqlUnpaired = `
+WITH theirs AS (
+	SELECT status, ended_at FROM cloud_meta.device_asks
+	WHERE tenant_id = $1 AND subject = $2 AND unpaired_since IS NOT NULL AND NOT moved
+), since AS (
+	SELECT GREATEST(
+		(SELECT max(ended_at) FROM theirs WHERE status = 'done'),
+		(SELECT lifted_at FROM cloud_meta.device_ask_pauses WHERE tenant_id = $1 AND computer_id = $3)) AS at
+)
+SELECT EXISTS (SELECT 1 FROM theirs WHERE status = 'open'),
+	ARRAY(SELECT t.ended_at FROM theirs t, since s
+		WHERE t.status IN ('declined', 'expired', 'cancelled') AND (s.at IS NULL OR t.ended_at > s.at))`
+
+func unpaired(ctx context.Context, db pgx.Tx, tenant, subject string, now time.Time) error {
+	var open bool
+	var misses []time.Time
+	if err := db.QueryRow(ctx, sqlUnpaired, tenant, subject, UnpairedPause(subject)).Scan(&open, &misses); err != nil {
+		return fmt.Errorf("read a person's unpaired asks: %w", err)
+	}
+	if open {
+		return ErrOpen
+	}
+	return unpairedHeld(misses, now)
+}
+
 func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if err := expire(ctx, tx, now, a.Tenant); err != nil {
 			return err
 		}
 		// One computer's asks, one at a time: the pause check and the insert
-		// under one lock.
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('device_asks/' || $1 || '/' || $2))`, a.Tenant, a.Computer); err != nil {
+		// under one lock. A person's unpaired computers share one.
+		lock := a.Computer
+		if a.counted() {
+			lock = UnpairedPause(a.Subject)
+		}
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('device_asks/' || $1 || '/' || $2))`, a.Tenant, lock); err != nil {
 			return fmt.Errorf("lock asks: %w", err)
 		}
 		var open bool
@@ -114,11 +146,13 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		if open {
 			return ErrOpen
 		}
-		p, err := paused(ctx, tx, a.Tenant, a.Computer)
-		if err != nil {
+		if a.counted() {
+			if err := unpaired(ctx, tx, a.Tenant, a.Subject, now); err != nil {
+				return err
+			}
+		} else if p, err := paused(ctx, tx, a.Tenant, a.Computer); err != nil {
 			return err
-		}
-		if p {
+		} else if p {
 			return ErrPaused
 		}
 		var stale int
@@ -129,10 +163,15 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		if stale >= StaleCap {
 			return ErrStaleCapped
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL)`,
+		if a.Rests > 0 {
+			if err := rests(ctx, tx, a, now); err != nil {
+				return err
+			}
+		}
+		_, err := tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL, $15, $16)`,
 			a.ID, a.Tenant, a.Subject, a.Computer, a.ComputerName, a.Phone, a.Service, a.Method, a.Host, a.Path, a.Body, a.BodySHA256,
-			a.CreatedAt.UTC(), a.ExpiresAt.UTC())
+			a.CreatedAt.UTC(), a.ExpiresAt.UTC(), a.UnpairedSince, a.Moved)
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 			return ErrOpen
@@ -142,6 +181,29 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		}
 		return nil
 	})
+}
+
+// rests is whether a, an act of one thing at a time, may be asked now, under a lock of that thing: two computers ask for it one
+// after the other.
+func rests(ctx context.Context, tx pgx.Tx, a Ask, now time.Time) error {
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('device_asks_of/' || $1 || '/' || $2 || ' ' || $3 || ' ' || $4))`, a.Tenant, a.Service, a.Method, a.Path); err != nil {
+		return fmt.Errorf("lock asks of a thing: %w", err)
+	}
+	var open bool
+	var missed *time.Time
+	if err := tx.QueryRow(ctx, `SELECT COALESCE(bool_or(status = 'open'), false),
+			max(ended_at) FILTER (WHERE status IN ('declined', 'expired', 'cancelled') AND computer_id = $5 AND body_sha256 = $6)
+		FROM cloud_meta.device_asks WHERE tenant_id = $1 AND service = $2 AND method = $3 AND path = $4 AND (status = 'open' OR ended_at > $7)`,
+		a.Tenant, a.Service, a.Method, a.Path, a.Computer, a.BodySHA256, now.UTC().Add(-a.Rests)).Scan(&open, &missed); err != nil {
+		return fmt.Errorf("read asks of a thing: %w", err)
+	}
+	if open {
+		return ErrOpenElsewhere
+	}
+	if missed != nil {
+		return &WaitError{Until: missed.Add(a.Rests).UTC(), Same: true}
+	}
+	return nil
 }
 
 func (s *PostgresStore) Get(ctx context.Context, id string, now time.Time) (Ask, error) {
@@ -216,9 +278,18 @@ func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, body
 	if err := expireAsk(ctx, s.pool, now, id); err != nil {
 		return Ask{}, false, err
 	}
-	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'done', ended_at = $6, body = NULL
+	var a Ask
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) (err error) {
+		a, err = scan(tx.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'done', ended_at = $6, body = NULL
 		WHERE id = $1 AND phone_id = $2 AND status = 'open' AND method = $3 AND path = $4 AND body_sha256 = $5 RETURNING `+selected,
-		id, phone, method, path, bodySHA256, now.UTC()))
+			id, phone, method, path, bodySHA256, now.UTC()))
+		if err != nil || !a.Moved {
+			return err
+		}
+		_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.device_ask_phones (tenant_id, computer_id, phone_id, answered_at) VALUES ($1, $2, $3, $4)
+			ON CONFLICT (tenant_id, computer_id) DO UPDATE SET phone_id = EXCLUDED.phone_id, answered_at = EXCLUDED.answered_at`, a.Tenant, a.Computer, a.Phone, now.UTC())
+		return err
+	})
 	if errors.Is(err, pgx.ErrNoRows) {
 		cur, gerr := s.Get(ctx, id, now)
 		if gerr != nil || cur.Phone != phone {
@@ -230,6 +301,51 @@ func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, body
 		return Ask{}, false, fmt.Errorf("close ask: %w", err)
 	}
 	return a, true, nil
+}
+
+func (s *PostgresStore) Acting(ctx context.Context, id, service string, slipSum []byte) (bool, error) {
+	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.device_asks SET came_to = 'acting', slip_sha256 = $3
+		WHERE id = $1 AND service = $2 AND status = 'done' AND came_to IS NULL`, id, service, slipSum)
+	if err != nil {
+		return false, fmt.Errorf("mark an ask's act: %w", err)
+	}
+	return tag.RowsAffected() == 1, nil
+}
+
+func (s *PostgresStore) CameTo(ctx context.Context, id, tenant, service string, slipSum []byte, cameTo string, now time.Time) (bool, error) {
+	wrote := false
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		var kept []byte
+		err := tx.QueryRow(ctx, `SELECT slip_sha256 FROM cloud_meta.device_asks
+			WHERE id = $1 AND tenant_id = $2 AND service = $3 AND status = 'done' AND came_to = 'acting' AND ended_at > $4 FOR UPDATE`,
+			id, tenant, service, now.Add(-ActingFor).UTC()).Scan(&kept)
+		if errors.Is(err, pgx.ErrNoRows) || err == nil && !sameSlip(kept, slipSum) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `UPDATE cloud_meta.device_asks SET came_to = $2, slip_sha256 = NULL WHERE id = $1`, id, cameTo)
+		wrote = err == nil
+		return err
+	})
+	if err != nil {
+		return false, fmt.Errorf("write what an ask's act came to: %w", err)
+	}
+	return wrote, nil
+}
+
+func (s *PostgresStore) AnsweredBy(ctx context.Context, tenant, computer string) (string, time.Time, error) {
+	var phone string
+	var at time.Time
+	err := s.pool.QueryRow(ctx, `SELECT phone_id, answered_at FROM cloud_meta.device_ask_phones WHERE tenant_id = $1 AND computer_id = $2`, tenant, computer).Scan(&phone, &at)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", time.Time{}, ErrNotFound
+	}
+	if err != nil {
+		return "", time.Time{}, fmt.Errorf("read a computer's phone: %w", err)
+	}
+	return phone, at, nil
 }
 
 func (s *PostgresStore) EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error) {
@@ -248,6 +364,15 @@ func (s *PostgresStore) Paused(ctx context.Context, tenant, computer string, now
 	var out bool
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if err := expire(ctx, tx, now, tenant); err != nil {
+			return err
+		}
+		if subject, ok := unpairedSubject(computer); ok {
+			err := unpaired(ctx, tx, tenant, subject, now)
+			var wait *WaitError
+			out = errors.Is(err, ErrPaused)
+			if out || errors.Is(err, ErrOpen) || errors.As(err, &wait) {
+				return nil
+			}
 			return err
 		}
 		var err error

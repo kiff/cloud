@@ -28,6 +28,7 @@ import (
 	"github.com/kiff/cloud/api/internal/proofs"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/starts"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
@@ -40,9 +41,9 @@ import (
 // would make every limit advisory — the same escalation the decide path
 // refuses when a caller decorates the actor on a request body.
 type MandatesHandler struct {
-	// guardOnAccept: KIFF adds its own safety ceiling to drafted Cards and
-	// strips a draft's own (WithGuardOnAccept). Off by default.
-	guardOnAccept bool
+	starts starts.Store // the tafs that wait for their Start; nil: none can be made
+	// runGrants says whose run asks for a held call again (askHoldAgain).
+	runGrants *RunGrants
 	// totalsForActions: a Card's total may count some actions' calls
 	// (WithTotalsForActions). Off by default.
 	totalsForActions bool
@@ -55,6 +56,16 @@ type MandatesHandler struct {
 	// purchaseAvailable refuses a Card with a purchase rule for an account
 	// Cards that buy aren't available to. Nil: not checked.
 	purchaseAvailable PurchaseAvailability
+	// cardPays says whether KIFF pays what an account's Cards decide by
+	// themselves in a currency (WithMandatesCardPays). Nil: for none.
+	cardPays func(tenant, currency string) bool
+	// coachTools has a job's card offer Coach's own tools too (WithMandatesCoachTools).
+	coachTools bool
+	// aloneStops, when set, keeps which Cards their owner stopped from
+	// buying by themselves (WithMandatesAloneStops).
+	aloneStops aloneStops
+	// chargeResumes ends the pause that a charge put on buying (WithMandatesChargeResumes).
+	chargeResumes chargeResumes
 	// appBaseURL is KIFF's app (https://app.kiff.dev), for the page a held
 	// call is answered on; "" gives the path alone.
 	appBaseURL string
@@ -108,6 +119,12 @@ type MandatesHandler struct {
 	proofKeys    proofs.TestKeys
 	proofTenants map[string]bool
 	asks         auth.AskCloser
+	// signedRequests says whether the request a confirm was signed with was
+	// taken (after_with).
+	signedRequests auth.SignedRequests
+	// asksForVersions says whether the caller, a computer, asks a phone that
+	// draws a held version (AsksHandler.AsksForVersions). Nil: none does.
+	asksForVersions func(ctx context.Context, id auth.Identity) bool
 }
 
 // WithMandatesProofTestKeys refuses, with 403 and nothing approved, every
@@ -149,6 +166,14 @@ func (h *MandatesHandler) ClosesAsks() bool { return h.asks != nil }
 // WithMandatesPurchaseHolds binds a purchase hold's answer to its case.
 func WithMandatesPurchaseHolds(p purchaseHolds) MandatesOption {
 	return func(h *MandatesHandler) { h.purchaseHolds = p }
+}
+
+// WithMandatesCardPays takes Cards whose purchase rule decides any purchase
+// without its owner (mandate.PurchaseRule.DecidesAlone) for the accounts pays
+// says yes to. Without it every such Card is refused, however it's made: its
+// line says it buys without asking, and nothing pays what a Card decides.
+func WithMandatesCardPays(pays func(tenant, currency string) bool) MandatesOption {
+	return func(h *MandatesHandler) { h.cardPays = pays }
 }
 
 // WithMandatesPurchaseCountry refuses a Card with a purchase rule, at draft
@@ -405,6 +430,22 @@ func WithMandatesAsks(c auth.AskCloser) MandatesOption {
 	return func(h *MandatesHandler) { h.asks = c }
 }
 
+// WithMandatesSignedRequests reads the record of signed requests, shared with
+// the route that checks another service's (/v1/me/device-signature), so a
+// confirm that comes after the request it was signed with is held to it.
+func WithMandatesSignedRequests(made auth.SignedRequests) MandatesOption {
+	return func(h *MandatesHandler) { h.signedRequests = made }
+}
+
+// SignedRequests is the record a confirm reads (WithMandatesSignedRequests).
+func (h *MandatesHandler) SignedRequests() auth.SignedRequests { return h.signedRequests }
+
+// AskingForVersions serves a held version of a taf as askable to a computer
+// whose phone draws one, as asks says. Set once at start.
+func (h *MandatesHandler) AskingForVersions(asks func(ctx context.Context, id auth.Identity) bool) {
+	h.asksForVersions = asks
+}
+
 func WithMandatesClock(now func() time.Time) MandatesOption {
 	return func(h *MandatesHandler) {
 		if now != nil {
@@ -443,6 +484,9 @@ func (h *MandatesHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/mandates/preview", h.preview)
 	mux.HandleFunc("GET /v1/me/mandates", h.list)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/revoke", h.revoke)
+	mux.HandleFunc("GET /v1/me/mandates/{id}/buying", h.buying)
+	mux.HandleFunc("POST /v1/me/mandates/{id}/buying/stop", h.stopBuying)
+	mux.HandleFunc("POST /v1/me/purchases/resume", h.resumeBuying)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/move", h.move)
 	mux.HandleFunc("PUT /v1/me/mandates/{id}/holders", h.setHolders)
 	h.registerExceptions(mux)
@@ -457,6 +501,7 @@ func (h *MandatesHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/card", h.agentCard)
 	mux.HandleFunc("GET /v1/me/holds", h.agentHolds)
 	mux.HandleFunc("POST /v1/me/holds/{id}/withdraw", h.withdrawHold)
+	mux.HandleFunc("POST /v1/me/holds/{id}/again", h.askHoldAgain)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/extra-room", h.grantRoom)
 	mux.HandleFunc("POST /v1/me/card-effects/{proposal}/reconcile", h.reconcileEffects)
 	mux.HandleFunc("POST /v1/me/card-effects/{proposal}/surcharge", h.surchargeEffects)
@@ -554,7 +599,7 @@ func purchaseBody(p *mandate.PurchaseRule) *mandatePurchaseBody {
 		return nil
 	}
 	out := &mandatePurchaseBody{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay, PerHour: p.PerHour,
-		PerDayCount: p.PerDayCount, Categories: p.Categories, Ways: p.Ways}
+		PerDayCount: p.PerDayCount, PerWeek: p.PerWeek, PerMonth: p.PerMonth, AloneUpTo: p.AloneUpTo, Categories: p.Categories, Ways: p.Ways}
 	if r := p.PriceRule; r != nil {
 		out.PriceRule = &mandatePriceRuleBody{UpTo: r.UpTo, For: r.For}
 	}
@@ -592,7 +637,8 @@ func purchaseRule(b *mandatePurchaseBody) *mandate.PurchaseRule {
 		return nil
 	}
 	out := &mandate.PurchaseRule{Mode: strings.TrimSpace(b.Mode), Currency: strings.TrimSpace(b.Currency), PerPurchase: b.PerPurchase, PerDay: b.PerDay,
-		PerHour: b.PerHour, PerDayCount: b.PerDayCount, Categories: b.Categories, Ways: b.Ways}
+		PerHour: b.PerHour, PerDayCount: b.PerDayCount, PerWeek: b.PerWeek, PerMonth: b.PerMonth, AloneUpTo: b.AloneUpTo,
+		Categories: b.Categories, Ways: b.Ways}
 	if r := b.PriceRule; r != nil {
 		out.PriceRule = &mandate.PurchasePriceRule{UpTo: r.UpTo, For: r.For}
 	}
@@ -669,8 +715,10 @@ func (h *MandatesHandler) preview(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "KIFF couldn't read what this Card's tools do, so the kinds it shows can't be checked; try again"})
 		return
 	}
-	// A change to a Card is issued keeping its extra room (keepRoom), so the
-	// lines read the totals as issued.
+	// The Card as issuing it would leave it: a change keeps what it doesn't
+	// name, its wait and policy among them, and its extra room (keepRoom); a
+	// new Card takes KIFF's defaults. So the lines say what will be in force.
+	var cur *mandate.Mandate
 	if m.ID != "" {
 		ms, err := h.store.List(r.Context(), tenantID)
 		if err != nil {
@@ -679,11 +727,12 @@ func (h *MandatesHandler) preview(w http.ResponseWriter, r *http.Request) {
 		}
 		for _, old := range ms {
 			if old.ID == m.ID {
-				m = mandate.WithRoomKept(m, old.Aggregates)
+				m, cur = mandate.WithRoomKept(m, old.Aggregates), &old
 				break
 			}
 		}
 	}
+	m = mandate.AsIssuedOver(m, cur)
 	v := mandateView(m, h.now())
 	// A preview reads its Card alone: it's not in force beside the others yet.
 	withInForceLines(v, nil, toolsOf(classes, read), classes, wordsIn(replyLanguage(r)), nil, time.Time{})
@@ -739,7 +788,7 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 	if status == 0 {
 		status, msg = h.unmarkedCeilingRefusal(r, tenantID, []mandate.Mandate{m})
 	}
-	if status == 0 && h.guardOnAccept {
+	if status == 0 {
 		status, msg = h.guardRefusal(r, tenantID, m)
 	}
 	if status != 0 {
@@ -826,6 +875,7 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "issue mandate failed"})
 		return
 	}
+	h.startsAlone(r.Context(), r, tenantID, []mandate.Mandate{m})
 	// Every card holder is an agent. Best effort: the card
 	// is in force either way, and the holder is still listed as an
 	// implicit agent if the record could not be written.
@@ -854,6 +904,11 @@ func cardChangedCode(err error) string {
 	return "card_revised"
 }
 
+// unpaidFor says in which currencies KIFF doesn't pay what a Card of tenantID decides by itself.
+func (h *MandatesHandler) unpaidFor(tenantID string) func(currency string) bool {
+	return func(currency string) bool { return h.cardPays == nil || !h.cardPays(tenantID, currency) }
+}
+
 // prepareCard turns a Card body into the Card to issue, checked as
 // issuing checks it: its terms, its holder, and the domain's action
 // contracts. It returns the status and message of a refusal. Issuing and
@@ -868,6 +923,12 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	// take it for a total of every call.
 	if !h.totalsForActions && slices.ContainsFunc(m.Aggregates, func(a mandate.Aggregate) bool { return len(a.Quantity.Actions) > 0 }) {
 		return mandate.Mandate{}, http.StatusBadRequest, "a total for some actions (actions) isn't taken yet: send the total for every call"
+	}
+	for _, g := range m.Grants {
+		if g.Purchase.DecidesAlone() && h.unpaidFor(tenantID)(g.Purchase.Currency) {
+			return mandate.Mandate{}, http.StatusBadRequest, g.Action + "'s purchase rule: mode " + g.Purchase.Mode +
+				" buys without asking, and KIFF doesn't pay such a purchase in " + g.Purchase.Currency + " yet, so no Card says it; send mode " + mandate.PurchaseAskEachTime
+		}
 	}
 	// Only for a business in a country Cards that buy are offered in: never a
 	// Card that could buy for one outside them, however it's made (a draft,
@@ -925,6 +986,9 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	if err := mandate.Validate(m, actions); err != nil {
 		return mandate.Mandate{}, http.StatusBadRequest, err.Error()
 	}
+	if status, msg := h.stopRefusal(r, tenantID, m); status != 0 {
+		return mandate.Mandate{}, status, msg
+	}
 	if status, msg := h.kindFloorRefusal(r, tenantID, m); status != 0 {
 		return mandate.Mandate{}, status, msg
 	}
@@ -933,7 +997,7 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	if m.Domain != "" {
 		m.DomainID = domainID
 	}
-	return m, 0, ""
+	return h.signedNow(r, tenantID, m), 0, ""
 }
 
 // issuerOf names the management identity behind a change, for the
@@ -1244,6 +1308,7 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 		// totals. The apps and Coach read the Card the owner signed from these,
 		// never from the raw terms alone.
 		// Read beside the account's other Cards in force, as a call is decided.
+		unproved.unpaid = h.unpaidFor(tenantID)
 		withInForceLines(v, &m, unproved, classes, wordsIn(replyLanguage(r)), ms, now)
 		v["counted"] = h.counted(r, tenantID, profiles, v["grants"].([]map[string]any))
 		if withUse {
@@ -1256,7 +1321,11 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, v)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"mandates": out})
+	answer := map[string]any{"mandates": out}
+	if id.IsVoice() {
+		answer = withoutTheirs(answer, ms...) // as in a draft (asReadBy)
+	}
+	writeJSON(w, http.StatusOK, answer)
 }
 
 // statement is the corporate-card statement for a machine: what the
@@ -1602,6 +1671,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		actions = nil
 	}
 	cards := make([]map[string]any, 0)
+	var shownOf []mandate.Mandate
 	// Tool titles once for every Card: a missing currency names its tool by them.
 	var titles map[string]string
 	// The tools' recorded classes once for every Card (K4): each grant says
@@ -1658,16 +1728,34 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		// The Card as the owner signed it, in KIFF's words: its purchase rule
 		// included, which its limits alone don't say.
 		shown := mandateView(m, now)
-		withInForceLines(shown, &m, toolsOf(classes, classesRead), classes, wordsIn(replyLanguage(r)), ms, now)
+		read := toolsOf(classes, classesRead)
+		read.unpaid = h.unpaidFor(tenantID)
+		withInForceLines(shown, &m, read, classes, wordsIn(replyLanguage(r)), ms, now)
 		if l, ok := shown["lines"]; ok {
 			card["lines"] = l
 		}
 		if said, ok := shown["kinds_said"]; ok {
 			card["kinds_said"] = said
 		}
-		cards = append(cards, card)
+		cards, shownOf = append(cards, card), append(shownOf, m)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"agent_id": holderOf(id.AgentID, other), "cards": cards})
+	out := map[string]any{"agent_id": holderOf(id.AgentID, other), "cards": cards}
+	if names := h.twinNames(r, tenantID, holderOf(id.AgentID, other), shownOf, classes); len(names) > 0 {
+		out["tool_names"] = names // which account each of two same tools is for, as its person signed it
+	}
+	if other != "" {
+		// Its own agent fills it in at the shop; the assistant that reads its Card to change it has no need of it.
+		out = withoutTheirs(out, ms...)
+	}
+	// A taf keeps its own list with no Card (ownListCall), so the gateway
+	// lists those tools for it. Unread, it's told of none.
+	if taf, err := isTaf(r.Context(), h.agents, tenantID, holderOf(id.AgentID, other)); err != nil {
+		h.logger.WarnContext(r.Context(), "mandates: whether an agent is a taf couldn't be read",
+			slog.String("tenant", tenantID), slog.String("err", err.Error()))
+	} else if taf {
+		out["own_list"] = true
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // holderOf is the agent a Card read is for: the one named, else the caller's.
@@ -1923,7 +2011,7 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 			asOf.OnExceed = rev.OnExceed
 		}
 		sv := mandateView(asOf, now)
-		withInForceLines(sv, nil, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
+		withInForceLines(sv, &asOf, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
 		if l, ok := sv["lines"]; ok {
 			v["lines"] = l
 		}
@@ -2421,6 +2509,59 @@ func holdView(e mandate.Exception, status mandate.ExceptionStatus) map[string]an
 		v["trial_draft"] = e.Request.TrialDraft // a trial's call (kiff/tafs#173)
 	}
 	return v
+}
+
+// askHoldAgain serves POST /v1/me/holds/{id}/again {run_grant?}: another run
+// of the calling agent makes the very call this hold waits for, so it's the
+// same question, asked again. The gateway asks before it joins the two, since
+// only KIFF can say whose run asks (run_grant, checked here as a call's is)
+// and whether the question still stands. It counts the ask, tells nobody,
+// and changes neither the answer nor when the question ends. 409 is a
+// question this call can't join: answered, over, or another person's. The
+// call then asks for itself.
+func (h *MandatesHandler) askHoldAgain(w http.ResponseWriter, r *http.Request) {
+	id, tenantID, ok := h.identity(w, r)
+	if !ok {
+		return
+	}
+	if id.AgentID == "" {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only a key bound to an agent can ask again for its own held call"})
+		return
+	}
+	var body struct {
+		RunGrant string `json:"run_grant"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&body); err != nil && !errors.Is(err, io.EOF) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON body"})
+		return
+	}
+	askedBy := ""
+	if grant := strings.TrimSpace(body.RunGrant); grant != "" {
+		// A grant that fails, or that can't be checked, joins nothing: its
+		// call is refused by its own decision, never through another's.
+		var err error
+		if h.runGrants == nil {
+			err = errNoUse
+		} else {
+			askedBy, err = h.runGrants.Check(r.Context(), tenantID, id.AgentID, grant)
+		}
+		if err != nil || askedBy == "" {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "not_joined"})
+			return
+		}
+	}
+	e, err := h.store.AskAgain(r.Context(), tenantID, r.PathValue("id"), id.AgentID, askedBy, h.now())
+	switch {
+	case errors.Is(err, mandate.ErrExceptionNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no such held call"})
+	case errors.Is(err, mandate.ErrExceptionExpired), errors.Is(err, mandate.ErrExceptionState), errors.Is(err, mandate.ErrExceptionAskedBy):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "not_joined"})
+	case err != nil:
+		h.logger.ErrorContext(r.Context(), "mandates: ask again failed", slog.String("tenant", tenantID), slog.String("exception", r.PathValue("id")), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "ask again failed"})
+	default:
+		writeJSON(w, http.StatusOK, holdView(e, e.Status))
+	}
 }
 
 // withdrawHold serves POST /v1/me/holds/{id}/withdraw: the calling

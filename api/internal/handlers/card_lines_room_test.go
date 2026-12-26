@@ -109,6 +109,17 @@ func TestARevisionThatKeepsRoomKeepsItsLines(t *testing.T) {
 		if refused == room {
 			t.Errorf("room %v: after lines %v", room, shown["lines"])
 		}
+		// Whoever takes the yes is told which of its lines are terms: with the
+		// room, each figure left on it, drawn too; with none, it has none.
+		terms, _ := d["terms"].(map[string]any)["rae-refund"].([]any)
+		if (len(terms) > 0) != room {
+			t.Errorf("room %v: terms %v of the lines %v", room, d["terms"], shown["lines"])
+		}
+		for _, l := range terms {
+			if !slices.ContainsFunc(jsonObjects(d["category_lines"]), func(c map[string]any) bool { return c["category"] == "limit" && c["words"] == l }) {
+				t.Errorf("room %v: the term %q isn't drawn: %v", room, l, d["category_lines"])
+			}
+		}
 		for _, a := range jsonObjects(shown["aggregates"]) {
 			if _, ok := a[roomKeptKey]; ok {
 				t.Errorf("room %v: the shown terms carry %s: %v", room, roomKeptKey, a)

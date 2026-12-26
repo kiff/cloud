@@ -1,13 +1,17 @@
 package gateway
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // MayHandOut says whether some call of the tool hands out access, so that
 // call asks its owner whatever a Card counts: the tool hands out on its own
 // (handsOut: its row or its pinned twin's, a spelling no twin matches, a
 // draft's mark, an output schema that hands out); a hands_out_unless rule
 // names it, which hands out unless a call's own select leaves the link out;
-// or its app has a hands_out_when rule; or it is a browser tool whose call
+// or its app has a hands_out_when rule (either only where the rule holds it,
+// ruleHolds: never one about a link on a look whose links are left out); or it is a browser tool whose call
 // can carry a value from the person's records out (mayCarryARecord). A call reaches handsOutOnCall with
 // whatever arguments it sends: the gateway holds only planque's browse tools
 // to their input schema (schemaChecked), so a schema that lists none of a
@@ -21,10 +25,10 @@ func (t Tool) MayHandOut() bool {
 	if tablesErr != nil || app == "" {
 		return false
 	}
-	if _, ok := handsOutUnlessRules[app][t.classedName()]; ok {
+	if u, ok := handsOutUnlessRules[app][t.classedName()]; ok && t.ruleHolds(u.HandsOut) {
 		return true
 	}
-	return len(handsOutRules[app]) > 0
+	return slices.ContainsFunc(handsOutRules[app], func(r handsOutWhen) bool { return t.ruleHolds(r.HandsOut) })
 }
 
 // The values of gateway.tools.class_hands_out (HandsOutCalls).
@@ -41,6 +45,10 @@ const (
 // hands out has no other calls, so KIFF serves no gate for them.
 func (t Tool) HandsOutCalls() string {
 	switch {
+	case t.neverCarriesItsFact():
+		return HandsOutNone
+	case t.handsOut() && t.sheds():
+		return HandsOutSome
 	case t.handsOut():
 		return HandsOutEvery
 	case t.MayHandOut():

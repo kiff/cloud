@@ -71,6 +71,9 @@ type GrammarBounds struct {
 	ZeroCountAsksEveryCallOn string `json:"zero_count_asks_every_call_on"`
 	HoldExpiryMinSeconds     *int64 `json:"hold_expiry_min_seconds"`
 	HoldExpiryMaxSeconds     *int64 `json:"hold_expiry_max_seconds"`
+	// HoldExpiryDefaultSeconds: how long a held call waits for its owner on a
+	// Card that names no hold_expiry, so a reader says the wait KIFF applies.
+	HoldExpiryDefaultSeconds *int64 `json:"hold_expiry_default_seconds"`
 	// TitleMaxCharacters counts characters (Unicode code points).
 	TitleMaxCharacters *int `json:"title_max_characters"`
 	HoldersMax         *int `json:"holders_max"`
@@ -192,7 +195,7 @@ func (g Grammar) check() error {
 	if !ids["on_exceed/"+b.ZeroCountAsksEveryCallOn] {
 		return errors.New("bounds: zero_count_asks_every_call_on must name an on_exceed")
 	}
-	for name, v := range map[string]*int64{"per_action_max_min": b.PerActionMaxMin, "hold_expiry_min_seconds": b.HoldExpiryMinSeconds, "hold_expiry_max_seconds": b.HoldExpiryMaxSeconds} {
+	for name, v := range map[string]*int64{"per_action_max_min": b.PerActionMaxMin, "hold_expiry_min_seconds": b.HoldExpiryMinSeconds, "hold_expiry_max_seconds": b.HoldExpiryMaxSeconds, "hold_expiry_default_seconds": b.HoldExpiryDefaultSeconds} {
 		if v == nil || *v <= 0 {
 			return fmt.Errorf("bounds: %s must be a positive number", name)
 		}
@@ -205,6 +208,9 @@ func (g Grammar) check() error {
 	}
 	if *b.HoldExpiryMinSeconds > *b.HoldExpiryMaxSeconds {
 		return errors.New("bounds: hold_expiry_min_seconds is above the max")
+	}
+	if *b.HoldExpiryDefaultSeconds < *b.HoldExpiryMinSeconds || *b.HoldExpiryDefaultSeconds > *b.HoldExpiryMaxSeconds {
+		return errors.New("bounds: hold_expiry_default_seconds is outside min and max")
 	}
 	return nil
 }

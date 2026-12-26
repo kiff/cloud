@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -22,8 +23,8 @@ import (
 
 // Add this Mac (design/add-this-mac.md): tafs cloud asks whether the phone
 // signed a request and names the ask it answers. Only the phone's approval
-// key over exactly the request asked closes it as done; the device key, or
-// another body, answers changed and leaves it open; the computer's own
+// key over exactly the request asked closes it as done; the device key answers
+// changed and leaves it open, and another body is refused; the computer's own
 // request is view only; an ask that isn't this phone's is no_such_ask.
 func TestThePhonesApprovalOfTheAskedRequestClosesTheAsk(t *testing.T) {
 	t.Parallel()
@@ -97,8 +98,8 @@ func TestThePhonesApprovalOfTheAskedRequestClosesTheAsk(t *testing.T) {
 	if out := check(deviceKey, body, "ask_1"); out["ask"] != asks.ClosedChanged || status("ask_1") != asks.StatusOpen {
 		t.Errorf("the device key: %v, ask %s", out["ask"], status("ask_1"))
 	}
-	if out := check(approvalKey, []byte(`{"version":4}`), "ask_1"); out["ask"] != asks.ClosedChanged || status("ask_1") != asks.StatusOpen {
-		t.Errorf("another body: %v, ask %s", out["ask"], status("ask_1"))
+	if code, out := checkAs(phone, approvalKey, []byte(`{"version":4}`), "ask_1"); code != http.StatusConflict || out["error"] != "ask_other_request" || out["grant"] != nil || status("ask_1") != asks.StatusOpen {
+		t.Errorf("another body: %d %v, ask %s", code, out, status("ask_1"))
 	}
 	if out := check(approvalKey, body, "ask_nope"); out["ask"] != asks.ClosedNone || status("ask_1") != asks.StatusOpen {
 		t.Errorf("another ask: %v, ask %s", out["ask"], status("ask_1"))
@@ -236,7 +237,7 @@ func TestTheGatewaysCheckClosesABatchAskAsTheGateways(t *testing.T) {
 		}
 	}
 	at := now
-	check := func(ask string) map[string]any {
+	check := func(ask string, want int) map[string]any {
 		t.Helper()
 		at = at.Add(time.Second)
 		ts := at.Format(time.RFC3339)
@@ -251,7 +252,7 @@ func TestTheGatewaysCheckClosesABatchAskAsTheGateways(t *testing.T) {
 		withFakeIdentity(policed, phone).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/device-signature", bytes.NewReader(req)))
 		out := map[string]any{}
 		_ = json.Unmarshal(rec.Body.Bytes(), &out)
-		if rec.Code != http.StatusOK {
+		if rec.Code != want {
 			t.Fatalf("the check: %d %v", rec.Code, out)
 		}
 		return out
@@ -264,14 +265,49 @@ func TestTheGatewaysCheckClosesABatchAskAsTheGateways(t *testing.T) {
 		return a.Status
 	}
 	open("ask_tafs", asks.ServiceTafs)
-	if out := check("ask_tafs"); out["ask"] != asks.ClosedChanged || status("ask_tafs") != asks.StatusOpen {
+	if out := check("ask_tafs", http.StatusConflict); out["ask"] != asks.ClosedOther || status("ask_tafs") != asks.StatusOpen {
 		t.Errorf("an ask kept as tafs cloud's: %v, ask %s", out["ask"], status("ask_tafs"))
 	}
 	if _, err := store.Cancel(ctx, "ask_tafs", "tenant-1", "dev_pc", now); err != nil {
 		t.Fatal(err)
 	}
 	open("ask_gw", asks.ServiceGateway)
-	if out := check("ask_gw"); out["ask"] != asks.ClosedDone || status("ask_gw") != asks.StatusDone {
+	if out := check("ask_gw", http.StatusOK); out["ask"] != asks.ClosedDone || status("ask_gw") != asks.StatusDone {
 		t.Errorf("the batch asked of the gateway: %v, ask %s", out["ask"], status("ask_gw"))
+	}
+}
+
+// unreadCloser is a closer whose store fails as it closes.
+type unreadCloser struct{ asks.Closer }
+
+func (unreadCloser) AnswerAsk(context.Context, string, string, string, string, string, string, string, []byte, time.Time) (string, error) {
+	return "", errors.New("down")
+}
+
+// Invariant: a service gets no grant for a request whose ask can't be read.
+// Category: authority
+// Attack: the store fails for a moment, and another request is granted under an open ask's name
+// Refused: 503 signature_check_unavailable, with no grant
+func TestACheckWhoseAskCantBeReadGrantsNothing(t *testing.T) {
+	t.Parallel()
+	mux := http.NewServeMux()
+	handlers.NewDeviceSignatureHandler(nil).WithAsks(unreadCloser{asks.Closer{Store: asks.NewMemoryStore()}}).Register(mux)
+	key, der := p256(t)
+	_, deviceDER := p256(t)
+	phone := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		DeviceKey: deviceDER, DeviceSessionID: "sess-phone", DeviceID: "dev_phone", ApprovalKey: der, ApprovalMode: auth.ApprovalModeKey}
+	const path = "/v1/tafs/taf_1/versions/3/live"
+	body, ts := []byte(`{"version":3}`), time.Now().UTC().Format(time.RFC3339)
+	digest := sha256.Sum256(auth.RequestMessage("tenant-1", http.MethodPost, path, body, ts))
+	sig, err := ecdsa.SignASN1(rand.Reader, key, digest[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, _ := json.Marshal(map[string]string{"method": http.MethodPost, "uri": path, "body_sha256": asks.BodySHA256(body),
+		"signature": "t=" + ts + ",v1=" + base64.StdEncoding.EncodeToString(sig), "ask": "ask_1"})
+	rec := httptest.NewRecorder()
+	withFakeIdentity(auth.DefaultRoutePolicy().Wrap(mux), phone).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/device-signature", bytes.NewReader(req)))
+	if rec.Code != http.StatusServiceUnavailable || strings.Contains(rec.Body.String(), "grant") {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 }

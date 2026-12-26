@@ -6,12 +6,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/pgschema"
+
+	"github.com/kiff/cloud/contract"
 )
 
 //go:embed sql/purchase.sql
@@ -34,6 +37,12 @@ type Store struct {
 	// switches unread): the live authorization declines every card while
 	// it says so. Nil: never paused.
 	Paused func(context.Context) bool
+	// Stands is asked of a purchase its Card decided when the bank asks
+	// (CardStands). Nil: none such is paid.
+	Stands *CardStands
+	// Ceiling is KIFF's own stop on what Cards decide in a day. Zero: they
+	// decide nothing, and every purchase asks.
+	Ceiling Ceiling
 }
 
 func (s *Store) now() time.Time {
@@ -108,12 +117,18 @@ const (
 // one the time zone database doesn't know is UTC), as every other day on a
 // Card is.
 type Limits struct {
-	PerPurchase  int64    `json:"per_purchase,omitempty"`
-	PerDay       int64    `json:"per_day,omitempty"`
-	PerHourCount int      `json:"purchases_per_hour,omitempty"`
-	PerDayCount  int      `json:"purchases_per_day,omitempty"`
-	Categories   []string `json:"categories,omitempty"`
-	Location     string   `json:"location,omitempty"`
+	PerPurchase  int64 `json:"per_purchase,omitempty"`
+	PerDay       int64 `json:"per_day,omitempty"`
+	PerWeek      int64 `json:"per_week,omitempty"`
+	PerMonth     int64 `json:"per_month,omitempty"`
+	PerHourCount int   `json:"purchases_per_hour,omitempty"`
+	PerDayCount  int   `json:"purchases_per_day,omitempty"`
+	// AloneUpTo is the most a purchase may charge for the Card to decide it.
+	// With it, the totals and the counts bound what the Card decides, and past
+	// one its owner is asked; without it, past one a purchase is refused.
+	AloneUpTo  int64    `json:"alone_up_to,omitempty"`
+	Categories []string `json:"categories,omitempty"`
+	Location   string   `json:"location,omitempty"`
 }
 
 // In is l with its days in the time zone named loc.
@@ -148,7 +163,11 @@ type Row struct {
 	LeaseHolder  string
 	Outcome      string
 	IssuedCard   string
-	roomDay      time.Time
+	// AsksAgain says it waits because its taf bought the same in this run already.
+	AsksAgain bool
+	// Refused is the code the connection server refused its pay for before anything left (PayRefused), or "".
+	Refused string
+	roomDay time.Time
 }
 
 // Open records a case's version as held, waiting for its decision. A
@@ -257,14 +276,22 @@ func (s *Store) DecideTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 		return err
 	}
 	if d.By == ByCardLimits {
-		if err := s.withinLimits(ctx, tx, c, d.Limits); err != nil {
+		// Every Card's decisions together, so two accounts can't both take the last of the day. After the Card's own lock,
+		// always, and nobody who holds this one waits for a Card's.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('kiff.purchase.alone', 0))`); err != nil {
+			return err
+		}
+		if err := s.withinLimits(ctx, tx, c, d.Limits, now); err != nil {
 			return err
 		}
 	}
-	if err := underCard(ctx, tx, c, d.Limits, now, day); err != nil {
+	if err := underCard(ctx, tx, c, d.Limits, now); err != nil {
 		return err
 	}
 	limit := d.Limits.PerDay
+	if d.Limits.AloneUpTo > 0 && d.By == ByOwner {
+		limit = 0 // its owner's yes goes past what the Card decides alone, and still counts
+	}
 	tag, err := tx.Exec(ctx, `UPDATE purchase.room SET used = used + $5
 		WHERE tenant_id = $1 AND card_id = $2 AND day = $3 AND currency = $4 AND ($6 = 0 OR used + $5 <= $6)`,
 		tenant, c.Card.ID, day, c.Currency, c.Price.Max, limit)
@@ -282,9 +309,11 @@ func (s *Store) DecideTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 }
 
 // withinLimits is what KIFF holds for the owner when it decides within
-// limits: a paused Card's buying, and a category the Card doesn't open. The
-// Card's own limits are underCard's, for every decision.
-func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits) error {
+// limits: a paused Card's buying, a category the Card doesn't open, and, on a
+// Card that asks above a figure, a purchase over it or past its totals and
+// counts. The limits past which nothing buys are underCard's, for every
+// decision.
+func (s *Store) withinLimits(ctx context.Context, tx Querier, c Case, l Limits, now time.Time) error {
 	// A force capture or an over-capture on one of its purchases pauses the
 	// Card's buying until the owner resumes it, and a capture on a card no
 	// case issued pauses every Card of the account (AllCards).
@@ -302,7 +331,26 @@ func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits) e
 	if len(l.Categories) > 0 && c.Merchant.Category != "" && !oneOf(c.Merchant.Category, l.Categories) {
 		return fmt.Errorf("%w: a category the Card doesn't open", ErrOutsideLimits)
 	}
-	return nil
+	if err := s.boughtInThisRun(ctx, tx, c, now); err != nil {
+		return err
+	}
+	if l.AloneUpTo > 0 {
+		if c.Price.Max > l.AloneUpTo {
+			return fmt.Errorf("%w: above what the Card buys by itself", ErrOutsideLimits)
+		}
+		if err := inRoom(ctx, tx, c, l, now, ErrOutsideLimits); err != nil {
+			return err
+		}
+	}
+	if err := s.boughtFromBefore(ctx, tx, c); err != nil {
+		return err
+	}
+	if u, err := s.unsettledBefore(ctx, tx, c); err != nil {
+		return err
+	} else if u != nil {
+		return fmt.Errorf("%w: %w", ErrOutsideLimits, ErrUnsettled)
+	}
+	return s.underCeiling(ctx, tx, c, now)
 }
 
 // Querier is what underCard reads with: a transaction, or the pool.
@@ -318,10 +366,19 @@ type Querier interface {
 // one is ErrOverCard, naming it. The day's amount is checked again by the
 // room's conditional update, which a purchase decided at the same moment can
 // still take first (ErrRoomTaken).
-func underCard(ctx context.Context, q Querier, c Case, l Limits, now, day time.Time) error {
+func underCard(ctx context.Context, q Querier, c Case, l Limits, now time.Time) error {
 	if l.PerPurchase > 0 && c.Price.Max > l.PerPurchase {
 		return fmt.Errorf("%w: over the Card's per-purchase limit", ErrOverCard)
 	}
+	if l.AloneUpTo > 0 {
+		return nil // its totals and counts bound what it decides alone (withinLimits)
+	}
+	return inRoom(ctx, q, c, l, now, ErrOverCard)
+}
+
+// inRoom checks a case against the Card's counts and its totals: past one is
+// over, naming it. Each total sums the room of its days, this one the last.
+func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, over error) error {
 	count := func(since time.Time) (int, error) {
 		var n int
 		err := q.QueryRow(ctx, `SELECT count(*) FROM purchase.cases WHERE tenant_id = $1 AND card_id = $2 AND decided_at >= $3
@@ -334,7 +391,7 @@ func underCard(ctx context.Context, q Querier, c Case, l Limits, now, day time.T
 			return err
 		}
 		if n >= l.PerHourCount {
-			return fmt.Errorf("%w: over the Card's purchases an hour", ErrOverCard)
+			return fmt.Errorf("%w: over the Card's purchases an hour", over)
 		}
 	}
 	if l.PerDayCount > 0 {
@@ -344,18 +401,26 @@ func underCard(ctx context.Context, q Querier, c Case, l Limits, now, day time.T
 			return err
 		}
 		if n >= l.PerDayCount {
-			return fmt.Errorf("%w: over the Card's purchases a day", ErrOverCard)
+			return fmt.Errorf("%w: over the Card's purchases a day", over)
 		}
 	}
-	if l.PerDay > 0 {
+	today, _ := l.day(now)
+	for _, t := range []struct {
+		most int64
+		days int
+		name string
+	}{{l.PerDay, 1, "the day"}, {l.PerWeek, 7, "the last 7 days"}, {l.PerMonth, 30, "the last 30 days"}} {
+		if t.most == 0 {
+			continue
+		}
 		var used int64
-		err := q.QueryRow(ctx, `SELECT coalesce((SELECT used FROM purchase.room WHERE tenant_id = $1 AND card_id = $2 AND day = $3 AND currency = $4), 0)`,
-			c.Tenant, c.Card.ID, day, c.Currency).Scan(&used)
+		err := q.QueryRow(ctx, `SELECT coalesce(sum(used), 0)::bigint FROM purchase.room WHERE tenant_id = $1 AND card_id = $2 AND day > $3 AND day <= $4 AND currency = $5`,
+			c.Tenant, c.Card.ID, today.AddDate(0, 0, -t.days), today, c.Currency).Scan(&used)
 		if err != nil {
 			return err
 		}
-		if used+c.Price.Max > l.PerDay {
-			return fmt.Errorf("%w: over the Card's limit for the day", ErrOverCard)
+		if used+c.Price.Max > t.most {
+			return fmt.Errorf("%w: over the Card's limit for %s", over, t.name)
 		}
 	}
 	return nil
@@ -366,8 +431,14 @@ func underCard(ctx context.Context, q Querier, c Case, l Limits, now, day time.T
 // held for an approval that can't let it through. It reserves nothing: the
 // decision checks again in its own transaction.
 func (s *Store) OverCard(ctx context.Context, c Case, l Limits) error {
-	day, _ := l.day(s.now())
-	return underCard(ctx, s.Pool, c, l, s.now(), day)
+	return underCard(ctx, s.Pool, c, l, s.now())
+}
+
+// Alone says whether the Card would decide a held case by itself as its limits
+// stand: ErrOutsideLimits is one that waits for its owner. It reserves nothing,
+// as OverCard doesn't.
+func (s *Store) Alone(ctx context.Context, c Case, l Limits) error {
+	return s.withinLimits(ctx, s.Pool, c, l, s.now())
 }
 
 // Refuse ends a held case the owner refused. No room was reserved.
@@ -399,16 +470,36 @@ func (s *Store) RefuseTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 // Lease takes the case version's one execution: an approved case, within
 // its time, whose outcome isn't unknown. A second call gets the case as it
 // is, never a second execution: taken reports whether this call took it.
-func (s *Store) Lease(ctx context.Context, tenant, caseID string, version int, holder string) (Row, bool, error) {
+// ErrUnsettled where another pay for the same things at the same shop is
+// under way or has no known end, whenever each was approved: leases of one
+// shop's purchases are taken one at a time, so of two at once one is.
+func (s *Store) Lease(ctx context.Context, tenant, caseID string, version int, holder string) (r Row, taken bool, err error) {
 	now := s.now()
-	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET state = 'executing', lease_holder = $4, lease_until = valid_until, updated_at = $5
-		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'approved' AND valid_until > $5 AND outcome <> 'unknown'`,
-		tenant, caseID, version, holder, now)
-	if err != nil {
-		return Row{}, false, err
-	}
-	r, err := s.Get(ctx, tenant, caseID, version)
-	return r, err == nil && tag.RowsAffected() == 1, err
+	err = pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		if r, err = lockVersion(ctx, tx, tenant, caseID, version); err != nil {
+			return err
+		}
+		if r.State != StateApproved || !r.ValidUntil.After(now) || r.Outcome == OutcomeUnknown {
+			return nil
+		}
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('kiff.purchase.shop/' || $1 || '/' || $2, 0))`,
+			tenant, strings.ToLower(strings.TrimSpace(r.Case.Merchant.Site))); err != nil {
+			return err
+		}
+		if u, err := s.unsettledBefore(ctx, tx, r.Case); err != nil {
+			return err
+		} else if u != nil {
+			return ErrUnsettled
+		}
+		if _, err := tx.Exec(ctx, `UPDATE purchase.cases SET state = 'executing', lease_holder = $4, lease_until = valid_until, updated_at = $5
+			WHERE tenant_id = $1 AND case_id = $2 AND version = $3`, tenant, caseID, version, holder, now); err != nil {
+			return err
+		}
+		taken = true
+		r, err = lockVersion(ctx, tx, tenant, caseID, version)
+		return err
+	})
+	return r, taken && err == nil, err
 }
 
 // Finish ends the lease's execution: ordered is done; unknown blocks every
@@ -445,10 +536,10 @@ func (s *Store) Finish(ctx context.Context, tenant, caseID string, version int, 
 	})
 }
 
-// Reconcile settles an unknown outcome: an order exists (done), or none does
-// (approved again under the same case id, only with no authorization
-// standing and time left; otherwise not bought, its room released).
-// Nothing else moves an unknown case.
+// Reconcile settles an unknown outcome: an order exists (done), or none does,
+// and the case ends for good, its room released. It never runs again, however
+// much of its time is left: what's bought next is a purchase of its own, so
+// two never stand for one yes. Nothing else moves an unknown case.
 func (s *Store) Reconcile(ctx context.Context, tenant, caseID string, version int, ordered bool) error {
 	now := s.now()
 	return pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
@@ -462,17 +553,10 @@ func (s *Store) Reconcile(ctx context.Context, tenant, caseID string, version in
 		if ordered {
 			return setState(ctx, tx, r, StateDone, OutcomeOrdered, "", now)
 		}
-		// Back to approved only with no authorization standing on the card
-		// and time left; otherwise it ends with nothing bought.
-		if now.Before(r.ValidUntil) && r.Authorized == 0 {
-			_, err := tx.Exec(ctx, `UPDATE purchase.cases SET state = 'approved', outcome = 'not_ordered', lease_holder = '', lease_until = NULL, updated_at = $4
-				WHERE tenant_id = $1 AND case_id = $2 AND version = $3`, tenant, caseID, version, now)
-			return err
-		}
 		if err := release(ctx, tx, tenant, r.Case.Card.ID, r.Case.Currency, dayOf(r), r.Reserved); err != nil {
 			return err
 		}
-		ended := EndedNotUsedInTime
+		ended := ""
 		if r.Authorized > 0 {
 			ended = EndedDeclinedAtAuth
 		}
@@ -486,7 +570,73 @@ func (s *Store) Expire(ctx context.Context) (int, error) {
 	now := s.now()
 	n := 0
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT tenant_id, case_id, version FROM purchase.cases WHERE state = 'approved' AND valid_until <= $1 FOR UPDATE SKIP LOCKED`, now)
+		var err error
+		if n, err = endAll(ctx, tx, StateExpired, now, `SELECT c.tenant_id, c.case_id, c.version FROM purchase.cases c
+			WHERE c.state = 'approved' AND c.valid_until <= $1 FOR UPDATE SKIP LOCKED`, now, ""); err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `DELETE FROM purchase.checkout_nonces WHERE at < $1`, now.Add(-nonceKept))
+		return err
+	})
+	return n, err
+}
+
+// payPermit is that the pay's permit was minted for the case c: the
+// connection server takes no pay of a case without it.
+const payPermit = `EXISTS (SELECT 1 FROM cloud_meta.permit_bindings b WHERE b.tenant_id = c.tenant_id AND b.op = c.lease_holder || ':pay' AND b.minted_at IS NOT NULL)`
+
+// mayHaveBeenPaid is that money may have moved on the case c: anything of the bank's stands on it, or its pay had its permit
+// and the connection server hasn't said that it refused it with nothing sent (PayRefused).
+const mayHaveBeenPaid = `(c.authorized > 0
+	OR EXISTS (SELECT 1 FROM purchase.authorizations a WHERE a.tenant_id = c.tenant_id AND a.case_id = c.case_id AND a.version = c.version)
+	OR EXISTS (SELECT 1 FROM purchase.card_events e WHERE e.tenant_id = c.tenant_id AND e.case_id = c.case_id AND e.version = c.version)
+	OR (c.pay_refused = '' AND ` + payPermit + `))`
+
+// unsentAfter is how long past its lease a case whose pay's permit was never
+// minted is ended: a request that found the case in time has minted by then.
+const unsentAfter = 2 * time.Minute
+
+// EndUnsent ends, as not bought, each execution past its lease that can't
+// have been paid (mayHaveBeenPaid): one whose pay's permit KIFF never minted,
+// since it stopped before (no card, no record of it, a halt), and one whose
+// pay the connection server refused with nothing sent (PayRefused), where
+// KIFF's own record has nothing of the bank's. Its room is given back, its owner isn't asked whether it happened,
+// and the same things can be bought. It answers how many it ended.
+//
+// It never ends one whose pay leaves meanwhile, whatever the timing: each case
+// is locked and its permit read again, and a pay's permit is given out only
+// once StillExecuting has read the case after the permit was marked.
+func (s *Store) EndUnsent(ctx context.Context) (int, error) {
+	now := s.now()
+	n := 0
+	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		var err error
+		n, err = endAll(ctx, tx, StateNotBought, now, `SELECT c.tenant_id, c.case_id, c.version FROM purchase.cases c
+			WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND NOT `+mayHaveBeenPaid+` FOR UPDATE OF c SKIP LOCKED`, now.Add(-unsentAfter), "(c.pay_assignment <> '' OR "+mayHaveBeenPaid+")")
+		return err
+	})
+	return n, err
+}
+
+// StillExecuting is whether a case version is executing under holder, read
+// after whatever is ending it has ended it. A pay's permit is marked first and
+// given out only if this says yes.
+func (s *Store) StillExecuting(ctx context.Context, tenant, caseID string, version int, holder string) (bool, error) {
+	var state, held string
+	if err := s.Pool.QueryRow(ctx, `SELECT state, lease_holder FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3 FOR SHARE`,
+		tenant, caseID, version).Scan(&state, &held); err != nil {
+		return false, err
+	}
+	return state == StateExecuting && held == holder, nil
+}
+
+// endAll ends each case that query (at one time) finds, as not used in its
+// time, with its room given back; but one of which unless is true once it's
+// locked ("" for none).
+func endAll(ctx context.Context, tx pgx.Tx, state string, now time.Time, query string, at time.Time, unless string) (int, error) {
+	n := 0
+	err := func() error {
+		rows, err := tx.Query(ctx, query, at)
 		if err != nil {
 			return err
 		}
@@ -509,17 +659,29 @@ func (s *Store) Expire(ctx context.Context) (int, error) {
 			if err != nil {
 				return err
 			}
+			if unless != "" {
+				var is bool
+				if err := tx.QueryRow(ctx, `SELECT `+unless+` FROM purchase.cases c WHERE c.tenant_id = $1 AND c.case_id = $2 AND c.version = $3`, k.tenant, k.id, k.version).Scan(&is); err != nil {
+					return err
+				} else if is {
+					continue
+				}
+			}
 			if err := release(ctx, tx, k.tenant, r.Case.Card.ID, r.Case.Currency, dayOf(r), r.Reserved); err != nil {
 				return err
 			}
-			if err := setState(ctx, tx, r, StateExpired, r.Outcome, EndedNotUsedInTime, now); err != nil {
+			ended, outcome := EndedNotUsedInTime, r.Outcome
+			if r.Refused != "" && state == StateNotBought {
+				outcome = OutcomeNotOrdered
+				ended, _ = contract.PayRefused{V: contract.PayRefusedLabel, Code: r.Refused}.NothingLeft()
+			}
+			if err := setState(ctx, tx, r, state, outcome, ended, now); err != nil {
 				return err
 			}
 			n++
 		}
-		_, err = tx.Exec(ctx, `DELETE FROM purchase.checkout_nonces WHERE at < $1`, now.Add(-nonceKept))
-		return err
-	})
+		return nil
+	}()
 	return n, err
 }
 
@@ -528,15 +690,35 @@ func (s *Store) Expire(ctx context.Context) (int, error) {
 // whether an order exists. A pay already submitted isn't its holder's to
 // finish but the reconciler's, which settles it on a pull or, past its
 // wait, asks the owner (restarts included: KIFF's own pass needs no pull),
-// so the sweep leaves it executing past its lease. It answers how many it
-// moved.
+// so the sweep leaves it executing past its lease. One that can't have been
+// paid (mayHaveBeenPaid) is EndUnsent's. It answers how many it moved.
 func (s *Store) SweepLeases(ctx context.Context) (int, error) {
-	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET state = 'unknown', outcome = 'unknown', updated_at = $1
-		WHERE state = 'executing' AND lease_until <= $1 AND pay_assignment = ''`, s.now())
+	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases c SET state = 'unknown', outcome = 'unknown', updated_at = $1
+		WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND `+mayHaveBeenPaid, s.now())
 	if err != nil {
 		return 0, err
 	}
 	return int(tag.RowsAffected()), nil
+}
+
+// PayRefused keeps, with the case it's of, the code of the connection server's signed word that it refused the case's pay with
+// nothing sent. Nothing ends by it yet: from now on no charge on its card is approved (Check), and at its lease's end the case
+// is over with nothing bought, unless the bank says otherwise (EndUnsent). ErrNotExecuting for one that isn't this holder's
+// execution, or whose pay was handed over.
+func (s *Store) PayRefused(ctx context.Context, tenant, caseID string, version int, holder, digest, code string) error {
+	if holder == "" || digest == "" || code == "" {
+		return ErrNotExecuting
+	}
+	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET pay_refused = $6, updated_at = $7
+		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'executing' AND lease_holder = $4 AND digest = $5 AND pay_assignment = '' AND pay_refused IN ('', $6)`,
+		tenant, caseID, version, holder, digest, code, s.now())
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return ErrNotExecuting
+	}
+	return nil
 }
 
 // AttachCard records the single-use card issued for an approved case: the
@@ -555,10 +737,11 @@ func (s *Store) AttachCard(ctx context.Context, tenant, caseID string, version i
 }
 
 // Hold records the hold KIFF opened for a held case version, which the
-// owner answers: once, and only while the case is held.
-func (s *Store) Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error {
-	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET exception_id = $4, updated_at = $5
-		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'held' AND exception_id = ''`, tenant, caseID, version, exceptionID, s.now())
+// owner answers: once, and only while the case is held. The same hold said
+// again is no error. again says why it waits (Row.AsksAgain).
+func (s *Store) Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string, again bool) error {
+	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET exception_id = $4, updated_at = $5, asks_again = $6
+		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'held' AND exception_id IN ('', $4)`, tenant, caseID, version, exceptionID, s.now(), again)
 	if err != nil {
 		return err
 	}
@@ -586,13 +769,13 @@ func (s *Store) Get(ctx context.Context, tenant, caseID string, version int) (Ro
 	return scanRow(s.Pool.QueryRow(ctx, `SELECT `+rowCols+` FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`, tenant, caseID, version))
 }
 
-const rowCols = `body, digest, state, ended, reserved, valid_until, approved_once, authorized, lease_holder, outcome, issued_card, room_day`
+const rowCols = `body, digest, state, ended, reserved, valid_until, approved_once, authorized, lease_holder, outcome, issued_card, room_day, asks_again, pay_refused`
 
 func scanRow(row pgx.Row) (Row, error) {
 	var r Row
 	var body []byte
 	var until, day *time.Time
-	err := row.Scan(&body, &r.Digest, &r.State, &r.Ended, &r.Reserved, &until, &r.ApprovedOnce, &r.Authorized, &r.LeaseHolder, &r.Outcome, &r.IssuedCard, &day)
+	err := row.Scan(&body, &r.Digest, &r.State, &r.Ended, &r.Reserved, &until, &r.ApprovedOnce, &r.Authorized, &r.LeaseHolder, &r.Outcome, &r.IssuedCard, &day, &r.AsksAgain, &r.Refused)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Row{}, ErrNoCase
 	}

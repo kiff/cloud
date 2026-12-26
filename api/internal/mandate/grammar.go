@@ -32,6 +32,7 @@ func grammarMatches(g contract.Grammar) error {
 		{"per_action_max_min", *b.PerActionMaxMin, 1},
 		{"hold_expiry_min_seconds", *b.HoldExpiryMinSeconds, int64(MinHoldExpiry / time.Second)},
 		{"hold_expiry_max_seconds", *b.HoldExpiryMaxSeconds, int64(MaxHoldExpiry / time.Second)},
+		{"hold_expiry_default_seconds", *b.HoldExpiryDefaultSeconds, int64(DefaultHoldExpiry / time.Second)},
 		{"title_max_characters", int64(*b.TitleMaxCharacters), MaxTitle},
 		{"holders_max", int64(*b.HoldersMax), MaxHolders},
 		{"resource_values_max", int64(*b.ResourceValuesMax), MaxResourceValues},

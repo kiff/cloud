@@ -27,10 +27,10 @@ import (
 	"github.com/kiff/cloud/web/internal/pages"
 )
 
-// DefaultGrace is how long a release just published may be missing from the
-// page before it counts as a mismatch: the site reads the releases again
-// every 10 minutes.
-const DefaultGrace = 15 * time.Minute
+// graceMargin is what a release just published is given past the time the
+// site can take to show it (desktop.ReachesPageIn) before the page counts as a
+// mismatch.
+const graceMargin = 5 * time.Minute
 
 // Config is one check.
 type Config struct {
@@ -52,8 +52,6 @@ type Config struct {
 	Client *http.Client
 	// Now is the clock; nil is time.Now.
 	Now func() time.Time
-	// Grace is DefaultGrace when zero.
-	Grace time.Duration
 	// Stores is the deploy's KIFF_STORE_STATE == "on": the site reads
 	// stores.json, so the check reads it too, and checks /tafs's line and the
 	// Wear OS card against it, and that neither store's read is stale.
@@ -68,7 +66,7 @@ type Config struct {
 const DefaultStale = 3 * time.Hour
 
 // SiteStale is how long ago the site may have last read the releases or the
-// stores (X-Kiff-Data-Read): it reads every 10 minutes.
+// stores (X-Kiff-Data-Read): it looks every 10 minutes.
 const SiteStale = 30 * time.Minute
 
 // Finding is one thing the live page shows differently from the releases.
@@ -109,7 +107,7 @@ func (r Report) Text() string {
 	case r.Mismatch():
 		b.WriteString("The live /tafs/download doesn't match the computers' published releases.\n")
 	case len(r.Findings) > 0:
-		b.WriteString("The live /tafs/download matches, except for releases published in the last minutes, which the page reads within 10 minutes.\n")
+		b.WriteString("The live /tafs/download matches, except for releases just published, which the page still has time to show.\n")
 	default:
 		b.WriteString("The live /tafs/download matches the computers' published releases.\n")
 	}
@@ -176,10 +174,6 @@ func Run(ctx context.Context, cfg Config) (Report, error) {
 	if cfg.Now != nil {
 		now = cfg.Now
 	}
-	grace := cfg.Grace
-	if grace <= 0 {
-		grace = DefaultGrace
-	}
 	langs := cfg.Langs
 	if len(langs) == 0 {
 		langs = []string{"en"}
@@ -195,7 +189,7 @@ func Run(ctx context.Context, cfg Config) (Report, error) {
 	}
 	stores.Reset()
 	if cfg.Stores {
-		src := &stores.Source{API: cfg.GitHubAPI, Token: cfg.Token, Client: client, Now: now}
+		src := &stores.Source{Client: client, Now: now}
 		if err := src.Read(ctx); err != nil {
 			return Report{Langs: langs}, fmt.Errorf("%w: %v", ErrReleases, err)
 		}
@@ -258,7 +252,7 @@ func Run(ctx context.Context, cfg Config) (Report, error) {
 			} else {
 				f.Got = "no row for " + want.OS
 			}
-			if p, ok := published[want.OS]; ok && want.State == desktop.StateAvailable && now().Sub(p) < grace {
+			if p, ok := published[want.OS]; ok && want.State == desktop.StateAvailable && now().Sub(p) < desktop.ReachesPageIn(want.OS)+graceMargin {
 				f.Pending = true
 				pending = true
 			}

@@ -162,7 +162,11 @@ func receiptWords(c Case, r Row, rc Receipt, d Decision) map[string]string {
 		w["line"] = fmt.Sprintf("Not known yet: %s · %s", c.Merchant.Name, money(c.Price.Total))
 	default:
 		w["state"] = "Not bought"
-		if r.State == StateExpired || r.Ended == EndedNotUsedInTime {
+		if taken := rc.Amounts.Captured - rc.Amounts.Refunded; taken > 0 {
+			w["line"] = fmt.Sprintf("Not bought: %s · %s. %s was charged after it was over.", c.Merchant.Name, money(c.Price.Total), money(taken))
+		} else if rc.Amounts.Captured > 0 {
+			w["line"] = fmt.Sprintf("Not bought: %s · %s. %s was charged after it was over, and given back.", c.Merchant.Name, money(c.Price.Total), money(rc.Amounts.Captured))
+		} else if r.State == StateExpired || r.Ended == EndedNotUsedInTime {
 			w["line"] = "Not bought: the shop didn't complete it within 15 minutes. Nothing was charged."
 		} else {
 			w["line"] = fmt.Sprintf("Not bought: %s · %s. Nothing was charged.", c.Merchant.Name, money(c.Price.Total))

@@ -32,6 +32,18 @@
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "to_check": "Checked against the managed catalog's Gmail list (61 tools: 28 marked read-only, 33 writes). 59 are here. CREATE_EMAIL_DRAFT and UPDATE_DRAFT (each GMAIL_) have no row yet, so they stay unproved and ask on every call: the list cuts their inputs short, so nothing yet shows that none of the hidden ones sends.",
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, with its row: each answers the mailbox's own settings or address, and no password or token. And, on 23 December 2026, the person's own address book: the contacts they keep, and the people they deal with. Reading it changes nothing and lets nobody in, and writing to somebody new asks where it's written.",
+  "tools": [
+   "GMAIL_GET_ATTACHMENT",
+   "GMAIL_GET_CONTACTS",
+   "GMAIL_GET_PEOPLE",
+   "GMAIL_SEARCH_PEOPLE",
+   "GMAIL_SETTINGS_GET_IMAP",
+   "GMAIL_SETTINGS_GET_POP",
+   "GMAIL_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "GMAIL_ADD_LABEL_TO_EMAIL",
@@ -108,21 +120,57 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/messages",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list",
+    "known": "matched",
+    "inputs": [
+     "ids_only",
+     "include_payload",
+     "include_spam_trash",
+     "label_ids",
+     "max_results",
+     "page_token",
+     "query",
+     "user_id",
+     "verbose"
+    ]
+   }
   },
   {
    "name": "GMAIL_FETCH_MESSAGE_BY_MESSAGE_ID",
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/messages/{id}",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get",
+    "known": "matched",
+    "inputs": [
+     "format",
+     "message_id",
+     "user_id"
+    ]
+   }
   },
   {
    "name": "GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/threads/{id}",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/get",
+    "known": "matched",
+    "inputs": [
+     "page_token",
+     "thread_id",
+     "user_id"
+    ]
+   }
   },
   {
    "name": "GMAIL_FORWARD_MESSAGE",
@@ -134,6 +182,7 @@
   {
    "name": "GMAIL_GET_ATTACHMENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
@@ -150,7 +199,7 @@
    "name": "GMAIL_GET_CONTACTS",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the signed-in person's contacts, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "why": "Held: answers the signed-in person's contacts, with their addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -158,7 +207,17 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/drafts/{id}",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/get",
+    "known": "matched",
+    "inputs": [
+     "draft_id",
+     "format",
+     "user_id"
+    ]
+   }
   },
   {
    "name": "GMAIL_GET_FILTER",
@@ -172,7 +231,16 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/labels/{id}",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/get",
+    "known": "matched",
+    "inputs": [
+     "id",
+     "user_id"
+    ]
+   }
   },
   {
    "name": "GMAIL_GET_LANGUAGE_SETTINGS",
@@ -185,7 +253,7 @@
    "name": "GMAIL_GET_PEOPLE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers a person's profile, or the signed-in person's contacts and other contacts, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "why": "Held: answers a person's profile, or the signed-in person's contacts and other contacts, with their addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -193,7 +261,15 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/profile",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile",
+    "known": "matched",
+    "inputs": [
+     "user_id"
+    ]
+   }
   },
   {
    "name": "GMAIL_GET_VACATION_SETTINGS",
@@ -235,7 +311,18 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/drafts",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/list",
+    "known": "matched",
+    "inputs": [
+     "max_results",
+     "page_token",
+     "user_id",
+     "verbose"
+    ]
+   }
   },
   {
    "name": "GMAIL_LIST_FILTERS",
@@ -263,7 +350,16 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/labels",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/list",
+    "known": "matched",
+    "inputs": [
+     "include_details",
+     "user_id"
+    ]
+   }
   },
   {
    "name": "GMAIL_LIST_SEND_AS",
@@ -284,7 +380,19 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/threads",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/list",
+    "known": "matched",
+    "inputs": [
+     "max_results",
+     "page_token",
+     "query",
+     "user_id",
+     "verbose"
+    ]
+   }
   },
   {
    "name": "GMAIL_MODIFY_THREAD_LABELS",
@@ -332,7 +440,7 @@
    "name": "GMAIL_SEARCH_PEOPLE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the people in the signed-in person's contacts and directory that match a search, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "why": "Held: answers the people in the signed-in person's contacts and directory that match a search, with their addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {

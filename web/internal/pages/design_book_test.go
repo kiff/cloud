@@ -49,7 +49,7 @@ func TestNeedsYouSaysWhatApproveOnceChangesBeforeTheAnswer(t *testing.T) {
 	if !before(body, `>Reject</button>`, `class="ny-lasting"`) || !before(body, `class="ny-lasting"`, `>Revise the Card</button>`) {
 		t.Error("Revise the Card isn't apart from this answer")
 	}
-	if strings.Count(body, "Approve once waives only what was reviewed") != 1 {
+	if strings.Count(body, "Approve once lets this one call past what you were shown") != 1 {
 		t.Error("the consequence should be said once: above the answer, not again under How approving works")
 	}
 	if !strings.Contains(body, "KIFF approval links always go to app.kiff.dev") {
@@ -62,7 +62,7 @@ func TestNeedsYouSaysWhatApproveOnceChangesBeforeTheAnswer(t *testing.T) {
 	if strings.Contains(manager, `class="ny-consequence"`) || strings.Contains(manager, ">Approve once</button>") || strings.Contains(manager, ">Reject</button>") {
 		t.Error("a role without holds.answer is offered an answer")
 	}
-	if !strings.Contains(manager, "Approve once waives only what was reviewed") || !strings.Contains(manager, ">Revise the Card</button>") {
+	if !strings.Contains(manager, "Approve once lets this one call past what you were shown") || !strings.Contains(manager, ">Revise the Card</button>") {
 		t.Error("a Card manager loses the consequence or the revision")
 	}
 	// A role that answers but doesn't manage Cards: no lasting change.

@@ -81,8 +81,8 @@ func TestACountsMoneyMaximumIsSaid(t *testing.T) {
 			return c
 		}(),
 	}
-	// KIFF's own ceiling is never a line of the Card (Lines skips it), and
-	// moneyMost never says a maximum for it either.
+	// KIFF's own ceiling is never drawn as a count (Lines says it in words
+	// with no figure), and moneyMost never says a maximum for it either.
 	if _, _, _, ok := moneyMost(mostCard(500), none["KIFF's own ceiling"].Aggregates[0]); ok {
 		t.Error("a maximum for KIFF's own ceiling")
 	}
@@ -110,8 +110,8 @@ func TestTheMoneyMaximumIsWordedInEveryCardLanguage(t *testing.T) {
 			langs = append(langs, words.Lang(tag))
 		}
 	}
-	if len(langs) != 7+35 {
-		t.Errorf("%d languages with Card lines besides English, want 42", len(langs))
+	if len(langs) != 7+40 {
+		t.Errorf("%d languages with Card lines besides English, want 47", len(langs))
 	}
 	english := en.AtMost("TOTAL")
 	for _, l := range langs {

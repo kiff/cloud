@@ -376,6 +376,14 @@ func (s *Service) RecordPasskeyCancelled(ctx context.Context, tenantID string, a
 	})
 }
 
+// RecordPlanqueKeyGiven audits a connector key that a device's signature gives planque (AuditPlanqueKeyGiven), in the place of
+// those it never received.
+func (s *Service) RecordPlanqueKeyGiven(ctx context.Context, tenantID, subject, deviceID, keyID string, inPlaceOf []string) error {
+	return s.Store.Mutate(ctx, tenantID, func(tx Tx) error {
+		return audit(tx, Actor{Subject: subject, AuthMethod: "device_signature"}, AuditPlanqueKeyGiven, subject, strings.Join(inPlaceOf, ","), "key="+keyID+",device="+deviceID)
+	})
+}
+
 // List delegates to the store: the account's members.
 func (s *Service) List(ctx context.Context, tenantID string) ([]Member, error) {
 	return s.Store.List(ctx, tenantID)

@@ -76,3 +76,17 @@ const maxDecideBody = 8 << 20
 // MaxDecideBody is maxDecideBody, the largest body any route reads, for the
 // server's own cap on every body (cmd/api), which is never below it.
 const MaxDecideBody = maxDecideBody
+
+type ownLookKey struct{}
+
+// withOwnLook marks ctx as deciding the gateway's own look at a checkout
+// before a pay (contract.DescribeID), signed by it: a decision, and no call of
+// the taf's (proposals.DecisionRow.OwnLook).
+func withOwnLook(ctx context.Context) context.Context {
+	return context.WithValue(ctx, ownLookKey{}, true)
+}
+
+func ownLook(ctx context.Context) bool {
+	is, _ := ctx.Value(ownLookKey{}).(bool)
+	return is
+}

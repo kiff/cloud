@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
+	"slices"
 	"sort"
 
 	"github.com/jackc/pgx/v5"
@@ -71,7 +73,7 @@ func (p PayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs 
 		}
 	}
 	if len(done) == 0 {
-		return found, nil
+		return found, p.charged(ctx, tenantID, found)
 	}
 	sort.Strings(done)
 	caseOf, err := p.casesOf(ctx, tenantID, done)
@@ -95,7 +97,7 @@ func (p PayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs 
 			found[id] = caseOutcome(found[id], state)
 		}
 	}
-	return found, nil
+	return found, p.charged(ctx, tenantID, found)
 }
 
 // casesOf is the case each of the done calls ids executes: the one its lease
@@ -135,18 +137,22 @@ func (p PayOutcomes) casesOf(ctx context.Context, tenantID string, done []string
 // PayStatus is one pay as its own taf's runtime may read it (GET
 // /v1/me/pays/{proposal}): how it ended, as Activity shows it; whether KIFF
 // asked the owner "Did this happen?"; and, once done, whether the money on
-// the purchase card is captured or only authorized. It holds no amount and
-// no shop.
+// the purchase card is captured or only authorized, with the sum and the shop.
 type PayStatus struct {
 	Status tooloutcome.Status
 	Asked  bool
 	// Money is PayCaptured, PayAuthorized or PayDiffers for a done pay
 	// whose case's money says so; "" otherwise, which says none of them.
 	Money string
+	// Paid is, beside a Money, how much and at which shop, as its order was
+	// drawn: nil where KIFF can't say all of it.
+	Paid *Paid
 	// Ended is, for a pay its case ended not bought, the step planque's pay
 	// task named (contract's list); "" for any other pay, any other reason,
 	// or none. It's read on the same row as the status, never instead of it.
 	Ended string
+	// Charged is what was taken all the same for a pay that ended with nothing bought, or nil.
+	Charged *tooloutcome.Charge
 }
 
 // CaseEnded reads why a case ended with nothing bought: its latest version's
@@ -164,10 +170,10 @@ const (
 	PayDiffers = "differs"
 )
 
-// CaseMoney reads a case's money as KIFF settled it from the card's events.
-// Store is one (MoneyOf).
+// CaseMoney reads a case's money as KIFF settled it from the card's events,
+// and what was paid. Store is one (MoneyOf).
 type CaseMoney interface {
-	MoneyOf(ctx context.Context, tenant, caseID string) (string, error)
+	MoneyOf(ctx context.Context, tenant, caseID string) (string, Paid, error)
 }
 
 // Pay reads one call as a pay. A call with no outcome yet is sending:
@@ -182,7 +188,7 @@ func (p PayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayS
 	if !ok {
 		return PayStatus{Status: tooloutcome.Sending}, nil
 	}
-	st := PayStatus{Status: o.Status, Asked: o.Status == tooloutcome.Unknown}
+	st := PayStatus{Status: o.Status, Asked: o.Status == tooloutcome.Unknown, Charged: o.Charged}
 	if p.Cases != nil && o.Status == tooloutcome.RefusedByTool && o.RefusedBy == RefusedByPurchase {
 		return p.notBought(ctx, tenantID, proposalID, st)
 	}
@@ -208,11 +214,14 @@ func (p PayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayS
 	if !ok {
 		return st, nil
 	}
-	money, err := m.MoneyOf(ctx, tenantID, caseID)
+	money, paid, err := m.MoneyOf(ctx, tenantID, caseID)
 	if err != nil {
 		return PayStatus{}, err
 	}
 	st.Money = payMoney(money)
+	if st.Money != "" && paid.Total > 0 && paid.Shop != "" && Exponent(paid.Currency) >= 0 {
+		st.Paid = &paid
+	}
 	return st, nil
 }
 
@@ -365,8 +374,8 @@ func (s *Store) PayCalls(ctx context.Context, tenant string, proposalIDs []strin
 	if err := s.Pool.QueryRow(ctx, `SELECT to_regclass('cloud_meta.permit_bindings') IS NOT NULL`).Scan(&exists); err != nil || !exists {
 		return out, err
 	}
-	rows, err := s.Pool.Query(ctx, `SELECT op FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND op = ANY($2) AND tool = $3`,
-		tenant, proposalIDs, ToolBrowsePay)
+	rows, err := s.Pool.Query(ctx, `SELECT op FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND op = ANY($2) AND tool ~ $3`,
+		tenant, proposalIDs, contract.BrowsePayPattern)
 	if err != nil {
 		return nil, err
 	}
@@ -382,3 +391,55 @@ func (s *Store) PayCalls(ctx context.Context, tenant string, proposalIDs []strin
 }
 
 var _ CaseMoney = (*Store)(nil)
+
+// paidWithNoEnd is a CaseStates that knows the account's pays with no known end, and takes their owner's word (Store).
+type paidWithNoEnd interface {
+	PaidWithNoEnd(ctx context.Context, tenant string) (map[string]Paid, error)
+	OwnerSaid(ctx context.Context, tenant, call string, ordered bool) error
+}
+
+// Unproven lists the calls their owner is asked about ("Did this happen?"), a pay whose purchase has no known end among them.
+func (p PostgresPayOutcomes) Unproven(ctx context.Context, tenantID, proposal string) ([]tooloutcome.Unproven, error) {
+	return p.unproven(ctx, tenantID, proposal, false)
+}
+
+// UnprovenCall is proposal as one of them, answered or not.
+func (p PostgresPayOutcomes) UnprovenCall(ctx context.Context, tenantID, proposal string) (tooloutcome.Unproven, bool, error) {
+	calls, err := p.unproven(ctx, tenantID, proposal, true)
+	if err != nil || len(calls) == 0 {
+		return tooloutcome.Unproven{}, false, err
+	}
+	return calls[0], true, nil
+}
+
+func (p PostgresPayOutcomes) unproven(ctx context.Context, tenantID, proposal string, answered bool) ([]tooloutcome.Unproven, error) {
+	c, ok := p.Cases.(paidWithNoEnd)
+	if !ok {
+		return p.UnprovenAnd(ctx, tenantID, proposal, answered, nil)
+	}
+	paid, err := c.PaidWithNoEnd(ctx, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	calls, err := p.UnprovenAnd(ctx, tenantID, proposal, answered, slices.Collect(maps.Keys(paid)))
+	if err != nil {
+		return nil, err
+	}
+	for i, u := range calls {
+		if at, ok := paid[u.Proposal]; ok {
+			// What it was for is its case's: the shop, and what the order came to.
+			calls[i].Status, calls[i].Amount, calls[i].Unit, calls[i].Scale, calls[i].Uncounted = tooloutcome.Unknown, at.Total, at.Currency, Exponent(at.Currency), false
+			calls[i].Vendor, calls[i].StatusWords = at.Shop, "It was sent, but its answer was lost, so KIFF can't tell whether it happened."
+			calls[i].Words = u.Title + ": " + Money(at.Total, at.Currency) + "."
+		}
+	}
+	return calls, nil
+}
+
+// OwnerSaid takes their owner's word of a pay whose purchase has no known end: it was ordered, or it wasn't.
+func (p PostgresPayOutcomes) OwnerSaid(ctx context.Context, tenantID, proposal string, happened bool) error {
+	if c, ok := p.Cases.(paidWithNoEnd); ok {
+		return c.OwnerSaid(ctx, tenantID, proposal, happened)
+	}
+	return nil
+}

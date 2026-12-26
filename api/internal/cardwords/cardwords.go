@@ -14,6 +14,7 @@ package cardwords
 
 import (
 	"fmt"
+	"github.com/kiff/cloud/contract"
 	"math"
 	"regexp"
 	"slices"
@@ -60,6 +61,10 @@ type Grant struct {
 	// time, never that it runs on its own. It isn't one of the Card's terms:
 	// KIFF sets it from the gate when it writes the lines.
 	EveryCallAsks bool
+	// Runs: KIFF's served gate says that every one of the grant's calls goes
+	// ahead within the Card's limits, and none asks. False where it doesn't, or
+	// where KIFF served none. Set as EveryCallAsks is.
+	Runs bool
 	// HomeBeside: on a Card that refuses past its limits, another Card read
 	// beside it comes home for this grant's calls (mandate.HomeBeside), so
 	// KIFF's ask on them is held for the owner, never refused: its openings
@@ -124,6 +129,8 @@ type Purchase struct {
 	Currency             string
 	PerPurchase, PerDay  int64
 	PerHour, PerDayCount int64
+	PerWeek, PerMonth    int64
+	AloneUpTo            int64
 	Categories           []string
 	PriceUpTo            int64
 	PriceFor             []string
@@ -134,9 +141,14 @@ type Purchase struct {
 	// invoices say, each one line as typed (BuyerLine, InvoiceLine); empty
 	// when the rule has none.
 	Buyer, Invoice string
+	// FillsIn: the Card holds the tool that fills in and clicks on the shop's pages under this purchase's yes
+	// (mandate.Grant.FillsIn).
+	FillsIn bool
 	// Ways are the ways the rule lets a purchase be paid, in the owner's
 	// order (mandate.PurchaseWays' names); empty when it names none.
 	Ways []string
+	// Zone is where its day begins and ends, as its Card's (Card.Zone).
+	Zone *time.Location
 }
 
 // AddressesLine is every address a rule delivers to, each an AddressLine,
@@ -190,9 +202,10 @@ type Aggregate struct {
 	// (mandate.Quantity.Actions): its line starts with their names
 	// ("Refund: 3 calls a day"). Empty counts every call of the Card.
 	Actions []string
-	// Origin "guard" is KIFF's safety ceiling: enforced, but never a line
-	// of the Card, since no call count is shown and it isn't the owner's
-	// limit. Anything else is the owner's.
+	// Origin "guard" is KIFF's safety ceiling: enforced, and said once in
+	// words with no figure (KiffStopAsks, KiffStopRefused), never drawn as a
+	// count, since no call count is shown and it isn't the owner's limit.
+	// Anything else is the owner's.
 	Origin string
 	// Room: extra room was granted on this total (mandate.RoomGrant), so
 	// its ceiling may be above Limit. Any grant counts, expired or not:
@@ -220,10 +233,24 @@ type Card struct {
 	// refuses it, and its lines read as bare limits.
 	OnExceed string
 	// HoldFor is how long a call held for the owner waits for their answer
-	// before it is refused (mandate.Mandate.HoldExpiry). Zero is KIFF's
-	// default (mandate.DefaultHoldExpiry), which no line says; any other
-	// wait is a term the owner chose, so a Card that asks says it.
+	// before it is refused (mandate.Mandate.HoldExpiry), which a Card that
+	// asks says. Zero is a Card with none written on it
+	// (mandate.UnsaidHoldExpiry).
 	HoldFor time.Duration
+	// Together is whether its owner reads it among other Cards, or among rules: then each total of all its calls starts with
+	// the tools it counts, as one of some of them does. "€410 in total a day" on two Cards would read as one €410 for both.
+	Together bool
+	// Zone is where a calendar day of the Card's begins and ends (mandate.Mandate.Loc), which each limit counted by one says.
+	// Nil is a Card whose place isn't known here, and says none.
+	Zone *time.Location
+}
+
+// DayIn is what a limit counted by a calendar day in zone says after it (", Paris time"), "" for any other window.
+func DayIn(window string, zone *time.Location, w *words.Words) string {
+	if zone == nil || window != string(mandate.WindowCalendarDay) {
+		return ""
+	}
+	return w.ListSep + w.ZoneTime(zone)
 }
 
 // IsSum reports whether quantity adds an amount up ("sum(amount)"), not a count.
@@ -267,7 +294,41 @@ func RefusesEveryCall(c Card) bool {
 // window KIFF doesn't have is an error, never a guessed line: the owner
 // signs these words. They are in w's language.
 func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
-	out := make([]string, 0, len(c.Grants)+len(c.Aggregates))
+	said, err := Say(c, alike, w)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, len(said))
+	for i, l := range said {
+		out[i] = l.Words
+	}
+	return out, nil
+}
+
+// Said is one of a Card's lines.
+type Said struct {
+	Words string
+	// ByKind is whether the lines by kind (cardlines) say it already: a
+	// tool's bare name, what an opening opens for every call, and that each
+	// call asks or is refused. Every other line is a term they don't hold,
+	// so one nobody thought of is said twice rather than never.
+	ByKind bool
+	// Action is the tool it's about, "" for the whole Card.
+	Action string
+	// Counts are the tools whose calls a total counts; none for a line that isn't one.
+	Counts []string
+	// Figure is whether it says a cap or a total of its owner's, and Money whether it says, of tools it names, how much
+	// money: neither a count of calls nor another number a call carries.
+	Figure, Money bool
+	// Terms are the line's own, where it says several (PurchaseTerms): Words is exactly their join.
+	Terms []Term
+}
+
+// Say is Lines, each with what it's about.
+func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
+	out := make([]Said, 0, len(c.Grants)+len(c.Aggregates))
+	byKind := func(line string) { out = append(out, Said{Words: line, ByKind: true}) }
+	term := func(line, action string) { out = append(out, Said{Words: line, Action: action}) }
 	// A Card that refuses every call names its grants and says so once: a
 	// figure, a total or "May move money" would read as a call it lets
 	// through (b-tc-money-closed-card-line).
@@ -282,9 +343,10 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			if alike[strings.ToLower(name)] {
 				name += " · " + ToolWords(g.Action)
 			}
-			out = append(out, name)
+			byKind(name)
 		}
-		return append(out, w.EachCallRefused), nil
+		byKind(w.EachCallRefused)
+		return out, nil
 	}
 	// Past a limit, a Card that holds for the owner asks them, and any other
 	// Card refuses: each figure says which, since a bare limit leaves the
@@ -304,11 +366,13 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		money := slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.Class == mandate.ClassMoney })
 		caps := make([]string, 0, len(g.PerAction))
 		var side []string
+		ofMoney := false
 		for _, p := range g.PerAction {
 			switch {
 			case IsSum(p.Quantity) && money && (g.Amount == "" || !strings.EqualFold(sumParameter(p.Quantity), g.Amount)):
 				side = append(side, Escaped(sumParameter(p.Quantity))+" "+w.UpToEach(Money(p.Max, p.Unit, p.Scale, w)))
 			case IsSum(p.Quantity):
+				ofMoney = money
 				caps = append(caps, w.UpToEach(Money(p.Max, p.Unit, p.Scale, w)))
 			default:
 				caps = append(caps, w.UpToEach(strconv.FormatInt(p.Max, 10)))
@@ -334,13 +398,24 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			}
 			action += " · " + line
 		}
-		out = append(out, action)
+		phone, notice, isPhone := phoneLines(c, g, w)
+		switch {
+		case isPhone:
+			term(phone, g.Action)
+		case len(caps) > 0 || len(side) > 0 || g.Resources != nil:
+			out = append(out, Said{Words: action, Action: g.Action, Figure: len(caps) > 0 || len(side) > 0, Money: ofMoney})
+		default:
+			byKind(action)
+		}
+		if notice != "" {
+			term(notice, g.Action)
+		}
 		line, err := youSaid(g, name, c, w)
 		if err != nil {
 			return nil, err
 		}
 		if line != "" {
-			out = append(out, line)
+			term(line, g.Action)
 		}
 		for _, o := range g.Opens {
 			// Where the Card already says each call asks (a count of 0) or
@@ -359,28 +434,36 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			if err != nil {
 				return nil, err
 			}
-			out = append(out, line)
+			if o.Argument != "" || o.SaidRead {
+				term(line, g.Action)
+			} else {
+				byKind(line)
+			}
 		}
 		if g.Purchase != nil {
-			line, err := PurchaseLine(*g.Purchase, w)
+			terms, err := PurchaseTerms(*g.Purchase, w)
 			if err != nil {
 				return nil, err
 			}
-			out = append(out, line)
+			out = append(out, Said{Words: joined(terms), Action: g.Action, Terms: terms})
 		}
 	}
+	guarded := false
 	for _, a := range c.Aggregates {
 		if !KnownWindow(a.Window) {
 			return nil, fmt.Errorf("a total in window %q, which KIFF doesn't have", a.Window)
 		}
 		if a.Origin == string(mandate.OriginGuard) {
 			// KIFF's safety ceiling, validated as its own (a count a calendar
-			// day, for no item): enforced as any count, but never a line of
-			// the Card. The Card says its protections in plain words, with no
-			// call counts shown, and only a limit the owner set is drawn
-			// (d-2026-12-09-owner-protect-job, d-2026-12-03-card-counts-all).
-			// A call past it is held with KIFF's own reason
-			// (OverSafetyCeiling), which says it's KIFF's.
+			// day, for no item): enforced as any count, but never drawn as a
+			// count. The Card says it once, in words with no figure, after
+			// its limits (KiffStop*, below; d-2026-12-09-owner-protect-job,
+			// d-2026-12-05-send-words-shown). A call past it is held with
+			// KIFF's own reason (OverSafetyCeiling), which says it's KIFF's.
+			// "A very large number of times" is true of KIFF's figure
+			// (mandate.GuardLimit), never of a guard of 0, which Validate
+			// refuses and which would read as one.
+			guarded = guarded || a.Limit > 0
 			continue
 		}
 		each := ""
@@ -389,17 +472,28 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		}
 		// A total for some actions starts with their names, so it never
 		// reads as a total of every call: "Refund: 3 calls a day".
-		of := func(line string) string { return line }
+		of, counts := func(line string) string { return line }, a.Actions
+		if len(a.Actions) == 0 {
+			counts = make([]string, len(c.Grants))
+			for i, g := range c.Grants {
+				counts[i] = g.Action
+			}
+		}
 		if len(a.Actions) > 0 {
 			names := actionNames(c, a.Actions, alike, w)
 			of = func(line string) string { return labelled(names, line, w) }
 		}
+		total := of
+		if len(a.Actions) == 0 && c.Together {
+			names := actionNames(c, counts, alike, w)
+			total = func(line string) string { return labelled(names, line, w) }
+		}
 		if IsSum(a.Quantity) {
-			line := Money(a.Limit, a.Unit, a.Scale, w) + " " + w.WindowAmount[a.Window] + each + then
+			line := Money(a.Limit, a.Unit, a.Scale, w) + " " + w.WindowAmount[a.Window] + each + DayIn(a.Window, c.Zone, w) + then
 			if sideTotal(c, a) {
 				line = Escaped(sumParameter(a.Quantity)) + " " + line
 			}
-			out = append(out, of(line))
+			out = append(out, Said{Words: total(line), Counts: counts, Figure: true, Money: !sideTotal(c, a) && (len(a.Actions) > 0 || c.Together)})
 			continue
 		}
 		if a.Limit == 0 && a.Per == "" && (asks || len(a.Actions) > 0 && !a.Room) {
@@ -411,31 +505,61 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			if !asks {
 				said = w.EachCallRefused
 			}
-			out = append(out, of(said))
+			byKind(of(said))
 			continue
 		}
-		out = append(out, of(w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then))
+		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + DayIn(a.Window, c.Zone, w) + then), Counts: counts, Figure: true})
 		if most, unit, scale, ok := moneyMost(c, a); ok {
-			out = append(out, of(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])))
+			out = append(out, Said{Words: total(w.AtMost(Money(most, unit, scale, w) + " " + w.WindowAmount[a.Window])), Counts: counts})
 		}
 	}
-	if asks {
+	// KIFF's own stop, once, with what happens past it on this Card.
+	if guarded {
+		if asks {
+			term(w.KiffStopAsks, "")
+		} else {
+			term(w.KiffStopRefused, "")
+		}
+	}
+	// A wait the Card names is said as before; KIFF's default only where a
+	// call can ask (mayAsk), so a Card with nothing to pass says no wait.
+	if asks && (c.HoldFor > 0 || mayAsk(c)) {
 		if line := noAnswer(c.HoldFor, w); line != "" {
-			out = append(out, line)
+			term(line, "")
 		}
 	}
 	return out, nil
 }
 
+// mayAsk says whether some call on c can reach its owner for an answer: a
+// cap or a total it can pass, KIFF's own stop among them (said as
+// KiffStopAsks, so its wait is said too), or a gate KIFF serves as asking.
+// A Card with none of these never asks, so its lines say no wait. A guard
+// of 0 isn't one: Validate refuses it, and its line isn't drawn.
+func mayAsk(c Card) bool {
+	for _, g := range c.Grants {
+		if len(g.PerAction) > 0 || g.EveryCallAsks {
+			return true
+		}
+		for _, o := range g.Opens {
+			if o.EachAsks || o.AccessAsks {
+				return true
+			}
+		}
+	}
+	return slices.ContainsFunc(c.Aggregates, func(a Aggregate) bool { return a.Origin != string(mandate.OriginGuard) || a.Limit > 0 })
+}
+
 // noAnswer is the line that says how long a call that asks the owner waits
-// for their answer before it is refused, for a wait other than KIFF's
-// default; "" for the default. The wait is said in days, else hours, else
-// minutes, whichever is whole, and never longer than it is: a wait of 90
-// seconds reads as one minute, so the owner is never told they have time
-// they don't.
+// for their answer before it is refused: the Card's own wait, or KIFF's
+// default where it names none (mandate.UnsaidHoldExpiry), so the owner is
+// told the wait on every Card that asks. The wait is said in days, else
+// hours, else minutes, whichever is whole, and never longer than it is: a
+// wait of 90 seconds reads as one minute, so the owner is never told they
+// have time they don't.
 func noAnswer(d time.Duration, w *words.Words) string {
-	if d <= 0 || d == mandate.DefaultHoldExpiry {
-		return ""
+	if d <= 0 {
+		d = mandate.UnsaidHoldExpiry
 	}
 	switch {
 	case d%(24*time.Hour) == 0:
@@ -651,7 +775,9 @@ func actionNames(c Card, actions []string, alike map[string]bool, w *words.Words
 		for _, g := range c.Grants {
 			if strings.EqualFold(g.Action, act) {
 				name = Name(g.Action, g.Title)
-				if alike[strings.ToLower(name)] {
+				if phone := phoneTool(g.Action, w); phone != "" {
+					name = phone
+				} else if alike[strings.ToLower(name)] {
 					name += " · " + ToolWords(g.Action)
 				}
 				break
@@ -737,6 +863,13 @@ func Escaped(v string) string {
 // only when its argument has its value when the opening names one. A class
 // with no words is an error, never a guessed line.
 func openingLine(o Opening, w *words.Words) (string, error) {
+	if o.Class == mandate.ClassIrreversible && o.Argument == contract.ClassArgAbout {
+		// It undoes nothing: what's opened is whose record is read, and what of it.
+		if line := w.OthersRecord(o.Value); line != "" {
+			return line, nil
+		}
+		return "", fmt.Errorf("a look at somebody else's record about %q, which KIFF has no words for", o.Value)
+	}
 	var line string
 	switch o.Class {
 	case mandate.ClassMoney:
@@ -777,18 +910,77 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 // currency, a category or a price rule's reason with no words is an error,
 // never a guessed line: the owner signs these words.
 func PurchaseLine(p Purchase, w *words.Words) (string, error) {
-	var parts []string
-	switch p.Mode {
-	case mandate.PurchaseAskEachTime:
-		parts = append(parts, w.BuysAsks)
-	case mandate.PurchaseWithinLimits:
-		parts = append(parts, w.BuysWithin)
-	default:
-		return "", fmt.Errorf("a purchase mode %q, which KIFF has no words for", p.Mode)
+	terms, err := PurchaseTerms(p, w)
+	if err != nil {
+		return "", err
 	}
+	return joined(terms), nil
+}
+
+// Term is one thing a line of several says, so that an app lays them out and never cuts a signed line itself: an address or a
+// shop's name may hold the line's own dot.
+type Term struct {
+	// Kind is what it's about: one of the Term constants.
+	Kind  string
+	Words string
+	// Folded is that it may stand under Details before a yes. Only a term that limits nothing its person decides by: never a
+	// figure, a total, a count, an address, a way to pay, the shops, or anything that asks or is refused.
+	Folded bool
+}
+
+// The kinds of a purchase's terms.
+const (
+	TermBuys     = "buys"      // whether it buys by itself, and up to how much
+	TermFillsIn  = "fills_in"  // what it does by itself on the shop's pages
+	TermWays     = "ways"      // how it's paid
+	TermLimit    = "limit"     // a figure, a total or a count
+	TermAsks     = "asks"      // what asks first
+	TermRefused  = "refused"   // what's refused
+	TermShops    = "shops"     // the kinds of shop
+	TermDelivers = "delivers"  // where it's delivered
+	TermOrderFor = "order_for" // whom the order and the invoice name
+)
+
+// joined is a line of terms: exactly their words, in their order.
+func joined(terms []Term) string {
+	said := make([]string, len(terms))
+	for i, t := range terms {
+		said[i] = t.Words
+	}
+	return strings.Join(said, " · ")
+}
+
+// PurchaseTerms is PurchaseLine term by term.
+func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
+	var parts []Term
+	say := func(kind, line string) { parts = append(parts, Term{Kind: kind, Words: line}) }
 	scale, ok := currency.Exponent(p.Currency)
 	if !ok {
-		return "", fmt.Errorf("a purchase in %q, which isn't a currency KIFF knows", p.Currency)
+		return nil, fmt.Errorf("a purchase in %q, which isn't a currency KIFF knows", p.Currency)
+	}
+	money := func(v int64) string { return Money(v, p.Currency, scale, w) }
+	asksPast := p.Mode == mandate.PurchaseAsksAbove
+	if asksPast != (p.AloneUpTo > 0) {
+		return nil, fmt.Errorf("a purchase mode %q with a figure it buys alone up to of %d, which KIFF has no words for", p.Mode, p.AloneUpTo)
+	}
+	switch p.Mode {
+	case mandate.PurchaseAsksAbove:
+		say(TermBuys, w.BuysAloneUpTo(money(p.AloneUpTo)))
+		if p.FillsIn {
+			// By itself how it buys folds; what asks on the shop's pages never does. Where a language says both in one
+			// sentence, the sentence stays in the open.
+			if fills, asks := w.FillsInApart(); asks != "" {
+				parts = append(parts, Term{Kind: TermFillsIn, Words: fills, Folded: true}, Term{Kind: TermAsks, Words: asks})
+			} else {
+				say(TermFillsIn, w.FillsInToBuy)
+			}
+		}
+	case mandate.PurchaseAskEachTime:
+		say(TermBuys, w.BuysAsks)
+	case mandate.PurchaseWithinLimits:
+		say(TermBuys, w.BuysWithin)
+	default:
+		return nil, fmt.Errorf("a purchase mode %q, which KIFF has no words for", p.Mode)
 	}
 	// The ways the owner allows, in their order, right after the mode: they
 	// sign each one, so each is in words, never a name.
@@ -797,62 +989,86 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 		for i, k := range p.Ways {
 			v, ok := w.PayWays[k]
 			if !ok {
-				return "", fmt.Errorf("a way to pay %q, which KIFF has no words for", k)
+				return nil, fmt.Errorf("a way to pay %q, which KIFF has no words for", k)
 			}
 			ways = append(ways, strconv.Itoa(i+1)+". "+v)
 		}
-		parts = append(parts, w.PaysOnly(strings.Join(ways, "; ")))
+		say(TermWays, w.PaysOnly(strings.Join(ways, "; ")))
 	}
-	if p.PerPurchase > 0 {
-		parts = append(parts, w.PerPurchase(Money(p.PerPurchase, p.Currency, scale, w)))
+	if p.PerPurchase > 0 && !asksPast {
+		say(TermLimit, w.PerPurchase(money(p.PerPurchase)))
 	}
 	if p.PerDay > 0 {
-		parts = append(parts, w.PerDayBuys(Money(p.PerDay, p.Currency, scale, w)))
+		say(TermLimit, w.PerDayBuys(money(p.PerDay))+DayIn(string(mandate.WindowCalendarDay), p.Zone, w))
+	}
+	if p.PerWeek > 0 {
+		say(TermLimit, w.PerWeekBuys(money(p.PerWeek)))
+	}
+	if p.PerMonth > 0 {
+		say(TermLimit, w.PerMonthBuys(money(p.PerMonth)))
 	}
 	if p.PerDayCount > 0 {
-		parts = append(parts, w.PurchasesADay(p.PerDayCount))
+		say(TermLimit, w.PurchasesADay(p.PerDayCount)+DayIn(string(mandate.WindowCalendarDay), p.Zone, w))
 	}
 	if p.PerHour > 0 {
-		parts = append(parts, w.PurchasesAnHour(p.PerHour))
+		say(TermLimit, w.PurchasesAnHour(p.PerHour))
 	}
-	// A purchase over any of the four figures is refused without asking, in
-	// either mode (KIFF reads the Card's figures before the mode), so a line
-	// with one says so after the last.
-	if p.PerPurchase > 0 || p.PerDay > 0 || p.PerDayCount > 0 || p.PerHour > 0 {
-		parts = append(parts, w.PurchaseOverRefused)
+	// A purchase over any of the figures is refused without asking, but where
+	// the rule asks above one: there past any it asks, and only over a ceiling
+	// its owner set is it refused. The line says which after the last.
+	if asksPast {
+		say(TermAsks, w.PurchasePastAsks)
+		if p.PerPurchase > 0 {
+			say(TermRefused, w.PurchaseOverRefusedAt(money(p.PerPurchase)))
+		}
+	} else if p.PerPurchase > 0 || p.PerDay > 0 || p.PerWeek > 0 || p.PerMonth > 0 || p.PerDayCount > 0 || p.PerHour > 0 {
+		say(TermRefused, w.PurchaseOverRefused)
+	}
+	if p.Mode != mandate.PurchaseAskEachTime {
+		say(TermAsks, w.PurchaseNewShop)
+		say(TermAsks, w.PurchaseOwnStop)
 	}
 	if p.PriceUpTo > 0 {
-		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, "a price rule's reason")
+		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, w.ListSep, "a price rule's reason")
 		if err != nil {
-			return "", err
+			return nil, err
 		}
-		parts = append(parts, w.PriceUpTo(Money(p.PriceUpTo, p.Currency, scale, w), reasons))
+		say(TermLimit, w.PriceUpTo(Money(p.PriceUpTo, p.Currency, scale, w), reasons))
 	}
-	shops, err := wordsFor(p.Categories, w.ShopKinds, "a purchase category")
+	shops, err := ShopKinds(p.Categories, w)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	if shops != "" {
-		parts = append(parts, w.AtShops(shops))
+		say(TermShops, shops)
 	}
 	if p.DeliverTo != "" {
-		parts = append(parts, w.DeliversOnlyTo(p.DeliverTo))
+		say(TermDelivers, w.DeliversOnlyTo(p.DeliverTo))
 	}
 	if p.Buyer != "" {
-		parts = append(parts, w.OrdersFor(p.Buyer))
+		say(TermOrderFor, w.OrdersFor(p.Buyer))
 	}
 	if p.Invoice != "" {
-		parts = append(parts, w.InvoicesTo(p.Invoice))
+		say(TermOrderFor, w.InvoicesTo(p.Invoice))
 	}
 	if p.Buyer != "" || p.Invoice != "" {
-		parts = append(parts, w.TypedNotChecked)
+		say(TermOrderFor, w.TypedNotChecked)
 	}
-	return strings.Join(parts, " · "), nil
+	return parts, nil
+}
+
+// ShopKinds is the kinds of shop a purchase may be at, as its line says them, or "" for none.
+func ShopKinds(kinds []string, w *words.Words) (string, error) {
+	shops, err := wordsFor(kinds, w.ShopKinds, w.ListSep, "a purchase category")
+	if err != nil || shops == "" {
+		return "", err
+	}
+	return w.AtShops(shops), nil
 }
 
 // wordsFor is each of keys in its words from m, joined by ", "; a key with no
 // words is an error.
-func wordsFor(keys []string, m map[string]string, what string) (string, error) {
+func wordsFor(keys []string, m map[string]string, sep, what string) (string, error) {
 	out := make([]string, 0, len(keys))
 	for _, k := range keys {
 		v, ok := m[k]
@@ -861,7 +1077,7 @@ func wordsFor(keys []string, m map[string]string, what string) (string, error) {
 		}
 		out = append(out, v)
 	}
-	return strings.Join(out, ", "), nil
+	return strings.Join(out, sep), nil
 }
 
 // EachItem is how a per-item total names what it counts apart: "for each
@@ -886,6 +1102,16 @@ func KnownWindow(window string) bool {
 	return ok
 }
 
+// CallsADay is how often a tool may be called in a day, and what happens past it, as a Card's own lines say it: "500 calls a
+// day, then it's refused".
+func CallsADay(n int64, asks bool, w *words.Words) string {
+	then := w.ThenRefused
+	if asks {
+		then = w.ThenAsks
+	}
+	return w.CallCount(n) + " " + w.WindowCount[string(mandate.WindowCalendarDay)] + then
+}
+
 // Name is what the owner reads for an action: its tool's title, else the
 // action in words.
 func Name(action, title string) string {
@@ -895,22 +1121,15 @@ func Name(action, title string) string {
 	return ToolWords(action)
 }
 
-// visible is a vendor's tool title as a line shows it, as a held call's lines
-// do: no direction mark (U+202A-U+202E, U+2066-U+2069, U+200E, U+200F,
-// U+061C), so a title can't reorder the scope after it on the line, and any
-// other control character a space.
+// visible is a vendor's tool title as a line shows it: one line of what a person sees. A character nobody sees is left out,
+// a direction mark among them, and a control character or any gap is one space.
 func visible(s string) string {
-	var b strings.Builder
-	for _, r := range s {
-		switch {
-		case (r >= 0x202A && r <= 0x202E) || (r >= 0x2066 && r <= 0x2069) || r == 0x200E || r == 0x200F || r == 0x061C:
-		case unicode.IsControl(r):
-			b.WriteByte(' ')
-		default:
-			b.WriteRune(r)
+	return strings.Join(strings.FieldsFunc(strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Cf, r) {
+			return -1
 		}
-	}
-	return b.String()
+		return r
+	}, s), func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }), " ")
 }
 
 var grantPrefix = regexp.MustCompile(`^[a-z0-9]*[0-9][a-z0-9]*_`)

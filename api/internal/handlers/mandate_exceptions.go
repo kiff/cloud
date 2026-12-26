@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
@@ -392,12 +393,24 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 	if status != mandate.ExceptionConsumed && status != mandate.ExceptionRejected {
 		stored = ""
 	}
-	es, err := h.store.Exceptions(r.Context(), tenantID, stored)
+	now := h.now()
+	var es []mandate.Exception
+	if s := r.URL.Query().Get("since"); s == "" {
+		es, err = h.store.Exceptions(r.Context(), tenantID, stored)
+	} else {
+		// Only the questions that ran out from then on: the store finds them,
+		// so an account's whole past isn't read for its last week.
+		since, bad := time.Parse(time.RFC3339, s)
+		if bad != nil || status != mandate.ExceptionExpired {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "since is an RFC 3339 time, and goes with status=expired alone"})
+			return
+		}
+		es, err = h.store.RanOut(r.Context(), tenantID, since, now)
+	}
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "list exceptions failed"})
 		return
 	}
-	now := h.now()
 	projections := make([]mandate.ExceptionProjection, 0, len(es))
 	fresh := make([]mandate.Exception, 0, len(es))
 	for _, e := range es {
@@ -415,6 +428,10 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		if status != "" && p.Status != status && p.Status != mandate.ExceptionUnavailable {
 			continue
 		}
+		// One that waits to hear what became of another is asked about there ("Did this happen?"): one question, in one place.
+		if p.Exception.WaitsOnLost() && p.Status == mandate.ExceptionHeld {
+			continue
+		}
 		projections = append(projections, p)
 		fresh = append(fresh, p.Exception)
 	}
@@ -425,6 +442,11 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 	units := h.amountUnits(r, tenantID)
 	titles := h.toolTitles(r, tenantID)
 	vendors := h.vendorTools(r, tenantID)
+	var signed agentdrafts.NamesByAgent
+	var jobs map[string]string
+	if len(fresh) > 0 { // the apps ask for this list again and again, and mostly nothing waits
+		signed, jobs = h.signedNames(r, tenantID), h.signedJobs(r, tenantID)
+	}
 	w.Header().Set("Content-Language", units.lang)
 	w.Header().Add("Vary", "Accept-Language")
 	out := make([]map[string]any, 0, len(fresh))
@@ -433,14 +455,15 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		a, ok := answers[e.ID]
 		ok = matchingAttribution(e, a, ok)
 		v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, ok), outcomes, e), args, argsOK, e), e), steps, e)
-		v = h.withAskable(r.Context(), tenantID, v, e, now)
+		v = h.withAskable(r.Context(), tenantID, id, v, e, now)
 		v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
 		// The held call's tool, as the owner reads it.
-		if t := titles[e.Action]; t != "" {
-			v["title"] = t
-		}
+		titleHeld(v, e, signed, titles, vendors)
 		if vt := vendors[e.Action]; vt != "" {
 			v["vendor_tool"] = vt
+		}
+		if job := jobs[e.Subject]; job != "" {
+			v["job"] = job // which job asks, once the app is open: it's in no push (its notice names the taf)
 		}
 		v = h.withBrowserBlock(r.Context(), tenantID, v, e)
 		v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
@@ -487,10 +510,11 @@ func (h *MandatesHandler) getException(w http.ResponseWriter, r *http.Request) {
 	w.Header().Add("Vary", "Accept-Language")
 	v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, found),
 		h.toolOutcomes(r, tenantID, one), e), args, argsOK, e), e), h.nextSteps(r, tenantID, one), e)
-	v = h.withAskable(r.Context(), tenantID, v, e, now)
+	v = h.withAskable(r.Context(), tenantID, id, v, e, now)
 	v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
-	if t := h.toolTitles(r, tenantID)[e.Action]; t != "" {
-		v["title"] = t // as the list says it
+	titleHeld(v, e, h.signedNames(r, tenantID), h.toolTitles(r, tenantID), h.vendorTools(r, tenantID)) // as the list says it
+	if job := h.signedJobs(r, tenantID)[e.Subject]; job != "" {
+		v["job"] = job
 	}
 	if vt := h.vendorTools(r, tenantID)[e.Action]; vt != "" {
 		v["vendor_tool"] = vt
@@ -567,6 +591,9 @@ func (h *MandatesHandler) answerException(answer string) http.HandlerFunc {
 		// hold on it is answered once or refused, never by changing it:
 		// refused here, before any signature, room or revision is touched.
 		if answer == "change-card" && !h.changeCardMayWrite(w, r, tenantID, id) {
+			return
+		}
+		if answer != "reject" && h.refuseWaitsOnLost(w, r, tenantID, id) {
 			return
 		}
 		device, ok := h.checkDeviceSignature(w, r, ident, tenantID, id, answer, refusal, body.Signature, now)
@@ -764,7 +791,21 @@ func (h *MandatesHandler) closeApproveOnceAsk(w http.ResponseWriter, r *http.Req
 		slog.WarnContext(r.Context(), "asks: closing an approve-once ask failed", slog.String("err", err.Error()))
 		return
 	}
+	if status == asks.ClosedDone {
+		h.tookApproveOnce(r, ask, tenantID, now)
+	}
 	w.Header().Set(auth.AskStatusHeader, status)
+}
+
+// tookApproveOnce keeps that the approval of ask went through, which its closing is.
+func (h *MandatesHandler) tookApproveOnce(r *http.Request, ask, tenantID string, now time.Time) {
+	_, err := h.asks.ActingAsk(r.Context(), ask, asks.ServiceKIFF, false)
+	if err == nil {
+		err = h.asks.SaidAsk(r.Context(), ask, tenantID, http.StatusOK, now)
+	}
+	if err != nil {
+		slog.WarnContext(r.Context(), "asks: keeping what an approve-once came to failed", slog.String("err", err.Error()))
+	}
 }
 
 // changeCardMayWrite refuses a change-card answer whose hold breached one of
@@ -842,7 +883,9 @@ func exceptionView(e mandate.Exception, now time.Time) map[string]any {
 		"covering_cards": e.Covering, "prior_approvals": e.PriorApprovals,
 		"external_answer": e.ExternalAnswer, "kind": e.KindOf(),
 	}
-	if e.KindOf() == mandate.KindCardUnit {
+	if e.KindOf() == mandate.KindCardUnit || e.Count > 1 {
+		// For a held call, how often it was asked for in all, and when last:
+		// other runs' identical calls joined this question (askHoldAgain).
 		v["count"], v["last_at"] = e.Count, e.LastAt
 	}
 	withTrialOf(v, e)
@@ -1238,11 +1281,15 @@ func (h *MandatesHandler) cardPurchaseLimits(ctx context.Context, tenantID strin
 				continue
 			}
 			if !found {
-				l, found = purchase.LimitsFrom(p.PerPurchase, p.PerDay, p.PerHour, p.PerDayCount, p.Categories), true
+				l, found = purchase.LimitsFrom(*p), true
 				continue
 			}
 			l.PerPurchase = narrowest(l.PerPurchase, p.PerPurchase)
 			l.PerDay = narrowest(l.PerDay, p.PerDay)
+			l.PerWeek = narrowest(l.PerWeek, p.PerWeek)
+			l.PerMonth = narrowest(l.PerMonth, p.PerMonth)
+			// Its totals and counts ask, and don't refuse, only where every rule says so.
+			l.AloneUpTo = min(l.AloneUpTo, p.AloneUpTo)
 			l.PerHourCount = int(narrowest(int64(l.PerHourCount), int64(p.PerHour)))
 			l.PerDayCount = int(narrowest(int64(l.PerDayCount), int64(p.PerDayCount)))
 			l.Categories = sharedCategories(l.Categories, p.Categories)

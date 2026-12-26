@@ -3,6 +3,9 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
+	"slices"
+	"strings"
 )
 
 // ClassRecord is what gateway.tools keeps of a tool's class (K4), for
@@ -39,6 +42,15 @@ type ClassRecord struct {
 	// whatever a Card counts. KIFF's served gate reads an opened tool that
 	// may hand out as asking, never as running within the Card's limits.
 	HandsOut string
+	// Sheds: a call of the tool that sends only harmless arguments is a plain
+	// change, never of Class (sheds): its row's fact sits in the others. KIFF's
+	// served gate then says what each kind of call gets.
+	Sheds bool
+	// UnitSaid: each of the tool's calls is known to be in its amount's
+	// currency (EveryCallSaysCurrency).
+	UnitSaid bool
+	// Platform: the tool is the platform's own, on one of its control servers.
+	Platform bool
 }
 
 // ClassRecord is the tool's ClassRecord.
@@ -52,9 +64,10 @@ func (t Tool) ClassRecord() ClassRecord {
 	// A class the output schema raised (a reviewed read whose answer hands out
 	// access) wasn't given by review, so it isn't known: only a reviewed
 	// irreversible row says so itself (classReviewed).
-	shaped := t.shapeHandsOut() && !t.classReviewed(c)
+	shaped := t.answerHandsOut() && !t.classReviewed(c)
 	return ClassRecord{Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: unknown,
-		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown && !shaped, HandsOut: t.HandsOutCalls()}
+		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown && !shaped, HandsOut: t.HandsOutCalls(), Sheds: t.sheds() && !t.neverCarriesItsFact(),
+		UnitSaid: t.EveryCallSaysCurrency(), Platform: t.Control && OnControlHost(t.UpstreamURL)}
 }
 
 // RecordClasses writes every tool's class record to gateway.tools, so a
@@ -78,15 +91,63 @@ func (c PostgresCatalog) RecordClasses(ctx context.Context) (int, error) {
 	if err := rows.Err(); err != nil {
 		return 0, err
 	}
-	n := 0
+	n, held := 0, rowsHeld{}
 	for _, tenant := range tenants {
-		m, err := c.RecordTenantClasses(ctx, tenant)
+		tools, err := c.Tools(ctx, tenant)
+		if err != nil {
+			return n, err
+		}
+		held.count(tools)
+		m, err := c.recordClasses(ctx, tenant, tools)
 		n += m
 		if err != nil {
 			return n, err
 		}
 	}
+	for _, row := range held.nowhere() {
+		slog.WarnContext(ctx, "gateway: a reviewed row holds on none of the tools it names", "row", row, "tools", held[row].missed)
+	}
 	return n, nil
+}
+
+// rowsHeld counts, for each reviewed row that lowers a class on conditions (operationRow, describerRow, pinnedTwin), the connected tools it
+// names that it holds on, and those it doesn't.
+type rowsHeld map[string]struct{ held, missed int }
+
+func (r rowsHeld) count(tools []Tool) {
+	add := func(row string, held bool) {
+		c := r[row]
+		if held {
+			c.held++
+		} else {
+			c.missed++
+		}
+		r[row] = c
+	}
+	for _, t := range tools {
+		if row, ok := t.operationRow(); ok {
+			add(t.App+" "+row.Tool+" "+row.Operation, reviewedRead(t.classedTool()))
+		}
+		if w := twins[strings.ToLower(t.App)][twinKey(t.classedName(), t.pinnedOperation())]; len(w.HeldArgs) > 0 && listedLook(t.App, w.Twin) {
+			add(t.App+" "+w.Tool+" "+w.Operation, t.narrowedLook())
+		}
+		if row, ok := t.describerRow(); ok {
+			add(t.App+" "+row.Tool, reviewedDescriber(t.classedTool()))
+		}
+	}
+}
+
+// nowhere are the rows that name connected tools and hold on none of them: what was reviewed isn't what's registered, and
+// people meet the tool as one KIFF doesn't know. A row that names no connected tool says nothing.
+func (r rowsHeld) nowhere() []string {
+	var out []string
+	for row, c := range r {
+		if c.held == 0 && c.missed > 0 {
+			out = append(out, row)
+		}
+	}
+	slices.Sort(out)
+	return out
 }
 
 // RecordTenantClasses writes the class record of each of tenantID's tools,
@@ -98,15 +159,19 @@ func (c PostgresCatalog) RecordTenantClasses(ctx context.Context, tenantID strin
 	if err != nil {
 		return 0, err
 	}
+	return c.recordClasses(ctx, tenantID, tools)
+}
+
+func (c PostgresCatalog) recordClasses(ctx context.Context, tenantID string, tools []Tool) (int, error) {
 	n := 0
 	for _, t := range tools {
 		r := t.ClassRecord()
-		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6, class_unproved = $7, class_floor = $8, class_known = $9, class_hands_out = $10
+		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6, class_unproved = $7, class_floor = $8, class_known = $9, class_hands_out = $10, amount_unit_said = $11, class_sheds = $12, class_platform = $13
 			WHERE tenant_id = $1 AND name = $2
 			  AND (class IS DISTINCT FROM $3 OR class_opens::text IS DISTINCT FROM $4::jsonb::text OR class_conditioned IS DISTINCT FROM $5 OR class_unknown IS DISTINCT FROM $6
 			       OR class_unproved IS DISTINCT FROM $7 OR class_floor IS DISTINCT FROM $8 OR class_known IS DISTINCT FROM $9
-			       OR class_hands_out IS DISTINCT FROM $10)`,
-			tenantID, t.Name, r.Class, r.Opens, r.Conditioned, r.Unknown, r.Unproved, r.Floor, r.Known, r.HandsOut)
+			       OR class_hands_out IS DISTINCT FROM $10 OR amount_unit_said IS DISTINCT FROM $11 OR class_sheds IS DISTINCT FROM $12 OR class_platform IS DISTINCT FROM $13)`,
+			tenantID, t.Name, r.Class, r.Opens, r.Conditioned, r.Unknown, r.Unproved, r.Floor, r.Known, r.HandsOut, r.UnitSaid, r.Sheds, r.Platform)
 		if err != nil {
 			return n, err
 		}

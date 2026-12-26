@@ -4,6 +4,7 @@ import "fmt"
 
 // Dutch (je), in the glossary's terms.
 var nl = Words{
+	lang:         NL,
 	DecimalComma: true,
 
 	WindowNextApproval:     "Je vingerafdruk of gezicht bij de volgende goedkeuring",
@@ -22,6 +23,8 @@ var nl = Words{
 	HappenedNotSure:       "Niet zeker, help me het na te gaan",
 	HappenedNotSureDetail: "Coach bekijkt samen met jou de gegevens van de leverancier. De vraag blijft een dag bij jou.",
 	HappenedNoAfter:       "De Card heeft zijn ruimte terug. Bij de leverancier is niets teruggedraaid: kijk daar of de betaling toch is gelukt, en zo ja, laat het Coach weten.",
+	HappenedAgain:         happenedAgainNL,
+	HappenedWaits:         happenedWaitsNL,
 	WhyLost: func(vendor string, read bool) string {
 		of := "van de leverancier"
 		if vendor != "" {
@@ -69,6 +72,7 @@ var nl = Words{
 		"mandate_unreadable_resource":      "KIFF kon niet lezen waar het om ging.",
 		"mandate_not_covered":              "Geen enkele Card dekt deze tool.",
 		"mandate_category_closed":          "Het staat dicht op je Card tot je het opent.",
+		"mandate_recipient_unbound":        "Je Card laat het alleen vanzelf vertrekken naar één persoon die je in de periode van je Card heeft geschreven, en KIFF kon dat hier niet bevestigen, dus je Card heeft het geweigerd.",
 		"mandate_expired":                  "De Card is verlopen.",
 		"no_mandate_issued":                "Geen enkele Card dekt deze tool.",
 		"amount_unit_mismatch":             "Het was in een andere valuta dan die van de Card.",

@@ -145,6 +145,8 @@ ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS checkout JSONB;
 -- checkout block came through, and the checkout page and control. The pay's
 -- permit is minted from these, never from a call.
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_audience TEXT NOT NULL DEFAULT '';
+-- The pay's tool as its connection serves it for the grant (browse_pay, or with the grant's mark): its permit is bound to that name.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_tool TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_url TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_ref TEXT NOT NULL DEFAULT '';
 
@@ -272,3 +274,21 @@ CREATE TABLE IF NOT EXISTS purchase.card_exceptions (
     resumed_at        TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS purchase_card_exceptions_open ON purchase.card_exceptions (tenant_id) WHERE resumed_at IS NULL;
+
+-- When the account was told of a purchase its Card decided, once the bank had said yes to it: NULL until then, and for every
+-- purchase its owner approved themselves.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS told_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS purchase_cases_untold ON purchase.cases (decided_at) WHERE told_at IS NULL AND approved_once;
+
+-- The run its taf paid in, as the call's own key said ('' for a call that named none), and whether the case waits because the same
+-- was bought in that run already (Store.boughtInThisRun): why it asks, as its owner reads it.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS agent_run TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS asks_again BOOLEAN NOT NULL DEFAULT false;
+
+-- Why the connection server refused the case's pay before anything left for the shop, by its signed word ('' for none): with nothing
+-- of the bank's on the case, it ends as not bought once its lease is over (Store.EndUnsent).
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_refused TEXT NOT NULL DEFAULT '';
+
+-- When the account was told by mail of a charge that no purchase's outcome shows: NULL until then.
+ALTER TABLE purchase.card_exceptions ADD COLUMN IF NOT EXISTS told_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS purchase_card_exceptions_untold ON purchase.card_exceptions (at) WHERE told_at IS NULL;

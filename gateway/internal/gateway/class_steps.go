@@ -2,8 +2,10 @@ package gateway
 
 import (
 	"encoding/json"
+	"maps"
 	"math"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -257,6 +259,202 @@ func markFields(v any) bool {
 		total += len(name)
 	}
 	return total <= maxMarkNames
+}
+
+// stepsToBuy says whether steps do no more than a purchase needs, by their structure and never by a word on the page, and
+// gives each text they type that isn't a search or a quantity: only the Card that buys can say those are its person's own
+// address. ok is false for anything KIFF can't read whole, as stepsSubmitNothing is.
+//
+// A form goes only with the page's mark of what it sends, by GET or POST: the connection gives one to no form that holds a
+// password, a card, a code, a file, or a field for a person's email, name, phone or address, and holds the request to it. So
+// what's put in a cart goes, and a message, a newsletter, a sign-up or an account's settings don't. The job's own words are a
+// search only where this call sends them by GET and sends nothing by POST: left in a field, the next call could send them as a
+// message, so they're told like any other text. Paying, placing an order
+// and typing into a password, card or code field are refused at the page whatever a Card says.
+func stepsToBuy(steps any, marks map[string]string) (typed []string, ok bool) {
+	list, _ := steps.([]any)
+	if len(list) == 0 {
+		return nil, false
+	}
+	searched := lastSearch(list)
+	for i, raw := range list {
+		st, _ := raw.(map[string]any)
+		of := marks
+		if i > searched {
+			of = nil
+		}
+		if stepSubmitsNothing(st, of) {
+			continue
+		}
+		kinds := 0
+		for k := range st {
+			if !stepKeys[k] {
+				return nil, false
+			}
+			if slices.Contains(stepKinds, k) {
+				kinds++
+			}
+		}
+		if kinds != 1 || st["sealed"] != nil || st["saved"] != nil || st["keys"] != nil {
+			return nil, false
+		}
+		switch {
+		case st["fill"] != nil:
+			ref, _ := st["fill"].(string)
+			value, isText := st["value"].(string)
+			if _, says := st["submits"].(bool); ref == "" || !isText || !says || st["form"] != nil {
+				return nil, false
+			}
+			if st["submits"] == false && quantity(value) {
+				continue
+			}
+			typed = append(typed, value)
+		case st["click"] != nil:
+			if ref, _ := st["click"].(string); ref == "" || st["submits"] != true || !sendsNothingWritten(st["form"]) {
+				return nil, false
+			}
+		default:
+			return nil, false
+		}
+	}
+	return typed, true
+}
+
+// quantity says whether v is how many of a thing: a whole number of at most three digits.
+func quantity(v string) bool {
+	n, err := strconv.Atoi(v)
+	return err == nil && n >= 0 && len(v) <= 3 && v == strconv.Itoa(n)
+}
+
+// lastSearch is where list last sends a form by GET, or -1 where it doesn't or sends one by anything else.
+func lastSearch(list []any) int {
+	last := -1
+	for i, raw := range list {
+		st, _ := raw.(map[string]any)
+		form, sends := st["form"].(map[string]any)
+		if !sends {
+			continue
+		}
+		if method, _ := form["method"].(string); !strings.EqualFold(method, "get") {
+			return -1
+		}
+		last = i
+	}
+	return last
+}
+
+// sendsNothingWritten says whether v is a page's mark of a form it sends by GET or POST to an https address.
+func sendsNothingWritten(v any) bool {
+	m, _ := v.(map[string]any)
+	if method, _ := m["method"].(string); strings.EqualFold(method, "post") {
+		m = maps.Clone(m)
+		m["method"] = "get"
+	}
+	return getForm(m)
+}
+
+// browseAct is planque's tool that fills in and clicks on a page, by its own name (contract.ActBesidePay), and actSteps is
+// the argument with what it does there.
+const (
+	browseAct = "browse_act"
+	actSteps  = "steps"
+)
+
+// toBuy is stepsToBuy of a call of the browser's page tool, and byWords whether it's so only by the marks of the person's own
+// words, which KIFF takes on a run it checked and on no other (ClassWordsParam). The tool is known as the pay is: by its own
+// name on one of planque's grants, with no word from the connection about an app. Its class is another matter, and stays what
+// it is. And its connection has its yes: with no approved profile in force the person hasn't signed where it goes, so the call
+// asks here, whatever planque would do with it. A mark of the person's records that's on none of the fields filled in here is about something KIFF can't place, so
+// the call isn't one a purchase needs.
+func (t Tool) toBuy(args map[string]any) (typed []string, byWords, ok bool) {
+	if t.classedName() != browseAct || !onPlanqueGrant(t) || t.ProfileRevision == nil {
+		return nil, false, false
+	}
+	steps := args[actSteps]
+	for ref, m := range t.marks {
+		if m == MarkRecords && !fills(steps, ref) {
+			return nil, false, false
+		}
+	}
+	if typed, ok = stepsToBuy(steps, t.marks); !ok {
+		return nil, false, false
+	}
+	bare, asBare := stepsToBuy(steps, nil)
+	return typed, !asBare || !slices.Equal(bare, typed), true
+}
+
+// formHost is the one key of a driver's mark of a form that holds what a person would mind losing: where the form is sent,
+// and nothing of what's in it. An empty one says that the driver couldn't read it.
+const formHost = "host"
+
+// formSentTo is the site that a call's form goes to and the page's own, where the browser marked a form that's sent to
+// another site than the one the call names. It says so to the person who is asked, and lowers and raises nothing: a step
+// with this mark is one KIFF can't class (getForm), and asks as it did. The mark comes in the taf's words, and the browser
+// refuses the step where its form isn't sent there, so what's said is so of any call that's made. It's said of the whole
+// call: where one step sends a form elsewhere, or doesn't say where, no site is named.
+func (t Tool) formSentTo(args map[string]any) (to, from string, ok bool) {
+	if t.classedName() != browseAct || !onPlanqueGrant(t) {
+		return "", "", false
+	}
+	page, _ := args["url"].(string)
+	if from, ok = siteOf(page); !ok {
+		return "", "", false
+	}
+	steps, _ := args[actSteps].([]any)
+	for _, raw := range steps {
+		st, _ := raw.(map[string]any)
+		// A field filled in sends no form: one for a person's own details says submits for what the page may suggest as it's typed.
+		if st["form"] == nil && (st["submits"] != true || st["fill"] != nil && st["keys"] == nil) {
+			continue
+		}
+		form, _ := st["form"].(map[string]any)
+		at, _ := form[formHost].(string)
+		// A mark is a site and no more: with a path, a query or a name in it, it isn't one the browser wrote.
+		site, isSite := siteOf(at)
+		if len(form) != 1 || !isSite || at != "https://"+site || site == from || to != "" && site != to {
+			return "", "", false
+		}
+		to = site
+	}
+	return to, from, to != ""
+}
+
+// siteOf is an https address's host as a browser writes it, with its port where that isn't https's own, so that one site has
+// one spelling. A name that ends in a dot is another site to a browser and the same one to a person, so it's taken for none.
+func siteOf(raw string) (string, bool) {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Opaque != "" {
+		return "", false
+	}
+	name, port := strings.ToLower(u.Host), u.Port()
+	host := strings.TrimSuffix(strings.TrimSuffix(name, port), ":")
+	if port != "" {
+		n, err := strconv.Atoi(port)
+		if err != nil {
+			return "", false
+		}
+		if n != 443 {
+			host += ":" + strconv.Itoa(n)
+		}
+	}
+	if strings.HasSuffix(u.Hostname(), ".") {
+		return "", false
+	}
+	for _, r := range host {
+		if r <= ' ' || r > '~' {
+			return "", false // a browser writes a host in ASCII: anything else isn't its word
+		}
+	}
+	return host, true
+}
+
+// fills says whether a step of steps fills in the field ref.
+func fills(steps any, ref string) bool {
+	list, _ := steps.([]any)
+	return slices.ContainsFunc(list, func(raw any) bool {
+		st, _ := raw.(map[string]any)
+		return ref != "" && st["fill"] == ref
+	})
 }
 
 // markName says whether name is a field's name as a mark may carry it: not

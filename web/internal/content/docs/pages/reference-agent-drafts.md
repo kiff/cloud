@@ -48,6 +48,182 @@ approval key ([Device signatures](/docs/reference-device-signatures)).
 The answer's `hold.status` is `approved` when the call was approved;
 any other status means answer the hold the usual way.
 
+When another service puts the version at work, a phone can sign that
+service's request and this confirm together. Add `"after_with": true` to the
+confirm: it then counts only after KIFF has checked the other request for
+that service, in the same session. Send the other request first.
+
+- `403 signed_together_required`: the confirm was signed alone.
+- `409 other_request_first`: KIFF hasn't checked the other request, or it was
+  refused. Nothing was confirmed. Sign the two again.
+- `503 signature_check_unavailable`: KIFF couldn't look. Sign the two again.
+
+`after_with` goes with a plain confirm. With `"as": "trial"` or a `hold` it's
+a `400`.
+
+## From rules, in place of Cards
+
+A draft, or a preview, can take `rules`: what the person agreed, one rule
+for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
+`cards`:
+
+```json
+{"agent_id": "refunds", "label": "Refunds",
+ "rules": [
+   {"tool": "refund_charge", "each_call": "runs", "limits": [
+     {"of": "sum(amount)", "most": 5000,  "currency": "EUR", "window": "each",         "past": "asks"},
+     {"of": "sum(amount)", "most": 20000, "currency": "EUR", "window": "calendar_day", "past": "refused"}]},
+   {"tool": "read_charge", "each_call": "runs"}],
+ "actions": [
+   {"tool": "refund_charge", "action": "refund_charge_k3f9"},
+   {"tool": "read_charge",   "action": "read_charge_k3f9"}]}
+```
+
+- **A rule:** `each_call` is `runs` or `asks`. A limit counts `count` or
+  `sum(<argument>)`, over `each` call or one of the Card's windows, and past
+  it a call `asks` or is `refused`. `per` counts apart for each value of an
+  argument. `wait` is how long a question waits (`2h`). Leave out what the
+  person didn't say.
+- **One total over several tools** is said once, on one of their rules: `with`
+  names the other rules' tools it counts, each with its `on` where two
+  connections have it (`"with": [{"tool": "send_invoice"}]`). It's one count,
+  on one Card, and each tool's own limits stay its own. A tool in `with` needs
+  a rule, the amount under the same name and in the same known currency, and
+  can't be one that buys. A figure for `each` call and a total `per` item have
+  no `with`. A tool taken out leaves what it spent in the count.
+- **`actions`** says which of the account's tools each rule is for. With
+  the same tool on two connections, `on` names one. A limit over a time
+  that would cover both is refused, since it would count on each apart.
+- **A tool that pays a shop's checkout** (`browse_pay`) has a `purchase` in
+  its rule, and no other tool does: `{"currency": "EUR", "ways":
+  ["card_on_page"], "categories": [...]}`, the ways to pay in the person's
+  order and the kinds of shop, 1 to 20 of the 42 that KIFF has, by the card
+  issuer's codes; a kind it hasn't is refused, and the answer's `can` lists
+  them all. Its limits are `sum(total)` over `each`,
+  `calendar_day`, `rolling_7d` or `rolling_30d`, and `count` over
+  `calendar_day` or `rolling_1h`. One Card
+  buys for an agent. **Every purchase asks,** whatever `each_call` says, and
+  one past a figure on the Card is refused. So a figure past which the person
+  wants to be asked isn't on the Card, and `holds` leaves it out. A Card whose
+  purchase rule buys any of it without asking (`within_limits`, or
+  `asks_above` with `alone_up_to`) is refused by name, but on the accounts
+  KIFF pays what a Card decides for, test accounts alone today. There, the
+  first purchase at a shop its owner hasn't bought from still asks, and so
+  does one past KIFF's own stop for the day; both are on the line they sign.
+  They're emailed each purchase it makes, and have it ask every time with
+  `POST /v1/me/mandates/{id}/buying/stop`, which needs no signature. Signing
+  the Card again lets it buy by itself again.
+- **The rules are the whole of what the agent may do.** A Card whose terms
+  stand isn't written or signed again, a changed figure keeps what it has
+  counted, and a Card no rule needs ends with the yes (`retires`).
+- **What the person said themselves stays:** what they signed that a tool
+  does, and the room they gave a total. A Card written before with several
+  limits of one tool is changed where it is. Two of its totals can't take two
+  answers, since one of them would count from zero again: that's refused, by
+  name.
+- **A Card of the platform's own tools stands,** as the one an email door
+  sends by. The person signs it on its own, so no rule is about it, and
+  `holds` doesn't list it.
+- **A rule KIFF can't hold** answers `422 rules_not_held`, with every one in
+  `problems`: its `tool`, its `field`, `why`, and what KIFF `can` hold.
+  `409 nothing_to_sign` means these rules are in force already, and
+  `409 card_not_a_rule` that one of the agent's Cards says something no rule
+  does, so it isn't written over.
+
+The answer has the `rules`, their `rules_digest`, and `holds`: for each tool
+of the agent, what its Cards do once the draft is confirmed, those that stand
+included. `each_call` is `runs`, `asks`, `some` (KIFF asks about some of its
+calls) or `refused`. `limits` are the figures, each with the
+`wait_seconds` of its own questions where past it a call asks. One that
+counts several tools is on each of them, and `with` lists the others by their
+`action`: say it as one figure in all, never as that tool's own. The tool's
+`wait_seconds` is the shortest, and `opens` and `ceiling` what KIFF added.
+On the tool that pays, `purchase` and `deliver_to` are what the Card says. `holds` is read
+from the Cards, never from the rules, so compare the two before you take a
+yes. When it isn't there, KIFF couldn't say it: don't take one.
+
+**A tool that asks though its rule says it runs** is in `asks_anyway`, on the
+answer to whoever sends the rules: its `tool`, `on` and `action`, and `why`
+KIFF asks before every call: `lets_somebody_in` (each answer carries what lets
+whoever holds it in), `not_known` (KIFF doesn't know what it does),
+`no_currency` (it's about money, and says no amount in a currency KIFF
+knows), `moves_money` or `cant_be_undone`. A purchase that asks each time
+though its rule says it runs is there too: `buys` (it goes by itself up to a
+figure for each, inside a total over a time, both past which it asks),
+`refused_past` (a total or a count past which it's refused, and with one each
+purchase asks) or `not_paid_alone` (KIFF pays no purchase on this account that
+its owner didn't approve). `needs` is what would let it run by
+itself, inside it: a `total` of its amount over a time, a `count` of its
+calls over a time, or `count_alone`: such a count and no other figure, so
+don't ask again for one that was given; for a purchase, `each` is what one may
+cost. Empty, no figure does: ask the person
+for none. For `not_known`, their saying what the tool does may.
+
+**A figure that no Card holds** is in `on_no_card`, on the same answer: the
+`tool`, `on` and `action`, and its `limits`, each as the rule said it. Past each it
+asks, and every call of that tool asks before that, whether its rule says so or
+KIFF does. Tell whoever gave one that it isn't on the Card. A figure past which a
+call is refused still holds, and stays.
+
+**What was the assistant's idea is said by the person's side.** A draft an
+agent submits answers `missing: ["suggested"]`, and isn't confirmed or tried
+before that's said. On the person's own session,
+`POST /v1/me/agent-drafts/{id}/complete` takes `{version, suggested}`:
+`suggested` lists each `tool` (with its `on`), or one `limit` of its rule by
+its place, that they didn't ask for themselves. An empty list says nothing
+was. It's said once, and answers the draft at a new version, whose lines and
+`holds` are marked `suggested`. With
+`kinds: true`, on a rule that buys, it says that the kinds of shop were the
+assistant's pick, and the draft's lines say so. With `for: {tool, on}`, on a
+tool's own mark, it names the rule that tool was chosen for: the look that finds
+a payment, for the refund they asked for. Its line then says "Needed for what you
+asked" where KIFF's own lines say that it only looks, and the tool it's for is on
+the draft's Card and wasn't the assistant's idea. Anything else stays a
+suggestion, and `holds` marks both. An agent's key can't call it, and a
+`suggested` it sends in a draft is dropped. Someone who may confirm sends
+`suggested` with the draft itself. A mark that none of the draft's Cards
+holds is refused, `422 suggested_not_held`, and named in `unheld`: a limit
+that asks, on a tool whose every call asks already, is on no Card. Say the
+others again without it.
+
+**What the taf is for** may be said with the draft, in `job`: one plain line of
+at most 140 characters, in the owner's words. It's part of the `version`, so the
+owner signs it, and it's answered as `job` and quoted in `card_title`. It's on no
+Card, and no call is judged by it. A quotation mark, a second line, a link, an
+address or a phone number is refused, `400`; an apostrophe inside a word isn't.
+A later draft that says no `job` leaves the one last signed. A call that waits
+for its owner has it too, as `job`: show it once the app is open, and put it in no
+push.
+
+**Where a purchase goes is said there too.** A draft that buys answers
+`missing: ["suggested", "deliver_to"]`, and `/complete` takes `deliver_to`, one
+address (`name`, `line1`, `line2`, `postal_code`, `city`, `region`,
+`country`), in full on the line the person signs. Once signed, it stays on
+the Card until another is said. When the person says another in a chat, the
+agent sends `"delivers": true` beside the rules: that they said where, and
+never where. The Card that buys is then drafted with no address, `missing`
+names `deliver_to`, and the one in force stands until the yes. If `/complete`
+gives the address signed already and nothing else changes, it answers
+`409 nothing_to_sign`: discard the draft. An agent's key can't send the
+address, and reads
+"the address you saved" in its place, in a draft and in another agent's Card. A
+Card's `buyer` and `invoice` read "the details you saved" there.
+
+**So is where the person is.** `/complete` takes `time_zone`, an IANA name such
+as `Europe/Paris`, and so does a body with `rules` on their own session. A new
+Card counts its day there. Left out, it's the account's time zone, and UTC where
+the account has none. A line with a limit for a calendar day says which: "3 calls
+a day, Paris time". A Card in force keeps its own time zone whatever is said, and
+a new Card of the same agent takes that one. An agent's key can't send it: in a
+draft it's dropped. A name KIFF doesn't know is refused, `400 time_zone_unread`.
+
+`rules_digest` is SHA-256 over `kiff.rules.v1`, a line break, and the rules
+as canonical JSON (RFC 8785): sorted by `tool`, then `on`; each rule's
+limits by `of`, `per`, `window`, `past`, `most`, `with`, and a `with` by
+`tool`, then `on`; a currency in capitals; a
+purchase's `categories` sorted, its `ways` in the person's order; a field
+with no answer left out. It's in the version the person confirms.
+
 ## What the owner reads
 
 Each Card in a draft has `lines` in the owner's words, such as "Refund a
@@ -70,16 +246,49 @@ with `409 read_again`, and the person reads the Cards again. A draft an
 agent submits needs no digest: the person reads its openings in the draft
 before they confirm it.
 
+Where an agent has the same tool of one app on two accounts, each is
+titled with its account on the draft ("List charges · Demo Shop"). The
+`version` holds those names, a call that waits is shown by them, and the
+agent is told which tool is which by them. Two that would still read the
+same are refused with `422`, naming them: give each tool a title that
+says whose it is.
+
 A draft's read carries `category_lines`: what its owner reads, by
 category, drawn by KIFF from the draft's Cards in the reader's language
 (`Accept-Language`). Each line has a `group` (`goes_ahead`, `asks_first`,
 `hands_to_you` or `cant`), a `category` (`read`, `search`, `change`,
-`send`, `identity`, `data_out`, `money`, `closed` or `unclear`), its
-`words`, and for a replying door's line, the `door` it's for. KIFF draws
+`send`, `identity`, `data_out`, `money`, `limit`, `closed` or `unclear`), its
+`words`, and for a replying door's line, the `door` it's for. Its `words`
+name the apps it's about, listed in `apps`, where KIFF knows the name of
+each. A change that takes something away is a line of its own, with `act`
+`delete`. Apps whose tools the Cards treat differently are told apart, and
+where one app's own tools differ, each tool has its line. A `data_out`
+line is about the few calls of a tool that would let something or
+somebody out, and names their app alone, since the tool has a line of its
+own. Where they're refused there's none: the last line, `closed`, says that
+of everything not listed. A tool with no other calls is always named. A line that stands under Details on the card
+before a yes has `folded` `true`: only the step KIFF can't tell where it
+isn't done; a line on money, a change, a send, a share or what's closed
+never has it. An app that doesn't know `folded` shows the line, so no line
+is ever hidden by an app that's older than the field. The `closed` line
+says "anything" only for a new taf whose every line reads or searches and
+that hands nothing on, and "anything else" everywhere else. KIFF draws
 each category the Cards open in the one group they make true, from the
 class it enforces for each tool and its own gate, read beside the
 agent's other Cards and the Cards in force, so no line says more or less
-than the Cards. A door's line comes from the submit's `doors`: each of
+than the Cards. Each limit a Card holds is a line too, `limit`, in the
+Card's own words: a cap on a call, a total, a count, what a tool is kept
+to, an opening for one value alone, a purchase's rule with where it
+delivers, how long a question waits, KIFF's own stop. A tool's limit stands in the
+group of the tool's calls, a total with the calls it counts (`goes_ahead`
+where any of them does), and what's said of the whole Card in the group its
+calls go to past it. Where each tool of the `money` line that goes ahead has
+a limit there that says how much money, by its name, that line isn't shown.
+`terms` says which of them each Card's
+person must have read: by the Card's `id`, the `words` of each of its
+terms, as drawn (two Cards that say the same share one line, and each
+lists it). Hold every one of them as drawn before you take a yes. A Card
+that isn't listed couldn't be put into words: don't sign it. A door's line comes from the submit's `doors`: each of
 the taf's doors that replies, with its `id` and `replies` (`auto`
 or `ask`). The lines are part of the draft's version, so what the person
 confirms is what they read. A `lines` field in a submit is accepted and
@@ -88,6 +297,17 @@ KIFF can't class run with no Card holding it is refused with `422`
 `unclear_unheld`: no line could say what it does, so it goes on a Card
 that holds it, or off. When the account's tools can't be read, the draft
 carries no `category_lines` rather than guessed ones, and isn't refused.
+
+A draft with `connections` has a line for each, first, under
+`goes_ahead` with the `category` `connection`: the app, the account it's
+signed in as (or that the app doesn't say which), and what the agent gets
+to use there, each tool by its title, or by what it does where it
+has none. A title is the app's own, so a tool KIFF says does more than
+read has what it does beside it: "Tidy up (Delete something)". An app that doesn't know that category still shows the
+line. The draft's version holds each connection, so what the person reads
+is what they sign. A preview takes `connections` too and shows the same
+lines. A draft with `connections` that KIFF has no lines for is refused
+with `409`: nobody could read what they'd approve.
 
 A draft never counts an action that changes something over its whole life
 across every item: `count`, `lifetime`, with no `per`. Signed that way, "one

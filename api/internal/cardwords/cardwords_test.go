@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
@@ -111,6 +112,41 @@ func TestLinesForEachWindow(t *testing.T) {
 	}
 }
 
+// A calendar day begins and ends somewhere, so a limit counted by one says where, and one counted by the hours gone by, or
+// once in all, reads the same everywhere and says no place.
+func TestOnlyACalendarDaySaysItsPlace(t *testing.T) {
+	paris, err := time.LoadLocation("Europe/Paris")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ window, amount, count string }{
+		{"calendar_day", "$300 in total a day, Paris time", "20 calls a day, Paris time"},
+		{"rolling_24h", "$300 in any 24 hours", "20 calls in any 24 hours"},
+		{"rolling_1h", "$300 in any hour", "20 calls in any hour"},
+		{"rolling_7d", "$300 in any 7 days", "20 calls in any 7 days"},
+		{"lifetime", "$300 in total", "20 calls in total"},
+	} {
+		got, err := Lines(Card{Zone: paris, Aggregates: []Aggregate{
+			{Quantity: "sum(amount)", Limit: 30000, Window: c.window, Unit: "USD", Scale: 2},
+			{Quantity: "count", Limit: 20, Window: c.window},
+		}}, nil, en)
+		then := ", then calls are refused"
+		if err != nil || !slices.Equal(got, []string{c.amount + then, c.count + then}) {
+			t.Errorf("%s: %q %v, want %q, %q", c.window, got, err, c.amount, c.count)
+		}
+	}
+	buys := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 3000, PerDay: 5000, PerWeek: 10000, PerMonth: 20000, PerDayCount: 3, PerHour: 2, Zone: paris}
+	got, err := PurchaseLine(buys, en)
+	for _, want := range []string{" · up to €50 a day, Paris time · ", " · 3 purchases a day, Paris time · ", " · 2 purchases in any hour · "} {
+		if err != nil || !strings.Contains(got, want) {
+			t.Errorf("%q isn't in %q (%v)", want, got, err)
+		}
+	}
+	if n := strings.Count(got, "Paris"); n != 2 {
+		t.Errorf("the place is said %d times: %q", n, got)
+	}
+}
+
 // A Card that holds for the owner says, for each limit, that past it the
 // call asks them; a Card that refuses says the call is refused.
 func TestLinesOnACardThatAsks(t *testing.T) {
@@ -135,6 +171,10 @@ func TestLinesOnACardThatAsks(t *testing.T) {
 			{Quantity: "sum(amount)", Limit: 30000, Window: c.window, Unit: "USD", Scale: 2},
 			{Quantity: "count", Limit: c.limit, Window: c.window},
 		}}, nil, en)
+		// A Card that asks says KIFF's default wait too.
+		if c.onExceed == "owner" {
+			c.want = append(c.want, defaultWait)
+		}
 		if err != nil || !slices.Equal(got, c.want) {
 			t.Errorf("%q %d %s:\n%q %v\nwant\n%q", c.onExceed, c.limit, c.window, got, err, c.want)
 		}
@@ -209,13 +249,13 @@ func TestLinesForAPerItemTotal(t *testing.T) {
 		{Quantity: "count", Limit: 1, Window: "rolling_7d", Per: "invoice_id"},
 		{Quantity: "sum(amount)", Limit: 10000, Window: "calendar_day", Unit: "EUR", Scale: 2, Per: "customer"},
 	}, OnExceed: "owner"}, nil, en)
-	want := []string{"1 call in any 7 days for each invoice id, then it asks you", "€100 in total a day for each customer, then it asks you"}
+	want := []string{"1 call in any 7 days for each invoice id, then it asks you", "€100 in total a day for each customer, then it asks you", defaultWait}
 	if err != nil || !slices.Equal(got, want) {
 		t.Errorf("got %q %v, want %q", got, err, want)
 	}
 	// A count of 0 per item still says its item: it isn't "each call asks you first".
 	got, _ = Lines(Card{Aggregates: []Aggregate{{Quantity: "count", Limit: 0, Window: "rolling_7d", Per: "to"}}, OnExceed: "owner"}, nil, en)
-	if !slices.Equal(got, []string{"0 calls in any 7 days for each to, then it asks you"}) {
+	if !slices.Equal(got, []string{"0 calls in any 7 days for each to, then it asks you", defaultWait}) {
 		t.Errorf("zero per item: %q", got)
 	}
 }
@@ -278,6 +318,7 @@ func TestLinesInALanguage(t *testing.T) {
 		words.PL: {"Refund a payment: do 40\u00a0€ na wywołanie; powyżej tego najpierw Cię zapyta", "300\u00a0€ łącznie dziennie, potem Cię zapyta", "5 wywołań w dowolnych 7 dniach dla każdej wartości invoice, potem Cię zapyta"},
 	} {
 		got, err := Lines(c, Alike(c.Grants), words.Of(l))
+		want = append(want, noAnswer(mandate.UnsaidHoldExpiry, words.Of(l)))
 		if err != nil || !slices.Equal(got, want) {
 			t.Errorf("%s:\n got %q\nwant %q", l, got, want)
 		}
@@ -354,7 +395,7 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 		words.IT: {"Può spostare denaro", "Acquisti: ti chiede ogni volta · fino a 5\u00a0€ per acquisto · 3 acquisti al giorno · un acquisto oltre un limite viene rifiutato · solo questi tipi di negozio: cartolerie"},
 		words.PT: {"Pode movimentar dinheiro", "Compras: pergunta-lhe sempre · até 5\u00a0€ por compra · 3 compras por dia · uma compra acima de um limite é recusada · só estes tipos de loja: papelarias"},
 		words.NL: {"Mag geld verplaatsen", "Aankopen: vraagt het je elke keer · tot €\u00a05 per aankoop · 3 aankopen per dag · een aankoop boven een grens wordt geweigerd · alleen deze soorten winkels: kantoorboekhandels"},
-		words.PL: {"Może przesyłać pieniądze", "Zakupy: pyta Cię za każdym razem · do 5\u00a0€ za zakup · 3 zakupy dziennie · zakup ponad limit jest odrzucany · tylko te rodzaje sklepów: sklepy papiernicze"},
+		words.PL: {"Może przenosić pieniądze", "Zakupy: pyta Cię za każdym razem · do 5\u00a0€ za zakup · 3 zakupy dziennie · zakup ponad limit jest odrzucany · tylko te rodzaje sklepów: sklepy papiernicze"},
 	}
 	for lang, w := range want {
 		lines, err := Lines(c, Alike(c.Grants), words.Of(lang))
@@ -408,14 +449,14 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 	full := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 5000, PerDay: 20000, PerHour: 2, PerDayCount: 5,
 		Categories: []string{"book_stores", "electronics_stores"}, PriceUpTo: 200, PriceFor: []string{"shipping", "tax"}}
 	if got, err := PurchaseLine(full, words.Of(words.EN)); err != nil || got != "Buys within these limits without asking you · up to €50 a purchase · up to €200 a day · 5 purchases a day · "+
-		"2 purchases in any hour · a purchase over a limit is refused · may cost up to €2 more than shown, for shipping, tax · only these kinds of shop: bookshops, electronics shops" {
+		"2 purchases in any hour · a purchase over a limit is refused · the first time at a shop where you haven't approved a purchase before, asks you · past KIFF's own safety stop for the day, asks you · may cost up to €2 more than shown, for shipping, tax · only these kinds of shop: bookshops, electronics shops" {
 		t.Errorf("within limits: %q %v", got, err)
 	}
 	// The ways the owner allows, in their order, right after the mode, each in words and numbered, in every language:
 	// a first Card's ways are signed with it, so they're never signed unseen. No ways: no line (every purchase asks).
 	ways := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 500, Ways: []string{"card_on_page", "shop_system"}}
 	if got, err := PurchaseLine(ways, words.Of(words.EN)); err != nil || got != "Buys within these limits without asking you · pays only these ways, in this order: "+
-		"1. a card made just for this order, on the shop's page; 2. a card made just for this order, through the shop's own system · up to €5 a purchase · a purchase over a limit is refused" {
+		"1. a payment card made just for this order, on the shop's page; 2. a payment card made just for this order, through the shop's own system · up to €5 a purchase · a purchase over a limit is refused · the first time at a shop where you haven't approved a purchase before, asks you · past KIFF's own safety stop for the day, asks you" {
 		t.Errorf("ways: %q %v", got, err)
 	}
 	for _, lang := range []words.Lang{words.EN, words.FR, words.DE, words.ES, words.IT, words.PT, words.NL, words.PL} {
@@ -559,31 +600,57 @@ func TestATitlesDirectionMarksNeverReorderTheScope(t *testing.T) {
 	}
 }
 
-// Invariant: KIFF's safety ceiling (origin "guard") is never a line of the Card, in any language: the Card says its protections with no call counts shown, and only a limit the owner set is drawn; the owner's own count beside it reads as before
+// Invariant: KIFF's safety ceiling (origin "guard") is said on the Card once, in words with no figure, in every language, with what happens past it on that Card; the owner's own count beside it reads as before
 // Category: words
-// Attack: a Card shows "KIFF's safety ceiling: 10,000 calls a day" beside a lookup, a call count the person never set and the owner ruled out, so the Card reads as a quota to spend
-// Refused: Lines writes no line for a guard-origin total, alone or beside the owner's count, in every Card language
-func TestLinesNeverSayKIFFsSafetyCeiling(t *testing.T) {
+// Attack: a Card holds a stop the person never set and never reads it, so the first they hear of it is a call it stops (d-2026-12-05-send-words-shown); or the Card shows "10,000 calls a day", a count the owner ruled out (d-2026-12-09-owner-protect-job)
+// Refused: Lines writes KiffStopAsks on a Card that comes home and KiffStopRefused on one that refuses, after the limits, never a digit of the ceiling, in every Card language
+func TestLinesSayKIFFsSafetyStopInWords(t *testing.T) {
 	grants := []Grant{{Action: "browse_pay", Title: "Pay"}}
 	aggs := []Aggregate{
 		{Quantity: "count", Limit: 200, Window: "calendar_day"},
 		{Quantity: "count", Limit: 10000, Window: "calendar_day", Origin: "guard"},
 	}
 	got, err := Lines(Card{OnExceed: "owner", Grants: grants, Aggregates: aggs}, nil, en)
-	want := []string{"Pay", "200 calls a day, then it asks you"}
+	want := []string{"Pay", "200 calls a day, then it asks you", en.KiffStopAsks, defaultWait}
 	if err != nil || !slices.Equal(got, want) {
 		t.Fatalf("got %q %v\nwant %q", got, err, want)
 	}
-	for _, lang := range words.All {
+	got, err = Lines(Card{OnExceed: "refuse", Grants: grants, Aggregates: aggs}, nil, en)
+	if want := []string{"Pay", "200 calls a day, then calls are refused", en.KiffStopRefused}; err != nil || !slices.Equal(got, want) {
+		t.Fatalf("on a Card that refuses: got %q %v\nwant %q", got, err, want)
+	}
+	// Every language a Card's lines are served in: the apps' eight, the
+	// e-mails' others, and the regional variants.
+	langs := slices.Clone(words.All)
+	for code := range words.EmailMore {
+		langs = append(langs, words.Lang(code))
+	}
+	for code := range words.EmailVariants {
+		langs = append(langs, words.Lang(code))
+	}
+	for _, lang := range langs {
 		w := words.Of(lang)
-		got, err := Lines(Card{OnExceed: "owner", Grants: grants, Aggregates: aggs[1:]}, nil, w)
-		if err != nil || len(got) != 1 {
-			t.Errorf("%s: a guard alone reads %q %v, want only the grant's line", lang, got, err)
-		}
-		for _, l := range got {
-			if l == w.SafetyCeiling(10000) {
-				t.Errorf("%s: the guard is a line of the Card: %q", lang, l)
+		for _, c := range []struct {
+			onExceed, line string
+			wait           bool
+		}{{"owner", w.KiffStopAsks, true}, {"refuse", w.KiffStopRefused, false}} {
+			got, err := Lines(Card{OnExceed: c.onExceed, Grants: grants, Aggregates: aggs[1:]}, nil, w)
+			// A Card that asks only past KIFF's stop still says how long it waits.
+			want := []string{"Pay", c.line}
+			if c.wait {
+				want = append(want, noAnswer(0, w))
 			}
+			if err != nil || len(got) != len(want) || got[1] != c.line || c.line == "" || (c.wait && got[2] != want[2]) {
+				t.Errorf("%s, %s: a guard alone reads %q %v, want %q", lang, c.onExceed, got, err, want)
+			}
+			for _, l := range got {
+				if l != noAnswer(0, w) && strings.ContainsAny(l, "0123456789") {
+					t.Errorf("%s: the Card shows the ceiling's figure: %q", lang, l)
+				}
+			}
+		}
+		if w.KiffStopAsks == w.KiffStopRefused {
+			t.Errorf("%s: the stop reads the same whether it asks or refuses: %q", lang, w.KiffStopAsks)
 		}
 	}
 }
@@ -614,5 +681,25 @@ func TestARefusedCardInFrench(t *testing.T) {
 	got, err := Lines(c, Alike(c.Grants), words.Of(words.FR))
 	if err != nil || !slices.Equal(got, []string{"Stripe refund", "Chaque appel est refusé"}) {
 		t.Errorf("fr: %q %v", got, err)
+	}
+}
+
+// defaultWait is KIFF's default wait as a Card that asks says it.
+const defaultWait = "If you don't answer within 10 minutes, nothing is done."
+
+// A Card that asks says how long a call waits for the owner's answer, KIFF's default included: the owner is never left
+// to guess when an unanswered call is refused. A Card that refuses says none.
+func TestACardThatAsksSaysKIFFsDefaultWait(t *testing.T) {
+	asks := Card{OnExceed: "owner", Aggregates: []Aggregate{{Quantity: "count", Limit: 5, Window: "calendar_day"}}}
+	if got, _ := Lines(asks, nil, en); !slices.Contains(got, defaultWait) {
+		t.Errorf("a Card that asks, KIFF's default wait: %q", got)
+	}
+	asks.HoldFor = 2 * time.Hour
+	if got, _ := Lines(asks, nil, en); slices.Contains(got, defaultWait) || len(got) != 2 {
+		t.Errorf("a Card with its own wait says that one alone: %q", got)
+	}
+	refuses := Card{OnExceed: "refuse", Aggregates: []Aggregate{{Quantity: "count", Limit: 5, Window: "calendar_day"}}}
+	if got, _ := Lines(refuses, nil, en); slices.Contains(got, defaultWait) {
+		t.Errorf("a Card that refuses says no wait: %q", got)
 	}
 }

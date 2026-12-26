@@ -10,7 +10,7 @@ import (
 )
 
 // Every language says it in its own words, naming the taf, with a label and text of its own: no language falls back
-// to English. Connecting a bank isn't open to customers, so no language names a bank, nor lists what a taf would read
+// to English. tafs offers no bank, nor other account that holds a person's own money, and takes one out that turns up, so no language names a bank, nor lists what a taf would read
 // there (no IBAN), nor planque's or KIFF's part in it, until it opens.
 func TestBankDataIsSaidInEveryLanguage(t *testing.T) {
 	en := bankDataText["en"]
@@ -54,14 +54,14 @@ func TestBothPoliciesSayBankData(t *testing.T) {
 	if err := privacyCategories().Render(context.Background(), &b); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(b.String(), "open to customers yet") || !strings.Contains(b.String(), "read from a customer") || strings.Contains(b.String(), "lifts its banking secrecy") {
+	if !strings.Contains(b.String(), "offer a bank, or any other account that holds a person") || strings.Contains(b.String(), "open to customers yet") || strings.Contains(b.String(), "lifts its banking secrecy") {
 		t.Errorf("/privacy lacks the bank data item")
 	}
 	b.Reset()
 	if err := TafsPrivacyFR().Render(context.Background(), &b); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(b.String(), "pas encore ouverte aux clients") || strings.Contains(b.String(), "levée de son secret bancaire") {
+	if !strings.Contains(b.String(), "ne propose de connecter ni banque") || strings.Contains(b.String(), "pas encore ouverte aux clients") || strings.Contains(b.String(), "levée de son secret bancaire") {
 		t.Errorf("/tafs/privacy (fr) lacks the bank data item")
 	}
 }

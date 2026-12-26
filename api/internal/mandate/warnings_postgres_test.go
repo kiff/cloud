@@ -348,7 +348,8 @@ func explainNoSeqScan(t *testing.T, pool *pgxpool.Pool, query string) string {
 		t.Fatal(err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	if _, err := tx.Exec(ctx, `SET LOCAL enable_seqscan = off`); err != nil {
+	// Nor a sort: over a handful of rows the planner may read another index and sort what it finds, as its statistics fall.
+	if _, err := tx.Exec(ctx, `SET LOCAL enable_seqscan = off; SET LOCAL enable_sort = off`); err != nil {
 		t.Fatal(err)
 	}
 	rows, err := tx.Query(ctx, `EXPLAIN `+query)

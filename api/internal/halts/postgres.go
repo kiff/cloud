@@ -67,7 +67,7 @@ func (s *PostgresStore) Resume(ctx context.Context, tenant, agent string, at tim
 		return Halt{}, false, err
 	}
 	h, err := scan(s.pool.QueryRow(ctx, `
-		UPDATE cloud_meta.halts SET halted = FALSE, resumed_at = $3, resumed_by = $4
+		UPDATE cloud_meta.halts SET halted = FALSE, resumed_at = $3, resumed_by = $4, resume_told_at = NULL
 		 WHERE tenant_id = $1 AND agent_id = $2 AND halted
 		RETURNING `+columns, tenant, agent, at.UTC(), by))
 	if errors.Is(err, pgx.ErrNoRows) { // not halted
@@ -97,6 +97,27 @@ func (s *PostgresStore) AckPlanque(ctx context.Context, tenant, agent string, ha
 		 WHERE tenant_id = $1 AND agent_id = $2 AND halted AND halted_at = $3 AND planque_ack IS NULL`,
 		tenant, agent, haltedAt.UTC(), at.UTC()); err != nil {
 		return fmt.Errorf("ack halt: %w", err)
+	}
+	return nil
+}
+
+func (s *PostgresStore) Owed(ctx context.Context, since time.Time, limit int) ([]Halt, error) {
+	rows, err := s.pool.Query(ctx, `SELECT `+columns+` FROM cloud_meta.halts
+		 WHERE NOT halted AND resume_told_at IS NULL AND resumed_at >= $1 ORDER BY resumed_at, tenant_id, agent_id LIMIT $2`, since.UTC(), limit)
+	if err != nil {
+		return nil, fmt.Errorf("list owed resumes: %w", err)
+	}
+	out, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (Halt, error) { return scan(r) })
+	if err != nil {
+		return nil, fmt.Errorf("list owed resumes: %w", err)
+	}
+	return out, nil
+}
+
+func (s *PostgresStore) Told(ctx context.Context, tenant, agent string, resumedAt, at time.Time) error {
+	if _, err := s.pool.Exec(ctx, `UPDATE cloud_meta.halts SET resume_told_at = $4 WHERE tenant_id = $1 AND agent_id = $2 AND resumed_at = $3`,
+		tenant, agent, resumedAt.UTC(), at.UTC()); err != nil {
+		return fmt.Errorf("record a told resume: %w", err)
 	}
 	return nil
 }

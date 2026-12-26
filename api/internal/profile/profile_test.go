@@ -77,18 +77,47 @@ func TestGoldenVectors(t *testing.T) {
 	}
 }
 
+// A pay that a Card may let by says so where its connection is signed, and one signed without that mark reads as it did.
+func TestAPaysLineSaysThatItsCardMayBuy(t *testing.T) {
+	line := func(vector string) string {
+		raw, err := os.ReadFile(filepath.Join("testdata/valid", vector))
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := Parse(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, l := range Render(p).Lines {
+			if strings.HasPrefix(l.Text, "Pay a checkout: ") && strings.Contains(l.Text, "waits for your approval") {
+				out = append(out, l.Text)
+			}
+		}
+		return strings.Join(out, " | ")
+	}
+	if got, want := line("browser-pay-by-its-card.json"), "Pay a checkout: each purchase waits for your approval, unless the Card you signed for this taf lets it buy by itself, up to the figure on it."; got != want {
+		t.Errorf("with the mark: %q", got)
+	}
+	if got, want := line("browser-pay.json"), "Pay a checkout: every call waits for your approval, whatever a Card allows."; got != want {
+		t.Errorf("without it: %q", got)
+	}
+}
+
 func TestInvalidVectorsAreRefused(t *testing.T) {
 	want := map[string]string{
-		"no-effect-drafted.json":        "floor rule 1",
-		"no-effect-5xx.json":            "503 can't mean nothing happened",
-		"mcp-pinned.json":               "can't be pinned",
-		"money-without-amount.json":     "says where its amount is",
-		"unknown-field.json":            `unknown field "releases_on"`,
-		"check-by-a-write.json":         "only a read can check",
-		"array-in-call-path.json":       "names only",
-		"outside-on-a-write.json":       "resource.outside is only for a sends operation, or a draft",
-		"outside-false-on-a-write.json": "resource.outside is only for a sends operation, or a draft",
-		"ask-each-call-on-a-read.json":  "a read has no effect, amount, verify_read, marker, status_read, no_effect, claim or ask_each_call",
+		"no-effect-drafted.json":                    "floor rule 1",
+		"no-effect-5xx.json":                        "503 can't mean nothing happened",
+		"mcp-pinned.json":                           "can't be pinned",
+		"money-without-amount.json":                 "says where its amount is",
+		"unknown-field.json":                        `unknown field "releases_on"`,
+		"check-by-a-write.json":                     "only a read can check",
+		"array-in-call-path.json":                   "names only",
+		"outside-on-a-write.json":                   "resource.outside is only for a sends operation, or a draft",
+		"outside-false-on-a-write.json":             "resource.outside is only for a sends operation, or a draft",
+		"card-may-buy-on-another-write.json":        "card_may_buy is only on the reviewed browser entry's pay",
+		"card-may-buy-on-a-pay-that-isnt-held.json": "card_may_buy is only on the reviewed browser entry's pay",
+		"ask-each-call-on-a-read.json":              "a read has no effect, amount, verify_read, marker, status_read, no_effect, claim or ask_each_call",
 	}
 	for name, msg := range want {
 		raw, err := os.ReadFile(filepath.Join("testdata/invalid", name))

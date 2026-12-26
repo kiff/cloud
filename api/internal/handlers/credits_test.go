@@ -25,24 +25,29 @@ import (
 type fakeLedger struct {
 	tafs  []string
 	spent int64
-	// setupSpent and noPlanSpent are what the allowance reads of Setup's
-	// runs: the period's, and those while the account had no plan.
-	setupSpent, noPlanSpent int64
-	period                  struct{ from, to time.Time }
-	kept                    map[string]meter.RunEntry
-	totals                  meter.RunTotals
-	runs                    []meter.RunEntry
-	next                    *meter.RunPage
-	asked                   struct{ from, to time.Time }
+	// setupSpent is what the allowance reads of Setup's runs in the period.
+	setupSpent int64
+	period     struct{ from, to time.Time }
+	kept       map[string]meter.RunEntry
+	totals     meter.RunTotals
+	runs       []meter.RunEntry
+	next       *meter.RunPage
+	asked      struct{ from, to time.Time }
 	// totalsAsked are the periods totals were read for, in turn: the read's
 	// own, then the balance's, which is always the current one.
 	totalsAsked [][2]time.Time
 	scope       *meter.TaskScope
 	runtime     string
 	page        *meter.RunPage
-	// noPlanSpentSince and noPlanAsked: NoPlanSetupSpent's, from a since.
-	noPlanSpentSince int64
-	noPlanAsked      time.Time
+	// makingAccount, makingAll and makingErr are MakingSpent's; makingDays the
+	// days it was asked for, in turn.
+	makingAccount, makingAll int64
+	makingErr                error
+	makingDays               []time.Time
+	// hold is what HoldMaking answers, and held the runs it was asked for.
+	hold    meter.MakingHold
+	holdErr error
+	held    []string
 }
 
 func (f *fakeLedger) KeepRun(_ context.Context, r meter.RunReport, from, to time.Time) (meter.RunEntry, bool, error) {
@@ -53,6 +58,7 @@ func (f *fakeLedger) KeepRun(_ context.Context, r meter.RunReport, from, to time
 	if k, ok := f.kept[r.Run]; ok {
 		return k, false, nil
 	}
+	r.OnKIFF = r.Setup && r.NoPlan
 	e := meter.ClassifyRun(r, f.spent)
 	f.kept[r.Run] = e
 	return e, true, nil
@@ -75,15 +81,14 @@ func (f *fakeLedger) SetupSpent(context.Context, string, time.Time, time.Time) (
 	return f.setupSpent, nil
 }
 
-// NoPlanSetupSpent is noPlanSpent, every run's; from a since, noPlanSpentSince,
-// what the runs that ended since cost. noPlanAsked is the since it was asked
-// with.
-func (f *fakeLedger) NoPlanSetupSpent(_ context.Context, _ string, since time.Time) (int64, error) {
-	f.noPlanAsked = since
-	if !since.IsZero() {
-		return f.noPlanSpentSince, nil
-	}
-	return f.noPlanSpent, nil
+func (f *fakeLedger) MakingSpent(_ context.Context, _ string, day time.Time) (int64, int64, error) {
+	f.makingDays = append(f.makingDays, day)
+	return f.makingAccount, f.makingAll, f.makingErr
+}
+
+func (f *fakeLedger) HoldMaking(_ context.Context, _, run string, _ meter.Making, _ time.Time) (meter.MakingHold, error) {
+	f.held = append(f.held, run)
+	return f.hold, f.holdErr
 }
 
 type creditsRig struct {
