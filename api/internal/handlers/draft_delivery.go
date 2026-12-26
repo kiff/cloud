@@ -183,7 +183,7 @@ func withoutTheirs(v map[string]any, also ...mandate.Mandate) map[string]any {
 	return out
 }
 
-// ofBuying is a line for each marked figure of what a Card buys: the Card has them all on one line.
+// ofBuying is a line for each marked figure and kind of shop of what a Card buys: the Card has them all on one line.
 func (m markedRules) ofBuying(held cardrules.Held, card string, zone *time.Location, w *words.Words) []cardTerm {
 	var out []cardTerm
 	scale, _ := currency.Exponent(held.Buys.Currency)
@@ -215,6 +215,12 @@ func (m markedRules) ofBuying(held cardrules.Held, card string, zone *time.Locat
 		// A kind with no words has refused the Card's own line already.
 		if kinds, err := cardwords.ShopKinds(held.Buys.Categories, w); err == nil && kinds != "" {
 			out = append(out, cardTerm{Said: cardwords.Said{Words: w.Suggested(kinds), Action: held.Tool}, card: card, suggested: true})
+		}
+	}
+	// Each kind of shop its owner named, beside their words for it, in the order of the Card's own line.
+	for _, kind := range held.Buys.Categories {
+		if typed := m.named[strings.ToLower(held.Tool)][kind]; typed != "" {
+			out = append(out, cardTerm{Said: cardwords.Said{Words: w.SaidInWords(typed, w.ShopKinds[kind]), Action: held.Tool}, card: card})
 		}
 	}
 	return out
