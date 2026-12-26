@@ -87,7 +87,7 @@ func (a *agent) describesPay(t Tool) bool {
 
 // readLater are planque's codes for a checkout it couldn't read just now: its browser is at work, or away. Nothing was read, so
 // nothing is known of the checkout, and the same read can go through a moment later.
-var readLater = []string{"browser_busy", "browser_unavailable"}
+var readLater = []string{"browser_busy"}
 
 // describePay gets planque's signed checkout block for the pay in, or why it
 // can't be had: then the pay is refused, and nothing is decided or bought.
