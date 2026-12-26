@@ -131,6 +131,9 @@ func TestMoneyEventsSettleTheCaseAndAForceCapturePausesTheCard(t *testing.T) {
 		name != "PAPETERIE LUMIERE LYON" || category != "stationery_office_supplies_printing_and_writing_paper" || verification != "exempted" {
 		t.Fatalf("the authorization's merchant: %q %q %q %v", name, category, verification, err)
 	}
+	if money, paid, err := s.MoneyOf(ctx, c.Tenant, c.CaseID); err != nil || money != MoneyAuthorized || paid.Total != 8570 {
+		t.Fatalf("authorized, not captured: %s %+v %v", money, paid, err)
+	}
 	// Stripe writes a capture as a negative amount.
 	for range 2 {
 		if code := call(transactionEvent("evt_c", "ipi_1", "capture", "ic_money", "acct_acme", -8570, "iauth_m")); code != http.StatusOK {
@@ -140,6 +143,9 @@ func TestMoneyEventsSettleTheCaseAndAForceCapturePausesTheCard(t *testing.T) {
 	got, err := s.Settlement(ctx, c.Tenant, c.CaseID, 1)
 	if err != nil || got.Money != MoneyCaptured || got.Captured != 8570 || got.Authorized != 8570 || got.Exception {
 		t.Fatalf("captured once: %+v %v", got, err)
+	}
+	if money, paid, err := s.MoneyOf(ctx, c.Tenant, c.CaseID); err != nil || money != MoneyCaptured || paid != (Paid{Shop: c.Merchant.Name, Currency: "EUR", Total: 8570}) || paid.Shop == "" {
+		t.Fatalf("what was paid: %s %+v %v", money, paid, err)
 	}
 	if p, _ := s.PausedCard(ctx, c.Tenant, c.Card.ID); p.Reason != "" {
 		t.Fatalf("paused after a matching capture: %+v", p)
