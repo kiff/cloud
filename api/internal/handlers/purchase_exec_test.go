@@ -32,10 +32,18 @@ type fakeExec struct {
 	// earlier is another pay for the same things that isn't settled, and earlierErr that it couldn't be read.
 	earlier    *purchase.Unsettled
 	earlierErr error
+	// endedMeanwhile is that the case ended between the look at it and its permit's mark.
+	endedMeanwhile bool
 }
 
 func (f *fakeExec) UnsettledBefore(context.Context, purchase.Case) (*purchase.Unsettled, error) {
 	return f.earlier, f.earlierErr
+}
+
+func (f *fakeExec) StillExecuting(_ context.Context, _, _ string, _ int, holder string) (bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return !f.endedMeanwhile && f.row.State == purchase.StateExecuting && f.row.LeaseHolder == holder, nil
 }
 
 func (f *fakeExec) CardDecided(context.Context, string, string, int) (bool, error) {
@@ -317,6 +325,24 @@ func TestACasesPermitsAreMintedFromTheCaseOnce(t *testing.T) {
 	}
 	if code, again := call(execAgent, "POST", "/pay", holderBody); code != http.StatusOK || !strings.Contains(again, pay.Permit) {
 		t.Errorf("the pay permit asked again: %d", code)
+	}
+}
+
+// Invariant: a pay's permit leaves KIFF only while its case executes
+// Category: money
+// Attack: the ask for the permit stalls past the case's lease, KIFF ends the case as never paid, with its room given back, and the
+// permit goes out after
+// Refused: the case is read again once the permit is marked, and an ended one's permit isn't given out, then or when asked again
+func TestAPaysPermitIsntGivenForACaseThatEndedMeanwhile(t *testing.T) {
+	store, call := execRig(t, "exc_owner")
+	call(execAgent, "POST", "/lease", holderBody)
+	call(execAgent, "POST", "/card-permit", holderBody)
+	call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_1"}`)
+	store.endedMeanwhile = true
+	for range 2 {
+		if code, body := call(execAgent, "POST", "/pay", holderBody); code != http.StatusConflict || strings.Contains(body, "permit\":") {
+			t.Fatalf("a permit for a case that ended: %d %s", code, body)
+		}
 	}
 }
 

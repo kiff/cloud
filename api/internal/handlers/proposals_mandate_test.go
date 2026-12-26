@@ -101,15 +101,14 @@ func TestMandateMessageNamesTheMandateAndTheLimit(t *testing.T) {
 	msg := mandateMessage(mandate.Decision{
 		Outcome:   mandate.OutcomeLimitReached,
 		MandateID: "mdt-refunds",
-		Reason:    "sum(amount_cents) limit 500000 per calendar_day reached: 460000 used, this action draws 60000",
-	})
-	for _, want := range []string{"mdt-refunds", "limit 500000", "460000 used"} {
+	}, "600.00 EUR would go over the 5,000.00 EUR limit: 4,600.00 EUR is used")
+	for _, want := range []string{"mdt-refunds", "5,000.00 EUR limit", "4,600.00 EUR is used"} {
 		if !strings.Contains(msg, want) {
 			t.Errorf("message missing %q: %s", want, msg)
 		}
 	}
 
-	expired := mandateMessage(mandate.Decision{Outcome: mandate.OutcomeExpired})
+	expired := mandateMessage(mandate.Decision{Outcome: mandate.OutcomeExpired}, "")
 	if !strings.Contains(expired, "revoked or outside its validity window") {
 		t.Errorf("an expired mandate must say so plainly: %s", expired)
 	}

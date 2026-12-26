@@ -186,7 +186,7 @@ func (h *ProposalsHandler) mandateRefusal(
 	// amendment). Nothing is authorized; the caller re-decides the same
 	// proposal id, and sees the owner's answer then.
 	if d.Outcome == mandate.OutcomeOwnerRequired && asksNoOne(ctx) {
-		return h.trialWouldAsk(ctx, id, prop, d.Reason), true
+		return h.trialWouldAsk(ctx, id, prop, h.heldReason(ctx, id.Tenant, spec, d)), true
 	}
 	if d.Outcome == mandate.OutcomeOwnerRequired {
 		reasons := []string{"mandate_owner_required"}
@@ -196,7 +196,7 @@ func (h *ProposalsHandler) mandateRefusal(
 			ProposalID: prop.ID,
 			Outcome:    string(outcomeOwnerRequired),
 			Reasons:    reasons,
-			Message:    "this action is outside the agent's card, so it went to the card's owner. Nothing was authorized; re-decide the same proposal id to see their answer: " + d.Reason,
+			Message:    "this action is outside the agent's card, so it went to the card's owner. Nothing was authorized; re-decide the same proposal id to see their answer: " + h.heldReason(ctx, id.Tenant, spec, d),
 			// The dashboard's Needs you page, where the owner answers.
 			Exception: &exceptionHandle{ID: d.ExceptionID, Status: string(mandate.ExceptionHeld),
 				ReviewURL: "/needs-you/" + url.PathEscape(d.ExceptionID), ExpiresAt: d.ExceptionExpiresAt,
@@ -276,7 +276,7 @@ func (h *ProposalsHandler) mandateRefusal(
 		ProposalID: prop.ID,
 		Outcome:    string(outcomeBlocked),
 		Reasons:    reasons,
-		Message:    mandateMessage(d),
+		Message:    mandateMessage(d, h.refusedWhy(ctx, id.Tenant, spec, d)),
 	}, true
 }
 
@@ -395,7 +395,9 @@ func (h *ProposalsHandler) mandateUnavailable(ctx context.Context, id auth.Ident
 	}
 }
 
-func mandateMessage(d mandate.Decision) string {
+// mandateMessage is a refusal as its agent reads it, why being the limit it
+// went over (refusedWhy).
+func mandateMessage(d mandate.Decision, why string) string {
 	switch d.Outcome {
 	case mandate.OutcomeExpired:
 		return "the mandate authorizing this agent is revoked or outside its validity window; issue or renew it before this action can run"
@@ -409,10 +411,10 @@ func mandateMessage(d mandate.Decision) string {
 		// authority is refused while €2,000 is still there for
 		// something smaller, and a message claiming otherwise
 		// contradicts the statement the reader is looking at.
-		return fmt.Sprintf("this action exceeds the remaining authority under mandate %s: %s", d.MandateID, d.Reason)
+		return fmt.Sprintf("this action exceeds the remaining authority under mandate %s: %s", d.MandateID, why)
 	case mandate.OutcomePerActionExceeded:
 		// The Card may have plenty left: this one action is too large.
-		return fmt.Sprintf("this action is larger than a single action may be under mandate %s: %s", d.MandateID, d.Reason)
+		return fmt.Sprintf("this action is larger than a single action may be under mandate %s: %s", d.MandateID, why)
 	case mandate.OutcomeResourceOutside:
 		// The Card allows the action, on other things than this one.
 		return fmt.Sprintf("this action is on a resource mandate %s does not name: %s", d.MandateID, d.Reason)
@@ -739,34 +741,78 @@ type cardLister interface {
 // the hold (annotate): an amount in its Card's unit when the Card's
 // actions in spec agree on one, else KIFF's own reason. English: the
 // agent reads it, and says it in its user's words.
-func (h *ProposalsHandler) heldWhy(ctx context.Context, tenantID string, spec domain.Spec, breaches []mandate.Breach) []string {
-	var cards map[string]mandate.Mandate
-	if l, ok := h.mandates.(cardLister); ok {
-		if ms, err := l.Cards(ctx, tenantID); err == nil {
-			cards = make(map[string]mandate.Mandate, len(ms))
-			for _, m := range ms {
-				cards[m.ID] = m
-			}
-		}
-	}
+func (h *ProposalsHandler) heldWhy(ctx context.Context, tenantID string, spec domain.Spec, breaches []mandate.Breach, unsigned ...mandate.Mandate) []string {
+	cards := h.cardsByID(ctx, tenantID, unsigned)
 	out := make([]string, 0, len(breaches))
 	for _, b := range breaches {
-		why := b.Reason
+		why := whyInUnit(cards, spec, b)
 		if b.Outcome == mandate.OutcomeLimitReached && b.Quantity.Kind == mandate.KindCount && b.Limit == 0 && b.Window != "" {
 			// A Card that asks for each call holds a count of none: said as the Card says it. "The day's call count" was told to
 			// an owner who had only said to be asked each time.
 			why = "its Card asks the owner before each call"
-		}
-		if m, found := cards[b.MandateID]; found && b.Quantity.Kind == mandate.KindSum {
-			if p, has := unitKindsOf(spec.Actions, m).units[strings.ToLower(b.Quantity.Parameter)]; has {
-				if r := reasonInUnit(breachView(b), p.Unit, p.Scale, langEN); r != "" {
-					why = r
-				}
-			}
 		}
 		if why != "" {
 			out = append(out, why)
 		}
 	}
 	return out
+}
+
+// heldReason is heldWhy in one line, or KIFF's own reason where a hold names
+// no limit.
+func (h *ProposalsHandler) heldReason(ctx context.Context, tenantID string, spec domain.Spec, d mandate.Decision, unsigned ...mandate.Mandate) string {
+	if why := h.heldWhy(ctx, tenantID, spec, d.Breaches, unsigned...); len(why) > 0 {
+		return strings.Join(why, "; ")
+	}
+	return d.Reason
+}
+
+// refusedWhy is the limit a refused call went over, in the words a held one
+// has: the agent reads one sentence, whatever its Card does past the limit.
+// The bare count stays in the decision, for the record.
+func (h *ProposalsHandler) refusedWhy(ctx context.Context, tenantID string, spec domain.Spec, d mandate.Decision, unsigned ...mandate.Mandate) string {
+	if d.Quantity.Kind != mandate.KindSum {
+		return d.Reason
+	}
+	return whyInUnit(h.cardsByID(ctx, tenantID, unsigned), spec, mandate.Breach{MandateID: d.MandateID, Outcome: d.Outcome,
+		Quantity: d.Quantity, Limit: d.Limit, Used: d.Used, Draw: d.Draw, Reason: d.Reason})
+}
+
+// cardsByID is the account's Cards, where the gate can list them, with those
+// a trial is decided on that nobody has signed yet.
+func (h *ProposalsHandler) cardsByID(ctx context.Context, tenantID string, unsigned []mandate.Mandate) map[string]mandate.Mandate {
+	cards := map[string]mandate.Mandate{}
+	if l, ok := h.mandates.(cardLister); ok {
+		if ms, err := l.Cards(ctx, tenantID); err == nil {
+			for _, m := range ms {
+				cards[m.ID] = m
+			}
+		}
+	}
+	for _, m := range unsigned {
+		cards[m.ID] = m
+	}
+	return cards
+}
+
+// whyInUnit is why b is past its Card, an amount said in the unit that
+// Card's actions agree on; KIFF's own reason where there's none, or where
+// nothing was counted (a draw below zero).
+func whyInUnit(cards map[string]mandate.Mandate, spec domain.Spec, b mandate.Breach) string {
+	m, found := cards[b.MandateID]
+	if !found || b.Quantity.Kind != mandate.KindSum || b.Draw < 0 {
+		return b.Reason
+	}
+	p, has := unitKindsOf(spec.Actions, m).units[strings.ToLower(b.Quantity.Parameter)]
+	if !has {
+		return b.Reason
+	}
+	why := reasonInUnit(breachView(b), p.Unit, p.Scale, langEN)
+	if why == "" {
+		return b.Reason
+	}
+	if b.Quantity.Per != "" && b.Outcome == mandate.OutcomeLimitReached {
+		why += ", for this " + b.Quantity.Per
+	}
+	return why
 }

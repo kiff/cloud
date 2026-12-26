@@ -3,6 +3,8 @@ package contract
 import (
 	"embed"
 	"encoding/json"
+	"fmt"
+	"strings"
 )
 
 //go:embed testdata/registrations.json testdata/cards.json testdata/checkouts.json testdata/permits.json testdata/settled-pays.json
@@ -60,6 +62,25 @@ func Vectors() ([]Vector, error) {
 		return nil, err
 	}
 	return vectorsOf(b)
+}
+
+// Registered is what planque sends to register the case's tool, on a grant of its own at url (https://<planque>/mcp/<account>/<grant>):
+// the case whole, with only the address filled in. A test that needs one of planque's tools takes it from here, so it can't hold a
+// field that planque never sends, or leave one out.
+func Registered(id, url string) (Registration, error) {
+	cases, err := Vectors()
+	if err != nil {
+		return Registration{}, err
+	}
+	for _, c := range cases {
+		if c.ID != id {
+			continue
+		}
+		b := strings.ReplaceAll(string(c.Request), "{server}", url)
+		var r Registration
+		return r, json.Unmarshal([]byte(b), &r)
+	}
+	return Registration{}, fmt.Errorf("the contract has no case %q", id)
 }
 
 // VectorsFrom is the registration cases of another commit's file: a deploy runs a connector's pinned cases through

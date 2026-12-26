@@ -13,7 +13,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/testdb"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func testStore(t *testing.T) (*Store, *time.Time) {
@@ -29,6 +32,12 @@ func testStore(t *testing.T) (*Store, *time.Time) {
 	}
 	t.Cleanup(pool.Close)
 	if err := ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if err := permit.ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `DELETE FROM cloud_meta.permit_bindings WHERE tenant_id = 't_acme'`); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room, purchase.authorizations, purchase.accounts, purchase.events, purchase.card_events, purchase.paused, purchase.card_exceptions, purchase.checkout_nonces, purchase.known_merchants, purchase.merchant_asks, purchase.merchant_changes, purchase.issuer_declines`); err != nil {
@@ -74,6 +83,15 @@ func newCase(t *testing.T, id string) Case {
 	c.Lines = append([]Line(nil), c.Lines...)
 	c.Lines[0].Name += " " + id
 	return c
+}
+
+// payMinted has KIFF have minted the pay's permit of the case that holder executes.
+func payMinted(t *testing.T, s *Store, tenant, holder string, minted bool) {
+	t.Helper()
+	if _, err := s.Pool.Exec(context.Background(), `INSERT INTO cloud_meta.permit_bindings (tenant_id, op, tool, args_sha256, audience, permit_jti, minted_at, created_at)
+		VALUES ($1, $2::text, 'browse_pay', 'x', 'https://planque.test/mcp/t/g', CASE WHEN $3::boolean THEN $2::text END, CASE WHEN $3::boolean THEN now() END, now())`, tenant, PayOp(holder), minted); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func open(t *testing.T, s *Store, c Case) string {
@@ -502,6 +520,7 @@ func TestADeadLeaseHolderLeavesTheCaseUnknown(t *testing.T) {
 	if _, ok, _ := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_dead"); !ok {
 		t.Fatal("lease")
 	}
+	payMinted(t, s, c.Tenant, "exe_dead", true)
 	if n, _ := s.SweepLeases(ctx); n != 0 {
 		t.Fatalf("swept a live lease: %d", n)
 	}
@@ -511,6 +530,128 @@ func TestADeadLeaseHolderLeavesTheCaseUnknown(t *testing.T) {
 	}
 	if r, ok, _ := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_2"); ok || r.State != StateUnknown {
 		t.Fatalf("after the sweep: %v %s", ok, r.State)
+	}
+}
+
+// Invariant: a purchase whose pay KIFF never let go is over, and nobody is asked whether it happened
+// Category: truth of what's said
+// Attack: no card could be made, or KIFF stopped before the pay's permit: nothing was sent, and past its lease its owner is asked
+// "Did this happen?", with the same things held back until they answer; or a pay that may have gone is called not bought
+// Refused: with no permit ever minted for its pay it ends as not bought, its room back, and the same things can be bought; one
+// minted, one submitted, or one with money on its card is never ended so
+func TestAPurchaseWhosePayNeverWentOutIsOver(t *testing.T) {
+	// Either pass may come first, and each knows by itself which are its own.
+	t.Run("the sweep first", func(t *testing.T) { payNeverWentOut(t, true) })
+	t.Run("the ending first", func(t *testing.T) { payNeverWentOut(t, false) })
+}
+
+func payNeverWentOut(t *testing.T, sweepFirst bool) {
+	t.Helper()
+	s, now := testStore(t)
+	ctx := context.Background()
+	leased := func(id string) Case {
+		t.Helper()
+		c := newCase(t, id)
+		yes := owner
+		yes.Limits = Limits{PerDay: 100000} // room for all four in one day
+		if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), yes); err != nil {
+			t.Fatal(id, err)
+		}
+		if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_"+id); !ok || err != nil {
+			t.Fatal(id, err)
+		}
+		return c
+	}
+	never, bound, gone, money := leased("pc_never"), leased("pc_bound"), leased("pc_gone"), leased("pc_money")
+	payMinted(t, s, bound.Tenant, "exe_pc_bound", false) // asked for, and never given
+	payMinted(t, s, gone.Tenant, "exe_pc_gone", true)
+	if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET authorized = 100 WHERE case_id = 'pc_money'`); err != nil {
+		t.Fatal(err)
+	}
+	run := func(what string, f func(context.Context) (int, error), want int) {
+		t.Helper()
+		if n, err := f(ctx); err != nil || n != want {
+			t.Fatalf("%s: %d, %v; want %d", what, n, err, want)
+		}
+	}
+	run("the sweep within their lease", s.SweepLeases, 0)
+	run("ended within their lease", s.EndUnsent, 0)
+	// Just past its lease a permit asked for in time may still be on its way.
+	*now = now.Add(ValidFor*time.Second + time.Minute)
+	run("ended a minute past their lease", s.EndUnsent, 0)
+	*now = now.Add(2 * time.Minute)
+	if sweepFirst {
+		run("the sweep, of the two that may have been paid", s.SweepLeases, 2)
+	}
+	run("ended, whose pay never went", s.EndUnsent, 2)
+	if !sweepFirst {
+		run("the sweep, of the two that may have been paid", s.SweepLeases, 2)
+	}
+	run("ended again", s.EndUnsent, 0)
+	for _, c := range []struct {
+		c     Case
+		state string
+	}{{never, StateNotBought}, {bound, StateNotBought}, {gone, StateUnknown}, {money, StateUnknown}} {
+		r, err := s.Get(ctx, c.c.Tenant, c.c.CaseID, 1)
+		if err != nil || r.State != c.state || (c.state == StateNotBought) != (r.Reserved == 0) {
+			t.Errorf("%s: %s, %d reserved, %v; want %s", c.c.CaseID, r.State, r.Reserved, err, c.state)
+		}
+		again := c.c
+		again.CaseID = c.c.CaseID + "_again"
+		if u, err := s.UnsettledBefore(ctx, again); err != nil || (u != nil) != (c.state == StateUnknown) {
+			t.Errorf("the same things after %s: %+v %v", c.c.CaseID, u, err)
+		}
+	}
+}
+
+// The ending and the pay's permit meet at the case's own lock. Asked while the ending is under way, StillExecuting waits for it;
+// and a case whose permit was marked after the ending's look at the list isn't ended.
+func TestAnEndingAndAPaysPermitNeverBothGoThrough(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := decided(t, s, "pc_meet")
+	if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_meet"); !ok || err != nil {
+		t.Fatal(err)
+	}
+	if still, err := s.StillExecuting(ctx, c.Tenant, c.CaseID, 1, "exe_meet"); !still || err != nil {
+		t.Fatalf("executing: %v %v", still, err)
+	}
+	if still, _ := s.StillExecuting(ctx, c.Tenant, c.CaseID, 1, "exe_other"); still {
+		t.Fatal("another call's")
+	}
+	payMinted(t, s, c.Tenant, "exe_meet", true)
+	end := func(unless string, before func()) int {
+		n := 0
+		if err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+			var err error
+			// The list as it stood before the mark.
+			n, err = endAll(ctx, tx, StateNotBought, s.now(), `SELECT tenant_id, case_id, version FROM purchase.cases WHERE case_id = 'pc_meet' AND $1::timestamptz IS NOT NULL FOR UPDATE`, s.now(), unless)
+			before()
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if n := end(payPermit, func() {}); n != 0 {
+		t.Fatal("ended with its pay's permit marked")
+	}
+	answer := make(chan bool, 1)
+	if n := end("", func() {
+		go func() {
+			still, err := s.StillExecuting(ctx, c.Tenant, c.CaseID, 1, "exe_meet")
+			answer <- still || err != nil
+		}()
+		select {
+		case <-answer:
+			t.Error("answered while the ending was under way")
+		case <-time.After(300 * time.Millisecond):
+		}
+	}); n != 1 {
+		t.Fatal("not ended")
+	}
+	if <-answer {
+		t.Fatal("still executing, after its end")
 	}
 }
 
@@ -539,13 +680,13 @@ func TestAHoldNamesItsCase(t *testing.T) {
 	ctx := context.Background()
 	c := newCase(t, "pc_hold")
 	digest := open(t, s, c)
-	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1"); err != nil {
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1", false); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1"); err != nil {
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1", false); err != nil {
 		t.Fatalf("the same hold said again: %v", err)
 	}
-	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_2"); !errors.Is(err, ErrNotHeld) {
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_2", false); !errors.Is(err, ErrNotHeld) {
 		t.Fatalf("a second hold: %v", err)
 	}
 	r, err := s.ByException(ctx, c.Tenant, "exc_1")

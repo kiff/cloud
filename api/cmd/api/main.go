@@ -2908,8 +2908,8 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.tenantStore != nil {
 		policed = (&personlang.Recorder{Tenants: deps.tenantStore, Logger: deps.logger}).Wrap(policed)
 	}
-	mux.Handle("/v1/", mw.Wrap(policed))
-	mux.Handle("/v1", mw.Wrap(policed))
+	mux.Handle("/v1/", requestlog.Asked(authed, mw.Wrap(policed)))
+	mux.Handle("/v1", requestlog.Asked(authed, mw.Wrap(policed)))
 
 	return mux
 }
@@ -4864,6 +4864,11 @@ func sweepPurchases(store *purchase.Store, releases *purchaserelease.Sweep, logg
 			logger.Error("purchases: sweep leases", slog.String("err", err.Error()))
 		} else if n > 0 {
 			logger.Info("purchases: executions now unknown", slog.Int("cases", n))
+		}
+		if n, err := store.EndUnsent(ctx); err != nil {
+			logger.Error("purchases: end unsent", slog.String("err", err.Error()))
+		} else if n > 0 {
+			logger.Info("purchases: executions ended, their pay never sent", slog.Int("cases", n))
 		}
 		// Submitted pays still unsettled past purchasePayWait go to unknown:
 		// the owner is asked, even when no agent of the account calls again.

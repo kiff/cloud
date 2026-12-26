@@ -17,6 +17,7 @@ func init() {
 		HoldNothingUntil:        "Er wordt niets gekocht tot je op Goedkeuren tikt.",
 		HoldReasonOutsideLimits: "Het valt buiten de limieten van je Card.",
 		HoldReasonAsksEachTime:  "Je Card vraagt het je elke keer.",
+		HoldReasonAgain:         "Dit is dezelfde aankoop als een andere in deze taak.",
 		HoldBoughtFor:           func(shop string) string { return fmt.Sprintf("Verkocht door %s, voor jou gekocht door tafs.", shop) },
 		HoldUnderCard:           func(card string) string { return fmt.Sprintf("Met je Card ‘%s’.", card) },
 		HoldStatement:           func(name string) string { return fmt.Sprintf("Je afschrift toont ‘%s’.", name) },

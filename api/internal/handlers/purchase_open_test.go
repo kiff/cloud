@@ -104,10 +104,12 @@ type fakeOpener struct {
 	pages    map[string]purchase.PayPage
 	decided  *purchase.Decision
 	held     string
-	decide   error
-	nonces   map[string]string
-	refused  string
-	alone    error
+	// heldAgain is what Hold was told of the same bought in this run.
+	heldAgain bool
+	decide    error
+	nonces    map[string]string
+	refused   string
+	alone     error
 	// unsettled is an earlier pay of the same with no known end.
 	unsettled *purchase.Unsettled
 	// settled are the pays their owner said ordered nothing.
@@ -159,8 +161,8 @@ func (f *fakeOpener) Decide(_ context.Context, _, caseID string, _ int, _ string
 	f.rows[caseID] = r
 	return nil
 }
-func (f *fakeOpener) Hold(_ context.Context, _, _ string, _ int, exceptionID string) error {
-	f.held = exceptionID
+func (f *fakeOpener) Hold(_ context.Context, _, _ string, _ int, exceptionID string, again bool) error {
+	f.held, f.heldAgain = exceptionID, again
 	return nil
 }
 func (f *fakeOpener) Latest(_ context.Context, _, caseID string) (purchase.Row, error) {
@@ -268,6 +270,20 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 	h.afterPurchase(context.Background(), "t1", o, &resp)
 	if f.held != "exc_9" || resp.Purchase == nil || resp.Purchase.CaseID != o.row.Case.CaseID {
 		t.Fatalf("the hold's link: %q %+v", f.held, resp.Purchase)
+	}
+
+	// Inside its figure, and the same was bought in this run already: it waits, and its hold, its taf and its case's run all say so.
+	h, f = rig(within, false)
+	f.alone = fmt.Errorf("%w: %w", purchase.ErrOutsideLimits, purchase.ErrAgainInRun)
+	inRun := withAgentRun(context.Background(), "run_7")
+	o, _, stop = h.openPurchase(inRun, id, prop, pay(aud), block)
+	if stop || o.decided || f.decided != nil || ownerAskWhyFrom(withPurchaseOpened(inRun, o)) != purchaseAgainWhy || f.pages[o.row.Case.CaseID].Run != "run_7" {
+		t.Fatalf("the same twice in one run: %+v %+v", o, f.pages)
+	}
+	resp = proposalResponse{Outcome: string(outcomeOwnerRequired), Exception: &exceptionHandle{ID: "exc_8"}}
+	h.afterPurchase(context.Background(), "t1", o, &resp)
+	if f.held != "exc_8" || !f.heldAgain {
+		t.Fatalf("its hold: %q %v", f.held, f.heldAgain)
 	}
 
 	// Held though its Card decided it (its run asked for the hold), decided along with the Card's draw or not: joined all the

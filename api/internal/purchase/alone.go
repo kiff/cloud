@@ -77,7 +77,8 @@ func (s *Store) UnsettledBefore(ctx context.Context, c Case) (*Unsettled, error)
 	return s.unsettledBefore(ctx, s.Pool, c)
 }
 
-func (s *Store) unsettledBefore(ctx context.Context, q Querier, c Case) (*Unsettled, error) {
+// thingsOf is what c buys: each line's name and how many, as sameThings reads it.
+func thingsOf(c Case) (string, error) {
 	type thing struct {
 		Name     string `json:"name"`
 		Quantity int    `json:"quantity"`
@@ -86,17 +87,55 @@ func (s *Store) unsettledBefore(ctx context.Context, q Querier, c Case) (*Unsett
 	for _, l := range c.Lines {
 		things = append(things, thing{l.Name, l.Quantity})
 	}
-	asked, err := json.Marshal(things)
+	b, err := json.Marshal(things)
+	return string(b), err
+}
+
+// sameThings is a kept case k that buys the same things as $5 (thingsOf), whatever they cost, for the account $1 at the shop $2, on
+// the same kind of money ($3), and that isn't the case $4 itself.
+const sameThings = `k.tenant_id = $1 AND lower(k.body->'merchant'->>'site') = $2 AND k.livemode = $3 AND k.case_id <> $4
+	AND (SELECT jsonb_agg(jsonb_build_object('name', l->'name', 'quantity', l->'quantity') ORDER BY l->>'name', l->>'quantity') FROM jsonb_array_elements(k.body->'lines') l)
+	  = (SELECT jsonb_agg(l ORDER BY l->>'name', l->>'quantity') FROM jsonb_array_elements($5::jsonb) l)`
+
+// ErrAgainInRun is a purchase of what its taf bought in the same run already.
+var ErrAgainInRun = errors.New("purchase: the same was bought in this run already")
+
+// boughtInThisRun is nil unless c's taf bought the same things at the same shop, for the same address, in the run it now pays in: it's
+// ordered, or a yes for it still stands. One request is one purchase, and a taf that reads it's bought and pays once more asks first.
+// The same for another of the Card's addresses is another purchase, and so is one that a later run makes. A pay under way or with no
+// known end is unsettledBefore's. A call that names no run is decided as before.
+func (s *Store) boughtInThisRun(ctx context.Context, q Querier, c Case, now time.Time) error {
+	things, err := thingsOf(c)
+	if err != nil {
+		return err
+	}
+	to, err := json.Marshal(c.Delivery)
+	if err != nil {
+		return err
+	}
+	var again bool
+	if err := q.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM purchase.cases k WHERE `+sameThings+`
+		AND (k.state = 'done' OR (k.state = 'approved' AND k.valid_until > $8)) AND k.body->>'agent' = $6 AND k.body->'delivery' = $7::jsonb
+		AND k.agent_run <> '' AND k.agent_run = (SELECT m.agent_run FROM purchase.cases m WHERE m.tenant_id = $1 AND m.case_id = $4 ORDER BY m.version DESC LIMIT 1))`,
+		c.Tenant, strings.ToLower(strings.TrimSpace(c.Merchant.Site)), s.Live, c.CaseID, things, c.Agent, string(to), now).Scan(&again); err != nil {
+		return err
+	}
+	if again {
+		return fmt.Errorf("%w: %w", ErrOutsideLimits, ErrAgainInRun)
+	}
+	return nil
+}
+
+func (s *Store) unsettledBefore(ctx context.Context, q Querier, c Case) (*Unsettled, error) {
+	things, err := thingsOf(c)
 	if err != nil {
 		return nil, err
 	}
 	var u Unsettled
 	err = q.QueryRow(ctx, `SELECT k.lease_holder, k.state = 'unknown' FROM purchase.cases k
-		WHERE k.tenant_id = $1 AND lower(k.body->'merchant'->>'site') = $2 AND k.livemode = $3 AND k.state IN ('executing', 'unknown') AND k.case_id <> $4
-		  AND (SELECT jsonb_agg(jsonb_build_object('name', l->'name', 'quantity', l->'quantity') ORDER BY l->>'name', l->>'quantity') FROM jsonb_array_elements(k.body->'lines') l)
-		    = (SELECT jsonb_agg(l ORDER BY l->>'name', l->>'quantity') FROM jsonb_array_elements($5::jsonb) l)
+		WHERE `+sameThings+` AND k.state IN ('executing', 'unknown')
 		ORDER BY k.state = 'executing' DESC, k.updated_at DESC, k.case_id LIMIT 1`,
-		c.Tenant, strings.ToLower(strings.TrimSpace(c.Merchant.Site)), s.Live, c.CaseID, string(asked)).Scan(&u.Call, &u.Asks)
+		c.Tenant, strings.ToLower(strings.TrimSpace(c.Merchant.Site)), s.Live, c.CaseID, things).Scan(&u.Call, &u.Asks)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
