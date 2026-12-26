@@ -859,3 +859,52 @@ func TestAgentDraftAndItsCardSayTheToolsTitle(t *testing.T) {
 	}
 	t.Fatalf("the Card isn't listed: %s", rr.Body.String())
 }
+
+// A tool whose server gives it no title is said by its name in words on a draft, and so is every tool while the titles can't
+// be read: no app is given a grant with only a raw name to show. The Card in force has the tool's own title or none, since a
+// run's steps are named by it.
+func TestADraftSaysAToolWithNoTitleInWords(t *testing.T) {
+	for name, c := range map[string]struct {
+		titles        GatewayToolTitles
+		draft, signed string
+	}{
+		"its own title":             {fakeTitles{"refund_charge": "Refund a payment"}, "Refund a payment", "Refund a payment"},
+		"no title":                  {fakeTitles{"post_message": "Tell the team"}, "refund charge", ""},
+		"a title of blanks":         {fakeTitles{"refund_charge": "  "}, "refund charge", "  "},
+		"the titles can't be read":  {unreadTitles{}, "refund charge", ""},
+		"a gateway that lists none": {fakeTitles{}, "refund charge", ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(c.titles))
+			code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{
+				map[string]any{"id": "rae-refund", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "refund_charge", "per_action_max": []map[string]any{{"quantity": "sum(amount)", "max": 1000}}}},
+					"aggregates": []map[string]any{{"quantity": "sum(amount)", "limit": 2000, "window": "calendar_day"}}}}})
+			if code != http.StatusCreated {
+				t.Fatalf("submit: %d %v", code, d)
+			}
+			said := func(card any) string {
+				g := card.(map[string]any)["grants"].([]any)[0].(map[string]any)
+				if g["action"] != "refund_charge" {
+					t.Fatalf("the action itself is as it was: %v", g)
+				}
+				title, _ := g["title"].(string)
+				return title
+			}
+			if got := said(d["cards"].([]any)[0]); got != c.draft {
+				t.Errorf("the draft's tool reads %q, want %q", got, c.draft)
+			}
+			if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)}); rr.Code != http.StatusOK {
+				t.Fatalf("confirm: %d %s", rr.Code, rr.Body.String())
+			}
+			var listed struct{ Mandates []map[string]any }
+			_ = json.Unmarshal(do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil).Body.Bytes(), &listed)
+			i := slices.IndexFunc(listed.Mandates, func(m map[string]any) bool { return m["id"] == "rae-refund" })
+			if i < 0 {
+				t.Fatalf("the Card isn't listed: %v", listed.Mandates)
+			}
+			if got := said(listed.Mandates[i]); got != c.signed {
+				t.Errorf("the Card's tool reads %q, want %q", got, c.signed)
+			}
+		})
+	}
+}
