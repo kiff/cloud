@@ -540,6 +540,9 @@ func TestAHoldNamesItsCase(t *testing.T) {
 	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1"); err != nil {
 		t.Fatal(err)
 	}
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1"); err != nil {
+		t.Fatalf("the same hold said again: %v", err)
+	}
 	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_2"); !errors.Is(err, ErrNotHeld) {
 		t.Fatalf("a second hold: %v", err)
 	}

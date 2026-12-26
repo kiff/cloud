@@ -43,7 +43,7 @@ func TestARevisionKeepsTheCardsWaitInItsLines(t *testing.T) {
 	if code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{c}}); code != http.StatusCreated || d["status"] != "confirmed" {
 		t.Fatalf("start rae: %d %v", code, d)
 	}
-	const hour = "A call that asks you is refused if you don't answer within 1 hour"
+	const hour = "If you don't answer within 1 hour, nothing is done"
 	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", 30000)}})
 	if code != http.StatusCreated || d["revision"] != true {
 		t.Fatalf("revision: %d %v", code, d)
@@ -59,7 +59,7 @@ func TestARevisionKeepsTheCardsWaitInItsLines(t *testing.T) {
 	set["hold_expiry"] = "24h"
 	_, d = r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{set}})
 	shown = d["cards"].([]any)[0].(map[string]any)
-	if lines := shown["lines"].([]any); !slices.Contains(lines, any("A call that asks you is refused if you don't answer within 1 day")) || slices.Contains(lines, any(hour)) {
+	if lines := shown["lines"].([]any); !slices.Contains(lines, any("If you don't answer within 1 day, nothing is done")) || slices.Contains(lines, any(hour)) {
 		t.Errorf("a revision setting its own wait: lines %v", lines)
 	}
 }

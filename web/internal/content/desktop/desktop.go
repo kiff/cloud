@@ -13,6 +13,10 @@
 // is publishing its release; unpublishing takes it off at the next read. No
 // code change and no deploy.
 //
+// Whether a repository has a newer release is asked of github.com, whose
+// /releases/latest answers with the newest one's tag in its address. The API,
+// which has a limit for each hour, is read when that tag is new (see Round).
+//
 // A release with no such file, a draft, a prerelease or a repository with no
 // release at all is "coming soon". A computer the deploy names in
 // KIFF_DESKTOP_NOT_AVAILABLE is "not available". With KIFF_DESKTOP_RELEASES
@@ -123,7 +127,8 @@ var (
 	lastRead     atomic.Int64 // unix seconds of the last read with no failure
 )
 
-// LastRead is when every computer's release was last read with no failure;
+// LastRead is when a round last ended with no failure, every release read or
+// known to be the one held;
 // zero before the first. The pages send it (handlers.dataRead) so the
 // download check can tell a page that stopped reading from one that's current.
 func LastRead() time.Time {
@@ -294,13 +299,39 @@ func sums(ch Channel, w wireRelease) (string, string) {
 	return file, sig
 }
 
+// Round is how often the site looks for a newer release, and wholeEvery how
+// many rounds pass from one whole read of the API to the next: an hour.
+//
+// GitHub lets an address read its API 60 times an hour with no key, and the
+// site has none. A whole read is at most two for each computer, its release
+// and that release's release.json: 8 for four computers. So an hour is 8, 8
+// more for each start in it, and 2 for each new version. The rounds between
+// ask github.com alone, which isn't the API.
+const (
+	Round      = 10 * time.Minute
+	wholeEvery = 6
+)
+
+// ReachesPageIn is how long a release published for os can take to be on the
+// page: a round, or a whole read for a channel with a Tag, since github.com
+// names a repository's newest release and not the newest with a given tag.
+func ReachesPageIn(os string) time.Duration {
+	if Channels[os].Tag != "" {
+		return wholeEvery * Round
+	}
+	return Round
+}
+
 // Source reads the computers' releases and keeps their state current.
 type Source struct {
 	// API is GitHub's API root; empty is https://api.github.com.
 	API string
+	// GitHub is GitHub's own site, asked which release is newest; empty is
+	// https://github.com.
+	GitHub string
 	// Client reads it; nil is a client with a 5-second timeout.
 	Client *http.Client
-	// Every is how often the releases are read again; 0 is 10 minutes.
+	// Every is how often a newer release is looked for; 0 is Round.
 	Every time.Duration
 	// Logf reports a read that failed; nil is silent.
 	Logf func(format string, args ...any)
@@ -309,16 +340,80 @@ type Source struct {
 	// passes its workflow's token. The repositories are public either way.
 	Token string
 	once  sync.Once
+	// tags is the tag each computer's release was last read under, "" for a
+	// repository with no release. A computer whose read failed, or whose
+	// release the site can't vouch for, isn't in it, so it's read again at the
+	// next round.
+	tags map[string]string
+}
+
+func (s *Source) client() *http.Client {
+	if s.Client != nil {
+		return s.Client
+	}
+	return &http.Client{Timeout: 5 * time.Second}
+}
+
+// newest is the tag of os's repository's newest published release as
+// github.com says it, "" when it has none. It's only held against the tag last
+// read, never shown: what the page says comes from the API.
+func (s *Source) newest(ctx context.Context, os string) (string, error) {
+	root := strings.TrimRight(s.GitHub, "/")
+	if root == "" {
+		root = "https://github.com"
+	}
+	repo := "/" + Channels[os].Repo
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, root+repo+"/releases/latest", nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("User-Agent", "kiff.dev")
+	client := *s.client()
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	res, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer res.Body.Close()
+	if res.StatusCode == http.StatusNotFound {
+		return "", nil
+	}
+	if res.StatusCode != http.StatusFound {
+		return "", fmt.Errorf("newest release: github.com answered %d", res.StatusCode)
+	}
+	to, err := res.Location()
+	if err != nil {
+		return "", fmt.Errorf("newest release: %w", err)
+	}
+	if to.Path == repo+"/releases" {
+		return "", nil
+	}
+	tag, ok := strings.CutPrefix(to.Path, repo+"/releases/tag/")
+	if !ok || tag == "" {
+		return "", errors.New("newest release: github.com's answer names no release of the repository")
+	}
+	return tag, nil
+}
+
+// changed is whether os's release has to be read again between two whole
+// reads: it isn't held, or its repository's newest release is another one.
+func (s *Source) changed(ctx context.Context, os string) (bool, error) {
+	held, ok := s.tags[os]
+	if !ok {
+		return true, nil
+	}
+	if Channels[os].Tag != "" {
+		return false, nil
+	}
+	tag, err := s.newest(ctx, os)
+	return err == nil && tag != held, err
 }
 
 // read is os's channel's latest release: the repository's releases/latest, or
 // for a channel with a Tag, the newest published release on its list carrying
 // that tag.
 func (s *Source) read(ctx context.Context, os string) (Release, bool, error) {
-	client := s.Client
-	if client == nil {
-		client = &http.Client{Timeout: 5 * time.Second}
-	}
+	client := s.client()
 	api := strings.TrimRight(s.API, "/")
 	if api == "" {
 		api = "https://api.github.com"
@@ -365,7 +460,7 @@ func (s *Source) read(ctx context.Context, os string) (Release, bool, error) {
 	if link := signedAsset(api, ch, wireOf(raw, ch.Tag != "", r.Version)); link != "" {
 		body, err := s.signedFile(ctx, client, link)
 		if err != nil {
-			// The release is read again in 10 minutes; until then its computer
+			// The release is read again at the next round; until then its computer
 			// keeps what it had, rather than a new version without its line.
 			return Release{}, false, fmt.Errorf("%s: %w", SignedFile, err)
 		}
@@ -415,24 +510,52 @@ func (s *Source) signedFile(ctx context.Context, client *http.Client, link strin
 	return io.ReadAll(io.LimitReader(res.Body, 4<<10))
 }
 
-// Read reads every computer's release once and applies what it learnt. A
-// computer whose read failed keeps its last state; one with no release, or no
-// release the site can vouch for, is coming soon.
+// Read reads every computer's release from the API once and applies what it
+// learnt. A computer whose read failed keeps its last state; one with no
+// release, or no release the site can vouch for, is coming soon.
 func (s *Source) Read(ctx context.Context) error {
+	return s.readWhere(ctx, func(context.Context, string) (bool, error) { return true, nil })
+}
+
+// round is the nth round since the start: a whole read at the start and once
+// in wholeEvery, so a file replaced under the same tag is seen too, and only
+// what changed otherwise.
+func (s *Source) round(ctx context.Context, n int) error {
+	if n%wholeEvery == 0 {
+		return s.Read(ctx)
+	}
+	return s.readWhere(ctx, s.changed)
+}
+
+// readWhere reads the computers due names. One that couldn't be asked about
+// keeps its last state, as one whose read failed does.
+func (s *Source) readWhere(ctx context.Context, due func(context.Context, string) (bool, error)) error {
+	if s.tags == nil {
+		s.tags = map[string]string{}
+	}
 	next := map[string]Release{}
 	for os, r := range *current.Load() {
 		next[os] = r
 	}
 	var errs []error
 	for os := range Channels {
+		if yes, err := due(ctx, os); err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", os, err))
+			continue
+		} else if !yes {
+			continue
+		}
 		r, ok, err := s.read(ctx, os)
+		delete(s.tags, os)
 		switch {
 		case errors.Is(err, errNoRelease):
 			delete(next, os)
+			s.tags[os] = ""
 		case err != nil:
 			errs = append(errs, fmt.Errorf("%s: %w", os, err))
 		case ok:
 			next[os] = r
+			s.tags[os] = r.Version
 		default:
 			delete(next, os)
 		}
@@ -463,32 +586,32 @@ func apply(next map[string]Release) {
 	generation.Add(1)
 }
 
-// Start reads the releases now, then every Every until ctx ends. It returns
-// after the first read, whatever it answered.
+// Start reads the releases now, then does a round every Every until ctx ends.
+// It returns after the first read, whatever it answered.
 func (s *Source) Start(ctx context.Context) {
 	s.once.Do(func() {
 		every := s.Every
 		if every <= 0 {
-			every = 10 * time.Minute
+			every = Round
 		}
-		s.readLogged(ctx)
+		s.roundLogged(ctx, 0)
 		go func() {
 			t := time.NewTicker(every)
 			defer t.Stop()
-			for {
+			for n := 1; ; n++ {
 				select {
 				case <-ctx.Done():
 					return
 				case <-t.C:
-					s.readLogged(ctx)
+					s.roundLogged(ctx, n)
 				}
 			}
 		}()
 	})
 }
 
-func (s *Source) readLogged(ctx context.Context) {
-	if err := s.Read(ctx); err != nil && s.Logf != nil {
+func (s *Source) roundLogged(ctx context.Context, n int) {
+	if err := s.round(ctx, n); err != nil && s.Logf != nil {
 		s.Logf("desktop: a release wasn't read, its computer stays as it was: %v", err)
 	}
 }

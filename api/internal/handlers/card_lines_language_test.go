@@ -48,7 +48,7 @@ func TestADraftsCardLinesInTheReadersLanguage(t *testing.T) {
 	}
 	want := []string{"Refund a payment: bis zu 150\u00a0€ pro Aufruf; bei mehr wirst du zuerst gefragt",
 		"2.000\u00a0€ insgesamt pro Tag, UTC, danach wirst du gefragt", "20 Aufrufe pro Tag, UTC, danach wirst du gefragt",
-		"Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 10 Minuten antwortest"}
+		"Wenn du nicht innerhalb von 10 Minuten antwortest, passiert nichts"}
 	if !slices.Equal(lines, want) {
 		t.Errorf("lines = %q, want %q", lines, want)
 	}

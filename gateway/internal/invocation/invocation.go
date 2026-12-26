@@ -114,11 +114,12 @@ type Call struct {
 	OperationID string
 	// Arguments are the tool's arguments without kiff_operation_id.
 	Arguments json.RawMessage
-	// ReadOnly is the owner's declaration that the tool only reads. Such
-	// a call without an operation id joins an identical call only while
-	// that call is unfinished; after it finishes, an identical call is a
-	// new invocation, so it is never answered with a stale result.
-	ReadOnly bool
+	// Afresh is a call KIFF knows only looks. Without an operation id it
+	// joins an identical call only while that call is unfinished; after it
+	// finishes, an identical call is a new invocation, so it is never
+	// answered with a stale result. Any other is a retry of the first for
+	// the length of the window, whatever its connection marks the tool.
+	Afresh bool
 	// ProfileRevision is the tool's profile in force when the call began.
 	ProfileRevision *int64
 	// Measure is what its amount means as decided: {unit, scale, title}.
@@ -331,8 +332,8 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 		}
 		key = operationKey(c)
 	} else {
-		if c.ReadOnly {
-			k, joined, err := s.readOnlySlot(ctx, tx, c, argsHash, now)
+		if c.Afresh {
+			k, joined, err := s.afreshSlot(ctx, tx, c, argsHash, now)
 			if err != nil {
 				return Invocation{}, false, err
 			}
@@ -484,8 +485,8 @@ func (s *Store) Join(ctx context.Context, c Call, in Invocation) error {
 	return err
 }
 
-// readOnlySlot resolves the dedup slot for a read-only call without an
-// operation id. An identical read joins the slot's call only
+// afreshSlot resolves the dedup slot for a look (Call.Afresh) without an
+// operation id. An identical one joins the slot's call only
 // while that call is unfinished (deciding, held, forwarding), whatever
 // the time; otherwise the call gets a new key. It returns the call to
 // join, or the key for a new call with the slot already pointing at it.
@@ -494,7 +495,7 @@ func (s *Store) Join(ctx context.Context, c Call, in Invocation) error {
 // state read sees what a concurrent identical call committed. (A
 // condition inside ON CONFLICT DO UPDATE would read the statement's
 // older snapshot and miss it.)
-func (s *Store) readOnlySlot(ctx context.Context, tx pgx.Tx, c Call, argsHash string, now time.Time) (string, *Invocation, error) {
+func (s *Store) afreshSlot(ctx context.Context, tx pgx.Tx, c Call, argsHash string, now time.Time) (string, *Invocation, error) {
 	fresh := windowKey(c, argsHash, now)
 	var key string
 	err := tx.QueryRow(ctx, `

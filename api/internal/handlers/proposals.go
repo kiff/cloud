@@ -2117,12 +2117,13 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	askValues, prop := takeOwnerAskValues(spec, prop)
 	toolAsk, prop := takeToolOwnerAsk(spec, prop)
 	ownerAsk, prop := takeOwnerAsk(spec, prop)
+	class, prop := takeClass(ctx, spec, prop)
+	ownerAsk, toolAsk = purchaseAsks(ctx, ownerAsk, toolAsk, class.eachCallWhy)
 	ctx = withOwnerAsk(ctx, ownerAsk)
 	if ownerAsk == mandate.OwnerAskRunRecord {
 		ctx = withToolOwnerAsk(ctx, toolAsk)
 	}
 	ctx = withOwnerAskValues(ctx, ownerAsk, askValues)
-	class, prop := takeClass(ctx, spec, prop)
 	ctx = withClass(ctx, class)
 	// Record the proposal regardless of outcome so the audit
 	// trail captures what the caller asked us to decide on. A

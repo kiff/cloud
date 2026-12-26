@@ -10,13 +10,13 @@ import (
 // them as its own, and none carries a figure (amounts are cardwords' own
 // lines).
 var categoryLineKeys = []string{"GroupGoesAhead", "GroupAsksFirst", "GroupHandsToYou", "GroupCant",
-	"CatRead", "CatSearch", "CatChange", "CatSend", "CatIdentity", "CatDataOut", "CatMoney", "CatClosed",
-	"LineUnclearAsks", "LineUnclearCant"}
+	"CatRead", "CatSearch", "CatChange", "CatSend", "CatIdentity", "CatDataOut", "CatMoney",
+	"LineUnclearAsks", "LineUnclearCant", "LineClosedCant", "LineClosedCantAll"}
 
 func categoryWords(c Cards) []string {
 	return []string{c.GroupGoesAhead, c.GroupAsksFirst, c.GroupHandsToYou, c.GroupCant,
-		c.CatRead, c.CatSearch, c.CatChange, c.CatSend, c.CatIdentity, c.CatDataOut, c.CatMoney, c.CatClosed,
-		c.LineUnclearAsks, c.LineUnclearCant}
+		c.CatRead, c.CatSearch, c.CatChange, c.CatSend, c.CatIdentity, c.CatDataOut, c.CatMoney,
+		c.LineUnclearAsks, c.LineUnclearCant, c.LineClosedCant, c.LineClosedCantAll}
 }
 
 func TestEveryLanguageHasTheCategoryLines(t *testing.T) {
