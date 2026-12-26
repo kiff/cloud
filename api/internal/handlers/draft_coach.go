@@ -83,11 +83,7 @@ func (h *MandatesHandler) coachView(r *http.Request, tenantID string, d agentdra
 		row["a_day"], row["past"], row["limit"] = g.ADay, g.Past, cardwords.CallsADay(g.ADay, g.Past == "asks", wd)
 		ahead = append(ahead, row)
 	}
-	offer := map[string]any{"digest": contract.CoachDigest(given), "line": said.Line, "goes_ahead": ahead, "asks_first": asks}
-	if said.Each != "" {
-		offer["each"] = said.Each
-	}
-	return offer
+	return map[string]any{"digest": contract.CoachDigest(given), "line": said.Line, "each": said.Each, "goes_ahead": ahead, "asks_first": asks}
 }
 
 // coachSigned is what a confirm that names digest gives Coach, or the refusal to answer with. Asked before anything is issued.

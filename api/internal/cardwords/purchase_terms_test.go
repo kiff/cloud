@@ -77,3 +77,17 @@ func TestAPurchasesTermsAreItsLineAndNoneOfItsMoneyFolds(t *testing.T) {
 		}
 	}
 }
+
+// Several kinds of shop are joined as each language joins a list.
+func TestSeveralKindsOfShopAreJoinedAsTheirLanguageJoinsAList(t *testing.T) {
+	for _, l := range []words.Lang{words.EN, "ja", "ar", "th", "de"} {
+		w := words.Of(l)
+		want := w.AtShops(w.ShopKinds["book_stores"] + w.ListSep + w.ShopKinds["florists"])
+		if got, err := ShopKinds([]string{"book_stores", "florists"}, w); err != nil || got != want {
+			t.Errorf("%s: %q, want %q (%v)", l, got, want, err)
+		}
+	}
+	if ja := words.Of("ja"); ja.ListSep == ", " {
+		t.Error("the test's own case is gone")
+	}
+}

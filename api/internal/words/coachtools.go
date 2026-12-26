@@ -15,9 +15,8 @@ var coachToolsJSON []byte
 // CoachToolWords are one language's.
 type CoachToolWords struct {
 	Line string `json:"line"`
-	// Each is what stands over the list of them, each with its limit, where an app folds it. "" in a language that hasn't it yet:
-	// the app's own word stands there then.
-	Each  string                      `json:"each,omitempty"`
+	// Each is what stands over the list of them, each with its limit, where an app folds it.
+	Each  string                      `json:"each"`
 	Tools map[string]CoachToolReading `json:"tools"`
 }
 

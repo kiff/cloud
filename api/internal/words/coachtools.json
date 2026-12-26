@@ -1625,6 +1625,7 @@
  },
  "zh": {
   "line": "Coach 可以查看您的 taf、檢查它們並擬定變更。其他任何事，它都會先詢問您。",
+  "each": "每個工具及其上限",
   "tools": {
    "tafs_state": {
     "name": "查看您的 taf",
@@ -1682,6 +1683,7 @@
  },
  "az": {
   "line": "Coach taf-larınızı görə, yoxlaya və onlarda dəyişikliklərin layihəsini hazırlaya bilər. Bundan artıq hər şey üçün əvvəlcə sizdən soruşur.",
+  "each": "Hər alət və onun limitləri",
   "tools": {
    "tafs_state": {
     "name": "Taf-larınızı görmək",
@@ -1739,6 +1741,7 @@
  },
  "bn": {
   "line": "Coach আপনার taf দেখতে, যাচাই করতে এবং পরিবর্তনের খসড়া করতে পারে। এর বেশি কিছুর জন্য, এটি আগে আপনাকে জিজ্ঞেস করে।",
+  "each": "প্রতিটি টুল ও তার সীমা",
   "tools": {
    "tafs_state": {
     "name": "আপনার taf দেখুন",
@@ -1796,6 +1799,7 @@
  },
  "ca": {
   "line": "El Coach pot veure els teus taf, comprovar-los i preparar-ne canvis. Per a qualsevol altra cosa, primer et pregunta.",
+  "each": "Cada eina i els seus límits",
   "tools": {
    "tafs_state": {
     "name": "Veure els teus taf",
@@ -1853,6 +1857,7 @@
  },
  "el": {
   "line": "Ο Coach μπορεί να βλέπει τα tafs σας, να τα ελέγχει και να συντάσσει αλλαγές. Για οτιδήποτε άλλο, σας ρωτά πρώτα.",
+  "each": "Κάθε εργαλείο και τα όριά του",
   "tools": {
    "tafs_state": {
     "name": "Προβολή των tafs σας",
@@ -1910,6 +1915,7 @@
  },
  "hi": {
   "line": "Coach आपके taf देख सकता है, उनकी जाँच कर सकता है और बदलावों का मसौदा बना सकता है। इससे ज़्यादा किसी भी चीज़ के लिए, वह पहले आपसे पूछता है।",
+  "each": "हर टूल और उसकी सीमाएँ",
   "tools": {
    "tafs_state": {
     "name": "अपने taf देखें",
@@ -1967,6 +1973,7 @@
  },
  "hy": {
   "line": "Coach-ը կարող է տեսնել ձեր taf-երը, ստուգել դրանք և նախագծել փոփոխություններ։ Ցանկացած այլ բանի համար նախ հարցնում է ձեզ։",
+  "each": "Յուրաքանչյուր գործիք և դրա սահմանաչափերը",
   "tools": {
    "tafs_state": {
     "name": "Տեսնել ձեր taf-երը",
@@ -2024,6 +2031,7 @@
  },
  "ka": {
   "line": "Coach-ს შეუძლია დაინახოს თქვენი taf-ები, შეამოწმოს ისინი და მოამზადოს ცვლილებების პროექტი. ყველაფერ დანარჩენზე ჯერ თქვენ გეკითხებათ.",
+  "each": "თითოეული ხელსაწყო და მისი ლიმიტები",
   "tools": {
    "tafs_state": {
     "name": "თქვენი taf-ების ნახვა",
@@ -2081,6 +2089,7 @@
  },
  "km": {
   "line": "Coach អាចមើល taf របស់អ្នក ពិនិត្យពួកវា និងរៀបចំសេចក្តីព្រាងនៃការផ្លាស់ប្តូរ។ សម្រាប់អ្វីផ្សេងទៀត វាសួរអ្នកជាមុន។",
+  "each": "ឧបករណ៍នីមួយៗ និងដែនកំណត់របស់វា",
   "tools": {
    "tafs_state": {
     "name": "មើល taf របស់អ្នក",
@@ -2138,6 +2147,7 @@
  },
  "lo": {
   "line": "Coach ສາມາດເບິ່ງ taf ຂອງທ່ານ, ກວດພວກມັນ ແລະ ຮ່າງການປ່ຽນແປງໄດ້. ສຳລັບສິ່ງອື່ນໃດ, ມັນຈະຖາມທ່ານກ່ອນ.",
+  "each": "ແຕ່ລະເຄື່ອງມື ແລະ ຂີດຈຳກັດຂອງມັນ",
   "tools": {
    "tafs_state": {
     "name": "ເບິ່ງ taf ຂອງທ່ານ",
@@ -2195,6 +2205,7 @@
  },
  "mk": {
   "line": "Coach може да ги гледа вашите tafови, да ги проверува и да подготвува нацрти за промени. За сè друго, прво ве прашува вас.",
+  "each": "Секоја алатка и нејзините ограничувања",
   "tools": {
    "tafs_state": {
     "name": "Гледање на вашите tafови",
@@ -2252,6 +2263,7 @@
  },
  "mn": {
   "line": "Coach таны taf-уудыг харж, шалгаж, өөрчлөлтийн төсөл бэлтгэж чадна. Үүнээс өөр бүх зүйлд эхлээд танаас асууна.",
+  "each": "Хэрэгсэл бүр ба түүний хязгаар",
   "tools": {
    "tafs_state": {
     "name": "Таны taf-уудыг харах",
@@ -2309,6 +2321,7 @@
  },
  "ne": {
   "line": "Coach ले तपाईंका taf हेर्न, जाँच गर्न र परिवर्तनको मस्यौदा बनाउन सक्छ। यसभन्दा बढी कुनै पनि कुराका लागि, यसले पहिले तपाईंलाई सोध्छ।",
+  "each": "हरेक टुल र त्यसका सीमाहरू",
   "tools": {
    "tafs_state": {
     "name": "आफ्ना taf हेर्नुहोस्",
@@ -2366,6 +2379,7 @@
  },
  "sq": {
   "line": "Coach mund të shohë tafs-et tuaja, t'i kontrollojë dhe të përgatisë ndryshime. Për çdo gjë tjetër, ju pyet së pari juve.",
+  "each": "Çdo mjet dhe kufijtë e tij",
   "tools": {
    "tafs_state": {
     "name": "Shikoni tafs-et tuaja",
@@ -2423,6 +2437,7 @@
  },
  "sr": {
   "line": "Coach može da vidi vaše tafove, da ih proveri i da pripremi nacrte promena. Za sve ostalo prvo pita vas.",
+  "each": "Svaki alat i njegova ograničenja",
   "tools": {
    "tafs_state": {
     "name": "Pregled vaših tafova",
@@ -2480,6 +2495,7 @@
  },
  "tk": {
   "line": "Coach siziň tafs-laryňyzy görüp, barlap we üýtgetmeleriň taslamasyny taýýarlap bilýär. Başga islendik zat üçin ilki sizden soraýar.",
+  "each": "Her gural we onuň çäkleri",
   "tools": {
    "tafs_state": {
     "name": "Tafs-laryňyzy görmek",
@@ -2537,6 +2553,7 @@
  },
  "ta": {
   "line": "Coach உங்கள் taf-களைப் பார்க்கவும், சரிபார்க்கவும், மாற்றங்களை வரைவு செய்யவும் முடியும். இதற்கு மேல் எதற்கும், அது முதலில் உங்களைக் கேட்கும்.",
+  "each": "ஒவ்வொரு கருவியும் அதன் வரம்புகளும்",
   "tools": {
    "tafs_state": {
     "name": "உங்கள் taf-களைப் பாருங்கள்",
@@ -2594,6 +2611,7 @@
  },
  "si": {
   "line": "Coach හට ඔබේ taf බැලීමට, ඒවා පරීක්ෂා කිරීමට සහ වෙනස්කම් කෙටුම්පත් කිරීමට හැකිය. ඊට වඩා වැඩි ඕනෑම දෙයකට, එය පළමුව ඔබෙන් අසයි.",
+  "each": "සෑම මෙවලමක්ම සහ එහි සීමා",
   "tools": {
    "tafs_state": {
     "name": "ඔබේ taf බලන්න",
@@ -2651,6 +2669,7 @@
  },
  "tg": {
   "line": "Coach метавонад tafs-ҳои шуморо бинад, онҳоро санҷад ва лоиҳаи тағйиротро тайёр кунад. Барои ҳар чизи дигар, аввал аз шумо мепурсад.",
+  "each": "Ҳар як абзор ва маҳдудиятҳои он",
   "tools": {
    "tafs_state": {
     "name": "Дидани tafs-ҳои шумо",
@@ -2708,6 +2727,7 @@
  },
  "dv": {
   "line": "Coach އަށް ތިޔަބޭފުޅާގެ taf ތައް ބަލައި، ޗެކްކޮށް، ބަދަލުތަކުގެ ޑްރާފްޓް ތައްޔާރުކުރެވޭނެ. އެއަށްވުރެ ގިނަ ކަމަކަށް، ފުރަތަމަ ތިޔަބޭފުޅާއާ ސުވާލުކުރާނެ.",
+  "each": "ކޮންމެ ޓޫލަކާއި އޭގެ ލިމިޓްތައް",
   "tools": {
    "tafs_state": {
     "name": "ތިޔަބޭފުޅާގެ taf ތައް ބެލުން",

@@ -1021,7 +1021,7 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 		say(TermAsks, w.PurchaseOwnStop)
 	}
 	if p.PriceUpTo > 0 {
-		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, "a price rule's reason")
+		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, w.ListSep, "a price rule's reason")
 		if err != nil {
 			return nil, err
 		}
@@ -1051,7 +1051,7 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 
 // ShopKinds is the kinds of shop a purchase may be at, as its line says them, or "" for none.
 func ShopKinds(kinds []string, w *words.Words) (string, error) {
-	shops, err := wordsFor(kinds, w.ShopKinds, "a purchase category")
+	shops, err := wordsFor(kinds, w.ShopKinds, w.ListSep, "a purchase category")
 	if err != nil || shops == "" {
 		return "", err
 	}
@@ -1060,7 +1060,7 @@ func ShopKinds(kinds []string, w *words.Words) (string, error) {
 
 // wordsFor is each of keys in its words from m, joined by ", "; a key with no
 // words is an error.
-func wordsFor(keys []string, m map[string]string, what string) (string, error) {
+func wordsFor(keys []string, m map[string]string, sep, what string) (string, error) {
 	out := make([]string, 0, len(keys))
 	for _, k := range keys {
 		v, ok := m[k]
@@ -1069,7 +1069,7 @@ func wordsFor(keys []string, m map[string]string, what string) (string, error) {
 		}
 		out = append(out, v)
 	}
-	return strings.Join(out, ", "), nil
+	return strings.Join(out, sep), nil
 }
 
 // EachItem is how a per-item total names what it counts apart: "for each
