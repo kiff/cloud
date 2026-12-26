@@ -29,6 +29,13 @@ type fakeExec struct {
 	sub      *purchase.Submission
 	minted   map[string]string
 	byCard   bool
+	// earlier is another pay for the same things that isn't settled, and earlierErr that it couldn't be read.
+	earlier    *purchase.Unsettled
+	earlierErr error
+}
+
+func (f *fakeExec) UnsettledBefore(context.Context, purchase.Case) (*purchase.Unsettled, error) {
+	return f.earlier, f.earlierErr
 }
 
 func (f *fakeExec) CardDecided(context.Context, string, string, int) (bool, error) {
@@ -55,6 +62,9 @@ func (f *fakeExec) Minted(_ context.Context, _, op string) (string, error) {
 func (f *fakeExec) Lease(_ context.Context, _, _ string, _ int, holder string) (purchase.Row, bool, error) {
 	if f.row.State != purchase.StateApproved {
 		return f.row, false, nil
+	}
+	if f.earlier != nil {
+		return f.row, false, purchase.ErrUnsettled
 	}
 	f.row.State, f.row.LeaseHolder, f.leased = purchase.StateExecuting, holder, holder
 	return f.row, true, nil
@@ -336,6 +346,41 @@ func TestNothingIsMintedOutsideTheOwnersExecutingCase(t *testing.T) {
 		}
 		if code, _ := call(execAgent, "POST", path, `{"version":1,"holder":"another_call"}`); code != http.StatusForbidden {
 			t.Errorf("another call's holder, %s: %d", path, code)
+		}
+	}
+}
+
+// Invariant: each step that can still pay asks again whether the same things may have been bought already
+// Category: money
+// Attack: a purchase that has its yes goes on to its lease, its card or its pay while another of the same things has no known end
+// Refused: each of the three, with why and nothing minted; and where that can't be read
+func TestNothingIsPaidBesideOneOfTheSameThatIsntSettled(t *testing.T) {
+	store, call := execRig(t, "exc_owner")
+	store.earlier = &purchase.Unsettled{Call: "tc-first"}
+	if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusConflict || !strings.Contains(body, sameUnsettled) || store.leased != "" {
+		t.Errorf("the lease: %d %s", code, body)
+	}
+	store.earlier = nil
+	if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusOK {
+		t.Fatalf("once it's settled, the lease: %d %s", code, body)
+	}
+	refused := func(path, want string) {
+		t.Helper()
+		if code, body := call(execAgent, "POST", path, holderBody); code != http.StatusConflict || !strings.Contains(body, want) || strings.Contains(body, `"permit"`) {
+			t.Errorf("%s: %d %s", path, code, body)
+		}
+	}
+	for _, path := range []string{"/card-permit", "/pay"} {
+		store.earlier, store.earlierErr = &purchase.Unsettled{Call: "tc-first", Asks: true}, nil
+		refused(path, sameUnsettled)
+		store.earlier, store.earlierErr = nil, errors.New("down")
+		refused(path, "couldn't be read")
+		store.earlierErr = nil
+		if code, body := call(execAgent, "POST", path, holderBody); code != http.StatusOK {
+			t.Fatalf("%s, with none: %d %s", path, code, body)
+		}
+		if code, _ := call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_1"}`); path == "/card-permit" && code != http.StatusNoContent {
+			t.Fatalf("the card: %d", code)
 		}
 	}
 }

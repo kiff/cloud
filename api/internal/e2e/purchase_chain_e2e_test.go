@@ -150,9 +150,10 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		t.Fatalf("device token: %d %v", code, tok)
 	}
 
+	checkoutAt := "https://shop.example/checkout"
 	payAt := func(tool, ref, op string) (map[string]any, string) {
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": ref, "kiff_operation_id": op}}})
+			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": checkoutAt, "ref": ref, "kiff_operation_id": op}}})
 		res, _ := out["result"].(map[string]any)
 		if code != http.StatusOK || res == nil {
 			t.Fatalf("pay: %d %v", code, out)
@@ -282,6 +283,10 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	}
 	// Each is an order of its own: the same call again, while its question waits, is that one question.
 	decidedBy := func(op string) (string, string) {
+		// The shop's checkout holds the same things each time, so the one before is known to have ended.
+		if _, err := pool.Exec(ctx, `UPDATE purchase.cases SET state = 'done' WHERE tenant_id = $1 AND state = 'executing'`, tenantID); err != nil {
+			t.Fatal(err)
+		}
 		res, text := payAt("pay_relay", op, op)
 		meta, _ := res["_meta"].(map[string]any)["dev.kiff/call"].(map[string]any)
 		var by, state string
@@ -400,6 +405,63 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		t.Fatalf("a yes an hour later: %q %s", by, text)
 	}
 	signed(5000, 20000)
+	// Under its figure, and the answer to the one before was lost: 25 hours later the same things wait, unsent, for their owner's
+	// word of that one. It's asked in its own place, with the shop and what it came to, and the second can't be approved by itself.
+	for _, said := range []struct {
+		happened bool
+		by       string
+	}{{true, ""}, {false, "card_limits executing"}} {
+		first, second := fmt.Sprintf("op-lost-%v", said.happened), fmt.Sprintf("op-again-%v", said.happened)
+		if by, text := decidedBy(first); by != "card_limits executing" {
+			t.Fatalf("%s: %q %s", first, by, text)
+		}
+		checkoutAt = "https://shop.example/checkouts/" + second // the shop gives each cart an address of its own
+		if _, text := payAt("pay_relay", second, second+"-early"); !strings.Contains(text, "was just made") {
+			t.Fatalf("a minute later: %s", text)
+		}
+		if tag, err := pool.Exec(ctx, `UPDATE purchase.cases SET state = 'unknown', outcome = 'unknown', updated_at = now() - interval '25 hours' WHERE tenant_id = $1 AND state = 'executing'`, tenantID); err != nil || tag.RowsAffected() != 1 {
+			t.Fatalf("its answer, lost: %v %v", tag, err)
+		}
+		before := counts()
+		if by, text := decidedBy(second); by != " held" || !strings.Contains(text, "HELD") {
+			t.Fatalf("the same again, while the first isn't known: %q %s", by, text)
+		}
+		_, out := call(t, http.MethodGet, api+"/v1/me/did-this-happen", owner, nil)
+		asks, _ := out["calls"].([]any)
+		if len(asks) != 1 {
+			t.Fatalf("what its owner is asked: %v", out)
+		}
+		ask, _ := asks[0].(map[string]any)
+		if ask["amount"] != float64(total) || ask["vendor"] == "" || ask["waits_by"] != "agt_e2e" {
+			t.Errorf("the question: %v", ask)
+		}
+		for again := range 2 {
+			if again > 0 {
+				time.Sleep(1100 * time.Millisecond) // signed in the same second it's the same request
+			}
+			if code, out := approved(t, api, owner, tenantID, "/v1/me/did-this-happen/"+fmt.Sprint(ask["proposal"]), map[string]any{"happened": said.happened}); code != http.StatusOK {
+				t.Fatalf("its owner's word: %d %v", code, out)
+			}
+		}
+		by, text := decidedBy(second)
+		if c := counts(); said.happened && (c["purchases"] != before["purchases"] || !strings.Contains(text, "the first one went through")) ||
+			!said.happened && (c["purchases"] != before["purchases"]+1 || by != said.by) {
+			t.Fatalf("after %v: %q %s, planque got %v after %v", said.happened, by, text, c, before)
+		}
+		if said.happened {
+			continue
+		}
+		// The one that's bought now tells the connection server so: the first one's own call, and that nothing was ordered.
+		var tok string
+		if err := pool.QueryRow(ctx, `SELECT m.permit FROM purchase.minted m JOIN purchase.cases k ON k.tenant_id = m.tenant_id AND m.op = k.lease_holder || ':pay'
+			WHERE m.tenant_id = $1 AND k.state = 'executing'`, tenantID).Scan(&tok); err != nil {
+			t.Fatal(err)
+		}
+		raw, _ := base64.RawURLEncoding.DecodeString(strings.Split(tok, ".")[1])
+		if want := fmt.Sprintf(`"settled_pays":[{"op":%q,"outcome":"not_ordered"}]`, ask["proposal"]); !strings.Contains(string(raw), want) {
+			t.Errorf("the pay's permit: %s, want %s", raw, want)
+		}
+	}
 	// Its owner pauses the Card's buying: the next one asks.
 	if _, err := pool.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, 'card-e2e-ask', 'owner', '', now())`, tenantID); err != nil {
 		t.Fatal(err)

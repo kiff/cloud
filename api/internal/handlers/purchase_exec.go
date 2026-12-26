@@ -29,6 +29,8 @@ import (
 // PurchaseExecStore is the purchase store as an execution uses it.
 type PurchaseExecStore interface {
 	Lease(ctx context.Context, tenant, caseID string, version int, holder string) (purchase.Row, bool, error)
+	// UnsettledBefore is another pay for the same things at the same shop that's under way or has no known end, or nil.
+	UnsettledBefore(ctx context.Context, c purchase.Case) (*purchase.Unsettled, error)
 	AttachCard(ctx context.Context, tenant, caseID string, version int, card string) error
 	Pay(ctx context.Context, tenant, caseID string, version int) (purchase.Row, json.RawMessage, error)
 	Submitted(ctx context.Context, tenant, caseID string, version int, holder, grant, assignment string) error
@@ -169,6 +171,9 @@ func execBodyOf(w http.ResponseWriter, r *http.Request, max int64) []byte {
 	return raw
 }
 
+// sameUnsettled is why a purchase isn't paid beside one of the same things that may have been made.
+const sameUnsettled = "another purchase of the same things at this shop is under way or has no known end"
+
 // lease takes the case's one execution for its pay, or answers that the pay
 // already holds it (a retry); any other state is a 409.
 func (h *PurchaseExec) lease(w http.ResponseWriter, r *http.Request) {
@@ -193,6 +198,9 @@ func (h *PurchaseExec) lease(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case errors.Is(err, purchase.ErrNoCase):
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no such case version"})
+	case errors.Is(err, purchase.ErrUnsettled):
+		h.refuse(r, caseID, sameUnsettled, http.StatusConflict)
+		writeJSON(w, http.StatusConflict, map[string]string{"error": sameUnsettled + ": it isn't executed here", "state": row.State})
 	case err != nil:
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the case couldn't be leased"})
 	case taken || (row.State == purchase.StateExecuting && row.LeaseHolder == b.Holder):
@@ -259,6 +267,12 @@ func (h *PurchaseExec) mintable(r *http.Request, tenant, caseID string, b execBo
 	approval, byCard, why := h.authority(r.Context(), tenant, row)
 	if why != "" {
 		return purchase.Row{}, nil, "", r, why + ": nothing is minted"
+	}
+	// The lease lets one through at a time; asked again before its card and before its pay, as whose word it's on is.
+	if u, err := h.Store.UnsettledBefore(r.Context(), row.Case); err != nil {
+		return purchase.Row{}, nil, "", r, "earlier purchases couldn't be read; nothing is minted"
+	} else if u != nil {
+		return purchase.Row{}, nil, "", r, sameUnsettled + ": nothing is minted"
 	}
 	if byCard {
 		r = r.WithContext(permit.WithDecidedByCard(r.Context()))
@@ -368,6 +382,7 @@ func (h *PurchaseExec) pay(w http.ResponseWriter, r *http.Request) {
 			if perr != nil {
 				why = "the pay's amount can't be signed"
 			} else {
+				r = r.WithContext(settledPaysInto(r.Context(), h.Store, h.Logger, tenant))
 				tok, why = h.mint(r, tenant, row, purchase.PayOp(b.Holder), approval, permit.Binding{Tool: page.PayTool(), ArgsSHA256: sum, Audience: page.Audience, Pins: pins})
 			}
 		}

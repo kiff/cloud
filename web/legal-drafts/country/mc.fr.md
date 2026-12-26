@@ -28,4 +28,4 @@ Contact pour la confidentialité : le directeur général, Kiff Agents OÜ, priv
 
 ## 6. Où porter plainte
 
-Vous pouvez porter plainte auprès de l'Autorité de Protection des Données Personnelles (APDP) de Monaco.
+Vous pouvez porter plainte auprès de l'Autorité de Protection des Données Personnelles (APDP) de Monaco : apdp.mc.

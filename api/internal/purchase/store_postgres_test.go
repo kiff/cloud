@@ -70,6 +70,9 @@ func newCase(t *testing.T, id string) Case {
 	c, _ := contractCase(t)
 	c.CaseID = id
 	c.Reference.Checkout = "chk_" + id
+	// Each is for things of its own: the same things twice wait for word of the first (UnsettledBefore).
+	c.Lines = append([]Line(nil), c.Lines...)
+	c.Lines[0].Name += " " + id
 	return c
 }
 
@@ -263,8 +266,9 @@ func TestTheSameCaseExecutedTwiceAtOnceGivesOneExecution(t *testing.T) {
 	}
 }
 
-// An unknown outcome blocks every retry until it's reconciled: as not
-// ordered, the same case goes on once; as ordered, never again.
+// An unknown outcome blocks every retry until it's reconciled, and either
+// word ends the case for good, with time left: as not ordered, its room is
+// back and what's bought next is a purchase of its own.
 func TestAnUnknownOutcomeBlocksARetryUntilReconciled(t *testing.T) {
 	s, _ := testStore(t)
 	ctx := context.Background()
@@ -283,11 +287,9 @@ func TestAnUnknownOutcomeBlocksARetryUntilReconciled(t *testing.T) {
 			t.Fatal(err)
 		}
 		r, ok, _ := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_2")
-		if ordered && (ok || r.State != StateDone) {
-			t.Fatalf("reconciled as ordered, then a retry: %v %s", ok, r.State)
-		}
-		if !ordered && !ok {
-			t.Fatalf("reconciled as not ordered, the retry: %s", r.State)
+		want := map[bool]string{true: StateDone, false: StateNotBought}[ordered]
+		if ok || r.State != want || r.Ended != "" || !ordered && r.Reserved != 0 {
+			t.Fatalf("reconciled, ordered %v, then a retry: taken %v, %s, reserved %d, ended %q; want %s", ordered, ok, r.State, r.Reserved, r.Ended, want)
 		}
 	}
 }

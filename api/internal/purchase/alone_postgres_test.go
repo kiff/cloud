@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -46,6 +47,98 @@ func TestTheFirstPurchaseAtAShopAsks(t *testing.T) {
 	for _, site := range []string{"uncharged.example", "alone.example", "unfinished.example", "live.example", "theirs.example", "www." + known, known + ".evil.example", ""} {
 		if err := at(site); !errors.Is(err, ErrOutsideLimits) {
 			t.Errorf("%q: %v", site, err)
+		}
+	}
+}
+
+// Invariant: a Card never buys by itself what its account may have bought already: a pay with no known end holds the same things at the same shop until somebody says what became of it
+// Category: money
+// Attack: 25 hours later, under the figure, the same things from the same shop: at another price, on another cart's address, in another order, by another Card
+// Refused: each asks; other things, another shop, another account's, and a pay that ended either way, don't
+func TestAPayWithNoKnownEndHoldsTheSamePurchase(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	limits := Limits{AloneUpTo: 1000000}
+	first := newCase(t, "pc_first")
+	first.Lines = []Line{{Name: "Pens", Quantity: 2, Amount: 400}, {Name: "Paper", Quantity: 1, Amount: first.Price.Lines - 400}}
+	boughtFrom(t, s, "pc_known", first.Tenant, first.Merchant.Site)
+	open(t, s, first)
+	ends := func(state string) {
+		t.Helper()
+		if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET state = $2, updated_at = now() - interval '25 hours' WHERE case_id = $1`, first.CaseID, state); err != nil {
+			t.Fatal(err)
+		}
+	}
+	again := func(change func(*Case)) error {
+		c := first
+		c.CaseID, c.Lines = "pc_again", append([]Line(nil), first.Lines...)
+		change(&c)
+		return s.Alone(ctx, c, limits)
+	}
+	same := map[string]func(*Case){
+		"as it was":             func(*Case) {},
+		"at another price":      func(c *Case) { c.Lines[0].Amount, c.Price.Total = 500, c.Price.Total+100 },
+		"in another order":      func(c *Case) { c.Lines[0], c.Lines[1] = c.Lines[1], c.Lines[0] },
+		"by another Card":       func(c *Case) { c.Card.ID = "card-other" },
+		"from another checkout": func(c *Case) { c.Reference.Checkout, c.Reference.Request = "chk_other", "another one" },
+	}
+	other := map[string]func(*Case){
+		"one more of them": func(c *Case) { c.Lines[0].Quantity++ },
+		"only one of them": func(c *Case) { c.Lines = c.Lines[:1] },
+		"something else":   func(c *Case) { c.Lines[0].Name = "Ink" },
+	}
+	for _, state := range []string{StateExecuting, StateUnknown} {
+		ends(state)
+		for name, change := range same {
+			if err := again(change); !errors.Is(err, ErrOutsideLimits) {
+				t.Errorf("%s, %s: %v, want its owner asked", state, name, err)
+			}
+		}
+		for name, change := range other {
+			if err := again(change); err != nil {
+				t.Errorf("%s, %s: %v, want it decided", state, name, err)
+			}
+		}
+	}
+	// Its owner's word is what ends it, once, by the call that paid.
+	for name, said := range map[string]struct {
+		ordered bool
+		state   string
+	}{"it went through": {true, StateDone}, "it didn't": {false, StateNotBought}} {
+		ends(StateUnknown)
+		if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET lease_holder = 'tc-first', valid_until = '2000-01-01' WHERE case_id = $1`, first.CaseID); err != nil {
+			t.Fatal(err)
+		}
+		c := first
+		c.CaseID = "pc_again"
+		if u, err := s.UnsettledBefore(ctx, c); err != nil || u == nil || u.Call != "tc-first" || !u.Asks {
+			t.Fatalf("%s: the earlier one is named %+v %v", name, u, err)
+		}
+		for _, call := range []string{"tc-another", ""} {
+			if err := s.OwnerSaid(ctx, first.Tenant, call, said.ordered); err != nil {
+				t.Errorf("a word of %q: %v", call, err)
+			}
+		}
+		if err := again(func(*Case) {}); !errors.Is(err, ErrUnsettled) {
+			t.Errorf("a word of another call ended it: %v", err)
+		}
+		if err := s.OwnerSaid(ctx, first.Tenant, "tc-first", said.ordered); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if r, err := s.Latest(ctx, first.Tenant, first.CaseID); err != nil || r.State != said.state {
+			t.Errorf("%s: %s %v, want %s", name, r.State, err, said.state)
+		}
+		if err := s.OwnerSaid(ctx, first.Tenant, "tc-first", !said.ordered); err != nil {
+			t.Errorf("said again: %v", err)
+		}
+		if err := again(func(*Case) {}); err != nil {
+			t.Errorf("after its owner said that %s: %v", name, err)
+		}
+	}
+	for _, state := range []string{StateDone, StateNotBought, StateRefused, StateExpired} {
+		ends(state)
+		if err := again(func(*Case) {}); err != nil {
+			t.Errorf("after one that ended %s: %v", state, err)
 		}
 	}
 }
@@ -184,5 +277,77 @@ func TestTheBankIsToldNoOnceTheCardIsGone(t *testing.T) {
 	}
 	if got := s.Authorize(ctx, auth("iauth_owner", "ic_owner", 100)); !got.Approved {
 		t.Errorf("its owner's own approval: %+v", got)
+	}
+}
+
+// Invariant: of two purchases of the same things at one shop, one is paid at a time, and the second only once the first is known not to be
+// Category: money
+// Attack: both have their yes before either is paid; the first's answer is then lost, or both are paid in the same moment
+// Refused: the second's one execution, for as long as the first is under way or unknown; and the first's too, for good, once its
+// person said that it ordered nothing
+func TestOfTheSamePurchaseOneIsPaidAtATime(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	approved := func(c Case) {
+		t.Helper()
+		if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), Decision{By: ByOwner, Signature: "sig_1", ApproverRole: "owner", Card: c.Card, Limits: Limits{PerDay: 1000000}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	two := func(id string) (a, b Case) {
+		t.Helper()
+		a, b = newCase(t, "pc_"+id+"_a"), newCase(t, "pc_"+id+"_b")
+		b.Lines = a.Lines
+		approved(a)
+		approved(b)
+		return a, b
+	}
+	refused := func(c Case, when string) {
+		t.Helper()
+		if r, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_"+c.CaseID); ok || !errors.Is(err, ErrUnsettled) || r.State != StateApproved {
+			t.Errorf("%s: taken %v, %s, %v; want it refused and left as it was", when, ok, r.State, err)
+		}
+	}
+	a, b := two("lost")
+	if _, ok, err := s.Lease(ctx, a.Tenant, a.CaseID, 1, "exe_a"); !ok || err != nil {
+		t.Fatalf("the first: %v %v", ok, err)
+	}
+	refused(b, "while the first is under way")
+	if err := s.Finish(ctx, a.Tenant, a.CaseID, 1, "exe_a", OutcomeUnknown, ""); err != nil {
+		t.Fatal(err)
+	}
+	refused(b, "once the first's answer is lost")
+	if err := s.OwnerSaid(ctx, a.Tenant, "exe_a", false); err != nil {
+		t.Fatal(err)
+	}
+	if r, ok, err := s.Lease(ctx, a.Tenant, a.CaseID, 1, "exe_a2"); ok || err != nil || r.State != StateNotBought {
+		t.Errorf("the first, after its person said it ordered nothing: taken %v, %s, %v", ok, r.State, err)
+	}
+	if r, ok, err := s.Lease(ctx, b.Tenant, b.CaseID, 1, "exe_b"); !ok || err != nil || r.State != StateExecuting || r.LeaseHolder != "exe_b" {
+		t.Errorf("the second, after it: taken %v, %s, %v", ok, r.State, err)
+	}
+	for i := range 8 {
+		a, b := two(fmt.Sprintf("race%d", i))
+		var wg sync.WaitGroup
+		var won atomic.Int32
+		for _, c := range []Case{a, b} {
+			wg.Go(func() {
+				if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_"+c.CaseID); ok {
+					won.Add(1)
+				} else if !errors.Is(err, ErrUnsettled) {
+					t.Errorf("%s: %v", c.CaseID, err)
+				}
+			})
+		}
+		wg.Wait()
+		if won.Load() != 1 {
+			t.Fatalf("at the same moment: %d of two were taken", won.Load())
+		}
+	}
+	// Something else at the same shop goes on beside it.
+	c := newCase(t, "pc_beside")
+	approved(c)
+	if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_c"); !ok || err != nil {
+		t.Errorf("something else: %v %v", ok, err)
 	}
 }

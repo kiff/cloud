@@ -22,6 +22,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/contract"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
@@ -107,6 +108,11 @@ type fakeOpener struct {
 	nonces   map[string]string
 	refused  string
 	alone    error
+	// unsettled is an earlier pay of the same with no known end.
+	unsettled *purchase.Unsettled
+	// settled are the pays their owner said ordered nothing.
+	settled    []contract.SettledPay
+	settledErr error
 }
 
 // OverCard holds the per-purchase limit as the store does; the counts and the
@@ -160,6 +166,14 @@ func (f *fakeOpener) Hold(_ context.Context, _, _ string, _ int, exceptionID str
 func (f *fakeOpener) Latest(_ context.Context, _, caseID string) (purchase.Row, error) {
 	return f.rows[caseID], nil
 }
+func (f *fakeOpener) UnsettledBefore(context.Context, purchase.Case) (*purchase.Unsettled, error) {
+	return f.unsettled, nil
+}
+
+func (f *fakeOpener) NotOrdered(context.Context, string) ([]contract.SettledPay, error) {
+	return f.settled, f.settledErr
+}
+
 func (f *fakeOpener) KeepOpening(_ context.Context, _, caseID string, _ int, checkout json.RawMessage, page purchase.PayPage) error {
 	if f.checkout == nil {
 		f.checkout = map[string]json.RawMessage{}
@@ -269,6 +283,49 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 		if !o.decided || f.held != "exc_run" || resp.Purchase == nil {
 			t.Fatalf("a decided purchase that is held (along %v): %q %+v", along, f.held, resp.Purchase)
 		}
+	}
+
+	// An earlier pay for the same whose end nobody knows: this one waits for word of that, within its limits or not, and isn't a hold
+	// of the order. While KIFF may still hear of it by itself, and after a yes given before it was lost, nothing is bought.
+	for _, rule := range []*mandate.PurchaseRule{within, &ask} {
+		h, f = rig(rule, false)
+		f.unsettled = &purchase.Unsettled{Call: "tc-first", Asks: true}
+		o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block)
+		if stop || o.decided || f.decided != nil || lostBeforeFrom(withPurchaseOpened(context.Background(), o)) != "tc-first" {
+			t.Fatalf("%s, beside a lost one: %+v %+v", rule.Mode, o, resp)
+		}
+		resp = proposalResponse{Outcome: string(outcomeOwnerRequired), Exception: &exceptionHandle{ID: "exc_waits"}}
+		if h.afterPurchase(context.Background(), "t1", o, &resp); f.held != "" {
+			t.Errorf("%s: its wait is joined to the order: %q", rule.Mode, f.held)
+		}
+		h, f = rig(rule, false)
+		f.unsettled = &purchase.Unsettled{Call: "tc-first"}
+		if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block); !stop || o != nil || resp.Reasons[0] != reasonPurchaseUnsettled || f.decided != nil {
+			t.Errorf("%s, beside one just made: %+v %+v", rule.Mode, o, resp)
+		}
+	}
+	h, f = rig(within, false)
+	if o, _, _ := h.openPurchase(context.Background(), id, prop, pay(aud), block); !o.decided {
+		t.Fatal("not decided")
+	}
+	f.unsettled = &purchase.Unsettled{Call: "tc-first", Asks: true}
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block); !stop || o != nil || resp.Reasons[0] != reasonPurchaseUnsettled {
+		t.Errorf("an earlier yes beside a lost one: %+v %+v", o, resp)
+	}
+
+	// What their owner said ordered nothing goes on the permit of a pay's describe, and of no other call; unread, none is told.
+	f.settled = []contract.SettledPay{{Op: "tc-first", Outcome: contract.PayNotOrdered}}
+	h.purchaseOpening.tenants = purchase.ParseTenants("t1")
+	told := func(id string) int {
+		ctx := h.withSettledPays(context.Background(), "t1", pay(aud), id)
+		return len(permit.SettledPaysOf(ctx))
+	}
+	if told("op-pay:describe") != 1 || told("op-pay:describe:2") != 1 || told("op-pay") != 0 {
+		t.Errorf("told: %d, %d, %d", told("op-pay:describe"), told("op-pay:describe:2"), told("op-pay"))
+	}
+	f.settledErr = errors.New("unread")
+	if told("op-pay:describe") != 0 {
+		t.Error("told what couldn't be read")
 	}
 
 	h, f = rig(within, false)

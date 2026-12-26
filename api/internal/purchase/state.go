@@ -18,7 +18,7 @@ var next = map[string][]string{
 	StateHeld:       {StateApproved, StateRefused, StateSuperseded, StateExpired},
 	StateApproved:   {StateExecuting, StateExpired, StateNotBought},
 	StateExecuting:  {StateDone, StateUnknown, StateNotBought},
-	StateUnknown:    {StateDone, StateApproved, StateNotBought},
+	StateUnknown:    {StateDone, StateNotBought},
 	StateRefused:    nil,
 	StateSuperseded: nil,
 	StateExpired:    nil,

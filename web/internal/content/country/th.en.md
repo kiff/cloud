@@ -34,4 +34,4 @@ A controller outside Thailand that offers services to people in Thailand names a
 
 ## 8. Where to complain
 
-You can complain to the Office of the Personal Data Protection Committee of Thailand.
+You can complain to the Office of the Personal Data Protection Committee of Thailand: pdpc.or.th.

@@ -28,4 +28,4 @@ Privacy contact: the managing director, Kiff Agents OÜ, privacy@kiff.dev.
 
 ## 6. Where to complain
 
-You can complain to the Autorité de Protection des Données Personnelles (APDP) of Monaco.
+You can complain to the Autorité de Protection des Données Personnelles (APDP) of Monaco: apdp.mc.
