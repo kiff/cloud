@@ -1,7 +1,7 @@
 package gateway
 
 import (
-	"slices"
+	"encoding/json"
 	"strings"
 )
 
@@ -14,8 +14,8 @@ import (
 // UnlessFixed are the flags that make the named tool's class what it is, each
 // at the value that takes the reason away: finalising is money because Stripe
 // may then charge the customer by itself, and doesn't with auto_advance false.
-// A connection that fixes every one of them, where the agent can't set it, is
-// classed by the rules alone. A connection that leaves one out isn't: what the
+// A connection that holds every one of them (Tool.heldFlags) is classed by
+// the rules alone. A connection that leaves one out isn't: what the
 // vendor does then isn't said by the call.
 type pinnedAct struct {
 	Tool        string          `json:"tool"`
@@ -75,27 +75,53 @@ func actClass(t ClassedTool) (Class, bool) {
 	return tt.class, ok
 }
 
-// holds says whether the connection fixes every flag at its value, and
-// nothing else it fixes or lets the agent set names one: neither the flag by
-// another path or spelling, nor an object it sits in. What the agent can set
-// has to be known (Settable).
+// holds says whether the connection holds every flag at its value.
 func (t ClassedTool) holds(flags map[string]bool) bool {
-	if t.Settable == nil || t.Settable["*"] {
-		return false
-	}
 	for flag, want := range flags {
-		if got, ok := t.Fixed[flag].(bool); !ok || got != want {
+		if got, ok := t.Held[flag]; !ok || got != want {
 			return false
-		}
-		parts := strings.Split(argName(flag), ".")
-		if slices.ContainsFunc(parts, func(p string) bool { return t.Settable[p] }) {
-			return false
-		}
-		for k := range t.Fixed {
-			if other := strings.Split(argName(k), "."); k != flag && other[len(other)-1] == parts[len(parts)-1] {
-				return false
-			}
 		}
 	}
 	return true
+}
+
+// heldFlags are the yes-or-no arguments t's connection fixes, by name, where
+// that value is all the vendor can be sent for them: KIFF sends it on every
+// call and refuses a call that names it (withFixed), and nothing else t takes
+// names it at any depth, under any spelling. An input that takes arguments it
+// doesn't name, or that can't be read, holds none.
+func (t Tool) heldFlags() map[string]bool {
+	fixed, err := t.fixedArgs()
+	if err != nil {
+		return nil
+	}
+	var held map[string]bool
+	for name, v := range fixed {
+		value, ok := v.(bool)
+		if !ok || name != argName(name) {
+			continue
+		}
+		var schema map[string]any
+		if json.Unmarshal(t.InputSchema, &schema) != nil {
+			return nil
+		}
+		if props, ok := schema["properties"].(map[string]any); ok {
+			delete(props, name) // its own place: the agent isn't shown it, and can't send it
+		}
+		names := map[string]bool{}
+		for k, x := range fixed {
+			if k != name {
+				names[argName(k)] = true
+				keysOf(x, names)
+			}
+		}
+		if !schemaNames(schema, names) || names["*"] || names[name] {
+			continue
+		}
+		if held == nil {
+			held = map[string]bool{}
+		}
+		held[name] = value
+	}
+	return held
 }

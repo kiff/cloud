@@ -83,9 +83,9 @@ type ClassedTool struct {
 	// operation row (operationRow) lowers a class only when none of its
 	// held arguments is settable, so an unknown set lowers nothing.
 	Settable map[string]bool
-	// Fixed are the arguments its connection fixes, by their paths, for what a
-	// reviewed act rests on (pinnedAct).
-	Fixed map[string]any
+	// Held are the yes-or-no arguments its connection holds at one value
+	// (Tool.heldFlags), which a reviewed act's class can rest on (pinnedAct).
+	Held map[string]bool
 	// Own is the argument among them that KIFF sets itself on every call, lower-cased (Tool.IdempotencyArg): no agent is shown
 	// it, and what one sends there goes nowhere.
 	Own string
@@ -830,8 +830,7 @@ func (t Tool) draftFixed() bool {
 
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	fixed, _ := t.fixedArgs() // unreadable: none is held
-	return ClassedTool{Fixed: fixed, App: t.App, Name: t.classedName(), Row: t.rowName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Own: argName(t.IdempotencyArg), Planque: t.asked || onPlanqueGrant(t), DraftFixed: t.draftFixed()}
+	return ClassedTool{Held: t.heldFlags(), App: t.App, Name: t.classedName(), Row: t.rowName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Own: argName(t.IdempotencyArg), Planque: t.asked || onPlanqueGrant(t), DraftFixed: t.draftFixed()}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:

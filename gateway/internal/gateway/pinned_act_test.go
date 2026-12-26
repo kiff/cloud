@@ -11,26 +11,27 @@ import (
 // Category: money
 // Attack: the broad tool fixed to finalising, with auto_advance left out, fixed to true, or left to the agent under another name
 func TestFinalisingAnInvoiceIsMoneyUnlessNothingIsCollected(t *testing.T) {
-	const closed = `{"type":"object","properties":{"invoice":{"type":"string"}},"additionalProperties":false}`
+	const closed = `{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},"invoice":{"type":"string"},"auto_advance":{"type":"boolean"}},"additionalProperties":false}`
 	tool := func(op, more, schema string) Tool {
 		return Tool{Name: "bill_ab12", App: "stripe", VendorTool: "stripe_api_write", Mode: ModeRelay,
 			FixedArgs: json.RawMessage(`{"stripe_api_operation_id":"` + op + `"` + more + `}`), InputSchema: json.RawMessage(schema)}
 	}
-	const finalise, off = "PostInvoicesInvoiceFinalize", `,"parameters.auto_advance":false`
+	const finalise, off = "PostInvoicesInvoiceFinalize", `,"auto_advance":false`
 	for name, c := range map[string]struct {
 		op, more, schema string
 		want             Class
 	}{
 		"held off":                     {finalise, off, closed, ClassIrreversible},
-		"left out":                     {finalise, "", closed, ClassMoney},
-		"held on":                      {finalise, `,"parameters.auto_advance":true`, closed, ClassMoney},
-		"the word false":               {finalise, `,"parameters.auto_advance":"false"`, closed, ClassMoney},
-		"held under another path":      {finalise, `,"auto_advance":false`, closed, ClassMoney},
-		"held twice":                   {finalise, off + `,"auto_advance":true`, closed, ClassMoney},
-		"held, and spelled again":      {finalise, off + `,"Parameters.Auto_Advance":true`, closed, ClassMoney},
-		"the agent may set it":         {finalise, off, `{"type":"object","properties":{"auto_advance":{"type":"boolean"}},"additionalProperties":false}`, ClassMoney},
-		"the agent may set what's in":  {finalise, off, `{"type":"object","properties":{"parameters":{"type":"object","additionalProperties":false}},"additionalProperties":false}`, ClassMoney},
-		"the agent may set anything":   {finalise, off, `{"type":"object","properties":{"invoice":{"type":"string"}}}`, ClassMoney},
+		"left to the agent":            {finalise, "", closed, ClassMoney},
+		"left out":                     {finalise, "", `{"type":"object","properties":{"invoice":{"type":"string"}},"additionalProperties":false}`, ClassMoney},
+		"held on":                      {finalise, `,"auto_advance":true`, closed, ClassMoney},
+		"the word false":               {finalise, `,"auto_advance":"false"`, closed, ClassMoney},
+		"held under another path":      {finalise, `,"parameters.auto_advance":false`, closed, ClassMoney},
+		"held, and spelled again":      {finalise, off + `,"Auto_Advance":true`, closed, ClassMoney},
+		"held, and inside another":     {finalise, off + `,"parameters":{"auto_advance":true}`, closed, ClassMoney},
+		"the agent has it elsewhere":   {finalise, off, `{"type":"object","properties":{"auto_advance":{"type":"boolean"},"parameters":{"type":"object","properties":{"auto_advance":{"type":"boolean"}},"additionalProperties":false}},"additionalProperties":false}`, ClassMoney},
+		"the agent spells it anew":     {finalise, off, `{"type":"object","properties":{"auto_advance":{"type":"boolean"},"AUTO_ADVANCE[]":{"type":"boolean"}},"additionalProperties":false}`, ClassMoney},
+		"the agent may set anything":   {finalise, off, `{"type":"object","properties":{"auto_advance":{"type":"boolean"},"parameters":{"type":"object"}},"additionalProperties":false}`, ClassMoney},
 		"what it takes can't be read":  {finalise, off, ``, ClassMoney},
 		"spelled another way":          {" post_invoices_invoice_finalize", "", closed, ClassMoney},
 		"writing an invoice off":       {"PostInvoicesInvoiceMarkUncollectible", "", closed, ClassMoney},
@@ -65,7 +66,7 @@ func TestAPinnedActNamesAReviewedToolThatRaises(t *testing.T) {
 	rows := map[string]tableTool{"STRIPE_FINALIZE_INVOICE": {class: ClassMoney}, "STRIPE_LIST_CUSTOMERS": {class: ClassRead}}
 	ops := map[string]operationRow{operationKey("stripe_api_read", "GetRefunds"): {}}
 	twin := map[string]pinnedTwin{twinKey("stripe_api_read", "GetInvoices"): {}}
-	good := pinnedAct{Tool: "stripe_api_write", Operation: "PostInvoicesInvoiceFinalize", As: "STRIPE_FINALIZE_INVOICE", UnlessFixed: map[string]bool{"parameters.auto_advance": false}, Why: "the same call"}
+	good := pinnedAct{Tool: "stripe_api_write", Operation: "PostInvoicesInvoiceFinalize", As: "STRIPE_FINALIZE_INVOICE", UnlessFixed: map[string]bool{"auto_advance": false}, Why: "the same call"}
 	if msg := good.fault(rows, ops, twin); msg != "" {
 		t.Fatal(msg)
 	}
