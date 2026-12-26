@@ -653,7 +653,7 @@ func endAll(ctx context.Context, tx pgx.Tx, state string, now time.Time, query s
 // moved.
 func (s *Store) SweepLeases(ctx context.Context) (int, error) {
 	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases c SET state = 'unknown', outcome = 'unknown', updated_at = $1
-		WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND (c.authorized > 0 OR `+payPermit+`)`, s.now())
+		WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = ''`, s.now())
 	if err != nil {
 		return 0, err
 	}
