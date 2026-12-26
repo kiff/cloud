@@ -30,4 +30,4 @@ KIFF and tafs are not for anyone under 16.
 
 ## 7. Where to complain
 
-You can complain to the National Cyber Security Agency of Qatar, which regulates personal data privacy.
+You can complain to the National Cyber Security Agency of Qatar, which regulates personal data privacy: privacy@ncsa.gov.qa, ncsa.gov.qa. It asks that you raise it with us first.
