@@ -538,6 +538,13 @@ func TestADeadLeaseHolderLeavesTheCaseUnknown(t *testing.T) {
 // Refused: with no permit ever minted for its pay it ends as not bought, its room back, and the same things can be bought; one
 // minted, one submitted, or one with money on its card is never ended so
 func TestAPurchaseWhosePayNeverWentOutIsOver(t *testing.T) {
+	// Either pass may come first, and each knows by itself which are its own.
+	t.Run("the sweep first", func(t *testing.T) { payNeverWentOut(t, true) })
+	t.Run("the ending first", func(t *testing.T) { payNeverWentOut(t, false) })
+}
+
+func payNeverWentOut(t *testing.T, sweepFirst bool) {
+	t.Helper()
 	s, now := testStore(t)
 	ctx := context.Background()
 	leased := func(id string) Case {
@@ -570,10 +577,14 @@ func TestAPurchaseWhosePayNeverWentOutIsOver(t *testing.T) {
 	// Just past its lease a permit asked for in time may still be on its way.
 	*now = now.Add(ValidFor*time.Second + time.Minute)
 	run("ended a minute past their lease", s.EndUnsent, 0)
-	// The ending needs no sweep before it to know which may have been paid.
 	*now = now.Add(2 * time.Minute)
-	run("ended later, whose pay never went", s.EndUnsent, 2)
-	run("the sweep, of the two that may have been paid", s.SweepLeases, 2)
+	if sweepFirst {
+		run("the sweep, of the two that may have been paid", s.SweepLeases, 2)
+	}
+	run("ended, whose pay never went", s.EndUnsent, 2)
+	if !sweepFirst {
+		run("the sweep, of the two that may have been paid", s.SweepLeases, 2)
+	}
 	run("ended again", s.EndUnsent, 0)
 	for _, c := range []struct {
 		c     Case
