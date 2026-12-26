@@ -1462,20 +1462,8 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 			Reasons: []string{ReasonNotRecorded},
 		}, err)
 	}
-	// A call in another unit than its Card counts is never decided on the
-	// Card: KIFF records it as blocked, for the owner's record, and it is
-	// refused here whatever KIFF answers.
-	if reasons, msg, unit := a.checkUnit(ctx, t, params, in.Arguments); len(reasons) > 0 {
-		blocked := maps.Clone(params)
-		blocked[UnitParam] = unit
-		if _, err := a.g.API.Decide(ctx, a.key, a.proposal(ctx, t, in, blocked, forwardArgs(t, in))); err != nil && a.g.Logger != nil {
-			a.g.Logger.WarnContext(ctx, "gateway: a call refused for its unit was not recorded by KIFF",
-				slog.String("invocation", in.Key), slog.String("err", err.Error()))
-		}
-		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: reasons}, nil)
-	}
-	if a.knowsCurrency(t, in.Arguments) {
-		params[AmountCurrencyParam] = t.AmountUnit
+	if out, ended, err := a.withCurrency(ctx, t, in, params, from); ended || err != nil {
+		return out, err
 	}
 	// An invoice's finalise or send asks its owner with what KIFF read of the
 	// invoice, and a send goes only to the client's address on file
@@ -1946,6 +1934,10 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 				in.CheckoutBlock = block
 				ctx = withBrowserBlock(ctx, block)
 			}
+		}
+		// The same call, held to what its first try was held to, and told to KIFF with the same currency.
+		if out, ended, err := a.withCurrency(ctx, t, in, params, []invocation.State{invocation.StateHeld}); ended || err != nil {
+			return out, err
 		}
 		// Ask again: the answer is the owner's, once they have given it.
 		if a.governsRefund(t) {
