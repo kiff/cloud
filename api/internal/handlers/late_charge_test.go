@@ -8,7 +8,9 @@ import (
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
 type fakeResumes struct {
@@ -98,5 +100,22 @@ func TestAChargesLinesSayWhatWasTakenAndByWhom(t *testing.T) {
 	}
 	if one, all := chargeViewOf(after, "en").Words.Paused, chargeViewOf(none, "en").Words.Paused; one == all {
 		t.Errorf("one taf's pause and the account's read alike: %q", one)
+	}
+}
+
+// The account's activity says what was taken of a pay with nothing bought, and nothing else of it is lost.
+func TestActivitySaysWhatWasTakenAfterAPurchasesEnd(t *testing.T) {
+	row := proposals.CallRow{DecisionRow: proposals.DecisionRow{Outcome: "allowed", ToolOutcome: &tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, RefusedBy: purchase.RefusedByPurchase,
+		Charged: &tooloutcome.Charge{Amount: 1200, Scale: 2, Currency: "EUR", Shop: "Test Pens"}}}}
+	withCallWords(&row, wordsIn("en"))
+	withLateCharge(&row, "en")
+	if row.Kind != "not_done" || row.Detail != "Test Pens charged €12.00 after this purchase was over." || row.ToolOutcome.Charged == nil {
+		t.Errorf("%s %q %+v", row.Kind, row.Detail, row.ToolOutcome)
+	}
+	row.ToolOutcome.Charged = nil
+	withCallWords(&row, wordsIn("en"))
+	withLateCharge(&row, "en")
+	if row.Detail != "Not bought: the shop didn't confirm the order." {
+		t.Errorf("with nothing taken: %q", row.Detail)
 	}
 }

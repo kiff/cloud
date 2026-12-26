@@ -9,6 +9,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
@@ -30,6 +31,13 @@ func lateCharge(lang string, c tooloutcome.Charge) (said, shop string) {
 	w, in := words.LateChargeFor(words.Lang(lang))
 	shop = chargeShop(c.Shop, w)
 	return w.Said(w.Line, cardwords.MoneyAll(c.Amount, c.Currency, c.Scale, words.Of(in)), shop), shop
+}
+
+// withLateCharge has the line of a call that ended with nothing bought say what was taken all the same, in place of what it said.
+func withLateCharge(row *proposals.CallRow, lang string) {
+	if o := row.ToolOutcome; o != nil && o.Charged != nil {
+		row.Detail, _ = lateCharge(lang, *o.Charged)
+	}
 }
 
 // chargeWords are a charge's lines on the account.

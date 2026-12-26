@@ -131,6 +131,7 @@ func (h *ControlsHandler) activity(w http.ResponseWriter, r *http.Request) {
 	for i := range rows {
 		rows[i].Reason = callReasonIn(rows[i].Outcome, rows[i].Reasons, lang)
 		withCallWords(&rows[i], wordsIn(lang))
+		withLateCharge(&rows[i], lang)
 	}
 	resp := activityResponse{Calls: rows, Counts: counts, Agents: page.Agents}
 	switch show {

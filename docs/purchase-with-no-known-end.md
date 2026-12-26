@@ -62,3 +62,27 @@ An execution can stop before its pay: no card could be made, or KIFF gave no per
 without that permit, and KIFF knows whether it gave one. Past its lease such a purchase ends as not bought, with its room back
 (`Store.EndUnsent`): nobody is asked whether it happened, and the same things can be bought. One whose permit was given, or with
 money on its card, has no known end until somebody says.
+
+**Refused before anything left.** The connection server can also refuse a pay it was given the permit for: the checkout changed, or
+the pay is off there. It signs that word for the case and its lease (`planque/pay-refused/v1`, `contract.PayRefused`), and the
+gateway brings it as it is to `POST /v1/purchases/{case_id}/refused`. KIFF takes it from the lease's holder alone, and the bank's
+word stands above it: a case with an authorization or a capture is never ended by it. Kept, it does two things. Nothing is
+authorized on the case any more, and at its lease's end the purchase is not bought, with its room back, unless the bank said
+otherwise by then. With no such word the end stays unknown, and its person is asked.
+
+## A charge that comes after a purchase was over
+
+A shop can still take money for a purchase that KIFF has as not bought. KIFF can't stop that, so it says it, and its Card buys
+nothing more by itself until its person says so:
+
+- **On the purchase:** `GET /v1/me/pays/{proposal}` has `charged`, as `paid` is written, and `charged_words`, the same in the
+  reader's language. The account's activity and the receipt say it too. Where it stands, nothing says that nothing was charged.
+  Money given back is taken off, and with all of it back nothing stands.
+- **On the account:** `GET /v1/me`, `purchases.exceptions`, each with `words`: `title`, `line`, `paused`, `ask` and `resume`. A charge on
+  a card that no purchase is tied to is there as well, and pauses every Card of the account.
+- **By mail,** once, to the people who answer for the account, within a day at most and seconds as a rule. It waits for no app.
+- **Buying goes on again** with `POST /v1/me/purchases/resume` and `{card, exceptions}`, the ids that its person was shown, signed with
+  the approval key. A charge that came since refuses it (409 `charge_unseen`), so nobody goes on past one they haven't read. It
+  doesn't end the stop that an owner made on a Card themselves. For `*`, every Card, it takes who runs the account.
+
+Only a capture pauses, and once: a refund, or the same event told again, pauses nothing that was let go on.
