@@ -170,6 +170,16 @@ type Ask struct {
 	EndedAt *time.Time
 	// CameTo is what its act came to, as stored: read it by CameToAt.
 	CameTo string
+	// Rests is its act's (signedroutes.AskWord.Rests), for Open alone: not kept.
+	Rests time.Duration
+}
+
+// same reports whether b asks for what a does: the same request, of the same service on the same account.
+func (a Ask) same(b Ask) bool { return a.sameThing(b) && a.BodySHA256 == b.BodySHA256 }
+
+// sameThing reports whether b is about the thing a is about, whatever its body says of it.
+func (a Ask) sameThing(b Ask) bool {
+	return a.Tenant == b.Tenant && a.Service == b.Service && a.Method == b.Method && a.Path == b.Path
 }
 
 // Missed reports whether the ask ended unanswered by the phone's act: a
@@ -189,6 +199,8 @@ var (
 	ErrNotFound = errors.New("asks: not found")
 	// ErrOpen is a second open ask from one computer.
 	ErrOpen = errors.New("asks: this computer has an ask open")
+	// ErrOpenElsewhere is an ask of a resting act that's open already, from another computer.
+	ErrOpenElsewhere = errors.New("asks: another computer has asked for this, and it's open")
 	// ErrPaused is an ask from a computer whose asks are paused.
 	ErrPaused = errors.New("asks: this computer's asks are paused")
 	// ErrStaleCapped is an ask from a computer with StaleCap stale asks
@@ -206,7 +218,9 @@ type Store interface {
 	// nobody paired (UnpairedSince) is counted with its person's others on
 	// that account: one open among them, and a pause that grows (WaitError).
 	// A paired computer's asks are counted by themselves, whichever phone it
-	// asks (Moved).
+	// asks (Moved). One that Rests is refused while any computer has the same
+	// thing asked (ErrOpenElsewhere), and for that long after this computer's
+	// last ask of the same was missed (WaitError, Same).
 	Open(ctx context.Context, a Ask, now time.Time) error
 	// Get returns an ask by id. ErrNotFound when absent.
 	Get(ctx context.Context, id string, now time.Time) (Ask, error)
@@ -264,9 +278,16 @@ func (a Ask) counted() bool { return a.UnpairedSince != nil && !a.Moved }
 
 // WaitError is an ask from a computer nobody paired, too soon after its
 // person's last miss: Until is when their unpaired computers may ask again.
-type WaitError struct{ Until time.Time }
+// With Same, it's one that asks for the same again too soon (Ask.Rests).
+type WaitError struct {
+	Until time.Time
+	Same  bool
+}
 
 func (e *WaitError) Error() string {
+	if e.Same {
+		return "asks: the same isn't asked for again until " + e.Until.Format(time.RFC3339)
+	}
 	return "asks: this person's unpaired computers wait until " + e.Until.Format(time.RFC3339)
 }
 

@@ -105,6 +105,20 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 	if staleCapped(stales, now) {
 		return ErrStaleCapped
 	}
+	if a.Rests > 0 {
+		var missed time.Time
+		for _, o := range s.asks {
+			if o.sameThing(a) && o.Pending() {
+				return ErrOpenElsewhere
+			}
+			if o.same(a) && o.Computer == a.Computer && o.Missed() && o.EndedAt != nil && o.EndedAt.After(missed) {
+				missed = *o.EndedAt
+			}
+		}
+		if until := missed.Add(a.Rests); now.Before(until) {
+			return &WaitError{Until: until.UTC(), Same: true}
+		}
+	}
 	a.Status, a.EndedAt = StatusOpen, nil
 	s.asks[a.ID] = copyAsk(a)
 	return nil
