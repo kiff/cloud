@@ -267,6 +267,22 @@ func groupOf(t Tool) string {
 	return GoesAhead
 }
 
+// OnlyLooked is whether lines say that action's calls read or search and nothing else: a tool on no line, one that lets something
+// out, or one that a line calls unclear isn't said to.
+func OnlyLooked(lines []Line, action string) bool {
+	about := 0
+	for _, l := range lines {
+		if !slices.ContainsFunc(l.Actions, func(a string) bool { return strings.EqualFold(a, action) }) {
+			continue
+		}
+		if l.Category != "read" && l.Category != "search" {
+			return false
+		}
+		about++
+	}
+	return about > 0
+}
+
 // Draw is the lines for the tools every Card covering a taf opens, read
 // together. What takes something away is told apart from any other change. A
 // category whose tools all do the same has one line, in the group the Cards
