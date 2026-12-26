@@ -133,7 +133,7 @@ type PayPage struct {
 func (s *Store) KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page PayPage) error {
 	_, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET checkout = $4, pay_audience = $5, pay_url = $6, pay_ref = $7, pay_tool = $8, agent_run = $9
 		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND checkout IS NULL`,
-		tenant, caseID, version, []byte(checkout), page.Audience, page.URL, page.Ref, page.Tool, page.Run)
+		tenant, caseID, version, []byte(checkout), page.Audience, page.URL, page.Ref, page.Tool, "")
 	return err
 }
 
