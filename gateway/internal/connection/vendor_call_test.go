@@ -7,7 +7,7 @@ import (
 
 // Invariant: where a tool's calls go is said by its relay when it's made, as one address, and never after
 // Category: authority
-// Attack: a tool connected straight to KIFF says that it goes where a reviewed call goes; a relay says it of a tool that a signed Card holds already; an address reads two ways
+// Attack: a tool connected straight to KIFF says that it goes where a reviewed call goes, or a person's own key says it of one at the relay's address; a relay says it of a tool that a signed Card holds already; an address reads two ways
 // Refused: no relay, no address; an update that says one isn't taken, and the tool stays as it was; nor is an address with an escape, a query or a step up
 func TestWhereACallGoesIsSaidOnceByItsRelay(t *testing.T) {
 	r := newRig(t, dev)
@@ -47,6 +47,19 @@ func TestWhereACallGoesIsSaidOnceByItsRelay(t *testing.T) {
 	for _, bad := range []string{"api.stripe.com/v1/%63ustomers", customers + "?x=1", "api.stripe.com/v1/../v1/customers", "API.stripe.com/v1/customers"} {
 		if status := connect("bad", relay.URL, bad); status != http.StatusBadRequest {
 			t.Errorf("%s was taken: %d", bad, status)
+		}
+	}
+	// Pointing a tool at the relay's address isn't being the relay.
+	for what, said := range map[string]any{"calls": map[string]any{"method": "POST", "address": customers}, "vendor_pins": []any{map[string]any{"path": "a", "value": "b"}},
+		"draft_fixed": map[string]any{"field": "status", "value": "draft"}, "vendor_args": true} {
+		body := map[string]any{"name": "owners", "url": relay.URL, "tool": "refund", "vendor_tool": "PostCustomers", "app": "stripe", "mode": "verify",
+			"audience": "https://planque.example/v1/relay", "idempotency_argument": "idem", what: said}
+		if status, answer := r.do(t, "owner-a", http.MethodPost, "/v1/connections", body); status != http.StatusForbidden {
+			t.Errorf("%s from a person's own key: %d %s", what, status, answer)
+		}
+		var n int
+		if err := r.store.Pool.QueryRow(t.Context(), `SELECT count(*) FROM gateway.tools WHERE name = 'owners'`).Scan(&n); err != nil || n != 0 {
+			t.Fatalf("%s: %d kept, %v", what, n, err)
 		}
 	}
 	late := map[string]any{"app": "stripe", "destructive_hint": false, "vendor_pins": []any{}, "calls": map[string]any{"method": "POST", "address": customers}}

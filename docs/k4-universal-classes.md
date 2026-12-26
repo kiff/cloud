@@ -994,7 +994,7 @@ where it goes.
 
 - **The relay says it** in `calls`, when it registers the tool: `{"method": "POST", "address": "api.example.com/v1/notes/{}"}`,
   the host and path as they're sent, `{}` for each whole part that a call fills in. An address that could be read two ways is
-  refused, and so is one in an update: what a signed Card asks about never stops asking because a row was found.
+  refused, so is one said by any key but the relay's own (`connector`), and one in an update: what a signed Card asks about never stops asking because a row was found.
 - **The row is found by that alone** (`called` in the app's table, `gateway/internal/gateway/vendor_call.go`), part for part. The
   nearest one is never taken, and an address with no row is as unknown as before, so it asks.
 - **`only_fixed`** are the arguments the row was read with. It holds only where the connection fixes each at that text, and
