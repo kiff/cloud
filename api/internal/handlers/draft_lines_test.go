@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
@@ -486,7 +487,7 @@ func TestALineOnDataLeavingSaysWhatLeaves(t *testing.T) {
 	_, said := groupsOf(t, out)
 	want := []string{"Read or navigate, results pages included: goes ahead", "Data leaving · " + cardwords.Name("mystery_tool", "") + ": asks you first"}
 	if len(said) < 3 || !slices.Equal(said[:2], want) || strings.Contains(strings.Join(said[2:], " "), "Data leaving") ||
-		said[len(said)-1] != "Anything else that changes something, sends or shares data: can't" {
+		said[len(said)-1] != "It can't send, change or share anything else." {
 		t.Errorf("said %q, want %q first, and what can't last", said, want)
 	}
 }
@@ -539,5 +540,31 @@ func TestADraftsRowIsReadWithItsOtherCards(t *testing.T) {
 				t.Errorf("%s, %s: its lines: %s", name, card["id"], lines)
 			}
 		}
+	}
+}
+
+// A taf that hands its work on never says it shares nothing: its hand-off line stands on the same card, so what it can't do is
+// "anything else", though its own lines only look.
+func TestATafThatHandsItsWorkOnCantSayItSharesNothing(t *testing.T) {
+	lines, err := cardlines.Draw([]cardlines.Tool{{Category: "read", Action: "read_mail", App: "Outlook"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := json.Marshal(lines)
+	closed := func(d agentdrafts.D) string {
+		for _, l := range categoryLinesView(d, nil, nil, words.Of(words.EN)) {
+			if l["category"] == "closed" {
+				return l["words"].(string)
+			}
+		}
+		return ""
+	}
+	alone := agentdrafts.D{Lines: raw}
+	if got := closed(alone); got != "It can't send, change or share anything." {
+		t.Errorf("a new taf that only reads: %q", got)
+	}
+	handing := agentdrafts.D{Lines: raw, HandsTo: []agentdrafts.HandsTo{{AgentID: "billing-1", Name: "Billing"}}}
+	if got := closed(handing); got != "It can't send, change or share anything else." {
+		t.Errorf("a taf that hands its work on: %q", got)
 	}
 }

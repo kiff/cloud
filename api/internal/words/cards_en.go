@@ -36,21 +36,21 @@ func init() {
 		EachCallRefused:   "Each call is refused",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "A call that asks you is refused if you don't answer within 1 minute"
+				return "If you don't answer within 1 minute, nothing is done"
 			}
-			return "A call that asks you is refused if you don't answer within " + en.Count(n) + " minutes"
+			return "If you don't answer within " + en.Count(n) + " minutes, nothing is done"
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "A call that asks you is refused if you don't answer within 1 hour"
+				return "If you don't answer within 1 hour, nothing is done"
 			}
-			return "A call that asks you is refused if you don't answer within " + en.Count(n) + " hours"
+			return "If you don't answer within " + en.Count(n) + " hours, nothing is done"
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "A call that asks you is refused if you don't answer within 1 day"
+				return "If you don't answer within 1 day, nothing is done"
 			}
-			return "A call that asks you is refused if you don't answer within " + en.Count(n) + " days"
+			return "If you don't answer within " + en.Count(n) + " days, nothing is done"
 		},
 		GroupGoesAhead:       "goes ahead",
 		GroupAsksFirst:       "asks you first",
@@ -63,9 +63,10 @@ func init() {
 		CatIdentity:          "Sign in or identity",
 		CatDataOut:           "Data leaving",
 		CatMoney:             "Money",
-		CatClosed:            "Anything else that changes something, sends or shares data",
 		LineUnclearAsks:      "If it can't tell what a step would do, it asks you first.",
 		LineUnclearCant:      "If it can't tell what a step would do, it doesn't do it.",
+		LineClosedCant:       "It can't send, change or share anything else.",
+		LineClosedCantAll:    "It can't send, change or share anything.",
 		KindYouSaidUndoable:  func(tool string) string { return "You said “" + tool + "” can be undone." },
 		KindYouSaidOnlyReads: func(tool string) string { return "You said “" + tool + "” only reads." },
 		KindYouSaidNoDelete:  func(tool string) string { return "You said “" + tool + "” only changes, it doesn't delete." },
@@ -115,8 +116,8 @@ func init() {
 		OverCalls: func(limit int64, ordinal string) string {
 			return "Over its limit of " + en.Count(limit) + " calls: this would be the " + ordinal
 		},
-		KiffStopAsks:    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
-		KiffStopRefused: "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that is refused.",
+		KiffStopAsks:    "If it ever runs far more than usual in a day, KIFF asks you first.",
+		KiffStopRefused: "If it ever runs far more than usual in a day, KIFF stops it.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			return "Over KIFF's safety ceiling of " + en.Count(limit) + " calls a day: this would be the " + ordinal
 		},

@@ -32,21 +32,21 @@ func init() {
 		EachCallRefused:   "Ogni chiamata viene rifiutata",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "Una chiamata che ti chiede viene rifiutata se non rispondi entro 1 minuto"
+				return "Se non rispondi entro 1 minuto, non si fa nulla"
 			}
-			return "Una chiamata che ti chiede viene rifiutata se non rispondi entro " + it.Count(n) + " minuti"
+			return "Se non rispondi entro " + it.Count(n) + " minuti, non si fa nulla"
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "Una chiamata che ti chiede viene rifiutata se non rispondi entro 1 ora"
+				return "Se non rispondi entro 1 ora, non si fa nulla"
 			}
-			return "Una chiamata che ti chiede viene rifiutata se non rispondi entro " + it.Count(n) + " ore"
+			return "Se non rispondi entro " + it.Count(n) + " ore, non si fa nulla"
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "Una chiamata che ti chiede viene rifiutata se non rispondi entro 1 giorno"
+				return "Se non rispondi entro 1 giorno, non si fa nulla"
 			}
-			return "Una chiamata che ti chiede viene rifiutata se non rispondi entro " + it.Count(n) + " giorni"
+			return "Se non rispondi entro " + it.Count(n) + " giorni, non si fa nulla"
 		},
 		GroupGoesAhead:       "procede senza chiedere",
 		GroupAsksFirst:       "ti chiede prima",
@@ -59,9 +59,10 @@ func init() {
 		CatIdentity:          "Accesso o identità",
 		CatDataOut:           "Dati in uscita",
 		CatMoney:             "Denaro",
-		CatClosed:            "Tutto il resto che modifica qualcosa, invia o condivide dati",
 		LineUnclearAsks:      "Se non sa dire cosa farebbe un passaggio, ti chiede prima.",
 		LineUnclearCant:      "Se non sa dire cosa farebbe un passaggio, non lo fa.",
+		LineClosedCant:       "Non può inviare, modificare né condividere nient'altro.",
+		LineClosedCantAll:    "Non può inviare, modificare né condividere nulla.",
 		KindYouSaidUndoable:  func(tool string) string { return "Hai detto che «" + tool + "» si può annullare." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Hai detto che «" + tool + "» legge soltanto." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Hai detto che «" + tool + "» modifica soltanto, non elimina." },
@@ -92,8 +93,8 @@ func init() {
 		OverCalls: func(limit int64, ordinal string) string {
 			return "Oltre il suo limite di " + it.Count(limit) + " chiamate: questa sarebbe la " + ordinal
 		},
-		KiffStopAsks:    "KIFF ha anche un proprio limite di sicurezza: se questo viene eseguito moltissime volte in un giorno, ogni chiamata successiva ti chiede prima.",
-		KiffStopRefused: "KIFF ha anche un proprio limite di sicurezza: se questo viene eseguito moltissime volte in un giorno, ogni chiamata successiva viene rifiutata.",
+		KiffStopAsks:    "Se un giorno viene eseguito molto più del solito, KIFF ti chiede prima.",
+		KiffStopRefused: "Se un giorno viene eseguito molto più del solito, KIFF lo ferma.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			return "Oltre il tetto di sicurezza di KIFF (" + it.Count(limit) + " chiamate al giorno): questa sarebbe la " + ordinal
 		},

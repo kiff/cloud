@@ -32,21 +32,21 @@ func init() {
 		EachCallRefused:   "Jeder Aufruf wird abgelehnt",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 1 Minute antwortest"
+				return "Wenn du nicht innerhalb von 1 Minute antwortest, passiert nichts"
 			}
-			return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von " + de.Count(n) + " Minuten antwortest"
+			return "Wenn du nicht innerhalb von " + de.Count(n) + " Minuten antwortest, passiert nichts"
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 1 Stunde antwortest"
+				return "Wenn du nicht innerhalb von 1 Stunde antwortest, passiert nichts"
 			}
-			return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von " + de.Count(n) + " Stunden antwortest"
+			return "Wenn du nicht innerhalb von " + de.Count(n) + " Stunden antwortest, passiert nichts"
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 1 Tag antwortest"
+				return "Wenn du nicht innerhalb von 1 Tag antwortest, passiert nichts"
 			}
-			return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von " + de.Count(n) + " Tagen antwortest"
+			return "Wenn du nicht innerhalb von " + de.Count(n) + " Tagen antwortest, passiert nichts"
 		},
 		GroupGoesAhead:       "läuft ohne Rückfrage",
 		GroupAsksFirst:       "fragt dich zuerst",
@@ -59,9 +59,10 @@ func init() {
 		CatIdentity:          "Anmeldung oder Identität",
 		CatDataOut:           "Weitergabe von Daten",
 		CatMoney:             "Geld",
-		CatClosed:            "Alles andere, was etwas ändert, sendet oder Daten weitergibt",
 		LineUnclearAsks:      "Wenn er nicht erkennen kann, was ein Schritt bewirken würde, fragt er dich zuerst.",
 		LineUnclearCant:      "Wenn er nicht erkennen kann, was ein Schritt bewirken würde, tut er ihn nicht.",
+		LineClosedCant:       "Sonst kann er nichts senden, ändern oder teilen.",
+		LineClosedCantAll:    "Er kann nichts senden, ändern oder teilen.",
 		KindYouSaidUndoable:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ lässt sich rückgängig machen." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Du hast gesagt, „" + tool + "“ liest nur." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ ändert nur und löscht nicht." },
@@ -92,8 +93,8 @@ func init() {
 		OverCalls: func(limit int64, ordinal string) string {
 			return "Über dem Limit von " + de.Count(limit) + " Aufrufen: das wäre der " + ordinal
 		},
-		KiffStopAsks:    "KIFF hat zusätzlich eine eigene Sicherheitsgrenze: Läuft das an einem Tag sehr oft, wirst du danach bei jedem Aufruf zuerst gefragt.",
-		KiffStopRefused: "KIFF hat zusätzlich eine eigene Sicherheitsgrenze: Läuft das an einem Tag sehr oft, wird danach jeder Aufruf abgelehnt.",
+		KiffStopAsks:    "Läuft es an einem Tag einmal weit öfter als sonst, fragt KIFF dich zuerst.",
+		KiffStopRefused: "Läuft es an einem Tag einmal weit öfter als sonst, stoppt KIFF es.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			return "Über KIFFs Sicherheitsobergrenze von " + de.Count(limit) + " Aufrufen pro Tag: das wäre der " + ordinal
 		},

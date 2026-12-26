@@ -242,7 +242,13 @@ where one app's own tools differ, each tool has its line. A `data_out`
 line is about the few calls of a tool that would let something or
 somebody out, and names their app alone, since the tool has a line of its
 own. Where they're refused there's none: the last line, `closed`, says that
-of everything not listed. A tool with no other calls is always named. KIFF draws
+of everything not listed. A tool with no other calls is always named. A line that stands under Details on the card
+before a yes has `folded` `true`: only the step KIFF can't tell where it
+isn't done; a line on money, a change, a send, a share or what's closed
+never has it. An app that doesn't know `folded` shows the line, so no line
+is ever hidden by an app that's older than the field. The `closed` line
+says "anything" only for a new taf whose every line reads or searches and
+that hands nothing on, and "anything else" everywhere else. KIFF draws
 each category the Cards open in the one group they make true, from the
 class it enforces for each tool and its own gate, read beside the
 agent's other Cards and the Cards in force, so no line says more or less

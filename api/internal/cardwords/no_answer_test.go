@@ -25,17 +25,17 @@ func TestACardThatAsksSaysAWaitTheOwnerChose(t *testing.T) {
 		d    time.Duration
 		want string
 	}{
-		{mandate.OnExceedOwner, time.Hour, "A call that asks you is refused if you don't answer within 1 hour"},
-		{mandate.OnExceedOwner, 3 * time.Hour, "A call that asks you is refused if you don't answer within 3 hours"},
-		{mandate.OnExceedOwner, 90 * time.Minute, "A call that asks you is refused if you don't answer within 90 minutes"},
-		{mandate.OnExceedOwner, time.Minute, "A call that asks you is refused if you don't answer within 1 minute"},
-		{mandate.OnExceedOwner, 150 * time.Second, "A call that asks you is refused if you don't answer within 2 minutes"},
-		{mandate.OnExceedOwner, 24 * time.Hour, "A call that asks you is refused if you don't answer within 1 day"},
-		{mandate.OnExceedOwner, mandate.MaxHoldExpiry, "A call that asks you is refused if you don't answer within 7 days"},
+		{mandate.OnExceedOwner, time.Hour, "If you don't answer within 1 hour, nothing is done"},
+		{mandate.OnExceedOwner, 3 * time.Hour, "If you don't answer within 3 hours, nothing is done"},
+		{mandate.OnExceedOwner, 90 * time.Minute, "If you don't answer within 90 minutes, nothing is done"},
+		{mandate.OnExceedOwner, time.Minute, "If you don't answer within 1 minute, nothing is done"},
+		{mandate.OnExceedOwner, 150 * time.Second, "If you don't answer within 2 minutes, nothing is done"},
+		{mandate.OnExceedOwner, 24 * time.Hour, "If you don't answer within 1 day, nothing is done"},
+		{mandate.OnExceedOwner, mandate.MaxHoldExpiry, "If you don't answer within 7 days, nothing is done"},
 		// One that names none was signed under ten minutes, and says so; KIFF's
 		// default for a new Card is said too: the owner always knows the wait.
-		{mandate.OnExceedOwner, 0, "A call that asks you is refused if you don't answer within 10 minutes"},
-		{mandate.OnExceedOwner, mandate.DefaultHoldExpiry, "A call that asks you is refused if you don't answer within 1 day"},
+		{mandate.OnExceedOwner, 0, "If you don't answer within 10 minutes, nothing is done"},
+		{mandate.OnExceedOwner, mandate.DefaultHoldExpiry, "If you don't answer within 1 day, nothing is done"},
 		{"refuse", time.Hour, ""},
 	} {
 		lines, err := Lines(card(c.on, c.d), nil, en)
@@ -63,13 +63,13 @@ func TestTheWaitInEveryLanguage(t *testing.T) {
 		d    time.Duration
 		want string
 	}{
-		{words.FR, 2 * time.Hour, "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de 2 heures"},
-		{words.DE, 24 * time.Hour, "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 1 Tag antwortest"},
-		{words.PL, 5 * time.Hour, "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu 5 godzin"},
-		{"cs", 3 * time.Hour, "Volání, které se vás zeptá, je odmítnuto, pokud neodpovíte do 3 hodin"},
-		{"lt", 2 * time.Hour, "Iškvietimas, kuris klausia jūsų, atmetamas, jei neatsakote per 2 valandas"},
-		{"lt", 12 * time.Hour, "Iškvietimas, kuris klausia jūsų, atmetamas, jei neatsakote per 12 valandų"},
-		{"ja", 30 * time.Minute, "確認を求める呼び出しは、30 分以内に回答がないと拒否されます"},
+		{words.FR, 2 * time.Hour, "Sans réponse de votre part sous 2 heures, rien n'est fait"},
+		{words.DE, 24 * time.Hour, "Wenn du nicht innerhalb von 1 Tag antwortest, passiert nichts"},
+		{words.PL, 5 * time.Hour, "Jeśli nie odpowiesz w ciągu 5 godzin, nic się nie dzieje"},
+		{"cs", 3 * time.Hour, "Pokud neodpovíte do 3 hodin, nic se neprovede"},
+		{"lt", 2 * time.Hour, "Jei neatsakote per 2 valandas, nieko nedaroma"},
+		{"lt", 12 * time.Hour, "Jei neatsakote per 12 valandų, nieko nedaroma"},
+		{"ja", 30 * time.Minute, "30 分以内に回答がないと、何も実行されません"},
 	} {
 		w := words.Of(c.lang)
 		lines, err := Lines(Card{OnExceed: mandate.OnExceedOwner, HoldFor: c.d, Grants: []Grant{{Action: "refund_payment"}}}, nil, w)
@@ -105,7 +105,7 @@ func TestTheWaitInBrazil(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := lines[len(lines)-1], "Uma chamada que pergunta a você é recusada se você não responder em 2 horas"; got != want {
+	if got, want := lines[len(lines)-1], "Se você não responder em 2 horas, nada é feito"; got != want {
 		t.Errorf("pt-BR: %q, want %q", got, want)
 	}
 }

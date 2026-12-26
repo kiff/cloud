@@ -32,22 +32,34 @@ func init() {
 		AccessCallRefused: "Wywołanie, które dałoby komuś dostęp, jest odrzucane",
 		EachCallRefused:   "Każde wywołanie jest odrzucane",
 		NoAnswerMinutes: func(n int64) string {
-			if n == 1 {
-				return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu 1 minuty"
+			unit := "minut"
+			if n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14) {
+				unit = "minut"
 			}
-			return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu " + pl.Count(n) + " minut"
+			if n == 1 {
+				return "Jeśli nie odpowiesz w ciągu 1 minuty, nic się nie dzieje"
+			}
+			return "Jeśli nie odpowiesz w ciągu " + pl.Count(n) + " " + unit + ", nic się nie dzieje"
 		},
 		NoAnswerHours: func(n int64) string {
-			if n == 1 {
-				return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu 1 godziny"
+			unit := "godzin"
+			if n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14) {
+				unit = "godzin"
 			}
-			return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu " + pl.Count(n) + " godzin"
+			if n == 1 {
+				return "Jeśli nie odpowiesz w ciągu 1 godziny, nic się nie dzieje"
+			}
+			return "Jeśli nie odpowiesz w ciągu " + pl.Count(n) + " " + unit + ", nic się nie dzieje"
 		},
 		NoAnswerDays: func(n int64) string {
-			if n == 1 {
-				return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu 1 dnia"
+			unit := "dni"
+			if n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14) {
+				unit = "dni"
 			}
-			return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu " + pl.Count(n) + " dni"
+			if n == 1 {
+				return "Jeśli nie odpowiesz w ciągu 1 dnia, nic się nie dzieje"
+			}
+			return "Jeśli nie odpowiesz w ciągu " + pl.Count(n) + " " + unit + ", nic się nie dzieje"
 		},
 		GroupGoesAhead:       "działa bez pytania",
 		GroupAsksFirst:       "najpierw pyta Ciebie",
@@ -60,9 +72,10 @@ func init() {
 		CatIdentity:          "Logowanie lub tożsamość",
 		CatDataOut:           "Dane wychodzące na zewnątrz",
 		CatMoney:             "Pieniądze",
-		CatClosed:            "Wszystko inne, co coś zmienia, wysyła lub udostępnia dane",
 		LineUnclearAsks:      "Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, najpierw pyta Ciebie.",
 		LineUnclearCant:      "Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, nie robi go.",
+		LineClosedCant:       "Nie może wysłać, zmienić ani udostępnić niczego więcej.",
+		LineClosedCantAll:    "Nie może niczego wysłać, zmienić ani udostępnić.",
 		KindYouSaidUndoable:  func(tool string) string { return "Według Ciebie „" + tool + "” da się cofnąć." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Według Ciebie „" + tool + "” tylko odczytuje." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Według Ciebie „" + tool + "” tylko zmienia, nie usuwa." },
@@ -92,8 +105,8 @@ func init() {
 			}
 			return "Ponad limit " + pl.Count(limit) + " " + of + ": to byłoby " + ordinal + " wywołanie"
 		},
-		KiffStopAsks:    "KIFF ma też własny limit bezpieczeństwa: jeśli to zadziała bardzo wiele razy w ciągu jednego dnia, każde kolejne wywołanie wymaga najpierw Twojej zgody.",
-		KiffStopRefused: "KIFF ma też własny limit bezpieczeństwa: jeśli to zadziała bardzo wiele razy w ciągu jednego dnia, każde kolejne wywołanie jest odrzucane.",
+		KiffStopAsks:    "Jeśli któregoś dnia uruchomi się znacznie częściej niż zwykle, KIFF najpierw Cię zapyta.",
+		KiffStopRefused: "Jeśli któregoś dnia uruchomi się znacznie częściej niż zwykle, KIFF go zatrzyma.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			of := "wywołań"
 			if limit == 1 {

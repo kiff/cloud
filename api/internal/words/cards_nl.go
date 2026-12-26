@@ -32,21 +32,21 @@ func init() {
 		EachCallRefused:   "Elke aanroep wordt geweigerd",
 		NoAnswerMinutes: func(n int64) string {
 			if n == 1 {
-				return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen 1 minuut antwoordt"
+				return "Als je niet binnen 1 minuut antwoordt, gebeurt er niets"
 			}
-			return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen " + nl.Count(n) + " minuten antwoordt"
+			return "Als je niet binnen " + nl.Count(n) + " minuten antwoordt, gebeurt er niets"
 		},
 		NoAnswerHours: func(n int64) string {
 			if n == 1 {
-				return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen 1 uur antwoordt"
+				return "Als je niet binnen 1 uur antwoordt, gebeurt er niets"
 			}
-			return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen " + nl.Count(n) + " uur antwoordt"
+			return "Als je niet binnen " + nl.Count(n) + " uur antwoordt, gebeurt er niets"
 		},
 		NoAnswerDays: func(n int64) string {
 			if n == 1 {
-				return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen 1 dag antwoordt"
+				return "Als je niet binnen 1 dag antwoordt, gebeurt er niets"
 			}
-			return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen " + nl.Count(n) + " dagen antwoordt"
+			return "Als je niet binnen " + nl.Count(n) + " dagen antwoordt, gebeurt er niets"
 		},
 		GroupGoesAhead:       "gaat door zonder te vragen",
 		GroupAsksFirst:       "vraagt het je eerst",
@@ -59,9 +59,10 @@ func init() {
 		CatIdentity:          "Inloggen of identiteit",
 		CatDataOut:           "Gegevens die naar buiten gaan",
 		CatMoney:             "Geld",
-		CatClosed:            "Al het andere dat iets wijzigt, verzendt of gegevens deelt",
 		LineUnclearAsks:      "Als het niet kan zien wat een stap zou doen, vraagt het je eerst.",
 		LineUnclearCant:      "Als het niet kan zien wat een stap zou doen, doet het die niet.",
+		LineClosedCant:       "Verder kan het niets versturen, wijzigen of delen.",
+		LineClosedCantAll:    "Het kan niets versturen, wijzigen of delen.",
 		KindYouSaidUndoable:  func(tool string) string { return "Je zei dat “" + tool + "” ongedaan kan worden gemaakt." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Je zei dat “" + tool + "” alleen leest." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Je zei dat “" + tool + "” alleen wijzigt en niets verwijdert." },
@@ -92,8 +93,8 @@ func init() {
 		OverCalls: func(limit int64, ordinal string) string {
 			return "Boven de limiet van " + nl.Count(limit) + " aanroepen: dit zou de " + ordinal + " zijn"
 		},
-		KiffStopAsks:    "KIFF heeft ook een eigen veiligheidsgrens: als dit op één dag heel vaak draait, vraagt elke volgende aanroep je eerst.",
-		KiffStopRefused: "KIFF heeft ook een eigen veiligheidsgrens: als dit op één dag heel vaak draait, wordt elke volgende aanroep geweigerd.",
+		KiffStopAsks:    "Als het op een dag veel vaker draait dan normaal, vraagt KIFF het je eerst.",
+		KiffStopRefused: "Als het op een dag veel vaker draait dan normaal, stopt KIFF het.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			return "Boven het veiligheidsplafond van KIFF (" + nl.Count(limit) + " aanroepen per dag): dit zou de " + ordinal + " zijn"
 		},
