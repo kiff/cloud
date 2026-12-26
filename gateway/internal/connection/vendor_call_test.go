@@ -38,7 +38,7 @@ func TestWhereACallGoesIsSaidOnceByItsRelay(t *testing.T) {
 	for name, c := range map[string]struct {
 		url, address, class string
 		said                bool
-	}{"said": {relay.URL, customers, "write", true}, "unsaid": {relay.URL, "", "irreversible", false}, "direct": {direct.URL, customers, "irreversible", false}} {
+	}{"said": {relay.URL, customers, "write", true}, "unsaid": {relay.URL, "", "irreversible", false}, "direct": {direct.URL, customers, "money", false}} {
 		if status := connect(name, c.url, c.address); status != http.StatusCreated {
 			t.Fatalf("connect %s: %d", name, status)
 		}
