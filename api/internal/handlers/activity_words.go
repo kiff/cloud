@@ -121,6 +121,9 @@ func callExecuted(row *proposals.CallRow, w *words.Words) (kind, detail string) 
 			}
 			return "not_done", w.ConnectionRefused(w.ConnectionWhy[o.Code])
 		}
+		if o := row.ToolOutcome; o.Counted != nil && !*o.Counted {
+			return "not_done", w.AppRefusedNothingDone(strings.TrimRight(why, ".。।։۔ ")) // a sentence goes on after it
+		}
 		switch {
 		case row.ReadOnly || row.Amount == nil:
 			return "not_done", w.AppRefusedCounts(why)

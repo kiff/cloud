@@ -93,10 +93,10 @@ func (h *MandatesHandler) registerAgentDrafts(mux *http.ServeMux) {
 	if h.drafts == nil {
 		return
 	}
-	mux.HandleFunc("POST /v1/me/agent-drafts", h.createDraft)
+	mux.HandleFunc("POST /v1/me/agent-drafts", h.sayingWhy(h.createDraft))
 	mux.HandleFunc("POST /v1/me/agent-drafts/restore", h.restoreDraft)
-	mux.HandleFunc("POST /v1/me/agent-drafts/preview", h.previewDraft)
-	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/redraft", h.redraftDraft)
+	mux.HandleFunc("POST /v1/me/agent-drafts/preview", h.sayingWhy(h.previewDraft))
+	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/redraft", h.sayingWhy(h.redraftDraft))
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/complete", h.completeDraft)
 	mux.HandleFunc("GET /v1/me/agent-drafts", h.waitingDrafts)
 	mux.HandleFunc("GET /v1/me/agent-drafts/{id}", h.getDraft)

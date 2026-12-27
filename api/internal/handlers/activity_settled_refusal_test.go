@@ -50,3 +50,32 @@ func TestASettledRefusalDoesntSayThatItCounts(t *testing.T) {
 		t.Errorf("with no why: %q", got)
 	}
 }
+
+// Invariant: the same of an app's own refusal, for money and for anything else, with the app's reason once
+// Category: disclosure
+func TestAnAppsSettledRefusalDoesntSayThatItCounts(t *testing.T) {
+	no := false
+	sent := func(counted *bool) proposals.CallRow {
+		return proposals.CallRow{DecisionRow: proposals.DecisionRow{ProposalID: "p", Outcome: "allowed",
+			ToolOutcome: &tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, Message: "Card declined.", Counted: counted}}}
+	}
+	langs := []string{"en", "de", "es", "fr", "it", "nl", "pl", "pt"}
+	for l := range words.EmailMore {
+		langs = append(langs, l)
+	}
+	for _, lang := range langs {
+		w := wordsIn(lang)
+		settled, open := sent(&no), sent(nil)
+		withCallWords(&settled, w)
+		withCallWords(&open, w)
+		if settled.Detail != w.AppRefusedNothingDone("Card declined") || !strings.Contains(settled.Detail, "Card declined") || strings.Contains(settled.Detail, "Card declined..") {
+			t.Errorf("%s, settled: %q", lang, settled.Detail)
+		}
+		if open.Detail == settled.Detail {
+			t.Errorf("%s, not settled: %q", lang, open.Detail)
+		}
+	}
+	if got := wordsIn("en").AppRefusedNothingDone(""); got != "The app refused it. Nothing was done, and it doesn't count toward today's limits." {
+		t.Errorf("with no why: %q", got)
+	}
+}

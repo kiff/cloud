@@ -30,6 +30,9 @@ func init() {
 		ConnectionRefusedNothingDone: func(w string) string {
 			return "Non envoyé : la connexion l'a refusé avant l'envoi" + why(w) + ". Rien n'a été fait, et il ne compte pas dans les limites du jour."
 		},
+		AppRefusedNothingDone: func(w string) string {
+			return "L'app l'a refusé" + why(w) + ". Rien n'a été fait, et il ne compte pas dans les limites du jour."
+		},
 		AppRefusedCounts: func(w string) string {
 			return "L'app l'a refusé, et il compte encore dans les limites du jour" + why(w)
 		},
