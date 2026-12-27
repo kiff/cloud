@@ -252,6 +252,10 @@ UPDATE cloud_meta.mandate_draws d
   FROM cloud_meta.mandates m
  WHERE d.subject = '' AND m.tenant_id = d.tenant_id AND m.id = d.mandate_id
    AND m.subject IS NOT NULL;
+
+-- What an agent's calls have counted since a time, on whichever Card: what a new total of its begins with (postgres_carried.go).
+CREATE INDEX IF NOT EXISTS mandate_draws_subject_idx
+    ON cloud_meta.mandate_draws (tenant_id, subject, drawn_at DESC);
 ALTER TABLE cloud_meta.mandate_exception_entries
     ADD COLUMN IF NOT EXISTS subject TEXT NOT NULL DEFAULT '';
 UPDATE cloud_meta.mandate_exception_entries e

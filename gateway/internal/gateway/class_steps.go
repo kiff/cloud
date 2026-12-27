@@ -423,7 +423,7 @@ func (t Tool) pageStep(args map[string]any) string {
 		action, _ := form["action"].(string)
 		switch to, ok := siteOf(action); {
 		case st["scroll"] != nil:
-		case st["fill"] != nil && typed == 0 && sent == 0:
+		case st["fill"] != nil && sent == 0:
 			typed++
 		case form[formSearch] == true && ok && to == site && typed == 1 && sent == 0:
 			sent++

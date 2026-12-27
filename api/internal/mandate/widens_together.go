@@ -551,11 +551,18 @@ func (t together) countsMore(b Aggregate, m *Mandate, over []string) bool {
 	})
 }
 
-// counted says whether t's Cards have counted already, towards b on m, all that a counted: a total is kept by its Card and by what it
-// counts, so on another Card it begins anew, and a day would be had twice. So would it in another place's day.
-func (t together) counted(m *Mandate, b, a Aggregate, over []string) bool {
+// counted says whether b, on m, begins with all that a, on was, had counted. A total does, on whichever Card it lands (carried), but
+// for one for each item, which is kept by its Card and by what it counts: on another it begins anew, and a day would be had twice.
+// So would it in another place's day.
+func (t together) counted(was, m *Mandate, b, a Aggregate, over []string) bool {
+	if a.Window == WindowCalendarDay && !strings.EqualFold(cmp.Or(was.Location, "UTC"), cmp.Or(m.Location, "UTC")) {
+		return false
+	}
+	if a.Quantity.Per == "" {
+		return true
+	}
 	at := slices.IndexFunc(t.cards, func(c Mandate) bool { return c.ID == m.ID })
-	if at < 0 || a.Window == WindowCalendarDay && !strings.EqualFold(cmp.Or(t.cards[at].Location, "UTC"), cmp.Or(m.Location, "UTC")) {
+	if at < 0 {
 		return false
 	}
 	return slices.ContainsFunc(t.cards[at].Aggregates, func(x Aggregate) bool {
@@ -615,7 +622,7 @@ func (t together) held(before together, was *Mandate, a Aggregate, add func(Wide
 				switch {
 				case !binds(was, m):
 					softer = true
-				case !before.counted(m, *b, a, over):
+				case !before.counted(was, m, *b, a, over):
 					again = b
 				default:
 					return

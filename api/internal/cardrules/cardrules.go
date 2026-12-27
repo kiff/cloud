@@ -2,8 +2,9 @@
 // figures. What a Card needs beyond them (the openings, which tools share one) is KIFF's, and is written here alone.
 //
 // Each limit is a Card of its own, under an id it keeps for as long as the agent has it. A limit then changes without
-// touching another, and what was already counted stays counted: usage is kept by the Card's id and what it counts, so
-// the same limit under a new id would start again from zero.
+// touching another, and what was already counted stays counted: a Card is written with what its tools have had already
+// (mandate.Beginning), whichever id its limit lands on. Only a limit for each item can't be carried so, since each Card
+// keeps its items under a mark of its own.
 package cardrules
 
 import (
@@ -303,8 +304,8 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 		}
 	}
 	// A Card written before with several limits keeps them. It has one answer past them all and counts each total over all
-	// its tools: those of its first total, whose count is the Card's. A figure for each call counts nothing, so where either
-	// is another it goes to a Card of its own.
+	// its tools: those of its first total. A limit that takes another answer, or counts others, goes to a Card of its own, and
+	// what it counted goes with it, but for a total for each item. A figure for each call counts nothing, so it goes too.
 	totals := map[string]*placed{}
 	for _, p := range all {
 		if p.id == "" || p.l.Window == Each {
@@ -313,6 +314,12 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 		had := totals[p.id]
 		if had == nil {
 			totals[p.id] = p
+			continue
+		}
+		if p.l.Per == "" {
+			if had.l.Past != p.l.Past || !slices.Equal(had.l.tools, p.l.tools) {
+				p.id = ""
+			}
 			continue
 		}
 		refuse := func(field, why string, can ...string) {
@@ -901,12 +908,12 @@ func spelled(d time.Duration) string {
 const maxMost = 1<<53 - 1
 
 // BackID is the id under which agent has the terms of a Card that has ended, card at revision, again: one no Card of the account ever
-// had (taken), so nothing counted on that Card, and no yes to it, counts for this one.
+// had (taken), so no yes to that Card counts for this one. What its calls had counted does, inside the window (mandate.Beginning).
 func BackID(agent, card string, revision int64, taken func(id string) bool) string {
 	return newID(From{Agent: agent, Taken: taken}, map[string]bool{}, "back", card, strconv.FormatInt(revision, 10))
 }
 
-// newID is an id no Card of the account ever had: a limit taken away and agreed again later counts from then.
+// newID is an id no Card of the account ever had.
 func newID(f From, used map[string]bool, slot ...string) string {
 	sum := sha256.Sum256([]byte(strings.Join(append([]string{f.Agent}, slot...), "\x00")))
 	for n := 1; ; n++ {

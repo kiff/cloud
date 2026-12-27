@@ -88,8 +88,7 @@ func key(parts ...string) string { return strings.Join(parts, "\x00") }
 func (s *MemoryStore) Issue(_ context.Context, m Mandate, by string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.issueLocked(m, by)
-	return nil
+	return s.issueCarrying([]Mandate{m}, by, s.now())
 }
 
 // IssueChange issues m only if the Card is still at revision expect and,
@@ -112,7 +111,9 @@ func (s *MemoryStore) IssueChange(_ context.Context, m Mandate, by string, expec
 		}
 		m.RevokedAt = cur.RevokedAt
 	}
-	s.issueLocked(m, by)
+	if err := s.issueCarrying([]Mandate{m}, by, at); err != nil {
+		return err
+	}
 	for _, c := range covers {
 		s.closeUnitLocked(m.TenantID, c.Subject, c.Unit, by, ReasonUnitCovered(c.Action, c.Unit), at)
 	}
@@ -151,8 +152,8 @@ func (s *MemoryStore) issueAll(tenant string, ms []Mandate, by string, expect ma
 			return ErrNotFound
 		}
 	}
-	for _, m := range ms {
-		s.issueLocked(m, by)
+	if err := s.issueCarrying(ms, by, at); err != nil {
+		return err
 	}
 	for _, id := range retire {
 		m := s.mandates[key(tenant, id)]

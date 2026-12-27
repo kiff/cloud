@@ -118,9 +118,15 @@ for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
   counted, and a Card no rule needs ends with the yes (`retires`).
 - **What the person said themselves stays:** what they signed that a tool
   does, and the room they gave a total. A Card written before with several
-  limits of one tool is changed where it is. Two of its totals can't take two
-  answers, since one of them would count from zero again: that's refused, by
-  name.
+  limits of one tool is changed where it is, and a total of it that takes
+  another answer goes to a Card of its own.
+- **What was counted already stays counted.** A total begins with the calls
+  its tools have had inside its window, also where a change counts tools
+  together, takes them apart, or goes back to an older version. Its line has
+  another under it: "Already counted: 6 of 3, so the next call is refused".
+  A call whose amount KIFF doesn't know isn't in a sum, and the line says so.
+  A limit for each item can't take its count to another Card, so a change
+  that would need it is refused, by name.
 - **A Card of the platform's own tools stands,** as the one an email door
   sends by. The person signs it on its own, so no rule is about it, and
   `holds` doesn't list it.

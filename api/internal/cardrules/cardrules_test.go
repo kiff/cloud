@@ -377,8 +377,21 @@ func TestACardWithTwoLimitsIsChangedWhereItStands(t *testing.T) {
 		Aggregates: []mandate.Aggregate{{Quantity: sum, Limit: 200, Window: mandate.WindowCalendarDay}, {Quantity: sum, Limit: 900, Window: mandate.WindowRollingWeek}}})
 	f.Before = held
 	w, problems := write(f, Rule{Tool: "pay", EachCall: Runs, Limits: []Limit{over("calendar_day", 200, PastAsks), over("rolling_7d", 900, PastRefused)}})
+	if want := []string{"new refuse rolling_7d 900", "old owner calendar_day 200"}; len(problems) != 0 || !slices.Equal(said(w), want) {
+		t.Errorf("two totals, two answers: %v %+v, want %v", said(w), problems, want)
+	}
+
+	// A total for each item can't take its count to another Card, so the same change of one is refused, by name.
+	perItem := over("rolling_7d", 900, PastRefused)
+	perItem.Per = "customer"
+	ofEach := sum
+	ofEach.Per = "customer"
+	held, _ = HeldBy(mandate.Mandate{ID: "old", OnExceed: mandate.OnExceedRefuse, Grants: []mandate.Grant{{Action: "pay"}},
+		Aggregates: []mandate.Aggregate{{Quantity: sum, Limit: 200, Window: mandate.WindowCalendarDay}, {Quantity: ofEach, Limit: 900, Window: mandate.WindowRollingWeek}}})
+	f.Before = held
+	w, problems = write(f, Rule{Tool: "pay", EachCall: Runs, Limits: []Limit{over("calendar_day", 200, PastAsks), perItem}})
 	if len(w.Cards) != 0 || len(problems) != 1 || problems[0].Field != "limits[1].past" || !slices.Equal(problems[0].Can, []string{PastAsks}) {
-		t.Errorf("two totals, two answers: %d Cards, %+v", len(w.Cards), problems)
+		t.Errorf("a total for each item, another answer: %d Cards, %+v", len(w.Cards), problems)
 	}
 }
 

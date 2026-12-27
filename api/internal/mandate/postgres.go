@@ -306,7 +306,11 @@ func (s *PostgresStore) issueAll(ctx context.Context, tenantID string, ms []Mand
 		}
 		ids[i] = m.ID
 	}
-	if err := lockCards(ctx, tx, tenantID, append(slices.Clone(ids), retire...)); err != nil {
+	holders, theirs, err := holdersCards(ctx, tx, tenantID, ms)
+	if err != nil {
+		return fmt.Errorf("issue mandate: %w", err)
+	}
+	if err := lockCards(ctx, tx, tenantID, slices.Concat(ids, retire, theirs)); err != nil {
 		return fmt.Errorf("issue mandate: %w", err)
 	}
 	// Read under the locks: nothing revises these Cards between this check
@@ -349,10 +353,21 @@ func (s *PostgresStore) issueAll(ctx context.Context, tenantID string, ms []Mand
 			}
 		}
 	}
+	counted := at
+	if counted.IsZero() {
+		counted = time.Now()
+	}
+	was, lines, err := countedBy(ctx, tx, tenantID, ms, holders, counted)
+	if err != nil {
+		return fmt.Errorf("issue mandate: %w", err)
+	}
 	for _, m := range ms {
 		if err := s.issueTx(ctx, tx, m, by); err != nil {
 			return err
 		}
+	}
+	if err := carry(ctx, tx, tenantID, ids, was, lines, counted); err != nil {
+		return fmt.Errorf("issue mandate: %w", err)
 	}
 	// Retired with them, as Revoke does: the earlier instant kept, and the
 	// Card's open exceptions withdrawn.
