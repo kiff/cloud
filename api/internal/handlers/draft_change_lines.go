@@ -322,8 +322,9 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 		if wide.figure() && slices.ContainsFunc(wide.tools(), func(t string) bool { return figures[t] }) || wide.purchaseFigure() && buying[strings.ToLower(wide.Tool)] {
 			continue
 		}
-		if wide.Format == moreThanShownFormat {
-			continue // its amount is in the smallest unit; the Card's own line says it as money
+		if _, term, ok := strings.Cut(wide.Words, w.LabelSep); ok && wide.Format == moreThanShownFormat &&
+			slices.ContainsFunc(moved, func(l map[string]any) bool { return strings.HasSuffix(l["words"].(string), " → "+term) }) {
+			continue
 		}
 		on := cmp.Or(wide.Group, cardlines.GoesAhead) // of the whole Card where it names no tool
 		if wide.Group == "" && wide.Tool != "" {
@@ -444,28 +445,29 @@ func figureInWords(c cardwords.Card, f cardFigure, alike map[string]bool, w *wor
 	return ""
 }
 
+// termsOn are the terms of p that rest on the limit that none takes away.
+func termsOn(p cardwords.Purchase, none func(p *cardwords.Purchase), w *words.Words) ([]string, error) {
+	terms, err := cardwords.PurchaseTerms(p, w)
+	if err != nil {
+		return nil, err
+	}
+	none(&p)
+	rest, err := cardwords.PurchaseTerms(p, w)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, t := range terms {
+		if !slices.ContainsFunc(rest, func(o cardwords.Term) bool { return o.Words == t.Words }) {
+			out = append(out, t.Words)
+		}
+	}
+	return out, nil
+}
+
 // purchaseGone are the limits of was, a purchase's, that is has none of, as was's own terms say them, and those that is has another
 // figure of, as each says its own.
 func purchaseGone(was, is *cardwords.Purchase, w *words.Words) (gone, moved []string, err error) {
-	// of are the terms of p that rest on the limit that none takes away.
-	of := func(p cardwords.Purchase, none func(p *cardwords.Purchase)) ([]string, error) {
-		terms, err := cardwords.PurchaseTerms(p, w)
-		if err != nil {
-			return nil, err
-		}
-		none(&p)
-		rest, err := cardwords.PurchaseTerms(p, w)
-		if err != nil {
-			return nil, err
-		}
-		var out []string
-		for _, t := range terms {
-			if !slices.ContainsFunc(rest, func(o cardwords.Term) bool { return o.Words == t.Words }) {
-				out = append(out, t.Words)
-			}
-		}
-		return out, nil
-	}
 	for _, l := range []struct {
 		value func(p *cardwords.Purchase) any
 		none  func(p *cardwords.Purchase)
@@ -485,7 +487,7 @@ func purchaseGone(was, is *cardwords.Purchase, w *words.Words) (gone, moved []st
 		if l.value(was) == empty || l.value(is) == l.value(was) {
 			continue
 		}
-		old, err := of(*was, l.none)
+		old, err := termsOn(*was, l.none, w)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -493,7 +495,7 @@ func purchaseGone(was, is *cardwords.Purchase, w *words.Words) (gone, moved []st
 			gone = append(gone, old...)
 			continue
 		}
-		next, err := of(*is, l.none)
+		next, err := termsOn(*is, l.none, w)
 		if err != nil {
 			return nil, nil, err
 		}
