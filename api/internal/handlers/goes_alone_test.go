@@ -30,7 +30,7 @@ func goesAlone(t *testing.T, classes classedTools, tool string, from, to map[str
 		b := map[string]any{"agent_id": "rae", "label": "Rae", "rules": []any{rule}, "actions": []any{map[string]any{"tool": tool, "action": tool}}}
 		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", b)
 		var out map[string]any
-		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
+		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK && out["error"] != "nothing_to_sign" {
 			t.Fatalf("%s: preview %d %s", tool, rr.Code, rr.Body)
 		}
 		b["openings_digest"], b["suggested"] = out["openings_digest"], []any{}
@@ -40,7 +40,7 @@ func goesAlone(t *testing.T, classes classedTools, tool string, from, to map[str
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts", b); rr.Code != http.StatusCreated {
 		t.Fatalf("%s: %d %s", tool, rr.Code, rr.Body)
 	}
-	b, out := preview(to)
+	b, out := preview(to) // with no lines where KIFF would write the same Cards
 	lines = map[string][]string{}
 	for _, l := range jsonObjects(out["category_lines"]) {
 		lines[jsonStr(l["category"])] = append(lines[jsonStr(l["category"])], jsonStr(l["words"]))
@@ -89,7 +89,7 @@ func TestGoesByItselfIsSaidOfTheCallsThatAsked(t *testing.T) {
 		name := strings.ReplaceAll(tool, "_", " ")
 		for from, was := range ways {
 			for to, is := range ways {
-				if from == to || each(was) && each(is) {
+				if from == to {
 					continue
 				}
 				want := ""
@@ -197,6 +197,40 @@ func TestGoesByItselfStaysSaidWhereNobodyCanTell(t *testing.T) {
 		}
 		if got != c.said {
 			t.Errorf("%s: said %q, want %q: %+v", name, got, c.said, ws)
+		}
+	}
+}
+
+// Invariant: a limit over several tools says of each of them that it goes by itself past it now, and how far only where that's one answer
+// Category: authority, truth of what's said
+// Attack: three calls a day for two tools together, then it asks; nine are signed, and the line names one of the two
+func TestALimitOverSeveralToolsNamesEachThatGoes(t *testing.T) {
+	look := tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true}
+	grants := []mandate.Grant{{Action: "read_mail"}, {Action: "read_page"}}
+	card := func(id string, most int64, gs ...mandate.Grant) mandate.Mandate {
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "rae", Domain: gatewayDomain, Grants: gs, OnExceed: mandate.OnExceedOwner,
+			Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: most, Window: mandate.WindowCalendarDay}}}
+	}
+	for name, c := range map[string]struct {
+		beside *mandate.Mandate
+		want   string
+	}{
+		"one limit binds both":       {nil, "Lets read mail, read page go by itself, where past 3 calls a day it asked you first: 9 calls a day"},
+		"one has a limit of its own": {new(card("b", 6, grants[1])), "Lets read mail, read page go by itself, where past 3 calls a day it asked you first"},
+	} {
+		r := newDraftRig(t, WithMandatesToolTitles(classedTools{"read_mail": look, "read_page": look}))
+		cards := []mandate.Mandate{card("a", 3, grants...)}
+		if c.beside != nil {
+			cards = append(cards, *c.beside)
+		}
+		for _, m := range cards {
+			if err := r.store.Issue(context.Background(), m, "ana"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		ws, err := r.h.widensInForce(httptest.NewRequest(http.MethodGet, "/", nil), "t1", []mandate.Mandate{card("a", 9, grants...)})
+		if err != nil || len(ws) != 1 || ws[0].Words != c.want {
+			t.Errorf("%s: %v %+v, want %q", name, err, ws, c.want)
 		}
 	}
 }

@@ -66,6 +66,7 @@ func TestAChangesListSaysAllThatItLetsTheAgentDo(t *testing.T) {
 		says          string // one line of what's more, or "" where nothing is
 	}{
 		{"a limit's Card ends and none is written", []any{look, rule("refund_charge", "runs", each80, day200)}, []any{look, rule("refund_charge", "runs", day200)}, alone},
+		{"a limit for each goes up", []any{look, rule("refund_charge", "runs", each80, day200)}, []any{look, rule("refund_charge", "runs", sum(12000, "each", "asks"), day200)}, alone + ", up to €120 each"},
 		{"a Card is written", []any{look, rule("refund_charge", "asks")}, []any{look, rule("refund_charge", "runs", day200)}, "Lets refund charge go by itself, where each call asked you first: €200 in total a day"},
 		{"a look goes by itself", []any{rule("read_charge", "asks"), rule("post_message", "runs")}, []any{look, rule("post_message", "runs")}, "Lets read charge go by itself, where each call asked you first"},
 		{"a look at somebody's pay is opened", []any{look, rule("read_pay", "asks")}, []any{look, rule("read_pay", "runs")}, "Reads other people's"},
