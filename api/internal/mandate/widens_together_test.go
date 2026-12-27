@@ -88,8 +88,10 @@ func TestAChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 		{"6: what refused now asks", []Mandate{heldCard("a", refuse, one(countOf(5, day)), tools("mail")...)},
 			[]Mandate{heldCard("a", owner, one(countOf(5, day)), tools("mail")...)}, []string{home}},
 		{"6: the Card that held an ask ends", fourteen, []Mandate{fourteen[0], fourteen[2]}, []string{alone}},
-		{"a total that moves to a Card that counted nothing", []Mandate{heldCard("a", refuse, one(countOf(5, day)), tools("mail")...)},
-			[]Mandate{heldCard("b", refuse, one(countOf(5, day)), tools("mail")...)}, []string{"Starts the count of the limit of 5 on count each day again"}},
+		{"a total that moves to another Card takes its count along", []Mandate{heldCard("a", refuse, one(countOf(5, day)), tools("mail")...)},
+			[]Mandate{heldCard("b", refuse, one(countOf(5, day)), tools("mail")...)}, nil},
+		{"one for each item can't", []Mandate{heldCard("a", refuse, one(forEach(countOf(5, day))), tools("mail")...)},
+			[]Mandate{heldCard("b", refuse, one(forEach(countOf(5, day))), tools("mail")...)}, []string{"Starts the count of the limit of 5 on count each day again"}},
 		{"KIFF's stop goes", []Mandate{heldCard("a", refuse, []Aggregate{countOf(5, day), KIFFGuard()}, tools("mail")...)},
 			[]Mandate{heldCard("a", refuse, one(sumOf(5, day)), tools("mail")...)}, []string{"Removes the limit of 5 on count each day", CeilingGone}},
 
@@ -369,4 +371,10 @@ func TestACardWithATermThatIsntComparedIsNeverCalledTheSame(t *testing.T) {
 	if ws, _ := WidensTogether("rae", []Mandate{base()}, []Mandate{moved}, togetherAt); len(ws) != 1 || !strings.HasPrefix(ws[0].Words, "Starts the count") {
 		t.Errorf("a day of another place: %+v", ws)
 	}
+}
+
+// forEach is a, counted for each invoice apart.
+func forEach(a Aggregate) Aggregate {
+	a.Quantity.Per = "invoice"
+	return a
 }
