@@ -348,6 +348,12 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_sheds boolean NOT NULL 
 -- then writes no Card over one of its tools. Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_platform boolean;
 
+-- reaches_only: the addresses its relay says each call of the tool goes to alone (contract.Registration.ReachesOnly). NULL: it says none.
+-- class_reaches: who the tool's calls can reach (gateway Reaches), so a Card's line says what they do. '{}': none is held for that.
+-- NULL until written: KIFF then says of the tool what it did before. Written again at each gateway start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS reaches_only jsonb;
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_reaches jsonb;
+
 -- app_name: the app as its people know it ("Google Calendar"), from the relay's
 -- own catalog (contract.Connection.AppName). For the lines somebody approves,
 -- and nothing else. '' for a tool whose relay hasn't said.

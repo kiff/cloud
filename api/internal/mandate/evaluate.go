@@ -733,6 +733,22 @@ func scopedRecipient(m Mandate, req Request) bool {
 	return len(gs) > 0
 }
 
+// ListsWho says whether every grant of m for action lists the addresses its calls may go to, in the argument by: what scopedRecipient
+// reads of a call, for a Card's lines.
+func (m Mandate) ListsWho(action, by string) bool {
+	n := 0
+	for _, g := range m.Grants {
+		if !strings.EqualFold(g.Action, action) {
+			continue
+		}
+		if by == "" || g.Resources == nil || !strings.EqualFold(g.Resources.Parameter, by) || len(g.Resources.Values) == 0 {
+			return false
+		}
+		n++
+	}
+	return n > 0
+}
+
 // recipientBound says whether req's recipient wrote in within m's own window
 // for req's action: the window of the person's count on it (OwnerCountOf),
 // from its start to now, and with several, within every one of them (the

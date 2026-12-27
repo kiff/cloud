@@ -54,6 +54,8 @@ type overlayClass struct {
 	Sheds bool `json:"sheds,omitempty"`
 	// Platform: the tool is the platform's own; not sent, KIFF doesn't know.
 	Platform *bool `json:"platform,omitempty"`
+	// Reaches is who its calls can reach; not sent, KIFF doesn't know.
+	Reaches *tooloutcome.Reaches `json:"reaches,omitempty"`
 }
 
 type overlayKey struct{}
@@ -114,7 +116,7 @@ func overlayFor(id auth.Identity, contract string, titles map[string]string, cla
 		if tcs == nil {
 			tcs = map[string]tooloutcome.ToolClass{}
 		}
-		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned, Unknown: c.Unknown, Floor: floor, Sheds: c.Sheds && c.Class == mandate.ClassIrreversible, Platform: c.Platform}
+		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned, Unknown: c.Unknown, Floor: floor, Sheds: c.Sheds && c.Class == mandate.ClassIrreversible, Platform: c.Platform, Reaches: c.Reaches}
 	}
 	return &contractOverlay{actions: parsed.Spec.Actions, titles: titles, classes: tcs}, 0, ""
 }
