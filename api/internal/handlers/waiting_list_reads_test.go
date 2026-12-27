@@ -67,7 +67,7 @@ func TestTheListOfWhatWaitsReadsTheAccountOnce(t *testing.T) {
 	limit := func(most int, window, past string) any {
 		return map[string]any{"of": "sum(amount)", "most": most, "currency": "EUR", "window": window, "past": past}
 	}
-	draft := func(agent string, day int) {
+	asked := func(agent string, day int) map[string]any {
 		t.Helper()
 		body := map[string]any{"agent_id": agent, "label": agent,
 			"actions": []any{map[string]any{"tool": "refund_charge", "action": "refund_charge"}, map[string]any{"tool": "read_charge", "action": "read_charge"},
@@ -80,6 +80,11 @@ func TestTheListOfWhatWaitsReadsTheAccountOnce(t *testing.T) {
 			t.Fatalf("preview: %d %s", rr.Code, rr.Body)
 		}
 		body["openings_digest"], body["suggested"] = shown["openings_digest"], []any{}
+		return body
+	}
+	draft := func(agent string, day int) {
+		t.Helper()
+		body := asked(agent, day)
 		if code, out := r.submit(agentKey(auth.SetupAgentID, ""), body); code != http.StatusCreated || out["status"] != "draft" {
 			t.Fatalf("submit: %d %v", code, out)
 		}
@@ -121,5 +126,27 @@ func TestTheListOfWhatWaitsReadsTheAccountOnce(t *testing.T) {
 	}
 	if got, _ := reads("/v1/me/agent-drafts"); got != once {
 		t.Errorf("the next request: %s, where nothing is kept from the one before", got)
+	}
+
+	// A change is drawn against the Cards in force, each time from the same ones: they're read once too, and as they are.
+	for _, agent := range []string{"at work", "at work too"} {
+		if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts", asked(agent, 3000)); rr.Code != http.StatusCreated {
+			t.Fatalf("signed: %d %s", rr.Code, rr.Body)
+		}
+		draft(agent, 9900)
+	}
+	got, out = reads("/v1/me/agent-drafts")
+	changes := 0
+	for _, d := range jsonObjects(out["drafts"]) {
+		if d["revision"] != true {
+			continue
+		}
+		changes++
+		if alone := get("/v1/me/agent-drafts/" + d["id"].(string)); mustJSON(t, alone) != mustJSON(t, d) {
+			t.Fatalf("a change in the list reads\n%s\nand alone\n%s", mustJSON(t, d), mustJSON(t, alone))
+		}
+	}
+	if got != once || changes != 2 {
+		t.Errorf("%d changes wait: %s", changes, got)
 	}
 }

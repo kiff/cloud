@@ -151,13 +151,13 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 	if cards > 0 && len(lines) == 0 {
 		return // drawn from its Cards, each beside what it says now
 	}
-	inForce, err := h.store.List(r.Context(), tenantID)
+	inForce, err := h.accountCards(r.Context(), tenantID)
 	if err != nil || len(drafted) != cards {
 		v[changeUnsaidKey] = true
 		return
 	}
 	stored := h.storedTools(r, tenantID)
-	before := slices.DeleteFunc(inForce, func(m mandate.Mandate) bool {
+	before := slices.DeleteFunc(slices.Clone(inForce), func(m mandate.Mandate) bool {
 		if !m.HeldBy(d.AgentID) || !m.Active(h.now()) || !gatewayCard(m) {
 			return true
 		}
