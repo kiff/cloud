@@ -35,13 +35,23 @@ func (w *Words) begins(key string, args ...string) string {
 // AlreadyCounted is what a total begins with, used of its limit, and what that makes of the next call: nothing where there's room
 // (left), else that it asks, or is refused.
 func (w *Words) AlreadyCounted(used, limit string, left, asks bool) string {
+	return w.counted("", used, limit, left, asks)
+}
+
+// AlreadyBought is AlreadyCounted for a limit that counts purchases alone: past it the next purchase asks or is refused, and the taf's other
+// calls go on.
+func (w *Words) AlreadyBought(used, limit string, left, asks bool) string {
+	return w.counted("_purchase", used, limit, left, asks)
+}
+
+func (w *Words) counted(of, used, limit string, left, asks bool) string {
 	switch {
 	case left:
 		return w.begins("counted", used, limit)
 	case asks:
-		return w.begins("counted_asks", used, limit)
+		return w.begins("counted_asks"+of, used, limit)
 	}
-	return w.begins("counted_refused", used, limit)
+	return w.begins("counted_refused"+of, used, limit)
 }
 
 // CallsNotCounted is that n of a total's earlier calls aren't in it, since KIFF doesn't know their amount.

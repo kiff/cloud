@@ -1071,7 +1071,7 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 		}
 		say(TermLimit, line)
 		if used > 0 {
-			say(TermLimit, w.AlreadyCounted(of(used), of(most), used < most, asksPast))
+			say(TermLimit, w.AlreadyBought(of(used), of(most), used < most, asksPast))
 		}
 	}
 	day := DayIn(string(mandate.WindowCalendarDay), p.Zone, w)
