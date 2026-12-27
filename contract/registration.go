@@ -87,6 +87,10 @@ type Registration struct {
 	// that reads it lower that call (gateway Tool.sheds). Kept only for a relay's
 	// tool, as App is.
 	VendorArgs bool `json:"vendor_args,omitempty"`
+	// ReachesOnly are the addresses that every message of the tool goes to, where the connection fixes them and leaves nothing that
+	// names somebody to the agent (MailReaches). It's the relay's word before its person's approval says the same: KIFF draws the
+	// Card by it, and lets a call go by it only once that approval is given and names the very same.
+	ReachesOnly []string `json:"reaches_only,omitempty"`
 	// Calls is where the tool's calls go, for one on a person's own key or of an app's own server: KIFF finds its reviewed row by that (VendorCall). Said when
 	// the tool is made and never after, so nothing that a signed Card asks about stops asking. Left out, KIFF knows nothing of the
 	// call. Kept only for a relay's tool, as App is.

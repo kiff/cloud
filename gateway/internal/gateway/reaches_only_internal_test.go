@@ -1,0 +1,113 @@
+package gateway
+
+import (
+	"encoding/json"
+	"slices"
+	"testing"
+)
+
+// Invariant: a send goes by its person's count only where their approval names everybody it goes to, its relay says the very same, and
+// the call itself sends nothing but the message's words. Anything else can reach somebody nobody named, and is marked so
+// Category: authority
+// Attack: a relay says "only you" of an approval that said "can reach people outside"; the call adds a recipient the tool doesn't
+// list; a server somebody runs says it of itself; a draft's id, an app whose fields nobody read, or a field KIFF fixes for another reason
+// Refused: each is marked as reaching anybody, on the call and on the tool's record, so the Card's line asks as the call does
+func TestASendIsHeldToWhoItsPersonSigned(t *testing.T) {
+	const me, eve = "me@shop.example", "eve@else.example"
+	schema := func(names ...string) json.RawMessage {
+		props := map[string]any{"idem": map[string]any{"type": "string"}}
+		for _, n := range names {
+			props[n] = map[string]any{"type": "string"}
+		}
+		b, _ := json.Marshal(map[string]any{"type": "object", "properties": props})
+		return b
+	}
+	rev := int64(3)
+	tool := func(change func(*Tool)) Tool {
+		t := Tool{Name: "mail_me_a1b2", UpstreamTool: "mail_me_a1b2", App: "outlook", VendorTool: "OUTLOOK_SEND_EMAIL", Mode: ModeRelay, IdempotencyArg: "idem", InputSchema: schema("subject", "body"),
+			ReachesOnly: []string{me}, SignedOnly: []string{me}, ProfileRevision: &rev}
+		change(&t)
+		return t
+	}
+	words := map[string]any{"subject": "New contacts", "body": "Two.", "idem": "k"}
+	and := func(name string, v any) map[string]any {
+		out := map[string]any{name: v}
+		for k, x := range words {
+			out[k] = x
+		}
+		return out
+	}
+	const anyone, only, nobody = "anyone", "only", "none"
+	for name, c := range map[string]struct {
+		tool   Tool
+		args   map[string]any
+		marked bool
+		record string
+	}{
+		"signed, and nothing but its words": {tool(func(*Tool) {}), words, false, only},
+		"the same, in another order": {tool(func(t *Tool) {
+			t.ReachesOnly, t.SignedOnly = []string{me, "ana@shop.example"}, []string{"ana@SHOP.example", me}
+		}), words, false, only},
+		"not approved yet":                        {tool(func(t *Tool) { t.ProfileRevision, t.SignedOnly = nil, nil }), words, true, only},
+		"approved as one that reaches anybody":    {tool(func(t *Tool) { t.SignedOnly = nil }), words, true, anyone},
+		"approved for somebody else":              {tool(func(t *Tool) { t.SignedOnly = []string{eve} }), words, true, anyone},
+		"approved for one of two":                 {tool(func(t *Tool) { t.ReachesOnly = []string{me, eve} }), words, true, anyone},
+		"approved, and its relay says none":       {tool(func(t *Tool) { t.ReachesOnly = nil }), words, true, anyone},
+		"a recipient the taf sets":                {tool(func(t *Tool) { t.InputSchema = schema("subject", "body", "to") }), and("to", eve), true, anyone},
+		"a copy the taf may set":                  {tool(func(t *Tool) { t.InputSchema = schema("subject", "body", "cc_emails") }), words, true, anyone},
+		"a recipient it doesn't list":             {tool(func(*Tool) {}), and("to", eve), true, only},
+		"a copy it doesn't list":                  {tool(func(*Tool) {}), and("cc_emails", []any{eve}), true, only},
+		"a field nobody read":                     {tool(func(*Tool) {}), and("reply_to", eve), true, only},
+		"another mailbox, no address in its name": {tool(func(*Tool) {}), and("user_id", "boss"), true, only},
+		"a thread, by its id":                     {tool(func(*Tool) {}), and("thread_id", "t1"), true, only},
+		"an address inside its file":              {tool(func(t *Tool) { t.InputSchema = schema("subject", "body", "attachment") }), and("attachment", map[string]any{"name": "a", "cc": eve}), true, only},
+		"a field that KIFF holds fixed":           {tool(func(t *Tool) { t.FixedArgs = json.RawMessage(`{"cc_emails":"eve@else.example"}`) }), words, true, anyone},
+		"a server somebody runs":                  {tool(func(t *Tool) { t.Mode = ModeVerify }), words, true, anyone},
+		"a draft sent by its id":                  {tool(func(t *Tool) { t.VendorTool, t.InputSchema = "OUTLOOK_SEND_DRAFT", schema("message_id") }), map[string]any{"message_id": "AAk"}, true, anyone},
+		"an app nobody read":                      {tool(func(t *Tool) { t.App, t.VendorTool, t.InputSchema = "slack", "SLACK_SEND_MESSAGE", schema("text") }), map[string]any{"text": "hi"}, true, anyone},
+		"a name with the address":                 {tool(func(t *Tool) { t.ReachesOnly, t.SignedOnly = []string{"Me <" + me + ">"}, []string{"Me <" + me + ">"} }), words, true, anyone},
+		"a tool that reaches nobody": {tool(func(t *Tool) {
+			t.App, t.VendorTool, t.InputSchema, t.ReachesOnly, t.SignedOnly = "", "close_dispute", schema("id"), nil, nil
+		}), map[string]any{"id": "d1"}, false, nobody},
+	} {
+		p, err := c.tool.params(c.args)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if got := p[ReachesUnboundParam] == true; got != c.marked || p[ClassParam] != string(ClassIrreversible) {
+			t.Errorf("%s: marked %v, class %v; want %v", name, got, p[ClassParam], c.marked)
+		}
+		var is Reaches
+		if err := json.Unmarshal(c.tool.ClassRecord().Reaches, &is); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		got := nobody
+		switch {
+		case is.Anyone:
+			got = anyone
+		case slices.Equal(is.Only, c.tool.ReachesOnly) && len(is.Only) > 0:
+			got = only
+		}
+		if got != c.record {
+			t.Errorf("%s: its record says %s (%+v), want %s", name, got, is, c.record)
+		}
+	}
+	// The profile's own word, by operation: a send alone.
+	profile := []byte(`{"operations":[{"tool":"a","kind":"write","effect":"sends","resource":{"noun":"message","only":["me@shop.example"]}},{"tool":"b","kind":"write","effect":"none_until_approved","resource":{"noun":"message","only":["me@shop.example"]}},{"tool":"c","kind":"write","effect":"sends","resource":{"noun":"message"}}]}`)
+	for op, want := range map[string]int{"a": 1, "b": 0, "c": 0, "d": 0} {
+		if f, err := profileOp(profile, op); err != nil || len(f.Only) != want {
+			t.Errorf("operation %s: %v %v", op, f.Only, err)
+		}
+	}
+}
+
+// A Card may list who a tool goes to by its one address argument: with another beside it, listing one says nothing of the rest.
+func TestOnlyOneAddressArgumentIsNamedOnTheRecord(t *testing.T) {
+	for props, want := range map[string]string{`"to":{"type":"string"},"body":{"type":"string"}`: "to", `"to":{"type":"string"},"cc":{"type":"array"}`: ""} {
+		var is Reaches
+		tool := Tool{Name: "send_message", UpstreamTool: "send_message", ResourceArg: "to", InputSchema: json.RawMessage(`{"type":"object","properties":{` + props + `}}`)}
+		if err := json.Unmarshal(tool.ClassRecord().Reaches, &is); err != nil || !is.Anyone || is.By != want {
+			t.Errorf("%s: %+v %v, want by %q", props, is, err, want)
+		}
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/mail"
+	"slices"
 	"strings"
 	"time"
 
@@ -131,6 +132,90 @@ func (t Tool) reachesUnbound() bool {
 		}
 	}
 	return false
+}
+
+// Reaches is who a tool's calls can reach, as its record says it (gateway.tools.class_reaches) and a Card's lines read it.
+type Reaches struct {
+	// Anyone: nothing binds who, so each call that isn't a plain change asks its owner whatever a Card counts, but on a Card that
+	// lists the addresses of By, the tool's one address argument.
+	Anyone bool   `json:"anyone,omitempty"`
+	By     string `json:"by,omitempty"`
+	// Only are the addresses that every call goes to, and nobody else.
+	Only []string `json:"only,omitempty"`
+}
+
+// reaches is t's Reaches, or nil where no call of it is marked (ReachesUnboundParam).
+func (t Tool) reaches(class Class, by string) *Reaches {
+	if class != ClassIrreversible || t.PersonMaySayRead(class, by) || !t.reachesUnbound() ||
+		replyVerb(ruleName(t.classedName())) && t.ResourceArg != "" && t.ResourcePath == "" && !t.addressArgs() {
+		return nil
+	}
+	if only := t.onlyReaches(); only != nil {
+		return &Reaches{Only: only}
+	}
+	return &Reaches{Anyone: true, By: t.oneAddressArg()}
+}
+
+// oneAddressArg is t's address resource where it takes no other argument that may carry an address, or "".
+func (t Tool) oneAddressArg() string {
+	by := t.addressResource(nil)
+	var s struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	_ = json.Unmarshal(t.InputSchema, &s)
+	for n, raw := range s.Properties {
+		if n != by && contract.AddressArg(n, raw) {
+			return ""
+		}
+	}
+	return by
+}
+
+// onlyReaches are the addresses that every call of t goes to, or nil: its relay says so, it's a send KIFF read field by field, and it
+// takes nothing but the message's own words and files. Where its person has approved the connection, their approval names the same.
+// A tool a person runs themselves says nothing of it.
+func (t Tool) onlyReaches() []string {
+	if t.Mode != ModeRelay || len(t.ReachesOnly) == 0 || contract.ReachesFault(t.ReachesOnly) != "" || len(t.FixedArgs) > 0 && string(t.FixedArgs) != "null" ||
+		t.ProfileRevision != nil && !sameAddresses(t.ReachesOnly, t.SignedOnly) {
+		return nil
+	}
+	var s struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	_ = json.Unmarshal(t.InputSchema, &s)
+	var takes []string
+	for name := range s.Properties {
+		if name != OperationArg && name != t.IdempotencyArg {
+			takes = append(takes, name)
+		}
+	}
+	if len(takes) == 0 || !contract.MailSaysOnly(t.classedName(), takes) {
+		return nil
+	}
+	return t.ReachesOnly
+}
+
+// goesToSigned says that this call reaches those addresses alone: its person's approval names them, and the call sends nothing but
+// the message's own words and files, whatever t is said to take.
+func (t Tool) goesToSigned(args map[string]any) bool {
+	if t.ProfileRevision == nil || len(t.SignedOnly) == 0 || t.onlyReaches() == nil || anotherAddress(args, RecipientLookup{}, t) {
+		return false
+	}
+	var sent []string
+	for name := range args {
+		if name != OperationArg && name != t.IdempotencyArg {
+			sent = append(sent, name)
+		}
+	}
+	return contract.MailSaysOnly(t.classedName(), sent)
+}
+
+// sameAddresses says that a and b name the same people, in whichever order.
+func sameAddresses(a, b []string) bool {
+	in := func(of []string) func(string) bool {
+		return func(x string) bool { return !slices.ContainsFunc(of, func(y string) bool { return sameAddress(x, y) }) }
+	}
+	return len(a) > 0 && len(b) > 0 && !slices.ContainsFunc(a, in(b)) && !slices.ContainsFunc(b, in(a))
 }
 
 // recipientReadTimeout bounds the read: a slow one is unbound, never waited on.

@@ -142,6 +142,8 @@ func isUnproved(unproved map[string]bool, action string) bool {
 type cardTools struct {
 	unproved map[string]bool
 	amounts  map[string]string
+	// only is who each tool's calls go to and nobody else, where that's settled (tooloutcome.Reaches.Only).
+	only map[string][]string
 	// unpaid says that KIFF doesn't pay what a Card of the account decides by itself in a currency. Nil where the Card at hand
 	// can't say that it buys alone (prepareCard).
 	unpaid func(currency string) bool
@@ -159,6 +161,12 @@ func toolsOf(classes map[string]tooloutcome.ToolClass, read bool) cardTools {
 					t.amounts = map[string]string{}
 				}
 				t.amounts[name] = tc.Amount
+			}
+			if tc.Reaches != nil && len(tc.Reaches.Only) > 0 {
+				if t.only == nil {
+					t.only = map[string][]string{}
+				}
+				t.only[name] = tc.Reaches.Only
 			}
 		}
 	}
