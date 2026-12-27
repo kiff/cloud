@@ -20,9 +20,9 @@ import (
 type TogetherWidening struct {
 	Widening
 	Was, Now *Mandate
-	// Alone is the tool that this lets go by itself where it asked: each of its calls (Kind GoesAlone), or one past the figure it's
-	// about. Bounds are all the Cards that bind it then: their figures are how far it goes.
-	Alone  string
+	// Alone are the tools that this lets go by themselves where they asked: each of its calls (Kind GoesAlone), or one past the figure
+	// it's about. Bounds are all the Cards that bind them then: their figures are how far they go, and none where they differ.
+	Alone  []string
 	Bounds []*Mandate
 }
 
@@ -66,16 +66,17 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 	// past marks what was said of one figure, where a call of one of tools past it asked, and goes by itself now.
 	past := func(q Quantity, figure int64, tools ...string) {
 		for _, i := range said {
-			if out[i].Alone != "" {
+			if len(out[i].Alone) > 0 {
 				continue
 			}
 			for _, x := range tools {
-				if a.goesPast(b, x, q, figure) {
-					out[i].Alone = x
-					if len(tools) == 1 { // of several, each has bounds of its own
-						out[i].Bounds = a.covering(x)
-					}
-					break
+				if !a.goesPast(b, x, q, figure) {
+					continue
+				}
+				if out[i].Alone = append(out[i].Alone, x); len(out[i].Alone) == 1 {
+					out[i].Bounds = a.covering(x)
+				} else if !slices.Equal(out[i].Bounds, a.covering(x)) {
+					out[i].Bounds = nil
 				}
 			}
 		}
@@ -125,7 +126,7 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 		if alone {
 			f := "Lets %s go by itself, where each call asked you first"
 			out = append(out, TogetherWidening{Widening: Widening{Kind: GoesAlone, Words: English(f, []any{action}), Format: f, Args: []any{action}, Action: action},
-				Was: b.covering(action)[0], Now: on, Alone: action, Bounds: a.covering(action)})
+				Was: b.covering(action)[0], Now: on, Alone: []string{action}, Bounds: a.covering(action)})
 		}
 		// A Card that refuses past its limits refuses what KIFF asks about too, unless one beside it comes home: that's a question, on a
 		// tool that KIFF asks about at all.

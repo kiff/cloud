@@ -979,8 +979,8 @@ closed. It asks, until its owner opens it on their Card by a line that says what
   reads "Reads other people's pay" (`words.OthersRecord`). Marked as the assistant's idea, such a rule is refused
   (`opened_by_its_owner`): it asks, until the person says that it may go by itself.
 - **It opens nothing else:** what was read goes on only by a send or a change with a line of its own.
-- **Who paid is one of these** (`payer`, always alone). Stripe's look at one payment answers the payer's name, their contact details
-  and the last four digits of their card, and its line reads so (`words.OthersRecord`). It's on `only_looks` too, whose entry says
+- **Who paid is one of these** (`payer`, always alone). Stripe's look at one payment answers the payer's name, their contact details,
+  and their card's brand, last four digits and expiry date, and its line reads so (`words.OthersRecord`). It's on `only_looks` too, whose entry says
   `about`, so it starts closed however a person joined Stripe: by a sign-in, by Stripe's own server narrowed to that call, or by
   their own key, where the call's address has a row (`GET api.stripe.com/v1/charges/{}`). The list and the search of payments go as
   they did. A refund case's own look at its payment stays with KIFF, and asks nobody. A Card signed before says nothing of it, so

@@ -3,8 +3,7 @@
   "lines": {
    "Starts a limit's count again: %s": "يبدأ عدّ الحد من جديد: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "يضع حدًّا خاصًّا بك مكان مكابح الأمان الخاصة بـKIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "يترك %[1]s يعمل وحده، حيث كان كل استدعاء يسألك أولًا: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "يترك %[1]s يعمل وحده، حيث كان كل استدعاء فوق %[2]s يسألك أولًا: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "يترك %[1]s يعمل وحده، حيث كان كل استدعاء فوق %[2]s يسألك أولًا",
    "Removes KIFF's own stop on a taf that loops": "يزيل مكابح الأمان الخاصة بـKIFF لـtaf يكرر نفسه في حلقة",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "يزول حدّك، وتحل مكانه مكابح الأمان الخاصة بـKIFF لـtaf يكرر نفسه في حلقة",
    "Puts a limit of your own in place of KIFF's own stop": "يضع حدًّا خاصًّا بك مكان مكابح الأمان الخاصة بـKIFF",
@@ -73,8 +72,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Bir limitin sayılmasını yenidən başladır: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF-in öz təhlükəsizlik əyləcinin yerinə sizin limitinizi qoyur: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Hər çağırışın əvvəl sizdən soruşduğu yerdə %[1]s özü işləyir: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[2]s üzərindəki hər çağırışın əvvəl sizdən soruşduğu yerdə %[1]s özü işləyir: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[2]s üzərindəki hər çağırışın əvvəl sizdən soruşduğu yerdə %[1]s özü işləyir",
    "Removes KIFF's own stop on a taf that loops": "Dövrədə özünü təkrarlayan taf üçün KIFF-in öz təhlükəsizlik əyləcini götürür",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Limitiniz götürülür və yerinə dövrədə özünü təkrarlayan taf üçün KIFF-in öz təhlükəsizlik əyləci gəlir",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF-in öz təhlükəsizlik əyləcinin yerinə sizin limitinizi qoyur",
@@ -143,8 +141,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Започва наново броенето на лимит: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Поставя ваш собствен лимит на мястото на предпазната спирачка на самия KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Оставя %[1]s да върви само, където всяко извикване ви питаше първо: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Оставя %[1]s да върви само, където всяко извикване над %[2]s ви питаше първо: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Оставя %[1]s да върви само, където всяко извикване над %[2]s ви питаше първо",
    "Removes KIFF's own stop on a taf that loops": "Премахва предпазната спирачка на самия KIFF за taf, който се повтаря в цикъл",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Вашият лимит отпада и на негово място застава предпазната спирачка на самия KIFF за taf, който се повтаря в цикъл",
    "Puts a limit of your own in place of KIFF's own stop": "Поставя ваш собствен лимит на мястото на предпазната спирачка на самия KIFF",
@@ -213,8 +210,7 @@
   "lines": {
    "Starts a limit's count again: %s": "একটি সীমার গণনা আবার শুরু করে: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF-এর নিজস্ব নিরাপত্তা ব্রেকের জায়গায় আপনার নিজের সীমা বসায়: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "%[1]s কে নিজে নিজে চলতে দেয়, যেখানে প্রতিটি কল আগে আপনাকে জিজ্ঞেস করত: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[1]s কে নিজে নিজে চলতে দেয়, যেখানে %[2]s এর বেশি প্রতিটি কল আগে আপনাকে জিজ্ঞেস করত: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[1]s কে নিজে নিজে চলতে দেয়, যেখানে %[2]s এর বেশি প্রতিটি কল আগে আপনাকে জিজ্ঞেস করত",
    "Removes KIFF's own stop on a taf that loops": "লুপে নিজেকে বারবার চালানো taf-এর জন্য KIFF-এর নিজস্ব নিরাপত্তা ব্রেক সরায়",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "আপনার সীমা চলে যায়, আর তার জায়গায় আসে লুপে নিজেকে বারবার চালানো taf-এর জন্য KIFF-এর নিজস্ব নিরাপত্তা ব্রেক",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF-এর নিজস্ব নিরাপত্তা ব্রেকের জায়গায় আপনার নিজের সীমা বসায়",
@@ -283,8 +279,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Torna a començar el compte d'un límit: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Posa un límit teu en lloc del fre de seguretat propi de KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Deixa que %[1]s vagi sol, on cada crida et preguntava abans: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Deixa que %[1]s vagi sol, on cada crida de més de %[2]s et preguntava abans: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Deixa que %[1]s vagi sol, on cada crida de més de %[2]s et preguntava abans",
    "Removes KIFF's own stop on a taf that loops": "Treu el fre de seguretat propi de KIFF per a un taf que es repeteix en bucle",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "El teu límit desapareix, i el fre de seguretat propi de KIFF per a un taf que es repeteix en bucle ocupa el seu lloc",
    "Puts a limit of your own in place of KIFF's own stop": "Posa un límit teu en lloc del fre de seguretat propi de KIFF",
@@ -353,8 +348,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Začne znovu počítat limit: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Dá vlastní limit místo bezpečnostní brzdy KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Nechá %[1]s běžet samo, kde se vás předtím ptalo každé volání: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Nechá %[1]s běžet samo, kde se vás předtím ptalo každé volání nad %[2]s: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Nechá %[1]s běžet samo, kde se vás předtím ptalo každé volání nad %[2]s",
    "Removes KIFF's own stop on a taf that loops": "Odstraní bezpečnostní brzdu KIFF pro taf, který se opakuje ve smyčce",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Váš limit zmizí a jeho místo zaujme bezpečnostní brzda KIFF pro taf, který se opakuje ve smyčce",
    "Puts a limit of your own in place of KIFF's own stop": "Dá vlastní limit místo bezpečnostní brzdy KIFF",
@@ -423,8 +417,7 @@
   "lines": {
    "Starts a limit's count again: %s": "ހައްދެއްގެ ގުނުން އަލުން ފަށައެވެ: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF ގެ އަމިއްލަ ރައްކާތެރިކަމުގެ ބްރޭކުގެ ބަދަލުގައި ތިޔަބައިމީހާގެ އަމިއްލަ ހައްދެއް ލައެވެ: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "ކޮންމެ ކޯލަކުން ކުރިން ތިޔަބައިމީހާއާ ސުވާލުކުރި ތަނުގައި %[1]s އަމިއްލައަށް ހިނގަން ދެއެވެ: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[2]s އަށްވުރެ މަތީގެ ކޮންމެ ކޯލަކުން ކުރިން ތިޔަބައިމީހާއާ ސުވާލުކުރި ތަނުގައި %[1]s އަމިއްލައަށް ހިނގަން ދެއެވެ: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[2]s އަށްވުރެ މަތީގެ ކޮންމެ ކޯލަކުން ކުރިން ތިޔަބައިމީހާއާ ސުވާލުކުރި ތަނުގައި %[1]s އަމިއްލައަށް ހިނގަން ދެއެވެ",
    "Removes KIFF's own stop on a taf that loops": "ލޫޕެއްގައި އަމިއްލައަށް ތަކުރާރުވާ taf އަކަށް KIFF ގެ އަމިއްލަ ރައްކާތެރިކަމުގެ ބްރޭކު ނަގައެވެ",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "ތިޔަބައިމީހާގެ ހައްދު ދެއެވެ، އަދި އޭގެ ބަދަލުގައި ލޫޕެއްގައި އަމިއްލައަށް ތަކުރާރުވާ taf އަކަށް KIFF ގެ އަމިއްލަ ރައްކާތެރިކަމުގެ ބްރޭކު އަންނައެވެ",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF ގެ އަމިއްލަ ރައްކާތެރިކަމުގެ ބްރޭކުގެ ބަދަލުގައި ތިޔަބައިމީހާގެ އަމިއްލަ ހައްދެއް ލައެވެ",
@@ -493,8 +486,7 @@
   "lines": {
    "Starts a limit's count again: %s": "ཚད་ཅིག་གི་ གྱངས་ཁ་ ལོག་སྟེ་ འགོ་བཙུགསཔ་ཨིན། %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF རང་གི་ ཉེན་སྲུང་ཁ་བཀག་གི་ཚབ་ལུ་ ཁྱོད་རའི་ཚད་ བཞགཔ་ཨིན། %s",
-   "Lets %s go by itself, where each call asked you first: %s": "འབོད་བརྡ་རེ་རེ་གིས་ ཧེ་མ་ ཁྱོད་ལུ་དྲིཝ་ས་ལུ་ %[1]s རང་བཞིན་གྱིས་ འགྱོ་བཅུགཔ་ཨིན། %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[2]s ལས་ལྷག་པའི་ འབོད་བརྡ་རེ་རེ་གིས་ ཧེ་མ་ ཁྱོད་ལུ་དྲིཝ་ས་ལུ་ %[1]s རང་བཞིན་གྱིས་ འགྱོ་བཅུགཔ་ཨིན། %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[2]s ལས་ལྷག་པའི་ འབོད་བརྡ་རེ་རེ་གིས་ ཧེ་མ་ ཁྱོད་ལུ་དྲིཝ་ས་ལུ་ %[1]s རང་བཞིན་གྱིས་ འགྱོ་བཅུགཔ་ཨིན།",
    "Removes KIFF's own stop on a taf that loops": "འཁོར་ལོ་ནང་ ལོག་ལོག་འབད་མི་ taf གི་དོན་ལུ་ KIFF རང་གི་ ཉེན་སྲུང་ཁ་བཀག་ བཏོན་གཏངམ་ཨིན།",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "ཁྱོད་ཀྱི་ཚད་ མེདཔ་ཐལ་ཏེ་ དེ་གི་ཚབ་ལུ་ འཁོར་ལོ་ནང་ ལོག་ལོག་འབད་མི་ taf གི་དོན་ལུ་ KIFF རང་གི་ ཉེན་སྲུང་ཁ་བཀག་ འོངམ་ཨིན།",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF རང་གི་ ཉེན་སྲུང་ཁ་བཀག་གི་ཚབ་ལུ་ ཁྱོད་རའི་ཚད་ བཞགཔ་ཨིན།",
@@ -563,8 +555,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Ξεκινά ξανά τη μέτρηση ενός ορίου: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Βάζει ένα δικό σου όριο στη θέση του φρένου ασφαλείας του ίδιου του KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Αφήνει το %[1]s να γίνεται μόνο του, εκεί όπου κάθε κλήση σε ρωτούσε πρώτα: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Αφήνει το %[1]s να γίνεται μόνο του, εκεί όπου κάθε κλήση πάνω από %[2]s σε ρωτούσε πρώτα: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Αφήνει το %[1]s να γίνεται μόνο του, εκεί όπου κάθε κλήση πάνω από %[2]s σε ρωτούσε πρώτα",
    "Removes KIFF's own stop on a taf that loops": "Αφαιρεί το φρένο ασφαλείας του ίδιου του KIFF για ένα taf που επαναλαμβάνεται σε βρόχο",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Το όριό σου φεύγει, και στη θέση του μπαίνει το φρένο ασφαλείας του ίδιου του KIFF για ένα taf που επαναλαμβάνεται σε βρόχο",
    "Puts a limit of your own in place of KIFF's own stop": "Βάζει ένα δικό σου όριο στη θέση του φρένου ασφαλείας του ίδιου του KIFF",
@@ -633,8 +624,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Alustab piirangu loendust uuesti: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Paneb KIFF-i enda turvapiduri asemele sinu enda piirangu: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Laseb %[1]s ise käia, kus iga kutse küsis enne sinult: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Laseb %[1]s ise käia, kus iga kutse üle %[2]s küsis enne sinult: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Laseb %[1]s ise käia, kus iga kutse üle %[2]s küsis enne sinult",
    "Removes KIFF's own stop on a taf that loops": "Eemaldab KIFF-i enda turvapiduri tafilt, mis kordub tsüklis",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Sinu piirang kaob ja selle asemele tuleb KIFF-i enda turvapidur tafile, mis kordub tsüklis",
    "Puts a limit of your own in place of KIFF's own stop": "Paneb KIFF-i enda turvapiduri asemele sinu enda piirangu",
@@ -703,8 +693,7 @@
   "lines": {
    "Starts a limit's count again: %s": "מתחיל מחדש את הספירה של מגבלה: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "שם מגבלה משלכם במקום בלם הבטיחות של KIFF עצמו: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "מאפשר ל־%[1]s לפעול לבד, במקום שבו כל קריאה שאלה אתכם קודם: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "מאפשר ל־%[1]s לפעול לבד, במקום שבו כל קריאה מעל %[2]s שאלה אתכם קודם: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "מאפשר ל־%[1]s לפעול לבד, במקום שבו כל קריאה מעל %[2]s שאלה אתכם קודם",
    "Removes KIFF's own stop on a taf that loops": "מסיר את בלם הבטיחות של KIFF עצמו עבור taf שחוזר על עצמו בלולאה",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "המגבלה שלכם יורדת, ובמקומה נכנס בלם הבטיחות של KIFF עצמו עבור taf שחוזר על עצמו בלולאה",
    "Puts a limit of your own in place of KIFF's own stop": "שם מגבלה משלכם במקום בלם הבטיחות של KIFF עצמו",
@@ -773,8 +762,7 @@
   "lines": {
    "Starts a limit's count again: %s": "किसी सीमा की गिनती फिर से शुरू करता है: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF के अपने सुरक्षा ब्रेक की जगह आपकी अपनी सीमा लगाता है: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "%[1]s को अपने आप चलने देता है, जहाँ हर कॉल पहले आपसे पूछती थी: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[1]s को अपने आप चलने देता है, जहाँ %[2]s से ऊपर की हर कॉल पहले आपसे पूछती थी: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[1]s को अपने आप चलने देता है, जहाँ %[2]s से ऊपर की हर कॉल पहले आपसे पूछती थी",
    "Removes KIFF's own stop on a taf that loops": "लूप में खुद को दोहराने वाले taf के लिए KIFF का अपना सुरक्षा ब्रेक हटाता है",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "आपकी सीमा हट जाती है, और उसकी जगह लूप में खुद को दोहराने वाले taf के लिए KIFF का अपना सुरक्षा ब्रेक आ जाता है",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF के अपने सुरक्षा ब्रेक की जगह आपकी अपनी सीमा लगाता है",
@@ -843,8 +831,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Ponovno pokreće brojanje ograničenja: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Postavlja vaše vlastito ograničenje umjesto KIFF-ove sigurnosne kočnice: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Pušta da %[1]s ide samo, gdje vas je prije pitao svaki poziv: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Pušta da %[1]s ide samo, gdje vas je prije pitao svaki poziv iznad %[2]s: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Pušta da %[1]s ide samo, gdje vas je prije pitao svaki poziv iznad %[2]s",
    "Removes KIFF's own stop on a taf that loops": "Uklanja KIFF-ovu sigurnosnu kočnicu za taf koji se ponavlja u petlji",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Vaše ograničenje nestaje, a njegovo mjesto zauzima KIFF-ova sigurnosna kočnica za taf koji se ponavlja u petlji",
    "Puts a limit of your own in place of KIFF's own stop": "Postavlja vaše vlastito ograničenje umjesto KIFF-ove sigurnosne kočnice",
@@ -913,8 +900,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Újraindítja egy korlát számlálását: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "A KIFF saját biztonsági féke helyére a te korlátodat teszi: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Hagyja, hogy %[1]s magától fusson, ahol eddig minden hívás téged kérdezett: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Hagyja, hogy %[1]s magától fusson, ahol eddig minden %[2]s feletti hívás téged kérdezett: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Hagyja, hogy %[1]s magától fusson, ahol eddig minden %[2]s feletti hívás téged kérdezett",
    "Removes KIFF's own stop on a taf that loops": "Megszünteti a KIFF saját biztonsági fékét egy ismétlődésbe ragadt tafnál",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "A korlátod megszűnik, és a helyére a KIFF saját biztonsági féke lép egy ismétlődésbe ragadt tafnál",
    "Puts a limit of your own in place of KIFF's own stop": "A KIFF saját biztonsági féke helyére a te korlátodat teszi",
@@ -983,8 +969,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Վերսկսում է սահմանաչափի հաշվարկը՝ %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF-ի սեփական անվտանգության արգելակի փոխարեն դնում է ձեր սահմանաչափը՝ %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Թույլ է տալիս, որ %[1]s-ն ինքնուրույն աշխատի, որտեղ յուրաքանչյուր կանչ նախկինում հարցնում էր ձեզ՝ %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Թույլ է տալիս, որ %[1]s-ն ինքնուրույն աշխատի, որտեղ %[2]s-ից բարձր յուրաքանչյուր կանչ նախկինում հարցնում էր ձեզ՝ %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Թույլ է տալիս, որ %[1]s-ն ինքնուրույն աշխատի, որտեղ %[2]s-ից բարձր յուրաքանչյուր կանչ նախկինում հարցնում էր ձեզ",
    "Removes KIFF's own stop on a taf that loops": "Հանում է KIFF-ի սեփական անվտանգության արգելակը ցիկլում կրկնվող taf-ի համար",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Ձեր սահմանաչափը հանվում է, և դրա տեղը զբաղեցնում է KIFF-ի սեփական անվտանգության արգելակը ցիկլում կրկնվող taf-ի համար",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF-ի սեփական անվտանգության արգելակի փոխարեն դնում է ձեր սահմանաչափը",
@@ -1053,8 +1038,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Memulai lagi hitungan sebuah batas: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Memasang batas Anda sendiri sebagai pengganti rem pengaman KIFF sendiri: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Membiarkan %[1]s berjalan sendiri, di mana setiap panggilan dulu bertanya kepada Anda: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Membiarkan %[1]s berjalan sendiri, di mana setiap panggilan di atas %[2]s dulu bertanya kepada Anda: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Membiarkan %[1]s berjalan sendiri, di mana setiap panggilan di atas %[2]s dulu bertanya kepada Anda",
    "Removes KIFF's own stop on a taf that loops": "Menghapus rem pengaman KIFF sendiri untuk taf yang berulang dalam putaran",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Batas Anda hilang, dan rem pengaman KIFF sendiri untuk taf yang berulang dalam putaran menggantikannya",
    "Puts a limit of your own in place of KIFF's own stop": "Memasang batas Anda sendiri sebagai pengganti rem pengaman KIFF sendiri",
@@ -1123,8 +1107,7 @@
   "lines": {
    "Starts a limit's count again: %s": "上限のカウントをやり直します：%s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF 独自の安全装置の代わりに、あなた自身の上限を置きます：%s",
-   "Lets %s go by itself, where each call asked you first: %s": "呼び出しのたびに確認していたところで、%[1]s を自動で進めます：%[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[2]s を超える呼び出しのたびに確認していたところで、%[1]s を自動で進めます：%[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[2]s を超える呼び出しのたびに確認していたところで、%[1]s を自動で進めます",
    "Removes KIFF's own stop on a taf that loops": "ループで同じ動作を繰り返す taf に対する KIFF 独自の安全装置を外します",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "あなたの上限がなくなり、その代わりにループで同じ動作を繰り返す taf に対する KIFF 独自の安全装置が入ります",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF 独自の安全装置の代わりに、あなた自身の上限を置きます",
@@ -1193,8 +1176,7 @@
   "lines": {
    "Starts a limit's count again: %s": "ლიმიტის თვლას თავიდან იწყებს: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF-ის საკუთარი უსაფრთხოების მუხრუჭის ნაცვლად თქვენს ლიმიტს აყენებს: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "აძლევს %[1]s-ს საშუალებას, თავად იმუშაოს, სადაც ყოველი გამოძახება ადრე გეკითხებოდათ: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "აძლევს %[1]s-ს საშუალებას, თავად იმუშაოს, სადაც %[2]s-ზე მეტი ყოველი გამოძახება ადრე გეკითხებოდათ: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "აძლევს %[1]s-ს საშუალებას, თავად იმუშაოს, სადაც %[2]s-ზე მეტი ყოველი გამოძახება ადრე გეკითხებოდათ",
    "Removes KIFF's own stop on a taf that loops": "აშორებს KIFF-ის საკუთარ უსაფრთხოების მუხრუჭს ციკლში განმეორებადი taf-ისთვის",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "თქვენი ლიმიტი ქრება და მის ადგილს იკავებს KIFF-ის საკუთარი უსაფრთხოების მუხრუჭი ციკლში განმეორებადი taf-ისთვის",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF-ის საკუთარი უსაფრთხოების მუხრუჭის ნაცვლად თქვენს ლიმიტს აყენებს",
@@ -1263,8 +1245,7 @@
   "lines": {
    "Starts a limit's count again: %s": "ចាប់ផ្តើមរាប់ដែនកំណត់ឡើងវិញ៖ %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "ដាក់ដែនកំណត់ផ្ទាល់ខ្លួនរបស់អ្នកជំនួសហ្វ្រាំងសុវត្ថិភាពរបស់ KIFF៖ %s",
-   "Lets %s go by itself, where each call asked you first: %s": "ឱ្យ %[1]s ដំណើរការដោយខ្លួនឯង នៅកន្លែងដែលការហៅនីមួយៗធ្លាប់សួរអ្នកមុន៖ %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "ឱ្យ %[1]s ដំណើរការដោយខ្លួនឯង នៅកន្លែងដែលការហៅនីមួយៗលើស %[2]s ធ្លាប់សួរអ្នកមុន៖ %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "ឱ្យ %[1]s ដំណើរការដោយខ្លួនឯង នៅកន្លែងដែលការហៅនីមួយៗលើស %[2]s ធ្លាប់សួរអ្នកមុន",
    "Removes KIFF's own stop on a taf that loops": "ដកហ្វ្រាំងសុវត្ថិភាពរបស់ KIFF សម្រាប់ taf ដែលធ្វើដដែលៗជារង្វង់ចេញ",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "ដែនកំណត់របស់អ្នកត្រូវដកចេញ ហើយហ្វ្រាំងសុវត្ថិភាពរបស់ KIFF សម្រាប់ taf ដែលធ្វើដដែលៗជារង្វង់មកជំនួស",
    "Puts a limit of your own in place of KIFF's own stop": "ដាក់ដែនកំណត់ផ្ទាល់ខ្លួនរបស់អ្នកជំនួសហ្វ្រាំងសុវត្ថិភាពរបស់ KIFF",
@@ -1333,8 +1314,7 @@
   "lines": {
    "Starts a limit's count again: %s": "한도의 횟수를 처음부터 다시 셉니다: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF 자체 안전 장치 대신 직접 정한 한도를 둡니다: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "호출마다 먼저 묻던 곳에서 %[1]s이(가) 스스로 진행합니다: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[2]s을(를) 넘는 호출마다 먼저 묻던 곳에서 %[1]s이(가) 스스로 진행합니다: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[2]s을(를) 넘는 호출마다 먼저 묻던 곳에서 %[1]s이(가) 스스로 진행합니다",
    "Removes KIFF's own stop on a taf that loops": "반복을 거듭하는 taf에 대한 KIFF 자체 안전 장치를 없앱니다",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "직접 정한 한도가 없어지고, 그 자리에 반복을 거듭하는 taf에 대한 KIFF 자체 안전 장치가 들어갑니다",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF 자체 안전 장치 대신 직접 정한 한도를 둡니다",
@@ -1403,8 +1383,7 @@
   "lines": {
    "Starts a limit's count again: %s": "ເລີ່ມນັບຂີດຈຳກັດໃໝ່: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "ໃຊ້ຂີດຈຳກັດຂອງທ່ານເອງແທນເບຣກຄວາມປອດໄພຂອງ KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "ໃຫ້ %[1]s ເຮັດວຽກເອງ ໃນບ່ອນທີ່ທຸກການເອີ້ນເຄີຍຖາມທ່ານກ່ອນ: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "ໃຫ້ %[1]s ເຮັດວຽກເອງ ໃນບ່ອນທີ່ທຸກການເອີ້ນທີ່ເກີນ %[2]s ເຄີຍຖາມທ່ານກ່ອນ: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "ໃຫ້ %[1]s ເຮັດວຽກເອງ ໃນບ່ອນທີ່ທຸກການເອີ້ນທີ່ເກີນ %[2]s ເຄີຍຖາມທ່ານກ່ອນ",
    "Removes KIFF's own stop on a taf that loops": "ເອົາເບຣກຄວາມປອດໄພຂອງ KIFF ສຳລັບ taf ທີ່ເຮັດຊ້ຳວົນໄປອອກ",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "ຂີດຈຳກັດຂອງທ່ານຖືກຍົກເລີກ ແລະ ເບຣກຄວາມປອດໄພຂອງ KIFF ສຳລັບ taf ທີ່ເຮັດຊ້ຳວົນໄປຈະມາແທນ",
    "Puts a limit of your own in place of KIFF's own stop": "ໃຊ້ຂີດຈຳກັດຂອງທ່ານເອງແທນເບຣກຄວາມປອດໄພຂອງ KIFF",
@@ -1473,8 +1452,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Iš naujo pradeda skaičiuoti apribojimą: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Vietoj KIFF saugos stabdžio nustato jūsų paties apribojimą: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Leidžia %[1]s veikti savaime, kur anksčiau kiekvienas iškvietimas klausdavo jūsų: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Leidžia %[1]s veikti savaime, kur anksčiau kiekvienas iškvietimas virš %[2]s klausdavo jūsų: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Leidžia %[1]s veikti savaime, kur anksčiau kiekvienas iškvietimas virš %[2]s klausdavo jūsų",
    "Removes KIFF's own stop on a taf that loops": "Pašalina KIFF saugos stabdį tafui, kuris kartojasi cikle",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Jūsų apribojimas dingsta, o jo vietą užima KIFF saugos stabdis tafui, kuris kartojasi cikle",
    "Puts a limit of your own in place of KIFF's own stop": "Vietoj KIFF saugos stabdžio nustato jūsų paties apribojimą",
@@ -1543,8 +1521,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Sāk ierobežojuma skaitīšanu no jauna: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Liek tavu ierobežojumu KIFF pašas drošības bremzes vietā: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Ļauj %[1]s darboties pašam, kur iepriekš katrs izsaukums jautāja tev: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Ļauj %[1]s darboties pašam, kur iepriekš katrs izsaukums virs %[2]s jautāja tev: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Ļauj %[1]s darboties pašam, kur iepriekš katrs izsaukums virs %[2]s jautāja tev",
    "Removes KIFF's own stop on a taf that loops": "Noņem KIFF pašas drošības bremzi tafam, kas atkārtojas cilpā",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Tavs ierobežojums pazūd, un tā vietā stājas KIFF pašas drošības bremze tafam, kas atkārtojas cilpā",
    "Puts a limit of your own in place of KIFF's own stop": "Liek tavu ierobežojumu KIFF pašas drošības bremzes vietā",
@@ -1613,8 +1590,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Повторно го почнува броењето на ограничување: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Поставува твое ограничување на местото на безбедносната кочница на самиот KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Дозволува %[1]s да оди само, каде што секој повик претходно те прашуваше: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Дозволува %[1]s да оди само, каде што секој повик над %[2]s претходно те прашуваше: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Дозволува %[1]s да оди само, каде што секој повик над %[2]s претходно те прашуваше",
    "Removes KIFF's own stop on a taf that loops": "Ја отстранува безбедносната кочница на самиот KIFF за taf што се повторува во јамка",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Твоето ограничување исчезнува, а на негово место доаѓа безбедносната кочница на самиот KIFF за taf што се повторува во јамка",
    "Puts a limit of your own in place of KIFF's own stop": "Поставува твое ограничување на местото на безбедносната кочница на самиот KIFF",
@@ -1683,8 +1659,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Хязгаарын тоолохыг дахин эхлүүлнэ: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF-ийн өөрийн хамгаалалтын тоормосны оронд таны хязгаарыг тавина: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Дуудлага бүр өмнө нь танаас асуудаг байсан газар %[1]s өөрөө явна: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[2]s-аас дээш дуудлага бүр өмнө нь танаас асуудаг байсан газар %[1]s өөрөө явна: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[2]s-аас дээш дуудлага бүр өмнө нь танаас асуудаг байсан газар %[1]s өөрөө явна",
    "Removes KIFF's own stop on a taf that loops": "Давталтад орсон taf-д зориулсан KIFF-ийн өөрийн хамгаалалтын тоормосыг авна",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Таны хязгаар арилж, оронд нь давталтад орсон taf-д зориулсан KIFF-ийн өөрийн хамгаалалтын тоормос орно",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF-ийн өөрийн хамгаалалтын тоормосны оронд таны хязгаарыг тавина",
@@ -1753,8 +1728,7 @@
   "lines": {
    "Starts a limit's count again: %s": "सीमाको गन्ती फेरि सुरु गर्छ: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF को आफ्नै सुरक्षा ब्रेकको ठाउँमा तपाईंको आफ्नै सीमा राख्छ: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "%[1]s लाई आफैँ चल्न दिन्छ, जहाँ हरेक कलले पहिले तपाईंलाई सोध्थ्यो: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[1]s लाई आफैँ चल्न दिन्छ, जहाँ %[2]s भन्दा माथिको हरेक कलले पहिले तपाईंलाई सोध्थ्यो: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[1]s लाई आफैँ चल्न दिन्छ, जहाँ %[2]s भन्दा माथिको हरेक कलले पहिले तपाईंलाई सोध्थ्यो",
    "Removes KIFF's own stop on a taf that loops": "लूपमा आफैँलाई दोहोर्याउने taf का लागि KIFF को आफ्नै सुरक्षा ब्रेक हटाउँछ",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "तपाईंको सीमा हट्छ, र त्यसको ठाउँमा लूपमा आफैँलाई दोहोर्याउने taf का लागि KIFF को आफ्नै सुरक्षा ब्रेक आउँछ",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF को आफ्नै सुरक्षा ब्रेकको ठाउँमा तपाईंको आफ्नै सीमा राख्छ",
@@ -1823,8 +1797,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Repornește numărătoarea unei limite: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Pune o limită a dvs. în locul opririi de siguranță proprii KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Lasă %[1]s să meargă singur, unde fiecare apel vă întreba înainte: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Lasă %[1]s să meargă singur, unde fiecare apel de peste %[2]s vă întreba înainte: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Lasă %[1]s să meargă singur, unde fiecare apel de peste %[2]s vă întreba înainte",
    "Removes KIFF's own stop on a taf that loops": "Elimină oprirea de siguranță proprie KIFF pentru un taf care se repetă în buclă",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Limita dvs. dispare, iar oprirea de siguranță proprie KIFF pentru un taf care se repetă în buclă îi ia locul",
    "Puts a limit of your own in place of KIFF's own stop": "Pune o limită a dvs. în locul opririi de siguranță proprii KIFF",
@@ -1893,8 +1866,7 @@
   "lines": {
    "Starts a limit's count again: %s": "සීමාවක ගණන් කිරීම නැවත අරඹයි: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF හි ම ආරක්ෂක තිරිංගය වෙනුවට ඔබේ ම සීමාවක් තබයි: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "සෑම ඇමතුමක් ම පෙර ඔබෙන් ඇසූ තැන, %[1]s තනිව ක්‍රියා කිරීමට ඉඩ දෙයි: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[2]s ට වැඩි සෑම ඇමතුමක් ම පෙර ඔබෙන් ඇසූ තැන, %[1]s තනිව ක්‍රියා කිරීමට ඉඩ දෙයි: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[2]s ට වැඩි සෑම ඇමතුමක් ම පෙර ඔබෙන් ඇසූ තැන, %[1]s තනිව ක්‍රියා කිරීමට ඉඩ දෙයි",
    "Removes KIFF's own stop on a taf that loops": "ලූපයක නැවත නැවත දිවෙන taf එකක් සඳහා KIFF හි ම ආරක්ෂක තිරිංගය ඉවත් කරයි",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "ඔබේ සීමාව ඉවත් වේ, එහි තැනට ලූපයක නැවත නැවත දිවෙන taf එකක් සඳහා KIFF හි ම ආරක්ෂක තිරිංගය එයි",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF හි ම ආරක්ෂක තිරිංගය වෙනුවට ඔබේ ම සීමාවක් තබයි",
@@ -1963,8 +1935,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Začne znova počítať limit: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Dá vlastný limit namiesto bezpečnostnej brzdy KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Nechá %[1]s bežať samo, kde sa vás predtým pýtalo každé volanie: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Nechá %[1]s bežať samo, kde sa vás predtým pýtalo každé volanie nad %[2]s: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Nechá %[1]s bežať samo, kde sa vás predtým pýtalo každé volanie nad %[2]s",
    "Removes KIFF's own stop on a taf that loops": "Odstráni bezpečnostnú brzdu KIFF pre taf, ktorý sa opakuje v slučke",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Váš limit zmizne a jeho miesto zaujme bezpečnostná brzda KIFF pre taf, ktorý sa opakuje v slučke",
    "Puts a limit of your own in place of KIFF's own stop": "Dá vlastný limit namiesto bezpečnostnej brzdy KIFF",
@@ -2033,8 +2004,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Znova začne šteti omejitev: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Postavi vašo lastno omejitev namesto KIFF-ove varnostne zavore: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Pusti, da %[1]s teče samo, kjer vas je prej vprašal vsak klic: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Pusti, da %[1]s teče samo, kjer vas je prej vprašal vsak klic nad %[2]s: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Pusti, da %[1]s teče samo, kjer vas je prej vprašal vsak klic nad %[2]s",
    "Removes KIFF's own stop on a taf that loops": "Odstrani KIFF-ovo varnostno zavoro za taf, ki se ponavlja v zanki",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Vaša omejitev izgine, njeno mesto pa zavzame KIFF-ova varnostna zavora za taf, ki se ponavlja v zanki",
    "Puts a limit of your own in place of KIFF's own stop": "Postavi vašo lastno omejitev namesto KIFF-ove varnostne zavore",
@@ -2103,8 +2073,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Rinis numërimin e një kufiri: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Vendos një kufi tuajin në vend të frenit të sigurisë së vetë KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Lë %[1]s të shkojë vetë, ku çdo thirrje ju pyeste më parë: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Lë %[1]s të shkojë vetë, ku çdo thirrje mbi %[2]s ju pyeste më parë: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Lë %[1]s të shkojë vetë, ku çdo thirrje mbi %[2]s ju pyeste më parë",
    "Removes KIFF's own stop on a taf that loops": "Heq frenin e sigurisë së vetë KIFF për një taf që përsëritet në lak",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Kufiri juaj hiqet, dhe në vend të tij hyn freni i sigurisë së vetë KIFF për një taf që përsëritet në lak",
    "Puts a limit of your own in place of KIFF's own stop": "Vendos një kufi tuajin në vend të frenit të sigurisë së vetë KIFF",
@@ -2173,8 +2142,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Ponovo pokreće brojanje ograničenja: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Postavlja vaše sopstveno ograničenje umesto KIFF-ove bezbednosne kočnice: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Pušta da %[1]s ide samo, gde vas je ranije pitao svaki poziv: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Pušta da %[1]s ide samo, gde vas je ranije pitao svaki poziv iznad %[2]s: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Pušta da %[1]s ide samo, gde vas je ranije pitao svaki poziv iznad %[2]s",
    "Removes KIFF's own stop on a taf that loops": "Uklanja KIFF-ovu bezbednosnu kočnicu za taf koji se ponavlja u petlji",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Vaše ograničenje nestaje, a njegovo mesto zauzima KIFF-ova bezbednosna kočnica za taf koji se ponavlja u petlji",
    "Puts a limit of your own in place of KIFF's own stop": "Postavlja vaše sopstveno ograničenje umesto KIFF-ove bezbednosne kočnice",
@@ -2243,8 +2211,7 @@
   "lines": {
    "Starts a limit's count again: %s": "ஒரு வரம்பின் எண்ணிக்கையை மீண்டும் தொடங்குகிறது: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF-இன் சொந்தப் பாதுகாப்புத் தடைக்குப் பதிலாக உங்கள் சொந்த வரம்பை வைக்கிறது: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "ஒவ்வொரு அழைப்பும் முன்பு உங்களிடம் கேட்ட இடத்தில், %[1]s தானாக இயங்க விடுகிறது: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[2]s-க்கு மேலான ஒவ்வொரு அழைப்பும் முன்பு உங்களிடம் கேட்ட இடத்தில், %[1]s தானாக இயங்க விடுகிறது: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[2]s-க்கு மேலான ஒவ்வொரு அழைப்பும் முன்பு உங்களிடம் கேட்ட இடத்தில், %[1]s தானாக இயங்க விடுகிறது",
    "Removes KIFF's own stop on a taf that loops": "சுழற்சியில் தன்னையே திரும்பச் செய்யும் taf-க்கான KIFF-இன் சொந்தப் பாதுகாப்புத் தடையை நீக்குகிறது",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "உங்கள் வரம்பு நீங்குகிறது, அதன் இடத்தில் சுழற்சியில் தன்னையே திரும்பச் செய்யும் taf-க்கான KIFF-இன் சொந்தப் பாதுகாப்புத் தடை வருகிறது",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF-இன் சொந்தப் பாதுகாப்புத் தடைக்குப் பதிலாக உங்கள் சொந்த வரம்பை வைக்கிறது",
@@ -2313,8 +2280,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Ҳисоби маҳдудиятро аз нав оғоз мекунад: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Ба ҷои тормози бехатарии худи KIFF маҳдудияти шуморо мегузорад: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Мегузорад, ки %[1]s худаш равад, дар ҷое ки ҳар занг пештар аз шумо мепурсид: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Мегузорад, ки %[1]s худаш равад, дар ҷое ки ҳар занг аз %[2]s боло пештар аз шумо мепурсид: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Мегузорад, ки %[1]s худаш равад, дар ҷое ки ҳар занг аз %[2]s боло пештар аз шумо мепурсид",
    "Removes KIFF's own stop on a taf that loops": "Тормози бехатарии худи KIFF-ро барои taf-е, ки дар давра такрор мешавад, бармедорад",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Маҳдудияти шумо меравад ва ба ҷояш тормози бехатарии худи KIFF барои taf-е, ки дар давра такрор мешавад, меояд",
    "Puts a limit of your own in place of KIFF's own stop": "Ба ҷои тормози бехатарии худи KIFF маҳдудияти шуморо мегузорад",
@@ -2383,8 +2349,7 @@
   "lines": {
    "Starts a limit's count again: %s": "เริ่มนับขีดจำกัดใหม่: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "ใช้ขีดจำกัดของคุณเองแทนเบรกความปลอดภัยของ KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "ให้ %[1]s ทำงานเอง ในส่วนที่ทุกการเรียกเคยถามคุณก่อน: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "ให้ %[1]s ทำงานเอง ในส่วนที่ทุกการเรียกที่เกิน %[2]s เคยถามคุณก่อน: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "ให้ %[1]s ทำงานเอง ในส่วนที่ทุกการเรียกที่เกิน %[2]s เคยถามคุณก่อน",
    "Removes KIFF's own stop on a taf that loops": "เอาเบรกความปลอดภัยของ KIFF สำหรับ taf ที่ทำซ้ำวนไปออก",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "ขีดจำกัดของคุณถูกยกเลิก และเบรกความปลอดภัยของ KIFF สำหรับ taf ที่ทำซ้ำวนไปจะมาแทนที่",
    "Puts a limit of your own in place of KIFF's own stop": "ใช้ขีดจำกัดของคุณเองแทนเบรกความปลอดภัยของ KIFF",
@@ -2453,8 +2418,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Çägiň hasabyny täzeden başlaýar: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF-iň öz howpsuzlyk tormozynyň ýerine siziň çägiňizi goýýar: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Her çagyryşyň öňünden sizden soraýan ýerinde %[1]s özbaşdak işleýär: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[2]s-dan ýokary her çagyryşyň öňünden sizden soraýan ýerinde %[1]s özbaşdak işleýär: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[2]s-dan ýokary her çagyryşyň öňünden sizden soraýan ýerinde %[1]s özbaşdak işleýär",
    "Removes KIFF's own stop on a taf that loops": "Aýlawda gaýtalanýan taf üçin KIFF-iň öz howpsuzlyk tormozyny aýyrýar",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Siziň çägiňiz aýrylýar we onuň ýerine aýlawda gaýtalanýan taf üçin KIFF-iň öz howpsuzlyk tormozy gelýär",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF-iň öz howpsuzlyk tormozynyň ýerine siziň çägiňizi goýýar",
@@ -2523,8 +2487,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Bir sınırın sayımını yeniden başlatır: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF'in kendi güvenlik freni yerine sizin sınırınızı koyar: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Her çağrının önce size sorduğu yerde %[1]s kendi başına çalışır: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[2]s üzerindeki her çağrının önce size sorduğu yerde %[1]s kendi başına çalışır: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[2]s üzerindeki her çağrının önce size sorduğu yerde %[1]s kendi başına çalışır",
    "Removes KIFF's own stop on a taf that loops": "Döngüde kendini tekrarlayan bir taf için KIFF'in kendi güvenlik frenini kaldırır",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Sınırınız kalkar ve yerine döngüde kendini tekrarlayan bir taf için KIFF'in kendi güvenlik freni gelir",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF'in kendi güvenlik freni yerine sizin sınırınızı koyar",
@@ -2593,8 +2556,7 @@
   "lines": {
    "Starts a limit's count again: %s": "حد کی گنتی دوبارہ شروع کرتا ہے: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "KIFF کے اپنے حفاظتی بریک کی جگہ آپ کی اپنی حد لگاتا ہے: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "%[1]s کو خود چلنے دیتا ہے، جہاں ہر کال پہلے آپ سے پوچھتی تھی: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "%[1]s کو خود چلنے دیتا ہے، جہاں %[2]s سے اوپر ہر کال پہلے آپ سے پوچھتی تھی: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "%[1]s کو خود چلنے دیتا ہے، جہاں %[2]s سے اوپر ہر کال پہلے آپ سے پوچھتی تھی",
    "Removes KIFF's own stop on a taf that loops": "لوپ میں خود کو دہرانے والے taf کے لیے KIFF کا اپنا حفاظتی بریک ہٹاتا ہے",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "آپ کی حد ہٹ جاتی ہے، اور اس کی جگہ لوپ میں خود کو دہرانے والے taf کے لیے KIFF کا اپنا حفاظتی بریک آ جاتا ہے",
    "Puts a limit of your own in place of KIFF's own stop": "KIFF کے اپنے حفاظتی بریک کی جگہ آپ کی اپنی حد لگاتا ہے",
@@ -2663,8 +2625,7 @@
   "lines": {
    "Starts a limit's count again: %s": "Bắt đầu đếm lại một giới hạn: %s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "Đặt giới hạn của riêng bạn thay cho phanh an toàn của chính KIFF: %s",
-   "Lets %s go by itself, where each call asked you first: %s": "Để %[1]s tự chạy, ở chỗ mỗi lệnh gọi trước đây đều hỏi bạn: %[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "Để %[1]s tự chạy, ở chỗ mỗi lệnh gọi trên %[2]s trước đây đều hỏi bạn: %[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "Để %[1]s tự chạy, ở chỗ mỗi lệnh gọi trên %[2]s trước đây đều hỏi bạn",
    "Removes KIFF's own stop on a taf that loops": "Bỏ phanh an toàn của chính KIFF cho một taf lặp đi lặp lại",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "Giới hạn của bạn bị bỏ, và phanh an toàn của chính KIFF cho một taf lặp đi lặp lại thay vào chỗ đó",
    "Puts a limit of your own in place of KIFF's own stop": "Đặt giới hạn của riêng bạn thay cho phanh an toàn của chính KIFF",
@@ -2733,8 +2694,7 @@
   "lines": {
    "Starts a limit's count again: %s": "重新開始計算限額的次數：%s",
    "Puts a limit of your own in place of KIFF's own stop: %s": "以您自己的限額取代 KIFF 自身的安全煞車：%s",
-   "Lets %s go by itself, where each call asked you first: %s": "讓 %[1]s 自行進行，原本每次呼叫都會先問您：%[2]s",
-   "Lets %s go by itself, where each over %s asked you first: %s": "讓 %[1]s 自行進行，原本每次超過 %[2]s 的呼叫都會先問您：%[3]s",
+   "Lets %s go by itself, where each over %s asked you first": "讓 %[1]s 自行進行，原本每次超過 %[2]s 的呼叫都會先問您",
    "Removes KIFF's own stop on a taf that loops": "移除 KIFF 為重複循環的 taf 設的安全煞車",
    "Your limit goes, and KIFF's own stop on a taf that loops stands in its place": "您的限額取消，改由 KIFF 為重複循環的 taf 設的安全煞車取代",
    "Puts a limit of your own in place of KIFF's own stop": "以您自己的限額取代 KIFF 自身的安全煞車",

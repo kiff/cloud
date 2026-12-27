@@ -43,12 +43,10 @@ type cardWidening struct {
 	// inForce and next are the Card in force and the Card it becomes, for
 	// a change to one; inForce is nil for a new Card. Not sent.
 	inForce, next *mandate.Mandate
-	// alone is the tool that would go by itself where it asked, each call of it or one past the figure the line is about, and bounds
-	// the Cards whose figures bind it then.
-	alone string
-	// saysAlone is that the line's words say so.
-	saysAlone bool
-	bounds    []*mandate.Mandate
+	// alone are the tools that would go by themselves where they asked, each call or one past the figure the line is about, as the
+	// line says, and bounds the Cards whose figures bind them then.
+	alone  []string
+	bounds []*mandate.Mandate
 }
 
 // figure says whether w is a limit's own figure or time, moved or gone, and no more: a change's lines say it as it stands and as it
@@ -58,7 +56,7 @@ func (w cardWidening) figure() bool {
 	case mandate.CeilingGone, mandate.CeilingStays, mandate.CeilingAsks, mandate.CeilingOwn, countAgainFormat:
 		return false
 	}
-	return !w.saysAlone && (w.Kind == "aggregate" || w.Kind == "per_action")
+	return len(w.alone) == 0 && (w.Kind == "aggregate" || w.Kind == "per_action")
 }
 
 // purchaseFigure says whether w is a purchase's own limit, raised or gone: its terms are said as they stand and as they would.
@@ -91,7 +89,7 @@ func (w cardWidening) tools() []string {
 // opening in a reviewed category reads as that category's line, in the
 // reader's language (categoryWords).
 func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards []mandate.Mandate) ([]cardWidening, error) {
-	ws, err := h.widensInForceOf(r.Context(), tenantID, cards, h.ranAlready(r, tenantID))
+	ws, err := h.widensInForceOf(r.Context(), tenantID, cards, h.asksNow(r, tenantID))
 	if err != nil {
 		return nil, err
 	}
@@ -231,16 +229,35 @@ func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []card
 		}
 		return cardUnits(actions, *c), nil
 	}
+	in := func(format string, args []any) string {
+		if s, ok := words.WideningIn(words.Lang(lang), format, args); ok && lang != string(words.EN) {
+			return s
+		}
+		return fmt.Sprintf(format, args...)
+	}
+	// alone says that ws[i]'s tools go by themselves now, as format has it of what asked, and how far: every figure that binds them, on
+	// whichever Card.
+	alone := func(i int, format string, asked ...any) error {
+		w := ws[i]
+		far, err := goesAsFar(w, unitsOf, wd)
+		if err != nil {
+			return err
+		}
+		var tools []string
+		for _, x := range w.alone {
+			tools = append(tools, cardwords.Name(x, titles[x]))
+		}
+		ws[i].Tool = w.alone[0]
+		ws[i].Words = in(format, append([]any{strings.Join(tools, wd.ListSep)}, asked...))
+		if len(far) > 0 {
+			ws[i].Words += wd.LabelSep + strings.Join(far, wd.ListSep)
+		}
+		return nil
+	}
 	for i, w := range ws {
 		if w.Kind == mandate.GoesAlone {
-			// How far it goes by itself is every figure that binds it, on whichever Card: said with it, or it says the tool alone.
-			far, err := goesAsFar(w, unitsOf, wd)
-			if err != nil {
+			if err := alone(i, w.Format); err != nil {
 				return nil, err
-			}
-			if len(far) > 0 {
-				ws[i].Format, ws[i].Args = words.AloneUpTo, []any{w.Action, strings.Join(far, wd.ListSep)}
-				ws[i].Words = mandate.English(ws[i].Format, ws[i].Args)
 			}
 			continue
 		}
@@ -262,24 +279,18 @@ func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []card
 		if !ok {
 			continue
 		}
-		// A figure past which each call asked, gone: said as what goes by itself now, and how far.
-		if q, most, ok := capGone(w); ok && w.alone != "" {
-			far, err := goesAsFar(w, unitsOf, wd)
-			if err != nil {
+		// A figure past which it asked, raised or gone: said as what goes by itself now.
+		if len(w.alone) > 0 {
+			format, args = words.AlonePast, args[:1]
+			if q, most, ok := capWas(w); ok {
+				format, args = words.AloneOver, []any{limitAmount(q, most, was, wd)}
+			}
+			if err := alone(i, format, args...); err != nil {
 				return nil, err
 			}
-			if len(far) > 0 {
-				ws[i].saysAlone = true
-				format, args = words.AloneOver, []any{args[0], limitAmount(q, most, was, wd), strings.Join(far, wd.ListSep)}
-			}
+			continue
 		}
-		line := fmt.Sprintf(format, args...)
-		if lang != string(words.EN) {
-			if s, ok := words.WideningIn(words.Lang(lang), format, args); ok {
-				line = s
-			}
-		}
-		ws[i].Words = line
+		ws[i].Words = in(format, args)
 	}
 	return ws, nil
 }
@@ -301,7 +312,7 @@ func goesAsFar(w cardWidening, unitsOf func(*mandate.Mandate) (map[string]domain
 			return nil, nil // a figure with no unit reads as another one
 		}
 		for _, a := range c.Aggregates {
-			if a.Guard() || !a.Quantity.Counts(w.Action) {
+			if a.Guard() || !a.Quantity.Counts(w.alone[0]) {
 				continue
 			}
 			said, ok := totalWords(a, units, wd)
@@ -312,7 +323,7 @@ func goesAsFar(w cardWidening, unitsOf func(*mandate.Mandate) (map[string]domain
 		}
 		for _, g := range c.Grants {
 			for _, p := range g.PerAction {
-				if strings.EqualFold(g.Action, w.Action) {
+				if strings.EqualFold(g.Action, w.alone[0]) {
 					keep(&each, wd.UpToEach(limitAmount(p.Quantity.String(), p.Max, units, wd)))
 				}
 			}
@@ -327,15 +338,20 @@ const countAgainFormat = "Starts the count of the limit of %d on %s %s again"
 // capGoneFormat is how mandate says that a cap on each call goes.
 const capGoneFormat = "Removes the limit of %d on %s for each %s"
 
-// capGone is the cap on each call that w says is gone: what it's on, and its figure.
-func capGone(w cardWidening) (q string, most int64, ok bool) {
-	if w.Format != capGoneFormat || len(w.Args) != 3 {
-		return "", 0, false
+// capRaisedFormat is how it says that one is raised.
+const capRaisedFormat = "Raises the limit on %s for each %s from %d to %d"
+
+// capWas is the cap on each call that w says is gone or raised: what it's on, and its figure as it stood.
+func capWas(w cardWidening) (q string, most int64, ok bool) {
+	switch {
+	case w.Format == capGoneFormat && len(w.Args) == 3:
+		most, ok = w.Args[0].(int64)
+		q, _ = w.Args[1].(string)
+	case w.Format == capRaisedFormat && len(w.Args) == 4:
+		most, ok = w.Args[2].(int64)
+		q, _ = w.Args[0].(string)
 	}
-	most, ok1 := w.Args[0].(int64)
-	q, ok2 := w.Args[1].(string)
-	action, ok3 := w.Args[2].(string)
-	return q, most, ok1 && ok2 && ok3 && q != "" && action != ""
+	return q, most, ok && q != "" && w.Action != ""
 }
 
 // limitLine is a limit line's format and its arguments in the Card's own
@@ -347,13 +363,12 @@ func limitLine(w cardWidening, was, now map[string]domain.ParameterSpec, titles 
 	case "per_action":
 		switch w.Format {
 		case capGoneFormat:
-			q, limit, ok := capGone(w)
+			q, limit, ok := capWas(w)
 			if !ok {
 				return "", nil, false
 			}
-			action := w.Args[2].(string)
-			return words.ActionLimitRemoved, []any{cardwords.Name(action, titles[action]), wd.UpToEach(limitAmount(q, limit, was, wd))}, true
-		case "Raises the limit on %s for each %s from %d to %d":
+			return words.ActionLimitRemoved, []any{cardwords.Name(w.Action, titles[w.Action]), wd.UpToEach(limitAmount(q, limit, was, wd))}, true
+		case capRaisedFormat:
 			if len(w.Args) != 4 {
 				return "", nil, false
 			}
@@ -540,9 +555,9 @@ func (h *MandatesHandler) categoryWords(r *http.Request, tenantID string, ws []c
 // (mandate.WidensTogether). sure is false where that can't be told of one of them: a Card given to somebody who didn't hold it, or one with
 // a term that isn't compared so.
 //
-// The Cards alone don't say what a tool does, so mandate tries each call that KIFF could ask about, on a tool that only looks too. ran says
-// that no call of it asked on the Cards there were (ranAlready): such a tool goes by itself as it did, and that isn't more.
-func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Mandate, ending func(string) bool, ran func(action string, was []mandate.Mandate) bool, now time.Time) (out []cardWidening, sure bool) {
+// The Cards alone don't say what a tool does, so mandate tries each call that KIFF could ask about, on a tool that only looks too. asks says
+// which of a tool's calls asked on the Cards there were, and would go by themselves (asksNow): where none did, that isn't more.
+func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Mandate, ending func(string) bool, asks func(action string, was, will []mandate.Mandate) askedNow, now time.Time) (out []cardWidening, sure bool) {
 	issued := make([]mandate.Mandate, len(cards))
 	var holders []string
 	keep := func(m mandate.Mandate) {
@@ -600,10 +615,24 @@ func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Ma
 				return nil, false
 			}
 			for _, w := range ws {
-				if w.Kind == mandate.GoesAlone && ran(w.Alone, was) {
-					continue
+				x := cardWidening{Widening: w.Widening, inForce: w.Was, next: w.Now, alone: slices.Clone(w.Alone), bounds: w.Bounds}
+				if w.Kind == mandate.GoesAlone {
+					switch asks(w.Alone[0], was, will) {
+					case askedNone, askedPast:
+						continue
+					case askedSome:
+						x.Format = words.AloneSome
+					case askedUnsaid:
+						x.Format = words.AlonePlain
+					}
+					x.Words = mandate.English(x.Format, x.Args)
+				} else if x.alone = slices.DeleteFunc(x.alone, func(tool string) bool {
+					// One whose calls all go on asking gains nothing past a figure, and one whose each call asked is said as that.
+					now := asks(tool, was, will)
+					return now != askedPast && now != askedUnsaid
+				}); len(x.alone) < len(w.Alone) {
+					x.bounds = nil
 				}
-				x := cardWidening{Widening: w.Widening, inForce: w.Was, next: w.Now, alone: w.Alone, bounds: w.Bounds}
 				if x.Card = w.Now.ID; w.Was != nil && w.Kind != mandate.GoesAlone {
 					x.Card = w.Was.ID
 				}
@@ -618,7 +647,7 @@ func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Ma
 		switch {
 		case w.Kind == mandate.GoesAlone:
 			return 0
-		case w.alone != "":
+		case len(w.alone) > 0:
 			return 1
 		}
 		return 2
@@ -627,37 +656,91 @@ func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Ma
 	return out, true
 }
 
-// ranAlready says whether every call of an action went ahead on the Cards it's given, all that one holder has: what the line of each of
-// them says of the tool (gateOfBeside), by the class KIFF keeps of it, and never the one a draft would have it connected as. False
-// where some call of it asks, and where any of that isn't known.
-func (h *MandatesHandler) ranAlready(r *http.Request, tenantID string) func(action string, was []mandate.Mandate) bool {
-	return func(action string, was []mandate.Mandate) bool {
+// askedNow is which of a tool's calls asked on the Cards that one holder has, and would go by themselves on those they'd have.
+type askedNow int
+
+const (
+	askedNone   askedNow = iota // none: each goes on asking
+	askedPast                   // none before a limit: those that go now went, up to the figure past which they asked
+	askedSome                   // some, and the others went
+	askedEach                   // each
+	askedUnsaid                 // KIFF keeps no class of the tool, or can't read it, so it can't say
+)
+
+// asksNow reads askedNow by the class KIFF keeps of the tool, and never by the one a draft would have it connected as. Every call is told by
+// its own gate, as the Card's lines tell it: of a tool of which only some calls let somebody in, those ask and the others go.
+func (h *MandatesHandler) asksNow(r *http.Request, tenantID string) func(action string, was, will []mandate.Mandate) askedNow {
+	return func(action string, was, will []mandate.Mandate) askedNow {
 		tc, ok := h.titles.(GatewayToolClasses)
 		if !ok {
-			return false
+			return askedUnsaid
 		}
 		classes, err := readOnce(r.Context(), "classes of "+tenantID, func() (map[string]tooloutcome.ToolClass, error) { return tc.ToolClasses(r.Context(), tenantID) })
-		class, kept := classes[action]
+		class, kept := toolClassOf(classes, action)
 		if err != nil || !kept {
-			return false
+			return askedUnsaid
 		}
-		held := false
-		for _, m := range was {
-			for _, g := range m.Grants {
-				if !strings.EqualFold(g.Action, action) {
-					continue
-				}
-				held = true
-				if v := gateOfBeside(m, g, class, was, h.now()); !slices.Contains([]string{gateNone, gateLimits, gateOpen}, v.gate) {
-					return false
-				}
+		before, after := h.gatesOf(action, class, was), h.gatesOf(action, class, will)
+		asked, went := 0, 0
+		for part, now := range after {
+			switch {
+			case before[part] == gateUnknown || now == gateUnknown:
+				return askedUnsaid
+			case now != gateOpen: // it asks, or is refused
+			case before[part] == gateAsks:
+				asked++
+			case before[part] == gateOpen:
+				went++
 			}
 		}
-		return held
+		switch {
+		case asked > 0 && went > 0:
+			return askedSome
+		case asked > 0:
+			return askedEach
+		case went > 0:
+			return askedPast
+		}
+		return askedNone
 	}
 }
 
-func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, cards []mandate.Mandate, ran func(string, []mandate.Mandate) bool) ([]cardWidening, error) {
+// gatesOf is what KIFF does with action's calls on cards, all that one holder has: with those that let somebody in, and with all others.
+// Each asks where some Card has it ask, and goes (gateOpen) where every one lets it.
+func (h *MandatesHandler) gatesOf(action string, class tooloutcome.ToolClass, cards []mandate.Mandate) (parts [2]string) {
+	merge := func(part int, gate string) {
+		if slices.Contains([]string{gateNone, gateLimits}, gate) {
+			gate = gateOpen
+		}
+		for _, worst := range []string{gateUnknown, gateClosed, gateAsks, gateOpen} {
+			if gate == worst || parts[part] == worst {
+				parts[part] = worst
+				return
+			}
+		}
+	}
+	for _, m := range cards {
+		for _, g := range m.Grants {
+			if !strings.EqualFold(g.Action, action) {
+				continue
+			}
+			v := gateOfBeside(m, g, class, cards, h.now())
+			switch {
+			case v.why != gateWhyAccess: // every call alike
+				merge(0, v.gate)
+				merge(1, v.gate)
+			case v.otherwise == "": // every call lets somebody in
+				merge(0, v.gate)
+			default:
+				merge(0, v.gate)
+				merge(1, v.otherwise)
+			}
+		}
+	}
+	return parts
+}
+
+func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, cards []mandate.Mandate, asks func(string, []mandate.Mandate, []mandate.Mandate) askedNow) ([]cardWidening, error) {
 	inForce, err := h.accountCards(ctx, tenantID)
 	if err != nil {
 		return nil, err
@@ -668,7 +751,7 @@ func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, 
 			byID[m.ID] = m
 		}
 	}
-	if out, sure := widensTogether(cards, inForce, byID, func(id string) bool { return endingIn(ctx, id) }, ran, h.now()); sure {
+	if out, sure := widensTogether(cards, inForce, byID, func(id string) bool { return endingIn(ctx, id) }, asks, h.now()); sure {
 		return out, nil
 	}
 	// Card against Card, where all of them together can't be held against each other: any difference is a widening.

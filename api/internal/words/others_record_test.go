@@ -42,7 +42,7 @@ func TestWhoPaidIsSaid(t *testing.T) {
 			t.Errorf("%s: %q", l, got)
 		}
 	}
-	if got := Of(EN).OthersRecord(contract.AboutPayer); got != "Reads who paid: their name, contact details and the last four digits of their card" {
+	if got := Of(EN).OthersRecord(contract.AboutPayer); got != "Reads who paid: their name, contact details, and their card's brand, last four digits and expiry date" {
 		t.Error(got)
 	}
 }

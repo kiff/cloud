@@ -17,8 +17,8 @@ const ClassArgAbout = "about"
 // Abouts are what such an answer can be about, in the one order they're written and said in.
 func Abouts() []string { return []string{"pay", "ids", "bank", "health", AboutPayer} }
 
-// AboutPayer is who paid a payment: their name, contact details and the last four digits of their card. It's said in a sentence of
-// its own, so it's never one of several.
+// AboutPayer is who paid a payment: their name, contact details, and their card's brand, last four digits and expiry date. It's
+// said in a sentence of its own, so it's never one of several.
 const AboutPayer = "payer"
 
 // AboutValue is words as an opening and a call name them, in Abouts' order, and "" for none, one twice, or one that isn't

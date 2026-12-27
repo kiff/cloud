@@ -19,7 +19,7 @@ import (
 func TestALookAtSomebodyElsesRecordIsOpenedByItsOwner(t *testing.T) {
 	t.Parallel()
 	for about, line := range map[string]string{"pay bank": "Reads other people's pay, bank details",
-		contract.AboutPayer: "Reads who paid: their name, contact details and the last four digits of their card"} {
+		contract.AboutPayer: "Reads who paid: their name, contact details, and their card's brand, last four digits and expiry date"} {
 		t.Run(about, func(t *testing.T) { aLookIsOpenedByItsOwner(t, about, line) })
 	}
 }
