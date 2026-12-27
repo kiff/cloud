@@ -167,8 +167,9 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	// An argument its schema doesn't name, expand in any spelling included, is
 	// refused outright: a pinned tool takes only those it lists.
 	for _, k := range []string{"expand", "expand[]", "Expand[0]", "expand%5B%5D", "include"} {
-		for _, name := range []string{"list_refunds", "list_on_grant"} {
-			if ok, text := callTool(name, map[string]any{"charge": "ch_1", k: []any{"charge"}}); ok || !strings.Contains(text, "isn't an argument of this tool") {
+		// On planque's grant by the tool's schema, which is checked first.
+		for name, why := range map[string]string{"list_refunds": "isn't an argument of this tool", "list_on_grant": "arguments has " + k + ", which it doesn't take"} {
+			if ok, text := callTool(name, map[string]any{"charge": "ch_1", k: []any{"charge"}}); ok || !strings.Contains(text, why) {
 				t.Fatalf("%s sent to %s: %v %s", k, name, ok, text)
 			}
 		}

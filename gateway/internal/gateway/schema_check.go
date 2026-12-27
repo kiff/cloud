@@ -6,13 +6,16 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/kiff/cloud/gateway/internal/secret"
 )
 
 // A call's arguments are checked against the tool's stored schema before
 // anything is decided, held or stored, so the owner is never asked about a
 // call the tool would refuse for its shape (a held browse_act that put a
-// field's words in option, with no label, could never run). For now only
-// planque's browser tools (schemaChecked); every other tool goes on as before.
+// field's words in option, with no label, could never run; nor could an
+// approved mail with a subject its connection doesn't take). Which tools:
+// schemaChecked. Every other goes on as before.
 //
 // The check reads a small, exact subset of JSON Schema: type, required,
 // properties, additionalProperties (false, or left out), items, enum, oneOf
@@ -22,17 +25,26 @@ import (
 // the check refuses only what it can read for certain, never on a keyword it
 // doesn't know.
 
-// schemaChecked says whether t's calls are checked against its schema: a
-// planque connection's browser tool, for the caller's own grant.
+// schemaChecked says whether t's calls are checked against its schema: on a
+// planque connection, for the caller's own grant, every tool that takes only
+// what it lists (planque refuses the rest at the call, after its person's
+// yes), and the browser's, whose steps are closed under an open top. A tool
+// whose schema takes more than it lists isn't: its vendor may take it.
 func schemaChecked(t Tool, relays []string, tenant string) bool {
-	return connectionGrant(t, relays, tenant) != "" && strings.HasPrefix(t.UpstreamTool, "browse_")
+	if connectionGrant(t, relays, tenant) == "" {
+		return false
+	}
+	_, closed := topArguments(t.InputSchema)
+	return closed || strings.HasPrefix(t.UpstreamTool, "browse_")
 }
 
 // toolSchemaRefusal is why args, as splitArgs left them, don't fit t's
 // schema as tools/list serves it to the agent: without the idempotency
 // argument and the fixed arguments, which KIFF sets and the agent never does
-// (dropArg, as listed). The gateway's own request argument isn't the tool's
-// either, so it isn't checked.
+// (dropArg, as listed). A call that sends one of these all the same isn't
+// refused here: KIFF writes the first over, and withFixed answers for the
+// others. The gateway's own request argument isn't the tool's either, so it
+// isn't checked.
 func toolSchemaRefusal(t Tool, args map[string]any) string {
 	if len(t.InputSchema) == 0 {
 		return ""
@@ -48,24 +60,23 @@ func toolSchemaRefusal(t Tool, args map[string]any) string {
 	if t.IdempotencyArg != "" {
 		dropArg(s, props, t.IdempotencyArg)
 	}
-	if fixed, err := t.fixedArgs(); err == nil {
-		for k := range fixed {
-			dropArg(s, props, k)
-		}
+	fixed, err := t.fixedArgs()
+	if err != nil {
+		fixed = nil // withFixed says so
+	}
+	for k := range fixed {
+		dropArg(s, props, k)
 	}
 	if _, had := s["properties"]; had {
 		s["properties"] = props
 	}
-	if _, theirs := args[RequestArg]; theirs {
-		own := make(map[string]any, len(args))
-		for k, v := range args {
-			if k != RequestArg {
-				own[k] = v
-			}
+	own := make(map[string]any, len(args))
+	for k, v := range args {
+		if _, isFixed := fixed[k]; !isFixed && k != RequestArg && !t.kiffsOwn(k) {
+			own[k] = v
 		}
-		args = own
 	}
-	return schemaRefusal(s, args)
+	return schemaRefusal(s, own)
 }
 
 // schemaRefusal is why args don't fit s, as the agent reads it, or "" when
@@ -78,6 +89,16 @@ func schemaRefusal(s map[string]any, args map[string]any) string {
 		return "the arguments don't fit the tool's schema: " + why
 	}
 	return ""
+}
+
+// loggedWhy is a refusal's reason as our log keeps it: it names the argument,
+// never its value. An argument the schema doesn't list is named by the agent,
+// so the reason is cut, and a key or a token in it is taken out.
+func loggedWhy(why string) string {
+	if r := []rune(secret.Redact(why)); len(r) > 200 {
+		return string(r[:200])
+	}
+	return secret.Redact(why)
 }
 
 var (

@@ -105,14 +105,24 @@ func TestASchemasNumbersAreReadAsSent(t *testing.T) {
 	}
 }
 
-// Only planque's browser tools are checked, for the caller's own grant:
-// every other tool goes on as before until a day of logs says otherwise.
-func TestOnlyAPlanqueBrowserToolIsChecked(t *testing.T) {
+// Checked on the caller's own planque grant alone: the browser's tools, and
+// every tool that takes only what it lists. One that takes more goes on as
+// before, since its vendor may take it.
+func TestAPlanqueToolThatTakesOnlyWhatItListsIsChecked(t *testing.T) {
 	relays := []string{"https://planque.example/"}
 	tool := func(upstream, url string, mode string) Tool {
 		return Tool{UpstreamTool: upstream, UpstreamURL: url, Audience: url, Mode: mode}
 	}
 	own := "https://planque.example/mcp/t1/grt_1"
+	listing := func(t Tool, schema string) Tool {
+		t.InputSchema = json.RawMessage(schema)
+		return t
+	}
+	const (
+		closed  = `{"type":"object","properties":{"body":{"type":"string"}},"additionalProperties":false}`
+		open    = `{"type":"object","properties":{"body":{"type":"string"}}}`
+		pattern = `{"type":"object","properties":{"body":{"type":"string"}},"patternProperties":{"^x_":{}},"additionalProperties":false}`
+	)
 	for _, c := range []struct {
 		name string
 		t    Tool
@@ -121,7 +131,12 @@ func TestOnlyAPlanqueBrowserToolIsChecked(t *testing.T) {
 		{"a browser tool on the caller's planque grant", tool("browse_act", own, ModeRelay), true},
 		{"another browser tool there", tool("browse_open", own, ModeRelay), true},
 		{"the product read without a browser", tool("browse_product_data", own, ModeRelay), true},
-		{"a planque tool that isn't the browser's", tool("create_refund", own, ModeRelay), false},
+		{"a planque tool that says no schema", tool("create_refund", own, ModeRelay), false},
+		{"one that takes only what it lists", listing(tool("OUTLOOK_SEND_EMAIL", own, ModeRelay), closed), true},
+		{"one that takes more than it lists", listing(tool("OUTLOOK_SEND_EMAIL", own, ModeRelay), open), false},
+		{"one that takes others by a pattern", listing(tool("OUTLOOK_SEND_EMAIL", own, ModeRelay), pattern), false},
+		{"the same on another account's grant", listing(tool("OUTLOOK_SEND_EMAIL", "https://planque.example/mcp/t2/grt_1", ModeRelay), closed), false},
+		{"the same off planque", listing(tool("OUTLOOK_SEND_EMAIL", "https://relay.customer.example/mcp/t1/grt_1", ModeRelay), closed), false},
 		{"a browser-named tool off planque", tool("browse_act", "https://relay.customer.example/mcp/t1/grt_1", ModeRelay), false},
 		{"a browser tool on another account's grant", tool("browse_act", "https://planque.example/mcp/t2/grt_1", ModeRelay), false},
 		{"a sealed tool", tool("browse_act", own, ModeSealed), false},
@@ -161,6 +176,10 @@ func TestTheSchemaCheckedIsTheOneTheAgentIsServed(t *testing.T) {
 	}
 	if why := toolSchemaRefusal(tool, argsOf(t, `{"steps":[],"`+RequestArg+`":{"x":1}}`)); why != "" {
 		t.Fatalf("the gateway's own request argument: %s", why)
+	}
+	// What KIFF writes over, and what it answers for by itself (withFixed), isn't refused in the schema's words.
+	if why := toolSchemaRefusal(tool, argsOf(t, `{"steps":[],"op_key":"op-1","url":"https://shop.example/"}`)); why != "" {
+		t.Fatalf("an argument that's KIFF's to set: %s", why)
 	}
 	if why := toolSchemaRefusal(tool, argsOf(t, `{}`)); !strings.Contains(why, "arguments is missing steps") {
 		t.Fatalf("still checked: %q", why)
