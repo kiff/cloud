@@ -503,7 +503,7 @@ func TestARuleThatBuysAloneHasATotalOrACount(t *testing.T) {
 		"no total and no count":            func(*mandate.PurchaseRule) {},
 		"no figure":                        func(r *mandate.PurchaseRule) { r.AloneUpTo, r.PerWeek = 0, 20000 },
 		"a figure over its total":          func(r *mandate.PurchaseRule) { r.PerWeek = 2999 },
-		"a ceiling at the figure":          func(r *mandate.PurchaseRule) { r.PerWeek, r.PerPurchase = 20000, 3000 },
+		"a ceiling under the figure":       func(r *mandate.PurchaseRule) { r.PerWeek, r.PerPurchase = 20000, 2999 },
 		"a month under its week":           func(r *mandate.PurchaseRule) { r.PerWeek, r.PerMonth = 20000, 10000 },
 		"a total below zero":               func(r *mandate.PurchaseRule) { r.PerWeek, r.PerMonth = 20000, -1 },
 		"a figure where every one asks":    func(r *mandate.PurchaseRule) { r.Mode, r.PerWeek = mandate.PurchaseAskEachTime, 20000 },

@@ -510,14 +510,14 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		t.Fatalf("the Card ends: %d %v", code, out)
 	}
 	alone["id"], up["per_month"] = "card-e2e-next", bought+total-1
-	signed(5000, bought+total-1)
+	signed(bought+total-1, bought+total-1) // a total alone, with no figure for one purchase
 	inRun = "run_e2e_3"
 	if by, text := decidedBy("op-next-card"); by != " held" {
 		t.Fatalf("on the next Card, past what's left of its month: %q %s", by, text)
 	}
 	asked("on the next Card, past what's left of its month")
 	up["per_month"] = bought + total
-	signed(5000, bought+total)
+	signed(bought+total, bought+total)
 	inRun = "run_e2e_4"
 	if by, text := decidedBy("op-next-card-fits"); by != "card_limits executing" {
 		t.Fatalf("on the next Card, inside what's left: %q %s", by, text)

@@ -1012,6 +1012,19 @@ func joined(terms []Term) string {
 	return strings.Join(said, " · ")
 }
 
+// leastTotal is p's total over the shortest time, which is its least (mandate's validatePurchase), and that time, or none.
+func (p Purchase) leastTotal() (window string, most int64) {
+	switch {
+	case p.PerDay > 0:
+		return string(mandate.WindowCalendarDay), p.PerDay
+	case p.PerWeek > 0:
+		return string(mandate.WindowRollingWeek), p.PerWeek
+	case p.PerMonth > 0:
+		return "rolling_30d", p.PerMonth
+	}
+	return "", 0
+}
+
 // PurchaseTerms is PurchaseLine term by term.
 func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 	var parts []Term
@@ -1025,9 +1038,17 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 	if asksPast != (p.AloneUpTo > 0) {
 		return nil, fmt.Errorf("a purchase mode %q with a figure it buys alone up to of %d, which KIFF has no words for", p.Mode, p.AloneUpTo)
 	}
+	inTotal := "" // the time of the total that the first term says
 	switch p.Mode {
 	case mandate.PurchaseAsksAbove:
-		say(TermBuys, w.BuysAloneUpTo(money(p.AloneUpTo)))
+		// With no figure for one purchase, what it buys by itself up to is the total: said so, and not as a limit of each.
+		window, least := p.leastTotal()
+		if in := w.BuysInTotal(window, money(least)); in != "" && p.PerPurchase == 0 && least == p.AloneUpTo {
+			say(TermBuys, in)
+			inTotal = window
+		} else {
+			say(TermBuys, w.BuysAloneUpTo(money(p.AloneUpTo)))
+		}
 		if p.FillsIn {
 			// By itself how it buys folds; what asks on the shop's pages never does. Where a language says both in one
 			// sentence, the sentence stays in the open.
@@ -1065,22 +1086,24 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 	if p.Bought != nil {
 		had = *p.Bought
 	}
-	limit := func(most, used int64, line string, of func(int64) string) {
+	limit := func(most, used int64, line string, said bool, of func(int64) string) {
 		if most == 0 {
 			return
 		}
-		say(TermLimit, line)
+		if !said {
+			say(TermLimit, line)
+		}
 		if used > 0 {
 			say(TermLimit, w.AlreadyBought(of(used), of(most), used < most, asksPast))
 		}
 	}
 	day := DayIn(string(mandate.WindowCalendarDay), p.Zone, w)
-	limit(p.PerDay, had.Day, w.PerDayBuys(money(p.PerDay))+day, money)
-	limit(p.PerWeek, had.Week, w.PerWeekBuys(money(p.PerWeek)), money)
-	limit(p.PerMonth, had.Month, w.PerMonthBuys(money(p.PerMonth)), money)
+	limit(p.PerDay, had.Day, w.PerDayBuys(money(p.PerDay))+day, inTotal == string(mandate.WindowCalendarDay) && day == "", money)
+	limit(p.PerWeek, had.Week, w.PerWeekBuys(money(p.PerWeek)), inTotal == string(mandate.WindowRollingWeek), money)
+	limit(p.PerMonth, had.Month, w.PerMonthBuys(money(p.PerMonth)), inTotal == "rolling_30d", money)
 	count := func(n int64) string { return strconv.FormatInt(n, 10) }
-	limit(int64(p.PerDayCount), had.InDay, w.PurchasesADay(p.PerDayCount)+day, count)
-	limit(int64(p.PerHour), had.InHour, w.PurchasesAnHour(p.PerHour), count)
+	limit(int64(p.PerDayCount), had.InDay, w.PurchasesADay(p.PerDayCount)+day, false, count)
+	limit(int64(p.PerHour), had.InHour, w.PurchasesAnHour(p.PerHour), false, count)
 	// A purchase over any of the figures is refused without asking, but where
 	// the rule asks above one: there past any it asks, and only over a ceiling
 	// its owner set is it refused. The line says which after the last.
