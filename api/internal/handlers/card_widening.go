@@ -101,7 +101,30 @@ func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards 
 	if slices.ContainsFunc(ws, func(w cardWidening) bool { return w.Action != "" }) {
 		ws = widensByName(ws, h.toolTitles(r, tenantID), wordsIn(replyLanguage(r)))
 	}
+	if err := moreThanShown(ws, wordsIn(replyLanguage(r))); err != nil {
+		return nil, err
+	}
 	return widenWords(replyLanguage(r), ws), nil
+}
+
+// moreThanShown says that a purchase may cost more than the shop showed as the Card's own line does, its amount as money: mandate
+// has it in the currency's smallest unit.
+func moreThanShown(ws []cardWidening, wd *words.Words) error {
+	for i, w := range ws {
+		if w.Format != moreThanShownFormat || w.next == nil {
+			continue
+		}
+		g := grantWhere([]mandate.Mandate{*w.next}, w.Tool, func(g mandate.Grant) bool { return g.Purchase != nil })
+		if g == nil {
+			return fmt.Errorf("no rule for buying on %s", w.Tool)
+		}
+		terms, err := termsOn(*shownPurchase(purchaseBody(g.Purchase)), func(p *cardwords.Purchase) { p.PriceUpTo = 0 }, wd)
+		if err != nil {
+			return err
+		}
+		ws[i].Words = fmt.Sprint(w.Args[0]) + wd.LabelSep + strings.Join(terms, wd.ListSep)
+	}
+	return nil
 }
 
 // widensByName says the tool of each line by its title, as the Card's own lines do, and a kind of shop by its name, never by
