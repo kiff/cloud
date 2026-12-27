@@ -1,22 +1,25 @@
 package gateway_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"log/slog"
+	"maps"
 	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/gateway/internal/gateway"
 )
 
-// A planque browser call that doesn't fit its stored schema is refused as
-// invalid params, and nothing is decided, drawn or sent: the owner is never
-// asked about a call the tool would refuse. The same arguments to a tool the
-// check doesn't cover yet go on as before.
+// A call to a planque connection that doesn't fit its stored schema is refused
+// as invalid params, and nothing is decided, drawn or sent: the owner is never
+// asked about a call the tool would refuse. The log says which argument, and
+// never what was in it. The same arguments off planque go on as before.
 // Category: authority
-// Attack: a taf sends a browse_act step the tool can't run (its field's words in option, no label), so the owner approves a card that shows the wrong words
+// Attack: a taf sends a browse_act step the tool can't run (its field's words in option, no label), or a mail with a subject its connection doesn't take, so the owner approves a card that shows the wrong words
 // Refused: invalid params before any decision or hold
-func TestABrowserCallThatDoesntFitItsSchemaIsRefusedBeforeTheHold(t *testing.T) {
+func TestACallThatDoesntFitItsSchemaIsRefusedBeforeTheHold(t *testing.T) {
 	const planque = "https://planque.example"
 	schema := json.RawMessage(`{"type":"object","required":["url","steps"],"properties":{"url":{"type":"string"},` +
 		`"steps":{"type":"array","items":{"type":"object","oneOf":[` +
@@ -28,32 +31,48 @@ func TestABrowserCallThatDoesntFitItsSchemaIsRefusedBeforeTheHold(t *testing.T) 
 	other := browser
 	other.Name, other.UpstreamTool = "browse_like", "browse_like"
 	other.UpstreamURL, other.Audience = "https://relay.customer.example/mcp/t1/grt_1", "https://relay.customer.example/mcp/t1/grt_1"
-	held := map[string]any{"url": "https://www.httpbin.org/forms/post", "steps": []any{map[string]any{"fill": "f1", "value": "Test", "option": "Customer name:"}}}
+	step := map[string]any{"url": "https://www.httpbin.org/forms/post", "steps": []any{map[string]any{"fill": "f1", "value": "Test", "option": "Customer name:"}}}
+	mail := gateway.Tool{Name: "send_mail", Description: "Send a mail", UpstreamTool: "OUTLOOK_SEND_EMAIL", Mode: gateway.ModeRelay,
+		InputSchema: json.RawMessage(`{"type":"object","required":["body"],"properties":{"body":{"type":"string"}},"additionalProperties":false}`),
+		UpstreamURL: browser.UpstreamURL, Audience: browser.UpstreamURL}
+	elsewhere := mail
+	elsewhere.UpstreamURL, elsewhere.Audience = other.UpstreamURL, other.Audience
+	titled := map[string]any{"body": "This check arrived.", "subject": "Second mail check"}
 
 	for i, c := range []struct {
-		name    string
-		tool    gateway.Tool
-		refused bool
+		name string
+		tool gateway.Tool
+		args map[string]any
+		why  string // "": not refused for its shape
 	}{
-		{"planque's browser tool", browser, true},
-		{"a tool the check doesn't cover", other, false},
+		{"planque's browser tool", browser, step, "arguments.steps.1"},
+		{"the same off planque", other, step, ""},
+		{"a mail with a subject its connection doesn't take", mail, titled, "arguments has subject, which it doesn't take"},
+		{"the same mail off planque", elsewhere, titled, ""},
+		{"a mail that fits", mail, map[string]any{"body": "This check arrived."}, ""},
 	} {
 		r := newRig(t)
+		var log bytes.Buffer
+		r.gw.Logger = slog.New(slog.NewTextHandler(&log, nil))
 		r.gw.Relays = []string{planque + "/"}
 		r.gw.Catalog = catalog{c.tool}
-		args := map[string]any{}
-		for k, v := range held {
-			args[k] = v
-		}
+		args := maps.Clone(c.args)
 		args[gateway.OperationArg] = fmt.Sprintf("op-schema-%d", i)
 		_, out := r.rpc(t, "agent-key", "tools/call", map[string]any{"name": c.tool.Name, "arguments": args})
 		e, _ := out["error"].(map[string]any)
-		refused := e != nil && e["code"] == float64(-32602) && strings.Contains(fmt.Sprint(e["message"]), "the arguments don't fit the tool's schema: arguments.steps.1")
-		if refused != c.refused {
-			t.Fatalf("%s: refused %v, want %v (%v)", c.name, refused, c.refused, out)
+		message := fmt.Sprint(e["message"])
+		refused := e != nil && e["code"] == float64(-32602) && strings.Contains(message, "the arguments don't fit the tool's schema: ")
+		if refused != (c.why != "") || !strings.Contains(message, c.why) && refused {
+			t.Fatalf("%s: want %q (%v)", c.name, c.why, out)
 		}
-		if c.refused && (len(r.tool.calls) != 0 || len(r.api.drawn) != 0) {
+		if refused && (len(r.tool.calls) != 0 || len(r.api.drawn) != 0) {
 			t.Fatalf("%s: refused, but sent %d calls and drew %v", c.name, len(r.tool.calls), r.api.drawn)
+		}
+		if said := strings.Contains(log.String(), "gateway_schema_refused"); said != refused || refused && !strings.Contains(log.String(), c.why) {
+			t.Errorf("%s: the log says: %s", c.name, log.String())
+		}
+		if strings.Contains(log.String(), "Second mail check") || strings.Contains(log.String(), "Customer name:") {
+			t.Errorf("%s: the log holds what an argument carried: %s", c.name, log.String())
 		}
 	}
 }

@@ -21,7 +21,7 @@ func TestAMailToOneSignedAddressGoesWithinItsCount(t *testing.T) {
 		if l.action != "mail_any" {
 			tool["reaches_only"] = []string{me}
 		}
-	}, look{"OUTLOOK_SEND_EMAIL", "mail_me", words}, look{"OUTLOOK_SEND_EMAIL", "mail_other", words}, look{"OUTLOOK_SEND_EMAIL", "mail_unsaid", words}, look{"OUTLOOK_SEND_EMAIL", "mail_any", words + `,"to":{"type":"string"}`})
+	}, look{"OUTLOOK_SEND_EMAIL", "mail_me", words}, look{"OUTLOOK_SEND_EMAIL", "mail_other", words}, look{"OUTLOOK_SEND_EMAIL", "mail_unsaid", words}, look{"GMAIL_SEND_EMAIL", "mail_any", words + `,"to":{"type":"string"}`})
 	mail := func(name string, to ...string) (bool, string) {
 		args := map[string]any{"subject": "This week's new contacts", "body": "Two."}
 		if len(to) > 0 {

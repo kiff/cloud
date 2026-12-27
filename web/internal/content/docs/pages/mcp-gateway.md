@@ -195,13 +195,17 @@ A call's arguments nest at most 32 levels deep, counting the arguments
 object as the first. A deeper call is refused as invalid before anything
 is decided or held, so every app can show what the owner approves.
 
-A planque browser tool's call is also checked against the tool's schema as
-it was registered, before anything is decided or held: a call that doesn't
-fit (a step with a key its kind doesn't take, or without one it requires)
-is refused as invalid, with where it doesn't fit. The check reads `type`,
-`required`, `properties`, `additionalProperties: false`, `items`, `enum`,
-`oneOf` of objects and simple bounds. A schema that uses anything else isn't
-checked. Other tools aren't checked yet.
+A call to one of your planque connections is also checked against the
+tool's schema as it was registered, before anything is decided or held: a
+call that doesn't fit (an argument the connection doesn't take, or without
+one it requires) is refused as invalid, with where it doesn't fit, so you're
+never asked to approve a call that the connection would refuse. This holds
+for a tool that takes only the arguments it lists
+(`additionalProperties: false`), and for the browser's tools, whose steps are
+closed the same way. The check reads `type`, `required`, `properties`,
+`additionalProperties: false`, `items`, `enum`, `oneOf` of objects and simple
+bounds. A schema that uses anything else isn't checked, and neither is a tool
+that takes more than it lists, or one that isn't on a planque connection.
 
 ## What the agent sees
 
