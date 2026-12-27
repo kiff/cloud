@@ -94,7 +94,7 @@ func (h *MandatesHandler) registerAgentDrafts(mux *http.ServeMux) {
 		return
 	}
 	mux.HandleFunc("POST /v1/me/agent-drafts", h.sayingWhy(h.createDraft))
-	mux.HandleFunc("POST /v1/me/agent-drafts/restore", h.restoreDraft)
+	mux.HandleFunc("POST /v1/me/agent-drafts/restore", h.sayingWhy(h.restoreDraft))
 	mux.HandleFunc("POST /v1/me/agent-drafts/preview", h.sayingWhy(h.previewDraft))
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/redraft", h.sayingWhy(h.redraftDraft))
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/complete", h.completeDraft)
@@ -365,7 +365,7 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		if taken[m.ID] {
 			cur, ours := held[m.ID]
 			if !ours || len(cur.HolderList()) != 1 || !cur.Active(now) {
-				return draftPlan{}, http.StatusConflict, "card " + strconv.Itoa(i) + ": a Card with this id exists, and it isn't this agent's alone and in force"
+				return draftPlan{}, http.StatusConflict, "card " + strconv.Itoa(i) + ": " + errNotInForce
 			}
 			revs, err := h.store.Revisions(r.Context(), tenantID, m.ID)
 			if err != nil {
@@ -779,7 +779,11 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 				"message": "what KIFF adds to these Cards (their openings, their safety ceiling) changed since they were read, or wasn't read; read them again"})
 			return
 		}
-		writeJSON(w, status, map[string]string{"error": msg})
+		out := map[string]string{"error": msg}
+		if strings.HasSuffix(msg, errNotInForce) {
+			out["reason"] = "card_not_in_force"
+		}
+		writeJSON(w, status, out)
 		return
 	}
 	// Submitted by one who may confirm, a draft is confirmed at once, unless
@@ -2007,6 +2011,9 @@ func writeDraftError(w http.ResponseWriter, err error) {
 	writeJSON(w, draftStatus(err), map[string]string{"error": draftMessage(err)})
 }
 
+// errNotInForce: a draft changes a Card only where that's its agent's own, and in force.
+const errNotInForce = "a Card with this id exists, and it isn't this agent's alone and in force"
+
 // restoreDraftBody is POST /v1/me/agent-drafts/restore: the agent's Cards
 // as they were at the given revisions (kiff/tafs#107, going back to an
 // earlier version).
@@ -2054,7 +2061,7 @@ func (h *MandatesHandler) restoreDraft(w http.ResponseWriter, r *http.Request) {
 	for _, want := range body.Revisions {
 		i := slices.IndexFunc(current, func(m mandate.Mandate) bool { return m.ID == want.ID })
 		if i < 0 {
-			writeJSON(w, http.StatusNotFound, map[string]string{"error": "no Card " + want.ID + " on the account"})
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "no Card " + want.ID + " on the account", "reason": "no_such_card"})
 			return
 		}
 		revs, err := h.store.Revisions(r.Context(), tenantID, want.ID)
@@ -2064,10 +2071,18 @@ func (h *MandatesHandler) restoreDraft(w http.ResponseWriter, r *http.Request) {
 		}
 		j := slices.IndexFunc(revs, func(rv mandate.Revision) bool { return rv.Number == want.Revision })
 		if j < 0 {
-			writeJSON(w, http.StatusNotFound, map[string]string{"error": "Card " + want.ID + " has no revision " + strconv.FormatInt(want.Revision, 10)})
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "Card " + want.ID + " has no revision " + strconv.FormatInt(want.Revision, 10), "reason": "no_such_revision"})
 			return
 		}
-		b, _ := json.Marshal(revisionBody(revs[j], current[i]))
+		back := revisionBody(revs[j], current[i])
+		// A later version may have ended the Card this one ran under. It stays ended: its terms come back on a Card of their own,
+		// beside those in force, compared with them and signed as any change is.
+		if !current[i].Active(h.now()) {
+			back.ID = cardrules.BackID(agentID, want.ID, want.Revision, func(id string) bool {
+				return slices.ContainsFunc(current, func(m mandate.Mandate) bool { return m.ID == id })
+			})
+		}
+		b, _ := json.Marshal(back)
 		cards = append(cards, b)
 	}
 	h.submitDraft(w, r, id, tenantID, agentID, label, cards, false, false, retiring{rest: true})

@@ -888,6 +888,12 @@ func spelled(d time.Duration) string {
 // maxMost is the largest whole number every reader of JSON keeps exactly: a rule's figure is in its digest.
 const maxMost = 1<<53 - 1
 
+// BackID is the id under which agent has the terms of a Card that has ended, card at revision, again: one no Card of the account ever
+// had (taken), so nothing counted on that Card, and no yes to it, counts for this one.
+func BackID(agent, card string, revision int64, taken func(id string) bool) string {
+	return newID(From{Agent: agent, Taken: taken}, map[string]bool{}, "back", card, strconv.FormatInt(revision, 10))
+}
+
 // newID is an id no Card of the account ever had: a limit taken away and agreed again later counts from then.
 func newID(f From, used map[string]bool, slot ...string) string {
 	sum := sha256.Sum256([]byte(strings.Join(append([]string{f.Agent}, slot...), "\x00")))
