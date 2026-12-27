@@ -89,7 +89,9 @@ func TestAChangesCardSaysWhatGoesAndWhatStays(t *testing.T) {
 		{"a figure for each goes", []any{runs("refund_charge", each80, day200)}, []any{runs("refund_charge", day200)}, []string{"goes_ahead | No longer: refund charge: up to €80 each; more asks you first"}},
 		{"the day's goes and the week's stays", []any{runs("refund_charge", day200, week900)}, []any{runs("refund_charge", week900)}, []string{"goes_ahead | No longer: refund charge: €200 in total a day, UTC, then calls are refused"}},
 		{"the only limit goes", []any{runs("post_message", weekly)}, []any{runs("post_message")}, []string{"goes_ahead | No longer: post message: 1 call in any 7 days, then it asks you"}},
-		{"a figure changes", []any{runs("post_message", weekly)}, []any{runs("post_message", daily)}, nil},
+		{"a figure changes", []any{runs("post_message", weekly)}, []any{runs("post_message", daily)}, []string{"goes_ahead | post message: 1 call in any 7 days, then it asks you → post message: 5 calls a day, UTC, then it asks you"}},
+		{"a sum goes down, and one for each with it", []any{runs("refund_charge", limit("sum(amount)", 20400, "each", "refused"), day200)}, []any{runs("refund_charge", limit("sum(amount)", 204, "each", "refused"), limit("sum(amount)", 100, "calendar_day", "refused"))},
+			[]string{"goes_ahead | refund charge: up to €204 each; more is refused → refund charge: up to €2.04 each; more is refused", "goes_ahead | refund charge: €200 in total a day, UTC, then calls are refused → refund charge: €1 in total a day, UTC, then calls are refused"}},
 		{"one of two is counted no more", []any{runs("post_message", both(daily, "read_charge")), runs("read_charge")}, []any{runs("post_message", daily), runs("read_charge")}, []string{"goes_ahead | No longer: read charge: 5 calls a day, UTC, then it asks you"}},
 		{"part of an app stays", []any{runs("read_charge"), runs("refund_charge", day200)}, []any{runs("read_charge"), runs("refund_charge", each80, day200)}, []string{"goes_ahead | read charge: as before"}},
 		{"four apps stay", four, append(slices.Clone(four), runs("post_message", weekly)), []string{"goes_ahead | Everything else: as before"}},
@@ -124,7 +126,7 @@ func TestAChangesCardSaysWhatGoesAndWhatStays(t *testing.T) {
 		for _, l := range jsonObjects(out["category_lines"]) {
 			one := jsonStr(l["group"]) + " | " + jsonStr(l["words"])
 			all = append(all, one)
-			if l["category"] == goneCategory || l["category"] == keptCategory {
+			if l["category"] == goneCategory || l["category"] == keptCategory || l["category"] == movedCategory {
 				said = append(said, one)
 			}
 		}
@@ -138,21 +140,21 @@ func TestAChangesCardSaysWhatGoesAndWhatStays(t *testing.T) {
 	}
 }
 
-// Each limit a purchase had and has no more is said in its own words, and none that changed or stayed.
+// Each limit a purchase had and has no more is said in its own words, one that changed by both its figures, and none that stayed.
 func TestAPurchasesLimitThatGoesIsSaid(t *testing.T) {
 	was := cardwords.Purchase{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerPurchase: 3000, PerDay: 5000, PerWeek: 10000, PerMonth: 20000,
 		PerDayCount: 3, PerHour: 2, Categories: []string{"book_stores"}}
 	w := wordsIn("en")
-	if got, err := purchaseGone(&was, &was, w); err != nil || len(got) != 0 {
-		t.Errorf("nothing goes: %q, %v", got, err)
+	if got, moved, err := purchaseGone(&was, &was, w); err != nil || len(got)+len(moved) != 0 {
+		t.Errorf("nothing goes: %q, %q, %v", got, moved, err)
 	}
 	more := was
 	more.PerWeek, more.PerDay = 90000, 0
-	if got, err := purchaseGone(&was, &more, w); err != nil || len(got) != 1 || !strings.Contains(got[0], "€50") {
-		t.Errorf("the day's goes and the week's changes: %q, %v", got, err)
+	if got, moved, err := purchaseGone(&was, &more, w); err != nil || len(got) != 1 || !strings.Contains(got[0], "€50") || len(moved) != 1 || !strings.Contains(moved[0], "€100") || !strings.Contains(moved[0], " → ") || !strings.Contains(moved[0], "€900") {
+		t.Errorf("the day's goes and the week's changes: %q, %q, %v", got, moved, err)
 	}
-	if got, err := purchaseGone(&was, &cardwords.Purchase{}, w); err != nil || len(got) != 7 {
-		t.Errorf("all seven go: %q, %v", got, err)
+	if got, moved, err := purchaseGone(&was, &cardwords.Purchase{}, w); err != nil || len(got) != 7 || len(moved) != 0 {
+		t.Errorf("all seven go: %q, %q, %v", got, moved, err)
 	}
 }
 

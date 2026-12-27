@@ -106,12 +106,13 @@ func TestAWindowSignedReissueOfACardNeedsTheApprovalKey(t *testing.T) {
 	if code, body := tap(card("card-w", 400000, 4)); code != http.StatusCreated {
 		t.Fatalf("a narrowing reissue inside the window: %d %s", code, body)
 	}
-	// A second Card beside the one agent-a holds widens: refused, as today.
-	if code, body := tap(card("card-x", 9000000, 5)); code != http.StatusForbidden || !strings.Contains(body, "critical_key_required") || !strings.Contains(body, "new_card") {
-		t.Fatalf("a second Card beside the first, inside the window: %d %s", code, body)
+	// A second Card beside the one agent-a holds is a tap where it only binds the same tool more: each Card that covers a call binds
+	// it. What a second Card adds is refused (TestAWideningWithoutTheApprovalKeyIsRefused).
+	if code, body := tap(card("card-x", 9000000, 5)); code != http.StatusCreated {
+		t.Fatalf("a second Card that gives nothing, inside the window: %d %s", code, body)
 	}
-	if count() != 1 {
-		t.Fatalf("a second Card was issued")
+	if count() != 2 {
+		t.Fatalf("the second Card wasn't issued")
 	}
 	// A window opened for no taf issues no Card.
 	nobody := win

@@ -135,6 +135,9 @@ func (q Quantity) actionsKey() []string {
 
 // countsAction says whether q counts a call of action: every call when it
 // lists no actions, else only one it lists.
+// Counts is countsAction, for a Card's lines.
+func (q Quantity) Counts(action string) bool { return q.countsAction(action) }
+
 func (q Quantity) countsAction(action string) bool {
 	if len(q.Actions) == 0 {
 		return true

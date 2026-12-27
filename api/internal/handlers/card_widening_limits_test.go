@@ -34,7 +34,6 @@ func TestLimitLinesSayTheCardsOwnWords(t *testing.T) {
 	}
 	guard := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit,
 		Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}
-	owner := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}
 	perInvoice := func(limit int64) mandate.Aggregate {
 		return mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: limit, Window: mandate.WindowCalendarDay}
 	}
@@ -59,10 +58,8 @@ func TestLimitLinesSayTheCardsOwnWords(t *testing.T) {
 		// The figure removed is the Card in force's: the new Card's tools no longer declare it.
 		{"a money total removed with the tool that declared it", card(nil, sum(30_000, mandate.WindowCalendarDay)), card(nil), eur, none, words.EN,
 			[]string{"Removes a limit: €300 in total a day"}},
-		{"KIFF's ceiling removed", card(nil, owner, guard), card(nil, owner), eur, eur, words.EN,
-			[]string{"Removes KIFF's safety ceiling: 10,000 calls a day"}},
-		{"KIFF's ceiling made the owner's", card(nil, owner, guard), card(nil, owner, mandate.Aggregate{Quantity: guard.Quantity, Limit: guard.Limit, Window: guard.Window}), eur, eur, words.EN,
-			[]string{"Makes KIFF's safety ceiling your own limit: 10,000 calls a day"}},
+		{"KIFF's stop made the owner's own limit", card(nil, guard), card(nil, mandate.Aggregate{Quantity: guard.Quantity, Limit: 12_000, Window: guard.Window}), eur, eur, words.EN,
+			[]string{"Raises a limit: 10,000 calls a day → 12,000 calls a day", "Puts a limit of your own in place of KIFF's own stop: 12,000 calls a day"}},
 		{"a per-item total raised", card(nil, perInvoice(3)), card(nil, perInvoice(12)), eur, eur, words.EN,
 			[]string{"Raises a limit: 3 calls a day for each invoice → 12 calls a day for each invoice"}},
 		{"a per-call limit raised", card(perCall(15_000)), card(perCall(32_000)), eur, eur, words.EN,

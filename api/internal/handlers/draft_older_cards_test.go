@@ -136,6 +136,40 @@ func TestAnAgentFromBeforeKIFFWroteItsCardsCanBeChanged(t *testing.T) {
 		t.Errorf("the looks' Card, which keeps KIFF's own ceiling: %+v", m)
 	}
 
+	// A change of one figure reads as that, above anything else, and nothing it leaves alone is called more: neither the ask that stands
+	// on another Card, nor the cap, nor KIFF's own stop. Then the ask goes, and what goes by itself is said with how far.
+	shows := func(each string, day int) (more []string, first string) {
+		t.Helper()
+		body := rules(true)
+		rule := body["rules"].([]any)[0].(map[string]any)
+		rule["each_call"], rule["limits"] = each, []any{limit(20400, "each"), limit(day, "calendar_day")}
+		_, preview := post("/v1/me/agent-drafts/preview", "rae", body)
+		body["openings_digest"], body["suggested"] = preview["openings_digest"], []any{}
+		var out map[string]any
+		_, drafted := r.submit(agentKey("setup-agent", ""), body) // by whoever drafts, who can't sign it
+		rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/agent-drafts/"+jsonStr(drafted["id"]), nil)
+		if _ = json.Unmarshal(rr.Body.Bytes(), &out); rr.Code != http.StatusOK || out["status"] != "draft" {
+			t.Fatalf("%d a day, each call %s: %d %v, drafted %v", day, each, rr.Code, out["error"], drafted["error"])
+		}
+		for _, l := range jsonObjects(out["widens"]) {
+			more = append(more, jsonStr(l["words"]))
+		}
+		if len(more) == 0 != (out["confirm_key"] == "window") {
+			t.Errorf("%d a day, each call %s: %q, signed with %v", day, each, more, out["confirm_key"])
+		}
+		return more, jsonStr(jsonObjects(out["category_lines"])[0]["words"])
+	}
+	more, first := shows("asks", 10000)
+	if len(more) != 0 || !strings.Contains(first, "€408 in total a day") || !strings.Contains(first, " → ") || !strings.Contains(first, "€100 in total a day") {
+		t.Errorf("one figure goes down: more %q, first %q", more, first)
+	}
+	if more, _ = shows("asks", 90000); len(more) != 1 || more[0] != "Raises a limit: €408 in total a day → €900 in total a day" {
+		t.Errorf("one figure goes up: %q", more)
+	}
+	if more, _ = shows("runs", 10000); len(more) != 1 || !strings.Contains(more[0], "go by itself, where each call asked you first: €100 in total a day, up to €204 each") {
+		t.Errorf("the ask goes: %q", more)
+	}
+
 	// What must stay refused, each with a word in the log.
 	sends := older("sam")
 	sends[2].Grants = append(sends[2].Grants, mandate.Grant{Action: "post_message"})
