@@ -232,6 +232,25 @@ func BuyingGrant(cards []Mandate, agent, action, currency string, now time.Time)
 	return Mandate{}, PurchaseRule{}, false
 }
 
+// BoughtBefore are the Cards of cards that somebody who holds m bought by with action, in currency, and that have ended at now, or that
+// ends says will have: what they bought counts toward m's totals and counts, inside their time, so terms that come back on a Card of
+// their own, or that another Card takes on, never begin at nought. A Card that still stands is another Card, and counts apart.
+func BoughtBefore(cards []Mandate, m Mandate, action, currency string, ends func(id string) bool, now time.Time) (ids []string) {
+	for _, c := range cards {
+		over := c.RevokedAt != nil || !c.ValidUntil.IsZero() && !now.Before(c.ValidUntil) || ends != nil && ends(c.ID)
+		if c.ID == m.ID || !over || !slices.ContainsFunc(m.HolderList(), c.HeldBy) {
+			continue
+		}
+		if slices.ContainsFunc(c.Grants, func(g Grant) bool {
+			return strings.EqualFold(g.Action, action) && g.Purchase != nil && g.Purchase.Currency == currency
+		}) {
+			ids = append(ids, c.ID)
+		}
+	}
+	slices.Sort(ids)
+	return slices.Compact(ids)
+}
+
 // oneCurrencyPerBuy refuses a Card that buys one action in two currencies:
 // a total over that action's amounts would add one currency to another, a
 // figure the owner never set in either. A second currency is another grant

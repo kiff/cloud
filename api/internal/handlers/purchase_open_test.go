@@ -209,15 +209,15 @@ type fakeRules struct{ rule *mandate.PurchaseRule }
 // test Cards that don't name their own.
 var lilas = &mandate.DeliveryAddress{Name: "Acme SAS", Line1: "12 rue des Lilas", PostalCode: "69003", City: "Lyon", Country: "FR"}
 
-func (f fakeRules) PurchaseRule(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
+func (f fakeRules) PurchaseRule(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, []string, bool, error) {
 	if f.rule == nil {
-		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, nil, false, nil
 	}
 	r := *f.rule
 	if r.DeliverTo == nil {
 		r.DeliverTo = lilas
 	}
-	return mandate.Mandate{ID: "card-buy", Location: "Europe/Paris"}, 3, r, true, nil
+	return mandate.Mandate{ID: "card-buy", Location: "Europe/Paris"}, 3, r, nil, true, nil
 }
 
 // A pay opens one case from planque's checkout: within its Card's limits

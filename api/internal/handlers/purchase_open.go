@@ -72,7 +72,7 @@ type PurchaseOpener interface {
 // grants agent the action with a purchase rule in currency, and its
 // revision.
 type PurchaseRules interface {
-	PurchaseRule(ctx context.Context, tenant, agent, action, currency string) (card mandate.Mandate, revision int, rule mandate.PurchaseRule, ok bool, err error)
+	PurchaseRule(ctx context.Context, tenant, agent, action, currency string) (card mandate.Mandate, revision int, rule mandate.PurchaseRule, before []string, ok bool, err error)
 }
 
 // purchaseOpening is the purchase side of a pay's decision.
@@ -387,7 +387,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 			return refuse(reasonPurchaseCountry, strings.TrimSuffix(purchase.AvailabilityWords(a, "en"), ".")+"; nothing was bought")
 		}
 	}
-	card, revision, rule, ok, err := po.rules.PurchaseRule(ctx, id.Tenant, prop.ActorID, prop.ActionName, read.Currency)
+	card, revision, rule, before, ok, err := po.rules.PurchaseRule(ctx, id.Tenant, prop.ActorID, prop.ActionName, read.Currency)
 	if err != nil {
 		return refuse(reasonPurchaseCase, "KIFF couldn't read the Card this purchase is under; nothing was bought")
 	}
@@ -532,7 +532,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	// The Card is the ceiling in every mode: a purchase over one of its own
 	// limits is refused now and its case ended, never held for an approval
 	// that couldn't let it through.
-	limits := purchase.LimitsFrom(rule).In(card.Location)
+	limits := purchase.LimitsFrom(rule).In(card.Location).After(before)
 	overCard := func(err error) (*openedCase, proposalResponse, bool) {
 		if rerr := po.cases.Refuse(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest); rerr != nil && !errors.Is(rerr, purchase.ErrNotHeld) {
 			h.logger.ErrorContext(ctx, "proposals: purchase over its Card not ended", slog.String("tenant", id.Tenant), slog.String("err", rerr.Error()))
