@@ -47,6 +47,8 @@ type MeHandler struct {
 	rates   billing.DiscountStore
 	ratesOn func(ctx context.Context) bool
 	now     func() time.Time
+	// passkeys are those the sessions approve with (WithMePasskeys).
+	passkeys auth.PasskeyStore
 }
 
 // WithMeRate has /v1/me say the account's rate, for Plan & usage, while
@@ -97,6 +99,11 @@ type CardExceptions func(ctx context.Context, tenant string) ([]purchase.CardExc
 // (own, as the held calls are: nil, everyone reads all).
 func WithMeCardExceptions(read CardExceptions, own *OwnUse) MeOption {
 	return func(h *MeHandler) { h.cardExceptions, h.ownUse = read, own }
+}
+
+// WithMePasskeys lets /v1/me say whether a session that approves with a passkey has one (can_approve).
+func WithMePasskeys(p auth.PasskeyStore) MeOption {
+	return func(h *MeHandler) { h.passkeys = p }
 }
 
 func WithMeDevices(d auth.DeviceStore) MeOption {
@@ -273,6 +280,10 @@ type MeResponse struct {
 	// (auth.ShownApprovalMode): view, key, passkey or device_key. Empty for
 	// other callers.
 	ApprovalMode string `json:"approval_mode,omitempty"`
+	// CanApprove is whether a device's session has what it approves with: an approval key, or a passkey KIFF would take from it now
+	// (auth.CanApprove). The mode says how it would, and never that it can. Absent for other callers, and where it couldn't be
+	// read: a reader that goes by it takes absent for no.
+	CanApprove *bool `json:"can_approve,omitempty"`
 	// SessionPurpose is "voice" for a voice call's session
 	// (POST /v1/me/sessions/voice), and SessionTaf and SessionAgent the taf
 	// it was asked for and its agent, from KIFF's record of the session; all
@@ -428,6 +439,16 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 	}
 	caps, sod := h.capabilities(r.Context(), id, t.ID)
 	deviceID, platform := h.device(r.Context(), id)
+	var canApprove *bool
+	if id.ShownApprovalMode() != "" {
+		at := time.Now()
+		if h.now != nil {
+			at = h.now()
+		}
+		if can, err := auth.CanApprove(r.Context(), h.passkeys, id, at); err == nil {
+			canApprove = &can
+		}
+	}
 	writeJSON(w, http.StatusOK, MeResponse{
 		Subject:     id.Subject,
 		Email:       email,
@@ -453,6 +474,7 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		// gateway, let it read but not change the account.
 		DeviceSession:      len(id.DeviceKey) > 0,
 		ApprovalMode:       id.ShownApprovalMode(),
+		CanApprove:         canApprove,
 		SessionPurpose:     id.SessionPurpose,
 		SessionTaf:         id.SessionTaf,
 		SessionAgent:       id.SessionAgent,

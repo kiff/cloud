@@ -91,6 +91,7 @@ type MandatesHandler struct {
 	// drafts and draftKeys hold agent drafts and mint a claimed draft's
 	// key. Nil disables drafts.
 	drafts    agentdrafts.Store
+	approved  func() // told of each draft put in force (WithMandatesApproved)
 	draftKeys auth.APIKeyStore
 	// permitTargets says which argument of a permit tool is its amount, so
 	// a draft limits it (kiff/tafs#138). Nil: units and gateway tools only.

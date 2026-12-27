@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -431,6 +432,36 @@ func VerifyOwnPasskey(ctx context.Context, store PasskeyStore, rp RelyingParty, 
 		return PasskeyApproval{}, err
 	}
 	return PasskeyApproval{Key: key, Approved: ok}, nil
+}
+
+// CanApprove says whether id, a device's session, has what it approves with: its approval key, or for one that approves with a passkey
+// (ApprovalModePasskey) one that VerifyOwnPasskey would take from it. The mode alone says how it would, and stays where the passkey is
+// gone or was never registered. A session from before approval modes with no approval key approves with its device key, as KIFF takes
+// it (HeldToApprovalKey): this is the test by which a yes is taken, and no second one. An error is a store that can't be read, and
+// never "it can't".
+func CanApprove(ctx context.Context, store PasskeyStore, id Identity, now time.Time) (bool, error) {
+	switch {
+	case id.ViewOnly():
+		return false, nil
+	case len(id.ApprovalKey) > 0:
+		return true, nil
+	case !id.HeldToApprovalKey():
+		return len(id.DeviceKey) > 0, nil
+	case id.ApprovalMode != ApprovalModePasskey || id.DeviceID == "":
+		return false, nil
+	case store == nil:
+		return false, errors.New("auth: no passkeys to read")
+	}
+	keys, err := store.ListForPerson(ctx, id.Tenant, id.Subject)
+	if err != nil {
+		return false, err
+	}
+	return slices.ContainsFunc(keys, func(k StoredPasskey) bool {
+		if k.DeviceID == "" {
+			return k.Approves(now) && !id.SoftwareKeyPasskey()
+		}
+		return k.Approves(now) && k.DeviceID == id.DeviceID && (k.Synced == nil || !*k.Synced)
+	}), nil
 }
 
 // VerifyRequestPasskey is VerifyOwnPasskey for a request: the header's

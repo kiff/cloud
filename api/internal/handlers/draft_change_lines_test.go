@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -201,6 +202,65 @@ func TestAChangeWithNoLinesIsServedOnlyWhereNothingGoes(t *testing.T) {
 		r.h.withWhatChanges(httptest.NewRequest(http.MethodGet, "/", nil), "t1", d, v, []mandate.Mandate{c.after}, 1, domainReads{}, nil, nil, cardTools{})
 		if r.h.changeUnread(d, v) != c.held || v["category_lines"] != nil {
 			t.Errorf("%s: held %v, %v", c.name, !c.held, v)
+		}
+	}
+}
+
+// Invariant: one change reads the same, line by line, whatever order its Cards, their grants and the tools that stay come in
+// Category: authority
+// Attack: the same change drawn twice shows its figures in two orders, so what a person read isn't what they see again; and a test of
+// it fails one run in four
+func TestOneChangeReadsTheSameWhateverOrderItsCardsComeIn(t *testing.T) {
+	sum := func(n int64, w mandate.Window) mandate.Aggregate {
+		return mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}, Limit: n, Window: w}
+	}
+	card := func(id, past string, each int64, aggs []mandate.Aggregate, tools ...string) mandate.Mandate {
+		m := mandate.Mandate{ID: id, OnExceed: past, Aggregates: aggs}
+		for _, x := range tools {
+			g := mandate.Grant{Action: x}
+			if each > 0 {
+				g.PerAction = []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}, Max: each}}
+			}
+			m.Grants = append(m.Grants, g)
+		}
+		return m
+	}
+	day, week := mandate.WindowCalendarDay, mandate.WindowRollingWeek
+	before := []mandate.Mandate{card("a", mandate.OnExceedOwner, 20400, nil, "refund", "charge"), card("b", mandate.OnExceedRefuse, 0, []mandate.Aggregate{sum(40800, day)}, "refund", "charge"),
+		card("c", mandate.OnExceedOwner, 0, []mandate.Aggregate{sum(90000, week)}, "charge"),
+		// Two of one tool alone, a total on the first Card and a cap on the next: only what they say can order them.
+		card("d", mandate.OnExceedRefuse, 0, []mandate.Aggregate{sum(70000, week)}, "payout"), card("e", mandate.OnExceedOwner, 5000, nil, "payout")}
+	after := []mandate.Mandate{card("a", mandate.OnExceedOwner, 10000, nil, "refund"), card("b", mandate.OnExceedRefuse, 0, []mandate.Aggregate{sum(20000, day)}, "refund", "charge"),
+		card("d", mandate.OnExceedRefuse, 0, []mandate.Aggregate{sum(60000, week)}, "payout"), card("e", mandate.OnExceedOwner, 4000, nil, "payout")}
+	turned := func(cards []mandate.Mandate) []mandate.Mandate {
+		out := slices.Clone(cards)
+		slices.Reverse(out)
+		for i := range out {
+			out[i].Grants = slices.Clone(out[i].Grants)
+			slices.Reverse(out[i].Grants)
+		}
+		return out
+	}
+	read := func(before, after []mandate.Mandate) (out []string) {
+		figure := func(cards []mandate.Mandate, f cardFigure) string {
+			return fmt.Sprintln(cards[f.card].ID, f.tools, f.of, f.window, f.past, f.grant < 0)
+		}
+		gone, moved := goneFigures(cardFigures(before), cardFigures(after), grantsOf(after))
+		for _, f := range gone {
+			out = append(out, "gone "+figure(before, f))
+		}
+		for _, m := range moved {
+			out = append(out, "moved "+figure(before, m.was)+figure(after, m.is))
+		}
+		return out
+	}
+	want := read(before, after)
+	if len(want) < 4 {
+		t.Fatalf("the change says too little to have an order: %q", want)
+	}
+	for name, got := range map[string][]string{"the Cards before": read(turned(before), after), "the Cards after": read(before, turned(after)), "both": read(turned(before), turned(after))} {
+		if !slices.Equal(got, want) {
+			t.Errorf("%s in reverse:\n%q\nwant\n%q", name, got, want)
 		}
 	}
 }

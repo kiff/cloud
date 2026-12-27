@@ -243,6 +243,12 @@ computers stay `view`, and so does the browser extension. It approves
 nothing itself: its own signature on an approval route answers `403
 view_only`, as a view device's does, and it never takes an approval key.
 
+`GET /v1/me` also says `can_approve` for a device's session: whether it
+has what it approves with: an approval key, a passkey KIFF would take
+from it now, or the device key of a phone from before approval keys. `approval_mode` says how a session approves, and stays
+`passkey` where the passkey is gone. A session without `can_approve`, or
+with it false, can't approve.
+
 Any paired computer, whatever its approval mode, may ask the phone whose
 approval paired it: a computer with a security key or a passkey that can't
 use it right now asks too. The phone asked is the pairing's approver, when

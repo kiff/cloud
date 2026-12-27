@@ -291,6 +291,85 @@ func TestMe_SaysHowADeviceSessionApproves(t *testing.T) {
 	}
 }
 
+type unreadPasskeys struct{ auth.PasskeyStore }
+
+func (unreadPasskeys) ListForPerson(context.Context, string, string) ([]auth.StoredPasskey, error) {
+	return nil, errors.New("down")
+}
+
+// Invariant: a session is said to approve only where it has what it would approve with
+// Category: authority
+// Attack: a computer says "passkey" with none registered, or with one that was removed, is another device's, or waits in its hold
+// Refused: each is false; a passkey store that can't be read says nothing, which a reader takes for no
+func TestMe_SaysWhetherASessionHasWhatItApprovesWith(t *testing.T) {
+	t.Parallel()
+	rig, now := newMeRig(t, nil), time.Now()
+	later := now.Add(time.Hour)
+	session := func(mode, store string, approvalKey []byte) auth.Identity {
+		return auth.Identity{Tenant: rig.tenantID, Subject: "p", Method: auth.MethodDeveloper, DeviceKey: []byte{0x30}, DeviceSessionID: "s", DeviceID: "pc", ApprovalMode: mode, ApprovalKey: approvalKey, KeyStore: store}
+	}
+	passkey := session(auth.ApprovalModePasskey, "", nil)
+	synced := true
+	key := func(subject, device string, change func(*auth.StoredPasskey)) *auth.StoredPasskey {
+		k := auth.StoredPasskey{Passkey: auth.Passkey{ID: []byte("c1"), Tenant: rig.tenantID, PublicKey: []byte{4}}, Subject: subject, DeviceID: device, KeyID: "pk_1", CreatedAt: now}
+		if change != nil {
+			change(&k)
+		}
+		return &k
+	}
+	yes, no := true, false
+	for name, c := range map[string]struct {
+		id   auth.Identity
+		key  *auth.StoredPasskey
+		want *bool
+	}{
+		"an approval key":                      {session(auth.ApprovalModeKey, "", []byte{1}), nil, &yes},
+		"its device's passkey":                 {passkey, key("p", "pc", nil), &yes},
+		"its person's passkey for the account": {passkey, key("p", "", nil), &yes},
+		"none registered":                      {passkey, nil, &no},
+		"one removed":                          {passkey, key("p", "pc", func(k *auth.StoredPasskey) { k.RevokedAt = &now }), &no},
+		"another device's":                     {passkey, key("p", "phone", nil), &no},
+		"another person's":                     {passkey, key("q", "", nil), &no},
+		"one in its hold":                      {passkey, key("p", "", func(k *auth.StoredPasskey) { k.HoldUntil = &later }), &no},
+		"its own, synced":                      {passkey, key("p", "pc", func(k *auth.StoredPasskey) { k.Synced = &synced }), &no},
+		"a key in software, the account's":     {session(auth.ApprovalModePasskey, auth.KeyStoreSoftware, nil), key("p", "", nil), &no},
+		"a key in software, its security key":  {session(auth.ApprovalModePasskey, auth.KeyStoreSoftware, nil), key("p", "pc", nil), &yes},
+		"view":                                 {session(auth.ApprovalModeView, "", nil), key("p", "pc", nil), &no},
+		"asks its phone":                       {session(auth.ApprovalModePhone, "", nil), key("p", "pc", nil), &no},
+		"before modes, by its device key":      {session("", "", nil), nil, &yes},
+		"before modes, a key in software":      {session("", auth.KeyStoreSoftware, nil), nil, &no},
+		"a browser":                            {auth.Identity{Tenant: rig.tenantID, Subject: "p", Method: auth.MethodSession}, key("p", "", nil), nil},
+	} {
+		store := auth.NewMemoryPasskeyStore()
+		if c.key != nil {
+			if err := store.Insert(t.Context(), *c.key); err != nil {
+				t.Fatal(name, err)
+			}
+		}
+		if got := canApprove(t, rig, c.id, store); (got == nil) != (c.want == nil) || got != nil && *got != *c.want {
+			t.Errorf("%s: %v", name, got)
+		}
+	}
+	if got := canApprove(t, rig, passkey, unreadPasskeys{}); got != nil {
+		t.Errorf("a store that can't be read: %v", *got)
+	}
+}
+
+func canApprove(t *testing.T, rig *meRig, id auth.Identity, store auth.PasskeyStore) *bool {
+	t.Helper()
+	inner := http.NewServeMux()
+	handlers.NewMeHandler(tenantStoreWith(t, rig.tenant), handlers.WithMePasskeys(store)).Register(inner)
+	rec := httptest.NewRecorder()
+	withFakeIdentity(inner, id).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/me", nil))
+	var got struct {
+		CanApprove *bool `json:"can_approve"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusOK {
+		t.Fatal(rec.Code, err)
+	}
+	return got.CanApprove
+}
+
 func tenantStoreWith(t *testing.T, tnt tenant.Tenant) *tenant.MemoryStore {
 	t.Helper()
 	store := tenant.NewMemoryStore()

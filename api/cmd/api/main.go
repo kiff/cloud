@@ -441,6 +441,8 @@ const (
 	// which holds a copy: the route the step
 	// goes to, https://<tafs cloud's API host>/v1/kiff-halt. Unset tells nobody.
 	envResumeTafsURL = "KIFF_RESUME_TAFS_URL"
+	// envYesTafsURL is where KIFF says that a person approved a draft.
+	envYesTafsURL = "KIFF_YES_TAFS_URL"
 
 	// The keys the gateway's calls are verified with, "kid:base64url(pub),…"
 	// (gatewaysig): the one it signs with, and during a rotation the next or
@@ -743,6 +745,7 @@ func run() error {
 	kicks := newDeletionKicks()
 	startSweepExpired(ctx, pool, deletionReceivers(permitIssuer, logger), kicks, logger)
 	resumes := startTellResumes(ctx, pool, haltStore, permitIssuer, logger)
+	tellApproved := startTellApproved(ctx, pool, agentDrafts, permitIssuer, logger)
 
 	// Agent records. Same pattern: Postgres when there is a
 	// pool, in memory otherwise.
@@ -1533,6 +1536,7 @@ func run() error {
 		agentDrafts:              agentDrafts,
 		halts:                    haltStore,
 		resumed:                  resumes,
+		approved:                 tellApproved,
 		starts:                   startStore,
 		asks:                     askStore,
 		askHosts:                 askHosts,
@@ -1678,6 +1682,7 @@ type routerDeps struct {
 	// them.
 	halts    halts.Store
 	resumed  func() // told of each halt lifted (startTellResumes)
+	approved func() // told of each draft put in force (startTellApproved)
 	starts   starts.Store
 	planques halts.Confirmer
 	// asks are the computers' asks to their phones, and askHosts the hosts
@@ -1875,6 +1880,11 @@ func newRouter(deps routerDeps) http.Handler {
 		// Told that a halt was lifted, tafs cloud reads where it stands with KIFF's own step for it.
 		if deps.halts != nil {
 			mux.Handle("GET "+handlers.ResumeStepsPath, handlers.ResumeSteps{Halts: deps.halts, Iss: deps.permitIssuer.Iss,
+				Keys: append([]permit.PublicKey{deps.permitIssuer.Key.Public()}, deps.permitIssuer.Others...)})
+		}
+		// Told that a draft was approved, tafs cloud reads how it stands, the same way.
+		if deps.agentDrafts != nil {
+			mux.Handle("GET "+handlers.ApprovedStepsPath, handlers.ApprovedSteps{Drafts: deps.agentDrafts, Iss: deps.permitIssuer.Iss,
 				Keys: append([]permit.PublicKey{deps.permitIssuer.Key.Public()}, deps.permitIssuer.Others...)})
 		}
 	}
@@ -2145,6 +2155,9 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		if deps.deviceStore != nil {
 			meOpts = append(meOpts, handlers.WithMeDevices(deps.deviceStore))
+		}
+		if deps.passkeys != nil {
+			meOpts = append(meOpts, handlers.WithMePasskeys(deps.passkeys))
 		}
 		if available := purchaseAvailability(deps); available != nil {
 			meOpts = append(meOpts, handlers.WithMePurchases(available), handlers.WithMeCardPays(cardPaysIn(os.Getenv)))
@@ -2740,6 +2753,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesAlerts(deps.alertNotifier),
 			handlers.WithMandatesCoachTools(strings.TrimSpace(os.Getenv(envCoachURL)) != ""),
 			handlers.WithMandatesAgentDrafts(deps.agentDrafts, deps.apiKeyStore),
+			handlers.WithMandatesApproved(deps.approved),
 			handlers.WithMandatesStarts(deps.starts),
 			handlers.WithMandatesRunGrants(runGrants),
 			mandatesClaimSeal(deps),
@@ -4620,39 +4634,35 @@ func startDeletionSteps(ctx context.Context, pool *pgxpool.Pool, receivers []ten
 	}()
 }
 
-// tellResumesEvery is how long after tafs cloud didn't take a resume's word
-// it's sent again.
-const tellResumesEvery = time.Minute
+// tellEvery is how long after tafs cloud didn't take a word it's sent again.
+const tellEvery = time.Minute
 
-// startTellResumes sends tafs cloud the word of each resume it's owed
-// (halts.TellOwed): when the function it returns is called, right after a
-// resume is stored, and every tellResumesEvery, on one API at a time. With no
-// address, or no permit key to sign with, nobody is told.
-func startTellResumes(ctx context.Context, pool *pgxpool.Pool, store halts.Store, issuer *permit.Issuer, logger *slog.Logger) func() {
-	url := strings.TrimSpace(os.Getenv(envResumeTafsURL))
+// startTell sends tafs cloud each word it's owed: when the function it returns is called, right after one is stored, and every
+// tellEvery, on one API at a time. With no address in env, or no permit key to sign with, nobody is told, and it returns nil. pass
+// sends what's owed to url, as words says it ("resumes"), and note hears how each went.
+func startTell(ctx context.Context, pool *pgxpool.Pool, env, words string, issuer *permit.Issuer, logger *slog.Logger, pass func(url string, note func(err error, attrs ...any)) error) func() {
+	url := strings.TrimSpace(os.Getenv(env))
 	if url == "" || pool == nil {
 		return nil
 	}
 	if issuer == nil {
-		logger.Warn("resumes: nobody is told without the permit key")
+		logger.Warn(words + ": nobody is told without the permit key")
 		return nil
 	}
-	to := halts.TafsCloud{URL: url, Key: &issuer.Key, Iss: issuer.Iss}
 	kick := make(chan struct{}, 1)
 	go func() {
-		t := time.NewTicker(tellResumesEvery)
+		t := time.NewTicker(tellEvery)
 		defer t.Stop()
 		for {
-			onceAcross(ctx, pool, "kiff.resumes", logger, func() {
-				if _, err := halts.TellOwed(ctx, store, to, time.Now().UTC(), func(h halts.Halt, err error) {
-					attrs := []any{slog.String("tenant", h.TenantID), slog.String("agent", h.AgentID)}
+			onceAcross(ctx, pool, "kiff."+words, logger, func() {
+				if err := pass(url, func(err error, attrs ...any) {
 					if err != nil {
-						logger.Error("resumes: tafs cloud didn't take one; it's sent again", append(attrs, slog.String("err", err.Error()))...)
+						logger.Error(words+": tafs cloud didn't take one; it's sent again", append(attrs, slog.String("err", err.Error()))...)
 						return
 					}
-					logger.Info("resumes: told", attrs...)
+					logger.Info(words+": told", attrs...)
 				}); err != nil {
-					logger.Error("resumes: failed", slog.String("err", err.Error()))
+					logger.Error(words+": failed", slog.String("err", err.Error()))
 				}
 			})
 			select {
@@ -4669,6 +4679,26 @@ func startTellResumes(ctx context.Context, pool *pgxpool.Pool, store halts.Store
 		default: // one is on its way already
 		}
 	}
+}
+
+// startTellResumes tells of each halt a person lifted (halts.TellOwed).
+func startTellResumes(ctx context.Context, pool *pgxpool.Pool, store halts.Store, issuer *permit.Issuer, logger *slog.Logger) func() {
+	return startTell(ctx, pool, envResumeTafsURL, "resumes", issuer, logger, func(url string, note func(error, ...any)) error {
+		_, err := halts.TellOwed(ctx, store, halts.TafsCloud{URL: url, Key: &issuer.Key, Iss: issuer.Iss}, time.Now().UTC(), func(h halts.Halt, err error) {
+			note(err, slog.String("tenant", h.TenantID), slog.String("agent", h.AgentID))
+		})
+		return err
+	})
+}
+
+// startTellApproved tells of each draft that a yes put in force (agentdrafts.TellApproved).
+func startTellApproved(ctx context.Context, pool *pgxpool.Pool, store agentdrafts.Store, issuer *permit.Issuer, logger *slog.Logger) func() {
+	return startTell(ctx, pool, envYesTafsURL, "approvals", issuer, logger, func(url string, note func(error, ...any)) error {
+		_, err := agentdrafts.TellApproved(ctx, store, agentdrafts.TafsCloud{URL: url, Key: &issuer.Key, Iss: issuer.Iss}, time.Now().UTC(), func(d agentdrafts.D, err error) {
+			note(err, slog.String("tenant", d.TenantID), slog.String("agent", d.AgentID), slog.String("draft", d.ID))
+		})
+		return err
+	})
 }
 
 // startPrune prunes the accounts in envPruneTenants every hour, the first

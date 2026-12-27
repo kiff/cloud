@@ -89,6 +89,7 @@ type movedFigure struct{ was, is cardFigure }
 // goneFigures are the figures of before that no longer bind a tool that stays, each with the tools it's gone for, and those that
 // stand by another one now: one whose sum, time or end changed isn't gone. Each is matched with its nearest, so of two that were, the one that's left isn't taken for the other.
 func goneFigures(before, after []cardFigure, stays []string) ([]cardFigure, []movedFigure) {
+	stays = slices.Sorted(slices.Values(stays)) // one change always reads the same, whatever order its Cards come in
 	gone := make([][]string, len(before))
 	var pairs [][2]int
 	stand := map[[2]int][]string{}
@@ -140,7 +141,7 @@ func goneFigures(before, after []cardFigure, stays []string) ([]cardFigure, []mo
 		m.was.tools, m.is.tools = stand[p], stand[p]
 		moved = append(moved, m)
 	}
-	// One change always reads the same, whatever order its Cards come in: tool by tool, what each call may carry before a total.
+	// Tool by tool, what each call may carry before a total.
 	slices.SortStableFunc(out, cardFigure.compare)
 	slices.SortStableFunc(moved, func(a, b movedFigure) int { return cmp.Or(a.was.compare(b.was), a.is.compare(b.is)) })
 	return out, moved
