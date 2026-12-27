@@ -6,6 +6,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -118,6 +119,16 @@ func TestInvalidVectorsAreRefused(t *testing.T) {
 		"card-may-buy-on-another-write.json":        "card_may_buy is only on the reviewed browser entry's pay",
 		"card-may-buy-on-a-pay-that-isnt-held.json": "card_may_buy is only on the reviewed browser entry's pay",
 		"ask-each-call-on-a-read.json":              "a read has no effect, amount, verify_read, marker, status_read, no_effect, claim or ask_each_call",
+		"only-nobody.json":                          "resource.only is the addresses",
+		"only-on-a-draft.json":                      "resource.only is the addresses",
+		"only-on-one-that-stays-inside.json":        "resource.only is the addresses",
+		"only-a-name-beside-the-address.json":       "resource.only is the addresses",
+	}
+	files, _ := filepath.Glob("testdata/invalid/*.json")
+	for _, f := range files {
+		if want[filepath.Base(f)] == "" {
+			t.Errorf("%s is held to nothing: say why it's refused", f)
+		}
 	}
 	for name, msg := range want {
 		raw, err := os.ReadFile(filepath.Join("testdata/invalid", name))
@@ -592,6 +603,50 @@ func TestABrowserPayIsCountedByItsCheckoutsSignedRead(t *testing.T) {
 	} {
 		if err := profile(c.entry, c.pay, c.askEach, c.amount); err == nil {
 			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+// Who a message reaches, where that's fixed, stands in the place of the warning in every language, and never beside it: each
+// address whole, apart from the next, by the language's own list mark.
+func TestWhoAMessageReachesTakesTheWarningsPlace(t *testing.T) {
+	raw, err := os.ReadFile("testdata/valid/outlook-to-one.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for lang, ph := range phrases {
+		w, ok := RenderVersion(p, WordsVersion2, lang)
+		if !ok {
+			t.Fatalf("%s isn't rendered", lang)
+		}
+		var outside []string
+		for _, l := range w.Lines {
+			if l.Kind == KindOutside {
+				outside = append(outside, l.Text)
+			}
+		}
+		if len(outside) != 2 || !strings.Contains(outside[0], "ana@shop.example") || strings.Contains(outside[0], "books@") || !strings.Contains(outside[1], "books@shop.example") {
+			t.Errorf("%s: %q", lang, outside)
+		}
+		for _, warns := range []string{ph.Outside} {
+			if tail := warns[strings.Index(warns, "]s")+2:]; strings.Contains(strings.Join(outside, "\n"), tail) {
+				t.Errorf("%s still warns: %q", lang, outside)
+			}
+		}
+	}
+	for lang, want := range map[string]string{
+		"en":      "Tell both: reaches only ana@shop.example, books@shop.example.",
+		"ja":      "Tell both：宛先はana@shop.example、books@shop.exampleのみです。",
+		"zh-Hant": "ana@shop.example、books@shop.example",
+		"ar":      "\u2068ana@shop.example\u2069، \u2068books@shop.example\u2069.",
+	} {
+		w, _ := RenderVersion(p, WordsVersion2, lang)
+		if !slices.ContainsFunc(w.Lines, func(l Line) bool { return strings.Contains(l.Text, want) }) {
+			t.Errorf("%s: no line %q in %q", lang, want, w.Lines)
 		}
 	}
 }
