@@ -389,6 +389,9 @@ body says, `400 not_askable`.
   same way: `says=try_version` for a draft's confirm whose body has `"as":
   "trial"`, and `says=install_try` for `POST /v1/tafs/{taf}/trial/install`. The
   plain confirm of a draft needs nothing said.
+- **A new Card, and more room on one,** too: `says=new_card` for `POST
+  /v1/me/mandates`, and `says=more_room` for `POST
+  /v1/me/mandates/{id}/extra-room`.
 - An act that no computer asks its phone for is `400 not_askable` too, and
   `go_on` says how it's done: `sign` with this computer's own key, `on_phone`,
   or `add_phone` when there's none. An act of tafs cloud's or the gateway's

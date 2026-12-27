@@ -295,6 +295,47 @@ func TestATryIsAskedOfAPhoneThatDrawsIt(t *testing.T) {
 	}
 }
 
+// Invariant: a new Card, and more room on one, are asked only of a phone that says it shows them
+// Category: authority
+// Attack: a computer asks for either, and its person's phone can only decline what it has nothing to show for
+// Refused: not_askable, with not_yet, and no ask opens; a phone that says one of the two isn't asked the other
+func TestACardIsAskedOfAPhoneThatDrawsIt(t *testing.T) {
+	r := newAskRig(t)
+	computer, reader := mac(), phone()
+	ask := func(path string) (int, map[string]any) {
+		return r.do(&computer, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://api.kiff.test" + path, "body": "{}"})
+	}
+	const card, room = "/v1/me/mandates", "/v1/me/mandates/card_1/extra-room"
+	refused := func(whose, path string) {
+		t.Helper()
+		if code, got := ask(path); code != http.StatusBadRequest || got["error"] != "not_askable" || got["go_on"] != auth.GoOnNotYet {
+			t.Errorf("%s of %s: %d %v", path, whose, code, got)
+		}
+	}
+	says := func(acts string) {
+		t.Helper()
+		if code, got := r.do(&reader, "", "GET", "/v1/me/asks?for=me&says=who_asks"+acts, nil); code != http.StatusOK {
+			t.Fatalf("the phone's read: %d %v", code, got)
+		}
+	}
+	refused("a phone that says nothing of it", card)
+	refused("a phone that says nothing of it", room)
+	for _, c := range [][3]string{{"new_card", card, room}, {"more_room", room, card}} {
+		says("&says=" + c[0])
+		refused("a phone that draws the other alone", c[2])
+		if open, err := r.store.OpenFor(t.Context(), askTenant, askPhone, r.now); err != nil || len(open) != 0 {
+			t.Fatalf("asks opened: %v %v", open, err)
+		}
+		code, got := ask(c[1])
+		if code != http.StatusCreated {
+			t.Fatalf("%s of a phone that draws it: %d %v", c[1], code, got)
+		}
+		if code, _ := r.do(&reader, auth.KeyCritical, "POST", "/v1/me/asks/"+fmtAny(got["id"])+"/decline", nil); code != http.StatusOK {
+			t.Fatalf("the phone's no: %d", code)
+		}
+	}
+}
+
 // Invariant: the plain confirm of a draft needs nothing said
 // Category: ux
 // Attack: a phone people have today, which says nothing of a try, is no longer asked for a Card
