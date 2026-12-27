@@ -110,6 +110,9 @@ type Tool struct {
 	// VendorArgs: its relay says the arguments it takes are the vendor's own, and
 	// all that's sent (contract.Connection.VendorArgs).
 	VendorArgs bool
+	// ReachesOnly are the addresses its relay says each call reaches alone, and SignedOnly the ones its person's approval names
+	// (contract.Registration.ReachesOnly, the profile's resource.only): only where the two agree is a send held to them.
+	ReachesOnly, SignedOnly []string
 	// Calls is where its calls go, on a person's own key, or nil (contract.Registration.Calls).
 	Calls *VendorCall
 	// PinsSigned: the tenant is on SignPins, so the permit signs
@@ -1243,7 +1246,7 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	// the mark off, and KIFF decides on the mark whatever the class
 	// (mandate.reachBound).
 	// A tool the person may say only reads isn't marked, and nothing else its vendor calls a look is let off.
-	if class == ClassIrreversible && !t.PersonMaySayRead(class, by) && t.reachesUnbound() && !t.boundByRecord(args) {
+	if class == ClassIrreversible && !t.PersonMaySayRead(class, by) && t.reachesUnbound() && !t.boundByRecord(args) && !t.goesToSigned(args) {
 		params[ReachesUnboundParam] = true
 		if by := t.addressResource(args); by != "" {
 			params[ReachesByParam] = by
@@ -2100,7 +2103,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			   AND i.updated_at > COALESCE(t.resumed_at, '-infinity'::timestamptz)
 			   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 			 ORDER BY i.updated_at DESC LIMIT 1), ''),
-		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over, t.calls
+		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over, t.calls, t.reaches_only
 		FROM gateway.tools t WHERE tenant_id = $1 ORDER BY name`, tenantID)
 	if err != nil {
 		return nil, err
@@ -2109,10 +2112,10 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 	var out []Tool
 	for rows.Next() {
 		var t Tool
-		var schema, fixed, unit, amount, profile, pins, draft, output, recipient, calls []byte
+		var schema, fixed, unit, amount, profile, pins, draft, output, recipient, calls, reaches []byte
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
 			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &t.VendorArgs, &output,
-			&t.Paused, &profile, &recipient, &t.HandOver, &calls); err != nil {
+			&t.Paused, &profile, &recipient, &t.HandOver, &calls, &reaches); err != nil {
 			return nil, err
 		}
 		if t.VendorPins, err = DecodeVendorPins(pins); err != nil {
@@ -2132,13 +2135,18 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			}
 			t.Calls = &c
 		}
+		if len(reaches) > 0 {
+			if err := json.Unmarshal(reaches, &t.ReachesOnly); err != nil {
+				return nil, fmt.Errorf("gateway: who %s reaches: %w", t.Name, err)
+			}
+		}
 		if len(profile) > 0 {
 			f, err := profileOp(profile, t.Name)
 			if err != nil {
 				return nil, fmt.Errorf("gateway: profile of %s: %w", t.Name, err)
 			}
 			t.Verify, t.Status, t.Probation, t.Money, t.Claim, t.ClaimRelated = f.Verify, f.Status, f.Probation, f.Money, f.Claim, f.ClaimRelated
-			t.AskEachCall, t.ReviewedEffect = f.AskEachCall, f.ReviewedEffect
+			t.AskEachCall, t.ReviewedEffect, t.SignedOnly = f.AskEachCall, f.ReviewedEffect, f.Only
 			if t.Case, t.NoEffect, err = profileCase(profile, t.Name); err != nil {
 				return nil, fmt.Errorf("gateway: profile of %s: %w", t.Name, err)
 			}

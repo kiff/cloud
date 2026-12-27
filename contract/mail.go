@@ -69,12 +69,10 @@ func MailReaches(tool string, fixed map[string]json.RawMessage, sets []string) [
 	if !ok || t.Draft {
 		return nil
 	}
-	own := []string{t.Subject, t.Body, t.Attachment, t.HTML, t.Signature}
-	for _, a := range sets {
-		if a == "" || !slices.Contains(own, a) {
-			return nil
-		}
+	if !t.onlySays(sets) {
+		return nil
 	}
+	own := t.words()
 	who := slices.Concat(t.To, t.Cc, t.Bcc)
 	for a, v := range fixed {
 		if want, quiet := t.Quiet[a]; quiet {
@@ -106,6 +104,31 @@ func MailReaches(tool string, fixed map[string]json.RawMessage, sets []string) [
 		return nil
 	}
 	return out
+}
+
+// words are the arguments that are the message's own, and name nobody.
+func (t MailTool) words() []string {
+	return []string{t.Subject, t.Body, t.Attachment, t.HTML, t.Signature}
+}
+
+// onlySays says that each of sets is one of the message's own words or files.
+func (t MailTool) onlySays(sets []string) bool {
+	return !slices.ContainsFunc(sets, func(a string) bool { return a == "" || !slices.Contains(t.words(), a) })
+}
+
+// MailSaysOnly says that a call of tool which sends the arguments sets names nobody it goes to: a send that somebody read field by
+// field, with nothing left to the call but the message's own words and files.
+func MailSaysOnly(tool string, sets []string) bool {
+	t, ok := MailToolNamed(tool)
+	return ok && !t.Draft && t.onlySays(sets)
+}
+
+// ReachesFault is what's wrong with the addresses a relay says a tool reaches alone, or "". None is no fault.
+func ReachesFault(only []string) string {
+	if len(only) > MostReached || slices.ContainsFunc(only, func(s string) bool { return !PlainAddress(s) }) {
+		return "reaches_only is up to 10 addresses, each one alone, as they're sent"
+	}
+	return ""
 }
 
 // addressesIn are v's addresses, one or a list; false where something in it isn't one.

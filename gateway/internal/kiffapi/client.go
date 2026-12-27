@@ -901,6 +901,8 @@ type ToolClass struct {
 	Sheds bool `json:"sheds,omitempty"`
 	// Platform: the tool is the platform's own (ClassRecord.Platform).
 	Platform *bool `json:"platform,omitempty"`
+	// Reaches is who its calls can reach (ClassRecord.Reaches).
+	Reaches json.RawMessage `json:"reaches,omitempty"`
 }
 
 type rawResp struct {

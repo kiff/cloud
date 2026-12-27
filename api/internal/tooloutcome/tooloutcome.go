@@ -494,6 +494,8 @@ type ToolClass struct {
 	// Platform: the tool is the platform's own, on one of its control servers
 	// (gateway.tools.class_platform). nil where the gateway hasn't written it.
 	Platform *bool
+	// Reaches is who the tool's calls can reach (gateway.tools.class_reaches). nil where the gateway hasn't written it.
+	Reaches *Reaches
 	// AppName is the app as its people know it (gateway.tools.app_name), "" where
 	// its relay hasn't said. For the lines somebody reads, and nothing else.
 	AppName string
@@ -503,6 +505,15 @@ type ToolClass struct {
 	// the contract wasn't read, and KIFF's served gate then takes such a
 	// count to stop the calls, the asking side.
 	Declares map[string]bool `json:"-"`
+}
+
+// Reaches is who a tool's calls can reach, as the gateway decides it for each call (its recipient.go).
+type Reaches struct {
+	// Anyone: nothing binds who, so each call asks its owner whatever a Card counts, but on Cards that list the addresses of By.
+	Anyone bool   `json:"anyone,omitempty"`
+	By     string `json:"by,omitempty"`
+	// Only are the addresses that every call goes to, and nobody else.
+	Only []string `json:"only,omitempty"`
 }
 
 // About is what somebody else's record in the tool's answer is about (contract.AboutValue), as KIFF's reviewed row says it by the
@@ -556,7 +567,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''), 
 		CASE WHEN (to_jsonb(t) ->> 'amount_unit_said')::boolean THEN COALESCE(to_jsonb(t) ->> 'amount_unit', '') ELSE '' END,
 		COALESCE((to_jsonb(t) ->> 'class_sheds')::boolean, false), COALESCE(to_jsonb(t) ->> 'app_name', ''),
-		(to_jsonb(t) ->> 'class_platform')::boolean
+		(to_jsonb(t) ->> 'class_platform')::boolean, to_jsonb(t) -> 'class_reaches'
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -566,9 +577,9 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 	for rows.Next() {
 		var name string
 		var tc ToolClass
-		var opens []byte
+		var opens, reaches []byte
 		var handsOut *string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches); err != nil {
 			return nil, err
 		}
 		// Any other value (none written, or one this API doesn't know) is
@@ -581,6 +592,11 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 				tc.HandsOut, tc.HandsOutRead = true, true
 			case "every":
 				tc.HandsOut, tc.HandsOutEvery, tc.HandsOutRead = true, true, true
+			}
+		}
+		if len(reaches) > 0 && string(reaches) != "null" {
+			if err := json.Unmarshal(reaches, &tc.Reaches); err != nil {
+				return nil, fmt.Errorf("tooloutcome: class_reaches of %s: %w", name, err)
 			}
 		}
 		if len(opens) > 0 {

@@ -166,6 +166,12 @@ func toolGate(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, besi
 		!slices.ContainsFunc(mandate.CoveringBeside(m, g, beside, now), func(b mandate.Mandate) bool { return b.NumberedFor(g.Action) }) {
 		v.gate = gateAsks
 	}
+	// A call that can reach somebody nothing binds asks whatever its class and whatever a Card counts, unless every Card read for it
+	// lists who (mandate's reachBound): so the grant asks too, and its line never says that such a send goes ahead.
+	if tc.Reaches != nil && tc.Reaches.Anyone && (v.gate == gateNone || v.gate == gateLimits || v.gate == gateOpen) &&
+		slices.ContainsFunc(append(mandate.CoveringBeside(m, g, beside, now), m), func(b mandate.Mandate) bool { return !b.ListsWho(g.Action, tc.Reaches.By) }) {
+		v.gate, v.within, v.why, v.limit = gateAsks, nil, "", ""
+	}
 	// A Card whose count of 0 holds every call of the action (StopsCallsOf,
 	// in any window, or per an item the tool declares; "Each call asks you
 	// first" for no item on a calendar day) stops each

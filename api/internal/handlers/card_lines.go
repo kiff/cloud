@@ -57,6 +57,9 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		}
 		if r, ok := g["resources"].(map[string]any); ok {
 			gr.Resources = &cardwords.Resources{Parameter: jsonStr(r["parameter"]), Values: jsonStrings(r["values"])}
+		} else if only := unproved.only[gr.Action]; len(only) > 0 {
+			// Its connection fixes who it goes to, and its approval says the same: the line does too.
+			gr.Resources = &cardwords.Resources{Parameter: "to", Values: only}
 		}
 		c.Grants = append(c.Grants, gr)
 	}
