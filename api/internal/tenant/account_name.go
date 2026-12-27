@@ -29,16 +29,23 @@ func ParseAccountName(value string) (string, bool) {
 	return value, true
 }
 
+// GivenNameFor is the name an admin gave the account, or "" when nobody did. It's the one a server may tell people outside the
+// account: the name it was created with can be its first person's address or sign-in id, and what NameFor's callers show in
+// its place is that person's address, or a label.
+func GivenNameFor(t Tenant) string {
+	v, _ := t.Metadata[MetadataKeyAccountName].(string)
+	name, _ := ParseAccountName(v)
+	return name
+}
+
 // NameFor is what people call the account: the name an admin gave it,
 // else the name it was created with. An account made at someone's first
 // sign-in was created with that person's sign-in id as its name, which
 // means nothing to anyone. Then NameFor returns no name, and that id as
 // first, so the caller can name the account by that person's email.
 func NameFor(t Tenant) (name, first string) {
-	if v, ok := t.Metadata[MetadataKeyAccountName].(string); ok {
-		if n, valid := ParseAccountName(v); valid {
-			return n, ""
-		}
+	if given := GivenNameFor(t); given != "" {
+		return given, ""
 	}
 	if namedBySubject(t) {
 		return "", t.DisplayName
