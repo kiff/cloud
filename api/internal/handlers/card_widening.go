@@ -648,7 +648,7 @@ func (h *MandatesHandler) ranAlready(r *http.Request, tenantID string) func(acti
 					continue
 				}
 				held = true
-				if v := gateOfBeside(m, g, class, was, h.now()); v.why != "" || !slices.Contains([]string{gateNone, gateLimits, gateOpen}, v.gate) {
+				if v := gateOfBeside(m, g, class, was, h.now()); !slices.Contains([]string{gateNone, gateLimits, gateOpen}, v.gate) {
 					return false
 				}
 			}
