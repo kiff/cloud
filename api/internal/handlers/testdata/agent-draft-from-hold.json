@@ -106,12 +106,7 @@
       {
         "category": "changed",
         "group": "cant",
-        "words": "refund: up to €150 each; more asks you first → refund: up to €320 each; more is refused"
-      },
-      {
-        "category": "changed",
-        "group": "cant",
-        "words": "refund: €2,000 in total a day, UTC, then it asks you → refund: €2,000 in total a day, UTC, then calls are refused"
+        "words": "refund: up to €150 each; more asks you first → refund: up to €320 each; more asks you first"
       },
       {
         "category": "limit",

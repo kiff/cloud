@@ -16,12 +16,14 @@ import (
 	"github.com/kiff/cloud/api/internal/words"
 )
 
-// What a yes takes away, and what it leaves alone, stand among a change's lines. The others are drawn from the Cards it
-// writes, so a tool or a limit that goes was in none of them, and whether one that stays was rested on how the limits fall
-// into Cards. Both are read from the Cards: those in force, against those in force after the yes. They're signed by nobody,
+// What a yes lets the agent do beyond before, what it takes away and what it leaves alone stand among a change's lines. The others
+// are drawn from the Cards it writes, so a tool or a limit that goes was in none of them, whether one that stays was rested on how
+// the limits fall into Cards, and where a limit's Card only ends no line said that the tool now goes by itself. They're read from the Cards: those in force, against those in force after the yes. They're signed by nobody,
 // as the terms are (withTerms), and nothing is enforced by them.
 
 const (
+	// moreCategory is what the yes lets the agent do beyond before: a line of widens, in the same words.
+	moreCategory = "more"
 	// movedCategory is a figure that a yes moves, up or down: as it stands, and as it would.
 	movedCategory = "changed"
 	goneCategory  = "no_longer"
@@ -171,9 +173,9 @@ func grantWhere(cards []mandate.Mandate, action string, is func(mandate.Grant) b
 	return nil
 }
 
-// withWhatChanges puts on v, a change that waits for its yes, what the yes takes away, first, and what it leaves alone. drafted are
-// its Cards as they'd be issued, all of them or it isn't said.
-func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, drafted []mandate.Mandate, cards int, domains domainReads, titles map[string]string, classes map[string]tooloutcome.ToolClass, unproved cardTools) {
+// withWhatChanges puts on v, a change that waits for its yes, what the yes lets the agent do beyond before (widens), first, then what
+// it takes away, and what it leaves alone. drafted are its Cards as they'd be issued, all of them or it isn't said.
+func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, drafted []mandate.Mandate, widens []cardWidening, cards int, domains domainReads, titles map[string]string, classes map[string]tooloutcome.ToolClass, unproved cardTools) {
 	if !d.Revision || d.Status != "" && d.Status != agentdrafts.Draft && d.Status != agentdrafts.Trying {
 		return
 	}
@@ -203,6 +205,13 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 			changed = append(changed, m)
 		} else {
 			stand = append(stand, m)
+		}
+	}
+	// As they'd be issued over the Card each revises: what a draft leaves out, such as what happens past its limits, it keeps.
+	drafted = slices.Clone(drafted)
+	for i, m := range drafted {
+		if at := slices.IndexFunc(before, func(b mandate.Mandate) bool { return b.ID == m.ID }); at >= 0 {
+			drafted[i] = mandate.AsIssuedOver(m, &before[at])
 		}
 	}
 	after := slices.Concat(drafted, stand)
@@ -258,7 +267,13 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 	figuresGone, figuresMoved := goneFigures(cardFigures(before), cardFigures(after), stays)
 	// The figure that was asked for is what its person looks for, and one that nobody asked for is what they have to see: each that
 	// moves is said, up or down, as it stands and as it would.
-	var moved []map[string]any
+	var moved, more []map[string]any
+	figures, buying := map[string]bool{}, map[string]bool{} // the tools whose figures, and whose purchase's terms, are said below
+	say := func(tools []string) {
+		for _, t := range tools {
+			figures[t] = true
+		}
+	}
 	for _, f := range figuresMoved {
 		old, next := saidOf("was", before, f.was), saidOf("is", after, f.is)
 		if old == "" || next == "" {
@@ -267,6 +282,7 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 		}
 		if old != next {
 			moved = append(moved, line(group(f.is.tools...), movedCategory, old+" → "+next))
+			say(f.is.tools)
 		}
 	}
 	for _, f := range figuresGone {
@@ -276,6 +292,7 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 			return
 		}
 		gone = append(gone, line(group(f.tools...), goneCategory, w.NoLonger(said)))
+		say(f.tools)
 	}
 	for _, t := range stays {
 		buys := func(g mandate.Grant) bool { return g.Purchase != nil }
@@ -292,11 +309,28 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 			v[changeUnsaidKey] = true
 			return
 		}
+		buying[t] = len(said)+len(changed) > 0
 		for _, one := range changed {
 			moved = append(moved, line(group(t), movedCategory, name(t)+w.LabelSep+one))
 		}
 		for _, one := range said {
 			gone = append(gone, line(group(t), goneCategory, w.NoLonger(name(t)+w.LabelSep+one)))
+		}
+	}
+	// Each of widens has its line here: its own, or the one below that says its figure as it stands and as it would.
+	for _, wide := range widens {
+		if wide.figure() && slices.ContainsFunc(wide.tools(), func(t string) bool { return figures[t] }) || wide.purchaseFigure() && buying[strings.ToLower(wide.Tool)] {
+			continue
+		}
+		if wide.Format == moreThanShownFormat {
+			continue // its amount is in the smallest unit; the Card's own line says it as money
+		}
+		on := cmp.Or(wide.Group, cardlines.GoesAhead) // of the whole Card where it names no tool
+		if wide.Group == "" && wide.Tool != "" {
+			on = group(wide.Tool)
+		}
+		if !slices.ContainsFunc(more, func(l map[string]any) bool { return l["words"] == wide.Words }) {
+			more = append(more, line(on, moreCategory, wide.Words))
 		}
 	}
 	gone = append(moved, gone...)
@@ -355,14 +389,14 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 			}
 		}
 	}
-	if len(gone)+len(same) == 0 {
+	if len(more)+len(gone)+len(same) == 0 {
 		return
 	}
 	at := slices.IndexFunc(lines, func(l map[string]any) bool { return l["category"] == "unclear" || l["category"] == "closed" })
 	if at < 0 {
 		at = len(lines)
 	}
-	v["category_lines"] = slices.Concat(gone, lines[:at], same, lines[at:])
+	v["category_lines"] = slices.Concat(more, gone, lines[:at], same, lines[at:])
 }
 
 // cardInWords is m as its lines are worded from, each of its amounts in its unit.
