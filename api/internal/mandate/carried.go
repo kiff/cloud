@@ -65,6 +65,8 @@ func countsOn(m Mandate, q Quantity, action string) bool {
 // carried is the lines that m, issued at at, begins with and doesn't have yet, and what each of its totals then counts. was are
 // the Cards of m's holders as they stood before, and lines those their calls left.
 //
+// A call let go after at was read, and before its Cards were locked, is among the lines, and counts.
+//
 // KIFF's own ceiling only stops a loop, and begins with none. A total for each item counts by a digest that is its Card's own, so
 // none of its lines can be read for another Card: each call is one it can't count.
 func carried(m Mandate, was []Mandate, lines []CountedLine, at time.Time) ([]CountedLine, []Beginning, error) {
@@ -94,7 +96,7 @@ func carried(m Mandate, was []Mandate, lines []CountedLine, at time.Time) ([]Cou
 		earlier := map[string]int64{}
 		for _, l := range lines {
 			c, known := cards[l.MandateID]
-			if l.DrawnAt.Before(since) || l.DrawnAt.After(at) || !known || !strings.EqualFold(c.Domain, m.Domain) || m.Environment != "" && c.Environment != "" && !strings.EqualFold(c.Environment, m.Environment) ||
+			if l.DrawnAt.Before(since) || !known || !strings.EqualFold(c.Domain, m.Domain) || m.Environment != "" && c.Environment != "" && !strings.EqualFold(c.Environment, m.Environment) ||
 				!slices.Contains(holders, l.Subject) || !countsOn(m, a.Quantity, l.Action) {
 				continue
 			}

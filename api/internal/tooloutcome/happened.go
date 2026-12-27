@@ -101,7 +101,8 @@ const unprovenSelect = `SELECT i.key, i.agent_id, i.tool,
 	COALESCE(i.measure->>'counterparty', ''), COALESCE(c.checked_by, ''), c.until_at,
 	d.proposal_id IS NULL, w.waits_by, i.state = 'unknown' AND '` + contract.CodeWaitsAtApp + `' = ANY(i.reasons)
 	FROM gateway.invocations i
-	LEFT JOIN cloud_meta.mandate_draws d ON d.tenant_id = i.tenant_id AND d.proposal_id = i.key AND d.quantity_key LIKE 'sum(%'
+	LEFT JOIN LATERAL (SELECT * FROM cloud_meta.mandate_draws one WHERE one.tenant_id = i.tenant_id AND one.proposal_id = i.key AND one.quantity_key LIKE 'sum(%'
+	    ORDER BY one.amount DESC, one.mandate_id, one.quantity_key LIMIT 1) d ON true
 	LEFT JOIN gateway.tools t ON t.tenant_id = i.tenant_id AND t.name = i.tool
 	LEFT JOIN gateway.profiles p ON p.tenant_id = i.tenant_id AND p.revision = i.profile_revision
 	LEFT JOIN LATERAL (SELECT o FROM jsonb_array_elements(p.profile->'operations') o WHERE o->>'tool' = i.tool LIMIT 1) ops(op) ON true
