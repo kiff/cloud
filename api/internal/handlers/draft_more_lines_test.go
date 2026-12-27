@@ -232,11 +232,11 @@ func TestAFigureSpeaksForItsOwnToolAlone(t *testing.T) {
 // Attack: €5 more than shown reads "up to 500 more than shown"
 func TestMoreThanShownIsSaidAsMoney(t *testing.T) {
 	rule := func(more int64) *mandate.Mandate {
-		p := &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerPurchase: 3000}
+		p := &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerPurchase: 3000, Ways: []string{mandate.WayCardOnPage}}
 		if more > 0 {
 			p.PriceRule = &mandate.PurchasePriceRule{UpTo: more, For: []string{"shipping"}}
 		}
-		return &mandate.Mandate{ID: "one", Subject: "rae", Domain: gatewayDomain, Grants: []mandate.Grant{{Action: "browse_pay", Purchase: p}}}
+		return &mandate.Mandate{ID: "one", TenantID: "t1", Subject: "rae", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "browse_pay", Purchase: p}}}
 	}
 	ws := []cardWidening{{Card: "one", Tool: "browse_pay", next: rule(500), Widening: mandate.Widening{Kind: "purchase", Action: "browse_pay", Format: moreThanShownFormat, Args: []any{"browse pay", int64(500)}}}}
 	if err := moreThanShown(ws, wordsIn("en")); err != nil || !strings.HasPrefix(ws[0].Words, "browse pay: ") || !strings.Contains(ws[0].Words, "€5 more than shown") || strings.Contains(ws[0].Words, "500") {
@@ -244,6 +244,20 @@ func TestMoreThanShownIsSaidAsMoney(t *testing.T) {
 	}
 	if found := slices.ContainsFunc(mandate.Widens(rule(0), *rule(500)), func(w mandate.Widening) bool { return w.Format == moreThanShownFormat }); !found {
 		t.Error("mandate says it in other words now, and nothing here would know it")
+	}
+	// On the list it stands by itself where nothing else says it, and once where the figure only moved.
+	for was, once := range map[int64]string{0: `"category":"more"`, 300: `"category":"changed"`} {
+		r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{"browse_pay": {Class: mandate.ClassMoney, Known: true, HandsOutRead: true}}))
+		if err := r.store.Issue(context.Background(), *rule(was), "owner"); err != nil {
+			t.Fatal(err)
+		}
+		d := agentdrafts.D{Revision: true, AgentID: "rae", Status: agentdrafts.Draft, ExpiresAt: r.now.Add(time.Hour)}
+		v := map[string]any{"category_lines": []map[string]any{{"group": "asks_first", "category": "money", "words": "Buys"}}}
+		r.h.withWhatChanges(httptest.NewRequest(http.MethodGet, "/", nil), "t1", d, v, []mandate.Mandate{*rule(500)}, ws, 1, domainReads{}, nil, nil, cardTools{})
+		said := mustJSON(t, v["category_lines"])
+		if r.h.changeUnread(d, v) || strings.Count(said, "€5 more than shown") != 1 || !strings.Contains(said, once) || strings.Contains(said, "500") {
+			t.Errorf("from %d: %s", was, said)
+		}
 	}
 }
 
