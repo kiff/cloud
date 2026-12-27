@@ -39,6 +39,9 @@ const widenOnly = " (only %s %s)"
 
 var widenings = map[Lang]map[string]string{
 	DE: {
+		AlonePast:    "Lässt %[1]s von allein laufen, wo es dich bisher über %[2]s hinaus zuerst gefragt hat",
+		AloneSome:    "Lässt %s von allein laufen, wo dich bisher manche seiner Aufrufe zuerst gefragt haben",
+		AlonePlain:   "Lässt %s von allein laufen",
 		CountAgain:   "Lässt die Zählung eines Limits neu beginnen: %s",
 		CeilingToOwn: "Setzt dein eigenes Limit an die Stelle von KIFFs eigener Sicherheitsgrenze: %s",
 		AloneOver:    "Lässt %[1]s von allein laufen, wo dich bisher jeder Aufruf über %[2]s zuerst gefragt hat",
@@ -101,6 +104,9 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Lässt %s tun, was die App nicht angibt: vielleicht dir etwas berechnen, senden, löschen oder teilen, womöglich endgültig",
 	},
 	FR: {
+		AlonePast:    "Laisse %[1]s se faire sans vous, alors qu'au-delà de %[2]s il vous demandait d'abord",
+		AloneSome:    "Laisse %s se faire sans vous, alors que certains de ses appels vous demandaient d'abord",
+		AlonePlain:   "Laisse %s se faire sans vous",
 		CountAgain:   "Fait repartir de zéro le compte d'une limite : %s",
 		CeilingToOwn: "Met votre propre limite à la place de la limite de sécurité propre à KIFF : %s",
 		AloneOver:    "Laisse %[1]s se faire sans vous, alors que chaque appel au-delà de %[2]s vous demandait d'abord",
@@ -163,6 +169,9 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permet à %s de faire ce que son app ne précise pas : vous facturer, envoyer, supprimer ou partager, peut-être définitivement",
 	},
 	ES: {
+		AlonePast:    "Deja que %[1]s se haga por sí solo, cuando antes, por encima de %[2]s, te preguntaba primero",
+		AloneSome:    "Deja que %s se haga por sí solo, cuando antes algunas de sus llamadas te preguntaban primero",
+		AlonePlain:   "Deja que %s se haga por sí solo",
 		CountAgain:   "Hace que la cuenta de un límite empiece de nuevo: %s",
 		CeilingToOwn: "Pone un límite tuyo en lugar del límite de seguridad propio de KIFF: %s",
 		AloneOver:    "Deja que %[1]s se haga por sí solo, cuando antes cada llamada de más de %[2]s te preguntaba primero",
@@ -225,6 +234,9 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permite a %s hacer lo que su app no indica: cobrarte, enviar, eliminar o compartir, quizá para siempre",
 	},
 	IT: {
+		AlonePast:    "Lascia che %[1]s vada da solo, mentre prima, oltre %[2]s, ti chiedeva conferma",
+		AloneSome:    "Lascia che %s vada da solo, mentre prima alcune sue chiamate ti chiedevano conferma",
+		AlonePlain:   "Lascia che %s vada da solo",
 		CountAgain:   "Fa ripartire da capo il conteggio di un limite: %s",
 		CeilingToOwn: "Mette un tuo limite al posto del limite di sicurezza proprio di KIFF: %s",
 		AloneOver:    "Lascia che %[1]s vada da solo, mentre prima ogni chiamata oltre %[2]s ti chiedeva conferma",
@@ -287,6 +299,9 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permette a %s di fare ciò che la sua app non indica: addebitarti, inviare, eliminare o condividere, forse per sempre",
 	},
 	PT: {
+		AlonePast:    "Deixa %[1]s avançar sozinho, quando antes, acima de %[2]s, lhe perguntava primeiro",
+		AloneSome:    "Deixa %s avançar sozinho, quando antes algumas das suas chamadas lhe perguntavam primeiro",
+		AlonePlain:   "Deixa %s avançar sozinho",
 		CountAgain:   "Faz a contagem de um limite começar de novo: %s",
 		CeilingToOwn: "Põe um limite seu no lugar do limite de segurança próprio do KIFF: %s",
 		AloneOver:    "Deixa %[1]s avançar sozinho, quando antes cada chamada acima de %[2]s lhe perguntava primeiro",
@@ -349,6 +364,9 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permite que %s faça o que a sua app não indica: cobrar-lhe, enviar, eliminar ou partilhar, talvez para sempre",
 	},
 	NL: {
+		AlonePast:    "Laat %[1]s vanzelf doorgaan, waar het je boven %[2]s eerst vroeg",
+		AloneSome:    "Laat %s vanzelf doorgaan, waar sommige aanroepen het je eerst vroegen",
+		AlonePlain:   "Laat %s vanzelf doorgaan",
 		CountAgain:   "Laat de telling van een limiet opnieuw beginnen: %s",
 		CeilingToOwn: "Zet een eigen limiet in de plaats van de eigen veiligheidsgrens van KIFF: %s",
 		AloneOver:    "Laat %[1]s vanzelf doorgaan, waar elke aanroep boven %[2]s het je eerst vroeg",
@@ -411,6 +429,9 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Laat %s doen wat de app niet aangeeft: je iets aanrekenen, verzenden, verwijderen of delen, misschien voorgoed",
 	},
 	PL: {
+		AlonePast:    "Pozwala, by %[1]s działało samo, choć dotąd powyżej %[2]s najpierw Cię pytało",
+		AloneSome:    "Pozwala, by %s działało samo, choć dotąd niektóre jego wywołania najpierw Cię pytały",
+		AlonePlain:   "Pozwala, by %s działało samo",
 		CountAgain:   "Rozpoczyna od nowa liczenie limitu: %s",
 		CeilingToOwn: "Stawia Twój własny limit w miejsce własnego limitu bezpieczeństwa KIFF: %s",
 		AloneOver:    "Pozwala, by %[1]s działało samo, choć dotąd każde wywołanie powyżej %[2]s najpierw Cię pytało",

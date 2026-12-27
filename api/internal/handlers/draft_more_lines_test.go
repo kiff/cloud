@@ -71,7 +71,7 @@ func TestAChangesListSaysAllThatItLetsTheAgentDo(t *testing.T) {
 		{"a look at somebody's pay is opened", []any{look, rule("read_pay", "asks")}, []any{look, rule("read_pay", "runs")}, "Reads other people's"},
 		{"a figure goes up", []any{look, rule("refund_charge", "runs", day200)}, []any{look, rule("refund_charge", "runs", sum(50000, "calendar_day", "refused"))}, ""},
 		{"a day turned into a week", []any{look, rule("refund_charge", "runs", day200)}, []any{look, rule("refund_charge", "runs", sum(20000, "rolling_7d", "refused"))}, ""},
-		{"the only limit goes", []any{look, rule("post_message", "runs", count(3, "calendar_day", "asks"))}, []any{look, rule("post_message", "runs")}, ""},
+		{"the only limit goes", []any{look, rule("post_message", "runs", count(3, "calendar_day", "asks"))}, []any{look, rule("post_message", "runs")}, "Lets post message go by itself, where past 3 calls a day it asked you first"},
 		{"a tool more", []any{look}, []any{look, rule("post_message", "runs", count(3, "calendar_day", "asks"))}, "post message"},
 		{"two limits go, and one of them opened nothing", []any{look, rule("refund_charge", "runs", each80, sum(90000, "each", "refused"), day200)}, []any{look, rule("refund_charge", "runs", day200)}, alone},
 		{"one that refused goes", []any{look, rule("refund_charge", "runs", each50, day200)}, []any{look, rule("refund_charge", "runs", day200)}, ""},
