@@ -1,5 +1,5 @@
 {
-  "profile_sha256": "b1bfcdd7ce40d780bce6e4ec5fd5edcf7ca108a3d6335d7d40110d73dbb8a357",
+  "profile_sha256": "d0dafa98b3acb826a80556e878ebe29cf974df5d200da01ad06add0d7b5fe21a",
   "words": {
     "v": "kiff.words.v1",
     "lines": [
@@ -24,24 +24,24 @@
         "text": "Send an email: if an answer is lost, KIFF can't check whether it happened, so it stays counted."
       },
       {
-        "op": "draft_mail",
+        "op": "tell_both",
         "kind": "does",
-        "text": "Draft an email: makes a draft in Outlook. Nothing leaves until it's approved."
+        "text": "Tell both: sends a message through Outlook."
       },
       {
-        "op": "draft_mail",
+        "op": "tell_both",
         "kind": "outside",
-        "text": "Draft an email: once sent, its drafts reach only ana@shop.example, books@shop.example."
+        "text": "Tell both: reaches only ana@shop.example, books@shop.example."
       },
       {
-        "op": "draft_mail",
+        "op": "tell_both",
         "kind": "scope",
-        "text": "Draft an email: a Card's \"Only for\" can name which message it acts on."
+        "text": "Tell both: a Card's \"Only for\" can name which message it acts on."
       },
       {
-        "op": "draft_mail",
+        "op": "tell_both",
         "kind": "missing",
-        "text": "Draft an email: if an answer is lost, KIFF can't check whether it happened, so it stays counted."
+        "text": "Tell both: if an answer is lost, KIFF can't check whether it happened, so it stays counted."
       },
       {
         "kind": "unpinned",
@@ -49,5 +49,5 @@
       }
     ]
   },
-  "words_sha256": "8a07220ccf6eb2590539d6800ad9749e0a53c1b0ba0e9d0ae148edc0a720fe04"
+  "words_sha256": "a0293cf65e5090d757729ec674a76f6e88b9ad75e068225bdcd9fcc843f9c434"
 }

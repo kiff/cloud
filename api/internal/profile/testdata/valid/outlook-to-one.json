@@ -24,10 +24,10 @@
       }
     },
     {
-      "tool": "draft_mail",
-      "title": "Draft an email",
+      "tool": "tell_both",
+      "title": "Tell both",
       "kind": "write",
-      "effect": "none_until_approved",
+      "effect": "sends",
       "shape": "single",
       "resource": {
         "arg": "subject",

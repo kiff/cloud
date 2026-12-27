@@ -60,12 +60,13 @@ func PlainAddress(s string) bool { return len(s) <= 254 && plainAddress.MatchStr
 
 // MailReaches is everybody a message of tool's can reach, by address, where that's settled before any call: fixed is what the
 // connection sends on every one, by the tool's own argument, and sets are the arguments left to the agent. Nil wherever it
-// isn't settled, and then a line says what the tool can do: a tool nobody read, no recipient fixed, an argument left to the
+// isn't settled, and then a line says what the tool can do: a tool nobody read, a draft (another tool may change who it goes
+// to before it's sent), no recipient fixed, an argument left to the
 // agent that isn't the message's own words or files (so a recipient, a copy, a reply-to, a sender, a thread), and any
 // argument that isn't in the tool's reviewed list.
 func MailReaches(tool string, fixed map[string]json.RawMessage, sets []string) []string {
 	t, ok := MailToolNamed(tool)
-	if !ok {
+	if !ok || t.Draft {
 		return nil
 	}
 	own := []string{t.Subject, t.Body, t.Attachment, t.HTML, t.Signature}

@@ -154,8 +154,6 @@ func renderLang(p Profile, version, lang string) Words {
 		}
 		if r := o.Resource; r != nil {
 			switch {
-			case len(r.Only) > 0 && o.Effect == EffectDraft:
-				add(o.Tool, KindOutside, ph.DraftsOnly, t, only(lang, r.Only))
 			case len(r.Only) > 0:
 				add(o.Tool, KindOutside, ph.Only, t, only(lang, r.Only))
 			case r.ReachesOutside() && o.Effect == EffectDraft:
@@ -364,7 +362,8 @@ func only(lang string, to []string) string {
 	for i, a := range to {
 		each[i] = isolated(lang, a)
 	}
-	switch lang {
+	base, _, _ := strings.Cut(lang, "-")
+	switch base {
 	case "ar", "ur", "dv":
 		return strings.Join(each, "، ")
 	case "ja", "zh":

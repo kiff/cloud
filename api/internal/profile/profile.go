@@ -227,7 +227,8 @@ type Resource struct {
 	Outside *bool `json:"outside,omitempty"`
 	// Only are the addresses that every message goes to, where the connection fixes them and leaves nothing that names
 	// somebody to the agent (contract.MailReaches). The connection's server alone fills it, from what it sends, and never from
-	// what an assistant wrote. Absent, the words say what the operation can do.
+	// what an assistant wrote. Never on a draft: another tool may change who it goes to before it's sent. Absent, the words say what
+	// the operation can do.
 	Only []string `json:"only,omitempty"`
 }
 
@@ -510,9 +511,9 @@ func (p Profile) validateOp(o Operation, byTool map[string]Operation) error {
 		if r.Outside != nil && o.Effect != EffectSends && o.Effect != EffectDraft {
 			return errors.New("resource.outside is only for a sends operation, or a draft (none_until_approved) that reaches people outside once sent")
 		}
-		if r.Only != nil && (!r.ReachesOutside() || len(r.Only) == 0 || len(r.Only) > contract.MostReached ||
+		if r.Only != nil && (!r.ReachesOutside() || o.Effect != EffectSends || len(r.Only) == 0 || len(r.Only) > contract.MostReached ||
 			slices.ContainsFunc(r.Only, func(to string) bool { return !contract.PlainAddress(to) })) {
-			return errors.New("resource.only is the addresses that a message can reach, each alone and plain, on an operation that says outside: true")
+			return errors.New("resource.only is the addresses that a message can reach, each alone and plain, on a sends operation that says outside: true")
 		}
 	}
 	if o.Money() != (o.Amount != nil) {

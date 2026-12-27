@@ -120,6 +120,7 @@ func TestInvalidVectorsAreRefused(t *testing.T) {
 		"card-may-buy-on-a-pay-that-isnt-held.json": "card_may_buy is only on the reviewed browser entry's pay",
 		"ask-each-call-on-a-read.json":              "a read has no effect, amount, verify_read, marker, status_read, no_effect, claim or ask_each_call",
 		"only-nobody.json":                          "resource.only is the addresses",
+		"only-on-a-draft.json":                      "resource.only is the addresses",
 		"only-on-one-that-stays-inside.json":        "resource.only is the addresses",
 		"only-a-name-beside-the-address.json":       "resource.only is the addresses",
 	}
@@ -631,19 +632,20 @@ func TestWhoAMessageReachesTakesTheWarningsPlace(t *testing.T) {
 		if len(outside) != 2 || !strings.Contains(outside[0], "ana@shop.example") || strings.Contains(outside[0], "books@") || !strings.Contains(outside[1], "books@shop.example") {
 			t.Errorf("%s: %q", lang, outside)
 		}
-		for _, warns := range []string{ph.Outside, ph.DraftsOutside} {
+		for _, warns := range []string{ph.Outside} {
 			if tail := warns[strings.Index(warns, "]s")+2:]; strings.Contains(strings.Join(outside, "\n"), tail) {
 				t.Errorf("%s still warns: %q", lang, outside)
 			}
 		}
 	}
 	for lang, want := range map[string]string{
-		"en": "Draft an email: once sent, its drafts reach only ana@shop.example, books@shop.example.",
-		"ja": "Draft an email：送信された下書きの宛先はana@shop.example、books@shop.exampleのみです。",
-		"ar": "\u2068Draft an email\u2069: لا تصل مسوّداته بعد إرسالها إلا إلى \u2068ana@shop.example\u2069، \u2068books@shop.example\u2069.",
+		"en":      "Tell both: reaches only ana@shop.example, books@shop.example.",
+		"ja":      "Tell both：宛先はana@shop.example、books@shop.exampleのみです。",
+		"zh-Hant": "ana@shop.example、books@shop.example",
+		"ar":      "\u2068ana@shop.example\u2069، \u2068books@shop.example\u2069.",
 	} {
 		w, _ := RenderVersion(p, WordsVersion2, lang)
-		if !slices.ContainsFunc(w.Lines, func(l Line) bool { return l.Text == want }) {
+		if !slices.ContainsFunc(w.Lines, func(l Line) bool { return strings.Contains(l.Text, want) }) {
 			t.Errorf("%s: no line %q in %q", lang, want, w.Lines)
 		}
 	}

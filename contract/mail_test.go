@@ -33,7 +33,7 @@ func TestWhoAMailReachesIsSaidOnlyWhereItsSettled(t *testing.T) {
 		{"a sender fixed", "OUTLOOK_SEND_EMAIL", fixed("to", me, "from_address", me), words, []string{"ana@shop.example"}},
 		{"files left to it", "OUTLOOK_SEND_EMAIL", fixed("to", me), []string{"subject", "body", "attachment"}, []string{"ana@shop.example"}},
 		{"Gmail's two fields", "GMAIL_SEND_EMAIL", fixed("recipient_email", me, "extra_recipients", `["b@shop.example"]`), words, []string{"ana@shop.example", "b@shop.example"}},
-		{"a draft", "OUTLOOK_CREATE_DRAFT", fixed("to_recipients", `["ana@shop.example"]`), words, []string{"ana@shop.example"}},
+		{"a draft, which another tool can change before it goes", "OUTLOOK_CREATE_DRAFT", fixed("to_recipients", `["ana@shop.example"]`), words, nil},
 		{"to left free", "OUTLOOK_SEND_EMAIL", fixed("cc_emails", `["ana@shop.example"]`), []string{"to", "body"}, nil},
 		{"cc left free", "OUTLOOK_SEND_EMAIL", fixed("to", me), []string{"body", "cc_emails"}, nil},
 		{"bcc left free", "OUTLOOK_SEND_EMAIL", fixed("to", me), []string{"body", "bcc_emails"}, nil},

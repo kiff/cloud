@@ -1,5 +1,5 @@
 {
-  "profile_sha256": "b1bfcdd7ce40d780bce6e4ec5fd5edcf7ca108a3d6335d7d40110d73dbb8a357",
+  "profile_sha256": "d0dafa98b3acb826a80556e878ebe29cf974df5d200da01ad06add0d7b5fe21a",
   "words": {
     "v": "kiff.words.v2",
     "lines": [
@@ -19,21 +19,21 @@
         "text": "Send an email: a Card's \"Only for\" can name which message it acts on."
       },
       {
-        "op": "draft_mail",
+        "op": "tell_both",
         "kind": "does",
-        "text": "Draft an email: makes a draft in Outlook. Nothing leaves until it's approved."
+        "text": "Tell both: sends a message through Outlook."
       },
       {
-        "op": "draft_mail",
+        "op": "tell_both",
         "kind": "outside",
-        "text": "Draft an email: once sent, its drafts reach only ana@shop.example, books@shop.example."
+        "text": "Tell both: reaches only ana@shop.example, books@shop.example."
       },
       {
-        "op": "draft_mail",
+        "op": "tell_both",
         "kind": "scope",
-        "text": "Draft an email: a Card's \"Only for\" can name which message it acts on."
+        "text": "Tell both: a Card's \"Only for\" can name which message it acts on."
       }
     ]
   },
-  "words_sha256": "38aba878a8228d2219e5ae099b457c1b2e5602099a1a6f2ce3c0cc141cb8bc7f"
+  "words_sha256": "07b50d1bc50a751035610d596e98c0206fff76bdda48de0e65f06ca2a2350f1a"
 }
