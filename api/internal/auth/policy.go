@@ -371,6 +371,9 @@ var PhoneSessionRules = []string{
 	// phone's session. The person signed its Cards already, behind their
 	// screen lock; this grants nothing more, and only lets it begin.
 	"POST /v1/me/agents/{id}/start",
+	// The name a taf's person gave it, sent on with the phone's session as
+	// the start is. It grants nothing; a change's card is headed by it.
+	"PUT /v1/me/agents/{id}/name",
 	"GET /v1/me",
 	// Groups and who each agent is shared with, and the person's own
 	// access to each agent: the tafs app shows what KIFF says.
@@ -1013,6 +1016,7 @@ var DefaultRules = map[string]membership.Capability{
 	"GET /v1/oversight/reads":         membership.CapMembersManage,
 	"POST /v1/me/agents/{id}/archive": membership.CapCardsManage,
 	"POST /v1/me/agents/{id}/start":   membership.CapCardsManage,
+	"PUT /v1/me/agents/{id}/name":     membership.CapCardsManage,
 
 	// Domains.
 	"PUT /v1/me/domain":                 membership.CapDomainsManage,

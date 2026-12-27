@@ -679,6 +679,10 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if len([]rune(label)) > 100 {
 		return nil, http.StatusBadRequest, "label is at most 100 characters"
 	}
+	label, status, msg := h.readAs(r.Context(), tenantID, agentID, label)
+	if status != 0 {
+		return nil, status, msg
+	}
 	if err := agentdrafts.CheckJob(body.Job); err != nil {
 		return nil, http.StatusBadRequest, err.Error()
 	}
@@ -836,6 +840,10 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 // returns it with its claim secret, or why it can't be made. It confirms
 // nothing. fromHold is the held call it's made for, or "".
 func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, agentID, label string, raw []json.RawMessage, noTools bool, retire retiring, fromHold string) (agentdrafts.D, string, int, string) {
+	label, status, msg := h.readAs(r.Context(), tenantID, agentID, label)
+	if status != 0 {
+		return agentdrafts.D{}, "", status, msg
+	}
 	filled, status, msg := h.fillOpenings(r, tenantID, raw, fromHold)
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
@@ -1724,7 +1732,7 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 			return h.rollBackDraft(r, d, "its trial's Cards could not be revoked")
 		}
 	}
-	// The agent is read by the name its draft was submitted with.
+	// A new agent is read by the name its draft was submitted with; one that has a name keeps it.
 	h.ensureNamedHolder(r.WithContext(ctx), tenantID, d.AgentID, d.Label, issuerOf(id))
 	done, err := h.drafts.Finish(ctx, tenantID, d.ID)
 	if err != nil {

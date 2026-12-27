@@ -31,8 +31,9 @@ BEGIN
 END $$;
 
 -- The name people read an agent by: the label
--- its latest confirmed draft was submitted with ("Refunds 4", "Coach"), so
--- usage and the apps say it instead of the agent's id. '' when it has none.
+-- its first confirmed draft was submitted with ("Refunds 4", "Coach"), until its
+-- person gives it another. Usage, the apps and a change's card say it instead of
+-- the agent's id. '' when it has none.
 ALTER TABLE cloud_meta.agents ADD COLUMN IF NOT EXISTS name TEXT NOT NULL DEFAULT '';
 
 -- The agents named before the column: each takes its latest confirmed

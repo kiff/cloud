@@ -27,9 +27,9 @@ type Agent struct {
 	// tafs tasks; empty for the account's own agents, whose calls are
 	// KIFF actions.
 	Kind string
-	// Name is what people read the agent by: the label of its latest
-	// confirmed draft ("Refunds 4"), "" when it has none. Ensure with a
-	// name sets it; without one it stays.
+	// Name is what people read the agent by: the label of its first
+	// confirmed draft ("Refunds 4"), until its person gives it another
+	// (Rename); "" when it has none.
 	Name string
 }
 
@@ -86,11 +86,15 @@ type Store interface {
 	// rules (it must already be normalized).
 	Create(ctx context.Context, a Agent) error
 	// Ensure records the agent if the tenant has none by that id, and
-	// is a no-op otherwise, except that a Kind is set on a record that
-	// has none. Used where acting on a name implies the
+	// is a no-op otherwise, except that a Kind and a Name are set on a
+	// record that has none: a name it has stays, for whoever sends a
+	// draft words its label. Used where acting on a name implies the
 	// agent (issuing it a card). ErrInvalidID for an out-of-rule id:
 	// a name no key can be bound to is never promoted to an agent.
 	Ensure(ctx context.Context, a Agent) error
+	// Rename gives an agent the name its person chose. ErrNotFound when
+	// absent or archived.
+	Rename(ctx context.Context, tenantID, id, name string) error
 	// List returns every record for the tenant, archived included,
 	// oldest first.
 	List(ctx context.Context, tenantID string) ([]Agent, error)

@@ -115,8 +115,8 @@ func exerciseStore(t *testing.T, s agents.Store, tid string) {
 		t.Errorf("archived_at = %v, want the first archive time", list[0].ArchivedAt)
 	}
 
-	// A name, from the draft confirmed for the agent: set, replaced by the
-	// next one, and kept by an Ensure that brings none.
+	// A name, from the draft confirmed for the agent: set where it has none,
+	// and never written over by a later one.
 	named := func() string {
 		t.Helper()
 		list, _ := s.List(ctx, tid)
@@ -127,12 +127,24 @@ func exerciseStore(t *testing.T, s agents.Store, tid string) {
 		}
 		return "?"
 	}
-	for _, c := range []struct{ name, want string }{{"Credits", "Credits"}, {"", "Credits"}, {"Credits 2", "Credits 2"}} {
+	for _, c := range []struct{ name, want string }{{"Credits", "Credits"}, {"", "Credits"}, {"Credits 2", "Credits"}} {
 		if err := s.Ensure(ctx, agents.Agent{TenantID: tid, ID: "credit-agent", CreatedAt: at, Name: c.name}); err != nil {
 			t.Fatal(err)
 		}
 		if got := named(); got != c.want {
 			t.Errorf("after Ensure with %q: name %q, want %q", c.name, got, c.want)
+		}
+	}
+	// Its person gives it another; one that ended, or was never made, takes none.
+	if err := s.Rename(ctx, tid, "credit-agent", "Credits 2"); err != nil || named() != "Credits 2" {
+		t.Errorf("rename: %v, name %q", err, named())
+	}
+	if err := s.Rename(ctx, tid+"-other", "credit-agent", "Theirs"); !errors.Is(err, agents.ErrNotFound) || named() != "Credits 2" {
+		t.Errorf("rename from another account: %v, name %q", err, named())
+	}
+	for _, id := range []string{"nobody", "refund-agent"} {
+		if err := s.Rename(ctx, tid, id, "Gone"); !errors.Is(err, agents.ErrNotFound) {
+			t.Errorf("rename %s: %v, want ErrNotFound", id, err)
 		}
 	}
 }

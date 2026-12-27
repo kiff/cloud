@@ -454,11 +454,11 @@ func closeStop(shown map[string]any) {
 	}
 }
 
-// cardTitle is "Refunds assistant's Card": the name a draft was submitted
-// with, never its agent id, in w's language.
+// cardTitle is "Refunds assistant's Card": the name its agent is read by
+// (readAs), never its agent id, in w's language. It holds what a name may.
 func cardTitle(label, job string, w *words.Words) string {
 	title := w.TafCard
-	if name := strings.TrimSpace(label); name != "" {
+	if name := words.Named(label, maxAgentName); name != "" {
 		title = w.CardOf(name)
 	}
 	if job != "" {
