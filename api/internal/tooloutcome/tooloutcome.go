@@ -499,8 +499,9 @@ type ToolClass struct {
 	// AppName is the app as its people know it (gateway.tools.app_name), "" where
 	// its relay hasn't said. For the lines somebody reads, and nothing else.
 	AppName string
-	// Sites are the sites that the signed profile of a browser's connection names, for its page tool alone: none where it names
-	// none, or more than it could write down, and none before it's signed.
+	// Sites are the sites that the yes to a browser's connection names, for its page tool alone: none where it names none, or
+	// more than it could write down, and none before it's signed. ToolClasses leaves it empty: whoever asks for a Card's lines
+	// reads it from the tool's profile (ToolProfiles).
 	Sites []string
 	// Declares are the string parameters the tool's contract declares, keyed
 	// by lowercase name, as a call's Request.Declares has them: a count of 0
@@ -570,8 +571,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''), 
 		CASE WHEN (to_jsonb(t) ->> 'amount_unit_said')::boolean THEN COALESCE(to_jsonb(t) ->> 'amount_unit', '') ELSE '' END,
 		COALESCE((to_jsonb(t) ->> 'class_sheds')::boolean, false), COALESCE(to_jsonb(t) ->> 'app_name', ''),
-		(to_jsonb(t) ->> 'class_platform')::boolean, to_jsonb(t) -> 'class_reaches',
-		COALESCE((SELECT pr.profile ->> 'vendor' FROM gateway.profiles pr WHERE t.name LIKE 'browse\_act%' AND pr.tenant_id = t.tenant_id AND pr.revision = t.profile_revision), '')
+		(to_jsonb(t) ->> 'class_platform')::boolean, to_jsonb(t) -> 'class_reaches'
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -583,12 +583,8 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var tc ToolClass
 		var opens, reaches []byte
 		var handsOut *string
-		var sites string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &sites); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches); err != nil {
 			return nil, err
-		}
-		if contract.PageTool(name) {
-			tc.Sites = contract.SitesNamed(sites)
 		}
 		// Any other value (none written, or one this API doesn't know) is
 		// read as not written: "not known", never less asking.

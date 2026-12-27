@@ -433,9 +433,14 @@ func (h *MandatesHandler) categoryWords(r *http.Request, tenantID string, ws []c
 		}
 		// So is a search that goes by itself, and on which sites.
 		if o := w.Opening; o != nil && o.Argument == contract.ClassArgStep {
-			said := wordsIn(replyLanguage(r))
-			w.Words = cmp.Or(said.SearchesAlone(strings.Join(classes[w.Action].Sites, said.ListSep)), w.Words)
-			out = append(out, w)
+			sites := classes[w.Action].Sites
+			for _, site := range sites { // a line for each, as on the Card
+				w.Words = cmp.Or(wordsIn(replyLanguage(r)).SearchesAlone(site), w.Words)
+				out = append(out, w)
+			}
+			if len(sites) == 0 {
+				out = append(out, w)
+			}
 			continue
 		}
 		// A tool whose write no review proves, or any tool when the classes
