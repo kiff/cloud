@@ -3,6 +3,8 @@
 "counted": "Already counted: %s of %s",
 "counted_asks": "Already counted: %s of %s, so you're asked before the next call",
 "counted_refused": "Already counted: %s of %s, so the next call is refused",
+"counted_asks_purchase": "Already counted: %s of %s, so you're asked before the next purchase",
+"counted_refused_purchase": "Already counted: %s of %s, so the next purchase is refused",
 "no_amount": "Earlier calls with no amount, not counted: %d",
 "from": "Counts from %s",
 "from_now": "Counts from now; the earlier limit had counted %s"
@@ -11,6 +13,8 @@
 "counted": "Bereits gezählt: %s von %s",
 "counted_asks": "Bereits gezählt: %s von %s, daher wirst du vor dem nächsten Aufruf gefragt",
 "counted_refused": "Bereits gezählt: %s von %s, daher wird der nächste Aufruf abgelehnt",
+"counted_asks_purchase": "Bereits gezählt: %s von %s, daher wirst du vor dem nächsten Kauf gefragt",
+"counted_refused_purchase": "Bereits gezählt: %s von %s, daher wird der nächste Kauf abgelehnt",
 "no_amount": "Frühere Aufrufe ohne Betrag, nicht gezählt: %d",
 "from": "Zählt ab %s",
 "from_now": "Zählt ab jetzt; das frühere Limit hatte %s gezählt"
@@ -19,6 +23,8 @@
 "counted": "Ya contado: %s de %s",
 "counted_asks": "Ya contado: %s de %s, así que te pregunta antes de la próxima llamada",
 "counted_refused": "Ya contado: %s de %s, así que la próxima llamada se rechaza",
+"counted_asks_purchase": "Ya contado: %s de %s, así que te pregunta antes de la próxima compra",
+"counted_refused_purchase": "Ya contado: %s de %s, así que la próxima compra se rechaza",
 "no_amount": "Llamadas anteriores sin importe, no contadas: %d",
 "from": "Cuenta desde %s",
 "from_now": "Cuenta desde ahora; el límite anterior había contado %s"
@@ -27,6 +33,8 @@
 "counted": "Déjà compté : %s sur %s",
 "counted_asks": "Déjà compté : %s sur %s, donc votre accord est demandé avant le prochain appel",
 "counted_refused": "Déjà compté : %s sur %s, donc le prochain appel est refusé",
+"counted_asks_purchase": "Déjà compté : %s sur %s, donc votre accord est demandé avant le prochain achat",
+"counted_refused_purchase": "Déjà compté : %s sur %s, donc le prochain achat est refusé",
 "no_amount": "Appels précédents sans montant, non comptés : %d",
 "from": "Compte à partir de %s",
 "from_now": "Compte à partir de maintenant ; la limite précédente avait compté %s"
@@ -35,6 +43,8 @@
 "counted": "Già contato: %s su %s",
 "counted_asks": "Già contato: %s su %s, quindi ti chiede prima della prossima chiamata",
 "counted_refused": "Già contato: %s su %s, quindi la prossima chiamata viene rifiutata",
+"counted_asks_purchase": "Già contato: %s su %s, quindi ti chiede prima del prossimo acquisto",
+"counted_refused_purchase": "Già contato: %s su %s, quindi il prossimo acquisto viene rifiutato",
 "no_amount": "Chiamate precedenti senza importo, non contate: %d",
 "from": "Conta da %s",
 "from_now": "Conta da adesso; il limite precedente aveva contato %s"
@@ -43,6 +53,8 @@
 "counted": "Al geteld: %s van %s",
 "counted_asks": "Al geteld: %s van %s, dus vraagt het je vóór de volgende aanroep",
 "counted_refused": "Al geteld: %s van %s, dus de volgende aanroep wordt geweigerd",
+"counted_asks_purchase": "Al geteld: %s van %s, dus vraagt het je vóór de volgende aankoop",
+"counted_refused_purchase": "Al geteld: %s van %s, dus de volgende aankoop wordt geweigerd",
 "no_amount": "Eerdere aanroepen zonder bedrag, niet geteld: %d",
 "from": "Telt vanaf %s",
 "from_now": "Telt vanaf nu; de eerdere limiet had %s geteld"
@@ -51,6 +63,8 @@
 "counted": "Już policzone: %s z %s",
 "counted_asks": "Już policzone: %s z %s, więc przed następnym wywołaniem zapyta Cię",
 "counted_refused": "Już policzone: %s z %s, więc następne wywołanie zostanie odrzucone",
+"counted_asks_purchase": "Już policzone: %s z %s, więc przed następnym zakupem zapyta Cię",
+"counted_refused_purchase": "Już policzone: %s z %s, więc następny zakup zostanie odrzucony",
 "no_amount": "Wcześniejsze wywołania bez kwoty, niepoliczone: %d",
 "from": "Liczy od %s",
 "from_now": "Liczy od teraz; wcześniejszy limit policzył %s"
@@ -59,6 +73,8 @@
 "counted": "Já contado: %s de %s",
 "counted_asks": "Já contado: %s de %s, por isso pergunta-lhe antes da próxima chamada",
 "counted_refused": "Já contado: %s de %s, por isso a próxima chamada é recusada",
+"counted_asks_purchase": "Já contado: %s de %s, por isso pergunta-lhe antes da próxima compra",
+"counted_refused_purchase": "Já contado: %s de %s, por isso a próxima compra é recusada",
 "no_amount": "Chamadas anteriores sem valor, não contadas: %d",
 "from": "Conta a partir de %s",
 "from_now": "Conta a partir de agora; o limite anterior tinha contado %s"
@@ -67,6 +83,8 @@
 "counted": "Já contado: %s de %s",
 "counted_asks": "Já contado: %s de %s, então pergunta a você antes da próxima chamada",
 "counted_refused": "Já contado: %s de %s, então a próxima chamada é recusada",
+"counted_asks_purchase": "Já contado: %s de %s, então pergunta a você antes da próxima compra",
+"counted_refused_purchase": "Já contado: %s de %s, então a próxima compra é recusada",
 "no_amount": "Chamadas anteriores sem valor, não contadas: %d",
 "from": "Conta a partir de %s",
 "from_now": "Conta a partir de agora; o limite anterior tinha contado %s"
@@ -75,6 +93,8 @@
 "counted": "Ja comptat: %s de %s",
 "counted_asks": "Ja comptat: %s de %s, així que et pregunta abans de la propera crida",
 "counted_refused": "Ja comptat: %s de %s, així que la propera crida es rebutja",
+"counted_asks_purchase": "Ja comptat: %s de %s, així que et pregunta abans de la propera compra",
+"counted_refused_purchase": "Ja comptat: %s de %s, així que la propera compra es rebutja",
 "no_amount": "Crides anteriors sense import, no comptades: %d",
 "from": "Compta des de %s",
 "from_now": "Compta des d'ara; el límit anterior havia comptat %s"
@@ -83,6 +103,8 @@
 "counted": "Deja numărat: %s din %s",
 "counted_asks": "Deja numărat: %s din %s, deci vă întreabă înainte de următorul apel",
 "counted_refused": "Deja numărat: %s din %s, deci următorul apel este refuzat",
+"counted_asks_purchase": "Deja numărat: %s din %s, deci vă întreabă înainte de următoarea achiziție",
+"counted_refused_purchase": "Deja numărat: %s din %s, deci următoarea achiziție este refuzată",
 "no_amount": "Apeluri anterioare fără sumă, nenumărate: %d",
 "from": "Numără de la %s",
 "from_now": "Numără de acum; limita anterioară numărase %s"
@@ -91,6 +113,8 @@
 "counted": "Už započteno: %s z %s",
 "counted_asks": "Už započteno: %s z %s, proto se vás před dalším voláním zeptá",
 "counted_refused": "Už započteno: %s z %s, proto bude další volání odmítnuto",
+"counted_asks_purchase": "Už započteno: %s z %s, proto se vás před dalším nákupem zeptá",
+"counted_refused_purchase": "Už započteno: %s z %s, proto bude další nákup odmítnut",
 "no_amount": "Dřívější volání bez částky, nezapočtená: %d",
 "from": "Počítá se od %s",
 "from_now": "Počítá se od teď; dřívější limit započetl %s"
@@ -99,6 +123,8 @@
 "counted": "Už započítané: %s z %s",
 "counted_asks": "Už započítané: %s z %s, preto sa vás pred ďalším volaním opýta",
 "counted_refused": "Už započítané: %s z %s, preto bude ďalšie volanie odmietnuté",
+"counted_asks_purchase": "Už započítané: %s z %s, preto sa vás pred ďalším nákupom opýta",
+"counted_refused_purchase": "Už započítané: %s z %s, preto bude ďalší nákup odmietnutý",
 "no_amount": "Skoršie volania bez sumy, nezapočítané: %d",
 "from": "Počíta sa od %s",
 "from_now": "Počíta sa od teraz; skorší limit započítal %s"
@@ -107,6 +133,8 @@
 "counted": "Že šteto: %s od %s",
 "counted_asks": "Že šteto: %s od %s, zato vas pred naslednjim klicem vpraša",
 "counted_refused": "Že šteto: %s od %s, zato bo naslednji klic zavrnjen",
+"counted_asks_purchase": "Že šteto: %s od %s, zato vas pred naslednjim nakupom vpraša",
+"counted_refused_purchase": "Že šteto: %s od %s, zato bo naslednji nakup zavrnjen",
 "no_amount": "Prejšnji klici brez zneska, ne šteti: %d",
 "from": "Šteje od %s",
 "from_now": "Šteje od zdaj; prejšnja omejitev je naštela %s"
@@ -115,6 +143,8 @@
 "counted": "Već uračunato: %s od %s",
 "counted_asks": "Već uračunato: %s od %s, pa vas pita prije sljedećeg poziva",
 "counted_refused": "Već uračunato: %s od %s, pa se sljedeći poziv odbija",
+"counted_asks_purchase": "Već uračunato: %s od %s, pa vas pita prije sljedeće kupnje",
+"counted_refused_purchase": "Već uračunato: %s od %s, pa se sljedeća kupnja odbija",
 "no_amount": "Raniji pozivi bez iznosa, neuračunati: %d",
 "from": "Broji od %s",
 "from_now": "Broji od sada; prijašnje ograničenje uračunalo je %s"
@@ -123,6 +153,8 @@
 "counted": "Već uračunato: %s od %s",
 "counted_asks": "Već uračunato: %s od %s, pa vas pita pre sledećeg poziva",
 "counted_refused": "Već uračunato: %s od %s, pa se sledeći poziv odbija",
+"counted_asks_purchase": "Već uračunato: %s od %s, pa vas pita pre sledeće kupovine",
+"counted_refused_purchase": "Već uračunato: %s od %s, pa se sledeća kupovina odbija",
 "no_amount": "Raniji pozivi bez iznosa, neuračunati: %d",
 "from": "Broji od %s",
 "from_now": "Broji od sada; ranije ograničenje uračunalo je %s"
@@ -131,6 +163,8 @@
 "counted": "Вече отчетени: %s от %s",
 "counted_asks": "Вече отчетени: %s от %s, затова ви пита преди следващото извикване",
 "counted_refused": "Вече отчетени: %s от %s, затова следващото извикване се отхвърля",
+"counted_asks_purchase": "Вече отчетени: %s от %s, затова ви пита преди следващата покупка",
+"counted_refused_purchase": "Вече отчетени: %s от %s, затова следващата покупка се отхвърля",
 "no_amount": "По-ранни извиквания без сума, неотчетени: %d",
 "from": "Брои от %s",
 "from_now": "Брои от сега; предишният лимит беше отчел %s"
@@ -139,6 +173,8 @@
 "counted": "Веќе пресметано: %s од %s",
 "counted_asks": "Веќе пресметано: %s од %s, па те прашува пред следниот повик",
 "counted_refused": "Веќе пресметано: %s од %s, па следниот повик се одбива",
+"counted_asks_purchase": "Веќе пресметано: %s од %s, па те прашува пред следното купување",
+"counted_refused_purchase": "Веќе пресметано: %s од %s, па следното купување се одбива",
 "no_amount": "Претходни повици без износ, непресметани: %d",
 "from": "Брои од %s",
 "from_now": "Брои од сега; претходното ограничување пресметало %s"
@@ -147,6 +183,8 @@
 "counted": "Të numëruara tashmë: %s nga %s",
 "counted_asks": "Të numëruara tashmë: %s nga %s, prandaj ju pyet para thirrjes së radhës",
 "counted_refused": "Të numëruara tashmë: %s nga %s, prandaj thirrja e radhës refuzohet",
+"counted_asks_purchase": "Të numëruara tashmë: %s nga %s, prandaj ju pyet para blerjes së radhës",
+"counted_refused_purchase": "Të numëruara tashmë: %s nga %s, prandaj blerja e radhës refuzohet",
 "no_amount": "Thirrje të mëparshme pa shumë, të panumëruara: %d",
 "from": "Numëron nga %s",
 "from_now": "Numëron nga tani; kufiri i mëparshëm kishte numëruar %s"
@@ -155,6 +193,8 @@
 "counted": "Ήδη μετρημένα: %s από %s",
 "counted_asks": "Ήδη μετρημένα: %s από %s, οπότε σε ρωτά πριν από την επόμενη κλήση",
 "counted_refused": "Ήδη μετρημένα: %s από %s, οπότε η επόμενη κλήση απορρίπτεται",
+"counted_asks_purchase": "Ήδη μετρημένα: %s από %s, οπότε σε ρωτά πριν από την επόμενη αγορά",
+"counted_refused_purchase": "Ήδη μετρημένα: %s από %s, οπότε η επόμενη αγορά απορρίπτεται",
 "no_amount": "Προηγούμενες κλήσεις χωρίς ποσό, που δεν μετρήθηκαν: %d",
 "from": "Μετρά από %s",
 "from_now": "Μετρά από τώρα· το προηγούμενο όριο είχε μετρήσει %s"
@@ -163,6 +203,8 @@
 "counted": "Juba arvestatud: %s / %s",
 "counted_asks": "Juba arvestatud: %s / %s, seega küsib see sinult enne järgmist kutset",
 "counted_refused": "Juba arvestatud: %s / %s, seega lükatakse järgmine kutse tagasi",
+"counted_asks_purchase": "Juba arvestatud: %s / %s, seega küsib see sinult enne järgmist ostu",
+"counted_refused_purchase": "Juba arvestatud: %s / %s, seega lükatakse järgmine ost tagasi",
 "no_amount": "Varasemad summata kutsed, arvestamata: %d",
 "from": "Arvestab alates %s",
 "from_now": "Arvestab nüüdsest; varasem piirang oli arvestanud %s"
@@ -171,6 +213,8 @@
 "counted": "Jau ieskaitīts: %s no %s",
 "counted_asks": "Jau ieskaitīts: %s no %s, tāpēc pirms nākamā izsaukuma tas jautā tev",
 "counted_refused": "Jau ieskaitīts: %s no %s, tāpēc nākamais izsaukums tiek noraidīts",
+"counted_asks_purchase": "Jau ieskaitīts: %s no %s, tāpēc pirms nākamā pirkuma tas jautā tev",
+"counted_refused_purchase": "Jau ieskaitīts: %s no %s, tāpēc nākamais pirkums tiek noraidīts",
 "no_amount": "Agrāki izsaukumi bez summas, neieskaitīti: %d",
 "from": "Skaita no %s",
 "from_now": "Skaita no tagad; agrākais ierobežojums bija ieskaitījis %s"
@@ -179,6 +223,8 @@
 "counted": "Jau įskaičiuota: %s iš %s",
 "counted_asks": "Jau įskaičiuota: %s iš %s, todėl prieš kitą iškvietimą klausia jūsų",
 "counted_refused": "Jau įskaičiuota: %s iš %s, todėl kitas iškvietimas atmetamas",
+"counted_asks_purchase": "Jau įskaičiuota: %s iš %s, todėl prieš kitą pirkimą klausia jūsų",
+"counted_refused_purchase": "Jau įskaičiuota: %s iš %s, todėl kitas pirkimas atmetamas",
 "no_amount": "Ankstesni iškvietimai be sumos, neįskaičiuoti: %d",
 "from": "Skaičiuoja nuo %s",
 "from_now": "Skaičiuoja nuo dabar; ankstesnis apribojimas buvo įskaičiavęs %s"
@@ -187,6 +233,8 @@
 "counted": "Már beszámítva: %s / %s",
 "counted_asks": "Már beszámítva: %s / %s, ezért a következő hívás előtt téged kérdez",
 "counted_refused": "Már beszámítva: %s / %s, ezért a következő hívás elutasításra kerül",
+"counted_asks_purchase": "Már beszámítva: %s / %s, ezért a következő vásárlás előtt téged kérdez",
+"counted_refused_purchase": "Már beszámítva: %s / %s, ezért a következő vásárlás elutasításra kerül",
 "no_amount": "Korábbi összeg nélküli hívások, be nem számítva: %d",
 "from": "A számolás kezdete: %s",
 "from_now": "Mostantól számol; a korábbi korlát %s értéket számolt"
@@ -195,6 +243,8 @@
 "counted": "Zaten sayılan: %s / %s",
 "counted_asks": "Zaten sayılan: %s / %s, bu yüzden sonraki çağrıdan önce size sorar",
 "counted_refused": "Zaten sayılan: %s / %s, bu yüzden sonraki çağrı reddedilir",
+"counted_asks_purchase": "Zaten sayılan: %s / %s, bu yüzden sonraki satın alımdan önce size sorar",
+"counted_refused_purchase": "Zaten sayılan: %s / %s, bu yüzden sonraki satın alım reddedilir",
 "no_amount": "Tutarı olmayan önceki çağrılar, sayılmadı: %d",
 "from": "Sayım başlangıcı: %s",
 "from_now": "Şu andan itibaren sayar; önceki sınır %s saymıştı"
@@ -203,6 +253,8 @@
 "counted": "Artıq sayılıb: %s / %s",
 "counted_asks": "Artıq sayılıb: %s / %s, buna görə növbəti çağırışdan əvvəl sizdən soruşur",
 "counted_refused": "Artıq sayılıb: %s / %s, buna görə növbəti çağırış rədd edilir",
+"counted_asks_purchase": "Artıq sayılıb: %s / %s, buna görə növbəti alışdan əvvəl sizdən soruşur",
+"counted_refused_purchase": "Artıq sayılıb: %s / %s, buna görə növbəti alış rədd edilir",
 "no_amount": "Məbləği olmayan əvvəlki çağırışlar, sayılmayıb: %d",
 "from": "Sayımın başlanğıcı: %s",
 "from_now": "İndidən sayır; əvvəlki limit %s saymışdı"
@@ -211,6 +263,8 @@
 "counted": "Eýýäm hasaplanan: %s / %s",
 "counted_asks": "Eýýäm hasaplanan: %s / %s, şonuň üçin indiki çagyryşdan öň sizden soraýar",
 "counted_refused": "Eýýäm hasaplanan: %s / %s, şonuň üçin indiki çagyryş ret edilýär",
+"counted_asks_purchase": "Eýýäm hasaplanan: %s / %s, şonuň üçin indiki satyn alyşdan öň sizden soraýar",
+"counted_refused_purchase": "Eýýäm hasaplanan: %s / %s, şonuň üçin indiki satyn alyş ret edilýär",
 "no_amount": "Mukdary bolmadyk öňki çagyryşlar, hasaplanmadyk: %d",
 "from": "Hasabyň başlangyjy: %s",
 "from_now": "Häzirden hasaplaýar; öňki çäk %s hasaplapdy"
@@ -219,6 +273,8 @@
 "counted": "محسوب بالفعل: %s من %s",
 "counted_asks": "محسوب بالفعل: %s من %s، لذا يسألك قبل الاستدعاء التالي",
 "counted_refused": "محسوب بالفعل: %s من %s، لذا يُرفض الاستدعاء التالي",
+"counted_asks_purchase": "محسوب بالفعل: %s من %s، لذا يسألك قبل الشراء التالي",
+"counted_refused_purchase": "محسوب بالفعل: %s من %s، لذا يُرفض الشراء التالي",
 "no_amount": "استدعاءات سابقة بلا مبلغ، غير محسوبة: %d",
 "from": "يحسب من %s",
 "from_now": "يحسب من الآن؛ كان الحد السابق قد حسب %s"
@@ -227,6 +283,8 @@
 "counted": "כבר נספרו: %s מתוך %s",
 "counted_asks": "כבר נספרו: %s מתוך %s, ולכן שואלים אתכם לפני הקריאה הבאה",
 "counted_refused": "כבר נספרו: %s מתוך %s, ולכן הקריאה הבאה נדחית",
+"counted_asks_purchase": "כבר נספרו: %s מתוך %s, ולכן שואלים אתכם לפני הרכישה הבאה",
+"counted_refused_purchase": "כבר נספרו: %s מתוך %s, ולכן הרכישה הבאה נדחית",
 "no_amount": "קריאות קודמות בלי סכום, שלא נספרו: %d",
 "from": "סופר מ־%s",
 "from_now": "סופר מעכשיו; המגבלה הקודמת ספרה %s"
@@ -235,6 +293,8 @@
 "counted": "پہلے سے شمار: %s، حد %s",
 "counted_asks": "پہلے سے شمار: %s، حد %s، اس لیے اگلی کال سے پہلے آپ سے پوچھتا ہے",
 "counted_refused": "پہلے سے شمار: %s، حد %s، اس لیے اگلی کال رد کی جاتی ہے",
+"counted_asks_purchase": "پہلے سے شمار: %s، حد %s، اس لیے اگلی خریداری سے پہلے آپ سے پوچھتا ہے",
+"counted_refused_purchase": "پہلے سے شمار: %s، حد %s، اس لیے اگلی خریداری رد کی جاتی ہے",
 "no_amount": "بغیر رقم کی پچھلی کالیں، شمار نہیں ہوئیں: %d",
 "from": "%s سے شمار کرتا ہے",
 "from_now": "اب سے شمار کرتا ہے؛ پچھلی حد نے %s شمار کیا تھا"
@@ -243,6 +303,8 @@
 "counted": "पहले से गिना गया: %s, सीमा %s",
 "counted_asks": "पहले से गिना गया: %s, सीमा %s, इसलिए अगली कॉल से पहले वह आपसे पूछता है",
 "counted_refused": "पहले से गिना गया: %s, सीमा %s, इसलिए अगली कॉल अस्वीकार की जाती है",
+"counted_asks_purchase": "पहले से गिना गया: %s, सीमा %s, इसलिए अगली ख़रीद से पहले वह आपसे पूछता है",
+"counted_refused_purchase": "पहले से गिना गया: %s, सीमा %s, इसलिए अगली ख़रीद अस्वीकार की जाती है",
 "no_amount": "बिना राशि वाली पिछली कॉल, गिनी नहीं गईं: %d",
 "from": "%s से गिनता है",
 "from_now": "अब से गिनता है; पिछली सीमा ने %s गिना था"
@@ -251,6 +313,8 @@
 "counted": "पहिले नै गनिएको: %s, सीमा %s",
 "counted_asks": "पहिले नै गनिएको: %s, सीमा %s, त्यसैले अर्को कलअघि तपाईंलाई सोध्छ",
 "counted_refused": "पहिले नै गनिएको: %s, सीमा %s, त्यसैले अर्को कल अस्वीकार गरिन्छ",
+"counted_asks_purchase": "पहिले नै गनिएको: %s, सीमा %s, त्यसैले अर्को खरिदअघि तपाईंलाई सोध्छ",
+"counted_refused_purchase": "पहिले नै गनिएको: %s, सीमा %s, त्यसैले अर्को खरिद अस्वीकार गरिन्छ",
 "no_amount": "रकम नभएका अघिल्ला कलहरू, नगनिएका: %d",
 "from": "%s देखि गन्छ",
 "from_now": "अबदेखि गन्छ; अघिल्लो सीमाले %s गनेको थियो"
@@ -259,6 +323,8 @@
 "counted": "ইতিমধ্যে গোনা: %s, সীমা %s",
 "counted_asks": "ইতিমধ্যে গোনা: %s, সীমা %s, তাই পরের কলের আগে আপনাকে জিজ্ঞেস করে",
 "counted_refused": "ইতিমধ্যে গোনা: %s, সীমা %s, তাই পরের কল প্রত্যাখ্যাত হয়",
+"counted_asks_purchase": "ইতিমধ্যে গোনা: %s, সীমা %s, তাই পরের কেনাকাটার আগে আপনাকে জিজ্ঞেস করে",
+"counted_refused_purchase": "ইতিমধ্যে গোনা: %s, সীমা %s, তাই পরের কেনাকাটা প্রত্যাখ্যাত হয়",
 "no_amount": "পরিমাণ ছাড়া আগের কল, গোনা হয়নি: %d",
 "from": "%s থেকে গোনে",
 "from_now": "এখন থেকে গোনে; আগের সীমা %s গুনেছিল"
@@ -267,6 +333,8 @@
 "counted": "දැනටමත් ගණන් කළ: %s, සීමාව %s",
 "counted_asks": "දැනටමත් ගණන් කළ: %s, සීමාව %s, එබැවින් ඊළඟ ඇමතුමට පෙර ඔබෙන් අසයි",
 "counted_refused": "දැනටමත් ගණන් කළ: %s, සීමාව %s, එබැවින් ඊළඟ ඇමතුම ප්‍රතික්ෂේප කෙරේ",
+"counted_asks_purchase": "දැනටමත් ගණන් කළ: %s, සීමාව %s, එබැවින් ඊළඟ මිලදී ගැනීමට පෙර ඔබෙන් අසයි",
+"counted_refused_purchase": "දැනටමත් ගණන් කළ: %s, සීමාව %s, එබැවින් ඊළඟ මිලදී ගැනීම ප්‍රතික්ෂේප කෙරේ",
 "no_amount": "මුදලක් නැති පෙර ඇමතුම්, ගණන් නොකළ: %d",
 "from": "%s සිට ගණන් කරයි",
 "from_now": "දැන් සිට ගණන් කරයි; පෙර සීමාව %s ගණන් කර තිබිණි"
@@ -275,6 +343,8 @@
 "counted": "ஏற்கெனவே எண்ணப்பட்டது: %s, வரம்பு %s",
 "counted_asks": "ஏற்கெனவே எண்ணப்பட்டது: %s, வரம்பு %s, எனவே அடுத்த அழைப்புக்கு முன் உங்களிடம் கேட்கும்",
 "counted_refused": "ஏற்கெனவே எண்ணப்பட்டது: %s, வரம்பு %s, எனவே அடுத்த அழைப்பு மறுக்கப்படும்",
+"counted_asks_purchase": "ஏற்கெனவே எண்ணப்பட்டது: %s, வரம்பு %s, எனவே அடுத்த வாங்குதலுக்கு முன் உங்களிடம் கேட்கும்",
+"counted_refused_purchase": "ஏற்கெனவே எண்ணப்பட்டது: %s, வரம்பு %s, எனவே அடுத்த வாங்குதல் மறுக்கப்படும்",
 "no_amount": "தொகை இல்லாத முந்தைய அழைப்புகள், எண்ணப்படவில்லை: %d",
 "from": "%s முதல் எண்ணுகிறது",
 "from_now": "இப்போது முதல் எண்ணுகிறது; முந்தைய வரம்பு %s எண்ணியிருந்தது"
@@ -283,6 +353,8 @@
 "counted": "މިހާރުވެސް ގުނިފައި: %s، ހައްދު %s",
 "counted_asks": "މިހާރުވެސް ގުނިފައި: %s، ހައްދު %s، އެހެންވީމާ ދެން އަންނަ ކޯލުގެ ކުރިން ތިޔަބައިމީހާގެ ހުއްދަ ހޯދޭ",
 "counted_refused": "މިހާރުވެސް ގުނިފައި: %s، ހައްދު %s، އެހެންވީމާ ދެން އަންނަ ކޯލު ރުފިޔުސް ކުރެވޭ",
+"counted_asks_purchase": "މިހާރުވެސް ގުނިފައި: %s، ހައްދު %s، އެހެންވީމާ ދެން އަންނަ ގަނުމުގެ ކުރިން ތިޔަބައިމީހާގެ ހުއްދަ ހޯދޭ",
+"counted_refused_purchase": "މިހާރުވެސް ގުނިފައި: %s، ހައްދު %s، އެހެންވީމާ ދެން އަންނަ ގަނުން ރުފިޔުސް ކުރެވޭ",
 "no_amount": "އަދަދެއް ނެތް ކުރީގެ ކޯލްތައް، ނުގުނޭ: %d",
 "from": "%s އިން ފެށިގެން ގުނާ",
 "from_now": "މިހާރުން ފެށިގެން ގުނާ؛ ކުރީގެ ހަދުން %s ގުނާފައި ހުރި"
@@ -291,6 +363,8 @@
 "counted": "ཧེ་མ་ལས་རྩིས་ཡོདཔ། %s ཚད་ %s",
 "counted_asks": "ཧེ་མ་ལས་རྩིས་ཡོདཔ། %s ཚད་ %s། དེ་འབདཝ་ལས་ ཁ་པར་ཤུལ་མམ་གྱི་ཧེ་མ་ ཁྱེད་ལུ་དྲིཝ་ཨིན",
 "counted_refused": "ཧེ་མ་ལས་རྩིས་ཡོདཔ། %s ཚད་ %s། དེ་འབདཝ་ལས་ ཁ་པར་ཤུལ་མ་ ཁས་མ་བླངསཔ་ཨིན",
+"counted_asks_purchase": "ཧེ་མ་ལས་རྩིས་ཡོདཔ། %s ཚད་ %s། དེ་འབདཝ་ལས་ ཉོ་བ་ཤུལ་མམ་གྱི་ཧེ་མ་ ཁྱེད་ལུ་དྲིཝ་ཨིན",
+"counted_refused_purchase": "ཧེ་མ་ལས་རྩིས་ཡོདཔ། %s ཚད་ %s། དེ་འབདཝ་ལས་ ཉོ་བ་ཤུལ་མ་ ཁས་མ་བླངསཔ་ཨིན",
 "no_amount": "དངུལ་གྱི་གྲངས་མེད་པའི་ ཁ་པར་ཧེ་མ་ཚུ་ རྩིས་མ་བཏབ། %d",
 "from": "%s ལས་ རྩིས་ཨིན",
 "from_now": "ད་ལས་ རྩིས་ཨིན། ཚད་ཧེ་མ་གིས་ %s རྩིས་ཡོདཔ"
@@ -299,6 +373,8 @@
 "counted": "Արդեն հաշվված է՝ %s՝ %s-ից",
 "counted_asks": "Արդեն հաշվված է՝ %s՝ %s-ից, ուստի հաջորդ կանչից առաջ հարցնում է ձեզ",
 "counted_refused": "Արդեն հաշվված է՝ %s՝ %s-ից, ուստի հաջորդ կանչը մերժվում է",
+"counted_asks_purchase": "Արդեն հաշվված է՝ %s՝ %s-ից, ուստի հաջորդ գնումից առաջ հարցնում է ձեզ",
+"counted_refused_purchase": "Արդեն հաշվված է՝ %s՝ %s-ից, ուստի հաջորդ գնումը մերժվում է",
 "no_amount": "Առանց գումարի նախորդ կանչեր, չհաշվված՝ %d",
 "from": "Հաշվում է %s-ից",
 "from_now": "Հաշվում է այսուհետ, նախորդ սահմանաչափը հաշվել էր %s"
@@ -307,6 +383,8 @@
 "counted": "უკვე დათვლილი: %s / %s",
 "counted_asks": "უკვე დათვლილი: %s / %s, ამიტომ შემდეგ გამოძახებამდე გეკითხებათ",
 "counted_refused": "უკვე დათვლილი: %s / %s, ამიტომ შემდეგი გამოძახება უარყოფილია",
+"counted_asks_purchase": "უკვე დათვლილი: %s / %s, ამიტომ შემდეგ შეძენამდე გეკითხებათ",
+"counted_refused_purchase": "უკვე დათვლილი: %s / %s, ამიტომ შემდეგი შეძენა უარყოფილია",
 "no_amount": "თანხის გარეშე წინა გამოძახებები, დაუთვლელი: %d",
 "from": "ითვლის %s-დან",
 "from_now": "ითვლის ახლიდან; წინა ლიმიტს დათვლილი ჰქონდა %s"
@@ -315,6 +393,8 @@
 "counted": "Аль хэдийн тоолсон: %s / %s",
 "counted_asks": "Аль хэдийн тоолсон: %s / %s, тиймээс дараагийн дуудлагын өмнө танаас асууна",
 "counted_refused": "Аль хэдийн тоолсон: %s / %s, тиймээс дараагийн дуудлага татгалзагдана",
+"counted_asks_purchase": "Аль хэдийн тоолсон: %s / %s, тиймээс дараагийн худалдан авалтын өмнө танаас асууна",
+"counted_refused_purchase": "Аль хэдийн тоолсон: %s / %s, тиймээс дараагийн худалдан авалт татгалзагдана",
 "no_amount": "Дүнгүй өмнөх дуудлагууд, тоологдоогүй: %d",
 "from": "%s-аас тоолно",
 "from_now": "Одооноос тоолно; өмнөх хязгаар %s тоолсон байв"
@@ -323,6 +403,8 @@
 "counted": "Аллакай ҳисобшуда: %s аз %s",
 "counted_asks": "Аллакай ҳисобшуда: %s аз %s, бинобар ин пеш аз занги навбатӣ аз шумо мепурсад",
 "counted_refused": "Аллакай ҳисобшуда: %s аз %s, бинобар ин занги навбатӣ рад карда мешавад",
+"counted_asks_purchase": "Аллакай ҳисобшуда: %s аз %s, бинобар ин пеш аз хариди навбатӣ аз шумо мепурсад",
+"counted_refused_purchase": "Аллакай ҳисобшуда: %s аз %s, бинобар ин хариди навбатӣ рад карда мешавад",
 "no_amount": "Зангҳои қаблии бе маблағ, ҳисобнашуда: %d",
 "from": "Аз %s ҳисоб мекунад",
 "from_now": "Аз ҳозир ҳисоб мекунад; маҳдудияти қаблӣ %s ҳисоб карда буд"
@@ -331,6 +413,8 @@
 "counted": "Sudah dihitung: %s dari %s",
 "counted_asks": "Sudah dihitung: %s dari %s, jadi ia bertanya kepada Anda sebelum panggilan berikutnya",
 "counted_refused": "Sudah dihitung: %s dari %s, jadi panggilan berikutnya ditolak",
+"counted_asks_purchase": "Sudah dihitung: %s dari %s, jadi ia bertanya kepada Anda sebelum pembelian berikutnya",
+"counted_refused_purchase": "Sudah dihitung: %s dari %s, jadi pembelian berikutnya ditolak",
 "no_amount": "Panggilan sebelumnya tanpa jumlah, tidak dihitung: %d",
 "from": "Menghitung sejak %s",
 "from_now": "Menghitung mulai sekarang; batas sebelumnya sudah menghitung %s"
@@ -339,6 +423,8 @@
 "counted": "Đã tính: %s trên %s",
 "counted_asks": "Đã tính: %s trên %s, nên nó hỏi bạn trước lệnh gọi tiếp theo",
 "counted_refused": "Đã tính: %s trên %s, nên lệnh gọi tiếp theo bị từ chối",
+"counted_asks_purchase": "Đã tính: %s trên %s, nên nó hỏi bạn trước lần mua tiếp theo",
+"counted_refused_purchase": "Đã tính: %s trên %s, nên lần mua tiếp theo bị từ chối",
 "no_amount": "Các lệnh gọi trước không có số tiền, không được tính: %d",
 "from": "Tính từ %s",
 "from_now": "Tính từ bây giờ; giới hạn trước đã tính %s"
@@ -347,6 +433,8 @@
 "counted": "นับแล้ว: %s จาก %s",
 "counted_asks": "นับแล้ว: %s จาก %s จึงจะถามคุณก่อนการเรียกครั้งถัดไป",
 "counted_refused": "นับแล้ว: %s จาก %s จึงปฏิเสธการเรียกครั้งถัดไป",
+"counted_asks_purchase": "นับแล้ว: %s จาก %s จึงจะถามคุณก่อนการซื้อครั้งถัดไป",
+"counted_refused_purchase": "นับแล้ว: %s จาก %s จึงปฏิเสธการซื้อครั้งถัดไป",
 "no_amount": "การเรียกก่อนหน้าที่ไม่มีจำนวนเงิน ไม่ได้นับ: %d",
 "from": "นับตั้งแต่ %s",
 "from_now": "นับตั้งแต่ตอนนี้ ขีดจำกัดก่อนหน้านับไว้แล้ว %s"
@@ -355,6 +443,8 @@
 "counted": "ນັບແລ້ວ: %s ຈາກ %s",
 "counted_asks": "ນັບແລ້ວ: %s ຈາກ %s ຈຶ່ງຖາມທ່ານກ່ອນການໂທຄັ້ງຕໍ່ໄປ",
 "counted_refused": "ນັບແລ້ວ: %s ຈາກ %s ຈຶ່ງປະຕິເສດການໂທຄັ້ງຕໍ່ໄປ",
+"counted_asks_purchase": "ນັບແລ້ວ: %s ຈາກ %s ຈຶ່ງຖາມທ່ານກ່ອນການຊື້ຄັ້ງຕໍ່ໄປ",
+"counted_refused_purchase": "ນັບແລ້ວ: %s ຈາກ %s ຈຶ່ງປະຕິເສດການຊື້ຄັ້ງຕໍ່ໄປ",
 "no_amount": "ການໂທກ່ອນໜ້າທີ່ບໍ່ມີຈຳນວນເງິນ ບໍ່ໄດ້ນັບ: %d",
 "from": "ນັບຕັ້ງແຕ່ %s",
 "from_now": "ນັບຕັ້ງແຕ່ດຽວນີ້ ຂີດຈຳກັດກ່ອນໜ້ານັບໄວ້ແລ້ວ %s"
@@ -363,6 +453,8 @@
 "counted": "បានរាប់រួចហើយ៖ %s ក្នុងចំណោម %s",
 "counted_asks": "បានរាប់រួចហើយ៖ %s ក្នុងចំណោម %s ដូច្នេះវាសួរអ្នកមុនការហៅបន្ទាប់",
 "counted_refused": "បានរាប់រួចហើយ៖ %s ក្នុងចំណោម %s ដូច្នេះការហៅបន្ទាប់ត្រូវបានបដិសេធ",
+"counted_asks_purchase": "បានរាប់រួចហើយ៖ %s ក្នុងចំណោម %s ដូច្នេះវាសួរអ្នកមុនការទិញបន្ទាប់",
+"counted_refused_purchase": "បានរាប់រួចហើយ៖ %s ក្នុងចំណោម %s ដូច្នេះការទិញបន្ទាប់ត្រូវបានបដិសេធ",
 "no_amount": "ការហៅមុនៗដែលគ្មានចំនួនទឹកប្រាក់ មិនបានរាប់៖ %d",
 "from": "រាប់ចាប់ពី %s",
 "from_now": "រាប់ចាប់ពីពេលនេះ ដែនកំណត់មុនបានរាប់ %s"
@@ -371,6 +463,8 @@
 "counted": "カウント済み：%s／%s",
 "counted_asks": "カウント済み：%s／%s。そのため、次の呼び出しの前にあなたに確認します",
 "counted_refused": "カウント済み：%s／%s。そのため、次の呼び出しは拒否されます",
+"counted_asks_purchase": "カウント済み：%s／%s。そのため、次の購入の前にあなたに確認します",
+"counted_refused_purchase": "カウント済み：%s／%s。そのため、次の購入は拒否されます",
 "no_amount": "金額のない以前の呼び出し（カウント対象外）：%d",
 "from": "%sからカウントします",
 "from_now": "今からカウントします。以前の上限では%sをカウント済みでした"
@@ -379,6 +473,8 @@
 "counted": "이미 집계됨: %s/%s",
 "counted_asks": "이미 집계됨: %s/%s, 그래서 다음 호출 전에 나에게 묻습니다",
 "counted_refused": "이미 집계됨: %s/%s, 그래서 다음 호출은 거부됩니다",
+"counted_asks_purchase": "이미 집계됨: %s/%s, 그래서 다음 구매 전에 나에게 묻습니다",
+"counted_refused_purchase": "이미 집계됨: %s/%s, 그래서 다음 구매는 거부됩니다",
 "no_amount": "금액이 없는 이전 호출, 집계 제외: %d",
 "from": "%s부터 집계합니다",
 "from_now": "지금부터 집계합니다. 이전 한도는 %s을(를) 집계했습니다"
@@ -387,6 +483,8 @@
 "counted": "已計入：%s／%s",
 "counted_asks": "已計入：%s／%s，因此下一次呼叫前會詢問您",
 "counted_refused": "已計入：%s／%s，因此下一次呼叫會被拒絕",
+"counted_asks_purchase": "已計入：%s／%s，因此下一次購買前會詢問您",
+"counted_refused_purchase": "已計入：%s／%s，因此下一次購買會被拒絕",
 "no_amount": "沒有金額的先前呼叫，未計入：%d",
 "from": "從 %s 開始計算",
 "from_now": "從現在開始計算；先前的上限已計入 %s"

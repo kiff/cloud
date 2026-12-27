@@ -5274,21 +5274,21 @@ func (p purchaseRules) InForce(ctx context.Context, tenant, id string) (mandate.
 }
 
 // PurchaseRule is the Card in force held by agent that grants action with a
-// purchase rule in currency, and its revision.
-func (p purchaseRules) PurchaseRule(ctx context.Context, tenant, agent, action, currency string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
+// purchase rule in currency, its revision, and the Cards that ended before it and bought as it does.
+func (p purchaseRules) PurchaseRule(ctx context.Context, tenant, agent, action, currency string) (mandate.Mandate, int, mandate.PurchaseRule, []string, bool, error) {
 	cards, err := p.store.List(ctx, tenant)
 	if err != nil {
-		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, nil, false, err
 	}
 	m, rule, ok := mandate.BuyingGrant(cards, agent, action, currency, time.Now())
 	if !ok {
-		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, nil, false, nil
 	}
 	revs, err := p.store.Revisions(ctx, tenant, m.ID)
 	if err != nil {
-		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, nil, false, err
 	}
-	return m, len(revs), rule, true, nil
+	return m, len(revs), rule, mandate.BoughtBefore(cards, m, action, currency, nil, time.Now()), true, nil
 }
 
 // stripeLivemode is the Stripe mode a secret key is for: live for sk_live_ and

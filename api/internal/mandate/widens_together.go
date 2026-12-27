@@ -37,27 +37,16 @@ const (
 	CeilingStays = "Your limit goes, and KIFF's own stop on a taf that loops stands in its place"
 )
 
-// What a rule for buying had counted begins at nought: all its limits, since what was bought is counted by its Card and it's on another, or
-// those of a day alone, whose day is another place's.
-const (
-	BuyingAgain    = "Starts the counts of %s's purchases again"
-	BuyingDayAgain = "Starts the counts of %s's purchases of the day again"
-)
+// BuyingDayAgain is that what a rule for buying had counted that day begins at nought: its Card's day is another place's now.
+const BuyingDayAgain = "Starts the counts of %s's purchases of the day again"
 
-// boughtAgain says which of them is so of w, on was, once it's n, on is; "" where neither.
-func boughtAgain(was, is *Mandate, w, n *PurchaseRule) string {
+// dayMoves says whether a day's total or count of w, on was, is one that n, on is, has too, and in another place's day. Whatever else w had
+// counted goes on, on whichever Card (BoughtBefore).
+func dayMoves(was, is *Mandate, w, n *PurchaseRule) bool {
 	if w.Mode == PurchaseAsksAbove && n.Mode == PurchaseAskEachTime {
-		return "" // it only asked past them, and each asks now
+		return false // it only asked past them, and each asks now
 	}
-	day := w.PerDay > 0 && n.PerDay > 0 || w.PerDayCount > 0 && n.PerDayCount > 0
-	switch {
-	case was.ID != is.ID && (day || w.PerWeek > 0 && n.PerWeek > 0 || w.PerMonth > 0 && n.PerMonth > 0 || w.PerHour > 0 && n.PerHour > 0 ||
-		len(w.Totals()) > 0 && len(n.Totals()) > 0 || w.PerHour+w.PerDayCount > 0 && n.PerHour+n.PerDayCount > 0):
-		return BuyingAgain
-	case day && !strings.EqualFold(cmp.Or(was.Location, "UTC"), cmp.Or(is.Location, "UTC")):
-		return BuyingDayAgain
-	}
-	return ""
+	return (w.PerDay > 0 && n.PerDay > 0 || w.PerDayCount > 0 && n.PerDayCount > 0) && !strings.EqualFold(cmp.Or(was.Location, "UTC"), cmp.Or(is.Location, "UTC"))
 }
 
 // WidensTogether says how after, all the Cards that one holder would have, lets its calls do more than before, all that it has. It holds
@@ -129,8 +118,8 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 			}
 			if had {
 				was, is := b.buyer(action), a.buyer(action)
-				if f := boughtAgain(was, is, wasRule[0].Purchase, isRule[0].Purchase); f != "" {
-					say(action, "purchase", was, is, f, action)
+				if dayMoves(was, is, wasRule[0].Purchase, isRule[0].Purchase) {
+					say(action, "purchase", was, is, BuyingDayAgain, action)
 				}
 			}
 		}

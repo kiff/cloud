@@ -91,3 +91,33 @@ func TestSeveralKindsOfShopAreJoinedAsTheirLanguageJoinsAList(t *testing.T) {
 		t.Error("the test's own case is gone")
 	}
 }
+
+// Invariant: a purchase's limit that's used up says so of the next purchase, for each figure and each count, and what its rule makes of it
+// Category: truth, money
+// Attack: "€30 a week" with €30 bought says that the next call is refused, or says nothing
+// Refused: each says the next purchase, asked where the rule asks past it and refused where it refuses; one with room says its figures alone
+func TestWhatWasBoughtIsSaidOfTheNextPurchase(t *testing.T) {
+	w := words.Of(words.EN)
+	p := Purchase{Currency: "EUR", PerPurchase: 9000, PerDay: 1000, PerWeek: 2000, PerMonth: 3000, PerDayCount: 4, PerHour: 5, Categories: []string{"book_stores"}, DeliverTo: "Test Buyer, 75001 Paris, FR"}
+	for mode, end := range map[string]string{mandate.PurchaseAsksAbove: "so you're asked before the next purchase", mandate.PurchaseWithinLimits: "so the next purchase is refused"} {
+		if p.Mode = mode; mode == mandate.PurchaseAsksAbove {
+			p.AloneUpTo = 500
+		} else {
+			p.AloneUpTo = 0
+		}
+		p.Bought = &Bought{Day: 1000, Week: 2500, Month: 3000, InDay: 4, InHour: 5}
+		line, err := PurchaseLine(p, w)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, figures := range []string{"€10 of €10", "€25 of €20", "€30 of €30", "4 of 4", "5 of 5"} {
+			if !strings.Contains(line, "Already counted: "+figures+", "+end) {
+				t.Errorf("%s: no %s, %s: %q", mode, figures, end, line)
+			}
+		}
+		p.Bought = &Bought{Day: 999, Week: 1999, Month: 2999, InDay: 3, InHour: 4}
+		if line, _ = PurchaseLine(p, w); strings.Count(line, "Already counted: ") != 5 || strings.Contains(line, "next") {
+			t.Errorf("%s, with room: %q", mode, line)
+		}
+	}
+}

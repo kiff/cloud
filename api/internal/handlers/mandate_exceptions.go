@@ -1279,11 +1279,13 @@ func (h *MandatesHandler) cardPurchaseLimits(ctx context.Context, tenantID strin
 		}
 		var l purchase.Limits
 		found := false
+		var before []string
 		for _, g := range m.Grants {
 			p := g.Purchase
 			if p == nil || p.Currency != c.Currency {
 				continue
 			}
+			before = append(before, mandate.BoughtBefore(cards, m, g.Action, p.Currency, nil, h.now())...)
 			if !found {
 				l, found = purchase.LimitsFrom(*p), true
 				continue
@@ -1299,7 +1301,8 @@ func (h *MandatesHandler) cardPurchaseLimits(ctx context.Context, tenantID strin
 			l.Categories = sharedCategories(l.Categories, p.Categories)
 		}
 		if found {
-			return l.In(m.Location), true
+			slices.Sort(before)
+			return l.In(m.Location).After(slices.Compact(before)), true
 		}
 	}
 	return purchase.Limits{}, false
