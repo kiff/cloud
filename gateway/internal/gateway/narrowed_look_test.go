@@ -128,11 +128,11 @@ func TestANarrowedToolLooksWhereTheNamedOneDoes(t *testing.T) {
 // Attack: "every evening, tell me which payments came in" asks each evening by one way of joining Stripe; or a page to pay at,
 // a link to a file, a file's own contents or a secret that confirms a card is read unasked, or a payment's receipt comes back by
 // expand
-// Refused: these seven alone, on planque's grant, with expand neither fixed, settable nor sent
+// Refused: these eight alone, on planque's grant, with expand neither fixed, settable nor sent
 func TestStripesOwnPageLooksWhereItsNamedToolsDo(t *testing.T) {
 	besidePlanque(t)
 	const inputs = `"limit":{"type":"integer"},"starting_after":{"type":"string"}`
-	looks := map[string]bool{"GetCharges": true, "GetChargesSearch": true, "GetInvoices": true, "GetInvoicesInvoice": true, "GetInvoicesSearch": true,
+	looks := map[string]bool{"GetCharges": true, "GetChargesCharge": true, "GetChargesSearch": true, "GetInvoices": true, "GetInvoicesInvoice": true, "GetInvoicesSearch": true,
 		"GetFiles": true, "GetFilesFile": true}
 	tablesOnce.Do(loadTables)
 	if tablesErr != nil {
