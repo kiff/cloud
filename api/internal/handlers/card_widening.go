@@ -19,6 +19,7 @@ import (
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 )
 
@@ -90,7 +91,7 @@ func (w cardWidening) tools() []string {
 // opening in a reviewed category reads as that category's line, in the
 // reader's language (categoryWords).
 func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards []mandate.Mandate) ([]cardWidening, error) {
-	ws, err := h.widensInForceOf(r.Context(), tenantID, cards)
+	ws, err := h.widensInForceOf(r.Context(), tenantID, cards, h.ranAlready(r, tenantID))
 	if err != nil {
 		return nil, err
 	}
@@ -538,7 +539,10 @@ func (h *MandatesHandler) categoryWords(r *http.Request, tenantID string, ws []c
 // widensTogether is how cards, and the Cards ending ends, let each of their holders do more than all that holder has in force
 // (mandate.WidensTogether). sure is false where that can't be told of one of them: a Card given to somebody who didn't hold it, or one with
 // a term that isn't compared so.
-func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Mandate, ending func(string) bool, now time.Time) (out []cardWidening, sure bool) {
+//
+// The Cards alone don't say what a tool does, so mandate tries each call that KIFF could ask about, on a tool that only looks too. ran says
+// that no call of it asked on the Cards there were (ranAlready): such a tool goes by itself as it did, and that isn't more.
+func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Mandate, ending func(string) bool, ran func(action string, was []mandate.Mandate) bool, now time.Time) (out []cardWidening, sure bool) {
 	issued := make([]mandate.Mandate, len(cards))
 	var holders []string
 	keep := func(m mandate.Mandate) {
@@ -596,6 +600,9 @@ func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Ma
 				return nil, false
 			}
 			for _, w := range ws {
+				if w.Kind == mandate.GoesAlone && ran(w.Alone, was) {
+					continue
+				}
 				x := cardWidening{Widening: w.Widening, inForce: w.Was, next: w.Now, alone: w.Alone, bounds: w.Bounds}
 				if x.Card = w.Now.ID; w.Was != nil && w.Kind != mandate.GoesAlone {
 					x.Card = w.Was.ID
@@ -620,7 +627,37 @@ func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Ma
 	return out, true
 }
 
-func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, cards []mandate.Mandate) ([]cardWidening, error) {
+// ranAlready says whether every call of an action went ahead on the Cards it's given, all that one holder has: what the line of each of
+// them says of the tool (gateOfBeside), by the class KIFF keeps of it, and never the one a draft would have it connected as. False
+// where some call of it asks, and where any of that isn't known.
+func (h *MandatesHandler) ranAlready(r *http.Request, tenantID string) func(action string, was []mandate.Mandate) bool {
+	return func(action string, was []mandate.Mandate) bool {
+		tc, ok := h.titles.(GatewayToolClasses)
+		if !ok {
+			return false
+		}
+		classes, err := readOnce(r.Context(), "classes of "+tenantID, func() (map[string]tooloutcome.ToolClass, error) { return tc.ToolClasses(r.Context(), tenantID) })
+		class, kept := classes[action]
+		if err != nil || !kept {
+			return false
+		}
+		held := false
+		for _, m := range was {
+			for _, g := range m.Grants {
+				if !strings.EqualFold(g.Action, action) {
+					continue
+				}
+				held = true
+				if v := gateOfBeside(m, g, class, was, h.now()); v.why != "" || !slices.Contains([]string{gateNone, gateLimits, gateOpen}, v.gate) {
+					return false
+				}
+			}
+		}
+		return held
+	}
+}
+
+func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, cards []mandate.Mandate, ran func(string, []mandate.Mandate) bool) ([]cardWidening, error) {
 	inForce, err := h.accountCards(ctx, tenantID)
 	if err != nil {
 		return nil, err
@@ -631,7 +668,7 @@ func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, 
 			byID[m.ID] = m
 		}
 	}
-	if out, sure := widensTogether(cards, inForce, byID, func(id string) bool { return endingIn(ctx, id) }, h.now()); sure {
+	if out, sure := widensTogether(cards, inForce, byID, func(id string) bool { return endingIn(ctx, id) }, ran, h.now()); sure {
 		return out, nil
 	}
 	// Card against Card, where all of them together can't be held against each other: any difference is a widening.
