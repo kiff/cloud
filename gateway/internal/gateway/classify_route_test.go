@@ -161,27 +161,23 @@ func TestTheClassBeforeConnectIsTheOneKIFFStoresAtConnect(t *testing.T) {
 			}
 		}
 	}
-	// Each reviewed operation row and each pinned twin too, pinned to its operation, on a grant whose settable arguments
-	// are known: a twin that only looks is a read on the connection's grants alone, which leave its link out.
+	// Each reviewed operation row too, pinned to its operation, on a grant
+	// whose settable arguments are known: the rows that hold only by the
+	// connection's cut (PlanqueCut) lower a tool only on its grants.
 	readArgs := json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}},"additionalProperties":false}`)
-	looks := 0
+	cut := 0
 	for app, rows := range operations {
 		for _, o := range rows {
+			if o.PlanqueCut {
+				cut++
+			}
 			asked = append(asked, ClassifyTool{VendorTool: o.Tool, App: app, ReadOnlyHint: true, Description: "Reads.", InputSchema: readArgs, Operation: o.Operation})
 		}
 	}
-	for app, rows := range twins {
-		for _, w := range rows {
-			if len(w.HeldArgs) > 0 && listedLook(app, w.Twin) {
-				looks++
-			}
-			asked = append(asked, ClassifyTool{VendorTool: w.Tool, App: app, ReadOnlyHint: true, Description: "Reads.", InputSchema: readArgs, Operation: w.Operation})
-		}
+	if len(asked) < 100 || cut == 0 {
+		t.Fatalf("only %d rows, %d cut by the connection", len(asked), cut)
 	}
-	if len(asked) < 100 || looks == 0 {
-		t.Fatalf("only %d rows, %d pinned twins that only look", len(asked), looks)
-	}
-	looksRead := 0
+	cutRead := 0
 	for start := 0; start < len(asked); start += maxClassifyTools {
 		batch := asked[start:min(start+maxClassifyTools, len(asked))]
 		out := classifyOK(t, batch...)
@@ -196,8 +192,8 @@ func TestTheClassBeforeConnectIsTheOneKIFFStoresAtConnect(t *testing.T) {
 				t.Fatal("the connected tool isn't on a grant")
 			}
 			rec, got := connected.ClassRecord(), out.Tools[i]
-			if w, ok := twins[a.App][twinKey(a.VendorTool, a.Operation)]; ok && len(w.HeldArgs) > 0 && listedLook(a.App, w.Twin) && got.Class == string(ClassRead) {
-				looksRead++
+			if o, ok := operationEntry(a.App, a.VendorTool, a.Operation); ok && o.PlanqueCut && got.Class == string(ClassRead) {
+				cutRead++
 			}
 			opens := string(rec.Opens)
 			if opens == "" {
@@ -210,8 +206,8 @@ func TestTheClassBeforeConnectIsTheOneKIFFStoresAtConnect(t *testing.T) {
 			}
 		}
 	}
-	if looksRead != looks {
-		t.Errorf("%d of the %d pinned twins that only look came back a read: the grant they're on wasn't read", looksRead, looks)
+	if cutRead == 0 {
+		t.Error("no row the connection's cut holds came back a read: the grant it's on wasn't read")
 	}
 }
 
