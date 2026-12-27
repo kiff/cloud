@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"maps"
 	"net/url"
 	"sort"
 	"strconv"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/cardwords"
+	minorunits "github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/profile"
 	"github.com/kiff/cloud/api/internal/words"
@@ -75,6 +77,15 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 	breaches, _ := v["breaches"].([]map[string]any)
 	units, _ := v["parameter_units"].(map[string]any)
 	amount, ok := heldAmount(e.Request.Parameters, units, breaches)
+	if !ok {
+		if amount, ok = heldFigure(e.Request, args); ok {
+			units = maps.Clone(units)
+			if units == nil {
+				units = map[string]any{}
+			}
+			units[e.Request.FigureArg] = nil // said above, so its bare number isn't among the details
+		}
+	}
 	if ok {
 		var unit any // a bare number has no unit: null, never ""
 		if amount.unit != "" {
@@ -253,6 +264,30 @@ func heldAmount(params map[string]int64, units map[string]any, breaches []map[st
 		}
 	}
 	return heldMoney{}, false
+}
+
+// heldFigure is the sum in a call that no Card counts by it: the argument that the gateway's reviewed row says is money, as this
+// call has it, in the currency it was said to be in. The figure is read from the arguments the person is asked about, and never
+// from what the gateway says of them. A currency KIFF doesn't know is none, so the card says that and guesses nothing.
+func heldFigure(req mandate.Request, args json.RawMessage) (heldMoney, bool) {
+	var m map[string]json.RawMessage
+	if req.FigureArg == "" || json.Unmarshal(args, &m) != nil {
+		return heldMoney{}, false
+	}
+	n, err := strconv.ParseInt(strings.TrimSpace(string(m[req.FigureArg])), 10, 64)
+	if err != nil {
+		return heldMoney{}, false
+	}
+	scale, known := minorunits.Exponent(req.FigureCurrency)
+	if !known {
+		return heldMoney{minor: n}, true
+	}
+	if req.FigurePlaces != "" {
+		if scale, err = strconv.Atoi(req.FigurePlaces); err != nil || scale < 0 || scale > 4 {
+			return heldMoney{minor: n}, true
+		}
+	}
+	return heldMoney{minor: n, unit: strings.ToUpper(req.FigureCurrency), scale: scale}, true
 }
 
 // heldReason is why the call is held, in one line. A call over both its

@@ -230,6 +230,14 @@ type Request struct {
 	// for its owner and take no part in the decision or the fingerprint.
 	FormTo   string `json:",omitempty"`
 	FormFrom string `json:",omitempty"`
+	// FigureArg is the argument of the call that a reviewed row says is money,
+	// on a call no Card counts by it, and FigureCurrency the currency it's in,
+	// "" where nobody says. FigurePlaces are that currency's decimal places
+	// where the vendor counts it otherwise than ISO 4217. They word the hold
+	// for its owner and take no part in the decision or the fingerprint.
+	FigureArg      string `json:",omitempty"`
+	FigureCurrency string `json:",omitempty"`
+	FigurePlaces   string `json:",omitempty"`
 	// TafAbout and TafReason are the taf's own words about the call: what
 	// it's about ("Order 1042") and why, already one plain line each. Kept
 	// on a held call for its owner to read as the taf's; they take no part
