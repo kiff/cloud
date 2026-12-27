@@ -154,6 +154,10 @@ func renderLang(p Profile, version, lang string) Words {
 		}
 		if r := o.Resource; r != nil {
 			switch {
+			case len(r.Only) > 0 && o.Effect == EffectDraft:
+				add(o.Tool, KindOutside, ph.DraftsOnly, t, only(lang, r.Only))
+			case len(r.Only) > 0:
+				add(o.Tool, KindOutside, ph.Only, t, only(lang, r.Only))
 			case r.ReachesOutside() && o.Effect == EffectDraft:
 				add(o.Tool, KindOutside, ph.DraftsOutside, t)
 			case r.ReachesOutside():
@@ -352,4 +356,19 @@ func isolated(lang, s string) string {
 		return s
 	}
 	return "\u2068" + s + "\u2069"
+}
+
+// only is the addresses a message reaches, as a line names them: each set apart, so a page read right to left keeps it whole.
+func only(lang string, to []string) string {
+	each := make([]string, len(to))
+	for i, a := range to {
+		each[i] = isolated(lang, a)
+	}
+	switch lang {
+	case "ar", "ur", "dv":
+		return strings.Join(each, "، ")
+	case "ja", "zh":
+		return strings.Join(each, "、")
+	}
+	return strings.Join(each, ", ")
 }

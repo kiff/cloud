@@ -16,46 +16,11 @@ import (
 // call's own arguments, the ones the gateway sends on approval.
 //
 // The view's mail is there only when the whole call can be drawn: a tool
-// below, a To, and no argument this file doesn't name. Anything else (a
+// of contract.MailTool's list, a To, and no argument this file doesn't name. Anything else (a
 // tool not listed, a forward whose message isn't in the call, a reply whose
 // recipient is the thread's, an argument a vendor added, a mailbox other
 // than the owner's own) leaves mail out, and the apps show details and
 // reason_text as before. A part that is there is never guessed at.
-
-// mailTool is where a mail tool keeps each part of its message.
-type mailTool struct {
-	to, cc, bcc []string // each one address or a list of them
-	from        string   // the address it sends as, when the call names one
-	subject     string
-	body        string
-	attachment  string
-	html        string // a flag: the body is HTML, sent as written
-	signature   string // a flag: the mailbox's signature is added below
-	thread      string // the thread it answers, by id
-	draft       bool   // it saves a draft and sends nothing
-	// quiet are arguments that change nothing the owner reads, at the
-	// values listed; any other value leaves mail out.
-	quiet map[string]string
-}
-
-// mailTools are the mail sends KIFF draws, by the vendor's own tool name.
-var mailTools = map[string]mailTool{
-	"GMAIL_SEND_EMAIL": {to: []string{"recipient_email", "extra_recipients"}, cc: []string{"cc"}, bcc: []string{"bcc"},
-		from: "from_email", subject: "subject", body: "body", attachment: "attachment", html: "is_html", signature: "include_signature",
-		quiet: map[string]string{"user_id": "me"}},
-	"GMAIL_REPLY_TO_THREAD": {to: []string{"recipient_email", "extra_recipients"}, cc: []string{"cc"}, bcc: []string{"bcc"},
-		body: "message_body", attachment: "attachment", html: "is_html", signature: "include_signature", thread: "thread_id",
-		quiet: map[string]string{"user_id": "me"}},
-	"GMAIL_CREATE_EMAIL_DRAFT": {to: []string{"recipient_email", "extra_recipients"}, cc: []string{"cc"}, bcc: []string{"bcc"},
-		subject: "subject", body: "body", attachment: "attachment", html: "is_html", signature: "include_signature", thread: "thread_id",
-		draft: true, quiet: map[string]string{"user_id": "me"}},
-	"OUTLOOK_SEND_EMAIL": {to: []string{"to"}, cc: []string{"cc_emails"}, bcc: []string{"bcc_emails"},
-		from: "from_address", subject: "subject", body: "body", attachment: "attachment", html: "is_html",
-		quiet: map[string]string{"user_id": "me", "save_to_sent_items": "true"}},
-	"OUTLOOK_CREATE_DRAFT": {to: []string{"to_recipients"}, cc: []string{"cc_recipients"}, bcc: []string{"bcc_recipients"},
-		subject: "subject", body: "body", attachment: "attachment", html: "is_html", draft: true,
-		quiet: map[string]string{"user_id": "me"}},
-}
 
 // heldMail is a held call's message in parts, or nil when it can't all be
 // drawn:
@@ -68,7 +33,7 @@ var mailTools = map[string]mailTool{
 // words, with direction marks taken out; the body keeps its line breaks.
 // Lists, the subject and from are left out when the call has none.
 func heldMail(tool string, args json.RawMessage) map[string]any {
-	spec, ok := mailTools[strings.ToUpper(strings.TrimSpace(tool))]
+	spec, ok := contract.MailToolNamed(tool)
 	if !ok || len(args) == 0 {
 		return nil
 	}
@@ -77,10 +42,10 @@ func heldMail(tool string, args json.RawMessage) map[string]any {
 		return nil
 	}
 	named := map[string]bool{}
-	for _, k := range append(append(append([]string{}, spec.to...), spec.cc...), spec.bcc...) {
+	for _, k := range append(append(append([]string{}, spec.To...), spec.Cc...), spec.Bcc...) {
 		named[k] = true
 	}
-	for _, k := range []string{spec.from, spec.subject, spec.body, spec.attachment, spec.html, spec.signature, spec.thread} {
+	for _, k := range []string{spec.From, spec.Subject, spec.Body, spec.Attachment, spec.HTML, spec.Signature, spec.Thread} {
 		if k != "" {
 			named[k] = true
 		}
@@ -96,7 +61,7 @@ func heldMail(tool string, args json.RawMessage) map[string]any {
 		if named[k] {
 			continue
 		}
-		want, isQuiet := spec.quiet[k]
+		want, isQuiet := spec.Quiet[k]
 		switch {
 		case isQuiet && argumentText(raw) == want:
 		case !isQuiet && strings.TrimSpace(string(raw)) == "null":
@@ -105,7 +70,7 @@ func heldMail(tool string, args json.RawMessage) map[string]any {
 		}
 	}
 	out := map[string]any{}
-	for part, keys := range map[string][]string{"to": spec.to, "cc": spec.cc, "bcc": spec.bcc} {
+	for part, keys := range map[string][]string{"to": spec.To, "cc": spec.Cc, "bcc": spec.Bcc} {
 		list, ok := addresses(m, keys)
 		if !ok {
 			return nil
@@ -117,23 +82,23 @@ func heldMail(tool string, args json.RawMessage) map[string]any {
 	if out["to"] == nil {
 		return nil // a reply to the thread's sender: KIFF can't say who that is
 	}
-	if spec.from != "" && !empty(m[spec.from]) {
-		from, ok := oneAddress(m[spec.from])
+	if spec.From != "" && !empty(m[spec.From]) {
+		from, ok := oneAddress(m[spec.From])
 		if !ok {
 			return nil
 		}
 		out["from"] = from
 	}
-	if spec.subject != "" && !empty(m[spec.subject]) {
-		s, ok := text(m[spec.subject])
+	if spec.Subject != "" && !empty(m[spec.Subject]) {
+		s, ok := text(m[spec.Subject])
 		if !ok {
 			return nil
 		}
 		out["subject"] = visible(s) // one line
 	}
 	body := ""
-	if !empty(m[spec.body]) {
-		s, ok := text(m[spec.body])
+	if !empty(m[spec.Body]) {
+		s, ok := text(m[spec.Body])
 		if !ok {
 			return nil
 		}
@@ -141,7 +106,7 @@ func heldMail(tool string, args json.RawMessage) map[string]any {
 	}
 	out["body"] = body
 	out["format"] = "text"
-	for flag, key := range map[string]string{"format": spec.html, "signature": spec.signature} {
+	for flag, key := range map[string]string{"format": spec.HTML, "signature": spec.Signature} {
 		if key == "" || empty(m[key]) {
 			continue
 		}
@@ -156,17 +121,17 @@ func heldMail(tool string, args json.RawMessage) map[string]any {
 			out["signature"] = true
 		}
 	}
-	if spec.attachment != "" && !empty(m[spec.attachment]) {
-		files, ok := attachments(m[spec.attachment])
+	if spec.Attachment != "" && !empty(m[spec.Attachment]) {
+		files, ok := attachments(m[spec.Attachment])
 		if !ok {
 			return nil
 		}
 		out["attachments"] = files
 	}
-	if spec.thread != "" && !empty(m[spec.thread]) {
+	if spec.Thread != "" && !empty(m[spec.Thread]) {
 		out["reply"] = true
 	}
-	if spec.draft {
+	if spec.Draft {
 		out["draft"] = true
 	}
 	return out
