@@ -14,8 +14,7 @@ import (
 const beginsKey = "begins"
 
 // withBeginnings puts on each total of a change's Cards what it begins with, for the Card's lines: what its tools have had is counted
-// from the yes on, so whoever tightens a limit at noon reads before it that nothing more goes today. A Card issued exactly as it is
-// says nothing of it. Where it can't be read the change can't be said whole, and isn't served to be approved (changeUnread).
+// from the yes on, so whoever tightens a limit at noon reads before it that nothing more goes today. Where it can't be read the change can't be said whole, and isn't served to be approved (changeUnread).
 func (h *MandatesHandler) withBeginnings(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, shown []map[string]any, drafted []mandate.Mandate, cards int) {
 	s, ok := h.store.(mandate.BeginningReader)
 	if !ok || !d.Revision || d.Status != "" && !h.waitsForYes(d) || len(drafted) != cards || len(shown) != cards {
@@ -36,7 +35,7 @@ func (h *MandatesHandler) withBeginnings(r *http.Request, tenantID string, d age
 	}
 	for i, m := range ms {
 		aggs := jsonObjects(shown[i]["aggregates"])
-		if shown[i]["unchanged"] == true || len(aggs) != len(m.Aggregates) {
+		if len(aggs) != len(m.Aggregates) {
 			continue
 		}
 		had := begin[m.ID]

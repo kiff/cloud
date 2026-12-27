@@ -95,6 +95,7 @@
         "lines": [
           "refund: up to €320 each; more asks you first",
           "€2,000 in total a day, UTC, then it asks you",
+          "Already counted: €100 of €2,000",
           "If you don't answer within 10 minutes, nothing is done."
         ],
         "on_exceed": "owner",
@@ -122,6 +123,11 @@
         "category": "limit",
         "group": "asks_first",
         "words": "€2,000 in total a day, UTC, then it asks you"
+      },
+      {
+        "category": "limit",
+        "group": "asks_first",
+        "words": "Already counted: €100 of €2,000"
       },
       {
         "category": "limit",
@@ -154,6 +160,7 @@
       "rae-refund": [
         "refund: up to €320 each; more asks you first",
         "€2,000 in total a day, UTC, then it asks you",
+        "Already counted: €100 of €2,000",
         "If you don't answer within 10 minutes, nothing is done."
       ]
     },
