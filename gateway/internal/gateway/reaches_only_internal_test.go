@@ -46,7 +46,7 @@ func TestASendIsHeldToWhoItsPersonSigned(t *testing.T) {
 	}{
 		"signed, and nothing but its words": {tool(func(*Tool) {}), words, false, only},
 		"the same, in another order": {tool(func(t *Tool) {
-			t.ReachesOnly, t.SignedOnly = []string{me, "ana@shop.example"}, []string{"ana@SHOP.example", me}
+			t.ReachesOnly, t.SignedOnly = []string{me, "ana@shop.example"}, []string{"ana@" + "SHOP.example", me}
 		}), words, false, only},
 		"not approved yet":                        {tool(func(t *Tool) { t.ProfileRevision, t.SignedOnly = nil, nil }), words, true, only},
 		"approved as one that reaches anybody":    {tool(func(t *Tool) { t.SignedOnly = nil }), words, true, anyone},
