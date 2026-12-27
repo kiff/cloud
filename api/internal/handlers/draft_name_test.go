@@ -121,6 +121,32 @@ func TestADraftKIFFMakesItselfIsHeadedByTheKeptName(t *testing.T) {
 	}
 }
 
+// Invariant: going back to a version, or trying one, names no agent
+// Category: truth
+// Attack: a restore for a taf with no name kept, whose label says which version it brings back
+// Refused: no name is kept from it, and the next change is headed by what it's sent under
+func TestARestoresYesNamesNoAgent(t *testing.T) {
+	r, made := raes(t, "")
+	if code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", 30000)}}); code != http.StatusCreated {
+		t.Fatalf("%d %v", code, d)
+	}
+	back := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/restore", map[string]any{"agent_id": "rae", "label": "Refunds, version 1",
+		"revisions": []any{map[string]any{"id": "rae-refund", "revision": 1}}})
+	d := decode(t, back.Body.String())
+	if back.Code != http.StatusCreated {
+		t.Fatalf("%d %v", back.Code, d)
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]any{"version": d["version"]}); rr.Code != http.StatusOK {
+		t.Fatalf("%d %s", rr.Code, rr.Body)
+	}
+	if a, err := made.Get(t.Context(), "t1", "rae"); err != nil || a.Name != "" {
+		t.Errorf("kept %q, %v", a.Name, err)
+	}
+	if code, p := previewed(t, r, agentKey(auth.SetupAgentID, ""), map[string]any{"agent_id": "rae", "label": "Refunds", "cards": []any{cardMax("rae-refund", "rae", 20000)}}); code != http.StatusOK || p["card_title"] != "Refunds' Card" {
+		t.Errorf("the next change: %d %v", code, p["card_title"])
+	}
+}
+
 // Invariant: whose change it is, is never guessed
 // Category: truth
 // Attack: the account's agents can't be read, and the draft calls the taf something else

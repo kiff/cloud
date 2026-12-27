@@ -36,16 +36,38 @@ END $$;
 -- the agent's id. '' when it has none.
 ALTER TABLE cloud_meta.agents ADD COLUMN IF NOT EXISTS name TEXT NOT NULL DEFAULT '';
 
--- The agents named before the column: each takes its latest confirmed
--- draft's label. Only fills an empty name.
+-- When its person gave it a name (Rename): from then on no draft's label is
+-- its name, here either.
+ALTER TABLE cloud_meta.agents ADD COLUMN IF NOT EXISTS renamed_at TIMESTAMPTZ NULL;
+
+-- Until now each confirmed draft wrote its label over the name, a change's and
+-- a restore's too ("Refunds, version 1"). A name that a later draft wrote, and
+-- an empty one, becomes the label of the agent's first confirmed draft; a
+-- restore's never is one. Found by which draft wrote it, never by how it reads.
+-- Coach is named by KIFF itself.
 DO $$
 BEGIN
     IF to_regclass('cloud_meta.agent_drafts') IS NOT NULL THEN
-        UPDATE cloud_meta.agents a SET name = d.label
-          FROM (SELECT DISTINCT ON (tenant_id, agent_id) tenant_id, agent_id, label
-                  FROM cloud_meta.agent_drafts
-                 WHERE confirmed_at IS NOT NULL AND label <> ''
-                 ORDER BY tenant_id, agent_id, confirmed_at DESC) d
-         WHERE a.name = '' AND d.tenant_id = a.tenant_id AND d.agent_id = a.id;
+        WITH said AS (
+            SELECT tenant_id, agent_id, id, btrim(label) AS label, retire_rest, confirmed_at
+              FROM cloud_meta.agent_drafts
+             WHERE status IN ('confirmed', 'claimed') AND confirmed_at IS NOT NULL
+               AND btrim(label) <> '' AND agent_id <> 'setup'
+        ), first AS (
+            SELECT DISTINCT ON (tenant_id, agent_id) tenant_id, agent_id, id, label
+              FROM said WHERE NOT retire_rest
+             ORDER BY tenant_id, agent_id, confirmed_at, id
+        ), right_name AS (
+            SELECT a.tenant_id, a.id, COALESCE(f.label, '') AS name
+              FROM cloud_meta.agents a
+              LEFT JOIN first f ON f.tenant_id = a.tenant_id AND f.agent_id = a.id
+             WHERE a.renamed_at IS NULL
+               AND (a.name = '' OR EXISTS (SELECT 1 FROM said d
+                     WHERE d.tenant_id = a.tenant_id AND d.agent_id = a.id
+                       AND d.label = a.name AND d.id IS DISTINCT FROM f.id))
+        )
+        UPDATE cloud_meta.agents a SET name = r.name
+          FROM right_name r
+         WHERE r.tenant_id = a.tenant_id AND r.id = a.id AND a.name <> r.name;
     END IF;
 END $$;

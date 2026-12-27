@@ -28,8 +28,8 @@ type Agent struct {
 	// KIFF actions.
 	Kind string
 	// Name is what people read the agent by: the label of its first
-	// confirmed draft ("Refunds 4"), until its person gives it another
-	// (Rename); "" when it has none.
+	// confirmed draft ("Refunds 4"), a restore's aside, until its person
+	// gives it another (Rename); "" when it has none.
 	Name string
 }
 

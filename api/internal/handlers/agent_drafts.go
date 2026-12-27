@@ -1732,8 +1732,13 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 			return h.rollBackDraft(r, d, "its trial's Cards could not be revoked")
 		}
 	}
-	// A new agent is read by the name its draft was submitted with; one that has a name keeps it.
-	h.ensureNamedHolder(r.WithContext(ctx), tenantID, d.AgentID, d.Label, issuerOf(id))
+	// A new agent is read by the name its draft was submitted with; one that has a name keeps it. A restore's label says
+	// which version comes back, and names no agent.
+	name := d.Label
+	if d.RetireRest {
+		name = ""
+	}
+	h.ensureNamedHolder(r.WithContext(ctx), tenantID, d.AgentID, name, issuerOf(id))
 	done, err := h.drafts.Finish(ctx, tenantID, d.ID)
 	if err != nil {
 		h.logger.ErrorContext(ctx, "agent draft: finish failed", slog.String("tenant", tenantID), slog.String("err", err.Error()))

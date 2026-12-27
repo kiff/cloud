@@ -67,7 +67,7 @@ func (s *PostgresStore) Ensure(ctx context.Context, a Agent) error {
 
 func (s *PostgresStore) Rename(ctx context.Context, tenantID, id, name string) error {
 	tag, err := s.pool.Exec(ctx, `
-		UPDATE cloud_meta.agents SET name = $3
+		UPDATE cloud_meta.agents SET name = $3, renamed_at = now()
 		 WHERE tenant_id = $1 AND id = $2 AND archived_at IS NULL`, tenantID, id, name)
 	if err != nil {
 		return fmt.Errorf("rename agent: %w", err)
