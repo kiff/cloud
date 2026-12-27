@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Invariant: a tool whose app has a hands_out_when rule may hand out access whatever its input schema lists, closed or not: a call may send an argument the schema doesn't list, since only browse tools are held to their schema, and that call asks its owner
+// Invariant: a tool whose app has a hands_out_when rule may hand out access whatever its input schema lists, closed or not: a call may send an argument the schema doesn't list, since a tool is held to its schema on a planque connection alone, and that call asks its owner
 // Category: authority
 // Attack: a mail read whose schema lists only message_id, closed, is recorded as never handing out, so KIFF serves its gate as within limits; the agent then sends select naming downloadUrl and gets a bearer link the person never saw asked for
 // Refused: MayHandOut is true for the closed schema, and the call that sends the unlisted select is classed irreversible at least
