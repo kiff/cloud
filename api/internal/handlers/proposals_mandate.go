@@ -120,6 +120,9 @@ func (h *ProposalsHandler) mandateRefusal(
 	if err != nil {
 		return h.mandateUnavailable(ctx, id, prop, err), true
 	}
+	if nobodyWaits(ctx) && (!d.Allowed() || d.Outcome == mandate.OutcomeNotCovered && requiresAuthority) {
+		return h.notMade(ctx, id, prop, notMadeCode(d)), true
+	}
 	if h.ownListCall(ctx, id.Tenant, subject, req, d) {
 		// Its permit names no Card. The operation still gets one permit only
 		// (permit.Issuer.Mint).
@@ -301,6 +304,7 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 		Subject:        subject,
 		TrialDraft:     trial,
 		AsksNoOne:      asksNoOne(ctx),
+		NobodyWaits:    nobodyWaits(ctx),
 		AskedBy:        runGrantSubjectOf(ctx),
 		Domain:         cardDomain,
 		DomainID:       decidingDomainFrom(ctx),

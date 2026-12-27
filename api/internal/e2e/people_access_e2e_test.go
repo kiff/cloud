@@ -12,13 +12,16 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
 // lookRig is a support taf's looks, as planque serves them, each marked read-only: through the gateway, permitGate and decide,
-// under a Card that grants each with a count of limit a day and opens nothing more.
+// under a Card that grants each with a count of limit a day, or KIFF's own stop alone where limit is its figure, and opens nothing more.
 type lookRig struct {
 	call func(name string, args map[string]any) (sent bool, answer string)
+	// check is call, saying that nobody waits for it
+	check func(name string, args map[string]any) (sent bool, answer string)
 	// what reached a tool, on planque's grant (permit mode) and on a verified call to the relay
 	onGrant, onRelay func() int
 	tenant, dbURL    string
@@ -115,15 +118,18 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 	// Coach's Card: each tool granted, a count, nothing opened.
 	card := map[string]any{"id": "card-support", "subject": "agt_support", "domain": "gateway", "grants": grants,
 		"aggregates": []map[string]any{{"quantity": "count", "limit": limit, "window": "calendar_day"}}}
+	if limit == mandate.GuardLimit {
+		card["aggregates"].([]map[string]any)[0]["origin"] = string(mandate.OriginGuard)
+	}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 
 	op := 0
-	callTool := func(name string, args map[string]any) (bool, string) {
+	callWith := func(name string, args map[string]any, headers ...string) (bool, string) {
 		op++
 		args["idempotency_key"] = fmt.Sprintf("op-support-%d", op)
-		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
+		code, out := callWithHeaders(t, http.MethodPost, gw+"/mcp", agentKey, headers, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
 			"params": map[string]any{"name": name, "arguments": args}})
 		if code != http.StatusOK {
 			t.Fatalf("%s: %d %v", name, code, out)
@@ -148,7 +154,11 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 		return calls.Received + calls.Calls
 	}
 
-	return lookRig{call: callTool, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL}
+	callTool := func(name string, args map[string]any) (bool, string) { return callWith(name, args) }
+	check := func(name string, args map[string]any) (bool, string) {
+		return callWith(name, args, "KIFF-Nobody-Waits", "1")
+	}
+	return lookRig{call: callTool, check: check, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL}
 }
 
 // Invariant: who can get in, and an organization's directory, stay closed on a Card that only counts, and the people a record

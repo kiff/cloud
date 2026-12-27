@@ -106,6 +106,9 @@ func TestTheGatewaySaysItHoldsAndListsEachToolsClass(t *testing.T) {
 	if exp[gateway.HoldCapability] != true {
 		t.Fatalf("capabilities: %v", caps)
 	}
+	if exp[gateway.NobodyWaitsCapability] != true {
+		t.Fatalf("it doesn't say it honours %s: %v", gateway.NobodyWaitsHeader, caps)
+	}
 	_, out = r.rpc(t, "agent-key", "tools/list", nil)
 	tools := out["result"].(map[string]any)["tools"].([]any)
 	first := tools[0].(map[string]any)

@@ -18,6 +18,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/proposals"
+	"github.com/kiff/cloud/contract"
 )
 
 // Trying a version (kiff/tafs#173). The owner tries an agent's next
@@ -62,6 +63,9 @@ const reasonTrialWouldAsk = "trial_would_ask"
 // recorded under the trial so its counts include it. why is what the ask
 // would have been about.
 func (h *ProposalsHandler) trialWouldAsk(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal, why string) proposalResponse {
+	if nobodyWaits(ctx) {
+		return h.notMade(ctx, id, prop, contract.NotMadeAsksFirst)
+	}
 	reasons := []string{reasonTrialWouldAsk}
 	h.recordOutcome(ctx, id, prop, outcomeBlocked, reasons)
 	msg := "this is a trial, and a trial doesn't wait for its owner: outside it, this call would ask them first"
@@ -104,8 +108,10 @@ func practiceFrom(ctx context.Context) string {
 func practicing(ctx context.Context) bool { return practiceFrom(ctx) != "" }
 
 // asksNoOne says a call that would ask its owner is refused instead
-// (trialWouldAsk): a trial's, and a practice run's.
-func asksNoOne(ctx context.Context) bool { return trialDraftFrom(ctx) != "" || practicing(ctx) }
+// (trialWouldAsk): a trial's, a practice run's, and one that nobody waits for.
+func asksNoOne(ctx context.Context) bool {
+	return trialDraftFrom(ctx) != "" || practicing(ctx) || nobodyWaits(ctx)
+}
 
 // trialRefusal refuses a trial's call unless its trial is open: the
 // draft is the agent's own and being tried, its Cards not lapsed. Recorded

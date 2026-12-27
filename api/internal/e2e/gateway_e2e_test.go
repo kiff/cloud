@@ -121,6 +121,16 @@ func call(t *testing.T, method, url, bearer string, body any) (int, map[string]a
 // callInRun is call, naming the run it's made in as an agent's runtime does ("" names none).
 func callInRun(t *testing.T, method, url, bearer, run string, body any) (int, map[string]any) {
 	t.Helper()
+	var headers []string
+	if run != "" {
+		headers = []string{"KIFF-Run", run}
+	}
+	return callWithHeaders(t, method, url, bearer, headers, body)
+}
+
+// callWithHeaders is call with headers, each a name and its value.
+func callWithHeaders(t *testing.T, method, url, bearer string, headers []string, body any) (int, map[string]any) {
+	t.Helper()
 	var buf bytes.Buffer
 	if body != nil {
 		_ = json.NewEncoder(&buf).Encode(body)
@@ -128,8 +138,8 @@ func callInRun(t *testing.T, method, url, bearer, run string, body any) (int, ma
 	req, _ := http.NewRequest(method, url, &buf)
 	req.Header.Set("Authorization", "Bearer "+bearer)
 	req.Header.Set("Content-Type", "application/json")
-	if run != "" {
-		req.Header.Set("KIFF-Run", run)
+	for i := 0; i+1 < len(headers); i += 2 {
+		req.Header.Set(headers[i], headers[i+1])
 	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {

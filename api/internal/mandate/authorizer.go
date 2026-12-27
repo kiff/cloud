@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -482,6 +483,9 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	}
 	d = ownerAsks(d, req)
 	lost := req.waitsOnLost() && proposalID != "" && d.Outcome != OutcomeNotCovered
+	if req.NobodyWaits && d.Allowed() && countedForOwner(ms, req, now) {
+		return Decision{Outcome: OutcomeCounted}, nil
+	}
 	if d.Allowed() && d.Outcome != OutcomeNotCovered && !lost {
 		// It fits the Cards as they stand: the owner changed a Card, or
 		// the window reset since it came home. It draws like any other
@@ -694,6 +698,16 @@ func (a *Authorizer) redeem(ctx context.Context, tx CardTx, ms []Mandate, ex Exc
 	d := redeemedDecision(ex)
 	d.Consumed = true // this request turned the approval into a draw
 	return d, nil
+}
+
+// countedForOwner says whether req would use some of a total that its owner set. KIFF's own ceiling is none.
+func countedForOwner(ms []Mandate, req Request, now time.Time) bool {
+	theirs := make([]Mandate, len(ms))
+	for i, m := range ms {
+		m.Aggregates = slices.DeleteFunc(slices.Clone(m.Aggregates), Aggregate.Guard)
+		theirs[i] = m
+	}
+	return len(drawsFor(theirs, nil, "", "", req, now)) > 0
 }
 
 // drawsFor is one draw per aggregate of every covering, in-force Card
