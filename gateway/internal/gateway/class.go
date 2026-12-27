@@ -859,6 +859,9 @@ func (t Tool) classReviewed(c Class) bool {
 	if t.Control && OnControlHost(t.UpstreamURL) {
 		return true
 	}
+	if t.about() != "" {
+		return true // somebody read what the look answers, by the tool's own name or as the same call pinned (lookAbout)
+	}
 	tc, ok := tableClass(t.App, t.rowName())
 	return ok && tc == ClassIrreversible
 }

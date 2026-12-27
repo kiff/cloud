@@ -168,7 +168,7 @@ func (a *agent) amountRefused(ctx context.Context, t Tool, name, op string, args
 		Tool: name, OperationID: op, Arguments: argsJSON, Afresh: t.looksAfresh(params), KiffClass: classSent(params),
 	})
 	if errors.Is(err, invocation.ErrOperationReused) {
-		return operationReused(op), "", nil
+		return a.operationReused(ctx, name, op), "", nil
 	}
 	if err != nil {
 		return nil, "", err

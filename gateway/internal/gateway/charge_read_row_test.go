@@ -49,6 +49,9 @@ func TestOnePaymentIsALookThatACardOpens(t *testing.T) {
 		if c, args := tool.CallClass(map[string]any{"id": "ch_1"}); c != ClassIrreversible || len(args) != 1 || args[contract.ClassArgAbout] != contract.AboutPayer {
 			t.Errorf("%s: a call is %s %v", why, c, args)
 		}
+		if p, err := tool.params(map[string]any{"id": "ch_1"}); err != nil || p[ClassReviewedParam] != true || p[OwnerAskParam] != nil {
+			t.Errorf("%s: a Card that opens it can't let it run: %v %v", why, p, err)
+		}
 		if r := tool.ClassRecord(); r.Class != string(ClassIrreversible) || !r.Known || r.Unknown || r.HandsOut == "all" || string(r.Opens) != `[{"argument":"about","value":"payer"}]` {
 			t.Errorf("%s: kept as %+v", why, r)
 		}
