@@ -43,6 +43,13 @@ func (f cardFigure) counted(o cardFigure) bool {
 	return strings.EqualFold(f.of, o.of) && strings.EqualFold(f.per, o.per) && (f.grant >= 0) == (o.grant >= 0)
 }
 
+// compare orders figures by what they say, and never by where they stand.
+func (f cardFigure) compare(o cardFigure) int {
+	total := func(f cardFigure) int { return min(f.grant, 0) * -1 }
+	return cmp.Or(slices.Compare(f.tools, o.tools), cmp.Compare(total(f), total(o)), cmp.Compare(f.of, o.of), cmp.Compare(f.per, o.per),
+		cmp.Compare(f.window, o.window), cmp.Compare(f.past, o.past))
+}
+
 // cardFigures are the limits of cards that their owner reads as figures: KIFF's own stop isn't one, nor is a count of 0, which says
 // that each call asks.
 func cardFigures(cards []mandate.Mandate) []cardFigure {
@@ -133,6 +140,9 @@ func goneFigures(before, after []cardFigure, stays []string) ([]cardFigure, []mo
 		m.was.tools, m.is.tools = stand[p], stand[p]
 		moved = append(moved, m)
 	}
+	// One change always reads the same, whatever order its Cards come in: tool by tool, what each call may carry before a total.
+	slices.SortStableFunc(out, cardFigure.compare)
+	slices.SortStableFunc(moved, func(a, b movedFigure) int { return cmp.Or(a.was.compare(b.was), a.is.compare(b.is)) })
 	return out, moved
 }
 
