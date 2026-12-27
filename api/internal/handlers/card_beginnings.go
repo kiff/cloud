@@ -3,6 +3,8 @@ package handlers
 import (
 	"log/slog"
 	"net/http"
+	"slices"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/cardwords"
@@ -14,10 +16,15 @@ import (
 const beginsKey = "begins"
 
 // withBeginnings puts on each total of a change's Cards what it begins with, for the Card's lines: what its tools have had is counted
-// from the yes on, so whoever tightens a limit at noon reads before it that nothing more goes today. Where it can't be read the change can't be said whole, and isn't served to be approved (changeUnread).
+// from the yes on, so whoever tightens a limit at noon reads before it that nothing more goes today. Where it can't be read, or
+// can't be put on a Card, the change can't be said whole, and isn't served to be approved (changeUnread).
 func (h *MandatesHandler) withBeginnings(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, shown []map[string]any, drafted []mandate.Mandate, cards int) {
 	s, ok := h.store.(mandate.BeginningReader)
-	if !ok || !d.Revision || d.Status != "" && !h.waitsForYes(d) || len(drafted) != cards || len(shown) != cards {
+	if !ok || !d.Revision || d.Status != "" && !h.waitsForYes(d) {
+		return
+	}
+	if len(drafted) != cards || len(shown) != cards {
+		v[changeUnsaidKey] = true
 		return
 	}
 	ms := make([]mandate.Mandate, len(drafted))
@@ -33,21 +40,30 @@ func (h *MandatesHandler) withBeginnings(r *http.Request, tenantID string, d age
 		v[changeUnsaidKey] = true
 		return
 	}
-	for i, m := range ms {
-		aggs := jsonObjects(shown[i]["aggregates"])
-		if len(aggs) != len(m.Aggregates) {
-			continue
+	if !putBeginnings(shown, ms, begin, now) {
+		v[changeUnsaidKey] = true
+	}
+}
+
+// putBeginnings puts on each of shown's totals what begin says its Card's begins with, and says whether every one has its own. ms are
+// the same Cards as they'd be issued. A Card shown with other totals than it has can't be said.
+func putBeginnings(shown []map[string]any, ms []mandate.Mandate, begin map[string][]mandate.Beginning, at time.Time) bool {
+	whole := len(shown) == len(ms)
+	for i := 0; i < len(ms) && whole; i++ {
+		aggs, had := jsonObjects(shown[i]["aggregates"]), begin[ms[i].ID]
+		own := slices.DeleteFunc(slices.Clone(ms[i].Aggregates), mandate.Aggregate.Guard)
+		if whole = len(aggs) == len(ms[i].Aggregates) && len(had) == len(own); !whole {
+			break
 		}
-		had := begin[m.ID]
-		for j, a := range m.Aggregates {
-			if a.Guard() || len(had) == 0 {
+		for j, a := range ms[i].Aggregates {
+			if a.Guard() {
 				continue
 			}
-			b := had[0]
+			aggs[j][beginsKey] = &cardwords.Begins{Used: had[0].Used, Earlier: had[0].Earlier, Calls: had[0].Calls, Unknown: had[0].Unknown, At: at}
 			had = had[1:]
-			aggs[j][beginsKey] = &cardwords.Begins{Used: b.Used, Earlier: b.Earlier, Calls: b.Calls, Unknown: b.Unknown, At: now}
 		}
 	}
+	return whole
 }
 
 // shownBeginning is what withBeginnings put there, or nil: nothing that came with a body is one.

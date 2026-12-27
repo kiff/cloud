@@ -349,3 +349,89 @@ func TestPostgres_RoomThatCameBackIsBackOnTheNewTotal(t *testing.T) {
 	}
 	carriedBack(t, NewPostgresStore(pool), tenant)
 }
+
+// Invariant: a new sum begins with the most that any line knows of each call: what its vendor took beyond the amount is in it, whether
+// KIFF learned it before the change or after it, and of two Cards' lines the larger stands
+// Category: money
+// Attack: a refund of 10 that took 15 is carried as 10; one that a Card counted at 80 and another at none is carried as none; room that
+// came back on one Card alone is taken as back; or another agent's payments fill this one's total
+func carriedAtTheMost(t *testing.T, s countingStore, tenant string) {
+	ctx, noon := context.Background(), base.Add(time.Hour)
+	sum := Aggregate{Quantity: Quantity{Kind: KindSum, Parameter: "amount"}, Limit: 100000, Window: WindowCalendarDay}
+	count := Aggregate{Quantity: Quantity{Kind: KindCount}, Limit: 50, Window: WindowCalendarDay}
+	card := func(id, subject string) Mandate {
+		return Mandate{ID: id, TenantID: tenant, Subject: subject, Domain: "gateway", Grants: []Grant{{Action: "refund"}}, Aggregates: []Aggregate{sum, count}}
+	}
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	must(s.IssueAll(ctx, []Mandate{card("a", "rae"), card("b", "rae"), card("z", "tom")}, "ana", nil, nil, base))
+	line := func(on, subject, call string, amount int64, version int) Draw {
+		return Draw{MandateID: on, TenantID: tenant, Subject: subject, ProposalID: call, QuantityKey: sum.Quantity.Key(), Amount: amount, DrawnAt: base.Add(time.Second), Action: "refund",
+			Measure: MeasureEffects, AccountingVersion: version, Window: WindowCalendarDay, ChargedLimits: []ChargedLimit{{Measure: MeasureEffects, Window: WindowCalendarDay}}}
+	}
+	const v = CumulativeAccountingVersion
+	must(s.RecordAll(ctx, []Draw{
+		line("a", "rae", "took-more", 1000, v),
+		line("a", "rae", "first-knows", 8000, v), line("b", "rae", "first-knows", 0, v),
+		line("a", "rae", "second-knows", 0, v), line("b", "rae", "second-knows", 600, v),
+		line("a", "rae", "back-on-one", 70, v), line("b", "rae", "back-on-one", 70, 0), // its room can't come back on b
+		line("a", "rae", "takes-more-later", 5, v),
+		line("z", "tom", "toms", 40000, v),
+	}))
+	took := func(call string, decided, vendor int64, at time.Time) {
+		t.Helper()
+		out, err := s.(EffectSurchargeStore).SurchargeEffects(ctx, VerifiedEvidence{TenantID: tenant, ProposalID: call, Subject: "rae", Action: "refund", AmountArg: "amount",
+			Decided: decided, Vendor: vendor, At: at, Source: "gateway:verify_read"})
+		if must(err); len(out) == 0 {
+			t.Fatalf("%s: nothing recorded", call)
+		}
+	}
+	took("took-more", 1000, 1500, base.Add(time.Minute))
+	back, err := s.(EffectReleaseStore).ReleaseEffects(ctx, NoEffectEvidence{TenantID: tenant, ProposalID: "back-on-one", Subject: "rae", Action: "refund", Source: "gateway", EvidenceID: "back", Reason: "refused",
+		At: base.Add(time.Minute)})
+	if must(err); len(back) != 1 {
+		t.Fatalf("room came back on %d Cards, want one", len(back))
+	}
+
+	const want = 1500 + 8000 + 600 + 70 + 5
+	next := []Mandate{card("c", "rae"), card("y", "tom")}
+	said, err := s.Beginnings(ctx, tenant, next, noon)
+	must(err)
+	if b := said["c"][0]; b.Used != want || b.Calls != 5 || b.Unknown != 0 {
+		t.Errorf("said to begin with %+v, want %d in 5 calls", b, want)
+	}
+	if b := said["y"][0]; b.Used != 40000 || b.Calls != 1 {
+		t.Errorf("the other agent's is said to begin with %+v", b)
+	}
+	must(s.IssueAll(ctx, next, "ana", nil, []string{"a", "b", "z"}, noon))
+	counts := func(m Mandate, a Aggregate, want int64) {
+		t.Helper()
+		if got, err := ReadLimitBalance(ctx, s, tenant, m, a, noon.Add(3*time.Minute), ""); err != nil || got.Net != want {
+			t.Errorf("%s counts %d (%v), want %d", m.ID, got.Net, err, want)
+		}
+	}
+	counts(next[0], sum, want)
+	counts(next[0], count, 5)
+	counts(next[1], sum, 40000)
+	took("takes-more-later", 5, 25, noon.Add(2*time.Minute))
+	counts(next[0], sum, want+20)
+}
+
+func TestATotalBeginsWithTheMostThatACallTook(t *testing.T) {
+	carriedAtTheMost(t, NewMemoryStore(), "t1")
+}
+
+func TestPostgres_ATotalBeginsWithTheMostThatACallTook(t *testing.T) {
+	pool, tenant := requirePostgres(t), "pg-carried-most"
+	seedTenant(t, pool, tenant)
+	for _, table := range []string{"mandate_draws", "mandate_proposal_claims", "mandates"} {
+		if _, err := pool.Exec(context.Background(), `DELETE FROM cloud_meta.`+table+` WHERE tenant_id = $1`, tenant); err != nil {
+			t.Fatal(err)
+		}
+	}
+	carriedAtTheMost(t, NewPostgresStore(pool), tenant)
+}
