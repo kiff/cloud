@@ -144,6 +144,9 @@ func Classify(t ClassedTool) Class {
 // "unknown is closed" alone made it irreversible, else "".
 func ClassifyBy(t ClassedTool) (Class, string) {
 	if onlyLooksAt(t) {
+		if lookAbout(t) != "" {
+			return ClassIrreversible, "" // it starts closed, as a look at somebody else's record does
+		}
 		return ClassRead, ""
 	}
 	if row, ok := tableEntry(t.App, cmp.Or(t.Row, t.Name)); ok && row.about != "" && t.ReadOnly && !t.Money && !t.Destructive {
@@ -730,6 +733,9 @@ func containsAny(s string, ws []string) bool {
 // NarrowOpenings are the one-value openings the tool's app table gives it,
 // or none: then a Card opens its class whole.
 func (t Tool) NarrowOpenings() []NarrowOpening {
+	if about := t.about(); about != "" {
+		return []NarrowOpening{{Argument: contract.ClassArgAbout, Value: about}}
+	}
 	tt, ok := tableEntry(t.App, t.rowName())
 	if !ok {
 		return nil
@@ -780,6 +786,9 @@ func (t Tool) WorstClass() Class {
 // Card's count; a call no Card opens is refused as closed, and the taf asks.
 func (t Tool) ClassBy() (Class, string) {
 	c, by := ClassifyBy(t.classedTool())
+	if t.caseRead && lookAbout(t.classedTool()) != "" {
+		c = ClassRead
+	}
 	if t.neverCarriesItsFact() {
 		return ClassWrite, ""
 	}
@@ -849,6 +858,9 @@ func (t Tool) classReviewed(c Class) bool {
 	}
 	if t.Control && OnControlHost(t.UpstreamURL) {
 		return true
+	}
+	if t.about() != "" {
+		return true // somebody read what the look answers, by the tool's own name or as the same call pinned (lookAbout)
 	}
 	tc, ok := tableClass(t.App, t.rowName())
 	return ok && tc == ClassIrreversible
@@ -1290,7 +1302,9 @@ var (
 	twins map[string]map[string]pinnedTwin
 	// looksOnly are each app's looks somebody read (onlyLooks), by app.
 	looksOnly map[string][]string
-	tablesErr error
+	// looksAbout are those of them that tell of people, and what, by app and name (lookAbout).
+	looksAbout map[string]map[string]string
+	tablesErr  error
 )
 
 func loadTables() {
@@ -1305,7 +1319,7 @@ func loadTables() {
 	acts = map[string]map[string]pinnedAct{}
 	called = map[string]calledRow{}
 	figures = map[string]figureRow{}
-	looksOnly = map[string][]string{}
+	looksOnly, looksAbout = map[string][]string{}, map[string]map[string]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
 		tablesErr = err
@@ -1418,7 +1432,7 @@ func loadTables() {
 					tablesErr = fmt.Errorf("classes/%s: %s reads somebody else's record, on conditions", e.Name(), tool.Name)
 					return
 				}
-				tt.about, tt.narrow = about, []NarrowOpening{{Argument: contract.ClassArgAbout, Value: about}}
+				tt.about = about
 			}
 			if tool.Looks != nil {
 				if msg := tool.Looks.fault(tool.Class); msg != "" {
@@ -1478,7 +1492,10 @@ func loadTables() {
 				tablesErr = fmt.Errorf("classes/%s: only_looks %s", e.Name(), msg)
 				return
 			}
-			looksOnly[app] = t.OnlyLooks.Tools
+			looksOnly[app], looksAbout[app] = t.OnlyLooks.Tools, map[string]string{}
+			for name, words := range t.OnlyLooks.About {
+				looksAbout[app][name] = contract.AboutValue(words)
+			}
 		}
 		for _, o := range t.Operations {
 			if msg := o.fault(); msg != "" {
@@ -1637,7 +1654,7 @@ func tableEntry(app, name string) (tableTool, bool) {
 	tablesOnce.Do(loadTables)
 	if strings.HasPrefix(name, byCall) {
 		row, ok := called[name]
-		return tableTool{class: row.Class}, ok && tablesErr == nil
+		return tableTool{class: row.Class, about: contract.AboutValue(row.About)}, ok && tablesErr == nil
 	}
 	if tablesErr != nil || app == "" {
 		return tableTool{}, false
@@ -1774,12 +1791,6 @@ func (t Tool) handsOut() bool {
 	// twin's look (rowHolds). A refund case's own read hands nothing out: its
 	// answer never reaches the agent.
 	if tt, ok := twinEntry(app, t.classedName(), t.pinnedOperation()); ok && t.rowHolds(tt.handsOut) && !t.caseRead {
-		return true
-	}
-	// A pinned read whose row holds only by planque's cut hands out a link
-	// wherever the row doesn't lower it: off planque's grants, or with a held
-	// argument open, its answer comes whole (operationRow.PlanqueCut).
-	if o, ok := operationEntry(app, t.classedName(), t.pinnedOperation()); ok && o.PlanqueCut && !t.caseRead && !reviewedRead(t.classedTool()) {
 		return true
 	}
 	// A spelling no twin can be matched to, on a tool that has twins, hands
@@ -1968,12 +1979,12 @@ func moneyArgName(name string) bool {
 
 func (t Tool) callClassBy(callArgs map[string]any, marks map[string]string) (Class, map[string]string, string) {
 	c, by := t.ClassBy()
+	if about := t.about(); about != "" {
+		return c, map[string]string{contract.ClassArgAbout: about}, by
+	}
 	tt, ok := tableEntry(t.App, t.rowName())
 	if !ok {
 		return c, nil, by
-	}
-	if tt.about != "" {
-		return c, map[string]string{contract.ClassArgAbout: tt.about}, by
 	}
 	if t.sheds() {
 		if t.onlySends(callArgs) {

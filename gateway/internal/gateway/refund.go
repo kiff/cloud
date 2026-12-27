@@ -171,8 +171,8 @@ func (r caseReader) read(ctx context.Context, tool string, args map[string]strin
 	}
 	in[OperationArg] = "kiff-case-" + hex.EncodeToString(op)
 	raw, _ := json.Marshal(in)
-	// Its answer stays here (thune's facts): no pinned twin raises it, so a
-	// charge read pinned to GetChargesCharge asks no one, as before.
+	// Its answer stays here (thune's facts): no pinned twin raises it, so the
+	// case's look at its charge asks no one, on any connection.
 	out, _, err := r.a.callTool(withCaseRead(ctx), read.Name, raw)
 	if err != nil {
 		return nil, fmt.Errorf("the read %s failed", tool)

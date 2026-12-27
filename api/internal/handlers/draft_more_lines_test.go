@@ -66,12 +66,13 @@ func TestAChangesListSaysAllThatItLetsTheAgentDo(t *testing.T) {
 		says          string // one line of what's more, or "" where nothing is
 	}{
 		{"a limit's Card ends and none is written", []any{look, rule("refund_charge", "runs", each80, day200)}, []any{look, rule("refund_charge", "runs", day200)}, alone},
+		{"a limit for each goes up", []any{look, rule("refund_charge", "runs", each80, day200)}, []any{look, rule("refund_charge", "runs", sum(12000, "each", "asks"), day200)}, alone + ", up to €120 each"},
 		{"a Card is written", []any{look, rule("refund_charge", "asks")}, []any{look, rule("refund_charge", "runs", day200)}, "Lets refund charge go by itself, where each call asked you first: €200 in total a day"},
 		{"a look goes by itself", []any{rule("read_charge", "asks"), rule("post_message", "runs")}, []any{look, rule("post_message", "runs")}, "Lets read charge go by itself, where each call asked you first"},
 		{"a look at somebody's pay is opened", []any{look, rule("read_pay", "asks")}, []any{look, rule("read_pay", "runs")}, "Reads other people's"},
 		{"a figure goes up", []any{look, rule("refund_charge", "runs", day200)}, []any{look, rule("refund_charge", "runs", sum(50000, "calendar_day", "refused"))}, ""},
 		{"a day turned into a week", []any{look, rule("refund_charge", "runs", day200)}, []any{look, rule("refund_charge", "runs", sum(20000, "rolling_7d", "refused"))}, ""},
-		{"the only limit goes", []any{look, rule("post_message", "runs", count(3, "calendar_day", "asks"))}, []any{look, rule("post_message", "runs")}, ""},
+		{"the only limit goes", []any{look, rule("post_message", "runs", count(3, "calendar_day", "asks"))}, []any{look, rule("post_message", "runs")}, "Lets post message go by itself, where past 3 calls a day it asked you first"},
 		{"a tool more", []any{look}, []any{look, rule("post_message", "runs", count(3, "calendar_day", "asks"))}, "post message"},
 		{"two limits go, and one of them opened nothing", []any{look, rule("refund_charge", "runs", each80, sum(90000, "each", "refused"), day200)}, []any{look, rule("refund_charge", "runs", day200)}, alone},
 		{"one that refused goes", []any{look, rule("refund_charge", "runs", each50, day200)}, []any{look, rule("refund_charge", "runs", day200)}, ""},
@@ -224,6 +225,26 @@ func TestAFigureSpeaksForItsOwnToolAlone(t *testing.T) {
 	said := mustJSON(t, v["category_lines"])
 	if !strings.Contains(said, "5 calls a day") || strings.Contains(said, "the message's own") || !strings.Contains(said, `"category":"more","group":"goes_ahead","words":"the look's"`) {
 		t.Errorf("a line of the message's stands for the look: %s", said)
+	}
+}
+
+// Invariant: a purchase's count that begins again is said with the Card's own terms, those that begin again and no others
+// Category: money, truth of what's signed
+// Attack: a Card's day is another place's, and the week that goes on is said to begin again; or a figure is said in cents
+func TestWhatIsCountedAgainIsSaidInThePurchasesTerms(t *testing.T) {
+	card := &mandate.Mandate{ID: "one", Grants: []mandate.Grant{{Action: "browse_pay", Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAsksAbove, Currency: "EUR",
+		AloneUpTo: 500, PerDay: 2000, PerWeek: 10000, PerMonth: 20000, PerDayCount: 3, PerHour: 1}}}}
+	for format, want := range map[string]string{
+		mandate.BuyingDayAgain: "Starts a limit's count again: up to €20 a day, 3 purchases a day",
+		mandate.BuyingAgain:    "Starts a limit's count again: up to €20 a day, up to €100 in any 7 days, up to €200 in any 30 days, 3 purchases a day, 1 purchase in any hour",
+	} {
+		ws := []cardWidening{{Card: "one", Tool: "browse_pay", next: card, Widening: mandate.Widening{Kind: "purchase", Action: "browse_pay", Format: format, Args: []any{"browse pay"}}}}
+		if err := moreThanShown(ws, wordsIn("en")); err != nil || ws[0].Words != want {
+			t.Errorf("%q, %v, want %q", ws[0].Words, err, want)
+		}
+		if said := widenWords("de", ws)[0].Words; !strings.HasPrefix(said, "Lässt die Zählung eines Limits neu beginnen: ") {
+			t.Errorf("in German: %q", said)
+		}
 	}
 }
 

@@ -308,9 +308,12 @@ A change to an agent that's at work says all that the yes changes, in the
 same list. First, `more`: what it lets the agent do beyond before, each
 entry of `widens` in the same words ("Lets refund charge go by itself,
 where each over €80 asked you first: €200 in total a day"), also where no
-Card is written and a limit only ends. Then `changed`, a figure as it
+Card is written and a limit only ends. That line is about the calls that
+asked until now, each of them, some, or those past a limit, and never
+about one that went ahead already. Then `changed`, a figure as it
 stands and as it would, which is that entry's line where a limit is
-raised; `no_longer`, what goes; and, after the Cards' own lines,
+raised; `no_longer`, what goes, a call that asked and is refused now
+among it; and, after the Cards' own lines,
 `as_before`, what stays. Draw a category you don't know by its `group` and
 `words`. Where any of it can't be read, the change isn't served.
 
