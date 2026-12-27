@@ -1226,10 +1226,12 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			shownCards = append(shownCards, m)
 		}
 	}
+	h.withBeginnings(r, tenantID, d, v, shownCards, drafted, len(cards))
 	terms := withLines(shownCards, unproved, d.RulesDigest != "", wordsIn(replyLanguage(r)))
 	terms = markTerms(terms, shownCards, drafted, d, wordsIn(replyLanguage(r)))
 	for _, c := range shownCards {
 		dropRoomKept(c)
+		dropBeginnings(c)
 		delete(c, holdKeptKey)
 		delete(c, zoneKeptKey)
 	}

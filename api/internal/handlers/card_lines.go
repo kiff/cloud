@@ -73,7 +73,7 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"]), Actions: jsonStrings(a["actions"]), Origin: jsonStr(a["origin"]),
 			// Any extra room granted, expired or not, or any active: the
 			// total's ceiling may be above its limit (fails safe).
-			Room: hasItems(a["room_grants"]) || jsonInt(a["extra_room"]) > 0 || a[roomKeptKey] == true})
+			Room: hasItems(a["room_grants"]) || jsonInt(a["extra_room"]) > 0 || a[roomKeptKey] == true, Begins: shownBeginning(a[beginsKey])})
 	}
 	return c
 }

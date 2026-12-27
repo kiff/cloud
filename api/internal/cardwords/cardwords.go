@@ -215,6 +215,49 @@ type Aggregate struct {
 	// its ceiling may be above Limit. Any grant counts, expired or not:
 	// a count of 0 with room never reads as refusing every call.
 	Room bool
+	// Begins is what the total begins with, on a Card that waits for its yes; nil on one in force.
+	Begins *Begins
+}
+
+// Begins is what a total begins with (mandate.Beginning): what it has counted already, how many of its calls it can't count, what
+// one with no time in it had counted before a gap, and the time of the yes.
+type Begins struct {
+	Used, Earlier  int64
+	Calls, Unknown int
+	At             time.Time
+}
+
+// lines are what a total that begins so tells its person, each a line under its own.
+func (b *Begins) lines(a Aggregate, zone *time.Location, asks bool, w *words.Words) (out []string) {
+	if b == nil {
+		return nil
+	}
+	of := func(n int64) string {
+		if IsSum(a.Quantity) {
+			return Money(n, a.Unit, a.Scale, w)
+		}
+		return strconv.FormatInt(n, 10)
+	}
+	if b.Used > 0 {
+		out = append(out, w.AlreadyCounted(of(b.Used), of(a.Limit), b.Used < a.Limit, asks))
+	}
+	switch {
+	case b.Unknown > 0 && b.Calls > 0:
+		out = append(out, w.CallsNotCounted(b.Unknown))
+	case b.Unknown > 0:
+		if zone == nil {
+			zone = time.UTC
+		}
+		at := b.At.In(zone).Format("15:04")
+		if a.Window != string(mandate.WindowCalendarDay) && a.Window != string(mandate.WindowRollingHour) {
+			at = w.DateTimeIn(b.At, zone)
+		}
+		out = append(out, w.CountsFrom(at))
+	}
+	if b.Earlier > 0 && b.Used == 0 {
+		out = append(out, w.CountsFromNow(of(b.Earlier)))
+	}
+	return out
 }
 
 // allCalls says whether a counts every call of the Card: for no item and no
@@ -453,6 +496,11 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 		}
 	}
 	guarded := false
+	begins := func(a Aggregate, counts []string) {
+		for _, line := range a.Begins.lines(a, c.Zone, asks, w) {
+			out = append(out, Said{Words: line, Counts: counts})
+		}
+	}
 	for _, a := range c.Aggregates {
 		if !KnownWindow(a.Window) {
 			return nil, fmt.Errorf("a total in window %q, which KIFF doesn't have", a.Window)
@@ -498,6 +546,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 				line = Escaped(sumParameter(a.Quantity)) + " " + line
 			}
 			out = append(out, Said{Words: total(line), Counts: counts, Figure: true, Money: !sideTotal(c, a) && (len(a.Actions) > 0 || c.Together)})
+			begins(a, counts)
 			continue
 		}
 		if a.Limit == 0 && a.Per == "" && (asks || len(a.Actions) > 0 && !a.Room) {
@@ -513,6 +562,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			continue
 		}
 		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + DayIn(a.Window, c.Zone, w) + then), Counts: counts, Figure: true})
+		begins(a, counts)
 		if most, unit, scale, ok := moneyMost(c, a); ok {
 			out = append(out, Said{Words: total(w.AtMost(Money(most, unit, scale, w) + " " + w.WindowAmount[a.Window])), Counts: counts})
 		}
