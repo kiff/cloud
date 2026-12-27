@@ -604,6 +604,106 @@ func payNeverWentOut(t *testing.T, sweepFirst bool) {
 	}
 }
 
+// Invariant: a pay the connection server refused with nothing sent is over at its lease's end, and nobody is asked about it
+// Category: money
+// Attack: the word is kept for another execution, other terms or a pay that was handed over; its card is charged after it; or the
+// case ends on that word with something of the bank's on it, or before its lease is over
+// Refused: each: the word is this execution's alone, no charge is approved after it, and with an authorization or a capture on
+// the case, one the bank declined too, it stays unknown and its person is asked
+func TestAPayRefusedWithNothingSentIsOver(t *testing.T) {
+	t.Run("the sweep first", func(t *testing.T) { payRefused(t, true) })
+	t.Run("the ending first", func(t *testing.T) { payRefused(t, false) })
+}
+
+func payRefused(t *testing.T, sweepFirst bool) {
+	t.Helper()
+	s, now := testStore(t)
+	ctx := context.Background()
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO purchase.accounts (tenant_id, account) VALUES ('t_acme', 'acct_acme') ON CONFLICT DO NOTHING`); err != nil {
+		t.Fatal(err)
+	}
+	digests := map[string]string{}
+	leased := func(id string) Case {
+		t.Helper()
+		c := newCase(t, id)
+		yes := owner
+		yes.Limits = Limits{PerDay: 100000}
+		digests[id] = open(t, s, c)
+		if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, digests[id], yes); err != nil {
+			t.Fatal(id, err)
+		}
+		if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_"+id); !ok || err != nil {
+			t.Fatal(id, err)
+		}
+		if err := s.AttachCard(ctx, c.Tenant, c.CaseID, 1, "ic_"+id); err != nil {
+			t.Fatal(id, err)
+		}
+		payMinted(t, s, c.Tenant, "exe_"+id, true)
+		return c
+	}
+	refuse := func(c Case, holder, digest, code string) error {
+		return s.PayRefused(ctx, c.Tenant, c.CaseID, 1, holder, digest, code)
+	}
+	over, off, charged, captured, silent, sent := leased("pc_over"), leased("pc_off"), leased("pc_charged"), leased("pc_captured"), leased("pc_silent"), leased("pc_sent")
+	if err := s.Submitted(ctx, sent.Tenant, sent.CaseID, 1, "exe_pc_sent", "grt_1", "as_1"); err != nil {
+		t.Fatal(err)
+	}
+	for name, err := range map[string]error{
+		"another holder's": refuse(silent, "exe_other", digests["pc_silent"], "checkout_changed"),
+		"other terms":      refuse(silent, "exe_pc_silent", "sha256:other", "checkout_changed"),
+		"no code":          refuse(silent, "exe_pc_silent", digests["pc_silent"], ""),
+		"one handed over":  refuse(sent, "exe_pc_sent", digests["pc_sent"], "checkout_changed"),
+	} {
+		if !errors.Is(err, ErrNotExecuting) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	for c, code := range map[*Case]string{&over: "checkout_changed", &off: "pay_off", &charged: "checkout_changed", &captured: "checkout_changed"} {
+		for range 2 { // said again, it's the same
+			if err := refuse(*c, "exe_"+c.CaseID, digests[c.CaseID], code); err != nil {
+				t.Fatal(c.CaseID, err)
+			}
+		}
+	}
+	if a := s.Authorize(ctx, auth("iauth_after", "ic_pc_charged", charged.Price.Total)); a.Approved {
+		t.Fatalf("a charge after the refusal: %+v", a)
+	}
+	if _, err := s.RecordMoney(ctx, MoneyEvent{EventID: "ev_late", Account: "acct_acme", Card: "ic_pc_captured", Kind: EventCapture, Amount: 100, Currency: "eur"}); err != nil {
+		t.Fatal(err)
+	}
+	run := func(what string, f func(context.Context) (int, error), want int) {
+		t.Helper()
+		if n, err := f(ctx); err != nil || n != want {
+			t.Fatalf("%s: %d, %v; want %d", what, n, err, want)
+		}
+	}
+	run("ended within their lease", s.EndUnsent, 0)
+	*now = now.Add(ValidFor*time.Second + 3*time.Minute)
+	if sweepFirst {
+		run("the sweep, of the three that may have been paid", s.SweepLeases, 3)
+	}
+	run("ended, refused with nothing sent", s.EndUnsent, 2)
+	if !sweepFirst {
+		run("the sweep, of the three that may have been paid", s.SweepLeases, 3)
+	}
+	for _, c := range []struct {
+		c            Case
+		state, ended string
+	}{{over, StateNotBought, "checkout_changed"}, {off, StateNotBought, ""}, {charged, StateUnknown, ""}, {captured, StateUnknown, ""}, {silent, StateUnknown, ""}, {sent, StateExecuting, ""}} {
+		r, err := s.Get(ctx, c.c.Tenant, c.c.CaseID, 1)
+		if err != nil || r.State != c.state || r.Ended != c.ended || (c.state == StateNotBought) != (r.Reserved == 0) || (c.state == StateNotBought) != (r.Outcome == OutcomeNotOrdered) {
+			t.Errorf("%s: %s %q %s, %d reserved, %v; want %s %q", c.c.CaseID, r.State, r.Ended, r.Outcome, r.Reserved, err, c.state, c.ended)
+		}
+	}
+	// What the bank says later wins: a capture on the one that's over pauses its Card, and its person is told.
+	if _, err := s.RecordMoney(ctx, MoneyEvent{EventID: "ev_later", Account: "acct_acme", Card: "ic_pc_over", Kind: EventCapture, Amount: 100, Currency: "eur"}); err != nil {
+		t.Fatal(err)
+	}
+	if p, err := s.PausedCard(ctx, over.Tenant, over.Card.ID); err != nil || p.Reason == "" {
+		t.Errorf("a capture after the end: %+v %v", p, err)
+	}
+}
+
 // The ending and the pay's permit meet at the case's own lock. Asked while the ending is under way, StillExecuting waits for it;
 // and a case whose permit was marked after the ending's look at the list isn't ended.
 func TestAnEndingAndAPaysPermitNeverBothGoThrough(t *testing.T) {

@@ -138,6 +138,9 @@ type Cards struct {
 	// its owner's, on the line they read before they sign. The assistant is
 	// Coach, a name never translated.
 	Suggested func(term string) string
+	// Needed is a tool that the assistant chose and that what its owner asked for needs: the look that finds the payment to
+	// refund. In place of Suggested, which says that they can do without it.
+	Needed func(term string) string
 	// FromWords is a term whose figure its owner gave in words: quote is those words, as they typed them, between marks
 	// (SaidInWords).
 	FromWords        func(quote, term string) string

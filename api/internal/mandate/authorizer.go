@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -550,6 +551,10 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		// locks), and nothing outside the approved set is breached.
 		if reason := grantStillStands(ex, byID, now); reason != "" {
 			ex.Status, ex.Reason = ExceptionInvalidated, reason
+		} else if !strings.EqualFold(ex.Request.AmountUnit, req.AmountUnit) {
+			// The yes was to an amount in one currency. In another, or in one nobody says now, it's another question:
+			// its owner is asked it, below.
+			ex.Reason = "the amount's currency isn't the one its owner was asked about"
 		} else if reviewedThresholds(breaches, ex.Breaches) && unwaivedCumulative(breaches, ex.Breaches) {
 			// Approval reserved no room. Keep the reviewed answer unconsumed;
 			// the locked redemption must wait for a deliberate revision or

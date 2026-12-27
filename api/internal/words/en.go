@@ -4,6 +4,7 @@ import "fmt"
 
 // English: the source of every line.
 var en = Words{
+	lang:                   EN,
 	WindowNextApproval:     "Your fingerprint or face at the next approval",
 	WindowAgainUnderMinute: "Your fingerprint or face again in under a minute",
 	WindowNoneNextMinute:   "No fingerprint or face for the next minute",

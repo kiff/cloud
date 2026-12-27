@@ -82,7 +82,7 @@ func Check(r Row, a Auth, now time.Time) Answer {
 	no := func(why string) Answer { return Answer{Reason: why} }
 	c := r.Case
 	switch {
-	case r.State != StateExecuting:
+	case r.State != StateExecuting || r.Refused != "":
 		return no(DeclineState)
 	case !now.Before(r.ValidUntil):
 		return no(DeclineExpired)

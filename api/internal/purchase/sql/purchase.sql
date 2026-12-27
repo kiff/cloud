@@ -284,3 +284,11 @@ CREATE INDEX IF NOT EXISTS purchase_cases_untold ON purchase.cases (decided_at) 
 -- was bought in that run already (Store.boughtInThisRun): why it asks, as its owner reads it.
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS agent_run TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS asks_again BOOLEAN NOT NULL DEFAULT false;
+
+-- Why the connection server refused the case's pay before anything left for the shop, by its signed word ('' for none): with nothing
+-- of the bank's on the case, it ends as not bought once its lease is over (Store.EndUnsent).
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_refused TEXT NOT NULL DEFAULT '';
+
+-- When the account was told by mail of a charge that no purchase's outcome shows: NULL until then.
+ALTER TABLE purchase.card_exceptions ADD COLUMN IF NOT EXISTS told_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS purchase_card_exceptions_untold ON purchase.card_exceptions (at) WHERE told_at IS NULL;

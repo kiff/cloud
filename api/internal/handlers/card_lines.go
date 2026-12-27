@@ -456,11 +456,16 @@ func closeStop(shown map[string]any) {
 
 // cardTitle is "Refunds assistant's Card": the name a draft was submitted
 // with, never its agent id, in w's language.
-func cardTitle(label string, w *words.Words) string {
+func cardTitle(label, job string, w *words.Words) string {
+	title := w.TafCard
 	if name := strings.TrimSpace(label); name != "" {
-		return w.CardOf(name)
+		title = w.CardOf(name)
 	}
-	return w.TafCard
+	if job != "" {
+		// Every app draws this above the lines. The quote is a double mark in every language: an apostrophe may stand in a job.
+		title += ": “" + job + "”"
+	}
+	return title
 }
 
 func jsonStr(v any) string {

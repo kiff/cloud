@@ -35,11 +35,12 @@ func variantWords(l Lang) *Words {
 	base := variantBase[l]
 	moreMu.Lock()
 	defer moreMu.Unlock()
-	if w, ok := moreWords[string(l)]; ok {
-		return w
+	if made, ok := moreWords[string(l)]; ok {
+		return made.Words
 	}
 	w := *catalogs[base] // a copy: the base's own lines stay the base's
 	setEmailLines(&w, string(l), EmailVariants[string(l)])
-	moreWords[string(l)] = &w
+	w.lang = l
+	moreWords[string(l)] = madeWords{Words: &w}
 	return &w
 }

@@ -14,6 +14,7 @@ package cardwords
 
 import (
 	"fmt"
+	"github.com/kiff/cloud/contract"
 	"math"
 	"regexp"
 	"slices"
@@ -862,6 +863,13 @@ func Escaped(v string) string {
 // only when its argument has its value when the opening names one. A class
 // with no words is an error, never a guessed line.
 func openingLine(o Opening, w *words.Words) (string, error) {
+	if o.Class == mandate.ClassIrreversible && o.Argument == contract.ClassArgAbout {
+		// It undoes nothing: what's opened is whose record is read, and what of it.
+		if line := w.OthersRecord(o.Value); line != "" {
+			return line, nil
+		}
+		return "", fmt.Errorf("a look at somebody else's record about %q, which KIFF has no words for", o.Value)
+	}
 	var line string
 	switch o.Class {
 	case mandate.ClassMoney:
@@ -1021,18 +1029,18 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 		say(TermAsks, w.PurchaseOwnStop)
 	}
 	if p.PriceUpTo > 0 {
-		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, "a price rule's reason")
+		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, w.ListSep, "a price rule's reason")
 		if err != nil {
 			return nil, err
 		}
 		say(TermLimit, w.PriceUpTo(Money(p.PriceUpTo, p.Currency, scale, w), reasons))
 	}
-	shops, err := wordsFor(p.Categories, w.ShopKinds, "a purchase category")
+	shops, err := ShopKinds(p.Categories, w)
 	if err != nil {
 		return nil, err
 	}
 	if shops != "" {
-		say(TermShops, w.AtShops(shops))
+		say(TermShops, shops)
 	}
 	if p.DeliverTo != "" {
 		say(TermDelivers, w.DeliversOnlyTo(p.DeliverTo))
@@ -1049,9 +1057,18 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 	return parts, nil
 }
 
+// ShopKinds is the kinds of shop a purchase may be at, as its line says them, or "" for none.
+func ShopKinds(kinds []string, w *words.Words) (string, error) {
+	shops, err := wordsFor(kinds, w.ShopKinds, w.ListSep, "a purchase category")
+	if err != nil || shops == "" {
+		return "", err
+	}
+	return w.AtShops(shops), nil
+}
+
 // wordsFor is each of keys in its words from m, joined by ", "; a key with no
 // words is an error.
-func wordsFor(keys []string, m map[string]string, what string) (string, error) {
+func wordsFor(keys []string, m map[string]string, sep, what string) (string, error) {
 	out := make([]string, 0, len(keys))
 	for _, k := range keys {
 		v, ok := m[k]
@@ -1060,7 +1077,7 @@ func wordsFor(keys []string, m map[string]string, what string) (string, error) {
 		}
 		out = append(out, v)
 	}
-	return strings.Join(out, ", "), nil
+	return strings.Join(out, sep), nil
 }
 
 // EachItem is how a per-item total names what it counts apart: "for each
@@ -1085,6 +1102,16 @@ func KnownWindow(window string) bool {
 	return ok
 }
 
+// CallsADay is how often a tool may be called in a day, and what happens past it, as a Card's own lines say it: "500 calls a
+// day, then it's refused".
+func CallsADay(n int64, asks bool, w *words.Words) string {
+	then := w.ThenRefused
+	if asks {
+		then = w.ThenAsks
+	}
+	return w.CallCount(n) + " " + w.WindowCount[string(mandate.WindowCalendarDay)] + then
+}
+
 // Name is what the owner reads for an action: its tool's title, else the
 // action in words.
 func Name(action, title string) string {
@@ -1094,22 +1121,15 @@ func Name(action, title string) string {
 	return ToolWords(action)
 }
 
-// visible is a vendor's tool title as a line shows it, as a held call's lines
-// do: no direction mark (U+202A-U+202E, U+2066-U+2069, U+200E, U+200F,
-// U+061C), so a title can't reorder the scope after it on the line, and any
-// other control character a space.
+// visible is a vendor's tool title as a line shows it: one line of what a person sees. A character nobody sees is left out,
+// a direction mark among them, and a control character or any gap is one space.
 func visible(s string) string {
-	var b strings.Builder
-	for _, r := range s {
-		switch {
-		case (r >= 0x202A && r <= 0x202E) || (r >= 0x2066 && r <= 0x2069) || r == 0x200E || r == 0x200F || r == 0x061C:
-		case unicode.IsControl(r):
-			b.WriteByte(' ')
-		default:
-			b.WriteRune(r)
+	return strings.Join(strings.FieldsFunc(strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Cf, r) {
+			return -1
 		}
-	}
-	return b.String()
+		return r
+	}, s), func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }), " ")
 }
 
 var grantPrefix = regexp.MustCompile(`^[a-z0-9]*[0-9][a-z0-9]*_`)

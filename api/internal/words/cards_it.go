@@ -18,6 +18,7 @@ func init() {
 		},
 		PhoneClaimName:    "Ottenere un numero di telefono",
 		Suggested:         func(term string) string { return "Suggerimento di Coach: " + term },
+		Needed:            func(term string) string { return "Serve per quello che hai chiesto: " + term },
 		FromWords:         func(quote, term string) string { return "Le tue parole " + quote + ": " + term },
 		PhoneReleaseName:  "Restituire un numero di telefono",
 		LabelSep:          ": ",
@@ -158,7 +159,7 @@ func init() {
 		PriceUpTo: func(amount, reasons string) string {
 			return "può costare fino a " + amount + " in più di quanto mostrato, per " + reasons + ""
 		},
-		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "cartolerie", "stationery_office_supplies_printing_and_writing_paper": "negozi di forniture per ufficio e carta", "book_stores": "librerie", "electronics_stores": "negozi di elettronica", "grocery_stores_supermarkets": "alimentari e supermercati"},
+		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "cartolerie", "stationary_office_supplies_printing_and_writing_paper": "negozi di forniture per ufficio e carta", "book_stores": "librerie", "electronics_stores": "negozi di elettronica", "grocery_stores_supermarkets": "alimentari e supermercati"},
 		PurchaseOverRefused: "un acquisto oltre un limite viene rifiutato",
 		PriceReasons:        map[string]string{"shipping": "la spedizione", "tax": "le tasse"},
 		PaysOnly:            func(list string) string { return "paga solo in questi modi, in quest'ordine: " + list },

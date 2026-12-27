@@ -70,6 +70,12 @@ type Hold struct {
 	Status    string     `json:"status"`
 	ReviewURL string     `json:"review_url,omitempty"`
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	// Title is what people call the held call's tool ("Refund a payment"),
+	// as its connection gives it, so a receiver never shows the action, its
+	// name in KIFF. Never the name its person signed it by, which can hold
+	// an account's name: this may go through a phone maker's push service.
+	// Absent when KIFF knows none, and the receiver then names no tool.
+	Title string `json:"title,omitempty"`
 	// MoneyOut says whether the held call moves money when approved: true
 	// when its operation's owner-approved profile says moves_money, false
 	// when the profile says it does anything else. Absent when KIFF can't

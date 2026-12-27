@@ -121,9 +121,11 @@ func (h *MandatesHandler) RegisterAgentDraftClaim(mux *http.ServeMux) {
 const maxDraftCards = 20
 
 type agentDraftBody struct {
-	AgentID string            `json:"agent_id"`
-	Label   string            `json:"label"`
-	Cards   []json.RawMessage `json:"cards"`
+	AgentID string `json:"agent_id"`
+	Label   string `json:"label"`
+	// Job is what the taf is for, in one line, quoted to its person and signed with the rest (agentdrafts.CheckJob).
+	Job   string            `json:"job,omitempty"`
+	Cards []json.RawMessage `json:"cards"`
 	// Rules are what the owner agreed, one for each tool, in place of Cards:
 	// KIFF writes the Cards from them (draft_rules.go).
 	Rules []cardrules.Rule `json:"rules,omitempty"`
@@ -577,6 +579,11 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if err := agentdrafts.CheckJob(body.Job); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	r = withJob(r, body.Job)
 	if body.ContractDigest != "" && body.ContractDigest != h.contractDigest(r, tenantID) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "contract_changed",
 			"message": "the account's tools changed since these Cards were worded; read them again"})
@@ -672,6 +679,9 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if len([]rune(label)) > 100 {
 		return nil, http.StatusBadRequest, "label is at most 100 characters"
 	}
+	if err := agentdrafts.CheckJob(body.Job); err != nil {
+		return nil, http.StatusBadRequest, err.Error()
+	}
 	filled, status, msg := h.fillOpenings(r, tenantID, body.Cards, "")
 	if status != 0 {
 		return nil, status, msg
@@ -722,7 +732,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if status != 0 {
 		return nil, status, msg
 	}
-	d := agentdrafts.D{TenantID: tenantID, AgentID: agentID, Label: label, Cards: cards, Connects: body.Connections, HandsTo: handsToFrom(r),
+	d := agentdrafts.D{TenantID: tenantID, AgentID: agentID, Label: label, Job: body.Job, Cards: cards, Connects: body.Connections, HandsTo: handsToFrom(r),
 		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires}
 	if len(drawn) > 0 {
 		d.Lines, _ = json.Marshal(drawn)
@@ -738,7 +748,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
 	}
-	for _, k := range []string{"no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "suggested", "missing", "left_out", "asks_anyway", "on_no_card", "holds", "hands_to"} {
+	for _, k := range []string{"job", "no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "suggested", "missing", "left_out", "asks_anyway", "on_no_card", "holds", "hands_to"} {
 		if x, ok := full[k]; ok {
 			v[k] = x
 		}
@@ -907,6 +917,9 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	if len(lines) > 0 && len(names) > 0 {
 		d.ToolNames, d.Version = names, agentdrafts.VersionNaming(d.Version, names)
 	}
+	if job, _ := r.Context().Value(jobKey{}).(string); job != "" {
+		d.Job, d.Version = job, agentdrafts.VersionForJob(d.Version, job)
+	}
 	if waits {
 		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
 	}
@@ -943,12 +956,22 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 // waitsKey carries a submit's waits_for_start from createDraft to newDraft.
 type waitsKey struct{}
 
+// jobKey carries what a draft says its taf is for from the route that read it to newDraft.
+type jobKey struct{}
+
+func withJob(r *http.Request, job string) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), jobKey{}, job))
+}
+
 func draftView(d agentdrafts.D, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) map[string]any {
 	var cards []json.RawMessage
 	_ = json.Unmarshal(d.Cards, &cards)
 	v := map[string]any{"id": d.ID, "agent_id": d.AgentID, "label": d.Label, "status": d.Status, "version": d.Version,
 		"cards": cards, "created_by": d.CreatedBy, "created_at": d.CreatedAt, "expires_at": d.ExpiresAt, "review_url": "/agent-drafts/" + d.ID,
-		"card_title": cardTitle(d.Label, w)}
+		"card_title": cardTitle(d.Label, d.Job, w)}
+	if d.Job != "" {
+		v["job"] = d.Job // what the taf is for, as its version holds it: the assistant's words, quoted
+	}
 	if len(cards) == 0 && len(d.Retires) == 0 {
 		v["no_tools"] = true // an agent that holds no Card (kiff/agents#91)
 	}
@@ -1076,7 +1099,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	// each Card it retires reads as it is now (kiff/tafs#107).
 	current := map[string]mandate.Mandate{}
 	if d.Revision && (len(d.Revises) > 0 || len(d.Retires) > 0) {
-		if ms, err := h.store.List(r.Context(), tenantID); err == nil {
+		if ms, err := h.accountCards(r.Context(), tenantID); err == nil {
 			for _, m := range ms {
 				if d.RevisesCard(m.ID) || d.RetiresCard(m.ID) {
 					current[m.ID] = m
@@ -1311,7 +1334,7 @@ func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body manda
 		withQuantityOf(jsonObjects(g["per_action_max"]))
 	}
 	if sel == "" {
-		withTitles(jsonObjects(shown["grants"]), titles)
+		withNames(jsonObjects(shown["grants"]), titles)
 		return
 	}
 	units := cardUnits(h.readDomain(r, tenantID, sel, domains).actions, m)
@@ -1319,7 +1342,19 @@ func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body manda
 	for _, g := range jsonObjects(shown["grants"]) {
 		withUnits(jsonObjects(g["per_action_max"]), units, wordsIn(replyLanguage(r)))
 	}
-	withTitles(jsonObjects(shown["grants"]), titles)
+	withNames(jsonObjects(shown["grants"]), titles)
+}
+
+// withNames puts on each grant of a draft's Card what its tool is called: its title, or where it has none, or the titles
+// can't be read, its action in words, as the Card's own lines say it. An app that lists a draft's tools from its grants then
+// has no raw name to show. A Card in force has a title only where its tool has one (withTitles): a step of a run goes
+// unnamed without it.
+func withNames(grants []map[string]any, titles map[string]string) {
+	for _, g := range grants {
+		if a := jsonStr(g["action"]); a != "" {
+			g["title"] = cardwords.Name(a, titles[a])
+		}
+	}
 }
 
 // jsonObjects is a decoded JSON array's objects, which share their maps
@@ -1340,6 +1375,7 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	r = withAccountRead(r)
 	d, err := h.drafts.Get(r.Context(), tenantID, r.PathValue("id"))
 	// An agent's key reads only its own agent's drafts: tafs cloud
 	// finishes a version switch from the draft's status without the
@@ -1393,6 +1429,7 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
+	r = withAccountRead(r)
 	if !mayConfirm(id) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "listing drafts waiting for confirmation needs the rights to confirm them: issue Cards and give keys"})
 		return
@@ -2045,7 +2082,7 @@ func (h *MandatesHandler) redraftDraft(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Drafted again, it's still the draft of the rules its owner agreed.
-	r = withRules(r, keptOf(d))
+	r = withJob(withRules(r, keptOf(d)), d.Job)
 	// A restore drafted again still retires what the version didn't hold.
 	h.submitDraft(w, r, id, tenantID, d.AgentID, d.Label, raw, false, false, retiringOf(d))
 }

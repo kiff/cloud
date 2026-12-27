@@ -276,7 +276,8 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// An act the phone's app doesn't say it draws isn't sent to it: its person would be asked for something they can't see.
-	if act, _ := signedroutes.Of(got.Service, got.Method, got.Path); act.Ask.Drawn != "" && !slices.Contains(phone.Draws, act.Ask.Drawn) {
+	act, _ := signedroutes.Of(got.Service, got.Method, got.Path)
+	if act.Ask.Drawn != "" && !slices.Contains(phone.Draws, act.Ask.Drawn) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable", "go_on": auth.GoOnNotYet,
 			"detail": "the tafs app on the phone doesn't show this one yet: update it, or do it on the phone"})
 		return
@@ -288,6 +289,15 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	if asks.Matches(asks.AnswerHappened, got.Service, got.Method, got.Path) && !asks.AnswerHappenedAskable([]byte(req.Body)) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
 			"detail": "the answer asked of the phone is No alone: {\"answer\":\"no\"}"})
+		return
+	}
+	if asks.Matches(asks.RemoveTaf, got.Service, got.Method, got.Path) && !asks.RemoveTafAskable([]byte(req.Body)) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable", "detail": "a removal's ask carries no body"})
+		return
+	}
+	if asks.Matches(asks.CaseSend, got.Service, got.Method, got.Path) && !asks.CaseSendAskable([]byte(req.Body)) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
+			"detail": "of a case, the phone is asked to send the reply that stands, by its hash, and nothing else: {\"action\":\"send\",\"reply_sha256\":\"<hex>\"}"})
 		return
 	}
 	// Coach's tools batch: only the account's control server's tools, so the
@@ -326,16 +336,24 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	}
 	a := asks.Ask{ID: asks.NewID(), Tenant: id.Tenant, Subject: id.Subject, Computer: id.DeviceID, ComputerName: id.DeviceName,
 		Phone: phone.ID, UnpairedSince: since, Moved: as == moved, Service: got.Service, Method: got.Method, Host: got.Host, Path: got.Path,
-		Body: []byte(req.Body), BodySHA256: asks.BodySHA256([]byte(req.Body)), CreatedAt: now, ExpiresAt: expires}
+		Body: []byte(req.Body), BodySHA256: asks.BodySHA256([]byte(req.Body)), CreatedAt: now, ExpiresAt: expires, Rests: act.Ask.Rests}
 	var wait *asks.WaitError
 	switch err := h.store.Open(r.Context(), a, now); {
 	case errors.Is(err, asks.ErrOpen):
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_open",
 			"detail": "this computer has an ask waiting on its phone: wait for it, or for it to expire"})
 		return
+	case errors.Is(err, asks.ErrOpenElsewhere):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_open",
+			"detail": "another computer has asked a phone for this already: wait for it, or for it to expire"})
+		return
 	case errors.Is(err, asks.ErrStaleCapped):
 		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "asks_stale",
 			"detail": "this computer's asks went stale too often within an hour: what it asked about kept changing. It can ask again an hour after the first of them"})
+		return
+	case errors.As(err, &wait) && wait.Same:
+		writeJSON(w, http.StatusTooManyRequests, map[string]any{"error": "asks_wait", "retry_at": wait.Until,
+			"detail": "your phone declined or didn't answer this: ask for the same again later, or do it there"})
 		return
 	case errors.As(err, &wait):
 		writeJSON(w, http.StatusTooManyRequests, map[string]any{"error": "asks_wait", "retry_at": wait.Until,

@@ -99,7 +99,7 @@ func (h *MandatesHandler) asReadBy(r *http.Request, tenantID string, v map[strin
 		return v
 	}
 	// A line may name what's in force beside what's drafted. Unread, nothing says which of the lines do, so none is answered.
-	inForce, err := h.store.List(r.Context(), tenantID)
+	inForce, err := h.accountCards(r.Context(), tenantID)
 	if err != nil {
 		return map[string]any{"id": v["id"], "agent_id": v["agent_id"], "status": v["status"], "version": v["version"]}
 	}
@@ -183,7 +183,7 @@ func withoutTheirs(v map[string]any, also ...mandate.Mandate) map[string]any {
 	return out
 }
 
-// ofBuying is a line for each marked figure of what a Card buys: the Card has them all on one line.
+// ofBuying is a line for each marked figure and kind of shop of what a Card buys: the Card has them all on one line.
 func (m markedRules) ofBuying(held cardrules.Held, card string, zone *time.Location, w *words.Words) []cardTerm {
 	var out []cardTerm
 	scale, _ := currency.Exponent(held.Buys.Currency)
@@ -210,6 +210,18 @@ func (m markedRules) ofBuying(held cardrules.Held, card string, zone *time.Locat
 			said = w.PerDayBuys(money) + cardwords.DayIn(l.Window, zone, w)
 		}
 		out = append(out, cardTerm{Said: cardwords.Said{Words: mark.said(said, w), Action: held.Tool, Figure: true}, card: card, suggested: mark.suggested})
+	}
+	if m.kinds[strings.ToLower(held.Tool)] {
+		// A kind with no words has refused the Card's own line already.
+		if kinds, err := cardwords.ShopKinds(held.Buys.Categories, w); err == nil && kinds != "" {
+			out = append(out, cardTerm{Said: cardwords.Said{Words: w.Suggested(kinds), Action: held.Tool}, card: card, suggested: true})
+		}
+	}
+	// Each kind of shop its owner named, beside their words for it, in the order of the Card's own line.
+	for _, kind := range held.Buys.Categories {
+		if typed := m.named[strings.ToLower(held.Tool)][kind]; typed != "" {
+			out = append(out, cardTerm{Said: cardwords.Said{Words: w.SaidInWords(typed, w.ShopKinds[kind]), Action: held.Tool}, card: card})
+		}
 	}
 	return out
 }

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"net/http"
 	"slices"
 	"strconv"
@@ -9,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardrules"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -25,6 +27,15 @@ type ruleMark struct {
 	On    string `json:"on,omitempty"`
 	Limit *int   `json:"limit,omitempty"`
 	Words string `json:"words,omitempty"`
+	// Kinds says that the kinds of shop a purchase may be at were the assistant's: a Card that buys names some, so where its owner
+	// said none, the assistant picked them.
+	Kinds bool `json:"kinds,omitempty"`
+	// Kind is one kind of shop its owner named, by its code on the rule, with Words, what they typed for it: a quote says that
+	// they said it, and not which kind they meant, so they read the two side by side before they sign.
+	Kind string `json:"kind,omitempty"`
+	// For is the rule's tool that this one was chosen for: a refund, for the look that finds its payment. Its line says that it's
+	// needed for what its owner asked, and only where that's so by what KIFF knows itself (needed); else it's an idea like any other.
+	For *cardrules.Other `json:"for,omitempty"`
 }
 
 // maxQuote is how much of what somebody typed stands beside a limit.
@@ -35,7 +46,7 @@ const errUnmarked = "this draft doesn't say yet which of its rules were the assi
 
 // marksRefusal is why marks can't be said of rules, or "".
 func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
-	seen := map[string]bool{}
+	seen, named := map[string]bool{}, map[string]int{}
 	for _, m := range marks {
 		i := slices.IndexFunc(rules, func(r cardrules.Rule) bool { return r.Tool == m.Tool && r.On == m.On })
 		if i < 0 {
@@ -48,12 +59,67 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 			}
 			key += "\x00" + strconv.Itoa(*m.Limit)
 		}
+		if m.Kinds {
+			if rules[i].Purchase == nil || m.Limit != nil || m.Words != "" {
+				return "kinds is of a rule that buys, and goes with no limit or words"
+			}
+			key += "\x00kinds"
+		}
+		if m.Kind != "" {
+			if p := rules[i].Purchase; p == nil || !slices.Contains(p.Categories, m.Kind) || m.Limit != nil || m.Kinds || m.Words == "" {
+				return "kind is a kind of shop on the rule of a purchase, and goes with the words its owner named it in, and with no limit or kinds"
+			}
+			key += "\x00" + m.Kind
+		}
+		if m.For != nil {
+			if m.Limit != nil || m.Words != "" || m.Kinds || m.Kind != "" {
+				return "for is of a tool, and goes with no limit, words or kinds of shop"
+			}
+			if m.For.Tool == m.Tool && m.For.On == m.On || !slices.ContainsFunc(rules, func(r cardrules.Rule) bool { return r.Tool == m.For.Tool && r.On == m.For.On }) {
+				return strconv.Quote(m.Tool) + " is said to be for " + strconv.Quote(m.For.Tool) + ", and no other rule is for that"
+			}
+		}
 		if seen[key] {
 			return "suggested names " + strconv.Quote(m.Tool) + " twice for the same thing"
 		}
 		seen[key] = true
-		if m.Words != "" && (m.Limit == nil || utf8.RuneCountInString(m.Words) > maxQuote || words.Of(words.EN).SaidInWords(m.Words, "x") == "") {
-			return "words go with a limit, at most " + strconv.Itoa(maxQuote) + " characters of what its owner typed"
+		if m.Kind != "" {
+			named[m.Tool+"\x00"+m.On]++
+		}
+		if m.Words != "" && (m.Limit == nil && m.Kind == "" || utf8.RuneCountInString(m.Words) > maxQuote || words.Of(words.EN).SaidInWords(m.Words, "x") == "") {
+			return "words go with a limit or a kind of shop, at most " + strconv.Itoa(maxQuote) + " characters of what its owner typed"
+		}
+	}
+	// One left without its owner's words would read as theirs beside the others.
+	for _, r := range rules {
+		key := r.Tool + "\x00" + r.On
+		if n := named[key]; n > 0 && (n != len(r.Purchase.Categories) || seen[key+"\x00kinds"]) {
+			return "either each kind of shop on the rule for " + strconv.Quote(r.Tool) + " goes with the words its owner named it in, or kinds says that they were the assistant's"
+		}
+	}
+	return ""
+}
+
+// errOpenedByAnother: a look at somebody else's record that the assistant would open.
+const errOpenedByAnother = "opened_by_its_owner"
+
+// lookSuggested is why marks can't be said of these rules' looks, or "": one at somebody else's pay, ids, bank or health runs
+// where its owner opened it, and never as the assistant's idea. It may say why it's needed, and lets it ask till then.
+func lookSuggested(marks []ruleMark, rules []cardrules.Rule, actions []cardrules.Action, classes map[string]tooloutcome.ToolClass) string {
+	for _, m := range marks {
+		if m.Limit != nil || m.Kinds || m.Kind != "" {
+			continue
+		}
+		for _, r := range rules {
+			for _, a := range actions {
+				if r.Tool != m.Tool || r.On != m.On || a.Tool != r.Tool || r.On != "" && a.On != r.On {
+					continue
+				}
+				if tc, _ := toolClassOf(classes, a.Action); cardrules.OpensLook(r, tc) != "" {
+					return strconv.Quote(m.Tool) + " reads somebody else's record (" + strings.ReplaceAll(tc.About(), " ", ", ") +
+						"), so it isn't an idea of the assistant's that it runs: its rule asks before each call, until its owner says that it may go by itself"
+				}
+			}
 		}
 	}
 	return ""
@@ -107,6 +173,17 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 	_ = json.Unmarshal(d.Rules, &rules)
 	if why := marksRefusal(*body.Suggested, rules); why != "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": why})
+		return
+	}
+	var ruled []cardrules.Action
+	_ = json.Unmarshal(d.RuleActions, &ruled)
+	classes, read := h.toolClassesRead(r, tenantID)
+	if !read {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "tools_unread", "message": "KIFF couldn't read what these tools do; try again"})
+		return
+	}
+	if why := lookSuggested(*body.Suggested, rules, ruled, classes); why != "" {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": errOpenedByAnother, "message": why})
 		return
 	}
 	cards, why := deliveredTo(d.Cards, body.DeliverTo)
@@ -178,8 +255,14 @@ func (h *MandatesHandler) marksUnheld(r *http.Request, tenantID string, d agentd
 				})
 			})
 		}
-		ok := len(of.tools)+len(of.limits) > 0
+		ok := len(of.tools)+len(of.limits)+len(of.kinds)+len(of.named) > 0
 		for action := range of.tools {
+			ok = ok && shown(action, nil)
+		}
+		for action := range of.kinds {
+			ok = ok && shown(action, nil)
+		}
+		for action := range of.named {
 			ok = ok && shown(action, nil)
 		}
 		for action, limits := range of.limits {
@@ -208,7 +291,10 @@ func sameFigure(a, b cardrules.Limit) bool {
 // markedRules is what a draft's marks say of the account's own tools: the tools that were the assistant's idea, and the limits
 // that were, or that their owner said in words.
 type markedRules struct {
-	tools  map[string]bool // by action, lowercase
+	tools  map[string]bool              // by action, lowercase
+	needs  map[string][]string          // of those, by action, the tools its owner asked for that it was chosen for
+	kinds  map[string]bool              // the tools that buy, by action, whose kinds of shop were its idea
+	named  map[string]map[string]string // the tools that buy, by action, with what its owner typed for each kind of shop, by its code
 	limits map[string][]markedLimit
 }
 
@@ -262,7 +348,7 @@ func (m figureMark) said(line string, w *words.Words) string {
 
 // marksOf reads d's marks through the tools each of its rules is for.
 func marksOf(d agentdrafts.D) markedRules {
-	out := markedRules{tools: map[string]bool{}, limits: map[string][]markedLimit{}}
+	out := markedRules{tools: map[string]bool{}, needs: map[string][]string{}, kinds: map[string]bool{}, named: map[string]map[string]string{}, limits: map[string][]markedLimit{}}
 	var marks []ruleMark
 	var rules []cardrules.Rule
 	var actions []cardrules.Action
@@ -275,8 +361,24 @@ func marksOf(d agentdrafts.D) markedRules {
 				continue
 			}
 			action := strings.ToLower(a.Action)
+			if m.Kinds {
+				out.kinds[action] = true
+				continue
+			}
+			if m.Kind != "" {
+				if out.named[action] == nil {
+					out.named[action] = map[string]string{}
+				}
+				out.named[action][m.Kind] = m.Words
+				continue
+			}
 			if m.Limit == nil {
 				out.tools[action] = true
+				for _, b := range actions {
+					if m.For != nil && b.Tool == m.For.Tool && (m.For.On == "" || b.On == m.For.On) {
+						out.needs[action] = append(out.needs[action], strings.ToLower(b.Action))
+					}
+				}
 				continue
 			}
 			for _, r := range rules {
@@ -297,6 +399,14 @@ func marksOf(d agentdrafts.D) markedRules {
 		}
 	}
 	return out
+}
+
+// needed is whether what its owner asked for needs action's tool: it only looks, by the lines KIFF drew of it, and each tool it
+// was chosen for is on this card (granted) and is no idea of the assistant's. Nothing here is taken on the assistant's word but
+// which tool it's for, and what KIFF can't say of a tool isn't so.
+func (m markedRules) needed(action string, granted map[string]bool, lines []cardlines.Line) bool {
+	return len(m.needs[action]) > 0 && cardlines.OnlyLooked(lines, action) &&
+		!slices.ContainsFunc(m.needs[action], func(a string) bool { return !granted[a] || m.tools[a] })
 }
 
 // of is what's said of l, a figure read from a Card that counts tools: of that figure over those tools, and of no other.
@@ -326,7 +436,7 @@ func markHeld(held []heldTool, marks markedRules) {
 // are from the owner's own words: a marked figure's line says so, on its Card too, and a marked tool with no figure marked of its own has a line that does.
 func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate, d agentdrafts.D, w *words.Words) []cardTerm {
 	marks := marksOf(d)
-	if len(marks.tools) == 0 && len(marks.limits) == 0 {
+	if len(marks.tools)+len(marks.limits)+len(marks.kinds)+len(marks.named) == 0 {
 		return terms
 	}
 	for _, m := range cards {
@@ -381,13 +491,25 @@ func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate
 			}
 		}
 	}
-	said := map[string]bool{}
+	granted, said := map[string]bool{}, map[string]bool{}
+	for _, c := range shown {
+		for _, g := range jsonObjects(c["grants"]) {
+			granted[strings.ToLower(jsonStr(g["action"]))] = true
+		}
+	}
+	var lines []cardlines.Line
+	_ = json.Unmarshal(d.Lines, &lines)
 	for _, c := range shown {
 		for _, g := range jsonObjects(c["grants"]) {
 			action := jsonStr(g["action"])
 			if key := strings.ToLower(action); marks.tools[key] && !said[key] {
 				said[key] = true
-				terms = append(terms, cardTerm{Said: cardwords.Said{Words: w.Suggested(cardwords.Name(action, jsonStr(g["title"]))), Action: action}, card: jsonStr(c["id"]), suggested: true})
+				name, needed := cardwords.Name(action, jsonStr(g["title"])), marks.needed(key, granted, lines)
+				line := w.Suggested(name)
+				if needed {
+					line = w.Needed(name)
+				}
+				terms = append(terms, cardTerm{Said: cardwords.Said{Words: line, Action: action}, card: jsonStr(c["id"]), suggested: !needed})
 			}
 		}
 	}

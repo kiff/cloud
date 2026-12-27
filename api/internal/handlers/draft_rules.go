@@ -306,6 +306,9 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 		if why := marksRefusal(*body.Suggested, body.Rules); why != "" {
 			return r, nil, nil, refuseRules(http.StatusBadRequest, "suggested_unread", why)
 		}
+		if why := lookSuggested(*body.Suggested, body.Rules, body.Actions, classes); why != "" {
+			return r, nil, nil, refuseRules(http.StatusUnprocessableEntity, errOpenedByAnother, why)
+		}
 		kept.suggested, _ = json.Marshal(*body.Suggested)
 	}
 	var cards []json.RawMessage

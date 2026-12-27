@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -112,6 +113,30 @@ func TestDispatcherHoldPayloads(t *testing.T) {
 	defer sink.mu.Unlock()
 	if len(sink.sent) != 1 || sink.sent[0].ID != "t-phone" || !strings.Contains(string(sink.bodies[0]), `"type":"kiff.hold.answered"`) {
 		t.Fatalf("hold_answered went to %+v: %s", sink.sent, sink.bodies)
+	}
+}
+
+// testdata/held-alert.json is a held call's alert as KIFF sends it, byte for
+// byte: a receiver's own tests read a copy of it, so both hold the same one.
+func TestAHeldCallsAlertIsTheOneReceiversRead(t *testing.T) {
+	t.Parallel()
+	want, err := os.ReadFile("testdata/held-alert.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	store := alert.NewMemoryStore()
+	_ = store.CreateTarget(ctx(), alert.Target{ID: "t-phone", TenantID: "T", URL: "https://h/phone", Outcomes: []string{"owner_required"}, Enabled: true})
+	sink := newCaptureSink(2)
+	expires := time.Date(2026, 10, 14, 12, 10, 0, 0, time.UTC)
+	no, yes := false, true
+	alert.NewDispatcher(store, sink, alert.WithBaseURL("https://app.kiff.dev")).Notify(alert.Event{TenantID: "T", Action: "outlook_create_draft_ab12",
+		EntityID: "m1", EntityType: "message", Outcome: "owner_required", DecidedAt: expires.Add(-10 * time.Minute), EventID: "evt_1",
+		Hold: &alert.Hold{ID: "ce_1", Status: "held", ReviewURL: "/needs-you/ce_1", ExpiresAt: &expires, Title: "Draft an email", MoneyOut: &no, CanWait: &yes}})
+	sink.waitFor(t, 1)
+	sink.mu.Lock()
+	defer sink.mu.Unlock()
+	if got := string(sink.bodies[0]) + "\n"; got != string(want) {
+		t.Errorf("KIFF sends\n%s\nand the file says\n%s", got, want)
 	}
 }
 

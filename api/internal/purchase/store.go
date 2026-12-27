@@ -13,6 +13,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/pgschema"
+
+	"github.com/kiff/cloud/contract"
 )
 
 //go:embed sql/purchase.sql
@@ -163,7 +165,9 @@ type Row struct {
 	IssuedCard   string
 	// AsksAgain says it waits because its taf bought the same in this run already.
 	AsksAgain bool
-	roomDay   time.Time
+	// Refused is the code the connection server refused its pay for before anything left (PayRefused), or "".
+	Refused string
+	roomDay time.Time
 }
 
 // Open records a case's version as held, waiting for its decision. A
@@ -581,14 +585,22 @@ func (s *Store) Expire(ctx context.Context) (int, error) {
 // connection server takes no pay of a case without it.
 const payPermit = `EXISTS (SELECT 1 FROM cloud_meta.permit_bindings b WHERE b.tenant_id = c.tenant_id AND b.op = c.lease_holder || ':pay' AND b.minted_at IS NOT NULL)`
 
+// mayHaveBeenPaid is that money may have moved on the case c: anything of the bank's stands on it, or its pay had its permit
+// and the connection server hasn't said that it refused it with nothing sent (PayRefused).
+const mayHaveBeenPaid = `(c.authorized > 0
+	OR EXISTS (SELECT 1 FROM purchase.authorizations a WHERE a.tenant_id = c.tenant_id AND a.case_id = c.case_id AND a.version = c.version)
+	OR EXISTS (SELECT 1 FROM purchase.card_events e WHERE e.tenant_id = c.tenant_id AND e.case_id = c.case_id AND e.version = c.version)
+	OR (c.pay_refused = '' AND ` + payPermit + `))`
+
 // unsentAfter is how long past its lease a case whose pay's permit was never
 // minted is ended: a request that found the case in time has minted by then.
 const unsentAfter = 2 * time.Minute
 
-// EndUnsent ends, as not bought, each execution past its lease whose pay's
-// permit KIFF never minted: it stopped before (no card, no record of it, a
-// halt), so nothing can have been paid, by KIFF's own record and nobody's
-// word. Its room is given back, its owner isn't asked whether it happened,
+// EndUnsent ends, as not bought, each execution past its lease that can't
+// have been paid (mayHaveBeenPaid): one whose pay's permit KIFF never minted,
+// since it stopped before (no card, no record of it, a halt), and one whose
+// pay the connection server refused with nothing sent (PayRefused), where
+// KIFF's own record has nothing of the bank's. Its room is given back, its owner isn't asked whether it happened,
 // and the same things can be bought. It answers how many it ended.
 //
 // It never ends one whose pay leaves meanwhile, whatever the timing: each case
@@ -600,7 +612,7 @@ func (s *Store) EndUnsent(ctx context.Context) (int, error) {
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
 		var err error
 		n, err = endAll(ctx, tx, StateNotBought, now, `SELECT c.tenant_id, c.case_id, c.version FROM purchase.cases c
-			WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND c.authorized = 0 AND NOT `+payPermit+` FOR UPDATE OF c SKIP LOCKED`, now.Add(-unsentAfter), payPermit)
+			WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND NOT `+mayHaveBeenPaid+` FOR UPDATE OF c SKIP LOCKED`, now.Add(-unsentAfter), "(c.pay_assignment <> '' OR "+mayHaveBeenPaid+")")
 		return err
 	})
 	return n, err
@@ -658,7 +670,12 @@ func endAll(ctx context.Context, tx pgx.Tx, state string, now time.Time, query s
 			if err := release(ctx, tx, k.tenant, r.Case.Card.ID, r.Case.Currency, dayOf(r), r.Reserved); err != nil {
 				return err
 			}
-			if err := setState(ctx, tx, r, state, r.Outcome, EndedNotUsedInTime, now); err != nil {
+			ended, outcome := EndedNotUsedInTime, r.Outcome
+			if r.Refused != "" && state == StateNotBought {
+				outcome = OutcomeNotOrdered
+				ended, _ = contract.PayRefused{V: contract.PayRefusedLabel, Code: r.Refused}.NothingLeft()
+			}
+			if err := setState(ctx, tx, r, state, outcome, ended, now); err != nil {
 				return err
 			}
 			n++
@@ -673,16 +690,35 @@ func endAll(ctx context.Context, tx pgx.Tx, state string, now time.Time, query s
 // whether an order exists. A pay already submitted isn't its holder's to
 // finish but the reconciler's, which settles it on a pull or, past its
 // wait, asks the owner (restarts included: KIFF's own pass needs no pull),
-// so the sweep leaves it executing past its lease. One whose pay's permit
-// was never minted can't have been paid: EndUnsent's. It answers how many it
-// moved.
+// so the sweep leaves it executing past its lease. One that can't have been
+// paid (mayHaveBeenPaid) is EndUnsent's. It answers how many it moved.
 func (s *Store) SweepLeases(ctx context.Context) (int, error) {
 	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases c SET state = 'unknown', outcome = 'unknown', updated_at = $1
-		WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND (c.authorized > 0 OR `+payPermit+`)`, s.now())
+		WHERE c.state = 'executing' AND c.lease_until <= $1 AND c.pay_assignment = '' AND `+mayHaveBeenPaid, s.now())
 	if err != nil {
 		return 0, err
 	}
 	return int(tag.RowsAffected()), nil
+}
+
+// PayRefused keeps, with the case it's of, the code of the connection server's signed word that it refused the case's pay with
+// nothing sent. Nothing ends by it yet: from now on no charge on its card is approved (Check), and at its lease's end the case
+// is over with nothing bought, unless the bank says otherwise (EndUnsent). ErrNotExecuting for one that isn't this holder's
+// execution, or whose pay was handed over.
+func (s *Store) PayRefused(ctx context.Context, tenant, caseID string, version int, holder, digest, code string) error {
+	if holder == "" || digest == "" || code == "" {
+		return ErrNotExecuting
+	}
+	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET pay_refused = $6, updated_at = $7
+		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'executing' AND lease_holder = $4 AND digest = $5 AND pay_assignment = '' AND pay_refused IN ('', $6)`,
+		tenant, caseID, version, holder, digest, code, s.now())
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return ErrNotExecuting
+	}
+	return nil
 }
 
 // AttachCard records the single-use card issued for an approved case: the
@@ -733,13 +769,13 @@ func (s *Store) Get(ctx context.Context, tenant, caseID string, version int) (Ro
 	return scanRow(s.Pool.QueryRow(ctx, `SELECT `+rowCols+` FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`, tenant, caseID, version))
 }
 
-const rowCols = `body, digest, state, ended, reserved, valid_until, approved_once, authorized, lease_holder, outcome, issued_card, room_day, asks_again`
+const rowCols = `body, digest, state, ended, reserved, valid_until, approved_once, authorized, lease_holder, outcome, issued_card, room_day, asks_again, pay_refused`
 
 func scanRow(row pgx.Row) (Row, error) {
 	var r Row
 	var body []byte
 	var until, day *time.Time
-	err := row.Scan(&body, &r.Digest, &r.State, &r.Ended, &r.Reserved, &until, &r.ApprovedOnce, &r.Authorized, &r.LeaseHolder, &r.Outcome, &r.IssuedCard, &day, &r.AsksAgain)
+	err := row.Scan(&body, &r.Digest, &r.State, &r.Ended, &r.Reserved, &until, &r.ApprovedOnce, &r.Authorized, &r.LeaseHolder, &r.Outcome, &r.IssuedCard, &day, &r.AsksAgain, &r.Refused)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Row{}, ErrNoCase
 	}

@@ -173,7 +173,7 @@ func (h *ProposalsHandler) mandateRefusal(
 	}
 	if d.Outcome == mandate.OutcomeApprovedNoRoom {
 		reasons := []string{"mandate_approved_no_room"}
-		h.recordOutcome(ctx, id, prop, outcomeApprovedNoRoom, reasons)
+		h.recordOutcome(withNoRoom(ctx, d.Breaches), id, prop, outcomeApprovedNoRoom, reasons)
 		return proposalResponse{
 			ProposalID: prop.ID, Outcome: string(outcomeApprovedNoRoom), Reasons: reasons,
 			Message: d.Reason + "; nothing was authorized or sent; retry this same operation only after room returns",

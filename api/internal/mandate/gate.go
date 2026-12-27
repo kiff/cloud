@@ -1,6 +1,7 @@
 package mandate
 
 import (
+	"github.com/kiff/cloud/contract"
 	"slices"
 	"strings"
 	"time"
@@ -114,6 +115,16 @@ func (g Grant) OpensEveryCall(class string) bool {
 		}
 	}
 	return false
+}
+
+// OpensLook says whether g opens a look at somebody else's record that is about this and no more (contract.ClassArgAbout).
+func (g Grant) OpensLook(about string) bool {
+	return slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.look() && o.Value == about })
+}
+
+// look says whether o opens a look at somebody else's record.
+func (o Opening) look() bool {
+	return o.Class == ClassIrreversible && o.Argument == contract.ClassArgAbout
 }
 
 // OpensWithin says whether g opens money under the words that a money call

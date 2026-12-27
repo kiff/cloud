@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardrules"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -125,7 +126,45 @@ func TestUpToAFigureByItselfIsSignedOnlyWhereItsPaid(t *testing.T) {
 	if _, own := draft(map[string]any{"tool": "buy", "limit": 0}); !strings.Contains(own, "Coach's suggestion: Buys up to €30 a purchase without asking you") {
 		t.Errorf("the figure it buys alone up to, where it was Coach's idea: %s", own)
 	}
+	// The kinds of shop a Card must name, picked by Coach, are said as its suggestion, and nothing else is.
+	const kinds = "Coach's suggestion: only these kinds of shop: stationery shops"
+	if d, own := draft(map[string]any{"tool": "buy", "kinds": true}); !strings.Contains(own, kinds) || strings.Count(own, "Coach's suggestion") != strings.Count(own, kinds) {
+		t.Errorf("the kinds of shop, where they were Coach's idea: %s", own)
+	} else if mustJSON(t, jsonObjects(d["holds"])[0]["suggested"]) != "null" {
+		t.Errorf("the pay itself is held as Coach's idea: %s", mustJSON(t, d["holds"]))
+	}
+	// One that its owner named stands beside what they typed for it, and as no idea of Coach's.
+	const stationery = "stationery_stores_office_and_school_supply_stores"
+	if _, own := draft(map[string]any{"tool": "buy", "kind": stationery, "words": "from paper shops only"}); !strings.Contains(own, `Your words \"from paper shops only\": stationery shops`) || strings.Contains(own, "Coach's suggestion") {
+		t.Errorf("the kind of shop its owner named: %s", own)
+	}
 	d, drawn := draft(map[string]any{"tool": "buy", "limit": 1})
+	if strings.Contains(drawn, "Coach's suggestion: only these kinds") {
+		t.Errorf("kinds of shop its owner named read as Coach's: %s", drawn)
+	}
+	rules := []cardrules.Rule{{Tool: "buy", Purchase: &cardrules.Purchase{Currency: "EUR", Categories: []string{stationery}}, Limits: []cardrules.Limit{{}}}, {Tool: "look"}}
+	first := 0
+	for _, bad := range []ruleMark{{Tool: "buy", Kinds: true, Limit: &first}, {Tool: "buy", Kinds: true, Words: "pens"}, {Tool: "look", Kinds: true},
+		{Tool: "buy", Kind: stationery}, {Tool: "buy", Kind: "book_stores", Words: "bookshops"}, {Tool: "look", Kind: stationery, Words: "pens"},
+		{Tool: "buy", Kind: stationery, Words: "pens", Limit: &first}, {Tool: "buy", Kind: stationery, Words: "pens", Kinds: true}, {Tool: "buy", Kind: stationery, Words: strings.Repeat("a", 121)}} {
+		if marksRefusal([]ruleMark{bad}, rules) == "" {
+			t.Errorf("taken: %+v", bad)
+		}
+	}
+	two := []cardrules.Rule{{Tool: "buy", Purchase: &cardrules.Purchase{Currency: "EUR", Categories: []string{stationery, "book_stores"}}}}
+	theirs := []ruleMark{{Tool: "buy", Kind: stationery, Words: "paper shops"}, {Tool: "buy", Kind: "book_stores", Words: "bookshops"}}
+	if why := marksRefusal(theirs, two); why != "" {
+		t.Errorf("two kinds of shop, each with its owner's words: %s", why)
+	}
+	for _, bad := range [][]ruleMark{theirs[:1], {theirs[0], theirs[0]}, append([]ruleMark{{Tool: "buy", Kinds: true}}, theirs...)} {
+		if marksRefusal(bad, two) == "" {
+			t.Errorf("taken: %+v", bad)
+		}
+	}
+	if why := marksRefusal([]ruleMark{{Tool: "buy", Kinds: true}, {Tool: "buy"}, {Tool: "buy", Limit: &first}}, rules); why != "" {
+		t.Errorf("a purchase's tool, a figure of it and its kinds of shop, each marked: %s", why)
+	}
+
 	for _, want := range []string{"Buys up to €30 a purchase without asking you", "up to €200 in any 30 days", "past any of these limits, asks you each time", "Coach's suggestion: up to €200 in any 30 days"} {
 		if !strings.Contains(drawn, want) {
 			t.Errorf("%q isn't on the lines they sign: %s", want, drawn)

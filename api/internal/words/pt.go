@@ -4,6 +4,7 @@ import "fmt"
 
 // Portuguese (você), European, in the glossary's terms.
 var pt = Words{
+	lang:         PT,
 	DecimalComma: true,
 
 	WindowNextApproval:     "A sua impressão digital ou rosto na próxima aprovação",

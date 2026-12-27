@@ -662,7 +662,7 @@ func grantOf(f From, r Rule, asks bool) contract.CardGrant {
 func sharedOf(r Rule, tc tooloutcome.ToolClass) string {
 	switch {
 	case r.EachCall == Asks, tc.Unknown, tc.HandsOutEvery && mandate.GatedClass(tc.Class), tc.Class == mandate.ClassMoney && !bounded(r, tc),
-		(tc.Class == mandate.ClassIrreversible || tc.Class == mandate.ClassDelete) && !counted(r):
+		(tc.Class == mandate.ClassIrreversible || tc.Class == mandate.ClassDelete) && !counted(r) && tc.About() == "":
 		return Asks
 	case len(r.holding()) > 0:
 		return ""
@@ -721,6 +721,15 @@ type AsksAnyway struct {
 // where no figure lets it run. One that counts other tools too may hold them, and stays.
 func (a AsksAnyway) needless(l Limit) bool {
 	return l.Past == PastAsks && (l.Window == Each || len(a.Needs) == 0 && len(l.With) == 0)
+}
+
+// OpensLook is what the look at somebody else's record that r lets run is about, or "" (contract.AboutValue). Its owner opens
+// it: it's no idea of whoever drafts.
+func OpensLook(r Rule, tc tooloutcome.ToolClass) string {
+	if r.EachCall != Runs {
+		return ""
+	}
+	return tc.About()
 }
 
 // asksAnyway is r as one of them, or nil.
@@ -805,6 +814,12 @@ func counted(r Rule) bool {
 func opensFor(tc tooloutcome.ToolClass, asks bool) []contract.CardOpening {
 	if !mandate.GatedClass(tc.Class) {
 		return nil
+	}
+	if about := tc.About(); about != "" {
+		if asks {
+			return nil // unopened, it asks
+		}
+		return []contract.CardOpening{{Class: tc.Class, Argument: contract.ClassArgAbout, Value: about}}
 	}
 	within := tc.Class == mandate.ClassMoney && !asks
 	if asks || tc.Unknown || len(tc.Opens) == 0 && !tc.Conditioned {

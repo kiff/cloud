@@ -4,6 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
+	"maps"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -109,6 +112,37 @@ func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, ca
 		return []string{ReasonUnitMismatch}, unitMismatch(unit, t.AmountUnit), strings.ToUpper(unit)
 	}
 	return nil, "", ""
+}
+
+// withCurrency holds a call to its Card's currency before each decision on it, its first and every one after a hold, and tells
+// KIFF that currency in params where the call's is known (knowsCurrency). A yes is to the call as it was held: sent again with no
+// currency said, KIFF would take it for a payment nobody can bound, and ask what its owner was never shown.
+//
+// ended says the call goes no further now. One in another currency is never decided on the Card: KIFF records it as blocked, for
+// the owner's record, and it's refused here whatever KIFF answers. Where the currency can't be read, a new call is refused too,
+// and a held one stays held, with its owner's answer.
+func (a *agent) withCurrency(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, from []invocation.State) (out json.RawMessage, ended bool, err error) {
+	reasons, msg, unit := a.checkUnit(ctx, t, params, in.Arguments)
+	if len(reasons) == 0 {
+		if a.knowsCurrency(t, in.Arguments) {
+			params[AmountCurrencyParam] = t.AmountUnit
+		}
+		return nil, false, nil
+	}
+	if in.State == invocation.StateHeld && slices.Contains(reasons, ReasonUnitUnverified) {
+		c := callOf(in)
+		c.Reasons, c.RetryAfterS = reasons, retryKIFFDown
+		return kiffResult(fmt.Sprintf("KIFF couldn't check this call's currency just now, so it still waits. Nothing was sent, and the "+
+			"owner's answer, if there is one, is kept. Retry the same call in about %d seconds.", retryKIFFDown), c), true, nil
+	}
+	blocked := maps.Clone(params)
+	blocked[UnitParam] = unit
+	if _, err := a.g.API.Decide(ctx, a.key, a.proposal(ctx, t, in, blocked, forwardArgs(t, in))); err != nil && a.g.Logger != nil {
+		a.g.Logger.WarnContext(ctx, "gateway: a call refused for its unit was not recorded by KIFF",
+			slog.String("invocation", in.Key), slog.String("err", err.Error()))
+	}
+	out, err = a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: reasons}, nil)
+	return out, true, err
 }
 
 func unitMismatch(unit, card string) string {

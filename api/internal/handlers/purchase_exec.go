@@ -43,6 +43,8 @@ type PurchaseExecStore interface {
 	KeepMinted(ctx context.Context, tenant, op, token string, expires time.Time) error
 	Minted(ctx context.Context, tenant, op string) (string, error)
 	Submission(ctx context.Context, tenant, caseID string, version int, holder, assignment string) (purchase.Submission, error)
+	// PayRefused keeps why the connection server refused the case's pay with nothing sent.
+	PayRefused(ctx context.Context, tenant, caseID string, version int, holder, digest, code string) error
 }
 
 // PurchaseSettler judges a pulled pay (purchase.Reconciler).
@@ -77,6 +79,8 @@ type PurchaseExec struct {
 	// was (purchase.CardStands). Nil itself: only what the owner approved is
 	// executed.
 	ByCard func(context.Context, purchase.Row) error
+	// Verify is whether sig is the connection server's signature over block under label. Nil: its published key's.
+	Verify func(label string, block json.RawMessage, sig string) bool
 }
 
 // authority is on whose word a case is paid: the hold its owner approved,
@@ -110,6 +114,7 @@ func (h *PurchaseExec) Register(authed *http.ServeMux) {
 	authed.HandleFunc("POST /v1/purchases/{case_id}/pay", h.pay)
 	authed.HandleFunc("POST /v1/purchases/{case_id}/submitted", h.submitted)
 	authed.HandleFunc("POST /v1/purchases/{case_id}/pulled", h.pulled)
+	authed.HandleFunc("POST /v1/purchases/{case_id}/refused", h.refused)
 	authed.HandleFunc("GET /v1/purchases/submitted", h.submissions)
 }
 
@@ -131,6 +136,8 @@ type execBody struct {
 	OrderRef   string `json:"order_ref,omitempty"`
 	// Ended is the step a not_ordered pay ended at (contract.PayEndedStep).
 	Ended string `json:"ended,omitempty"`
+	// Refusal is the connection server's signed word on a pay it refused, {block, sig} (contract.PayRefused).
+	Refusal json.RawMessage `json:"refusal,omitempty"`
 }
 
 // begin reads the caller (a runtime's key on the account) and the body, and
@@ -424,6 +431,55 @@ func (h *PurchaseExec) submitted(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// refused keeps the connection server's word that it refused the case's pay with nothing sent. The word is its signature's:
+// whoever brings it, a taf's own key included, can say nothing that the connection server didn't.
+func (h *PurchaseExec) refused(w http.ResponseWriter, r *http.Request) {
+	tenant, caseID, b, ok := h.begin(w, r)
+	if !ok {
+		return
+	}
+	verify := h.Verify
+	if verify == nil {
+		verify = verifyPlanqueCheckout
+	}
+	said, why := payRefusedOf(b.Refusal, verify)
+	if why == "" {
+		if _, nothing := said.NothingLeft(); !nothing {
+			why = "it doesn't say that nothing left"
+		} else if said.Tenant != tenant || said.Case != caseID || said.Version != b.Version || said.Holder != b.Holder {
+			why = "it's another pay's"
+		}
+	}
+	if why != "" {
+		h.refuse(r, caseID, why, http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": why})
+		return
+	}
+	switch err := h.Store.PayRefused(r.Context(), tenant, caseID, b.Version, b.Holder, said.Digest, said.Code); {
+	case errors.Is(err, purchase.ErrNotExecuting):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "a pay is refused by its holder's own case, while it executes and before it's handed over"})
+	case err != nil:
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the refusal couldn't be kept"})
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+// payRefusedOf reads a signed refusal, {block, sig}: the signature first, under its own label, then its fields, each once.
+func payRefusedOf(raw json.RawMessage, verify func(string, json.RawMessage, string) bool) (contract.PayRefused, string) {
+	var s signedBrowserBlock
+	var said contract.PayRefused
+	switch {
+	case len(raw) == 0 || len(raw) > maxBrowserBlock || !plainKeys(raw) || strictDecode(raw, &s) != nil || len(s.Block) == 0 || s.Sig == "":
+		return said, "a refusal travels as {block, sig}"
+	case !verify(contract.PayRefusedLabel, s.Block, s.Sig):
+		return said, "the refusal isn't signed by the connection server"
+	case !plainKeys(s.Block) || strictDecode(s.Block, &said) != nil:
+		return contract.PayRefused{}, "the refusal doesn't read"
+	}
+	return said, ""
 }
 
 // pulled takes what the gateway pulled from planque for a submission and

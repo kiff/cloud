@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -36,6 +37,7 @@ func TestAJobsYesGivesCoachItsTools(t *testing.T) {
 	type offer struct {
 		Digest string           `json:"digest"`
 		Line   string           `json:"line"`
+		Each   string           `json:"each"`
 		Ahead  []map[string]any `json:"goes_ahead"`
 		Asks   []map[string]any `json:"asks_first"`
 	}
@@ -52,11 +54,21 @@ func TestAJobsYesGivesCoachItsTools(t *testing.T) {
 	}
 	id, version := draft("rae")
 	c := offered(admin(), id, "?coach=1")
-	if c == nil || c.Digest != contract.CoachDigest(contract.CoachWithJob()) || !strings.HasPrefix(c.Line, "Coach can see your tafs") || len(c.Ahead) != 7 || len(c.Asks) != 6 {
+	if c == nil || c.Digest != contract.CoachDigest(contract.CoachWithJob()) || !strings.HasPrefix(c.Line, "Coach can see your tafs") || c.Each != "Each tool and its limits" || len(c.Ahead) != 7 || len(c.Asks) != 6 {
 		t.Fatalf("offered %+v", c)
 	}
 	if c.Ahead[0]["name"] != "See your tafs" || c.Ahead[0]["a_day"] != 500.0 || c.Asks[0]["a_day"] != nil {
 		t.Errorf("drawn as %v and %v", c.Ahead[0], c.Asks[0])
+	}
+	// How often a day and what's past it, in words, as a Card's own line says them: an app words neither.
+	for _, row := range c.Ahead {
+		past := map[any]string{"asks": ", then it asks you", "refused": ", then calls are refused"}[row["past"]]
+		if want := fmt.Sprintf("%v calls a day%s", row["a_day"], past); past == "" || row["limit"] != want {
+			t.Errorf("%v says %q, want %q", row["tool"], row["limit"], want)
+		}
+	}
+	if c.Asks[0]["limit"] != nil {
+		t.Errorf("one that asks each time has a limit: %v", c.Asks[0])
 	}
 	if offered(admin(), id, "") != nil {
 		t.Error("offered to an app that didn't ask")

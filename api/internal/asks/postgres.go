@@ -163,6 +163,11 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		if stale >= StaleCap {
 			return ErrStaleCapped
 		}
+		if a.Rests > 0 {
+			if err := rests(ctx, tx, a, now); err != nil {
+				return err
+			}
+		}
 		_, err := tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL, $15, $16)`,
 			a.ID, a.Tenant, a.Subject, a.Computer, a.ComputerName, a.Phone, a.Service, a.Method, a.Host, a.Path, a.Body, a.BodySHA256,
@@ -176,6 +181,29 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		}
 		return nil
 	})
+}
+
+// rests is whether a, an act of one thing at a time, may be asked now, under a lock of that thing: two computers ask for it one
+// after the other.
+func rests(ctx context.Context, tx pgx.Tx, a Ask, now time.Time) error {
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('device_asks_of/' || $1 || '/' || $2 || ' ' || $3 || ' ' || $4))`, a.Tenant, a.Service, a.Method, a.Path); err != nil {
+		return fmt.Errorf("lock asks of a thing: %w", err)
+	}
+	var open bool
+	var missed *time.Time
+	if err := tx.QueryRow(ctx, `SELECT COALESCE(bool_or(status = 'open'), false),
+			max(ended_at) FILTER (WHERE status IN ('declined', 'expired', 'cancelled') AND computer_id = $5 AND body_sha256 = $6)
+		FROM cloud_meta.device_asks WHERE tenant_id = $1 AND service = $2 AND method = $3 AND path = $4 AND (status = 'open' OR ended_at > $7)`,
+		a.Tenant, a.Service, a.Method, a.Path, a.Computer, a.BodySHA256, now.UTC().Add(-a.Rests)).Scan(&open, &missed); err != nil {
+		return fmt.Errorf("read asks of a thing: %w", err)
+	}
+	if open {
+		return ErrOpenElsewhere
+	}
+	if missed != nil {
+		return &WaitError{Until: missed.Add(a.Rests).UTC(), Same: true}
+	}
+	return nil
 }
 
 func (s *PostgresStore) Get(ctx context.Context, id string, now time.Time) (Ask, error) {

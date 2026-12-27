@@ -96,6 +96,11 @@ func (c *Client) PurchaseSubmitted(ctx context.Context, key, caseID string, vers
 	return c.purchase(ctx, key, caseID, "submitted", map[string]any{"version": version, "holder": holder, "grant": grant, "assignment": assignment}, http.StatusNoContent, nil)
 }
 
+// PurchaseRefused brings the connection server's signed word that it refused the case's pay with nothing sent, as it gave it.
+func (c *Client) PurchaseRefused(ctx context.Context, key, caseID string, version int, holder string, refusal json.RawMessage) error {
+	return c.purchase(ctx, key, caseID, "refused", map[string]any{"version": version, "holder": holder, "refusal": refusal}, http.StatusNoContent, nil)
+}
+
 // PurchasePulled reports what planque answered for a submission, and gets
 // KIFF's verdict.
 func (c *Client) PurchasePulled(ctx context.Context, key string, s PurchaseSubmission, p PurchasePulled) (string, error) {

@@ -16,7 +16,7 @@ func buying(rule mandate.PurchaseRule) mandate.Grant {
 }
 
 var within = mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 5000, PerDay: 20000, PerHour: 3, PerDayCount: 10,
-	Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+	Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}
 
 // A purchase rule opens money, names its currency and categories, and, to
 // buy within limits, a total, or a per-purchase limit and a count, so a loop

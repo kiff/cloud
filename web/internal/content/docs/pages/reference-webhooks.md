@@ -7,9 +7,10 @@ Create one with `POST /v1/me/alert-targets` and check each delivery's signature.
 ## Held calls
 
 A target with outcome `owner_required` receives each held call: `hold`
-with its `id`, `review_url` and `expires_at`. Add `hold_answered` to
-also get `kiff.hold.answered` with the new `status`. Payloads never carry
-the call's arguments; read them through
+with its `id`, `review_url` and `expires_at`, and the tool's `title`, what
+people call it, when KIFF knows one: show that and not `action`, the tool's
+name in KIFF. Add `hold_answered` to also get `kiff.hold.answered` with the
+new `status`. Payloads never carry the call's arguments; read them through
 [API fields](/docs/reference-api-fields#held-calls).
 
 ## A computer's ask

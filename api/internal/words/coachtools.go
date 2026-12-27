@@ -14,7 +14,9 @@ var coachToolsJSON []byte
 
 // CoachToolWords are one language's.
 type CoachToolWords struct {
-	Line  string                      `json:"line"`
+	Line string `json:"line"`
+	// Each is what stands over the list of them, each with its limit, where an app folds it.
+	Each  string                      `json:"each"`
 	Tools map[string]CoachToolReading `json:"tools"`
 }
 
@@ -34,10 +36,6 @@ var coachTools = func() map[Lang]CoachToolWords {
 
 // CoachTools are w's words for Coach's tools, false in a language that has none.
 func (w *Words) CoachTools() (CoachToolWords, bool) {
-	for l, c := range coachTools {
-		if (l == EN || catalogs[EN] != Of(l)) && Of(l) == w {
-			return c, true
-		}
-	}
-	return CoachToolWords{}, false
+	c, ok := coachTools[w.lang]
+	return c, ok
 }

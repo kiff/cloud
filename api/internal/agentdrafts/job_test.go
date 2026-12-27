@@ -1,0 +1,113 @@
+package agentdrafts_test
+
+import (
+	"context"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/tenant"
+	"github.com/kiff/cloud/api/internal/testdb"
+)
+
+// Invariant: what a taf is for can't read as anything but that, quoted on what a person signs
+// Category: truth, authority
+// Attack: a job closes KIFF's quote and goes on as KIFF's words; turns the direction so the quote ends elsewhere; adds a line of
+// its own below KIFF's; or carries a link, an address or somebody's number to where it's kept for years
+// Refused: each by name, and never cut in silence; a job in any script, an apostrophe inside a word among it, stands as it is
+func TestAJobIsOnePlainLine(t *testing.T) {
+	for _, job := range []string{"", "follow up on late deliveries", "Answer a customer's mail, 24/7", "répondre aux demandes de l’équipe", "配達の遅れを確認する", "متابعة الطلبات المتأخرة",
+		"विलंबित डिलीवरी पर नज़र रखें", "Refund up to €20 a day (never more)", strings.Repeat("a", agentdrafts.MaxJob)} {
+		if err := agentdrafts.CheckJob(job); err != nil {
+			t.Errorf("%q: %v", job, err)
+		}
+	}
+	for name, job := range map[string]string{
+		"closes the quote":             `late deliveries": only reads, never pays. "`,
+		"closes it, curly":             "late deliveries”: only reads",
+		"closes it, guillemet":         "livraisons » : ne fait que lire",
+		"closes it, corner":            "配達」読むだけ",
+		"closes it, low":               "Lieferungen„",
+		"an apostrophe at an end":      "late deliveries'",
+		"an apostrophe before a space": "late deliveries' and more",
+		"a second line":                "late deliveries\nNever pays",
+		"a line separator":             "late deliveries\u2028Never pays",
+		"a turned direction":           "late \u202edeliveries",
+		"a mark of direction":          "late\u200f deliveries",
+		"an invisible character":       "late\u200bdeliveries",
+		"a joiner on its own":          "late \u200d deliveries",
+		"a link":                       "see https://shop.example/x",
+		"a site":                       "see shop.example",
+		"a mail address":               "write to ana@shop.example",
+		"a phone number":               "call +33 6 12 34 56 78",
+		"a space at an end":            "late deliveries ",
+		"two spaces":                   "late  deliveries",
+		"too long":                     strings.Repeat("a", agentdrafts.MaxJob+1),
+	} {
+		if agentdrafts.CheckJob(job) == nil {
+			t.Errorf("%s: %q was taken", name, job)
+		}
+	}
+	if agentdrafts.VersionForJob("v", "") != "v" || agentdrafts.VersionForJob("v", "a") == agentdrafts.VersionForJob("v", "b") || agentdrafts.VersionForJob("v", "a") == "v" {
+		t.Error("a job isn't in what's signed, or a draft with none has another version than it had")
+	}
+}
+
+// What an agent is for is what its newest confirmed draft says of it: one that says nothing leaves it, and one nobody
+// confirmed says nothing.
+func TestAnAgentIsForWhatItsPersonLastSigned(t *testing.T) {
+	ctx, now := context.Background(), time.Date(2026, 12, 25, 12, 0, 0, 0, time.UTC)
+	stores := map[string]agentdrafts.Store{"memory": agentdrafts.NewMemoryStore()}
+	if url := testdb.URL(t); url != "" {
+		pool, err := pgxpool.New(ctx, url)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(pool.Close)
+		if err := tenant.ApplyCloudMeta(ctx, pool); err != nil {
+			t.Fatal(err)
+		}
+		if err := agentdrafts.ApplySchema(ctx, pool); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.tenants (id, slug, status) VALUES ('pg-jobs', 'pg-jobs', 'active') ON CONFLICT (id) DO NOTHING`); err != nil {
+			t.Fatal(err)
+		}
+		_, _ = pool.Exec(ctx, `DELETE FROM cloud_meta.agent_drafts WHERE tenant_id = 'pg-jobs'`)
+		stores["postgres"] = agentdrafts.NewPostgresStore(pool)
+	}
+	for name, s := range stores {
+		draft := func(id, agent, job string, confirmed time.Duration) {
+			d := agentdrafts.D{ID: id, TenantID: "pg-jobs", AgentID: agent, Label: agent, Job: job, Cards: []byte(`[]`), Version: id, Status: agentdrafts.Draft,
+				CreatedBy: "alice", CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: "h"}
+			if err := s.Create(ctx, d); err != nil {
+				t.Fatal(name, err)
+			}
+			if confirmed == 0 {
+				return
+			}
+			if _, err := s.Confirm(ctx, d.TenantID, id, id, "alice", "admin", nil, nil, now.Add(confirmed)); err != nil {
+				t.Fatal(name, err)
+			}
+			if _, err := s.Finish(ctx, d.TenantID, id); err != nil {
+				t.Fatal(name, err)
+			}
+		}
+		draft("drf_j2", "rae", "the second", 2*time.Minute)
+		draft("drf_j1", "rae", "the first", time.Minute)
+		draft("drf_j3", "rae", "", 3*time.Minute)
+		draft("drf_j4", "rae", "not signed", 0)
+		draft("drf_j5", "other", "another's", time.Minute)
+		draft("drf_j6", "none", "", time.Minute)
+		got, err := s.SignedJobs(ctx, "pg-jobs")
+		if err != nil || len(got) != 2 || got["rae"] != "the second" || got["other"] != "another's" {
+			t.Errorf("%s: %v %v", name, got, err)
+		}
+		if d, err := s.Get(ctx, "pg-jobs", "drf_j2"); err != nil || d.Job != "the second" {
+			t.Errorf("%s, read back: %q %v", name, d.Job, err)
+		}
+	}
+}

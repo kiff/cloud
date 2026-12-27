@@ -1,7 +1,7 @@
 {
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
  "commit": "20c3466d73dc0b5d1c4cede3cb27f17d847f0624",
- "links_left_out_at": "3617a36e32533263a62094e1fedaa0e9fae1e06e",
+ "links_left_out_at": "ed336f27ca8664ebe6fd16d523449055fd1a7192",
  "awaiting_pin": [
   "bexio.json",
   "browser.json",
@@ -15,7 +15,8 @@
   "outlook.json",
   "salesforce.json",
   "slack.json",
-  "stripe.json"
+  "stripe.json",
+  "zoho-people.json"
  ],
  "tables": [
   {
@@ -46,7 +47,7 @@
   {
    "file": "bexio.json",
    "sha256":
-    "67f0a353c60c4daf36f0080b1839c42eb425749375dc965a4d3c07b14545886e"
+    "873cc85bf95aa89968de1310dd05cec317b1248cef7a98530e0f1165bedb5739"
   },
   {
    "file": "bitbucket.json",
@@ -391,7 +392,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "c31c43a276e87c2f1a6b4dde4ee28d6bff31a3a10def98704444e9f0c8f761ec"
+    "3acc8c39dbc7d0642cf6d971c1c08627971bd86bd062d1509e60e8c8874e95d4"
   },
   {
    "file": "supabase.json",
@@ -462,6 +463,11 @@
    "file": "zoho-invoice.json",
    "sha256":
     "0e54d44954bdd0deaef66d918879acd18fb267e9a515c459e615ed1cb06d5753"
+  },
+  {
+   "file": "zoho-people.json",
+   "sha256":
+    "7ff00db95783b0b46bc41e96750c5d9df480327ce87e9252cf41c516c6ab8fe0"
   },
   {
    "file": "zoho.json",

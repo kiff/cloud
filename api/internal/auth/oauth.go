@@ -165,7 +165,7 @@ func GatewayRouteAllowed(r *http.Request, id Identity) bool {
 	// own agent (handlers.PurchaseExec). A permit minted here is of no use
 	// without the relay's transport credential, which only the gateway holds.
 	if r.Method == http.MethodPost && strings.HasPrefix(path, "/v1/purchases/") {
-		for _, step := range []string{"/lease", "/card", "/card-permit", "/pay", "/submitted", "/pulled"} {
+		for _, step := range []string{"/lease", "/card", "/card-permit", "/pay", "/submitted", "/pulled", "/refused"} {
 			if postOnOne(path, "/v1/purchases/", step) {
 				return true
 			}

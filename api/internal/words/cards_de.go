@@ -18,6 +18,7 @@ func init() {
 		},
 		PhoneClaimName:    "Eine Telefonnummer bekommen",
 		Suggested:         func(term string) string { return "Vorschlag von Coach: " + term },
+		Needed:            func(term string) string { return "Nötig für deinen Auftrag: " + term },
 		FromWords:         func(quote, term string) string { return "Deine Worte " + quote + ": " + term },
 		PhoneReleaseName:  "Eine Telefonnummer zurückgeben",
 		LabelSep:          ": ",
@@ -162,7 +163,7 @@ func init() {
 		PriceUpTo: func(amount, reasons string) string {
 			return "darf bis " + amount + " mehr kosten als angezeigt, für " + reasons + ""
 		},
-		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "Schreibwarenläden", "stationery_office_supplies_printing_and_writing_paper": "Bürobedarf- und Papierläden", "book_stores": "Buchhandlungen", "electronics_stores": "Elektronikgeschäfte", "grocery_stores_supermarkets": "Lebensmittelgeschäfte und Supermärkte"},
+		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "Schreibwarenläden", "stationary_office_supplies_printing_and_writing_paper": "Bürobedarf- und Papierläden", "book_stores": "Buchhandlungen", "electronics_stores": "Elektronikgeschäfte", "grocery_stores_supermarkets": "Lebensmittelgeschäfte und Supermärkte"},
 		PurchaseOverRefused: "ein Kauf über einer Grenze wird abgelehnt",
 		PriceReasons:        map[string]string{"shipping": "Versand", "tax": "Steuern"},
 		PaysOnly:            func(list string) string { return "bezahlt nur auf diese Arten, in dieser Reihenfolge: " + list },

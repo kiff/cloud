@@ -7,10 +7,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/testdb"
 )
@@ -21,7 +23,8 @@ import (
 // other server alike, through gateway → permitGate → decide: the owner reads
 // the line as the hold's reason in their language, the agent reads KIFF's
 // English for an ask as for any call that asks each time, and neither call
-// reaches its tool.
+// reaches its tool. What hears of the hold is told the tool as people call
+// it: by the title it was connected with, or else by its name in words.
 //
 // One account on K4's universal classes; one Card granting both tools,
 // opening irreversible on both, and counting 10 calls a day. Both tools are
@@ -60,9 +63,18 @@ func TestAHeldUnreviewedIrreversibleCallSaysKIFFCantTellIfItMovesMoney(t *testin
 	other := freeAddr(t)
 	start(t, toolBin, nil, "http://"+other+"/calls", "-addr", other, "-tools", tools("send_note"))
 
+	// What hears of each hold, as an app's backend does.
+	heard := make(chan map[string]any, 8)
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var e map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&e)
+		heard <- e
+	}))
+	defer backend.Close()
+
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
-		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"},
+		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_ALLOW_PRIVATE_WEBHOOKS=true", "KIFF_LOG_FORMAT=text"},
 		"http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }()), "KIFF_API_URL=http://" + apiAddr,
 		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
@@ -77,7 +89,7 @@ func TestAHeldUnreviewedIrreversibleCallSaysKIFFCantTellIfItMovesMoney(t *testin
 	}
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_unknown", "roles": []string{"gateway_agent"}})
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
-	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "act_relay", "url": relayURL, "tool": "browse_act",
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "act_relay", "title": "Take a step on a site", "url": relayURL, "tool": "browse_act",
 		"mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "op", "app": "e2e"}); code != http.StatusCreated {
 		t.Fatalf("connect the relay's browse_act: %d %v", code, out)
 	}
@@ -92,6 +104,10 @@ func TestAHeldUnreviewedIrreversibleCallSaysKIFFCantTellIfItMovesMoney(t *testin
 	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-unknown-money", "subject": "agt_unknown", "domain": "gateway",
 		"grants": grants, "aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
+	}
+
+	if code, out := call(t, http.MethodPost, api+"/v1/me/alert-targets", owner, map[string]any{"url": backend.URL, "outcomes": []string{"owner_required"}}); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("register what hears of holds: %d %v", code, out)
 	}
 
 	calls := func(addr string) int64 {
@@ -124,6 +140,22 @@ func TestAHeldUnreviewedIrreversibleCallSaysKIFFCantTellIfItMovesMoney(t *testin
 		}
 		if after := calls(c.addr); after != before {
 			t.Errorf("%s reached its tool: %d calls, was %d", c.name, after, before)
+		}
+	}
+
+	// Each hold is told by its tool's title, beside the name in KIFF.
+	want := map[string]string{"act_relay": "Take a step on a site", "send_note": "Send note"}
+	for range 2 {
+		select {
+		case e := <-heard:
+			hold, _ := e["hold"].(map[string]any)
+			action, _ := e["action"].(string)
+			if title, ok := want[action]; !ok || hold["title"] != title {
+				t.Errorf("the alert of %q says %v, want %q", action, hold["title"], title)
+			}
+			delete(want, action)
+		case <-time.After(20 * time.Second):
+			t.Fatalf("no alert came for %v", want)
 		}
 	}
 

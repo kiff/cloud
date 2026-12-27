@@ -37,13 +37,17 @@ func toolSlugNamed(action string) string {
 	return words.Named(cardwords.ToolWords(action), maxToolRead)
 }
 
-// alikeTools refuses a draft where two tools of one app read the same and nothing says whose each is: its person would
-// approve one for the other.
-type alikeTools struct{ name, app string }
+// alikeTools refuses a draft where two tools of one app read the same and nothing tells them apart: its person would approve
+// one for the other. account is the one that both are for, where that's known.
+type alikeTools struct{ name, app, account string }
 
 func (e alikeTools) Error() string {
-	return "two of this agent's tools would both read " + strconv.Quote(e.name) + strings.TrimRight(" of "+e.app, " ") +
-		", so its owner couldn't tell which account each is for. Ask them which is which, and give each tool a title that says it, then submit again"
+	both := "two of this agent's tools would both read " + strconv.Quote(e.name) + strings.TrimRight(" of "+e.app, " ")
+	if e.account != "" {
+		return both + ", and both are for one account, " + strconv.Quote(e.account) + ", so its owner would approve one thing twice. " +
+			"Leave one of them out, or, where they do two things, give each a title that says what it does, then submit again"
+	}
+	return both + ", so its owner couldn't tell which account each is for. Ask them which is which, and give each tool a title that says it, then submit again"
 }
 
 // namesRead is what each action in names (lower case, to the action as its Card writes it) is read by on a draft's lines:
@@ -86,7 +90,11 @@ func (h *MandatesHandler) namesRead(r *http.Request, tenantID string, names map[
 		case mine != "" && !slices.ContainsFunc(oneApp, func(o string) bool { return strings.EqualFold(accounts[o], mine) || accounts[o] == "" }):
 			out[low] = name + " · " + mine
 		case rulesFrom(r).digest != "":
-			return nil, alikeTools{name: name, app: app(action)}
+			e := alikeTools{name: name, app: app(action)}
+			if slices.ContainsFunc(oneApp, func(o string) bool { return strings.EqualFold(accounts[o], mine) }) {
+				e.account = mine
+			}
+			return nil, e
 		default:
 			out[low] = name + " · " + toolSlugNamed(action)
 		}
@@ -158,6 +166,19 @@ func (h *MandatesHandler) signedNames(r *http.Request, tenantID string) agentdra
 		return nil
 	}
 	return names
+}
+
+// signedJobs is what each agent is for, as its person signed it; none when they can't be read.
+func (h *MandatesHandler) signedJobs(r *http.Request, tenantID string) map[string]string {
+	if h.drafts == nil {
+		return nil
+	}
+	jobs, err := h.drafts.SignedJobs(r.Context(), tenantID)
+	if err != nil {
+		h.logger.WarnContext(r.Context(), "agent drafts: what its agents are for couldn't be read", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+		return nil
+	}
+	return jobs
 }
 
 // twinNames is, for each of an agent's tools that has the same tool of the same app beside it on its Cards, the name its

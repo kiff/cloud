@@ -24,10 +24,15 @@ import (
 type Store interface {
 	Untold(context.Context) ([]purchase.Bought, error)
 	Told(context.Context, purchase.Bought) error
+	UntoldCharges(context.Context) ([]purchase.UntoldCharge, error)
+	ToldCharge(context.Context, purchase.UntoldCharge) error
+	NeverTold(context.Context) ([]purchase.UntoldCharge, error)
 }
 
 type Mailer interface {
 	BoughtByCard(ctx context.Context, to string, b notify.Bought) error
+	// ChargedLate tells to of money taken for a purchase that was over, or tied to none.
+	ChargedLate(ctx context.Context, to string, c notify.Charged) error
 }
 
 // Recipients are the people an account's held calls are emailed to.
@@ -68,6 +73,8 @@ func (w *Worker) Run(ctx context.Context, every time.Duration) {
 // Pass tells each account of what it wasn't told yet. One that couldn't be told whole is tried again next time: an email
 // already sent isn't sent twice (notify.Bought.Key).
 func (w *Worker) Pass(ctx context.Context) {
+	w.passCharges(ctx)
+	w.passNeverTold(ctx)
 	bought, err := w.Store.Untold(ctx)
 	if err != nil {
 		w.Logger.WarnContext(ctx, "purchases: what Cards bought couldn't be read", slog.String("err", err.Error()))
@@ -82,6 +89,62 @@ func (w *Worker) Pass(ctx context.Context) {
 			w.Logger.WarnContext(ctx, "purchases: an account wasn't told of what its Card bought; tried again", slog.String("tenant", b.Tenant), slog.String("err", err.Error()))
 		}
 	}
+}
+
+// passCharges tells each account of the charges it wasn't told of yet, as Pass does of what its Cards bought.
+func (w *Worker) passCharges(ctx context.Context) {
+	charges, err := w.Store.UntoldCharges(ctx)
+	if err != nil {
+		w.Logger.WarnContext(ctx, "purchases: charges after a purchase's end couldn't be read", slog.String("err", err.Error()))
+		return
+	}
+	for _, c := range charges {
+		err := w.tellCharge(ctx, c)
+		if err == nil {
+			err = w.Store.ToldCharge(ctx, c)
+		}
+		if err != nil {
+			w.Logger.WarnContext(ctx, "purchases: an account wasn't told of a charge; tried again", slog.String("tenant", c.Tenant), slog.String("err", err.Error()))
+		}
+	}
+}
+
+// passNeverTold says of each charge that its account was never told of it: a day's mails failed, and none follows.
+func (w *Worker) passNeverTold(ctx context.Context) {
+	never, err := w.Store.NeverTold(ctx)
+	if err != nil {
+		w.Logger.WarnContext(ctx, "purchases: whether every charge was told couldn't be read", slog.String("err", err.Error()))
+	}
+	for _, c := range never {
+		w.Logger.ErrorContext(ctx, "purchases: an account was never told of a charge that came after a purchase was over; its account page says it",
+			slog.String("tenant", c.Tenant), slog.String("event", c.ID), slog.String("code", c.Code))
+	}
+}
+
+func (w *Worker) tellCharge(ctx context.Context, c purchase.UntoldCharge) error {
+	people, err := w.Recipients.HoldRecipientsWithSubjects(ctx, c.Tenant)
+	if err != nil {
+		return err
+	}
+	if len(people) == 0 {
+		return errors.New("nobody to tell")
+	}
+	var account tenant.Tenant
+	if w.Tenants != nil {
+		if account, err = w.Tenants.Get(ctx, c.Tenant); err != nil {
+			return err
+		}
+	}
+	scale, _ := currency.Exponent(strings.ToUpper(c.Currency))
+	var failed error
+	for _, p := range people {
+		_, lang := words.LateChargeFor(personlang.Of(account, p.Subject))
+		if err := w.Mailer.ChargedLate(ctx, p.Email, notify.Charged{Key: c.Tenant + "/" + c.ID, Amount: cardwords.MoneyAll(c.Amount, strings.ToUpper(c.Currency), scale, words.Of(lang)),
+			Shop: words.Named(c.Merchant, 100), NoPurchase: c.Code == purchase.CaptureNoCase, Test: c.Test, Lang: lang}); err != nil {
+			failed = errors.Join(failed, err)
+		}
+	}
+	return failed
 }
 
 func (w *Worker) tell(ctx context.Context, b purchase.Bought) error {

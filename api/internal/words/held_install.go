@@ -34,24 +34,14 @@ func (w *Words) HeldInstall() string {
 
 // heldLine is w's line in a held line's catalogs (lines, keyed by each base
 // language's words), or "" when w has none yet. A regional variant (pt-BR) is
-// its own copy of its base's words, which lines never holds, so it's found by
-// the copy Of returns: its own line in variants, else its base's.
+// its own copy of its base's words, which lines never holds: its own line in
+// variants, else its base's. A language beyond the eight has its own there too.
 func heldLine(lines map[*Words]string, variants map[Lang]string, w *Words) string {
 	if line, ok := lines[w]; ok {
 		return line
 	}
-	for v, base := range variantBase {
-		if Of(v) == w {
-			if line := variants[v]; line != "" {
-				return line
-			}
-			return lines[catalogs[base]]
-		}
+	if line := variants[w.lang]; line != "" {
+		return line
 	}
-	for v, line := range variants { // a language beyond the eight, with its own line
-		if Of(v) == w {
-			return line
-		}
-	}
-	return ""
+	return lines[catalogs[variantBase[w.lang]]]
 }

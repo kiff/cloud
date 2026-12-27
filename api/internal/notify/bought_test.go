@@ -31,3 +31,30 @@ func TestBoughtEmailSaysWhatAndHowToStop(t *testing.T) {
 		t.Errorf("real money called a test: %v %s", err, got.Text)
 	}
 }
+
+// The mail of a charge after a purchase's end says who took how much, that the taf asks since, and what its reader may do.
+func TestALateChargesMailSaysWhatWasTaken(t *testing.T) {
+	n, got := restoreResend(t)
+	c := Charged{Key: "t1/ev_1", Amount: "€12.00", Shop: "Test Pens", Lang: words.EN}
+	if err := n.ChargedLate(context.Background(), "owner@example.com", c); err != nil {
+		t.Fatal(err)
+	}
+	if got.Subject != "Test Pens charged €12.00 after a purchase was over" {
+		t.Errorf("subject %q", got.Subject)
+	}
+	for part, s := range map[string]string{"text": got.Text, "html": got.HTML} {
+		for _, want := range []string{"Test Pens charged €12.00", "This taf asks you before every purchase", "ask Test Pens for the money back", "Open tafs"} {
+			if !strings.Contains(s, want) {
+				t.Errorf("%s lacks %q", part, want)
+			}
+		}
+		if strings.Contains(s, "test money") {
+			t.Errorf("%s calls real money a test", part)
+		}
+	}
+	c.NoPurchase, c.Shop, c.Test = true, "", true
+	if err := n.ChargedLate(context.Background(), "owner@example.com", c); err != nil || !strings.HasPrefix(got.Subject, "A shop charged €12.00") ||
+		!strings.Contains(got.Text, "Every taf asks you") || !strings.Contains(got.Text, "test money") {
+		t.Errorf("one tied to no purchase: %v %q %s", err, got.Subject, got.Text)
+	}
+}

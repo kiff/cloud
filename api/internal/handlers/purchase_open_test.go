@@ -229,7 +229,7 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
 	prop := kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_web"}
 	within := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
-		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}, PriceRule: &mandate.PurchasePriceRule{UpTo: 200, For: []string{"shipping"}}}
+		Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}, PriceRule: &mandate.PurchasePriceRule{UpTo: 200, For: []string{"shipping"}}}
 	ask := *within
 	ask.Mode = mandate.PurchaseAskEachTime
 	rig := func(rule *mandate.PurchaseRule, cardFill bool) (*ProposalsHandler, *fakeOpener) {
@@ -539,7 +539,7 @@ func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
 	within := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
-		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+		Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}
 	ask := *within
 	ask.Mode = mandate.PurchaseAskEachTime
 	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
@@ -610,7 +610,7 @@ func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
 func TestAV2PayPermitPinsItsCheckoutsAmount(t *testing.T) {
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
-	rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseAskEachTime, Currency: "EUR", Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+	rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseAskEachTime, Currency: "EUR", Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}
 	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
 	block := signUnder(t, key, planqueCheckoutLabelV2, checkoutBody("t1", "op-pay", func(b map[string]any) {
 		b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "AAECAwQFBgcICQoLDA0ODw"
@@ -746,7 +746,7 @@ func TestAGrantsMarkedPayOpensItsCase(t *testing.T) {
 	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
 	prop := kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_k3x9"}
 	rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
-		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}, PriceRule: &mandate.PurchasePriceRule{UpTo: 200, For: []string{"shipping"}}}
+		Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}, PriceRule: &mandate.PurchasePriceRule{UpTo: 200, For: []string{"shipping"}}}
 	f := &fakeOpener{rows: map[string]purchase.Row{}}
 	h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
 		purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}
@@ -788,7 +788,7 @@ func TestACardBuysAloneUpToItsFigureAndAsksPastIt(t *testing.T) {
 		{"past the ceiling they set", func(r *mandate.PurchaseRule) { r.AloneUpTo, r.PerPurchase = 3000, 8000 }, nil, "refused", reasonPurchaseOverCard},
 	} {
 		rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseAsksAbove, Currency: "EUR", PerWeek: 50000,
-			Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+			Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}
 		c.rule(rule)
 		f := &fakeOpener{rows: map[string]purchase.Row{}, alone: c.alone}
 		h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},

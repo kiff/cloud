@@ -82,8 +82,8 @@ func moneyLookups(card Mandate) bool {
 	return true
 }
 
-// flowsOrAsks is rule 3. A tool KIFF has no class for, a delete, an opening
-// for some calls or beside a per-call cap, and a kind the Card signs in place
+// flowsOrAsks is rule 3. A look at somebody else's record that its owner opened flows as any look does. A tool KIFF has no
+// class for, a delete, an opening for some calls or beside a per-call cap, and a kind the Card signs in place
 // of the tool's class are none of it.
 func flowsOrAsks(card Mandate, classOf func(string) string) bool {
 	if classOf == nil {
@@ -104,7 +104,7 @@ func flowsOrAsks(card Mandate, classOf func(string) string) bool {
 				return false
 			}
 		case ClassMoney, ClassIrreversible:
-			if len(g.Opens) != 1 || !g.OpensEveryCall(c) || len(g.PerAction) > 0 || !card.ComesHome() {
+			if len(g.Opens) != 1 || !g.OpensEveryCall(c) && !g.Opens[0].look() || len(g.PerAction) > 0 || !card.ComesHome() {
 				return false
 			}
 		default:

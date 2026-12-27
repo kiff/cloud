@@ -1,0 +1,13 @@
+[
+  {"id": "the checkout changed", "refused": {"v": "planque/pay-refused/v1", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": "checkout_changed"}, "nothing_left": true, "ended": "checkout_changed"},
+  {"id": "nobody approved it", "refused": {"v": "planque/pay-refused/v1", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": "pay_not_approved"}, "nothing_left": true, "ended": "not_approved"},
+  {"id": "paying is off", "refused": {"v": "planque/pay-refused/v1", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": "pay_off"}, "nothing_left": true},
+  {"id": "it isn't the case's", "refused": {"v": "planque/pay-refused/v1", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": "bad_arguments"}, "nothing_left": true},
+  {"id": "an earlier pay's end isn't known", "refused": {"v": "planque/pay-refused/v1", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": "outcome_unknown"}, "nothing_left": false},
+  {"id": "a record couldn't be read, and it may be sent again", "refused": {"v": "planque/pay-refused/v1", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": "record_unavailable"}, "nothing_left": false},
+  {"id": "the browser is down, and it may be sent again", "refused": {"v": "planque/pay-refused/v1", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": "browser_unavailable"}, "nothing_left": false},
+  {"id": "its permit ran out, and it may be sent again", "refused": {"v": "planque/pay-refused/v1", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": "permit_expired"}, "nothing_left": false},
+  {"id": "no code", "refused": {"v": "planque/pay-refused/v1", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": ""}, "nothing_left": false},
+  {"id": "the code written another way", "refused": {"v": "planque/pay-refused/v1", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": "Checkout_Changed"}, "nothing_left": false},
+  {"id": "signed as something else", "refused": {"v": "planque/checkout/v2", "tenant": "t_acme", "case": "pc_1", "version": 1, "holder": "exe_1", "digest": "sha256:x", "code": "checkout_changed"}, "nothing_left": false}
+]

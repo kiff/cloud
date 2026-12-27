@@ -60,6 +60,9 @@ type CardException struct {
 // card (a Card's id, or AllCards) for tenant in the same transaction. A
 // pause already there keeps its first reason.
 func keepException(ctx context.Context, tx pgx.Tx, tenant, code, card, caseID, agent string, e MoneyEvent, now time.Time) error {
+	if err := lockPauses(ctx, tx, tenant); err != nil {
+		return err
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO purchase.card_exceptions (event_id, tenant_id, code, card_id, issued_card, case_id, agent,
 		merchant_name, amount, currency, merchant_amount, merchant_currency, at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) ON CONFLICT DO NOTHING`,
@@ -68,6 +71,13 @@ func keepException(ctx context.Context, tx pgx.Tx, tenant, code, card, caseID, a
 	}
 	_, err := tx.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, $2, $3, $4, $5)
 		ON CONFLICT (tenant_id, card_id) DO NOTHING`, tenant, card, code, caseID, now)
+	return err
+}
+
+// lockPauses has one transaction at a time pause tenant's buying or let it go on: a charge that comes as its person resumes is
+// either among those they're asked to have read, or pauses it again after.
+func lockPauses(ctx context.Context, tx pgx.Tx, tenant string) error {
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('purchase-paused|' || $1))`, tenant)
 	return err
 }
 

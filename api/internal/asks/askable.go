@@ -388,7 +388,24 @@ func plainKey(key string) bool {
 var (
 	Resume         = []Route{{ServiceKIFF, http.MethodPost, "/v1/agents/{id}/resume"}, {ServiceKIFF, http.MethodPost, "/v1/resume"}}
 	AnswerHappened = []Route{{ServiceKIFF, http.MethodPost, "/v1/me/did-this-happen/{proposal}"}}
+	RemoveTaf      = []Route{{ServiceTafs, http.MethodDelete, "/v1/tafs/{taf}"}}
+	CaseSend       = []Route{{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/cases/{case}/actions"}}
 )
+
+// RemoveTafAskable reports whether body is a removal's, which has none: the phone reads the taf, and what goes with it, itself.
+func RemoveTafAskable(body []byte) bool { return len(body) == 0 }
+
+// CaseSendAskable reports whether body asks for a taf's reply to be sent as it stands: the action and the hash of the whole
+// reply, who it goes to included, in the one way an ask may write them. A hash and no text, so a computer can show the phone no
+// words of its own, and none of the route's other actions.
+func CaseSendAskable(body []byte) bool {
+	hash, ok := strings.CutPrefix(string(body), `{"action":"send","reply_sha256":"`)
+	if !ok {
+		return false
+	}
+	hash, ok = strings.CutSuffix(hash, `"}`)
+	return ok && hexSHA256(hash)
+}
 
 // ResumeAskable reports whether body is a resume's, which has none.
 func ResumeAskable(body []byte) bool { return len(body) == 0 }
