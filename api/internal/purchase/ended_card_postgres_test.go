@@ -61,6 +61,41 @@ func TestWhatAnEndedCardBoughtCountsOnTheNext(t *testing.T) {
 	}
 }
 
+// Invariant: what an ended Card bought counts on the next one where its day is another place's, in what's decided and in what its owner is told
+// Category: money
+// Attack: a Card in Tokyo buys on what is still yesterday in Los Angeles; its rules go to a Card with its day there, and the week and the month begin at nought
+// Refused: it asks, both ways round. A day's total counts what's dated today there or later, and one that begins again is said as its Card moves (BuyingDayAgain)
+func TestWhatAnEndedCardBoughtElsewhereCountsOnTheNext(t *testing.T) {
+	const tokyo, angeles = "Asia/Tokyo", "America/Los_Angeles"
+	ctx := context.Background()
+	for name, limits := range map[string]Limits{"the week": {AloneUpTo: 10000, PerWeek: 10000}, "the month": {AloneUpTo: 10000, PerMonth: 10000}} {
+		for _, way := range []struct {
+			from, to string
+			day      int64
+		}{{tokyo, angeles, 8620}, {angeles, tokyo, 0}} {
+			t.Run(name+", from "+way.from, func(t *testing.T) {
+				s, now := testStore(t)
+				*now = time.Date(now.Year(), now.Month(), now.Day(), 20, 0, 0, 0, time.UTC) // the next day in Tokyo, and not in Los Angeles
+				decide := func(id, card string, l Limits) error {
+					c := newCase(t, id)
+					c.Card = CardRef{ID: card, Version: 1}
+					return s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), Decision{By: ByCardLimits, Card: c.Card, Limits: l})
+				}
+				if err := decide("pc_first", "card_ended", limits.In(way.from)); err != nil {
+					t.Fatalf("inside its budget: %v", err)
+				}
+				next, c := limits.After([]string{"card_ended"}).In(way.to), newCase(t, "pc_any")
+				if had, err := s.SpentBy(ctx, c.Tenant, []string{"card_ended"}, c.Currency, next); err != nil || had.Week != 8620 || had.Month != 8620 || had.Day != way.day {
+					t.Errorf("what it's told to begin with: %+v %v", had, err)
+				}
+				if err := decide("pc_again", "card_next", next); !errors.Is(err, ErrOutsideLimits) {
+					t.Errorf("past what's left of it: %v, want its owner asked", err)
+				}
+			})
+		}
+	}
+}
+
 // Invariant: buying that a charge paused stays paused on the Card its terms go on by, until its owner has read that charge
 // Category: money
 // Attack: a charge past what was approved pauses a Card, its terms come back on another, and it buys by itself again

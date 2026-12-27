@@ -390,7 +390,8 @@ func underCard(ctx context.Context, q Querier, c Case, l Limits, now time.Time) 
 }
 
 // inRoom checks a case against the Card's counts and its totals: past one is
-// over, naming it. Each total sums the room of its days, this one the last.
+// over, naming it. Each total sums the room of its days, with no end to them: a Card's rows are dated where its owner was, so one that ended in
+// another place may have bought on a day that's still to come here.
 func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, over error) error {
 	count := func(since time.Time) (int, error) {
 		var n int
@@ -427,8 +428,8 @@ func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, ove
 			continue
 		}
 		var used int64
-		err := q.QueryRow(ctx, `SELECT coalesce(sum(used), 0)::bigint FROM purchase.room WHERE tenant_id = $1 AND card_id = ANY($2) AND day > $3 AND day <= $4 AND currency = $5`,
-			c.Tenant, l.counted(c.Card.ID), today.AddDate(0, 0, -t.days), today, c.Currency).Scan(&used)
+		err := q.QueryRow(ctx, `SELECT coalesce(sum(used), 0)::bigint FROM purchase.room WHERE tenant_id = $1 AND card_id = ANY($2) AND day > $3 AND currency = $4`,
+			c.Tenant, l.counted(c.Card.ID), today.AddDate(0, 0, -t.days), c.Currency).Scan(&used)
 		if err != nil {
 			return err
 		}
@@ -450,8 +451,8 @@ func (s *Store) SpentBy(ctx context.Context, tenant string, ids []string, curren
 	now := s.now()
 	today, start := l.day(now)
 	if err = s.Pool.QueryRow(ctx, `SELECT coalesce(sum(used) FILTER (WHERE day > $4), 0)::bigint, coalesce(sum(used) FILTER (WHERE day > $5), 0)::bigint, coalesce(sum(used), 0)::bigint
-		FROM purchase.room WHERE tenant_id = $1 AND card_id = ANY($2) AND currency = $3 AND day > $6 AND day <= $7`,
-		tenant, ids, currency, today.AddDate(0, 0, -1), today.AddDate(0, 0, -7), today.AddDate(0, 0, -30), today).Scan(&b.Day, &b.Week, &b.Month); err != nil {
+		FROM purchase.room WHERE tenant_id = $1 AND card_id = ANY($2) AND currency = $3 AND day > $6`,
+		tenant, ids, currency, today.AddDate(0, 0, -1), today.AddDate(0, 0, -7), today.AddDate(0, 0, -30)).Scan(&b.Day, &b.Week, &b.Month); err != nil {
 		return Spent{}, err
 	}
 	err = s.Pool.QueryRow(ctx, `SELECT count(*) FILTER (WHERE decided_at >= $3), count(*) FILTER (WHERE decided_at >= $4) FROM purchase.cases
