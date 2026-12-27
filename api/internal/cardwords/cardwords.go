@@ -86,6 +86,10 @@ type Resources struct {
 // names one.
 type Opening struct {
 	Class, Argument, Value string
+	// Sites are, for a step that goes by itself on a page (contract.ClassArgStep), the sites its connection's yes names. It isn't one
+	// of the Card's terms: KIFF reads it as it draws. With none read, as once that connection is gone, the opening is said by its
+	// class and its value, as any other.
+	Sites []string
 	// Unproved: the grant's tool is irreversible because no review proves
 	// what its write does (gateway.tools.class_unproved). Its irreversible
 	// opening reads OpensUnproved. It isn't one of the Card's terms: KIFF
@@ -863,6 +867,9 @@ func Escaped(v string) string {
 // only when its argument has its value when the opening names one. A class
 // with no words is an error, never a guessed line.
 func openingLine(o Opening, w *words.Words) (string, error) {
+	if line := w.SearchesAlone(strings.Join(o.Sites, w.ListSep)); line != "" && o.Class == mandate.ClassIrreversible && o.Argument == contract.ClassArgStep && o.Value == contract.StepSearch {
+		return line, nil
+	}
 	if o.Class == mandate.ClassIrreversible && o.Argument == contract.ClassArgAbout {
 		// It undoes nothing: what's opened is whose record is read, and what of it.
 		if line := w.OthersRecord(o.Value); line != "" {

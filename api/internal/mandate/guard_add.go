@@ -28,8 +28,9 @@ func KIFFGuard() Aggregate {
 //  3. a Card whose every call flows or asks (flowsOrAsks): each grant's tool,
 //     in the class KIFF decides its calls in (classOf), is a read or a write
 //     the grant opens nothing on, or money or a call that can't be undone,
-//     opened for every call. With no total of the owner's, KIFF asks before
-//     each of the last two. A Card with a write or an opening comes home, so
+//     opened for every call, a search on a page by itself beside it
+//     (SearchesAlone). With no total of the owner's, KIFF asks before
+//     each of the last two, but for that search. A Card with a write or an opening comes home, so
 //     past the ceiling a call asks and is never refused. Reads alone may
 //     refuse there;
 //  4. a browser pay's Card, held or refused: at least one grant buys
@@ -104,7 +105,9 @@ func flowsOrAsks(card Mandate, classOf func(string) string) bool {
 				return false
 			}
 		case ClassMoney, ClassIrreversible:
-			if len(g.Opens) != 1 || !g.OpensEveryCall(c) && !g.Opens[0].look() || len(g.PerAction) > 0 || !card.ComesHome() {
+			one := len(g.Opens) == 1 && (g.OpensEveryCall(c) || g.Opens[0].look())
+			steps := len(g.Opens) == 2 && c == ClassIrreversible && g.OpensClass(c) && g.SearchesAlone()
+			if !one && !steps || len(g.PerAction) > 0 || !card.ComesHome() {
 				return false
 			}
 		default:

@@ -54,6 +54,7 @@ func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map
 		}
 		maps.Copy(m, o.classes)
 	}
+	m = withSites(m, connectsFrom(r))
 	// What each tool's contract declares, for a count of 0 per item
 	// (tooloutcome.ToolClass.Declares): unread, each stays nil.
 	if len(m) > 0 {
@@ -144,6 +145,8 @@ type cardTools struct {
 	amounts  map[string]string
 	// only is who each tool's calls go to and nobody else, where that's settled (tooloutcome.Reaches.Only).
 	only map[string][]string
+	// sites are those each page tool's connection names (tooloutcome.ToolClass.Sites).
+	sites map[string][]string
 	// unpaid says that KIFF doesn't pay what a Card of the account decides by itself in a currency. Nil where the Card at hand
 	// can't say that it buys alone (prepareCard).
 	unpaid func(currency string) bool
@@ -161,6 +164,12 @@ func toolsOf(classes map[string]tooloutcome.ToolClass, read bool) cardTools {
 					t.amounts = map[string]string{}
 				}
 				t.amounts[name] = tc.Amount
+			}
+			if len(tc.Sites) > 0 {
+				if t.sites == nil {
+					t.sites = map[string][]string{}
+				}
+				t.sites[name] = tc.Sites
 			}
 			if tc.Reaches != nil && len(tc.Reaches.Only) > 0 {
 				if t.only == nil {

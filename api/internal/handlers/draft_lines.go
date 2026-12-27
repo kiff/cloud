@@ -102,11 +102,13 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 		pay        bool
 	}
 	merged := map[key]*calls{}
-	names := map[string]string{} // each action as its Card writes it
-	units := map[string]string{} // and the currency of its amounts
-	apps := map[string]string{}  // and its app, as its people know it
-	deletes := map[string]bool{} // and whether what it does is a delete
-	fills := map[string]bool{}   // and whether it goes under a purchase's yes (mandate.FillsToBuy)
+	names := map[string]string{}      // each action as its Card writes it
+	units := map[string]string{}      // and the currency of its amounts
+	apps := map[string]string{}       // and its app, as its people know it
+	deletes := map[string]bool{}      // and whether what it does is a delete
+	asksAll := map[string]bool{}      // and whether a Card asks at each call of it, whatever the step
+	searches := map[string][]string{} // and the sites it searches by itself (mandate.Grant.SearchesAlone)
+	fills := map[string]bool{}        // and whether it goes under a purchase's yes (mandate.FillsToBuy)
 	var keys []key
 	add := func(k key, held, shut, pay bool) {
 		c := merged[k]
@@ -159,6 +161,12 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			}
 			if tc.About() != "" {
 				c = cardlines.CategoryOf(g.Action, mandate.ClassRead, false, true) // a look: whose record it is, its opening's line says
+			}
+			if g.SearchesAlone() && gv.gate == gateAsks {
+				searches[strings.ToLower(g.Action)] = tc.Sites
+			}
+			if zero { // on this Card each of its calls asks, a search too
+				asksAll[strings.ToLower(g.Action)] = true
 			}
 			if gv.gate == gateLimits && m.FillsToBuy(g.Action) {
 				c = cardlines.CategoryOf(g.Action, "", false, false) // known by what it's for: the purchase's own line says it
@@ -226,6 +234,9 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	for _, k := range keys {
 		c := merged[k]
 		t := cardlines.Tool{Category: k.category, Action: k.action, Name: called[k.action], Unit: units[k.action], App: apps[k.action], Deletes: k.category == "change" && deletes[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay, AsksUnclear: fills[k.action] && !c.shut}
+		if c.held && !c.shut && !asksAll[k.action] {
+			t.Searches = searches[k.action]
+		}
 		one := key{category: k.category, action: k.action}
 		i, ok := at[one]
 		if !ok {
