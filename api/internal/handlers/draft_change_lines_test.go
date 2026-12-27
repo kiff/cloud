@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -169,5 +170,35 @@ func TestAChangeThatCantBeSaidWholeIsntServed(t *testing.T) {
 	h.withWhatChanges(httptest.NewRequest(http.MethodGet, "/", nil), "t1", d, v, nil, 1, domainReads{}, nil, nil, cardTools{}) // one of its Cards can't be read
 	if !h.changeUnread(d, v) {
 		t.Errorf("a change whose Cards can't be read is served: %v", v)
+	}
+}
+
+// With picks whose lines can't be drawn, the card is drawn from its Cards and no line can say what goes: a change that takes
+// something away isn't served then, and one that takes nothing away is.
+func TestAChangeWithNoLinesIsServedOnlyWhereNothingGoes(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{
+		"read_charge": {Class: mandate.ClassRead, Known: true, HandsOutRead: true}, "post_message": {Class: mandate.ClassWrite, Known: true, HandsOutRead: true}}))
+	card := func(id string, tools ...string) mandate.Mandate {
+		m := mandate.Mandate{ID: id, TenantID: "t1", Subject: "rae", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner,
+			Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 5, Window: mandate.WindowCalendarDay}}}
+		for _, a := range tools {
+			m.Grants = append(m.Grants, mandate.Grant{Action: a})
+		}
+		return m
+	}
+	if err := r.store.Issue(context.Background(), card("one", "read_charge", "post_message"), "owner"); err != nil {
+		t.Fatal(err)
+	}
+	d := agentdrafts.D{Revision: true, AgentID: "rae", Status: agentdrafts.Draft, ExpiresAt: r.now.Add(time.Hour)}
+	for _, c := range []struct {
+		name  string
+		after mandate.Mandate
+		held  bool
+	}{{"the look goes", card("one", "post_message"), true}, {"nothing goes", card("one", "read_charge", "post_message"), false}} {
+		v := map[string]any{}
+		r.h.withWhatChanges(httptest.NewRequest(http.MethodGet, "/", nil), "t1", d, v, []mandate.Mandate{c.after}, 1, domainReads{}, nil, nil, cardTools{})
+		if r.h.changeUnread(d, v) != c.held || v["category_lines"] != nil {
+			t.Errorf("%s: held %v, %v", c.name, !c.held, v)
+		}
 	}
 }

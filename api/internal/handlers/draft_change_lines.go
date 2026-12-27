@@ -148,9 +148,9 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 		return
 	}
 	lines, _ := v["category_lines"].([]map[string]any)
-	if cards > 0 && len(lines) == 0 {
-		return // drawn from its Cards, each beside what it says now
-	}
+	// With no lines the apps draw its Cards, and a line of ours alone would stand in their place. So what goes has nowhere to be
+	// said, and where anything does, the change isn't served.
+	fromCards := cards > 0 && len(lines) == 0
 	inForce, err := h.accountCards(r.Context(), tenantID)
 	if err != nil || len(drafted) != cards {
 		v[changeUnsaidKey] = true
@@ -248,6 +248,12 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 		for _, one := range said {
 			gone = append(gone, line(group(t), goneCategory, w.NoLonger(name(t)+w.LabelSep+one)))
 		}
+	}
+	if fromCards {
+		if len(gone) > 0 {
+			v[changeUnsaidKey] = true
+		}
+		return
 	}
 
 	// What stays is said where no line of the change is about it: a tool all of whose Cards stand as they were.
