@@ -27,6 +27,9 @@ func init() {
 		ConnectionRefused: func(w string) string {
 			return "Não enviado: a ligação recusou-a antes do envio" + why(w) + ". Continua a contar para os limites de hoje até o KIFF poder confirmar que nada foi feito."
 		},
+		ConnectionRefusedNothingDone: func(w string) string {
+			return "Não enviado: a ligação recusou-a antes do envio" + why(w) + ". Nada foi feito, e não conta para os limites de hoje."
+		},
 		AppRefusedCounts: func(w string) string { return "A app recusou-a, e continua a contar para os limites de hoje" + why(w) },
 		AppRefusedMoney:  "A app recusou-a. Conta para o total de hoje até o KIFF poder confirmar que não se moveu dinheiro.",
 		AppRefusedOther:  "A app recusou-a. Conta para o total de hoje até o KIFF poder confirmar que nada foi feito.",
