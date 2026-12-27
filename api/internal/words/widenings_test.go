@@ -3,6 +3,8 @@ package words
 import (
 	"os"
 	"regexp"
+	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -56,6 +58,8 @@ func TestEveryWideningLineIsWordedInEveryCardLanguage(t *testing.T) {
 		for f := range widenings[DE] {
 			if widenings[l][f] == "" {
 				t.Errorf("%s: no wording for %q", l, f)
+			} else if got, want := argsOf(widenings[l][f]), argsOf(f); got != want {
+				t.Errorf("%s: %q takes %s where the English takes %s: %q", l, f, got, want, widenings[l][f])
 			}
 		}
 		if got, ok := WideningIn(l, "Starts the Card earlier, on %s", []any{at}); !ok || !strings.Contains(got, "2027") {
@@ -94,4 +98,22 @@ func TestEveryWideningLineIsWordedInEveryCardLanguage(t *testing.T) {
 	if got, ok := WideningIn("pt-BR", "Adds the action %s", []any{"refund"}); !ok || !strings.Contains(got, "refund") {
 		t.Errorf("pt-BR reads Portuguese: %q", got)
 	}
+}
+
+// argsOf is which argument each verb of a format takes, and as what, in the order of the arguments ("1s 2d"), as fmt reads
+// them: an explicit %[n] sets the argument, and a verb after it takes the next. A wording that moves a figure to another
+// argument, drops one or says a number as a word reads differently from its English.
+func argsOf(format string) string {
+	verbs := regexp.MustCompile(`%(?:\[(\d+)\])?([sd])`)
+	var got []string
+	next := 1
+	for _, m := range verbs.FindAllStringSubmatch(format, -1) {
+		if m[1] != "" {
+			next, _ = strconv.Atoi(m[1])
+		}
+		got = append(got, strconv.Itoa(next)+m[2])
+		next++
+	}
+	sort.Strings(got)
+	return strings.Join(got, " ")
 }
