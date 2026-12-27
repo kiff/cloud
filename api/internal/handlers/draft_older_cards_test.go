@@ -141,8 +141,11 @@ func TestAnAgentFromBeforeKIFFWroteItsCardsCanBeChanged(t *testing.T) {
 	sends[2].Grants = append(sends[2].Grants, mandate.Grant{Action: "post_message"})
 	both := older("kim")
 	both[1].Aggregates = append(both[1].Aggregates, mandate.Aggregate{Quantity: sum, Limit: 9000, Window: mandate.WindowCalendarDay})
-	issue(append(sends, both...)...)
-	for agent, why := range map[string]string{"sam": "a Card that refuses more than looks past the ceiling", "kim": "a total beside each call asked"} {
+	// Three more, by themselves, given today: €204 is what bounds each, and a Card written again without it would keep the three.
+	roomed := older("noa")
+	roomed[1].Aggregates[0].ExtraRoom = []mandate.RoomGrant{{ID: "r1", Amount: 3, Duration: mandate.RoomUntilDate, At: r.now.Add(-time.Hour), ExpiresAt: r.now.Add(time.Hour), By: "owner", Measure: mandate.MeasureAttempts, Window: mandate.WindowCalendarDay, Location: "UTC"}}
+	issue(append(append(sends, both...), roomed...)...)
+	for agent, why := range map[string]string{"sam": "a Card that refuses more than looks past the ceiling", "kim": "a total beside each call asked", "noa": "room given to each call asked"} {
 		log.Reset()
 		if code, out := post("/v1/me/agent-drafts/preview", agent, rules(true)); code != http.StatusConflict || out["error"] != "card_not_a_rule" || !strings.Contains(fmtAny(out["message"]), "a new one") {
 			t.Errorf("%s: %d %v", why, code, out)
@@ -150,6 +153,10 @@ func TestAnAgentFromBeforeKIFFWroteItsCardsCanBeChanged(t *testing.T) {
 		if said := log.String(); !strings.Contains(said, "agent draft: refused") || !strings.Contains(said, "reason=card_not_a_rule") || !strings.Contains(said, "status=409") || strings.Contains(said, agent+"-") {
 			t.Errorf("%s, the log: %q", why, said)
 		}
+	}
+	r.now = r.now.Add(2 * time.Hour)
+	if code, out := post("/v1/me/agent-drafts/preview", "noa", rules(true)); code != http.StatusOK {
+		t.Errorf("once that room is over: %d %v", code, out)
 	}
 	log.Reset()
 	if code, _ := post("/v1/me/agent-drafts/preview", strings.Repeat("secret/", 40), rules(true)); code != http.StatusBadRequest || !strings.Contains(log.String(), "reason=unnamed") || strings.Contains(log.String(), "secret") {
