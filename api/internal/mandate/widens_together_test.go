@@ -159,8 +159,8 @@ func TestWhatAskedPastAFigureAndGoesByItselfIsSaid(t *testing.T) {
 		got, sure := WidensTogether("rae", c.before, c.after, togetherAt)
 		alone := ""
 		for _, w := range got {
-			alone = cmp.Or(alone, w.Alone)
-			if w.Alone != "" && len(w.Bounds) == 0 {
+			alone = cmp.Or(alone, strings.Join(w.Alone, " "))
+			if len(w.Alone) > 0 && len(w.Bounds) == 0 {
 				t.Errorf("%s: %q goes by itself with no bounds", name, w.Words)
 			}
 		}
@@ -272,7 +272,7 @@ func TestNoCallPassesUnsaid(t *testing.T) {
 				if w.Action == x || w.Total != nil && w.Total.Quantity.countsAction(x) || w.Kind == "on_exceed" {
 					said = w.Words
 				}
-				if w.Action == x && w.Kind == "opens" || w.Alone == x {
+				if w.Action == x && w.Kind == "opens" || slices.Contains(w.Alone, x) {
 					opens = w.Words
 				}
 			}

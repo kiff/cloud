@@ -3,6 +3,8 @@ package gateway
 import (
 	"encoding/json"
 	"testing"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // testPlanque is the planque the charge read's tests run beside.
@@ -31,75 +33,71 @@ func pinnedCharge(op string) Tool {
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`)})
 }
 
-// Invariant: stripe_api_read pinned to GetChargesCharge is a read by its reviewed row: planque answers only the
-// charge's own fields from an allow-list, never its receipt_url, so it hands nothing out and asks nothing on its own;
-// the money word in its operation doesn't raise it back, and no twin raises it either
-// Category: money and sends
-// Attack: the refund job's lookup waits for the owner on every call (its answer no longer holds a link), or the row
-// lowers a spelling, a tool or an app it doesn't name
-func TestThePinnedChargeReadIsARead(t *testing.T) {
+// Invariant: Stripe's look at one payment answers who paid, so on each way of joining Stripe it's closed until a Card opens it by
+// that, and hands nothing out on planque's grants, which leave its receipt's link out
+// Category: authority, money and sends
+// Attack: a Card that says "look up a charge" has the payer's name and mail read with nobody asked, by a sign-in, by Stripe's own
+// server or by a person's own key; or another spelling, tool or app goes with it
+func TestOnePaymentIsALookThatACardOpens(t *testing.T) {
 	besidePlanque(t)
-	pin := pinnedCharge("GetChargesCharge")
-	if c, by := pin.ClassBy(); c != ClassRead || by != "" {
-		t.Errorf("the pinned charge read: %s (%q), want read", c, by)
-	}
-	if pin.handsOut() || pin.ownerAsk() != "" {
-		t.Errorf("the pinned charge read: hands out %v, asks %q; want neither", pin.handsOut(), pin.ownerAsk())
-	}
-	p, err := pin.params(map[string]any{"id": "ch_1"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if p[OwnerAskParam] != nil || p[ClassParam] != string(ClassRead) {
-		t.Errorf("the pinned charge read's parameters: asks %v, class %v", p[OwnerAskParam], p[ClassParam])
-	}
-
-	// Stripe's named charge read reaches planque by a managed connector, whose answer planque doesn't cut: it
-	// tells who paid beside its receipt_url, so it stays money and asks each call, on planque's grants too.
-	named := Tool{Name: "STRIPE_RETRIEVE_CHARGE", App: "stripe", ReadOnly: true}
-	for where, tool := range map[string]Tool{"anywhere": named, "on planque's grant": asPlanqueGrant(named)} {
-		if c, _ := tool.ClassBy(); c != ClassMoney || tool.ownerAsk() != OwnerAskEachCall {
-			t.Errorf("STRIPE_RETRIEVE_CHARGE, %s: %s, asks %q; want money, each call", where, c, tool.ownerAsk())
+	named := asPlanqueGrant(Tool{Name: "STRIPE_RETRIEVE_CHARGE", App: "stripe", ReadOnly: true})
+	own := asPlanqueGrant(Tool{Name: "look_up", ReadOnly: true, Calls: &VendorCall{Method: "GET", Address: "api.stripe.com/v1/charges/{}"}})
+	for why, tool := range map[string]Tool{"Stripe's own server": pinnedCharge("GetChargesCharge"), "a sign-in": named, "a person's own key": own} {
+		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || tool.handsOut() || tool.ownerAsk() != "" {
+			t.Errorf("%s: %s (%q), hands out %v, asks %q; want it closed, with nothing that asks whatever a Card says", why, c, by, tool.handsOut(), tool.ownerAsk())
+		}
+		if c, args := tool.CallClass(map[string]any{"id": "ch_1"}); c != ClassIrreversible || len(args) != 1 || args[contract.ClassArgAbout] != contract.AboutPayer {
+			t.Errorf("%s: a call is %s %v", why, c, args)
+		}
+		if p, err := tool.params(map[string]any{"id": "ch_1"}); err != nil || p[ClassReviewedParam] != true || p[OwnerAskParam] != nil {
+			t.Errorf("%s: a Card that opens it can't let it run: %v %v", why, p, err)
+		}
+		if r := tool.ClassRecord(); r.Class != string(ClassIrreversible) || !r.Known || r.Unknown || r.HandsOut == "all" || string(r.Opens) != `[{"argument":"about","value":"payer"}]` {
+			t.Errorf("%s: kept as %+v", why, r)
+		}
+		if c, _ := tool.CallClass(map[string]any{"id": "ch_1", "about": "pay"}); why == "Stripe's own server" && c != ClassMoney {
+			t.Errorf("%s: a call with an argument its connection doesn't name: %s", why, c)
+		}
+		tool.caseRead = true
+		if c, args := tool.CallClass(map[string]any{"id": "ch_1"}); why != "a person's own key" && (c != ClassRead || len(args) != 0) {
+			t.Errorf("%s: a refund case's own look, whose answer stays with KIFF: %s %v", why, c, args)
 		}
 	}
-	// Off planque's grants the charges list and search answer whole charges, receipt_url included: they ask as their twins do.
-	for op, twin := range map[string]string{"GetCharges": "STRIPE_LIST_CHARGES", "GetChargesSearch": "STRIPE_SEARCH_CHARGES"} {
+	for why, tool := range map[string]Tool{"the list": asPlanqueGrant(Tool{Name: "STRIPE_LIST_CHARGES", App: "stripe", ReadOnly: true}), "the search": pinnedCharge("GetChargesSearch")} {
+		if c, args := tool.CallClass(nil); c != ClassRead || len(args) != 0 {
+			t.Errorf("%s goes as it did: %s %v", why, c, args)
+		}
+	}
+	for op, twin := range map[string]string{"GetCharges": "STRIPE_LIST_CHARGES", "GetChargesCharge": "STRIPE_RETRIEVE_CHARGE", "GetChargesSearch": "STRIPE_SEARCH_CHARGES"} {
 		pinnedLinkAsks(t, op, twin)
 	}
-
-	// The row is that exact pair: any other spelling, tool or app is classed as without it.
-	for name, tool := range map[string]Tool{
+	with := func(change func(*Tool)) Tool {
+		tool := pinnedCharge("GetChargesCharge")
+		change(&tool)
+		return tool
+	}
+	for why, tool := range map[string]Tool{
 		"another spelling": pinnedCharge("getchargescharge"),
 		"spaced":           pinnedCharge("GetChargesCharge "),
-		"another tool":     func() Tool { t := pinnedCharge("GetChargesCharge"); t.UpstreamTool = "stripe_api_get"; return t }(),
-		"another app":      func() Tool { t := pinnedCharge("GetChargesCharge"); t.App = "processor"; return t }(),
-		"not read-only":    func() Tool { t := pinnedCharge("GetChargesCharge"); t.ReadOnly = false; return t }(),
-		"money marked":     func() Tool { t := pinnedCharge("GetChargesCharge"); t.Money = true; return t }(),
-		"expand open": func() Tool {
-			t := pinnedCharge("GetChargesCharge")
-			t.InputSchema = json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"expand":{"type":"array"}},"additionalProperties":false}`)
-			return t
-		}(),
+		"another tool":     with(func(t *Tool) { t.UpstreamTool = "stripe_api_get" }),
+		"another app":      with(func(t *Tool) { t.App = "processor" }),
+		"not read-only":    with(func(t *Tool) { t.ReadOnly = false }),
+		"money marked":     with(func(t *Tool) { t.Money = true }),
 	} {
 		if c, _ := tool.ClassBy(); c == ClassRead {
-			t.Errorf("%s: read, want it classed as without the row", name)
+			t.Errorf("%s: a read, want it classed as without the row", why)
 		}
 	}
 }
 
-// Invariant: the charge read's row lowers it only on one of planque's grants, the one place its answer is cut to an
-// allow-list. The same pinned read anywhere else (a verify-mode or sealed connection on planque's host, a relay that
-// isn't planque, a path that isn't a grant's, an audience that isn't the grant, or KIFF beside no planque) or with
-// expand open answers the charge whole, receipt_url included: it hands out a link and asks on every call, as the
-// charge read did before the row
+// Invariant: one charge is a look only on one of planque's grants, the one place its receipt's link is left out. The same read
+// anywhere else (a verify-mode or sealed connection on planque's host, a relay that isn't planque, a path that isn't a
+// grant's, an audience that isn't the grant, or KIFF beside no planque), or with expand open, answers it whole: it hands out a
+// link and asks on every call
 // Category: money and sends
-// Attack: a server that isn't planque's grant, given app stripe, reads a charge unasked and hands its receipt link to
-// the agent
-func TestTheChargeReadLowersOnlyOnPlanquesGrant(t *testing.T) {
+// Attack: a server that isn't planque's grant, given app stripe, reads a charge unasked and hands its receipt's link to the agent
+func TestOneChargeIsALookOnlyOnPlanquesGrant(t *testing.T) {
 	besidePlanque(t)
-	if !reviewedRead(pinnedCharge("GetChargesCharge").classedTool()) {
-		t.Fatal("the charge read on planque's grant: not a reviewed read")
-	}
 	off := func(change func(*Tool)) Tool {
 		tool := pinnedCharge("GetChargesCharge")
 		change(&tool)
@@ -135,8 +133,8 @@ func TestTheChargeReadLowersOnlyOnPlanquesGrant(t *testing.T) {
 	}
 	// KIFF beside no planque lowers it nowhere.
 	SetPlanqueURLs(nil)
-	if tool := pinnedCharge("GetChargesCharge"); reviewedRead(tool.classedTool()) || tool.ownerAsk() != OwnerAskEachCall {
-		t.Error("beside no planque: still a reviewed read, or it doesn't ask each call")
+	if tool := pinnedCharge("GetChargesCharge"); tool.Class() == ClassRead || tool.ownerAsk() != OwnerAskEachCall {
+		t.Error("beside no planque: still a read, or it doesn't ask each call")
 	}
 	// The refunds list's row needs no cut: it's a read on any connection that keeps its app.
 	if c := stripeRead("GetRefunds").Class(); c != ClassRead {
@@ -144,17 +142,17 @@ func TestTheChargeReadLowersOnlyOnPlanquesGrant(t *testing.T) {
 	}
 }
 
-// Invariant: the charge read on planque's grant is recorded read only while the planques beside KIFF are known; recorded before them (the gateway's start, before cmd/gateway set them), the same grant is recorded money
+// Invariant: the look at one payment on planque's grant is recorded as one a Card opens only while the planques beside KIFF are known; recorded before them (the gateway's start, before cmd/gateway set them), the same grant is recorded money
 // Category: money and sends
 // Attack: each gateway start records the charge read money, so the setup's charge lookup gets a Card of its own and an owner ask before every call, and Coach's redraft is refused
-func TestTheChargeReadIsRecordedReadOnlyBesideItsPlanque(t *testing.T) {
+func TestOnePaymentIsRecordedAsALookOnlyBesideItsPlanque(t *testing.T) {
 	tool := pinnedCharge("GetChargesCharge")
 	SetPlanqueURLs(nil)
 	if got := tool.ClassRecord().Class; got != string(ClassMoney) {
-		t.Fatalf("with no planque known: %s, want money (the row holds only on planque's grant)", got)
+		t.Fatalf("with no planque known: %s, want money (it's a look only on planque's grant)", got)
 	}
 	besidePlanque(t)
-	if got := tool.ClassRecord().Class; got != string(ClassRead) {
-		t.Fatalf("beside its planque: %s, want read", got)
+	if got := tool.ClassRecord(); got.Class != string(ClassIrreversible) || len(got.Opens) == 0 {
+		t.Fatalf("beside its planque: %s, opened by %s", got.Class, got.Opens)
 	}
 }

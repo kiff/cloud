@@ -24,7 +24,9 @@ type calledRow struct {
 	// OnlyFixed are the arguments the row was read with, each at one text: it holds of a tool whose connection fixes every one
 	// (Tool.heldArgs), so of none that a call could set otherwise.
 	OnlyFixed map[string]string `json:"only_fixed"`
-	Why       string            `json:"why"`
+	// About is what a look's answer tells of people, as on a row by name (KindOthersRecord).
+	About []string `json:"about"`
+	Why   string   `json:"why"`
 }
 
 // fault is what's wrong with r, or "".
@@ -34,7 +36,7 @@ func (r calledRow) fault() string {
 		return r.Fault()
 	case r.Tool != "" && r.Class != ClassWrite:
 		return "is of an operation and isn't a plain change: another class has its own list"
-	case !r.Class.known() || !kindHolds(r.Kind, r.Class, "") || r.Kind == KindOthersRecord:
+	case !r.Class.known() || !kindHolds(r.Kind, r.Class, "") || !aboutHolds(r.Kind, r.Class, r.About):
 		return "is of no kind that its class has"
 	case strings.TrimSpace(r.Why) == "":
 		return "says no why"

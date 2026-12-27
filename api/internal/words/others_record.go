@@ -1,6 +1,7 @@
 package words
 
 import (
+	"cmp"
 	_ "embed"
 	"encoding/json"
 	"strings"
@@ -22,9 +23,25 @@ var othersRecord = func() map[Lang]map[string]string {
 	return m
 }()
 
+// readsWhoPaid is the line of a look at a payment that tells who made it (contract.AboutPayer), by language.
+//
+//go:embed reads_who_paid.json
+var readsWhoPaidJSON []byte
+
+var readsWhoPaid = func() map[Lang]string {
+	m := map[Lang]string{}
+	if err := json.Unmarshal(readsWhoPaidJSON, &m); err != nil {
+		panic("words: reads_who_paid.json: " + err.Error())
+	}
+	return m
+}()
+
 // OthersRecord is the line for about, "" for one KIFF doesn't have. In a language with no words of its own yet it's English, as
 // a Card's other lines are: a line that isn't said would hide whose record is read.
 func (w *Words) OthersRecord(about string) string {
+	if about == contract.AboutPayer {
+		return cmp.Or(readsWhoPaid[w.lang], readsWhoPaid[EN])
+	}
 	said, own := othersRecord[w.lang]
 	if !own {
 		said, w = othersRecord[EN], Of(EN)

@@ -197,6 +197,7 @@ shopify	SHOPIFY_GET_ORDER	in order_status_url, in token, in checkout_token, in c
 shopify	SHOPIFY_GET_ORDERS_WITH_FILTERS	in order_status_url, in token, in checkout_token, in cart_token, in receipt, in landing_site, in referring_site
 shopify	SHOPIFY_LIST_DRAFT_ORDERS	in invoice_url, in order_status_url, in token, in checkout_token, in cart_token, in landing_site, in referring_site
 stripe	GetCharges	in receipt_url
+stripe	GetChargesCharge	in receipt_url
 stripe	GetChargesSearch	in receipt_url
 stripe	GetFiles	in links.url, kept url
 stripe	GetFilesFile	in links.url, kept url
@@ -212,6 +213,7 @@ stripe	STRIPE_GET_INVOICES_INVOICE	in hosted_invoice_url, in invoice_pdf, in rec
 stripe	STRIPE_LIST_CHARGES	in receipt_url
 stripe	STRIPE_LIST_FILES	in links.url, kept url
 stripe	STRIPE_LIST_INVOICES	in hosted_invoice_url, in invoice_pdf, in receipt_url, in next_action, in client_secret
+stripe	STRIPE_RETRIEVE_CHARGE	in receipt_url
 stripe	STRIPE_SEARCH_CHARGES	in receipt_url
 stripe	STRIPE_SEARCH_INVOICES	in hosted_invoice_url, in invoice_pdf, in receipt_url, in next_action, in client_secret
 supabase	SUPABASE_DOWNLOAD_PRIVATE_OBJECT	signed

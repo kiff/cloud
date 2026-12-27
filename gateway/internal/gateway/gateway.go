@@ -1425,7 +1425,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	}
 	in, created, err := a.g.Store.Begin(ctx, c)
 	if errors.Is(err, invocation.ErrOperationReused) {
-		return operationReused(op), "", nil
+		return a.operationReused(ctx, name, op), "", nil
 	}
 	if err != nil {
 		return nil, "", err
@@ -1446,8 +1446,13 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 }
 
 // operationReused refuses an operation id already used for this tool with
-// other arguments.
-func operationReused(op string) json.RawMessage {
+// other arguments. It says so in the log, by the tool and the operation alone: a call that a person approved, sent again in other
+// words under its own id, ends here and never leaves, and nothing else would show it.
+func (a *agent) operationReused(ctx context.Context, tool, op string) json.RawMessage {
+	if a.g.Logger != nil {
+		a.g.Logger.WarnContext(ctx, "gateway: an operation id came again with other arguments",
+			slog.String("event", "gateway_operation_reused"), slog.String("tool", tool), slog.String("operation_id", op))
+	}
 	return kiffResult("Refused: "+OperationArg+" "+op+" was already used for this tool with different arguments. "+
 		"Use a new "+OperationArg+" for a new action.",
 		Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no",

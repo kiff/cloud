@@ -12,9 +12,8 @@ import (
 // its operation id must be the one Stripe derives from them (GetRefunds is
 // GET /v1/refunds), so a row can't name a POST as a GET.
 var stripeReference = map[string][2]string{
-	"GetRefunds":       {"GET", "/v1/refunds"},
-	"GetPayouts":       {"GET", "/v1/payouts"},
-	"GetChargesCharge": {"GET", "/v1/charges/{charge}"},
+	"GetRefunds": {"GET", "/v1/refunds"},
+	"GetPayouts": {"GET", "/v1/payouts"},
 }
 
 // stripeOperationID is the id Stripe's reference gives method on path: the
@@ -130,7 +129,7 @@ func TestAReviewedStripeGetIsARead(t *testing.T) {
 	SetControlHosts([]string{"https://control.example"})
 	t.Cleanup(func() { SetControlHosts(nil) })
 	besidePlanque(t)
-	for _, op := range []string{"GetRefunds", "GetPayouts", "GetChargesCharge"} {
+	for _, op := range []string{"GetRefunds", "GetPayouts"} {
 		if c := asPlanqueGrant(stripeRead(op)).Class(); c != ClassRead {
 			t.Errorf("%s: %s, want read", op, c)
 		}

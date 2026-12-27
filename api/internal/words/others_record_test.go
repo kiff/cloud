@@ -14,6 +14,9 @@ func TestWhoseRecordIsReadIsSaid(t *testing.T) {
 			t.Errorf("%s: %v", l, m)
 		}
 		for _, a := range contract.Abouts() {
+			if a == contract.AboutPayer {
+				continue // a line of its own, below
+			}
 			if got := Of(l).OthersRecord(a); m[a] == "" || !strings.Contains(got, m[a]) || strings.Contains(got, "%") {
 				t.Errorf("%s: %s: %q", l, a, got)
 			}
@@ -22,10 +25,25 @@ func TestWhoseRecordIsReadIsSaid(t *testing.T) {
 	if got := Of(EN).OthersRecord("pay ids bank"); got != "Reads other people's pay, ID numbers, bank details" {
 		t.Error(got)
 	}
-	for _, v := range []string{"", "salary", "bank pay"} {
+	for _, v := range []string{"", "salary", "bank pay", "pay payer"} {
 		if got := Of(EN).OthersRecord(v); got != "" {
 			t.Errorf("%q: %q", v, got)
 		}
+	}
+}
+
+// Who paid a payment is said in a sentence of its own, by each language that says the others.
+func TestWhoPaidIsSaid(t *testing.T) {
+	if len(readsWhoPaid) != len(othersRecord) || len(readsWhoPaid) < 49 {
+		t.Fatalf("%d languages say who paid, and %d the others", len(readsWhoPaid), len(othersRecord))
+	}
+	for l := range othersRecord {
+		if got := Of(l).OthersRecord(contract.AboutPayer); got == "" || got != readsWhoPaid[l] || strings.Contains(got, "%") || l != EN && got == readsWhoPaid[EN] {
+			t.Errorf("%s: %q", l, got)
+		}
+	}
+	if got := Of(EN).OthersRecord(contract.AboutPayer); got != "Reads who paid: their name, contact details, and their card's brand, last four digits and expiry date" {
+		t.Error(got)
 	}
 }
 
