@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -16,6 +17,7 @@ import (
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 )
 
 // One job, one yes: a draft names the sign-ins its approval also connects, and its version holds them, so the one
@@ -188,6 +190,25 @@ func withConnects(r *http.Request, cs []agentdrafts.Connect) *http.Request {
 		return r
 	}
 	return r.WithContext(context.WithValue(r.Context(), connectsKey{}, cs))
+}
+
+// withSites is classes with the sites that cs name, for the page tools they connect: a connection that the same yes makes has no
+// signed profile yet, and its sites are what that yes says.
+func withSites(classes map[string]tooloutcome.ToolClass, cs []agentdrafts.Connect) map[string]tooloutcome.ToolClass {
+	out := classes
+	for _, c := range cs {
+		for _, tool := range c.Tools {
+			tc, known := out[tool]
+			if !known || !contract.PageTool(tool) || len(tc.Sites) > 0 {
+				continue
+			}
+			if tc.Sites = contract.SitesNamed(c.App); len(tc.Sites) > 0 {
+				out = maps.Clone(out)
+				out[tool] = tc
+			}
+		}
+	}
+	return out
 }
 
 func connectsFrom(r *http.Request) []agentdrafts.Connect {

@@ -209,7 +209,7 @@ func (t together) covering(action string) (out []*Mandate) {
 // openingCovered says whether p opens all that o does, on one action, as newOpenings reads it.
 func openingCovered(p, o Opening) bool {
 	return p.Class == o.Class && (p.Within || !o.Within) && (o.Total == "" || p.Total == o.Total) &&
-		(p.Argument == "" && o.Argument != contract.ClassArgAbout || p.Argument == o.Argument && p.Value == o.Value)
+		(p.Argument == "" && !contract.NarrowOpening(o.Argument) || p.Argument == o.Argument && p.Value == o.Value)
 }
 
 // opened says whether every Card that covers action opens o: one that doesn't keeps it closed.

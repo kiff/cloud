@@ -9,6 +9,7 @@ import (
 	"unicode"
 
 	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/contract"
 )
 
 // ErrInvalidMandate is returned when a mandate cannot be issued.
@@ -368,6 +369,9 @@ func validateOpens(action string, os []Opening) error {
 		}
 		if (o.Argument == "") != (o.Value == "") {
 			return fmt.Errorf("%w: %s's opening of %s names an argument and its value together, or neither", ErrInvalidMandate, action, o.Class)
+		}
+		if o.Argument == contract.ClassArgStep && (o.Class != ClassIrreversible || o.Value != contract.StepSearch || !contract.PageTool(action)) {
+			return fmt.Errorf("%w: %s's opening names a step; only a search does, on a tool that fills in and clicks on pages", ErrInvalidMandate, action)
 		}
 		if len(o.Argument) > MaxOpeningValue || len(o.Value) > MaxOpeningValue || strings.ContainsFunc(o.Argument+o.Value, unicode.IsControl) {
 			return fmt.Errorf("%w: %s's opening of %s names an argument or value that isn't one", ErrInvalidMandate, action, o.Class)

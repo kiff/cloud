@@ -113,6 +113,8 @@ type Tool struct {
 	// ReachesOnly are the addresses its relay says each call reaches alone, and SignedOnly the ones its person's approval names
 	// (contract.Registration.ReachesOnly, the profile's resource.only): only where the two agree is a send held to them.
 	ReachesOnly, SignedOnly []string
+	// SignedSites are the sites that the approval of a browser's connection names (contract.SitesNamed).
+	SignedSites []string
 	// Calls is where its calls go, on a person's own key, or nil (contract.Registration.Calls).
 	Calls *VendorCall
 	// PinsSigned: the tenant is on SignPins, so the permit signs
@@ -1230,6 +1232,16 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	if t.loweredByWords(args, class) {
 		params[ClassWordsParam] = true
 	}
+	if _, said := classArgs[contract.ClassArgStep]; said { // only what the gateway read of the page says it
+		classArgs = maps.Clone(classArgs)
+		delete(classArgs, contract.ClassArgStep)
+	}
+	if step := t.pageStep(args); step != "" {
+		classArgs = map[string]string{contract.ClassArgStep: step}
+		if step == contract.StepSearch { // the words are its person's own by the runtime's mark, so KIFF checks the run
+			params[ClassWordsParam] = true
+		}
+	}
 	if len(classArgs) > 0 {
 		params[ClassArgsParam] = classArgs
 	}
@@ -2146,7 +2158,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 				return nil, fmt.Errorf("gateway: profile of %s: %w", t.Name, err)
 			}
 			t.Verify, t.Status, t.Probation, t.Money, t.Claim, t.ClaimRelated = f.Verify, f.Status, f.Probation, f.Money, f.Claim, f.ClaimRelated
-			t.AskEachCall, t.ReviewedEffect, t.SignedOnly = f.AskEachCall, f.ReviewedEffect, f.Only
+			t.AskEachCall, t.ReviewedEffect, t.SignedOnly, t.SignedSites = f.AskEachCall, f.ReviewedEffect, f.Only, f.Sites
 			if t.Case, t.NoEffect, err = profileCase(profile, t.Name); err != nil {
 				return nil, fmt.Errorf("gateway: profile of %s: %w", t.Name, err)
 			}

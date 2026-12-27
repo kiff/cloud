@@ -198,6 +198,39 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	try("part of the street, read before", "browse_act_k3x9", "op-r-part", false, typed("f5", "1 rue", "Street", true))
 	try("a mark on another field", "browse_act_k3x9", "op-r-other", false, cart)
 	try("their address on another connection", "browse_act_q1q1", "op-r-conn", false, typed("f5", "1 rue de l'Exemple", "Street", true))
+	// On a Card that opens a search, the page's own search goes by itself on a site its connection names, and any other step asks.
+	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-asks", "subject": "agt_shop", "domain": "gateway", "on_exceed": "owner",
+		"grants":     []map[string]any{{"action": "browse_act_q1q1", "opens": append([]map[string]any{{"class": "irreversible", "argument": contract.ClassArgStep, "value": contract.StepSearch}}, open...)}},
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"}}}); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card that searches: %d %v", code, out)
+	}
+	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-direct", "subject": "agt_shop", "domain": "gateway", "on_exceed": "owner",
+		"grants": []map[string]any{{"action": "act_direct", "opens": open}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"}}}); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card for the other server: %d %v", code, out)
+	}
+	signFor := func(vendor string) {
+		t.Helper()
+		if _, err := pool.Exec(ctx, `UPDATE gateway.profiles SET profile = jsonb_set(profile, '{vendor}', to_jsonb($2::text)) WHERE tenant_id = $1`, tenantID, vendor); err != nil {
+			t.Fatal(err)
+		}
+	}
+	marks = map[string]any{"w1": "request"}
+	pens := typed("w1", "blue pens", "Search", false)
+	own := map[string]any{"press": "w1", "key": "Enter", "label": "Search", "submits": true, "form": map[string]any{"method": "get", "action": "https://shop.example/search",
+		"enctype": "application/x-www-form-urlencoded", "fields": map[string]any{"q": 1}, "search": true}}
+	try("a search, where its connection names no site", "browse_act_q1q1", "op-s-unnamed", false, pens, own)
+	signFor("shop.example")
+	try("a search in the site's own box", "browse_act_q1q1", "op-s-own", true, pens, own)
+	try("a scroll beside it", "browse_act_q1q1", "op-s-scroll", true, map[string]any{"scroll": "down"})
+	try("a form that fetches and isn't a search", "browse_act_q1q1", "op-s-get", false, pens, search)
+	try("a click that sends nothing", "browse_act_q1q1", "op-s-click", false, map[string]any{"click": "l1", "label": "More", "submits": false})
+	try("a search on a server that isn't a relay", "act_direct", "op-s-direct", false, pens, own)
+	marks = map[string]any{"w1": "records"}
+	try("a search for what was read before", "browse_act_q1q1", "op-s-records", false, pens, own)
+	signFor("other.example")
+	marks = map[string]any{"w1": "request"}
+	try("a search on a site it doesn't name", "browse_act_q1q1", "op-s-elsewhere", false, pens, own)
+	signFor("shop.example")
 	marks = nil
 	if _, err := pool.Exec(ctx, `UPDATE cloud_meta.mandates SET grants = replace(grants::text, '"within_limits"', '"ask_each_time"')::jsonb WHERE tenant_id = $1 AND id = 'card-buys'`, tenantID); err != nil {
 		t.Fatal(err)

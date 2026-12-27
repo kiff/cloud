@@ -36,7 +36,7 @@ type StoredPasskey struct {
 	// person's for it ("" for a computer's own).
 	KeyID string
 	Name  string
-	// Synced is the BS flag its last assertion carried: nil until one has.
+	// Synced is the BS flag its last assertion carried, and true for a computer's own that says it can be synced: nil until one has.
 	Synced    *bool
 	CreatedAt time.Time
 	RevokedAt *time.Time
@@ -426,6 +426,8 @@ func VerifyOwnPasskey(ctx context.Context, store PasskeyStore, rp RelyingParty, 
 		return PasskeyApproval{}, err
 	}
 	if own && (ok.Synced || ok.BackupEligible) {
+		// Kept, so that CanApprove says no from now on. The answer is this one also where it can't be.
+		_ = store.SetSignCount(ctx, id.Tenant, key.ID, ok.SignCount, true)
 		return PasskeyApproval{}, ErrPasskeySynced
 	}
 	if err := store.SetSignCount(ctx, id.Tenant, key.ID, ok.SignCount, ok.Synced); err != nil {
@@ -437,7 +439,8 @@ func VerifyOwnPasskey(ctx context.Context, store PasskeyStore, rp RelyingParty, 
 // CanApprove says whether id, a device's session, has what it approves with: its approval key, or for one that approves with a passkey
 // (ApprovalModePasskey) one that VerifyOwnPasskey would take from it. The mode alone says how it would, and stays where the passkey is
 // gone or was never registered. A session from before approval modes with no approval key approves with its device key, as KIFF takes
-// it (HeldToApprovalKey): this is the test by which a yes is taken, and no second one. An error is a store that can't be read, and
+// it (HeldToApprovalKey). It reads what KIFF keeps: that a computer's own passkey has come to be synced is known once an assertion
+// says so, and that yes is refused (ErrPasskeySynced) where this said it could. An error is a store that can't be read, and
 // never "it can't".
 func CanApprove(ctx context.Context, store PasskeyStore, id Identity, now time.Time) (bool, error) {
 	switch {

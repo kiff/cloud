@@ -247,6 +247,11 @@ type buyReader interface {
 	ToBuy(ctx context.Context, tenantID string, req mandate.Request, texts []string) (goes, held bool, err error)
 }
 
+// stepReader reads whether a step on a page goes, or asks, on a Card that opens the search alone (mandate.Authorizer.PageStep).
+type stepReader interface {
+	PageStep(ctx context.Context, tenantID string, req mandate.Request) (goes, held bool, err error)
+}
+
 // kindReader reads the owner's signed kinds over the Cards covering a call
 // (mandate.Authorizer.KindClass).
 type kindReader interface {
@@ -380,6 +385,20 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 			if records {
 				req.OwnerAsk, req.OwnerAskWhy = "", ""
 			}
+		case err != nil || held:
+			req.Class, req.ClassFloor = mandate.ClassIrreversible, mandate.ClassIrreversible
+			c.by, c.reviewed, byKind = mandate.ClassByUnknown, false, false // no count answers it
+		}
+	}
+	// On a Card that lets a search on a page go by itself, a search and a scroll go, and every other step asks, one that sends
+	// nothing among them: that's what its owner read. KIFF knows no class of a page tool, so the step's says it. An ask its own
+	// tool makes stays (Request.OwnerAsk). Where the Cards can't be read, it asks.
+	if sr, ok := h.mandates.(stepReader); ok {
+		goes, held, err := sr.PageStep(ctx, tenant, *req)
+		switch {
+		case err == nil && goes && !unread:
+			req.Class, req.ClassFloor = mandate.ClassWrite, mandate.ClassWrite
+			req.ReachesUnbound, req.ReachesBy = false, ""
 		case err != nil || held:
 			req.Class, req.ClassFloor = mandate.ClassIrreversible, mandate.ClassIrreversible
 			c.by, c.reviewed, byKind = mandate.ClassByUnknown, false, false // no count answers it

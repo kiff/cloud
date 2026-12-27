@@ -10,6 +10,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // A browser act's steps (planque's browse_act), as the call states them and
@@ -202,6 +204,13 @@ func getForm(v any) bool {
 	if !ok {
 		return false
 	}
+	if search, marked := m[formSearch]; marked {
+		if search != true || len(m) != 5 {
+			return false
+		}
+		m = maps.Clone(m)
+		delete(m, formSearch)
+	}
 	switch len(m) {
 	case 2:
 	case 4:
@@ -223,6 +232,11 @@ func getForm(v any) bool {
 	return err == nil && u.Host != "" && u.Hostname() != "" && u.User == nil &&
 		u.Opaque == "" && u.RawQuery == "" && !u.ForceQuery && u.Fragment == ""
 }
+
+// formSearch is the key of a form's mark that says the page itself makes its field a search: an input of type search, or a form
+// with a search role or inside a search landmark, with no field of several lines. The browser reads it from the page's structure,
+// writes true beside the four other keys, and leaves it out of any other form.
+const formSearch = "search"
 
 // formURLEncoded is the one enctype a form mark is given for.
 const formURLEncoded = "application/x-www-form-urlencoded"
@@ -381,6 +395,49 @@ func (t Tool) toBuy(args map[string]any) (typed []string, byWords, ok bool) {
 	}
 	bare, asBare := stepsToBuy(steps, nil)
 	return typed, !asBare || !slices.Equal(bare, typed), true
+}
+
+// pageStep is which step a call of the browser's page tool is, by what it does (contract.ClassArgStep), or "": one that its
+// owner may let go by itself, on a site their yes to the connection names, as planque opens them.
+//
+//   - A search: one text, in the person's own words by the runtime's mark (fillTypesASearch), then one click or Enter that sends
+//     a form the browser marked as only fetching (getForm) and as the page's own search (formSearch), to the page's own site. A
+//     message to a shop can fetch too, and fits in a line, so what fits says nothing. The browser marks no form with a password,
+//     a card, a file or a personal field, and holds the request to the mark. Nothing else is filled, ticked, picked or pressed, and
+//     no value of the call is out of the person's records.
+//   - A scroll, alone.
+func (t Tool) pageStep(args map[string]any) string {
+	if t.classedName() != browseAct || !onPlanqueGrant(t) || t.ProfileRevision == nil || t.carriesARecord(t.marks) {
+		return ""
+	}
+	list, _ := args[actSteps].([]any)
+	page, _ := args["url"].(string)
+	site, ok := siteOf(page)
+	if !ok || !contract.OnSites(site, t.SignedSites) || !stepsSubmitNothingMarked(list, t.marks) {
+		return ""
+	}
+	typed, sent := 0, 0
+	for _, raw := range list {
+		st, _ := raw.(map[string]any)
+		form, _ := st["form"].(map[string]any)
+		action, _ := form["action"].(string)
+		switch to, ok := siteOf(action); {
+		case st["scroll"] != nil:
+		case st["fill"] != nil && typed == 0 && sent == 0:
+			typed++
+		case form[formSearch] == true && ok && to == site && typed == 1 && sent == 0:
+			sent++
+		default:
+			return ""
+		}
+	}
+	switch {
+	case sent == 1:
+		return contract.StepSearch
+	case typed == 0:
+		return contract.StepScroll
+	}
+	return ""
 }
 
 // formHost is the one key of a driver's mark of a form that holds what a person would mind losing: where the form is sent,
