@@ -37,6 +37,29 @@ const (
 	CeilingStays = "Your limit goes, and KIFF's own stop on a taf that loops stands in its place"
 )
 
+// What a rule for buying had counted begins at nought: all its limits, since what was bought is counted by its Card and it's on another, or
+// those of a day alone, whose day is another place's.
+const (
+	BuyingAgain    = "Starts the counts of %s's purchases again"
+	BuyingDayAgain = "Starts the counts of %s's purchases of the day again"
+)
+
+// boughtAgain says which of them is so of w, on was, once it's n, on is; "" where neither.
+func boughtAgain(was, is *Mandate, w, n *PurchaseRule) string {
+	if w.Mode == PurchaseAsksAbove && n.Mode == PurchaseAskEachTime {
+		return "" // it only asked past them, and each asks now
+	}
+	day := w.PerDay > 0 && n.PerDay > 0 || w.PerDayCount > 0 && n.PerDayCount > 0
+	switch {
+	case was.ID != is.ID && (day || w.PerWeek > 0 && n.PerWeek > 0 || w.PerMonth > 0 && n.PerMonth > 0 || w.PerHour > 0 && n.PerHour > 0 ||
+		len(w.Totals()) > 0 && len(n.Totals()) > 0 || w.PerHour+w.PerDayCount > 0 && n.PerHour+n.PerDayCount > 0):
+		return BuyingAgain
+	case day && !strings.EqualFold(cmp.Or(was.Location, "UTC"), cmp.Or(is.Location, "UTC")):
+		return BuyingDayAgain
+	}
+	return ""
+}
+
 // WidensTogether says how after, all the Cards that one holder would have, lets its calls do more than before, all that it has. It holds
 // each thing that bound a tool before against what binds the tool after: a figure is kept by one that counts the same, as tight, over
 // every tool it counted; what refused by one that refuses; what asked by one that asks or refuses, or by an ask at each call; and what
@@ -103,6 +126,12 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 					was = b.covering(action)[0]
 				}
 				say(action, "purchase", was, on, p.format, p.args...)
+			}
+			if had {
+				was, is := b.buyer(action), a.buyer(action)
+				if f := boughtAgain(was, is, wasRule[0].Purchase, isRule[0].Purchase); f != "" {
+					say(action, "purchase", was, is, f, action)
+				}
 			}
 		}
 		// What fills in a shop's pages goes under the purchase's yes, where it asked: said of it, and not only of the purchase.
@@ -225,6 +254,16 @@ func (t together) buys(action string) (rules []Grant, one bool) {
 		}
 	}
 	return rules, len(rules) < 2
+}
+
+// buyer is the Card of t whose rule action buys by, or nil.
+func (t together) buyer(action string) *Mandate {
+	for i, m := range t.cards {
+		if slices.ContainsFunc(m.Grants, func(g Grant) bool { return g.Purchase != nil && strings.EqualFold(g.Action, action) }) {
+			return &t.cards[i]
+		}
+	}
+	return nil
 }
 
 // fillsToBuy says whether action goes under a purchase's yes: every Card of t that covers it holds it so (ToBuy).

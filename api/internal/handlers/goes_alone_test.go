@@ -7,6 +7,7 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -235,5 +236,21 @@ func TestALimitOverSeveralToolsNamesEachThatGoes(t *testing.T) {
 		if err != nil || len(ws) != 1 || ws[0].Words != c.want {
 			t.Errorf("%s: %v %+v, want %q", name, err, ws, c.want)
 		}
+	}
+
+	// One whose each call asked, and that goes now, is said as that alone: it never went up to the figure that's raised.
+	send := tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true}
+	r := newDraftRig(t, WithMandatesToolTitles(classedTools{"read_mail": look, "send_mail": send}))
+	opened := mandate.Grant{Action: "send_mail", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}
+	if err := r.store.Issue(context.Background(), card("a", 3, grants[0], mandate.Grant{Action: "send_mail"}), "ana"); err != nil {
+		t.Fatal(err)
+	}
+	ws, err := r.h.widensInForce(httptest.NewRequest(http.MethodGet, "/", nil), "t1", []mandate.Mandate{card("a", 9, grants[0], opened)})
+	var said []string
+	for _, w := range ws {
+		said = append(said, w.Words)
+	}
+	if want := "Lets read mail go by itself, where past 3 calls a day it asked you first: 9 calls a day"; err != nil || !slices.Contains(said, want) {
+		t.Errorf("%v: %q, want %q", err, said, want)
 	}
 }

@@ -106,20 +106,35 @@ func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards 
 	return widenWords(replyLanguage(r), ws), nil
 }
 
-// moreThanShown says that a purchase may cost more than the shop showed as the Card's own line does, its amount as money: mandate
-// has it in the currency's smallest unit.
+// moreThanShown says that a purchase may cost more than the shop showed, or that what was bought is counted from nought, as the Card's own
+// line does, each amount as money: mandate has it in the currency's smallest unit.
 func moreThanShown(ws []cardWidening, wd *words.Words) error {
 	for i, w := range ws {
-		if w.Format != moreThanShownFormat || w.next == nil {
+		again := w.Format == mandate.BuyingAgain || w.Format == mandate.BuyingDayAgain
+		if w.Format != moreThanShownFormat && !again || w.next == nil {
 			continue
 		}
 		g := grantWhere([]mandate.Mandate{*w.next}, w.Tool, func(g mandate.Grant) bool { return g.Purchase != nil })
 		if g == nil {
 			return fmt.Errorf("no rule for buying on %s", w.Tool)
 		}
-		terms, err := termsOn(*shownPurchase(purchaseBody(g.Purchase)), func(p *cardwords.Purchase) { p.PriceUpTo = 0 }, wd)
+		terms, err := termsOn(*shownPurchase(purchaseBody(g.Purchase)), func(p *cardwords.Purchase) {
+			if !again {
+				p.PriceUpTo = 0
+				return
+			}
+			p.PerDay, p.PerDayCount = 0, 0
+			if w.Format == mandate.BuyingAgain {
+				p.PerWeek, p.PerMonth, p.PerHour = 0, 0, 0
+			}
+		}, wd)
 		if err != nil {
 			return err
+		}
+		if again { // as a total's own line, with the Card's terms for what begins again
+			ws[i].Format, ws[i].Args = words.CountAgain, []any{strings.Join(terms, wd.ListSep)}
+			ws[i].Words = mandate.English(ws[i].Format, ws[i].Args)
+			continue
 		}
 		ws[i].Words = fmt.Sprint(w.Args[0]) + wd.LabelSep + strings.Join(terms, wd.ListSep)
 	}
