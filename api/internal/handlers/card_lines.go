@@ -9,6 +9,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 	"github.com/kiff/cloud/contract"
@@ -237,6 +238,9 @@ func shownPurchase(v any) *cardwords.Purchase {
 	out := &cardwords.Purchase{Mode: jsonStr(p["mode"]), Currency: jsonStr(p["currency"]), PerPurchase: jsonInt(p["per_purchase"]),
 		PerDay: jsonInt(p["per_day"]), PerHour: jsonInt(p["purchases_per_hour"]), PerDayCount: jsonInt(p["purchases_per_day"]),
 		PerWeek: jsonInt(p["per_week"]), PerMonth: jsonInt(p["per_month"]), AloneUpTo: jsonInt(p["alone_up_to"])}
+	if had, ok := p[beginsKey].(*purchase.Spent); ok { // KIFF's own (putBought): nothing that came with a body is one
+		out.Bought = &cardwords.Bought{Day: had.Day, Week: had.Week, Month: had.Month, InHour: int64(had.InHour), InDay: int64(had.InDay)}
+	}
 	out.Categories = jsonStrings(p["categories"])
 	out.Ways = jsonStrings(p["ways"])
 	if r, ok := p["price_rule"].(map[string]any); ok {

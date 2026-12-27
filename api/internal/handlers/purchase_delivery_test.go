@@ -20,8 +20,8 @@ import (
 
 type bareRules struct{ rule mandate.PurchaseRule }
 
-func (b bareRules) PurchaseRule(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
-	return mandate.Mandate{ID: "card-buy", Location: "Europe/Paris"}, 3, b.rule, true, nil
+func (b bareRules) PurchaseRule(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, []string, bool, error) {
+	return mandate.Mandate{ID: "card-buy", Location: "Europe/Paris"}, 3, b.rule, nil, true, nil
 }
 
 // Where a purchase is delivered is the owner's, signed on the Card: the

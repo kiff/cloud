@@ -227,7 +227,7 @@ func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 		t.Fatal(err)
 	}
 	answer := func(f *fakeHolds, a string) int {
-		h := &MandatesHandler{store: store, purchaseHolds: f}
+		h := &MandatesHandler{store: store, purchaseHolds: f, now: time.Now}
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest(http.MethodPost, "/", nil)
 		if h.decidePurchase(rec, req, card.TenantID, "exc_1", a) {
@@ -246,7 +246,7 @@ func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 	}
 	f = &fakeHolds{row: row, decideTo: fmt.Errorf("%w: over the Card's per-purchase limit", purchase.ErrOverCard)}
 	{
-		h := &MandatesHandler{store: store, purchaseHolds: f}
+		h := &MandatesHandler{store: store, purchaseHolds: f, now: time.Now}
 		rec := httptest.NewRecorder()
 		if !h.decidePurchase(rec, httptest.NewRequest(http.MethodPost, "/", nil), card.TenantID, "exc_1", "approve-once") || rec.Code != http.StatusConflict ||
 			!strings.Contains(rec.Body.String(), `"purchase_over_card"`) || !strings.Contains(rec.Body.String(), "over the Card's per-purchase limit. Nothing was approved: widen the Card to allow it.") {
@@ -285,7 +285,7 @@ func TestTheOwnersAnswerOnTwoBuyingGrantsTakesTheNarrowestLimits(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := &fakeHolds{row: row}
-	h := &MandatesHandler{store: store, purchaseHolds: f}
+	h := &MandatesHandler{store: store, purchaseHolds: f, now: time.Now}
 	if h.decidePurchase(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/", nil), card.TenantID, "exc_1", "approve-once") || f.decided == nil {
 		t.Fatal("not decided")
 	}
@@ -311,7 +311,7 @@ func TestAPurchaseThatWaitsSaysWhichOfTheTwoItIs(t *testing.T) {
 		if got := ownerAskWhyFrom(withPurchaseOpened(context.Background(), &openedCase{row: row})); got != want.taf || strings.Contains(got, ", or ") {
 			t.Errorf("%s: the taf reads %q, want %q", mode, got, want.taf)
 		}
-		h := &MandatesHandler{store: mandate.NewMemoryStore(), purchaseHolds: &fakeHolds{row: row}}
+		h := &MandatesHandler{now: time.Now, store: mandate.NewMemoryStore(), purchaseHolds: &fakeHolds{row: row}}
 		for lang, line := range map[string]string{langEN: want.english, langES: want.spanish} {
 			e := mandate.Exception{ID: "exc_1", Breaches: []mandate.Breach{{OwnerAsk: words.OwnerAskPurchase, Reason: "kept"}, {OwnerAsk: words.OwnerAskEachCall, Reason: "another"}}}
 			bs := h.withPurchase(context.Background(), "t_acme", lang, exceptionView(e, time.Now()), e)["breaches"].([]map[string]any)

@@ -106,11 +106,11 @@ func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards 
 	return widenWords(replyLanguage(r), ws), nil
 }
 
-// moreThanShown says that a purchase may cost more than the shop showed, or that what was bought is counted from nought, as the Card's own
-// line does, each amount as money: mandate has it in the currency's smallest unit.
+// moreThanShown says that a purchase may cost more than the shop showed, or that its day is counted from nought, as the Card's own line
+// does, each amount as money: mandate has it in the currency's smallest unit.
 func moreThanShown(ws []cardWidening, wd *words.Words) error {
 	for i, w := range ws {
-		again := w.Format == mandate.BuyingAgain || w.Format == mandate.BuyingDayAgain
+		again := w.Format == mandate.BuyingDayAgain
 		if w.Format != moreThanShownFormat && !again || w.next == nil {
 			continue
 		}
@@ -119,13 +119,10 @@ func moreThanShown(ws []cardWidening, wd *words.Words) error {
 			return fmt.Errorf("no rule for buying on %s", w.Tool)
 		}
 		terms, err := termsOn(*shownPurchase(purchaseBody(g.Purchase)), func(p *cardwords.Purchase) {
-			if !again {
+			if again {
+				p.PerDay, p.PerDayCount = 0, 0
+			} else {
 				p.PriceUpTo = 0
-				return
-			}
-			p.PerDay, p.PerDayCount = 0, 0
-			if w.Format == mandate.BuyingAgain {
-				p.PerWeek, p.PerMonth, p.PerHour = 0, 0, 0
 			}
 		}, wd)
 		if err != nil {

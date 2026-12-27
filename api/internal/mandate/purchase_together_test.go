@@ -39,7 +39,6 @@ func TestAPurchasesChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 		return rule(PurchaseWithinLimits, func(p *PurchaseRule) { p.PerWeek = most })
 	}
 	const goes = "Lets browse_act_vqdf go by itself, where each call asked you first"
-	const again = "Starts the counts of browse_pay_vqdf's purchases again"
 	const dayAgain = "Starts the counts of browse_pay_vqdf's purchases of the day again"
 	day := rule(PurchaseAsksAbove, func(p *PurchaseRule) { p.AloneUpTo, p.PerDay = 500, 900 })
 	times := rule(PurchaseAsksAbove, func(p *PurchaseRule) { p.AloneUpTo, p.PerWeek, p.PerDayCount = 500, 9000, 2 })
@@ -57,17 +56,17 @@ func TestAPurchasesChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 		{"and back: it buys by itself, and clicks for it", []Mandate{buys("a", each), asks}, []Mandate{buys("a", week(500, 10000), clicks)},
 			[]string{goes, "Lets browse_pay_vqdf buy within its limits without asking you"}},
 		{"the clicks alone go under it now", []Mandate{buys("a", week(500, 10000)), asks}, []Mandate{buys("a", week(500, 10000), clicks)}, []string{goes}},
-		{"the same, on another Card", []Mandate{buys("a", week(500, 10000), clicks)}, []Mandate{buys("b", week(500, 10000), clicks)}, []string{again}},
-		{"less, on another Card", []Mandate{buys("a", week(900, 20000))}, []Mandate{buys("b", week(500, 10000))}, []string{again}},
-		{"more, on another Card", []Mandate{buys("a", week(500, 10000))}, []Mandate{buys("b", week(500, 20000))}, []string{"Raises browse_pay_vqdf's limit in 7 days", again}},
-		{"a total that refuses, on another Card", []Mandate{buys("a", refused(func(p *PurchaseRule) { p.PerWeek = 10000 }))}, []Mandate{buys("b", refused(func(p *PurchaseRule) { p.PerWeek = 10000 }))}, []string{again}},
-		{"a count alone, on another Card", []Mandate{buys("a", hours)}, []Mandate{buys("b", hours)}, []string{again}},
-		{"a week turned into a month, on another Card", []Mandate{buys("a", week(500, 10000))}, []Mandate{buys("b", rule(PurchaseAsksAbove, func(p *PurchaseRule) { p.AloneUpTo, p.PerMonth = 500, 10000 }))}, []string{"Raises browse_pay_vqdf's limit in 7 days", again}},
+		{"the same, on another Card", []Mandate{buys("a", week(500, 10000), clicks)}, []Mandate{buys("b", week(500, 10000), clicks)}, nil},
+		{"less, on another Card", []Mandate{buys("a", week(900, 20000))}, []Mandate{buys("b", week(500, 10000))}, nil},
+		{"more, on another Card", []Mandate{buys("a", week(500, 10000))}, []Mandate{buys("b", week(500, 20000))}, []string{"Raises browse_pay_vqdf's limit in 7 days"}},
+		{"a total that refuses, on another Card", []Mandate{buys("a", refused(func(p *PurchaseRule) { p.PerWeek = 10000 }))}, []Mandate{buys("b", refused(func(p *PurchaseRule) { p.PerWeek = 10000 }))}, nil},
+		{"a count alone, on another Card", []Mandate{buys("a", hours)}, []Mandate{buys("b", hours)}, nil},
+		{"a week turned into a month, on another Card", []Mandate{buys("a", week(500, 10000))}, []Mandate{buys("b", rule(PurchaseAsksAbove, func(p *PurchaseRule) { p.AloneUpTo, p.PerMonth = 500, 10000 }))}, []string{"Raises browse_pay_vqdf's limit in 7 days"}},
 		{"with nothing counted, on another Card", []Mandate{buys("a", each)}, []Mandate{buys("b", each)}, nil},
 		{"each asks now, on another Card", []Mandate{buys("a", week(500, 10000))}, []Mandate{buys("b", refused(func(p *PurchaseRule) { p.PerWeek = 10000 }))}, nil},
 		{"a day, and in another place's day", []Mandate{buys("a", day)}, []Mandate{tokyo(buys("a", day))}, []string{dayAgain}},
 		{"a day's count, and in another place's day", []Mandate{buys("a", times)}, []Mandate{tokyo(buys("a", times))}, []string{dayAgain}},
-		{"both: another Card, in another place", []Mandate{buys("a", times)}, []Mandate{tokyo(buys("b", times))}, []string{again}},
+		{"both: another Card, in another place", []Mandate{buys("a", times)}, []Mandate{tokyo(buys("b", times))}, []string{dayAgain}},
 		{"a week has no place", []Mandate{buys("a", week(500, 10000))}, []Mandate{tokyo(buys("a", week(500, 10000)))}, nil},
 		{"a total past which it was refused goes", []Mandate{buys("a", refused(func(p *PurchaseRule) { p.PerWeek = 10000 }))}, []Mandate{buys("a", each)}, []string{"Raises browse_pay_vqdf's limit in 7 days"}},
 		{"one that it bought within, and past which it was refused, goes", []Mandate{buys("a", within(10000))}, []Mandate{buys("a", each)}, []string{"Raises browse_pay_vqdf's limit in 7 days"}},

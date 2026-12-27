@@ -234,17 +234,12 @@ func TestAFigureSpeaksForItsOwnToolAlone(t *testing.T) {
 func TestWhatIsCountedAgainIsSaidInThePurchasesTerms(t *testing.T) {
 	card := &mandate.Mandate{ID: "one", Grants: []mandate.Grant{{Action: "browse_pay", Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAsksAbove, Currency: "EUR",
 		AloneUpTo: 500, PerDay: 2000, PerWeek: 10000, PerMonth: 20000, PerDayCount: 3, PerHour: 1}}}}
-	for format, want := range map[string]string{
-		mandate.BuyingDayAgain: "Starts a limit's count again: up to €20 a day, 3 purchases a day",
-		mandate.BuyingAgain:    "Starts a limit's count again: up to €20 a day, up to €100 in any 7 days, up to €200 in any 30 days, 3 purchases a day, 1 purchase in any hour",
-	} {
-		ws := []cardWidening{{Card: "one", Tool: "browse_pay", next: card, Widening: mandate.Widening{Kind: "purchase", Action: "browse_pay", Format: format, Args: []any{"browse pay"}}}}
-		if err := moreThanShown(ws, wordsIn("en")); err != nil || ws[0].Words != want {
-			t.Errorf("%q, %v, want %q", ws[0].Words, err, want)
-		}
-		if said := widenWords("de", ws)[0].Words; !strings.HasPrefix(said, "Lässt die Zählung eines Limits neu beginnen: ") {
-			t.Errorf("in German: %q", said)
-		}
+	ws := []cardWidening{{Card: "one", Tool: "browse_pay", next: card, Widening: mandate.Widening{Kind: "purchase", Action: "browse_pay", Format: mandate.BuyingDayAgain, Args: []any{"browse pay"}}}}
+	if err := moreThanShown(ws, wordsIn("en")); err != nil || ws[0].Words != "Starts a limit's count again: up to €20 a day, 3 purchases a day" {
+		t.Errorf("%q, %v", ws[0].Words, err)
+	}
+	if said := widenWords("de", ws)[0].Words; !strings.HasPrefix(said, "Lässt die Zählung eines Limits neu beginnen: ") {
+		t.Errorf("in German: %q", said)
 	}
 }
 

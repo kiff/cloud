@@ -3,26 +3,44 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/purchase"
 )
 
-// Invariant: a purchase's terms that come back on a Card of their own begin at nought, and that's said and waits for the strong key
+// spentHolds keeps what each Card has bought in the last 7 days, as the store reads it.
+type spentHolds struct {
+	*fakeHolds
+	week map[string]int64
+	err  error
+}
+
+func (s *spentHolds) SpentBy(_ context.Context, _ string, ids []string, currency string, _ purchase.Limits) (out purchase.Spent, err error) {
+	for _, id := range ids {
+		if currency == "EUR" {
+			out.Week += s.week[id]
+		}
+	}
+	return out, s.err
+}
+
+// Invariant: a purchase's terms that come back on a Card of their own begin with what was bought, and say so before the yes
 // Category: money, truth of what's signed
-// Attack: €95 of €100 a week is bought, buying is taken away, given again, and its person goes back to the first version: €100 more go by
-// themselves on one tap, with nothing said of more
-// Refused: the change says that the limit's count starts again, with the Card's own terms, and one tap isn't its yes
-func TestAPurchasesWayBackSaysThatItsCountStartsAgain(t *testing.T) {
+// Attack: €80 of €100 a week is bought, buying is taken away and brought back the same day, and the Card that comes back has €100 again
+// Refused: what the ended Card bought counts on the one that comes back, and is said before its yes; where it can't be read, the change isn't served
+func TestAPurchasesTotalComesBackAsItWasLeft(t *testing.T) {
 	france := WithMandatesPurchaseCountry(func(context.Context, string) (purchase.Availability, error) {
 		return purchase.Availability{Available: true, Country: "FR"}, nil
 	})
+	holds := &spentHolds{fakeHolds: &fakeHolds{}, week: map[string]int64{}}
 	yaml := rulesYAML + "  - name: browse_pay_vqdf\n    allowed_states: [requested]\n    required_permissions: [tools.call]\n    risk: low\n    approval: never\n    executor: cloud.proxy\n"
-	r := newDraftRigOn(t, gatewayDomainSource{stubDomainSource{yaml: yaml}}, france, WithMandatesCardPays(func(_, _ string) bool { return true }),
+	r := newDraftRigOn(t, gatewayDomainSource{stubDomainSource{yaml: yaml}}, france, WithMandatesCardPays(func(_, _ string) bool { return true }), WithMandatesPurchaseHolds(holds),
 		WithMandatesToolTitles(classedTools{"browse_pay_vqdf": {Class: mandate.ClassMoney, Known: true, HandsOutRead: true}, "read_charge": {Class: mandate.ClassRead, Known: true, HandsOutRead: true}}))
 	const first = "Buys up to €5 a purchase without asking you"
 	body := func(rules ...any) map[string]any {
@@ -76,15 +94,12 @@ func TestAPurchasesWayBackSaysThatItsCountStartsAgain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	holds.week[card.ID] = 8000
 	without := body(look)
 	delete(without, "deliver_to") // nothing is delivered where nothing buys
 	made(without)
 	if in, ended := buying(); in.ID != "" || !slices.Contains(ended, card.ID) {
-		t.Fatalf("buying goes: in force %q, ended %v", in.ID, ended)
-	}
-	made(body(budget, look))
-	if in, _ := buying(); in.ID == "" || in.ID == card.ID {
-		t.Fatalf("given again, on a Card of its own: %q", in.ID)
+		t.Fatalf("the budget goes: in force %q, ended %v", in.ID, ended)
 	}
 	back := map[string]any{"agent_id": "shop", "label": "Shop, version 1", "revisions": []any{map[string]any{"id": card.ID, "revision": latestRevision(revs)}}}
 	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/restore", back)
@@ -92,8 +107,38 @@ func TestAPurchasesWayBackSaysThatItsCountStartsAgain(t *testing.T) {
 	if err := json.Unmarshal(rr.Body.Bytes(), &d); err != nil || rr.Code != http.StatusCreated || d["status"] != "draft" || d["confirm_key"] != "critical" {
 		t.Fatalf("going back: %d %s", rr.Code, rr.Body)
 	}
-	const again = "Starts a limit's count again: up to €100 in any 7 days"
-	if said := mustJSON(t, d["widens"]); !strings.Contains(said, again) || !strings.Contains(mustJSON(t, d["category_lines"]), again) {
-		t.Errorf("what comes back doesn't say %q: %s", again, said)
+	for _, want := range []string{first, "Already counted: €80 of €100"} {
+		if said := mustJSON(t, d["category_lines"]); !strings.Contains(said, want) {
+			t.Errorf("what comes back doesn't say %q: %s", want, said)
+		}
+	}
+	if strings.Contains(mustJSON(t, d["cards"]), beginsKey) {
+		t.Errorf("a Card's own body carries what it begins with: %s", mustJSON(t, d["cards"]))
+	}
+	// The next purchase counts it too, by the same list.
+	all, err := r.store.List(t.Context(), "t1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := mandate.Mandate{ID: "card-new", Subject: "shop"}
+	if ids := mandate.BoughtBefore(all, now, "browse_pay_vqdf", "EUR", nil, r.now); !slices.Equal(ids, []string{card.ID}) {
+		t.Errorf("counted before it: %v", ids)
+	}
+	holds.err = errors.New("away")
+	if rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/agent-drafts/"+jsonStr(d["id"]), nil); rr.Code != http.StatusServiceUnavailable {
+		t.Errorf("what was bought can't be read, and the change is served: %d %s", rr.Code, rr.Body)
+	}
+}
+
+// Invariant: a figure that moves is said as the two figures, and what's counted under it is no part of either
+// Category: truth of what's said
+// Attack: "up to €100 → up to €200, Already counted: €80 of €200", which reads as a limit of its own that came
+func TestAPurchasesMovedFigureLeavesOutWhatIsCounted(t *testing.T) {
+	week := func(most, bought int64) *cardwords.Purchase {
+		return &cardwords.Purchase{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 500, PerWeek: most, Categories: []string{"book_stores"}, Bought: &cardwords.Bought{Week: bought}}
+	}
+	gone, moved, err := purchaseGone(week(10000, 0), week(20000, 8000), wordsIn("en"))
+	if want := []string{"up to €100 in any 7 days → up to €200 in any 7 days"}; err != nil || len(gone) != 0 || !slices.Equal(moved, want) {
+		t.Errorf("gone %q, moved %q, %v, want %q", gone, moved, err, want)
 	}
 }

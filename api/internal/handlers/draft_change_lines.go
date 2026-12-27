@@ -493,6 +493,7 @@ func figureInWords(c cardwords.Card, f cardFigure, alike map[string]bool, w *wor
 
 // termsOn are the terms of p that rest on the limit that none takes away.
 func termsOn(p cardwords.Purchase, none func(p *cardwords.Purchase), w *words.Words) ([]string, error) {
+	p.Bought = nil // what it begins with is said under its limit, and is no limit
 	terms, err := cardwords.PurchaseTerms(p, w)
 	if err != nil {
 		return nil, err

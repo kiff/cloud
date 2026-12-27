@@ -153,7 +153,12 @@ type Purchase struct {
 	Ways []string
 	// Zone is where its day begins and ends, as its Card's (Card.Zone).
 	Zone *time.Location
+	// Bought is what its totals and counts begin with, on a Card that waits for its yes; nil on one in force.
+	Bought *Bought
 }
+
+// Bought is what a Card that buys has bought by the time of its yes, over each of its times.
+type Bought struct{ Day, Week, Month, InHour, InDay int64 }
 
 // AddressesLine is every address a rule delivers to, each an AddressLine,
 // joined by " | ".
@@ -1055,21 +1060,27 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 	if p.PerPurchase > 0 && !asksPast {
 		say(TermLimit, w.PerPurchase(money(p.PerPurchase)))
 	}
-	if p.PerDay > 0 {
-		say(TermLimit, w.PerDayBuys(money(p.PerDay))+DayIn(string(mandate.WindowCalendarDay), p.Zone, w))
+	// Each total and count, and what it begins with where that isn't nothing.
+	var had Bought
+	if p.Bought != nil {
+		had = *p.Bought
 	}
-	if p.PerWeek > 0 {
-		say(TermLimit, w.PerWeekBuys(money(p.PerWeek)))
+	limit := func(most, used int64, line string, of func(int64) string) {
+		if most == 0 {
+			return
+		}
+		say(TermLimit, line)
+		if used > 0 {
+			say(TermLimit, w.AlreadyCounted(of(used), of(most), used < most, asksPast))
+		}
 	}
-	if p.PerMonth > 0 {
-		say(TermLimit, w.PerMonthBuys(money(p.PerMonth)))
-	}
-	if p.PerDayCount > 0 {
-		say(TermLimit, w.PurchasesADay(p.PerDayCount)+DayIn(string(mandate.WindowCalendarDay), p.Zone, w))
-	}
-	if p.PerHour > 0 {
-		say(TermLimit, w.PurchasesAnHour(p.PerHour))
-	}
+	day := DayIn(string(mandate.WindowCalendarDay), p.Zone, w)
+	limit(p.PerDay, had.Day, w.PerDayBuys(money(p.PerDay))+day, money)
+	limit(p.PerWeek, had.Week, w.PerWeekBuys(money(p.PerWeek)), money)
+	limit(p.PerMonth, had.Month, w.PerMonthBuys(money(p.PerMonth)), money)
+	count := func(n int64) string { return strconv.FormatInt(n, 10) }
+	limit(int64(p.PerDayCount), had.InDay, w.PurchasesADay(p.PerDayCount)+day, count)
+	limit(int64(p.PerHour), had.InHour, w.PurchasesAnHour(p.PerHour), count)
 	// A purchase over any of the figures is refused without asking, but where
 	// the rule asks above one: there past any it asks, and only over a ceiling
 	// its owner set is it refused. The line says which after the last.
