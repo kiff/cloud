@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -243,4 +245,91 @@ func TestMoreThanShownIsSaidAsMoney(t *testing.T) {
 	if found := slices.ContainsFunc(mandate.Widens(rule(0), *rule(500)), func(w mandate.Widening) bool { return w.Format == moreThanShownFormat }); !found {
 		t.Error("mandate says it in other words now, and nothing here would know it")
 	}
+}
+
+// failsOnce is a domain source whose nth read fails, and no other.
+type failsOnce struct {
+	stubDomainSource
+	nth *int
+}
+
+func (s failsOnce) Load(ctx context.Context, tenantID string) (domain.TenantDomain, error) {
+	if *s.nth--; *s.nth == 0 {
+		return domain.TenantDomain{}, errors.New("no database")
+	}
+	return s.stubDomainSource.Load(ctx, tenantID)
+}
+
+func (s failsOnce) LoadByDomain(ctx context.Context, tenantID, domainID string) (domain.TenantDomain, error) {
+	if *s.nth--; *s.nth == 0 {
+		return domain.TenantDomain{}, errors.New("no database")
+	}
+	return s.stubDomainSource.LoadByDomain(ctx, tenantID, domainID)
+}
+
+// cardsFailOnce is a store of Cards whose nth read fails, and no other, counted with the domains'.
+type cardsFailOnce struct {
+	*mandate.MemoryStore
+	nth *int
+}
+
+func (s cardsFailOnce) List(ctx context.Context, tenantID string) ([]mandate.Mandate, error) {
+	if *s.nth--; *s.nth == 0 {
+		return nil, errors.New("no database")
+	}
+	return s.MemoryStore.List(ctx, tenantID)
+}
+
+// Invariant: a change that lets a tool go by itself is served with that line, or it isn't served
+// Category: authority
+// Attack: one read fails as the draft is drawn, whichever it is, and the change comes with what goes and no word of what it gives
+func TestAChangeIsServedWithAllItGivesOrNotAtAll(t *testing.T) {
+	never, n := -1, 0
+	nth := &n
+	*nth = never
+	r := newDraftRigOn(t, failsOnce{stubDomainSource{yaml: rulesYAML}, nth}, WithMandatesToolTitles(classedTools{
+		"refund_charge": {Class: mandate.ClassMoney, Known: true, HandsOutRead: true, AppName: "Stripe", Amount: "amount", AmountUnit: "EUR"}}))
+	draft := func(limits ...any) map[string]any {
+		b := map[string]any{"agent_id": "rae", "label": "Rae", "actions": []any{map[string]any{"tool": "refund_charge", "action": "refund_charge"}},
+			"rules": []any{map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": limits}}}
+		out := doIn(t, r.mux, admin(), "en", http.MethodPost, "/v1/me/agent-drafts/preview", b)
+		b["openings_digest"], b["suggested"] = out["openings_digest"], []any{}
+		return b
+	}
+	limit := func(most int, window, past string) map[string]any {
+		return map[string]any{"of": "sum(amount)", "most": most, "window": window, "past": past, "currency": "EUR"}
+	}
+	day := limit(20000, "calendar_day", "refused")
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts", draft(limit(8000, "each", "asks"), day)); rr.Code != http.StatusCreated {
+		t.Fatalf("before: %d %s", rr.Code, rr.Body)
+	}
+	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts", draft(day))
+	var made map[string]any
+	if err := json.Unmarshal(rr.Body.Bytes(), &made); err != nil || made["status"] != "draft" {
+		t.Fatalf("the change: %d %s", rr.Code, rr.Body)
+	}
+	r.h.store = cardsFailOnce{r.store, nth}
+	served, held := 0, 0
+	for at := 1; at <= 40; at++ {
+		*nth = at
+		rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/agent-drafts/"+jsonStr(made["id"]), nil)
+		failed := *nth <= 0
+		var out map[string]any
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		switch lines := mustJSON(t, out["category_lines"]); {
+		case rr.Code != http.StatusOK:
+			held++
+		case !strings.Contains(lines, "Lets refund charge go by itself"):
+			t.Errorf("read %d failed, and it's served without the line: %s", at, lines)
+		default:
+			served++
+		}
+		if !failed {
+			break // fewer reads than that
+		}
+	}
+	if served == 0 || held == 0 {
+		t.Errorf("served %d times and held %d: no read failed that matters, or none went well", served, held)
+	}
+	t.Logf("served %d, held %d", served, held)
 }
