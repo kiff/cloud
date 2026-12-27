@@ -36,7 +36,11 @@ func TestAScheduledCheckLeavesItsRunTheCount(t *testing.T) {
 		t.Errorf("a third in the day: %s", answer)
 	}
 
-	free := newLookRig(t, mandate.GuardLimit, looks...)
+	free := newCallRig(t, mandate.GuardLimit, func(l look, _, grant map[string]any) {
+		if l.action == "employee" { // opened, and not by what it reads, so each look asks
+			grant["opens"] = []map[string]any{{"class": "irreversible"}}
+		}
+	}, looks...)
 	for _, action := range []string{"mails", "mails_verify"} {
 		if sent, answer := free.check(action, map[string]any{}); !sent {
 			t.Errorf("a check nobody counts: %s %s", action, answer)
