@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
@@ -21,8 +22,10 @@ import (
 // as the terms are (withTerms), and nothing is enforced by them.
 
 const (
-	goneCategory = "no_longer"
-	keptCategory = "as_before"
+	// movedCategory is a figure that a yes moves, up or down: as it stands, and as it would.
+	movedCategory = "changed"
+	goneCategory  = "no_longer"
+	keptCategory  = "as_before"
 	// changeUnsaidKey is on a view whose change can't be said whole. changeUnread reads it, and no such draft is served to be approved.
 	changeUnsaidKey = "change_unsaid"
 	// mostKept is how many apps or tools that stay are named; past it one line speaks for all.
@@ -73,10 +76,15 @@ func cardFigures(cards []mandate.Mandate) []cardFigure {
 	return out
 }
 
-// goneFigures are the figures of before that no longer bind a tool that stays, each with the tools it's gone for. One whose
-// sum, time or end changed isn't gone. Each is matched with its nearest, so of two that were, the one that's left isn't taken for the other.
-func goneFigures(before, after []cardFigure, stays []string) []cardFigure {
+// movedFigure is one figure as it stood and as it would stand, each with the tools it's so for.
+type movedFigure struct{ was, is cardFigure }
+
+// goneFigures are the figures of before that no longer bind a tool that stays, each with the tools it's gone for, and those that
+// stand by another one now: one whose sum, time or end changed isn't gone. Each is matched with its nearest, so of two that were, the one that's left isn't taken for the other.
+func goneFigures(before, after []cardFigure, stays []string) ([]cardFigure, []movedFigure) {
 	gone := make([][]string, len(before))
+	var pairs [][2]int
+	stand := map[[2]int][]string{}
 	for _, tool := range stays {
 		var was, is []int
 		for i, f := range before {
@@ -97,6 +105,11 @@ func goneFigures(before, after []cardFigure, stays []string) []cardFigure {
 			was = slices.DeleteFunc(was, func(w int) bool {
 				at := slices.IndexFunc(is, func(i int) bool { return near(before[w], after[i]) })
 				if at >= 0 {
+					pair := [2]int{w, is[at]}
+					if stand[pair] == nil {
+						pairs = append(pairs, pair)
+					}
+					stand[pair] = append(stand[pair], tool)
 					is = slices.Delete(is, at, at+1)
 				}
 				return at >= 0
@@ -114,7 +127,13 @@ func goneFigures(before, after []cardFigure, stays []string) []cardFigure {
 			out = append(out, f)
 		}
 	}
-	return out
+	var moved []movedFigure
+	for _, p := range pairs {
+		m := movedFigure{before[p[0]], after[p[1]]}
+		m.was.tools, m.is.tools = stand[p], stand[p]
+		moved = append(moved, m)
+	}
+	return out, moved
 }
 
 // grantsOf are the tools of cards, lowercase, each once, in the Cards' order.
@@ -213,17 +232,34 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 	if len(ended) > 0 {
 		gone = append(gone, line(cardlines.Cant, goneCategory, w.NoLonger(strings.Join(ended, w.ListSep))))
 	}
-	shown := map[int]cardwords.Card{}
-	for _, f := range goneFigures(cardFigures(before), cardFigures(after), stays) {
-		c, ok := shown[f.card]
+	shown := map[string]cardwords.Card{}
+	saidOf := func(side string, cards []mandate.Mandate, f cardFigure) string {
+		at := side + strconv.Itoa(f.card)
+		c, ok := shown[at]
 		if !ok {
-			if c, ok = h.cardInWords(r, tenantID, before[f.card], domains, titles, unproved); !ok {
-				v[changeUnsaidKey] = true
-				return
+			if c, ok = h.cardInWords(r, tenantID, cards[f.card], domains, titles, unproved); !ok {
+				return ""
 			}
-			shown[f.card] = c
+			shown[at] = c
 		}
-		said := figureInWords(c, f, alike, w)
+		return figureInWords(c, f, alike, w)
+	}
+	figuresGone, figuresMoved := goneFigures(cardFigures(before), cardFigures(after), stays)
+	// The figure that was asked for is what its person looks for, and one that nobody asked for is what they have to see: each that
+	// moves is said, up or down, as it stands and as it would.
+	var moved []map[string]any
+	for _, f := range figuresMoved {
+		old, next := saidOf("was", before, f.was), saidOf("is", after, f.is)
+		if old == "" || next == "" {
+			v[changeUnsaidKey] = true
+			return
+		}
+		if old != next {
+			moved = append(moved, line(group(f.is.tools...), movedCategory, old+" → "+next))
+		}
+	}
+	for _, f := range figuresGone {
+		said := saidOf("was", before, f)
 		if said == "" {
 			v[changeUnsaidKey] = true
 			return
@@ -240,15 +276,19 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 		if g := grantWhere(after, t, buys); g != nil {
 			next = shownPurchase(purchaseBody(g.Purchase))
 		}
-		said, err := purchaseGone(shownPurchase(purchaseBody(old.Purchase)), next, w)
+		said, changed, err := purchaseGone(shownPurchase(purchaseBody(old.Purchase)), next, w)
 		if err != nil {
 			v[changeUnsaidKey] = true
 			return
+		}
+		for _, one := range changed {
+			moved = append(moved, line(group(t), movedCategory, name(t)+w.LabelSep+one))
 		}
 		for _, one := range said {
 			gone = append(gone, line(group(t), goneCategory, w.NoLonger(name(t)+w.LabelSep+one)))
 		}
 	}
+	gone = append(moved, gone...)
 	if fromCards {
 		if len(gone) > 0 {
 			v[changeUnsaidKey] = true
@@ -359,42 +399,60 @@ func figureInWords(c cardwords.Card, f cardFigure, alike map[string]bool, w *wor
 	return ""
 }
 
-// purchaseGone are the limits of was, a purchase's, that is has none of, as was's own terms say them.
-func purchaseGone(was, is *cardwords.Purchase, w *words.Words) ([]string, error) {
-	terms, err := cardwords.PurchaseTerms(*was, w)
-	if err != nil {
-		return nil, err
-	}
-	var out []string
-	for _, limit := range []func(p *cardwords.Purchase) (has bool, none func()){
-		func(p *cardwords.Purchase) (bool, func()) { return p.PerPurchase > 0, func() { p.PerPurchase = 0 } },
-		func(p *cardwords.Purchase) (bool, func()) { return p.PerDay > 0, func() { p.PerDay = 0 } },
-		func(p *cardwords.Purchase) (bool, func()) { return p.PerWeek > 0, func() { p.PerWeek = 0 } },
-		func(p *cardwords.Purchase) (bool, func()) { return p.PerMonth > 0, func() { p.PerMonth = 0 } },
-		func(p *cardwords.Purchase) (bool, func()) { return p.PerDayCount > 0, func() { p.PerDayCount = 0 } },
-		func(p *cardwords.Purchase) (bool, func()) { return p.PerHour > 0, func() { p.PerHour = 0 } },
-		func(p *cardwords.Purchase) (bool, func()) { return p.PriceUpTo > 0, func() { p.PriceUpTo = 0 } },
-		func(p *cardwords.Purchase) (bool, func()) {
-			return len(p.Categories) > 0, func() { p.Categories = nil }
-		},
-	} {
-		had, _ := limit(was)
-		has, _ := limit(is)
-		if !had || has {
-			continue
-		}
-		without := *was
-		_, none := limit(&without)
-		none()
-		rest, err := cardwords.PurchaseTerms(without, w)
+// purchaseGone are the limits of was, a purchase's, that is has none of, as was's own terms say them, and those that is has another
+// figure of, as each says its own.
+func purchaseGone(was, is *cardwords.Purchase, w *words.Words) (gone, moved []string, err error) {
+	// of are the terms of p that rest on the limit that none takes away.
+	of := func(p cardwords.Purchase, none func(p *cardwords.Purchase)) ([]string, error) {
+		terms, err := cardwords.PurchaseTerms(p, w)
 		if err != nil {
 			return nil, err
 		}
+		none(&p)
+		rest, err := cardwords.PurchaseTerms(p, w)
+		if err != nil {
+			return nil, err
+		}
+		var out []string
 		for _, t := range terms {
 			if !slices.ContainsFunc(rest, func(o cardwords.Term) bool { return o.Words == t.Words }) {
 				out = append(out, t.Words)
 			}
 		}
+		return out, nil
 	}
-	return out, nil
+	for _, l := range []struct {
+		value func(p *cardwords.Purchase) any
+		none  func(p *cardwords.Purchase)
+	}{
+		{func(p *cardwords.Purchase) any { return p.PerPurchase }, func(p *cardwords.Purchase) { p.PerPurchase = 0 }},
+		{func(p *cardwords.Purchase) any { return p.PerDay }, func(p *cardwords.Purchase) { p.PerDay = 0 }},
+		{func(p *cardwords.Purchase) any { return p.PerWeek }, func(p *cardwords.Purchase) { p.PerWeek = 0 }},
+		{func(p *cardwords.Purchase) any { return p.PerMonth }, func(p *cardwords.Purchase) { p.PerMonth = 0 }},
+		{func(p *cardwords.Purchase) any { return p.PerDayCount }, func(p *cardwords.Purchase) { p.PerDayCount = 0 }},
+		{func(p *cardwords.Purchase) any { return p.PerHour }, func(p *cardwords.Purchase) { p.PerHour = 0 }},
+		{func(p *cardwords.Purchase) any { return p.PriceUpTo }, func(p *cardwords.Purchase) { p.PriceUpTo = 0 }},
+		{func(p *cardwords.Purchase) any { return len(p.Categories) }, func(p *cardwords.Purchase) { p.Categories = nil }},
+	} {
+		without := *was
+		l.none(&without)
+		empty := l.value(&without)
+		if l.value(was) == empty || l.value(is) == l.value(was) {
+			continue
+		}
+		old, err := of(*was, l.none)
+		if err != nil {
+			return nil, nil, err
+		}
+		if l.value(is) == empty {
+			gone = append(gone, old...)
+			continue
+		}
+		next, err := of(*is, l.none)
+		if err != nil {
+			return nil, nil, err
+		}
+		moved = append(moved, strings.Join(old, w.ListSep)+" → "+strings.Join(next, w.ListSep))
+	}
+	return gone, moved, nil
 }

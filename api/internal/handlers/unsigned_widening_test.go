@@ -80,7 +80,7 @@ func TestAWideningWithoutTheApprovalKeyIsRefused(t *testing.T) {
 		{"a reissue that only lowers a kind", cardOf("card-w", 500000, kinded("irreversible")), cardOf("card-w", 500000, kinded("write"))},
 		{"a reissue that signs a kind where none was", cardOf("card-w", 500000, refund), cardOf("card-w", 500000, kinded("write"))},
 		{"a reissue that drops a kind", cardOf("card-w", 500000, kinded("delete")), cardOf("card-w", 500000, refund)},
-		{"a Card beside one in force", cardOf("card-w", 500000, refund), cardOf("card-x", 100, refund)},
+		{"a Card beside one in force that ends on a day", cardOf("card-w", 500000, refund), bytes.Replace(cardOf("card-x", 100, refund), []byte(`{`), []byte(`{"valid_until":"2026-12-31T00:00:00Z",`), 1)},
 		{"a first Card that opens irreversible", nil, cardOf("card-w", 500000, opening("irreversible"))},
 		{"a first Card that opens money", nil, cardOf("card-w", 500000, opening("money"))},
 	} {
