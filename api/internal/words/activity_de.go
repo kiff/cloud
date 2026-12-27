@@ -30,6 +30,9 @@ func init() {
 		ConnectionRefusedNothingDone: func(w string) string {
 			return "Nicht gesendet: Die Verbindung hat es vor dem Senden abgelehnt" + why(w) + ". Es wurde nichts getan, und es zählt nicht zu den heutigen Limits."
 		},
+		AppRefusedNothingDone: func(w string) string {
+			return "Die App hat es abgelehnt" + why(w) + ". Es wurde nichts getan, und es zählt nicht zu den heutigen Limits."
+		},
 		AppRefusedCounts: func(w string) string {
 			return "Die App hat es abgelehnt, und es zählt weiter zu den heutigen Limits" + why(w)
 		},

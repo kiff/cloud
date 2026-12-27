@@ -31,6 +31,9 @@ func init() {
 		ConnectionRefusedNothingDone: func(w string) string {
 			return "Not sent: the connection refused it before sending" + why(w) + ". Nothing was done, and it doesn't count toward today's limits."
 		},
+		AppRefusedNothingDone: func(w string) string {
+			return "The app refused it" + why(w) + ". Nothing was done, and it doesn't count toward today's limits."
+		},
 		AppRefusedCounts: func(w string) string { return "The app refused it, and it still counts toward today's limits" + why(w) },
 		AppRefusedMoney:  "The app refused it. It counts against today's total until KIFF can confirm no money moved.",
 		AppRefusedOther:  "The app refused it. It counts against today's total until KIFF can confirm nothing was done.",

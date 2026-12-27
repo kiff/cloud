@@ -32,10 +32,12 @@ type Activity struct {
 	// nothing was done and the Card gave its room back (Outcome.Counted).
 	ConnectionRefusedNothingDone func(why string) string
 	AppRefusedCounts             func(why string) string
-	AppRefusedMoney              string
-	AppRefusedOther              string
-	NotSentToTool                func(allowed, why string) string
-	Sending                      func(allowed string) string
+	// AppRefusedNothingDone is an app's refusal once KIFF settled that nothing was done and the Card gave its room back.
+	AppRefusedNothingDone func(why string) string
+	AppRefusedMoney       string
+	AppRefusedOther       string
+	NotSentToTool         func(allowed, why string) string
+	Sending               func(allowed string) string
 	// HandedToYou: the connection held the call's send and handed it to
 	// the person, who sends it from its view exactly as held, or not.
 	HandedToYou func(allowed string) string
