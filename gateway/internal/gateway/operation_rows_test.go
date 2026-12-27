@@ -12,8 +12,9 @@ import (
 // its operation id must be the one Stripe derives from them (GetRefunds is
 // GET /v1/refunds), so a row can't name a POST as a GET.
 var stripeReference = map[string][2]string{
-	"GetRefunds": {"GET", "/v1/refunds"},
-	"GetPayouts": {"GET", "/v1/payouts"},
+	"GetRefunds":       {"GET", "/v1/refunds"},
+	"GetPayouts":       {"GET", "/v1/payouts"},
+	"GetChargesCharge": {"GET", "/v1/charges/{charge}"},
 }
 
 // stripeOperationID is the id Stripe's reference gives method on path: the
