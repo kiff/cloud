@@ -382,7 +382,9 @@ func (p *PurchaseRule) Addresses() []DeliveryAddress {
 // purchaseWidenings says how next's purchase rules widen cur's, per
 // action: a rule where there was none, asking turned into buying within
 // limits, a limit raised or removed, a category or a price rule added or
-// raised, or another currency.
+// raised, or another currency. A total or a count past which it asked gives
+// nothing by going where every purchase asks; one past which it was refused
+// does, since a yes can go past it then.
 func purchaseWidenings(cur, next []Grant) []phrase {
 	was := map[string]*PurchaseRule{}
 	for _, g := range cur {
@@ -414,18 +416,19 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		if n.Currency != w.Currency {
 			out = append(out, phrase{"Lets %s buy in %s", []any{g.Action, n.Currency}})
 		}
-		for _, l := range []struct {
+		onlyAsked := w.Mode == PurchaseAsksAbove && n.Mode == PurchaseAskEachTime
+		for i, l := range []struct {
 			name     string
 			was, now int64
 		}{
-			{"per purchase", w.PerPurchase, n.PerPurchase},
+			{"per purchase", w.PerPurchase, n.PerPurchase}, // refused in every mode
 			{"a day", w.PerDay, n.PerDay},
 			{"in 7 days", w.PerWeek, n.PerWeek},
 			{"in 30 days", w.PerMonth, n.PerMonth},
 			{"purchases an hour", int64(w.PerHour), int64(n.PerHour)},
 			{"purchases a day", int64(w.PerDayCount), int64(n.PerDayCount)},
 		} {
-			if l.was > 0 && (l.now == 0 || l.now > l.was) {
+			if l.was > 0 && (l.now == 0 || l.now > l.was) && (i == 0 || !onlyAsked) {
 				out = append(out, phrase{"Raises %s's limit " + l.name, []any{g.Action}})
 			}
 		}

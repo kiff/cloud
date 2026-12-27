@@ -49,6 +49,12 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 		return nil, false
 	}
 	b, a := together{holder, before, now}, together{holder, after, now}
+	for _, action := range slices.Concat(b.actions(), a.actions()) {
+		_, was := b.buys(action)
+		if _, is := a.buys(action); !was || !is {
+			return nil, false
+		}
+	}
 	var said []int // which of out was said last, once for two limits that read the same
 	add := func(w Widening, was, is *Mandate) {
 		i := slices.IndexFunc(out, func(x TogetherWidening) bool { return x.Kind == w.Kind && x.Words == w.Words })
@@ -87,7 +93,19 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 		if !had {
 			say(action, "action", nil, on, "Adds the action %s", action)
 		}
-		alone := had && a.runsWhereAsked(b, action)
+		wasRule, _ := b.buys(action)
+		isRule, _ := a.buys(action)
+		if len(wasRule) > 0 && had || !had {
+			for _, p := range purchaseWidenings(wasRule, isRule) {
+				var was *Mandate
+				if had {
+					was = b.covering(action)[0]
+				}
+				say(action, "purchase", was, on, p.format, p.args...)
+			}
+		}
+		// What fills in a shop's pages goes under the purchase's yes, where it asked: said of it, and not only of the purchase.
+		alone := had && (a.runsWhereAsked(b, action) || a.fillsToBuy(action) && !b.fillsToBuy(action) && b.asksOf(action, ClassIrreversible))
 		for _, o := range a.opens(action) {
 			// What was open stays what it was, however two Cards spell it: that a payment runs within the Card's bounds, and in
 			// which currency, opens nothing. Where one goes by itself now that asked, it's said as that (alone).
@@ -147,7 +165,8 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 }
 
 // comparable says whether every Card is made of terms that WidensTogether holds against each other, all in one domain. One with a start
-// or an end stops binding on a day of its own; states, a purchase and extra room each have rules of their own.
+// or an end stops binding on a day of its own; states and extra room each have rules of their own. A purchase has too, and it's held
+// against the purchase that was (buys), where one rule alone says how a tool buys.
 func comparable(ms []Mandate) bool {
 	for _, m := range ms {
 		if !strings.EqualFold(m.Domain, ms[0].Domain) || !strings.EqualFold(m.Environment, ms[0].Environment) || !m.ValidFrom.IsZero() || !m.ValidUntil.IsZero() || m.RevokedAt != nil {
@@ -159,10 +178,10 @@ func comparable(ms []Mandate) bool {
 			return false
 		}
 		for _, g := range m.Grants {
-			if len(g.EntityStates) > 0 || g.Purchase != nil || len(g.NextSteps) > 0 {
+			if len(g.EntityStates) > 0 || len(g.NextSteps) > 0 || !buysAlone(ms, g.Action) {
 				return false
 			}
-			known := Grant{Action: g.Action, PerAction: g.PerAction, Resources: g.Resources, Opens: g.Opens, Kind: g.Kind, KindFrom: g.KindFrom}
+			known := Grant{Action: g.Action, PerAction: g.PerAction, Resources: g.Resources, Opens: g.Opens, Kind: g.Kind, KindFrom: g.KindFrom, Purchase: g.Purchase}
 			known.EntityStates, known.NextSteps = g.EntityStates, g.NextSteps
 			if !reflect.DeepEqual(g, known) {
 				return false
@@ -175,6 +194,41 @@ func comparable(ms []Mandate) bool {
 		}
 	}
 	return true
+}
+
+// buysAlone says whether nothing but purchase rules binds action on ms, or none does: a figure, a kind or a count of its own beside one, or
+// a tool that bought by a count and buys by a rule, isn't held together.
+func buysAlone(ms []Mandate, action string) bool {
+	buys, other := false, false
+	for _, m := range ms {
+		for _, g := range m.Grants {
+			if !strings.EqualFold(g.Action, action) {
+				continue
+			}
+			if buys = buys || g.Purchase != nil; g.Purchase == nil || len(g.PerAction) > 0 || g.Resources != nil || strings.TrimSpace(g.Kind) != "" ||
+				slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool { return !a.Guard() && a.Quantity.countsAction(action) }) {
+				other = true
+			}
+		}
+	}
+	return !buys || !other
+}
+
+// buys is the rule by which action buys on t's Cards, as KIFF finds it (BuyingGrant), and one where two say so.
+func (t together) buys(action string) (rules []Grant, one bool) {
+	for _, m := range t.cards {
+		for _, g := range m.Grants {
+			if g.Purchase != nil && strings.EqualFold(g.Action, action) {
+				rules = append(rules, g)
+			}
+		}
+	}
+	return rules, len(rules) < 2
+}
+
+// fillsToBuy says whether action goes under a purchase's yes: every Card of t that covers it holds it so (ToBuy).
+func (t together) fillsToBuy(action string) bool {
+	return t.each(func(m Mandate) bool { return m.FillsToBuy(action) }, action)
 }
 
 // together is all the Cards one holder has, as a call is decided against them.
@@ -305,6 +359,13 @@ func (t together) runsWhereAsked(was together, action string) bool {
 	}
 	return slices.ContainsFunc(asked(t.holder, slices.Concat(t.cards, was.cards), action, t.now), func(req Request) bool {
 		return open(t, req) && open(was, req) && !asks(t, req) && asks(was, req)
+	})
+}
+
+// asksOf says whether some call of action, of class, asks its owner on t's Cards.
+func (t together) asksOf(action, class string) bool {
+	return t.asksEach(action) || slices.ContainsFunc(asked(t.holder, t.cards, action, t.now), func(req Request) bool {
+		return req.Class == class && StoppedOnly(t.cards, CardsAnswer(t.cards, req, t.now), t.now).OwnerAsk != ""
 	})
 }
 
