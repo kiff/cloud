@@ -35,7 +35,7 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
-waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at, job`
+waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at, job, approval_told_at`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
@@ -43,7 +43,7 @@ func scan(row pgx.Row) (D, error) {
 	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo, toolNames, coachGiven []byte
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
 		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
-		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames, &coachGiven, &d.CoachDoneAt, &d.Job)
+		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames, &coachGiven, &d.CoachDoneAt, &d.Job, &d.ToldAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -408,6 +408,25 @@ ORDER BY created_at LIMIT 100`, before.UTC())
 		out = append(out, d)
 	}
 	return out, rows.Err()
+}
+
+// Untold implements Store.
+func (p *PostgresStore) Untold(ctx context.Context, since time.Time, limit int) ([]D, error) {
+	rows, err := p.pool.Query(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts
+WHERE status = 'confirmed' AND approval_told_at IS NULL AND confirmed_at >= $1 ORDER BY confirmed_at, id LIMIT $2`, since.UTC(), limit)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (D, error) { return scan(r) })
+}
+
+// Told implements Store.
+func (p *PostgresStore) Told(ctx context.Context, tenantID, id string, at time.Time) error {
+	tag, err := p.pool.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET approval_told_at = $3 WHERE tenant_id = $1 AND id = $2`, tenantID, id, at.UTC())
+	if err == nil && tag.RowsAffected() != 1 {
+		return ErrNotFound
+	}
+	return err
 }
 
 func (p *PostgresStore) Claim(ctx context.Context, id, claimHash string, at time.Time) (D, error) {

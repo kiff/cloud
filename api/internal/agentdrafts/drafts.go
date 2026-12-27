@@ -6,6 +6,7 @@
 package agentdrafts
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -156,6 +157,8 @@ type D struct {
 	// CoachDoneAt is when those were connected and their Cards issued: the yes is carried out once, so what its person takes
 	// away later never comes back by it.
 	CoachDoneAt *time.Time
+	// ToldAt is when tafs cloud took the word of its approval (TellApproved); nil while it's owed.
+	ToldAt *time.Time
 	// HandsTo is who gets its agent's work, in its version (VersionHandingTo); nil for one that hands it to nobody.
 	HandsTo []HandsTo
 	// ToolNames are its tools by the names on its lines, in its version (VersionNaming); nil for a draft with no lines.
@@ -381,6 +384,10 @@ type Store interface {
 	// Unsettled lists, across accounts, the drafts rolling back or
 	// discarding, and those still confirming since before `before`.
 	Unsettled(ctx context.Context, before time.Time) ([]D, error)
+	// Untold lists, across accounts and the oldest first, the drafts confirmed since since whose word tafs cloud hasn't taken
+	// (TellApproved), limit of them at most; Told records at at that it took one's.
+	Untold(ctx context.Context, since time.Time, limit int) ([]D, error)
+	Told(ctx context.Context, tenantID, id string, at time.Time) error
 	// Claim moves a confirmed, unexpired draft whose claim hash matches
 	// to claimed. It is found by id alone: the claim carries no account.
 	Claim(ctx context.Context, id, claimHash string, at time.Time) (D, error)
@@ -853,6 +860,34 @@ func (m *MemoryStore) Unsettled(_ context.Context, before time.Time) ([]D, error
 		}
 	}
 	return out, nil
+}
+
+// Untold implements Store.
+func (m *MemoryStore) Untold(_ context.Context, since time.Time, limit int) ([]D, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []D
+	for _, d := range m.drafts {
+		if d.Status == Confirmed && d.ToldAt == nil && d.ConfirmedAt != nil && !d.ConfirmedAt.Before(since) {
+			out = append(out, d)
+		}
+	}
+	slices.SortFunc(out, func(a, b D) int { return cmp.Or(a.ConfirmedAt.Compare(*b.ConfirmedAt), cmp.Compare(a.ID, b.ID)) })
+	return out[:min(limit, len(out))], nil
+}
+
+// Told implements Store.
+func (m *MemoryStore) Told(_ context.Context, tenantID, id string, at time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	d, ok := m.get(tenantID, id)
+	if !ok {
+		return ErrNotFound
+	}
+	at = at.UTC()
+	d.ToldAt = &at
+	m.drafts[id] = d
+	return nil
 }
 
 func (m *MemoryStore) Claim(_ context.Context, id, claimHash string, at time.Time) (D, error) {

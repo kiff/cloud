@@ -118,3 +118,14 @@ CREATE INDEX IF NOT EXISTS agent_drafts_coach_done_idx ON cloud_meta.agent_draft
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS job TEXT NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS agent_drafts_job_idx ON cloud_meta.agent_drafts (tenant_id, agent_id, confirmed_at)
     WHERE job <> '';
+
+-- When tafs cloud took the word of its approval (tell.go); NULL while it's owed. Those approved before this column are marked as
+-- told, once, as it's added: nothing old is made by itself.
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'cloud_meta' AND table_name = 'agent_drafts' AND column_name = 'approval_told_at') THEN
+        ALTER TABLE cloud_meta.agent_drafts ADD COLUMN approval_told_at TIMESTAMPTZ NULL;
+        UPDATE cloud_meta.agent_drafts SET approval_told_at = confirmed_at WHERE confirmed_at IS NOT NULL;
+    END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS agent_drafts_untold_idx ON cloud_meta.agent_drafts (confirmed_at)
+    WHERE status = 'confirmed' AND approval_told_at IS NULL;

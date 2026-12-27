@@ -47,6 +47,12 @@ func WithMandatesAgentDrafts(drafts agentdrafts.Store, keys auth.APIKeyStore) Ma
 	return func(h *MandatesHandler) { h.drafts, h.draftKeys = drafts, keys }
 }
 
+// WithMandatesApproved has fn hear of each draft a yes put in force, once it's stored: tafs cloud is owed its word
+// (agentdrafts.TellApproved). fn never waits.
+func WithMandatesApproved(fn func()) MandatesOption {
+	return func(h *MandatesHandler) { h.approved = fn }
+}
+
 // WithMandatesClaimSeal gives the handler tafs cloud's public key
 // (KIFF_TAFS_CLOUD_CLAIM_KEY): Coach's first draft from a view-only session
 // is answered with its claim secret sealed to it, which only tafs cloud can
@@ -1747,6 +1753,9 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	if err != nil {
 		h.logger.ErrorContext(ctx, "agent draft: finish failed", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		return h.rollBackDraft(r, d, "the confirmation could not be recorded")
+	}
+	if h.approved != nil {
+		h.approved()
 	}
 	return done, 0, ""
 }
