@@ -1121,7 +1121,8 @@ func (h *MandatesHandler) ensureHolders(r *http.Request, tenantID string, holder
 }
 
 // ensureNamedHolder is ensureHolders for one agent, which takes name, the
-// label of the draft confirmed for it, as what people read it by.
+// label of the draft confirmed for it, as what people read it by, unless it
+// has a name.
 func (h *MandatesHandler) ensureNamedHolder(r *http.Request, tenantID, holder, name, by string) {
 	h.ensureNamed(r, tenantID, []string{holder}, strings.TrimSpace(name), by)
 }

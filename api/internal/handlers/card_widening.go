@@ -1,14 +1,18 @@
 package handlers
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/kiff/cloud/contract"
+	"maps"
 	"net/http"
+	"reflect"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardlines"
@@ -18,15 +22,12 @@ import (
 	"github.com/kiff/cloud/api/internal/words"
 )
 
-// The widening rule of the approval window (kiff/tafs#494): a Card change
-// is routine, signed with a tap inside an open window, only when every term
-// of every Card it revises is the same as or narrower than the Card in
-// force (mandate.Widens, which fails closed). Anything that widens is
-// critical: the phone's approval key, behind its fingerprint, every time.
-// A new Card is routine only for a holder with no Card in force (a new
-// taf's first Cards) and when it opens no category (K4); beside one it holds
-// already, it widens. Retiring a
-// Card only narrows.
+// The widening rule of the approval window (kiff/tafs#494): a Card change is routine, signed with a tap inside an open window, only
+// where it lets its holder do nothing more. That's told of all the Cards the holder has, before against after, since every Card that
+// covers a call binds it (widensTogether, mandate.WidensTogether): a limit that moved to another Card is no limit gone, and one more
+// Card that only binds gives nothing. Where that can't be told, each Card is held against itself (mandate.Widens), and any difference
+// widens. Anything that widens is critical: the phone's approval key, behind its fingerprint, every time. A holder's first Cards are
+// routine where they open no category (K4).
 
 // cardWidening is one way a change widens a Card in force, with the Card.
 type cardWidening struct {
@@ -41,6 +42,10 @@ type cardWidening struct {
 	// inForce and next are the Card in force and the Card it becomes, for
 	// a change to one; inForce is nil for a new Card. Not sent.
 	inForce, next *mandate.Mandate
+	// alone is the tool that would go by itself where it asked, each call of it or one past the figure the line is about, and bounds
+	// the Cards whose figures bind it then.
+	alone  string
+	bounds []*mandate.Mandate
 }
 
 // widensInForce says how cards widen the Cards in force they revise, each
@@ -129,7 +134,7 @@ func placeWidenings(ws []cardWidening, drawn json.RawMessage) {
 func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []cardWidening) ([]cardWidening, error) {
 	limits := false
 	for _, w := range ws {
-		limits = limits || w.Kind == "aggregate" || w.Kind == "per_action"
+		limits = limits || w.Kind == "aggregate" || w.Kind == "per_action" || w.Kind == mandate.GoesAlone
 	}
 	if !limits {
 		return ws, nil
@@ -166,6 +171,18 @@ func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []card
 		return cardUnits(actions, *c), nil
 	}
 	for i, w := range ws {
+		if w.Kind == mandate.GoesAlone {
+			// How far it goes by itself is every figure that binds it, on whichever Card: said with it, or it says the tool alone.
+			far, err := goesAsFar(w, unitsOf, wd)
+			if err != nil {
+				return nil, err
+			}
+			if len(far) > 0 {
+				ws[i].Format, ws[i].Args = words.AloneUpTo, []any{w.Action, strings.Join(far, wd.ListSep)}
+				ws[i].Words = mandate.English(ws[i].Format, ws[i].Args)
+			}
+			continue
+		}
 		if w.Kind != "aggregate" && w.Kind != "per_action" {
 			continue
 		}
@@ -184,6 +201,16 @@ func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []card
 		if !ok {
 			continue
 		}
+		// A figure past which each call asked, gone: said as what goes by itself now, and how far.
+		if q, most, ok := capGone(w); ok && w.alone != "" {
+			far, err := goesAsFar(w, unitsOf, wd)
+			if err != nil {
+				return nil, err
+			}
+			if len(far) > 0 {
+				format, args = words.AloneOver, []any{args[0], limitAmount(q, most, was, wd), strings.Join(far, wd.ListSep)}
+			}
+		}
 		line := fmt.Sprintf(format, args...)
 		if lang != string(words.EN) {
 			if s, ok := words.WideningIn(words.Lang(lang), format, args); ok {
@@ -195,6 +222,57 @@ func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []card
 	return ws, nil
 }
 
+// goesAsFar are the figures that a tool going by itself is held to, each total before what one call may carry.
+func goesAsFar(w cardWidening, unitsOf func(*mandate.Mandate) (map[string]domain.ParameterSpec, error), wd *words.Words) ([]string, error) {
+	var totals, each []string
+	keep := func(to *[]string, said string) {
+		if !slices.Contains(*to, said) {
+			*to = append(*to, said)
+		}
+	}
+	for _, c := range w.bounds {
+		units, err := unitsOf(c)
+		if err != nil {
+			return nil, err
+		}
+		if units == nil {
+			return nil, nil // a figure with no unit reads as another one
+		}
+		for _, a := range c.Aggregates {
+			if a.Guard() || !a.Quantity.Counts(w.Action) {
+				continue
+			}
+			said, ok := totalWords(a, units, wd)
+			if !ok {
+				return nil, nil
+			}
+			keep(&totals, said)
+		}
+		for _, g := range c.Grants {
+			for _, p := range g.PerAction {
+				if strings.EqualFold(g.Action, w.Action) {
+					keep(&each, wd.UpToEach(limitAmount(p.Quantity.String(), p.Max, units, wd)))
+				}
+			}
+		}
+	}
+	return append(totals, each...), nil
+}
+
+// capGoneFormat is how mandate says that a cap on each call goes.
+const capGoneFormat = "Removes the limit of %d on %s for each %s"
+
+// capGone is the cap on each call that w says is gone: what it's on, and its figure.
+func capGone(w cardWidening) (q string, most int64, ok bool) {
+	if w.Format != capGoneFormat || len(w.Args) != 3 {
+		return "", 0, false
+	}
+	most, ok1 := w.Args[0].(int64)
+	q, ok2 := w.Args[1].(string)
+	action, ok3 := w.Args[2].(string)
+	return q, most, ok1 && ok2 && ok3 && q != "" && action != ""
+}
+
 // limitLine is a limit line's format and its arguments in the Card's own
 // words, a figure the change replaces in the in-force Card's units (was),
 // a new one in the new Card's (now); false for a line that isn't one, or
@@ -203,16 +281,12 @@ func limitLine(w cardWidening, was, now map[string]domain.ParameterSpec, titles 
 	switch w.Kind {
 	case "per_action":
 		switch w.Format {
-		case "Removes the limit of %d on %s for each %s":
-			if len(w.Args) != 3 {
+		case capGoneFormat:
+			q, limit, ok := capGone(w)
+			if !ok {
 				return "", nil, false
 			}
-			limit, ok1 := w.Args[0].(int64)
-			q, ok2 := w.Args[1].(string)
-			action, ok3 := w.Args[2].(string)
-			if !ok1 || !ok2 || !ok3 || q == "" || action == "" {
-				return "", nil, false
-			}
+			action := w.Args[2].(string)
 			return words.ActionLimitRemoved, []any{cardwords.Name(action, titles[action]), wd.UpToEach(limitAmount(q, limit, was, wd))}, true
 		case "Raises the limit on %s for each %s from %d to %d":
 			if len(w.Args) != 4 {
@@ -240,12 +314,16 @@ func limitLine(w cardWidening, was, now map[string]domain.ParameterSpec, titles 
 		switch w.Format {
 		case "Removes the limit of %d on %s %s":
 			return words.LimitRemoved, []any{before}, true
-		case "Removes KIFF's safety ceiling of %d on %s %s":
-			return words.CeilingRemoved, []any{before}, true
-		case "Makes the limit of %d on %s %s KIFF's safety ceiling":
-			return words.LimitToCeiling, []any{before}, true
-		case "Makes KIFF's safety ceiling of %d on %s %s your own limit":
-			return words.CeilingToOwn, []any{before}, true
+		case "Starts the count of the limit of %d on %s %s again":
+			return words.CountAgain, []any{before}, true
+		case mandate.CeilingOwn:
+			if w.Next == nil {
+				return "", nil, false
+			}
+			own, ok := totalWords(*w.Next, now, wd)
+			return words.CeilingToOwn, []any{own}, ok
+		case mandate.CeilingGone, mandate.CeilingStays, mandate.CeilingAsks:
+			return "", nil, false // in mandate's words, with no figure
 		}
 		if w.Next == nil {
 			return "", nil, false
@@ -381,6 +459,91 @@ func (h *MandatesHandler) categoryWords(r *http.Request, tenantID string, ws []c
 	return out
 }
 
+// widensTogether is how cards, and the Cards ending ends, let each of their holders do more than all that holder has in force
+// (mandate.WidensTogether). sure is false where that can't be told of one of them: a Card given to somebody who didn't hold it, or one with
+// a term that isn't compared so.
+func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Mandate, ending func(string) bool, now time.Time) (out []cardWidening, sure bool) {
+	issued := make([]mandate.Mandate, len(cards))
+	var holders []string
+	keep := func(m mandate.Mandate) {
+		for _, h := range m.HolderList() {
+			if !slices.Contains(holders, h) {
+				holders = append(holders, h)
+			}
+		}
+	}
+	for i, c := range cards {
+		var cur *mandate.Mandate
+		if m, ok := byID[c.ID]; ok {
+			cur = &m
+			if slices.ContainsFunc(c.HolderList(), func(h string) bool { return !m.HeldBy(h) }) {
+				return nil, false
+			}
+			keep(m) // whoever it's taken from has the rest of theirs
+		}
+		issued[i] = mandate.AsIssuedOver(c, cur)
+		keep(c)
+	}
+	for _, m := range inForce {
+		if m.RevokedAt == nil && ending(m.ID) {
+			keep(m)
+		}
+	}
+	place := func(m mandate.Mandate) string { return strings.ToLower(m.Domain + "\x00" + m.Environment) }
+	for _, h := range holders {
+		before, after := map[string][]mandate.Mandate{}, map[string][]mandate.Mandate{}
+		for _, m := range inForce {
+			if m.RevokedAt != nil || !m.HeldBy(h) {
+				continue
+			}
+			before[place(m)] = append(before[place(m)], m)
+			if !ending(m.ID) && !slices.ContainsFunc(issued, func(c mandate.Mandate) bool { return c.ID == m.ID }) {
+				after[place(m)] = append(after[place(m)], m)
+			}
+		}
+		for _, c := range issued {
+			if c.HeldBy(h) {
+				after[place(c)] = append(after[place(c)], c)
+			}
+		}
+		for _, at := range slices.Sorted(maps.Keys(after)) {
+			was, will := before[at], after[at]
+			for _, side := range [][]mandate.Mandate{was, will} { // one change always reads the same
+				slices.SortFunc(side, func(a, b mandate.Mandate) int { return cmp.Compare(a.ID, b.ID) })
+			}
+			if reflect.DeepEqual(was, will) {
+				continue // nothing of it is written
+			}
+			// Its first Cards there: what each opens is said of each.
+			ws, ok := mandate.WidensTogether(h, was, will, now)
+			if !ok {
+				return nil, false
+			}
+			for _, w := range ws {
+				x := cardWidening{Widening: w.Widening, inForce: w.Was, next: w.Now, alone: w.Alone, bounds: w.Bounds}
+				if x.Card = w.Now.ID; w.Was != nil && w.Kind != mandate.GoesAlone {
+					x.Card = w.Was.ID
+				}
+				if !slices.ContainsFunc(out, func(y cardWidening) bool { return y.Kind == x.Kind && y.Words == x.Words }) {
+					out = append(out, x)
+				}
+			}
+		}
+	}
+	// What would go by itself is what a person has to read first.
+	first := func(w cardWidening) int {
+		switch {
+		case w.Kind == mandate.GoesAlone:
+			return 0
+		case w.alone != "":
+			return 1
+		}
+		return 2
+	}
+	slices.SortStableFunc(out, func(a, b cardWidening) int { return cmp.Compare(first(a), first(b)) })
+	return out, true
+}
+
 func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, cards []mandate.Mandate) ([]cardWidening, error) {
 	inForce, err := h.accountCards(ctx, tenantID)
 	if err != nil {
@@ -392,6 +555,10 @@ func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, 
 			byID[m.ID] = m
 		}
 	}
+	if out, sure := widensTogether(cards, inForce, byID, func(id string) bool { return endingIn(ctx, id) }, h.now()); sure {
+		return out, nil
+	}
+	// Card against Card, where all of them together can't be held against each other: any difference is a widening.
 	// Who holds a Card in force already: a new Card for one of them adds
 	// authority beside it, whatever its own terms.
 	holds := map[string]bool{}

@@ -3,6 +3,7 @@ package agents_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"github.com/kiff/cloud/api/internal/testdb"
 	"strings"
 	"testing"
@@ -10,7 +11,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/agents"
+	"github.com/kiff/cloud/api/internal/pgschema"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
@@ -55,6 +58,98 @@ func TestPostgresStore(t *testing.T) {
 	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM cloud_meta.tenants WHERE id = $1`, tid) })
 	_, _ = pool.Exec(ctx, `DELETE FROM cloud_meta.agents WHERE tenant_id = $1`, tid)
 	exerciseStore(t, agents.NewPostgresStore(pool), tid)
+}
+
+// Invariant: the name KIFF keeps for an agent is its first draft's label or its person's own, and no later draft's
+// Category: truth
+// Attack: names that a restore, a try or an agent's own change wrote over the kept one, from before each stopped doing so;
+// and the schema applied anew over a name its person gave since
+// Refused: each is the first draft's label again, whatever the wrong one looks like; its person's stands
+func TestPostgresNamesThatALaterDraftWroteArePutRight(t *testing.T) {
+	url := testdb.URL(t)
+	if url == "" {
+		t.Skip("KIFF_TEST_POSTGRES_URL not set; skipping Postgres-backed test")
+	}
+	ctx := t.Context()
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	apply := func() {
+		t.Helper()
+		if err := pgschema.Forget(ctx, pool, "agents/agents"); err != nil {
+			t.Fatal(err)
+		}
+		if err := agents.ApplySchema(ctx, pool); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, err := range []error{tenant.ApplyCloudMeta(ctx, pool), agentdrafts.ApplySchema(ctx, pool)} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	apply()
+	const tid = "pg-agents-named"
+	if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.tenants (id, slug, display_name) VALUES ($1,$1,$1) ON CONFLICT (id) DO NOTHING`, tid); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM cloud_meta.tenants WHERE id = $1`, tid) })
+	type draft struct {
+		label   string
+		restore bool
+		status  string
+	}
+	store, at := agents.NewPostgresStore(pool), time.Date(2026, 9, 23, 12, 0, 0, 0, time.UTC)
+	want := map[string]string{}
+	for _, a := range []struct {
+		id, kept string
+		drafts   []draft
+		want     string
+	}{
+		{"went-back", "Refunds, version 1", []draft{{"Refunds", false, "claimed"}, {"Refunds", false, "confirmed"}, {"Refunds, version 1", true, "confirmed"}}, "Refunds"},
+		{"tried", "Bills, trying version 3", []draft{{" Bills ", false, "claimed"}, {"Bills, trying version 3", true, "confirmed"}}, "Bills"},
+		{"changed", "Approved already", []draft{{"Orders", false, "claimed"}, {"Approved already", false, "confirmed"}}, "Orders"},
+		{"called-so", "Rules, version 2", []draft{{"Rules, version 2", false, "claimed"}, {"", false, "confirmed"}}, "Rules, version 2"}, // its own name
+		{"only-back", "Stock, version 1", []draft{{"Stock, version 1", true, "confirmed"}}, ""},
+		{"undone", "", []draft{{"Never made", false, "failed"}, {"Thrown away", false, "discarded"}, {"Post", false, "claimed"}}, "Post"},
+		{"no-draft", "Desk", nil, "Desk"},
+		{"made-named", "Till", []draft{{"Something else", false, "confirmed"}}, "Till"}, // no draft wrote it
+		{"setup", "Coach", []draft{{"Setup", false, "claimed"}, {"Coach", false, "claimed"}}, "Coach"},
+	} {
+		if err := store.Ensure(ctx, agents.Agent{TenantID: tid, ID: a.id, Name: a.kept, CreatedAt: at}); err != nil {
+			t.Fatal(err)
+		}
+		for i, d := range a.drafts {
+			if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts (id, tenant_id, agent_id, label, cards, version, status, retire_rest, confirmed_at, expires_at, claim_hash)
+				VALUES ($1, $2, $3, $4, '[]', 'v1', $5, $6, $7, now(), 'h')`, fmt.Sprintf("drf_%s_%d", a.id, i), tid, a.id, d.label, d.status, d.restore, at.Add(time.Duration(i)*time.Hour)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		want[a.id] = a.want
+	}
+	names := func(when string) {
+		t.Helper()
+		all, err := store.List(ctx, tid)
+		if err != nil || len(all) != len(want) {
+			t.Fatalf("%s: %d agents, %v", when, len(all), err)
+		}
+		for _, a := range all {
+			if a.Name != want[a.ID] {
+				t.Errorf("%s: %s is %q, want %q", when, a.ID, a.Name, want[a.ID])
+			}
+		}
+	}
+	apply()
+	names("put right")
+	// Its person's own name stays, even one that a later draft also bore.
+	if err := store.Rename(ctx, tid, "changed", "Approved already"); err != nil {
+		t.Fatal(err)
+	}
+	want["changed"] = "Approved already"
+	apply()
+	names("applied anew")
 }
 
 func exerciseStore(t *testing.T, s agents.Store, tid string) {
@@ -115,8 +210,8 @@ func exerciseStore(t *testing.T, s agents.Store, tid string) {
 		t.Errorf("archived_at = %v, want the first archive time", list[0].ArchivedAt)
 	}
 
-	// A name, from the draft confirmed for the agent: set, replaced by the
-	// next one, and kept by an Ensure that brings none.
+	// A name, from the draft confirmed for the agent: set where it has none,
+	// and never written over by a later one.
 	named := func() string {
 		t.Helper()
 		list, _ := s.List(ctx, tid)
@@ -127,12 +222,24 @@ func exerciseStore(t *testing.T, s agents.Store, tid string) {
 		}
 		return "?"
 	}
-	for _, c := range []struct{ name, want string }{{"Credits", "Credits"}, {"", "Credits"}, {"Credits 2", "Credits 2"}} {
+	for _, c := range []struct{ name, want string }{{"Credits", "Credits"}, {"", "Credits"}, {"Credits 2", "Credits"}} {
 		if err := s.Ensure(ctx, agents.Agent{TenantID: tid, ID: "credit-agent", CreatedAt: at, Name: c.name}); err != nil {
 			t.Fatal(err)
 		}
 		if got := named(); got != c.want {
 			t.Errorf("after Ensure with %q: name %q, want %q", c.name, got, c.want)
+		}
+	}
+	// Its person gives it another; one that ended, or was never made, takes none.
+	if err := s.Rename(ctx, tid, "credit-agent", "Credits 2"); err != nil || named() != "Credits 2" {
+		t.Errorf("rename: %v, name %q", err, named())
+	}
+	if err := s.Rename(ctx, tid+"-other", "credit-agent", "Theirs"); !errors.Is(err, agents.ErrNotFound) || named() != "Credits 2" {
+		t.Errorf("rename from another account: %v, name %q", err, named())
+	}
+	for _, id := range []string{"nobody", "refund-agent"} {
+		if err := s.Rename(ctx, tid, id, "Gone"); !errors.Is(err, agents.ErrNotFound) {
+			t.Errorf("rename %s: %v, want ErrNotFound", id, err)
 		}
 	}
 }

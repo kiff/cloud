@@ -31,7 +31,7 @@ func TestEveryWideningLineIsWordedInEveryCardLanguage(t *testing.T) {
 	}
 	delete(formats, "Raises %s's limit ")
 	// The API's own limit lines, in the Card's words (handlers' limitLine).
-	for _, f := range []string{LimitRemoved, LimitRaised, LimitPeriod, LimitToCeiling, CeilingToOwn, CeilingRemoved, ActionLimitRemoved, ActionLimitRaised} {
+	for _, f := range []string{LimitRemoved, LimitRaised, LimitPeriod, CountAgain, CeilingToOwn, AloneUpTo, AloneOver, ActionLimitRemoved, ActionLimitRaised} {
 		formats[f] = true
 	}
 	if len(formats) < 40 {

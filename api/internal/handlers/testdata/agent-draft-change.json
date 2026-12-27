@@ -1,0 +1,250 @@
+{
+  "about": "GET /v1/me/agent-drafts/{id} for a change that waits for its yes: Rae's look at Drive goes, so does the €80 a refund that asked first, and the look at Stripe stays",
+  "answer": {
+    "actions": [
+      {
+        "action": "read_charge",
+        "tool": "read_charge"
+      },
+      {
+        "action": "refund_charge",
+        "tool": "refund_charge"
+      }
+    ],
+    "agent_id": "rae",
+    "card_title": "Rae's Card",
+    "cards": [],
+    "category_lines": [
+      {
+        "category": "no_longer",
+        "group": "cant",
+        "words": "No longer: list files"
+      },
+      {
+        "category": "no_longer",
+        "group": "goes_ahead",
+        "words": "No longer: refund charge: up to €80 each; more asks you first"
+      },
+      {
+        "category": "as_before",
+        "group": "goes_ahead",
+        "words": "read charge: as before"
+      }
+    ],
+    "confirm_key": "critical",
+    "created_at": "2026-10-14T12:00:00Z",
+    "created_by": "alice",
+    "expires_at": "2026-10-15T12:00:00Z",
+    "holds": [
+      {
+        "action": "read_charge",
+        "ceiling": false,
+        "each_call": "runs",
+        "limits": [
+          {
+            "most": 5,
+            "of": "count",
+            "past": "asks",
+            "wait_seconds": 86400,
+            "window": "calendar_day"
+          }
+        ],
+        "opens": [],
+        "wait_seconds": 86400
+      },
+      {
+        "action": "refund_charge",
+        "ceiling": false,
+        "each_call": "runs",
+        "limits": [
+          {
+            "currency": "EUR",
+            "most": 20000,
+            "of": "sum(amount)",
+            "past": "refused",
+            "window": "calendar_day"
+          }
+        ],
+        "opens": [
+          {
+            "class": "money",
+            "within": true
+          }
+        ]
+      }
+    ],
+    "id": "drf_fixed",
+    "label": "Rae",
+    "retires": [
+      {
+        "current": {
+          "active": true,
+          "aggregates": [
+            {
+              "limit": 10000,
+              "measure": "attempts",
+              "origin": "guard",
+              "quantity": "count",
+              "quantity_of": {
+                "kind": "count"
+              },
+              "room_grants": null,
+              "window": "calendar_day"
+            }
+          ],
+          "domain": "gateway",
+          "domain_id": "gateway",
+          "environment": "",
+          "grants": [
+            {
+              "action": "refund_charge",
+              "entity_states": null,
+              "gate": "asks",
+              "gate_limit": "total",
+              "gate_why": "no_owner_figures",
+              "kind_choices": [
+                "money"
+              ],
+              "kind_floor": "money",
+              "kind_known": true,
+              "opens": [
+                {
+                  "class": "money",
+                  "within": true
+                }
+              ],
+              "per_action_max": [
+                {
+                  "max": 8000,
+                  "quantity": "sum(amount)",
+                  "quantity_of": {
+                    "kind": "sum",
+                    "parameter": "amount"
+                  },
+                  "scale": 2,
+                  "unit": "EUR"
+                }
+              ],
+              "title": "refund charge",
+              "tool_class": "money"
+            }
+          ],
+          "hold_expiry_seconds": 86400,
+          "id": "card-bfa2cd6023097e65-1",
+          "lines": [
+            "refund charge: up to €80 each; more asks you first",
+            "May move money · Each call asks you first",
+            "If it ever runs far more than usual in a day, KIFF asks you first.",
+            "If you don't answer within 1 day, nothing is done."
+          ],
+          "location": "",
+          "on_exceed": "owner",
+          "subject": "rae",
+          "subjects": [
+            "rae"
+          ]
+        },
+        "id": "card-bfa2cd6023097e65-1",
+        "revision": 1
+      },
+      {
+        "current": {
+          "active": true,
+          "aggregates": [
+            {
+              "limit": 10000,
+              "measure": "attempts",
+              "origin": "guard",
+              "quantity": "count",
+              "quantity_of": {
+                "kind": "count"
+              },
+              "room_grants": null,
+              "window": "calendar_day"
+            }
+          ],
+          "domain": "gateway",
+          "domain_id": "gateway",
+          "environment": "",
+          "grants": [
+            {
+              "action": "list_files",
+              "entity_states": null,
+              "gate": "none",
+              "kind_choices": [
+                "read",
+                "irreversible",
+                "delete"
+              ],
+              "kind_floor": "read",
+              "kind_known": true,
+              "title": "list files",
+              "tool_class": "read"
+            }
+          ],
+          "hold_expiry_seconds": 86400,
+          "id": "card-f2d5dada1565a8b0-1",
+          "lines": [
+            "list files",
+            "If it ever runs far more than usual in a day, KIFF asks you first.",
+            "If you don't answer within 1 day, nothing is done."
+          ],
+          "location": "",
+          "on_exceed": "owner",
+          "subject": "rae",
+          "subjects": [
+            "rae"
+          ]
+        },
+        "id": "card-f2d5dada1565a8b0-1",
+        "revision": 1
+      }
+    ],
+    "review_url": "/agent-drafts/drf_fixed",
+    "revision": true,
+    "rules": [
+      {
+        "each_call": "runs",
+        "limits": [
+          {
+            "most": 5,
+            "of": "count",
+            "past": "asks",
+            "window": "calendar_day"
+          }
+        ],
+        "tool": "read_charge"
+      },
+      {
+        "each_call": "runs",
+        "limits": [
+          {
+            "currency": "EUR",
+            "most": 20000,
+            "of": "sum(amount)",
+            "past": "refused",
+            "window": "calendar_day"
+          }
+        ],
+        "tool": "refund_charge"
+      }
+    ],
+    "rules_digest": "8b67340c539980d1fc9992e32e9ce0dd437ad314383ff7dfd33fd0329e317ba8",
+    "status": "draft",
+    "suggested": [],
+    "version": "ebd56659dfc22a6b88fe40df4d4a4509e5a32c86d9a19ee0cda82bc9724f94d8",
+    "widens": [
+      {
+        "action": "refund_charge",
+        "card": "card-bfa2cd6023097e65-1",
+        "kind": "per_action",
+        "words": "Lets refund charge go by itself, where each over €80 asked you first: €200 in total a day"
+      },
+      {
+        "card": "card-bfa2cd6023097e65-1",
+        "kind": "aggregate",
+        "words": "Removes KIFF's own stop on a taf that loops"
+      }
+    ]
+  }
+}

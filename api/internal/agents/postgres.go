@@ -58,9 +58,22 @@ func (s *PostgresStore) Ensure(ctx context.Context, a Agent) error {
 		VALUES ($1, $2, $3, $4, $5, $6)
 		ON CONFLICT (tenant_id, id) DO UPDATE SET
 		       kind = CASE WHEN cloud_meta.agents.kind = '' AND EXCLUDED.kind <> '' THEN EXCLUDED.kind ELSE cloud_meta.agents.kind END,
-		       name = CASE WHEN EXCLUDED.name <> '' THEN EXCLUDED.name ELSE cloud_meta.agents.name END
-		 WHERE (cloud_meta.agents.kind = '' AND EXCLUDED.kind <> '') OR (EXCLUDED.name <> '' AND EXCLUDED.name <> cloud_meta.agents.name)`, a.TenantID, a.ID, a.CreatedAt.UTC(), a.CreatedBy, a.Kind, a.Name); err != nil {
+		       name = CASE WHEN cloud_meta.agents.name = '' THEN EXCLUDED.name ELSE cloud_meta.agents.name END
+		 WHERE (cloud_meta.agents.kind = '' AND EXCLUDED.kind <> '') OR (cloud_meta.agents.name = '' AND EXCLUDED.name <> '')`, a.TenantID, a.ID, a.CreatedAt.UTC(), a.CreatedBy, a.Kind, a.Name); err != nil {
 		return fmt.Errorf("ensure agent: %w", err)
+	}
+	return nil
+}
+
+func (s *PostgresStore) Rename(ctx context.Context, tenantID, id, name string) error {
+	tag, err := s.pool.Exec(ctx, `
+		UPDATE cloud_meta.agents SET name = $3, renamed_at = now()
+		 WHERE tenant_id = $1 AND id = $2 AND archived_at IS NULL`, tenantID, id, name)
+	if err != nil {
+		return fmt.Errorf("rename agent: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
 	}
 	return nil
 }

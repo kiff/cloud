@@ -41,10 +41,22 @@ func (s *MemoryStore) Ensure(ctx context.Context, a Agent) error {
 	if had.Kind == "" && a.Kind != "" {
 		had.Kind = a.Kind
 	}
-	if a.Name != "" {
+	if had.Name == "" {
 		had.Name = a.Name
 	}
 	s.agents[memKey(a.TenantID, a.ID)] = had
+	return nil
+}
+
+func (s *MemoryStore) Rename(_ context.Context, tenantID, id, name string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a, ok := s.agents[memKey(tenantID, id)]
+	if !ok || a.ArchivedAt != nil {
+		return ErrNotFound
+	}
+	a.Name = name
+	s.agents[memKey(tenantID, id)] = a
 	return nil
 }
 

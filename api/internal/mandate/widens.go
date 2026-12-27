@@ -146,14 +146,14 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 				return b.Quantity.Same(a.Quantity) && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Limit >= a.Limit
 			})
 			if mine < 0 {
-				total(a, nil, "Removes KIFF's safety ceiling of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+				total(a, nil, CeilingGone)
 				continue
 			}
 			b := next.Aggregates[mine]
 			if b.Limit > a.Limit {
 				total(a, &b, "Raises the limit on %s %s from %d to %d", fmt.Sprint(a.Quantity), a.Window, a.Limit, b.Limit)
 			}
-			total(a, &b, "Makes KIFF's safety ceiling of %d on %s %s your own limit", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+			total(a, &b, CeilingOwn)
 			continue
 		}
 		b, ok := matchingAggregate(next.Aggregates, a)
@@ -172,7 +172,7 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 		// limit is never relabelled as KIFF's without them.
 		switch {
 		case b.Guard() && !a.Guard():
-			total(a, &b, "Makes the limit of %d on %s %s KIFF's safety ceiling", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+			total(a, &b, CeilingStays)
 		}
 	}
 	if !cur.ValidUntil.IsZero() && (next.ValidUntil.IsZero() || next.ValidUntil.After(cur.ValidUntil)) {

@@ -327,7 +327,7 @@ func TestAgentDraftRestoresAnEarlierRevision(t *testing.T) {
 func TestAgentDraftRestoreRetiresACardTheVersionDidntHold(t *testing.T) {
 	r := newDraftRig(t)
 	r.startRae()
-	if code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", 30000), card("rae-read", "rae")}}); code != http.StatusCreated || d["status"] != "confirmed" {
+	if code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", 30000), cardMax("rae-read", "rae", 9000)}}); code != http.StatusCreated || d["status"] != "confirmed" {
 		t.Fatalf("version 2 adds rae-read: %d %v", code, d)
 	}
 	restore := func() map[string]any {
