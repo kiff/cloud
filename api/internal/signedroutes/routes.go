@@ -53,6 +53,9 @@ type AskWord struct {
 	// Drawn, on a route that may be asked for, is the act a phone's app has to say it draws (says=<act> on its reads) before a
 	// computer asks it: a phone people have today gets no request it can't show. "" for an act every phone that's asked draws.
 	Drawn string
+	// DrawnTrial is the same for the request whose body has it done as a trial (asks.AsTrial), which is another act on the same
+	// route. "" where the route has no trial.
+	DrawnTrial string
 	// Rests, where it's not 0, is an act of one thing at a time: only one ask of it is open, whichever computer asks, and after one
 	// that was declined, taken back or ran out, the same isn't asked for again from that computer for so long. KIFF holds both.
 	Rests time.Duration
@@ -70,6 +73,20 @@ var (
 
 // AskOnceDrawn is AskYes for a phone whose app says that it draws act.
 func AskOnceDrawn(act string) AskWord { return AskWord{may: AskYes.may, Drawn: act} }
+
+// OrTrial is the word on a route whose body may have it done as a trial, which a phone's app says that it draws by act.
+func (a AskWord) OrTrial(act string) AskWord {
+	a.DrawnTrial = act
+	return a
+}
+
+// DrawnFor is the act a phone's app has to say it draws before it's asked for this request, a trial or not, or "".
+func (a AskWord) DrawnFor(trial bool) string {
+	if trial && a.DrawnTrial != "" {
+		return a.DrawnTrial
+	}
+	return a.Drawn
+}
 
 // Resting is the word with Rests.
 func (a AskWord) Resting(d time.Duration) AskWord {
@@ -112,7 +129,8 @@ var All = []Route{
 	{ServiceKIFF, "DELETE /v1/keys/{id}", ByDevice, AskOwn},
 	// A draft a phone submits is confirmed by submitting it.
 	{ServiceKIFF, "POST /v1/me/agent-drafts", ByBody, AskNever},
-	{ServiceKIFF, "POST /v1/me/agent-drafts/{id}/confirm", ByApproval, AskYes},
+	// Confirmed as a trial it's another act: a version to try, that a phone mustn't show as one that goes live.
+	{ServiceKIFF, "POST /v1/me/agent-drafts/{id}/confirm", ByApproval, AskYes.OrTrial("try_version")},
 	// Going back from trying a version (kiff/tafs#173): its trial Cards are
 	// revoked. Starting one is a confirm, above.
 	{ServiceKIFF, "DELETE /v1/me/agent-drafts/{id}/trial", ByDevice, AskOwn},
@@ -222,7 +240,8 @@ var All = []Route{
 	// trial installed.
 	{ServiceTafs, "POST /v1/tafs/{taf}/versions/{n}/switch", ByCheck, AskYes},
 	{ServiceTafs, "POST /v1/tafs/{taf}/versions/{n}/live", ByCheck, AskYes},
-	{ServiceTafs, "POST /v1/tafs/{taf}/trial/install", ByCheck, AskYes},
+	// Asked for only where the trial has no Card of its own: with one, what's asked for is its confirm, above.
+	{ServiceTafs, "POST /v1/tafs/{taf}/trial/install", ByCheck, AskOnceDrawn("install_try")},
 	// A taf removed for good: the request names it, and carries nothing else (asks.RemoveTafAskable).
 	{ServiceTafs, "DELETE /v1/tafs/{taf}", ByCheck, AskOnceDrawn("remove_taf").Resting(10 * time.Minute)},
 	// A taf's reply sent to who wrote. This one route takes every action of a case, some with words in them, so an ask of it is a
@@ -281,8 +300,10 @@ func Of(service, method, path string) (Route, bool) {
 func DrawnActs() []string {
 	var out []string
 	for _, r := range All {
-		if r.Ask.Drawn != "" && !slices.Contains(out, r.Ask.Drawn) {
-			out = append(out, r.Ask.Drawn)
+		for _, act := range []string{r.Ask.Drawn, r.Ask.DrawnTrial} {
+			if act != "" && !slices.Contains(out, act) {
+				out = append(out, act)
+			}
 		}
 	}
 	return out

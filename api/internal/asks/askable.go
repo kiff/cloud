@@ -407,6 +407,15 @@ func CaseSendAskable(body []byte) bool {
 	return ok && hexSHA256(hash)
 }
 
+// AsTrial reports whether body has a draft confirmed as a trial, read as the confirm itself reads it, so that neither takes for
+// one what the other doesn't. A body that isn't JSON is none: the confirm refuses it.
+func AsTrial(body []byte) bool {
+	var says struct {
+		As string `json:"as"`
+	}
+	return json.Unmarshal(body, &says) == nil && says.As == "trial"
+}
+
 // ResumeAskable reports whether body is a resume's, which has none.
 func ResumeAskable(body []byte) bool { return len(body) == 0 }
 

@@ -385,6 +385,10 @@ body says, `400 not_askable`.
   that was declined, taken back or ran out, that computer can't ask for the
   same again for ten minutes (`429 asks_wait`, with `retry_at`); a reply that
   changed since is another question.
+- **A version to try, and the install of one that brings no Card,** are asked the
+  same way: `says=try_version` for a draft's confirm whose body has `"as":
+  "trial"`, and `says=install_try` for `POST /v1/tafs/{taf}/trial/install`. The
+  plain confirm of a draft needs nothing said.
 - An act that no computer asks its phone for is `400 not_askable` too, and
   `go_on` says how it's done: `sign` with this computer's own key, `on_phone`,
   or `add_phone` when there's none. An act of tafs cloud's or the gateway's
