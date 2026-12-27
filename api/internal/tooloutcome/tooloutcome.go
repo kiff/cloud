@@ -499,6 +499,10 @@ type ToolClass struct {
 	// AppName is the app as its people know it (gateway.tools.app_name), "" where
 	// its relay hasn't said. For the lines somebody reads, and nothing else.
 	AppName string
+	// Sites are the sites that the yes to a browser's connection names, for its page tool alone: none where it names none, or
+	// more than it could write down, and none before it's signed. ToolClasses leaves it empty: whoever asks for a Card's lines
+	// reads it from the tool's profile (ToolProfiles).
+	Sites []string
 	// Declares are the string parameters the tool's contract declares, keyed
 	// by lowercase name, as a call's Request.Declares has them: a count of 0
 	// per item stops every call of a tool that declares its item. nil where

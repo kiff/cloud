@@ -431,6 +431,18 @@ func (h *MandatesHandler) categoryWords(r *http.Request, tenantID string, ws []c
 			out = append(out, w)
 			continue
 		}
+		// So is a search that goes by itself, and on which sites.
+		if o := w.Opening; o != nil && o.Argument == contract.ClassArgStep {
+			sites := classes[w.Action].Sites
+			for _, site := range sites { // a line for each, as on the Card
+				w.Words = cmp.Or(wordsIn(replyLanguage(r)).SearchesAlone(site), w.Words)
+				out = append(out, w)
+			}
+			if len(sites) == 0 {
+				out = append(out, w)
+			}
+			continue
+		}
 		// A tool whose write no review proves, or any tool when the classes
 		// can't be read: its opening says the app doesn't say what it does,
 		// never only that it can't be undone.

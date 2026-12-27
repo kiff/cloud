@@ -440,10 +440,24 @@ func TestAnotherServiceAsksWhetherTheComputersPasskeyApprovedIt(t *testing.T) {
 		Subject: "user-abc", DeviceID: "dev_other", CreatedAt: now}); err != nil {
 		t.Fatal(err)
 	}
+	can := func() bool {
+		t.Helper()
+		ok, err := auth.CanApprove(ctx, passkeys, pc, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ok
+	}
+	if !can() {
+		t.Error("before: it can't approve")
+	}
 	for name, h := range map[string]windowsHello{"backup eligible": synced, "not verified": unverified, "another device's": elsewhere} {
 		if code, out := ask(pc, map[string]string{"passkey": header(h, "")}); code != http.StatusForbidden || out["error"] != "signature_invalid" {
 			t.Errorf("%s: %d %v", name, code, out)
 		}
+	}
+	if can() {
+		t.Error("its passkey came back as one that can be synced, its yes was refused, and it's still said to approve")
 	}
 	keyMode := pc
 	keyMode.ApprovalMode = auth.ApprovalModeKey

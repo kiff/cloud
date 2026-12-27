@@ -47,7 +47,7 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 			class := jsonStr(o["class"])
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: class, Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
 				Unproved: isUnproved(unproved.unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn && !within[j],
-				AccessAsks: accessIn != "" && class == accessIn})
+				AccessAsks: accessIn != "" && class == accessIn, Sites: unproved.sites[gr.Action]})
 		}
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.

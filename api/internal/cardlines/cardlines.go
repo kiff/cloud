@@ -32,6 +32,8 @@ type Line struct {
 	// grant, lowercase. Never drawn: what a confirmation reads to know which
 	// tool its owner was told of (Says).
 	Actions []string `json:"actions,omitempty"`
+	// Site is, on a line about a search that goes by itself on a page, the site whose own box it is.
+	Site string `json:"site,omitempty"`
 	// Units are the currencies those tools' amounts were read in, by action,
 	// where KIFF knew one. Never drawn, like Actions.
 	Units map[string]string `json:"units,omitempty"`
@@ -239,6 +241,8 @@ type Tool struct {
 	Deletes    bool   // a change that takes something away
 	Held, Shut bool
 	Pay        bool
+	// Searches are the sites on which a search in the site's own box goes by itself, for a tool whose other steps ask.
+	Searches []string
 	// AsksUnclear: it goes ahead, but for a call whose doing KIFF can't tell, which asks.
 	AsksUnclear bool
 }
@@ -310,6 +314,13 @@ func Draw(tools []Tool) ([]Line, error) {
 			for _, l := range drawn {
 				l.Category, l.Act = c, act
 				out = append(out, l)
+			}
+			if c == "search" && act == "" {
+				for _, t := range tools {
+					for _, site := range t.Searches {
+						out = append(out, Line{Group: GoesAhead, Category: c, Site: site, Actions: []string{strings.ToLower(t.Action)}})
+					}
+				}
 			}
 		}
 	}

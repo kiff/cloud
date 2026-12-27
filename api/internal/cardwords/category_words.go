@@ -27,6 +27,12 @@ func CategoryWords(lines []cardlines.Line, beyond bool, w *words.Words) ([]strin
 		}
 		l.Tool = phoneName(l, w)
 		switch {
+		case l.Site != "":
+			line := w.SearchesAlone(l.Site)
+			if line == "" || l.Category != "search" || l.Group != cardlines.GoesAhead {
+				return nil, fmt.Errorf("a search on %q under %q, which KIFF has no words for", l.Site, l.Group)
+			}
+			out = append(out, line)
 		case l.Tool != "" && l.Category == cardlines.DataOut:
 			// Only the calls that would let data leave, of tools whose other calls have a line of their own. With the tool
 			// first, "Look up a charge · Data leaving: can't" was read as a taf that can't look up a charge.

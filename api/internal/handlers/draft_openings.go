@@ -14,6 +14,7 @@ import (
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/contract"
 )
 
 // GatewayToolClasses reads the class the gateway recorded for each of an
@@ -30,6 +31,31 @@ func (h *MandatesHandler) toolClasses(r *http.Request, tenantID string) map[stri
 	return m
 }
 
+// withSignedSites is classes with the sites that each browser's connection was signed for, for its page tool, from that tool's
+// profile in force. Where the profiles can't be read none is known, so no search goes by itself and no line says that one does.
+func (h *MandatesHandler) withSignedSites(r *http.Request, tenantID string, classes map[string]tooloutcome.ToolClass) map[string]tooloutcome.ToolClass {
+	tp, ok := h.titles.(GatewayToolProfiles)
+	if !ok || !slices.ContainsFunc(slices.Collect(maps.Keys(classes)), contract.PageTool) {
+		return classes
+	}
+	profiles, err := readOnce(r.Context(), "profiles of "+tenantID, func() (map[string][]byte, error) { return tp.ToolProfiles(r.Context(), tenantID) })
+	if err != nil {
+		h.logger.WarnContext(r.Context(), "drafts: tool profiles unreadable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+		return classes
+	}
+	out := maps.Clone(classes)
+	for name, tc := range classes {
+		var p struct {
+			Vendor string `json:"vendor"`
+		}
+		if contract.PageTool(name) && json.Unmarshal(profiles[name], &p) == nil {
+			tc.Sites = contract.SitesNamed(p.Vendor)
+			out[name] = tc
+		}
+	}
+	return out
+}
+
 // toolClassesRead is toolClasses, and whether they were read: false when
 // the gateway's record can't be read, so a Card's words can't tell what a
 // tool's write does.
@@ -43,7 +69,7 @@ func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map
 			h.logger.WarnContext(r.Context(), "drafts: tool classes unreadable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 			return nil, false
 		}
-		m = stored
+		m = h.withSignedSites(r, tenantID, stored)
 	}
 	// A batch's preview: its tools' classes, as connecting them would store
 	// them, over the stored ones (a tool the batch replaces gets its new one).
@@ -54,6 +80,7 @@ func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map
 		}
 		maps.Copy(m, o.classes)
 	}
+	m = withSites(m, connectsFrom(r))
 	// What each tool's contract declares, for a count of 0 per item
 	// (tooloutcome.ToolClass.Declares): unread, each stays nil.
 	if len(m) > 0 {
@@ -144,6 +171,8 @@ type cardTools struct {
 	amounts  map[string]string
 	// only is who each tool's calls go to and nobody else, where that's settled (tooloutcome.Reaches.Only).
 	only map[string][]string
+	// sites are those each page tool's connection names (tooloutcome.ToolClass.Sites).
+	sites map[string][]string
 	// unpaid says that KIFF doesn't pay what a Card of the account decides by itself in a currency. Nil where the Card at hand
 	// can't say that it buys alone (prepareCard).
 	unpaid func(currency string) bool
@@ -161,6 +190,12 @@ func toolsOf(classes map[string]tooloutcome.ToolClass, read bool) cardTools {
 					t.amounts = map[string]string{}
 				}
 				t.amounts[name] = tc.Amount
+			}
+			if len(tc.Sites) > 0 {
+				if t.sites == nil {
+					t.sites = map[string][]string{}
+				}
+				t.sites[name] = tc.Sites
 			}
 			if tc.Reaches != nil && len(tc.Reaches.Only) > 0 {
 				if t.only == nil {

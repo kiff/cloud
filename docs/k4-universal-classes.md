@@ -982,6 +982,28 @@ closed. It asks, until its owner opens it on their Card by a line that says what
 Held by `TestALookAtSomebodyElsesRecordRunsOnlyByItsOwnOpening`, `TestALookAtSomebodyElsesRecordIsOpenedByItsOwner`,
 `TestTheReviewedLooksAtSomebodyElsesRecord` and `TestSomebodyElsesRecordIsReadOnlyByItsOwnOpening`.
 
+## A search on a page, by itself
+
+A browser's page tool fills in and clicks, so KIFF can't say what it does before the call, and each call asks. Its owner may open one
+step of it alone, on a new Card: `{"class": "irreversible", "argument": "step", "value": "search"}`, beside the class opened for
+every call.
+
+- **The page says that it's a search,** and the gateway reads it from the browser's mark of the form (`"search": true`, a fifth key
+  beside `method`, `action`, `enctype` and `fields`). A form that only fetches, without it, is no search: a short message to a shop
+  fetches too. No word on the page and no word of the agent's counts (`Tool.pageStep`).
+- **What's typed is the person's own words** by the runtime's mark, on a run KIFF checked: one text on one line, then one press.
+  Another field, a tick, a second press, or a value from the person's records, and the call asks.
+- **On the sites its connection's yes names,** and nowhere else (`contract.SitesNamed`, `contract.OnSites`). Where that yes names
+  none, or its list was cut short, no search goes by itself, and no Card is written that says so.
+- **A scroll goes too:** it sends nothing. **Every other step asks,** one that sends nothing included, since that's what the line
+  says (`mandate.PageStep`), and a search goes only where each Card that covers it opens it.
+- **The line:** "Searches shop.example by itself, in the site's own search box, with your words", and that anything else there asks
+  (`words.SearchesAlone`). It's written from a rule that says the tool runs, with no figure on it. A Card signed before has no such
+  term, and does what it did.
+
+Held by `TestAStepIsASearchByThePageAlone`, `TestOnlyASearchGoesOnACardThatOpensOne`, `TestASearchThatGoesByItselfIsRead`,
+`TestSitesAreNamedWholeOrNotAtAll` and, end to end, the clicks of a purchase.
+
 ## A call on a person's own key
 
 With a key, a tool is one call on the vendor's API, and its name is only what a description calls it. KIFF knows such a call by

@@ -672,8 +672,12 @@ func classOf(f From, tool string) tooloutcome.ToolClass {
 
 // grantOf is r's tool on a Card, with what KIFF knows to add: its opening, and the kind its owner signed.
 func grantOf(f From, r Rule, asks bool) contract.CardGrant {
-	k := f.Kinds[r.action]
-	return contract.CardGrant{Action: r.action, Opens: opensFor(classOf(f, r.action), asks), Kind: k.Kind, KindFrom: k.From}
+	k, tc := f.Kinds[r.action], classOf(f, r.action)
+	opens := opensFor(tc, asks)
+	if !asks && searchesAlone(r, tc) {
+		opens = append(opens, contract.CardOpening{Class: tc.Class, Argument: contract.ClassArgStep, Value: contract.StepSearch})
+	}
+	return contract.CardGrant{Action: r.action, Opens: opens, Kind: k.Kind, KindFrom: k.From}
 }
 
 // sharedOf is which shared Card r's tool is on: Asks for one KIFF asks about each time, whatever its limits, Runs for one
@@ -681,6 +685,8 @@ func grantOf(f From, r Rule, asks bool) contract.CardGrant {
 // that refuse alone, the question would come back to its agent as a refusal.
 func sharedOf(r Rule, tc tooloutcome.ToolClass) string {
 	switch {
+	case searchesAlone(r, tc):
+		return Runs
 	case r.EachCall == Asks, tc.Unknown, tc.HandsOutEvery && mandate.GatedClass(tc.Class), tc.Class == mandate.ClassMoney && !bounded(r, tc),
 		(tc.Class == mandate.ClassIrreversible || tc.Class == mandate.ClassDelete) && !counted(r) && tc.About() == "":
 		return Asks
@@ -688,6 +694,12 @@ func sharedOf(r Rule, tc tooloutcome.ToolClass) string {
 		return ""
 	}
 	return Runs
+}
+
+// searchesAlone says whether r lets a search on a page go by itself: it's the page tool of a browser's connection, it runs, no
+// figure counts it, and its person's yes names each site. Its other steps ask, on the same Card.
+func searchesAlone(r Rule, tc tooloutcome.ToolClass) bool {
+	return r.EachCall == Runs && tc.Unknown && contract.PageTool(r.action) && len(tc.Sites) > 0 && len(r.holding()) == 0
 }
 
 // Why KIFF asks before every call of a tool whose rule says that it runs.

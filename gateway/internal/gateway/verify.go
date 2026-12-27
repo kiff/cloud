@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/invocation"
 )
 
@@ -66,6 +67,8 @@ func (c PostgresCatalog) PauseOperation(ctx context.Context, tenantID, tool, rea
 
 // profileFacts is what the profile says of a tool that the gateway acts on.
 type profileFacts struct {
+	// Sites are those the profile's name lists whole (contract.SitesNamed), for a page tool alone.
+	Sites []string
 	// Verify is its verify read, or nil.
 	Verify *VerifyRead
 	// Status is its status read, or nil: also nil when the profile says
@@ -97,6 +100,7 @@ var plainEffects = []string{"writes", "none_until_approved", "opens_pages"}
 func profileOp(profile []byte, tool string) (profileFacts, error) {
 	var p struct {
 		Source     string `json:"source"`
+		Vendor     string `json:"vendor"`
 		TestProven bool   `json:"test_proven"`
 		Operations []struct {
 			Tool       string        `json:"tool"`
@@ -140,7 +144,11 @@ func profileOp(profile []byte, tool string) (profileFacts, error) {
 			if related != nil && (o.Kind != "write" || related.Kind != RelatedRefund || related.Path == "") {
 				related = nil
 			}
-			return profileFacts{Verify: o.VerifyRead, Status: status, Probation: money && !p.TestProven, Money: money, Claim: claim, ClaimRelated: related,
+			var sites []string
+			if contract.PageTool(tool) {
+				sites = contract.SitesNamed(p.Vendor)
+			}
+			return profileFacts{Sites: sites, Verify: o.VerifyRead, Status: status, Probation: money && !p.TestProven, Money: money, Claim: claim, ClaimRelated: related,
 				AskEachCall: o.AskEach && o.Kind == "write", Only: only, ReviewedEffect: p.Source == "catalog" && o.Kind == "write" && slices.Contains(plainEffects, o.Effect)}, nil
 		}
 	}
