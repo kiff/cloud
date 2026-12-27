@@ -24,6 +24,7 @@ import (
 //	POST /v1/me/agents               — add an agent (management)
 //	POST /v1/me/agents/{id}/archive  — archive an agent (management)
 //	POST /v1/me/agents/{id}/start    — start a taf that waits (its person)
+//	PUT  /v1/me/agents/{id}/name     — name an agent (its person)
 //
 // An agent is one name. Most exist today only implicitly: as a card's
 // holder, a bound key's agent_id or a guard runtime's agent_id. The
@@ -99,6 +100,7 @@ func (h *AgentsHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/agents", h.create)
 	mux.HandleFunc("POST /v1/me/agents/{id}/archive", h.archive)
 	mux.HandleFunc("POST /v1/me/agents/{id}/start", h.start)
+	mux.HandleFunc("PUT /v1/me/agents/{id}/name", h.rename)
 	mux.HandleFunc("POST /v1/agents/self/archive", h.archiveSelf)
 }
 

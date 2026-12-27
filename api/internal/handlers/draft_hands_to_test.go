@@ -158,7 +158,7 @@ func TestAHandOffToAnAgentThatEndedIsntSigned(t *testing.T) {
 		t.Errorf("signed for an agent that ended: %d", code)
 	}
 	_, toBilling := r.submit(agentKey(auth.SetupAgentID, ""), handing(map[string]any{"agent_id": "billing-1", "what": "result"}))
-	if err := made.Ensure(t.Context(), agents.Agent{TenantID: "t1", ID: "billing-1", Name: "Invoices"}); err != nil {
+	if err := made.Rename(t.Context(), "t1", "billing-1", "Invoices"); err != nil {
 		t.Fatal(err)
 	}
 	if code := confirm(toBilling); code != http.StatusOK {
