@@ -67,9 +67,14 @@ func countsOn(m Mandate, q Quantity, action string) bool {
 //
 // A call let go after at was read, and before its Cards were locked, is among the lines, and counts.
 //
+// A version that's being tried counts from zero each time, on Cards of its own subject, and its person is told so.
+//
 // KIFF's own ceiling only stops a loop, and begins with none. A total for each item counts by a digest that is its Card's own, so
 // none of its lines can be read for another Card: each call is one it can't count.
 func carried(m Mandate, was []Mandate, lines []CountedLine, at time.Time) ([]CountedLine, []Beginning, error) {
+	if _, tried := TrialAgent(m.Subject); tried {
+		return nil, make([]Beginning, len(slices.DeleteFunc(slices.Clone(m.Aggregates), Aggregate.Guard))), nil
+	}
 	cards := map[string]Mandate{}
 	for _, c := range was {
 		cards[c.ID] = c

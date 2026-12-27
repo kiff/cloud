@@ -260,6 +260,36 @@ func TestPostgres_ACallLetGoAsAChangeIsSignedIsInItsTotal(t *testing.T) {
 	}
 }
 
+// A version that's being tried counts from zero each time, as its person is told: neither the live Card's calls nor an earlier try's
+// are carried to it.
+func TestATryCountsFromZero(t *testing.T) {
+	s, ctx := NewMemoryStore(), context.Background()
+	total := Aggregate{Quantity: Quantity{Kind: KindCount}, Limit: 3, Window: WindowCalendarDay}
+	card := func(id, subject string) Mandate {
+		return Mandate{ID: id, TenantID: "t1", Subject: subject, Domain: "gateway", Grants: []Grant{{Action: "read_charge"}}, Aggregates: []Aggregate{total}}
+	}
+	try := TrialSubject("rae")
+	for i, m := range []Mandate{card("live", "rae"), card("live~trial-1", try)} {
+		if err := s.IssueAll(ctx, []Mandate{m}, "ana", nil, nil, base); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.RecordAll(ctx, []Draw{{MandateID: m.ID, TenantID: "t1", Subject: m.Subject, ProposalID: fmt.Sprint(i), QuantityKey: "count", Amount: 1, DrawnAt: base, Action: "read_charge", Window: WindowCalendarDay}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	again := card("live~trial-2", try)
+	said, err := s.Beginnings(ctx, "t1", []Mandate{again}, base)
+	if err != nil || len(said[again.ID]) != 1 || said[again.ID][0].Used != 0 {
+		t.Errorf("said to begin with %+v (%v)", said, err)
+	}
+	if err := s.IssueAll(ctx, []Mandate{again}, "ana", nil, []string{"live~trial-1"}, base); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := ReadLimitBalance(ctx, s, "t1", again, total, base, ""); err != nil || got.Net != 0 {
+		t.Errorf("a second try begins with %d (%v)", got.Net, err)
+	}
+}
+
 // Invariant: room that came back for a call that did nothing is back on the new total too, whether KIFF learned it before the change or
 // after it, and what a vendor took beyond the amount counts there
 // Category: money
