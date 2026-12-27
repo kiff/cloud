@@ -129,7 +129,7 @@ func TestAReviewedStripeGetIsARead(t *testing.T) {
 	SetControlHosts([]string{"https://control.example"})
 	t.Cleanup(func() { SetControlHosts(nil) })
 	besidePlanque(t)
-	for _, op := range []string{"GetRefunds", "GetPayouts", "GetChargesCharge"} {
+	for _, op := range []string{"GetRefunds", "GetPayouts"} {
 		if c := asPlanqueGrant(stripeRead(op)).Class(); c != ClassRead {
 			t.Errorf("%s: %s, want read", op, c)
 		}

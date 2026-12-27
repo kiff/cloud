@@ -86,11 +86,10 @@ func TestTheDetailsReadIsAReadWhateverOperationItNames(t *testing.T) {
 		t.Error("the control server's tool is its app's describer, want never")
 	}
 
-	// The broad read beside it keeps its own rows: pinned to a charge on planque's grant it's a read by its
-	// reviewed operation row, and pinned to an operation nobody read as a look (the Checkout Sessions) it isn't lowered
+	// The broad read beside it keeps its own rows: pinned to the refunds it's a read by its reviewed operation row, and pinned to an operation nobody read as a look (the Checkout Sessions) it isn't lowered
 	// by the describer's.
-	if c, _ := pinnedCharge("GetChargesCharge").ClassBy(); c != ClassRead {
-		t.Errorf("the pinned charge read: %s, want read", c)
+	if c, _ := pinnedCharge("GetRefunds").ClassBy(); c != ClassRead {
+		t.Errorf("the refunds: %s, want read", c)
 	}
 	if c, _ := pinnedCharge("GetCheckoutSessions").ClassBy(); c == ClassRead {
 		t.Error("stripe_api_read pinned to GetCheckoutSessions: read, want it classed as without a row")
@@ -179,7 +178,7 @@ func TestAKeywordNobodyReadKeepsTheRowClosed(t *testing.T) {
 // Attack: a taf that writes something there has its list of refunds closed as money, and its person is asked to open what only reads
 func TestAReviewedReadStandsWithKIFFsOwnArgumentSent(t *testing.T) {
 	besidePlanque(t)
-	tool := pinnedCharge("GetChargesCharge")
+	tool := pinnedCharge("GetRefunds")
 	tool.IdempotencyArg = "planque_op"
 	tool.InputSchema = json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"planque_op":{"type":"string"}},"required":["id"],"additionalProperties":false}`)
 	for name, args := range map[string]map[string]any{

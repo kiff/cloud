@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // narrowed is a broad tool on one of planque's grants, pinned to op, that takes these inputs.
@@ -123,7 +125,7 @@ func TestANarrowedToolLooksWhereTheNamedOneDoes(t *testing.T) {
 }
 
 // Invariant: on Stripe's own page the payments, the invoices and the files are looked at with no question, as by its named
-// tools, and nothing else that hands out a way in is
+// tools, one payment once its Card opens it by who paid, and nothing else that hands out a way in is
 // Category: money and sends
 // Attack: "every evening, tell me which payments came in" asks each evening by one way of joining Stripe; or a page to pay at,
 // a link to a file, a file's own contents or a secret that confirms a card is read unasked, or a payment's receipt comes back by
@@ -146,7 +148,8 @@ func TestStripesOwnPageLooksWhereItsNamedToolsDo(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if runs := c == ClassRead && p[OwnerAskParam] == nil; runs != looks[w.Operation] {
+		opened, _ := p[contract.ParamClassArgs].(map[string]string)
+		if runs := (c == ClassRead || w.Operation == "GetChargesCharge" && opened[contract.ClassArgAbout] == contract.AboutPayer) && p[OwnerAskParam] == nil; runs != looks[w.Operation] {
 			t.Errorf("%s: %s, asks %v; want it to run with no question: %v", w.Operation, c, p[OwnerAskParam], looks[w.Operation])
 		}
 		if !looks[w.Operation] {

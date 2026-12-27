@@ -196,7 +196,7 @@ func TestTheClassBeforeConnectIsTheOneKIFFStoresAtConnect(t *testing.T) {
 				t.Fatal("the connected tool isn't on a grant")
 			}
 			rec, got := connected.ClassRecord(), out.Tools[i]
-			if w, ok := twins[a.App][twinKey(a.VendorTool, a.Operation)]; ok && len(w.HeldArgs) > 0 && listedLook(a.App, w.Twin) && got.Class == string(ClassRead) {
+			if w, ok := twins[a.App][twinKey(a.VendorTool, a.Operation)]; ok && len(w.HeldArgs) > 0 && listedLook(a.App, w.Twin) && (got.Class == string(ClassRead) || looksAbout[a.App][w.Twin] != "" && string(got.Opens) != "[]") {
 				looksRead++
 			}
 			opens := string(rec.Opens)
@@ -211,7 +211,7 @@ func TestTheClassBeforeConnectIsTheOneKIFFStoresAtConnect(t *testing.T) {
 		}
 	}
 	if looksRead != looks {
-		t.Errorf("%d of the %d pinned twins that only look came back a read: the grant they're on wasn't read", looksRead, looks)
+		t.Errorf("%d of the %d pinned twins that only look came back as one: the grant they're on wasn't read", looksRead, looks)
 	}
 }
 

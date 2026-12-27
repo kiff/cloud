@@ -126,8 +126,8 @@ func TestEveryAddressPlanqueSaysIsOneKIFFReads(t *testing.T) {
 			known++
 		}
 	}
-	if said != 5 || known != 1 {
-		t.Errorf("%d addresses said and %d with a row, want 5 and the customer's", said, known)
+	if said != 5 || known != 2 {
+		t.Errorf("%d addresses said and %d with a row, want 5, the customer's and the one payment's", said, known)
 	}
 	for _, bad := range []VendorCall{{}, {Method: "post", Address: "a.example/v1"}, {Method: "POST", Address: "a.example"}, {Method: "POST", Address: "A.example/v1"}, {Method: "POST", Address: "a.example/v1/"}, {Method: "POST", Address: "a.example/../v1"},
 		{Method: "POST", Address: "a.example/v1?x=1"}, {Method: "POST", Address: "a.example/n%6F"}, {Method: "POST", Address: "a.example/{id}"}, {Method: "POST", Address: "https://a.example/v1"}, {Method: "POST", Address: "a.example/" + strings.Repeat("a", 512)},
