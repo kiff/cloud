@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/kiff/cloud/gateway/internal/secret"
 )
 
 // A call's arguments are checked against the tool's stored schema before
@@ -87,6 +89,16 @@ func schemaRefusal(s map[string]any, args map[string]any) string {
 		return "the arguments don't fit the tool's schema: " + why
 	}
 	return ""
+}
+
+// loggedWhy is a refusal's reason as our log keeps it: it names the argument,
+// never its value. An argument the schema doesn't list is named by the agent,
+// so the reason is cut, and a key or a token in it is taken out.
+func loggedWhy(why string) string {
+	if r := []rune(secret.Redact(why)); len(r) > 200 {
+		return string(r[:200])
+	}
+	return secret.Redact(why)
 }
 
 var (

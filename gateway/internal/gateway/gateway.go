@@ -1362,6 +1362,10 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	// decided, held or stored (schema_check.go).
 	if schemaChecked(t, a.g.Relays, a.me.TenantID) {
 		if why := toolSchemaRefusal(t, args); why != "" {
+			if a.g.Logger != nil {
+				a.g.Logger.InfoContext(ctx, "gateway: a call that doesn't fit its tool's schema was refused",
+					slog.String("event", "gateway_schema_refused"), slog.String("tool", t.Name), slog.String("why", loggedWhy(why)))
+			}
 			return nil, "", invalid(why)
 		}
 	}
