@@ -16,16 +16,15 @@ import (
 )
 
 // Stripe's read tool pinned to an operation KIFF's reviewed rows class as a
-// read (GetRefunds, GetChargesCharge) reaches its tool through the gateway,
-// permitGate and decide on a relay's call (permit mode), under a Card that
-// opens nothing. The charge read is one only on one of planque's grants,
-// which answers it from an allow-list with no receipt link: the same pinned
-// read in verify mode on planque's host gets its answer whole, so it hands
-// out a link and asks every call. The same tool on a sealed connection
-// keeps no app (only a vendor relay's tool does), so no row reaches it: it
-// stays money and closed. The tool pinned to the charges list, which is the
-// same call as Stripe's named one, is a read on planque's grant, which takes
-// each receipt link out of it, and money and closed on any other relay. A call to the reviewed read that sends expand, by
+// read (GetRefunds) reaches its tool through the gateway, permitGate and
+// decide on a relay's call (permit mode), under a Card that opens nothing.
+// One charge, and the list of them, are each the same call as a named look of
+// Stripe's: a read on one of planque's grants, which takes each receipt link
+// out of it. The same pinned read of a charge in verify mode on planque's
+// host gets its answer whole, so it hands out a link and asks every call,
+// and the list is money and closed on any other relay. The same tool on a
+// sealed connection keeps no app (only a vendor relay's tool does), so no
+// row reaches it: it stays money and closed. A call to the reviewed read that sends expand, by
 // any spelling, or any argument its schema doesn't name, is refused before
 // anything is decided. Nothing closed or refused reaches its tool.
 func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
