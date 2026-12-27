@@ -38,7 +38,7 @@ func TestABudgetWithNoFigureForOneIsSaidFirst(t *testing.T) {
 		"signed with its own figure": {above(func(p *Purchase) { p.AloneUpTo, p.PerWeek = 3000, 20000 }), "Buys up to €30 a purchase without asking you", []string{"up to €200 in any 7 days"}},
 		"by a count and a figure":    {above(func(p *Purchase) { p.AloneUpTo, p.PerDayCount = 3000, 3 }), "Buys up to €30 a purchase without asking you", []string{"3 purchases a day, Paris time"}},
 		"what it has bought by now":  {above(func(p *Purchase) { p.AloneUpTo, p.PerWeek, p.Bought = 20000, 20000, &Bought{Week: 15000} }), "Buys by itself up to €200 in any 7 days, with no limit for each purchase", []string{"Already counted: €150 of €200"}},
-		"all of it bought":           {above(func(p *Purchase) { p.AloneUpTo, p.PerWeek, p.Bought = 20000, 20000, &Bought{Week: 20000} }), "Buys by itself up to €200 in any 7 days, with no limit for each purchase", []string{"Already counted: €200 of €200, so you're asked before the next call"}},
+		"all of it bought":           {above(func(p *Purchase) { p.AloneUpTo, p.PerWeek, p.Bought = 20000, 20000, &Bought{Week: 20000} }), "Buys by itself up to €200 in any 7 days, with no limit for each purchase", []string{"Already counted: €200 of €200, so you're asked before the next purchase"}},
 	} {
 		terms, err := PurchaseTerms(c.p, w)
 		if err != nil {
