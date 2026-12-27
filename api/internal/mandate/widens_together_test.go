@@ -48,7 +48,7 @@ func TestAChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 	none := one(countOf(0, day))
 	stop := one(KIFFGuard())
 	owner, refuse := OnExceedOwner, OnExceedRefuse
-	// A taf's Cards as they stood, and the two changes that were read as seven and eleven widenings.
+	// One holder's Cards, and two changes of them that were read as seven and eleven widenings, each Card against itself.
 	asked := func(gs ...Grant) Mandate { return heldCard("asks", owner, none, gs...) }
 	refunds := func(each, total int64, within bool) Mandate {
 		return heldCard("limits", refuse, one(sumOf(total, day)), paying(within, upTo(each)))
@@ -90,8 +90,8 @@ func TestAChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 		{"KIFF's stop goes", []Mandate{heldCard("a", refuse, []Aggregate{countOf(5, day), KIFFGuard()}, tools("mail")...)},
 			[]Mandate{heldCard("a", refuse, one(sumOf(5, day)), tools("mail")...)}, []string{"Removes the limit of 5 on count each day", CeilingGone}},
 
-		{"8: version 14 of a refunds taf", before, fourteen, []string{CeilingAsks}},
-		{"9: version 15 of it, the look at a charge taken away", before, fifteen, []string{CeilingAsks}},
+		{"8: a lower total for a day, where the Cards are fewer after it", before, fourteen, []string{CeilingAsks}},
+		{"9: a look taken away beside it", before, fifteen, []string{CeilingAsks}},
 		{"three a day in all, where nobody had said a number", []Mandate{heldCard("a", owner, stop, tools("mail", "post")...)},
 			[]Mandate{heldCard("a", owner, stop, tools("mail", "post")...), heldCard("b", refuse, one(countOf(3, day)), tools("mail", "post")...)}, nil},
 		{"a number, on a change by the kind its person signed", []Mandate{heldCard("a", owner, stop, Grant{Action: "post", Kind: ClassWrite})},
