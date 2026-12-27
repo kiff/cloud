@@ -206,19 +206,22 @@ func TestGoesByItselfStaysSaidWhereNobodyCanTell(t *testing.T) {
 // Attack: three calls a day for two tools together, then it asks; nine are signed, and the line names one of the two
 func TestALimitOverSeveralToolsNamesEachThatGoes(t *testing.T) {
 	look := tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true}
-	grants := []mandate.Grant{{Action: "read_mail"}, {Action: "read_page"}}
+	nobodyKnows := tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
+	grants := []mandate.Grant{{Action: "read_mail"}, {Action: "read_page", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}}
 	card := func(id string, most int64, gs ...mandate.Grant) mandate.Mandate {
 		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "rae", Domain: gatewayDomain, Grants: gs, OnExceed: mandate.OnExceedOwner,
 			Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: most, Window: mandate.WindowCalendarDay}}}
 	}
 	for name, c := range map[string]struct {
 		beside *mandate.Mandate
+		other  tooloutcome.ToolClass
 		want   string
 	}{
-		"one limit binds both":       {nil, "Lets read mail, read page go by itself, where past 3 calls a day it asked you first: 9 calls a day"},
-		"one has a limit of its own": {new(card("b", 6, grants[1])), "Lets read mail, read page go by itself, where past 3 calls a day it asked you first"},
+		"one limit binds both":       {nil, look, "Lets read mail, read page go by itself, where past 3 calls a day it asked you first: 9 calls a day"},
+		"one goes on asking":         {nil, nobodyKnows, "Lets read mail go by itself, where past 3 calls a day it asked you first: 9 calls a day"},
+		"one has a limit of its own": {new(card("b", 6, grants[1])), look, "Lets read mail, read page go by itself, where past 3 calls a day it asked you first"},
 	} {
-		r := newDraftRig(t, WithMandatesToolTitles(classedTools{"read_mail": look, "read_page": look}))
+		r := newDraftRig(t, WithMandatesToolTitles(classedTools{"read_mail": look, "read_page": c.other}))
 		cards := []mandate.Mandate{card("a", 3, grants...)}
 		if c.beside != nil {
 			cards = append(cards, *c.beside)

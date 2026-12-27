@@ -626,12 +626,10 @@ func widensTogether(cards, inForce []mandate.Mandate, byID map[string]mandate.Ma
 						x.Format = words.AlonePlain
 					}
 					x.Words = mandate.English(x.Format, x.Args)
-				} else if x.alone = slices.DeleteFunc(x.alone, func(tool string) bool {
+				} else {
 					// One whose calls go on asking gains nothing past a figure, and one whose each call asked is said as that. Where KIFF
 					// can't say, the line is the figure's alone.
-					return asks(tool, was, will) != askedPast
-				}); len(x.alone) < len(w.Alone) {
-					x.bounds = nil
+					x.alone = slices.DeleteFunc(x.alone, func(tool string) bool { return asks(tool, was, will) != askedPast })
 				}
 				if x.Card = w.Now.ID; w.Was != nil && w.Kind != mandate.GoesAlone {
 					x.Card = w.Was.ID
