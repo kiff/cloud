@@ -832,7 +832,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Stripe | `stripe_api_read` pinned to `GetRefunds` or `GetPayouts` | read_only (planque), a reviewed operation row (`reviewed_operations`: GET in Stripe's reference), `expand` neither fixed nor open | `read` (without the row, the nouns `refund` and `payout`: `money`) |
 | Stripe | the same with `expand` fixed, in its input, an open input, or sent on the call | the row's held argument | as without the row: `money` |
 | Stripe | `stripe_api_details`, pinned to any operation or none | read_only (planque), a reviewed describing row (`reviewed_describers`): it answers parameters, never data; only the operation, `stripe_context` and `livemode` settable, whether or not its input says it takes no other (Stripe's own doesn't), beside the argument KIFF sets itself | `read` (without the row: `irreversible` unknown, or `money` pinned to a charge); any other argument fixed, open or sent: as without the row |
-| Stripe | `stripe_api_read` pinned to `GetCharges`, `GetChargesCharge`, `GetInvoices`, `GetFiles` or one of the four beside them | on one of planque's grants, a pinned twin that only looks (`STRIPE_LIST_CHARGES`), its links left out, `expand` neither fixed, open nor sent | `read`; anywhere else, or with `expand`, at least `irreversible`, asked every call |
+| Stripe | `stripe_api_read` pinned to `GetChargesCharge`, or `STRIPE_RETRIEVE_CHARGE` | on one of planque's grants, a look that answers who paid (`only_looks`, `about`: `payer`), its receipt's link left out | `irreversible`, asked until a Card opens it by that; anywhere else asked every call |
+| Stripe | `stripe_api_read` pinned to `GetCharges`, `GetInvoices`, `GetFiles` or one of the four beside them | on one of planque's grants, a pinned twin that only looks (`STRIPE_LIST_CHARGES`), its links left out, `expand` neither fixed, open nor sent | `read`; anywhere else, or with `expand`, at least `irreversible`, asked every call |
 | Stripe | `stripe_api_read` pinned to `GetCheckoutSessions` (and the other ten in `pinned_twins`) | a pinned twin (`STRIPE_LIST_CHECKOUT_SESSIONS`): each open session's `url` | `irreversible`, asked every call |
 | Stripe | `list_customers` | readOnlyHint, verb `list_` | `read` |
 | Composio | `GMAIL_SEND_EMAIL` | app prefix dropped, verb `send_` | `irreversible` |
@@ -978,9 +979,16 @@ closed. It asks, until its owner opens it on their Card by a line that says what
   reads "Reads other people's pay" (`words.OthersRecord`). Marked as the assistant's idea, such a rule is refused
   (`opened_by_its_owner`): it asks, until the person says that it may go by itself.
 - **It opens nothing else:** what was read goes on only by a send or a change with a line of its own.
+- **Who paid is one of these** (`payer`, always alone). Stripe's look at one payment answers the payer's name, their contact details
+  and the last four digits of their card, and its line reads so (`words.OthersRecord`). It's on `only_looks` too, whose entry says
+  `about`, so it starts closed however a person joined Stripe: by a sign-in, by Stripe's own server narrowed to that call, or by
+  their own key, where the call's address has a row (`GET api.stripe.com/v1/charges/{}`). The list and the search of payments go as
+  they did. A refund case's own look at its payment stays with KIFF, and asks nobody. A Card signed before says nothing of it, so
+  it asks there.
 
 Held by `TestALookAtSomebodyElsesRecordRunsOnlyByItsOwnOpening`, `TestALookAtSomebodyElsesRecordIsOpenedByItsOwner`,
-`TestTheReviewedLooksAtSomebodyElsesRecord` and `TestSomebodyElsesRecordIsReadOnlyByItsOwnOpening`.
+`TestTheReviewedLooksAtSomebodyElsesRecord`, `TestSomebodyElsesRecordIsReadOnlyByItsOwnOpening`, `TestOnePaymentIsALookThatACardOpens`
+and `TestWhoPaidIsReadOnlyByItsOwnOpening`.
 
 ## A search on a page, by itself
 
