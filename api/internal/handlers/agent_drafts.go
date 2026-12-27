@@ -1097,20 +1097,28 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			}
 		}
 	}
-	if d.Status == agentdrafts.Draft || d.Status == agentdrafts.Trying {
+	// What it lets the agent do beyond the Cards in force. A preview's list says it too, and has no key to name.
+	var ws []cardWidening
+	waits := d.Status == agentdrafts.Draft || d.Status == agentdrafts.Trying
+	if waits || d.Status == "" && d.Revision {
+		var err error
+		if ws, err = h.widensInForce(r, tenantID, drafted); err != nil && d.Revision {
+			v[changeUnsaidKey] = true
+		}
+		placeWidenings(ws, d.Lines)
 		// Which key confirming it takes (kiff/tafs#494): a tap inside an
 		// approval window when it widens no Card in force, else the
 		// fingerprint, with each way it widens in words.
-		v["confirm_key"] = "window"
-		ws, err := h.widensInForce(r, tenantID, drafted)
 		switch {
+		case !waits:
 		case err != nil || len(drafted) != len(cards):
 			v["confirm_key"] = "critical" // unread: never offered as a tap
 		case len(ws) > 0:
-			placeWidenings(ws, d.Lines)
 			v["confirm_key"], v["widens"] = "critical", ws
 		case len(d.Connects) > 0:
 			v["confirm_key"] = "critical" // it connects an app: the fingerprint, never a tap
+		default:
+			v["confirm_key"] = "window"
 		}
 	}
 	// A revision draft's Cards say which Card each revises and how it
@@ -1146,7 +1154,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 	}
 	if len(cards) == 0 {
-		h.withWhatChanges(r, tenantID, d, v, drafted, len(cards), domains, titles, classes, unproved)
+		h.withWhatChanges(r, tenantID, d, v, drafted, ws, len(cards), domains, titles, classes, unproved)
 		if picks != nil {
 			return v, picks.missing(nil)
 		}
@@ -1240,7 +1248,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	}
 	withTerms(v, drawn, terms)
 	withTermsByCard(v, shownCards, terms)
-	h.withWhatChanges(r, tenantID, d, v, drafted, len(cards), domains, titles, classes, unproved)
+	h.withWhatChanges(r, tenantID, d, v, drafted, ws, len(cards), domains, titles, classes, unproved)
 	if picks != nil {
 		return v, picks.missing(picked)
 	}

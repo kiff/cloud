@@ -298,6 +298,16 @@ KIFF can't class run with no Card holding it is refused with `422`
 that holds it, or off. When the account's tools can't be read, the draft
 carries no `category_lines` rather than guessed ones, and isn't refused.
 
+A change to an agent that's at work says all that the yes changes, in the
+same list. First, `more`: what it lets the agent do beyond before, each
+entry of `widens` in the same words ("Lets refund charge go by itself,
+where each over €80 asked you first: €200 in total a day"), also where no
+Card is written and a limit only ends. Then `changed`, a figure as it
+stands and as it would, which is that entry's line where a limit is
+raised; `no_longer`, what goes; and, after the Cards' own lines,
+`as_before`, what stays. Draw a category you don't know by its `group` and
+`words`. Where any of it can't be read, the change isn't served.
+
 A draft with `connections` has a line for each, first, under
 `goes_ahead` with the `category` `connection`: the app, the account it's
 signed in as (or that the app doesn't say which), and what the agent gets
