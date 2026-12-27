@@ -165,12 +165,12 @@ func TestAChangeThatCantBeSaidWholeIsntServed(t *testing.T) {
 	h := r.h
 	d := agentdrafts.D{Revision: true, AgentID: "rae", Status: agentdrafts.Draft, ExpiresAt: r.now.Add(time.Hour)}
 	v := map[string]any{}
-	h.withWhatChanges(httptest.NewRequest(http.MethodGet, "/", nil), "t1", d, v, nil, 0, domainReads{}, nil, nil, cardTools{})
+	h.withWhatChanges(httptest.NewRequest(http.MethodGet, "/", nil), "t1", d, v, nil, nil, 0, domainReads{}, nil, nil, cardTools{})
 	if h.changeUnread(d, v) {
 		t.Fatalf("a change that takes nothing away is held: %v", v)
 	}
 	v = map[string]any{"category_lines": []map[string]any{{"group": "goes_ahead", "category": "read", "words": "Read"}}}
-	h.withWhatChanges(httptest.NewRequest(http.MethodGet, "/", nil), "t1", d, v, nil, 1, domainReads{}, nil, nil, cardTools{}) // one of its Cards can't be read
+	h.withWhatChanges(httptest.NewRequest(http.MethodGet, "/", nil), "t1", d, v, nil, nil, 1, domainReads{}, nil, nil, cardTools{}) // one of its Cards can't be read
 	if !h.changeUnread(d, v) {
 		t.Errorf("a change whose Cards can't be read is served: %v", v)
 	}
@@ -199,7 +199,7 @@ func TestAChangeWithNoLinesIsServedOnlyWhereNothingGoes(t *testing.T) {
 		held  bool
 	}{{"the look goes", card("one", "post_message"), true}, {"nothing goes", card("one", "read_charge", "post_message"), false}} {
 		v := map[string]any{}
-		r.h.withWhatChanges(httptest.NewRequest(http.MethodGet, "/", nil), "t1", d, v, []mandate.Mandate{c.after}, 1, domainReads{}, nil, nil, cardTools{})
+		r.h.withWhatChanges(httptest.NewRequest(http.MethodGet, "/", nil), "t1", d, v, []mandate.Mandate{c.after}, nil, 1, domainReads{}, nil, nil, cardTools{})
 		if r.h.changeUnread(d, v) != c.held || v["category_lines"] != nil {
 			t.Errorf("%s: held %v, %v", c.name, !c.held, v)
 		}

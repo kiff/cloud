@@ -44,8 +44,45 @@ type cardWidening struct {
 	inForce, next *mandate.Mandate
 	// alone is the tool that would go by itself where it asked, each call of it or one past the figure the line is about, and bounds
 	// the Cards whose figures bind it then.
-	alone  string
-	bounds []*mandate.Mandate
+	alone string
+	// saysAlone is that the line's words say so.
+	saysAlone bool
+	bounds    []*mandate.Mandate
+}
+
+// figure says whether w is a limit's own figure or time, moved or gone, and no more: a change's lines say it as it stands and as it
+// would (withWhatChanges). One whose words say that the tool goes by itself now isn't.
+func (w cardWidening) figure() bool {
+	switch w.Format {
+	case mandate.CeilingGone, mandate.CeilingStays, mandate.CeilingAsks, mandate.CeilingOwn, countAgainFormat:
+		return false
+	}
+	return !w.saysAlone && (w.Kind == "aggregate" || w.Kind == "per_action")
+}
+
+// purchaseFigure says whether w is a purchase's own limit, raised or gone: its terms are said as they stand and as they would.
+func (w cardWidening) purchaseFigure() bool {
+	return w.Kind == "purchase" && strings.HasPrefix(w.Format, "Raises %s's limit ")
+}
+
+// moreThanShownFormat is how mandate says that a purchase may cost more than the shop showed.
+const moreThanShownFormat = "Lets %s's purchases go up to %d more than shown"
+
+// tools are those that a line about a figure is about, lowercase: the one a cap is on, or those a total counts.
+func (w cardWidening) tools() []string {
+	var out []string
+	switch {
+	case w.Action != "":
+		out = []string{w.Action}
+	case w.Total != nil && len(w.Total.Quantity.Actions) > 0:
+		out = slices.Clone(w.Total.Quantity.Actions)
+	case w.inForce != nil:
+		return grantsOf([]mandate.Mandate{*w.inForce})
+	}
+	for i := range out {
+		out[i] = strings.ToLower(out[i])
+	}
+	return out
 }
 
 // widensInForce says how cards widen the Cards in force they revise, each
@@ -208,6 +245,7 @@ func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []card
 				return nil, err
 			}
 			if len(far) > 0 {
+				ws[i].saysAlone = true
 				format, args = words.AloneOver, []any{args[0], limitAmount(q, most, was, wd), strings.Join(far, wd.ListSep)}
 			}
 		}
@@ -258,6 +296,9 @@ func goesAsFar(w cardWidening, unitsOf func(*mandate.Mandate) (map[string]domain
 	}
 	return append(totals, each...), nil
 }
+
+// countAgainFormat is how mandate says that a total counts from nothing again.
+const countAgainFormat = "Starts the count of the limit of %d on %s %s again"
 
 // capGoneFormat is how mandate says that a cap on each call goes.
 const capGoneFormat = "Removes the limit of %d on %s for each %s"
@@ -314,7 +355,7 @@ func limitLine(w cardWidening, was, now map[string]domain.ParameterSpec, titles 
 		switch w.Format {
 		case "Removes the limit of %d on %s %s":
 			return words.LimitRemoved, []any{before}, true
-		case "Starts the count of the limit of %d on %s %s again":
+		case countAgainFormat:
 			return words.CountAgain, []any{before}, true
 		case mandate.CeilingOwn:
 			if w.Next == nil {
