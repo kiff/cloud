@@ -15,7 +15,7 @@ import (
 // A call to a planque connection that doesn't fit its stored schema is refused
 // as invalid params, and nothing is decided, drawn or sent: the owner is never
 // asked about a call the tool would refuse. The log says which argument, and
-// never what was in it. The same arguments off planque go on as before.
+// never what was in it, nor a name that isn't one. The same arguments off planque go on as before.
 // Category: authority
 // Attack: a taf sends a browse_act step the tool can't run (its field's words in option, no label), or a mail with a subject its connection doesn't take, so the owner approves a card that shows the wrong words
 // Refused: invalid params before any decision or hold
@@ -38,6 +38,7 @@ func TestACallThatDoesntFitItsSchemaIsRefusedBeforeTheHold(t *testing.T) {
 	elsewhere := mail
 	elsewhere.UpstreamURL, elsewhere.Audience = other.UpstreamURL, other.Audience
 	titled := map[string]any{"body": "This check arrived.", "subject": "Second mail check"}
+	keyed := "sk_live" + "_somebodysOwnKey0123456789"
 
 	for i, c := range []struct {
 		name string
@@ -48,6 +49,7 @@ func TestACallThatDoesntFitItsSchemaIsRefusedBeforeTheHold(t *testing.T) {
 		{"planque's browser tool", browser, step, "arguments.steps.1"},
 		{"the same off planque", other, step, ""},
 		{"a mail with a subject its connection doesn't take", mail, titled, "arguments has subject, which it doesn't take"},
+		{"a key written as an argument's name", mail, map[string]any{"body": "This check arrived.", keyed: true}, "which it doesn't take"},
 		{"the same mail off planque", elsewhere, titled, ""},
 		{"a mail that fits", mail, map[string]any{"body": "This check arrived."}, ""},
 	} {
@@ -71,7 +73,7 @@ func TestACallThatDoesntFitItsSchemaIsRefusedBeforeTheHold(t *testing.T) {
 		if said := strings.Contains(log.String(), "gateway_schema_refused"); said != refused || refused && !strings.Contains(log.String(), c.why) {
 			t.Errorf("%s: the log says: %s", c.name, log.String())
 		}
-		if strings.Contains(log.String(), "Second mail check") || strings.Contains(log.String(), "Customer name:") {
+		if strings.Contains(log.String(), "Second mail check") || strings.Contains(log.String(), "Customer name:") || strings.Contains(log.String(), keyed) {
 			t.Errorf("%s: the log holds what an argument carried: %s", c.name, log.String())
 		}
 	}

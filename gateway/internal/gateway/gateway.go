@@ -1361,12 +1361,12 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	// A call that doesn't fit its tool's schema is refused before anything is
 	// decided, held or stored (schema_check.go).
 	if schemaChecked(t, a.g.Relays, a.me.TenantID) {
-		if why := toolSchemaRefusal(t, args); why != "" {
+		if why := toolSchemaRefusal(t, args); why != (misfit{}) {
 			if a.g.Logger != nil {
 				a.g.Logger.InfoContext(ctx, "gateway: a call that doesn't fit its tool's schema was refused",
-					slog.String("event", "gateway_schema_refused"), slog.String("tool", t.Name), slog.String("why", loggedWhy(why)))
+					slog.String("event", "gateway_schema_refused"), slog.String("tool", t.Name), slog.String("why", why.logs))
 			}
-			return nil, "", invalid(why)
+			return nil, "", invalid(why.says)
 		}
 	}
 	if args, err = t.withFixed(args); err != nil {
