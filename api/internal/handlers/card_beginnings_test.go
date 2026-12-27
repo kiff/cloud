@@ -6,11 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -120,4 +122,59 @@ func TestAChangeSaysWhatIsCountedAlready(t *testing.T) {
 			t.Errorf("served to be approved: %d %s", rr.Code, rr.Body)
 		}
 	})
+}
+
+// Invariant: where what was counted can't be put on a change's Cards, the change isn't served to be approved
+// Category: authority, truth of what's said
+// Attack: a Card is shown with other totals than it's issued with, or one Card of the change can't be drawn, so its count is carried at
+// the yes with no line before it
+// Refused: a change that waits for a yes, and a preview of one; one that's answered, or that sets up a new agent, asks nothing
+func TestACountThatCantBeSaidIsntServed(t *testing.T) {
+	r := newDraftRig(t)
+	total := func(n int64) mandate.Aggregate {
+		return mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: n, Window: mandate.WindowCalendarDay}
+	}
+	card := mandate.Mandate{ID: "a", TenantID: "t1", Subject: "rae", Domain: gatewayDomain, Grants: []mandate.Grant{{Action: "read_charge"}},
+		Aggregates: []mandate.Aggregate{total(3), mandate.KIFFGuard()}}
+	shown := func(totals int) map[string]any {
+		as := []any{}
+		for range totals {
+			as = append(as, map[string]any{"quantity": "count"})
+		}
+		return map[string]any{"aggregates": as}
+	}
+	waits := agentdrafts.D{Revision: true, Status: agentdrafts.Draft, ExpiresAt: r.now.Add(time.Hour)}
+	for name, c := range map[string]struct {
+		d       agentdrafts.D
+		shown   []map[string]any
+		drafted []mandate.Mandate
+		cards   int
+		unsaid  bool
+	}{
+		"all of it":                    {waits, []map[string]any{shown(2)}, []mandate.Mandate{card}, 1, false},
+		"a total less is shown":        {waits, []map[string]any{shown(1)}, []mandate.Mandate{card}, 1, true},
+		"a total more is shown":        {waits, []map[string]any{shown(3)}, []mandate.Mandate{card}, 1, true},
+		"a Card isn't drawn":           {waits, []map[string]any{shown(2)}, []mandate.Mandate{card, card}, 2, true},
+		"a Card can't be read":         {waits, []map[string]any{shown(2), shown(2)}, []mandate.Mandate{card}, 2, true},
+		"a preview":                    {agentdrafts.D{Revision: true}, []map[string]any{shown(1)}, []mandate.Mandate{card}, 1, true},
+		"answered: nothing is asked":   {agentdrafts.D{Revision: true, Status: agentdrafts.Confirmed}, []map[string]any{shown(1)}, []mandate.Mandate{card}, 1, false},
+		"its time is up":               {agentdrafts.D{Revision: true, Status: agentdrafts.Draft, ExpiresAt: r.now}, nil, []mandate.Mandate{card}, 1, false},
+		"a new agent has counted none": {agentdrafts.D{Status: agentdrafts.Draft, ExpiresAt: r.now.Add(time.Hour)}, nil, []mandate.Mandate{card}, 1, false},
+	} {
+		v := map[string]any{}
+		r.h.withBeginnings(httptest.NewRequest(http.MethodGet, "/v1/me/agent-drafts/d", nil), "t1", c.d, v, c.shown, c.drafted, c.cards)
+		if got := v[changeUnsaidKey] == true; got != c.unsaid {
+			t.Errorf("%s: can't be said %v, want %v", name, got, c.unsaid)
+		}
+		if name == "all of it" {
+			as := jsonObjects(c.shown[0]["aggregates"])
+			if shownBeginning(as[0][beginsKey]) == nil || shownBeginning(as[1][beginsKey]) != nil {
+				t.Errorf("the total alone says what it begins with, and never KIFF's own: %v", as)
+			}
+		}
+	}
+	// A total whose beginning isn't among those read has none to say.
+	if putBeginnings([]map[string]any{shown(2)}, []mandate.Mandate{card}, map[string][]mandate.Beginning{}, r.now) {
+		t.Error("said whole where a total's beginning is missing")
+	}
 }
