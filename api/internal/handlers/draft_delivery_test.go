@@ -182,7 +182,12 @@ func TestARuleForBuyingIsOneCardDeliveredWhereTheySaid(t *testing.T) {
 	if h := buying(asks); h["each_call"] != "asks" || count(h["limits"]) != 0 {
 		t.Errorf("a figure that asks is held as %s", mustJSON(t, h))
 	}
-	if l := mustJSON(t, asks["category_lines"]); strings.Contains(l, "€30") || strings.Contains(l, "over a limit") {
+	// The three that refused go with it, and the card says so of each; no line says that they hold still.
+	still := slices.DeleteFunc(jsonObjects(asks["category_lines"]), func(l map[string]any) bool { return l["category"] == goneCategory })
+	if n := count(asks["category_lines"]) - len(still); n != 3 {
+		t.Errorf("%d limits are said to go, want 3: %s", n, mustJSON(t, asks["category_lines"]))
+	}
+	if l := mustJSON(t, still); strings.Contains(l, "€30") || strings.Contains(l, "over a limit") {
 		t.Errorf("a figure that asks reads as a refusal: %s", mustJSON(t, asks["category_lines"]))
 	}
 	code, d, raw = send(coach, http.MethodPost, "/v1/me/agent-drafts", draft("runs", limit("sum(total)", 3000, "each", "asks")))

@@ -1,0 +1,400 @@
+package handlers
+
+import (
+	"cmp"
+	"encoding/json"
+	"net/http"
+	"slices"
+	"strings"
+
+	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/cardlines"
+	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/api/internal/words"
+)
+
+// What a yes takes away, and what it leaves alone, stand among a change's lines. The others are drawn from the Cards it
+// writes, so a tool or a limit that goes was in none of them, and whether one that stays was rested on how the limits fall
+// into Cards. Both are read from the Cards: those in force, against those in force after the yes. They're signed by nobody,
+// as the terms are (withTerms), and nothing is enforced by them.
+
+const (
+	goneCategory = "no_longer"
+	keptCategory = "as_before"
+	// changeUnsaidKey is on a view whose change can't be said whole. changeUnread reads it, and no such draft is served to be approved.
+	changeUnsaidKey = "change_unsaid"
+	// mostKept is how many apps or tools that stay are named; past it one line speaks for all.
+	mostKept = 3
+)
+
+// cardFigure is one limit of a Card: a grant's cap, or a total.
+type cardFigure struct {
+	of, per, window, past string
+	card, grant, at       int // where it stands: the Card, its grant (-1 for a total), which of them
+	tools                 []string
+}
+
+func (f cardFigure) counted(o cardFigure) bool {
+	return strings.EqualFold(f.of, o.of) && strings.EqualFold(f.per, o.per) && (f.grant >= 0) == (o.grant >= 0)
+}
+
+// cardFigures are the limits of cards that their owner reads as figures: KIFF's own stop isn't one, nor is a count of 0, which says
+// that each call asks.
+func cardFigures(cards []mandate.Mandate) []cardFigure {
+	var out []cardFigure
+	for i, m := range cards {
+		past := policyView(m.OnExceed)
+		var all []string
+		for g, grant := range m.Grants {
+			action := strings.ToLower(grant.Action)
+			all = append(all, action)
+			for n, p := range grant.PerAction {
+				out = append(out, cardFigure{of: p.Quantity.String(), past: past, card: i, grant: g, at: n, tools: []string{action}})
+			}
+		}
+		for n, a := range m.Aggregates {
+			if a.Guard() || a.Limit == 0 && a.Quantity.Kind == mandate.KindCount && a.Quantity.Per == "" {
+				continue
+			}
+			tools := all
+			if len(a.Quantity.Actions) > 0 {
+				tools = nil
+				for _, t := range a.Quantity.Actions {
+					tools = append(tools, strings.ToLower(t))
+				}
+			}
+			of := a.Quantity
+			of.Actions, of.Per = nil, ""
+			out = append(out, cardFigure{of: of.String(), per: a.Quantity.Per, window: string(a.Window), past: past, card: i, grant: -1, at: n, tools: tools})
+		}
+	}
+	return out
+}
+
+// goneFigures are the figures of before that no longer bind a tool that stays, each with the tools it's gone for. One whose
+// sum, time or end changed isn't gone. Each is matched with its nearest, so of two that were, the one that's left isn't taken for the other.
+func goneFigures(before, after []cardFigure, stays []string) []cardFigure {
+	gone := make([][]string, len(before))
+	for _, tool := range stays {
+		var was, is []int
+		for i, f := range before {
+			if slices.Contains(f.tools, tool) {
+				was = append(was, i)
+			}
+		}
+		for i, f := range after {
+			if slices.Contains(f.tools, tool) {
+				is = append(is, i)
+			}
+		}
+		for _, near := range []func(a, b cardFigure) bool{
+			func(a, b cardFigure) bool { return a.counted(b) && a.window == b.window && a.past == b.past },
+			func(a, b cardFigure) bool { return a.counted(b) && a.window == b.window },
+			cardFigure.counted,
+		} {
+			was = slices.DeleteFunc(was, func(w int) bool {
+				at := slices.IndexFunc(is, func(i int) bool { return near(before[w], after[i]) })
+				if at >= 0 {
+					is = slices.Delete(is, at, at+1)
+				}
+				return at >= 0
+			})
+		}
+		for _, w := range was {
+			gone[w] = append(gone[w], tool)
+		}
+	}
+	var out []cardFigure
+	for i, tools := range gone {
+		if len(tools) > 0 {
+			f := before[i]
+			f.tools = tools
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// grantsOf are the tools of cards, lowercase, each once, in the Cards' order.
+func grantsOf(cards []mandate.Mandate) []string {
+	var out []string
+	for _, m := range cards {
+		for _, g := range m.Grants {
+			if a := strings.ToLower(g.Action); !slices.Contains(out, a) {
+				out = append(out, a)
+			}
+		}
+	}
+	return out
+}
+
+func grantWhere(cards []mandate.Mandate, action string, is func(mandate.Grant) bool) *mandate.Grant {
+	for i := range cards {
+		for j := range cards[i].Grants {
+			if g := &cards[i].Grants[j]; strings.EqualFold(g.Action, action) && is(*g) {
+				return g
+			}
+		}
+	}
+	return nil
+}
+
+// withWhatChanges puts on v, a change that waits for its yes, what the yes takes away, first, and what it leaves alone. drafted are
+// its Cards as they'd be issued, all of them or it isn't said.
+func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, drafted []mandate.Mandate, cards int, domains domainReads, titles map[string]string, classes map[string]tooloutcome.ToolClass, unproved cardTools) {
+	if !d.Revision || d.Status != "" && d.Status != agentdrafts.Draft && d.Status != agentdrafts.Trying {
+		return
+	}
+	lines, _ := v["category_lines"].([]map[string]any)
+	// With no lines the apps draw its Cards, and a line of ours alone would stand in their place. So what goes has nowhere to be
+	// said, and where anything does, the change isn't served.
+	fromCards := cards > 0 && len(lines) == 0
+	inForce, err := h.accountCards(r.Context(), tenantID)
+	if err != nil || len(drafted) != cards {
+		v[changeUnsaidKey] = true
+		return
+	}
+	stored := h.storedTools(r, tenantID)
+	before := slices.DeleteFunc(slices.Clone(inForce), func(m mandate.Mandate) bool {
+		if !m.HeldBy(d.AgentID) || !m.Active(h.now()) || !gatewayCard(m) {
+			return true
+		}
+		own, _ := platformCard(m, classes, stored)
+		return own // signed on its own
+	})
+	writes := func(id string) bool {
+		return slices.ContainsFunc(drafted, func(m mandate.Mandate) bool { return m.ID == id })
+	}
+	var stand, changed []mandate.Mandate
+	for _, m := range before {
+		if writes(m.ID) || ending(r, m.ID) {
+			changed = append(changed, m)
+		} else {
+			stand = append(stand, m)
+		}
+	}
+	after := slices.Concat(drafted, stand)
+	was, is := grantsOf(before), grantsOf(after)
+
+	w := wordsIn(replyLanguage(r))
+	var grants []cardwords.Grant
+	for _, m := range slices.Concat(before, after) {
+		for _, g := range m.Grants {
+			grants = append(grants, cardwords.Grant{Action: g.Action, Title: cardwords.Name(g.Action, titles[g.Action])})
+		}
+	}
+	alike := cardwords.Alike(grants)
+	name := func(action string) string {
+		i := slices.IndexFunc(grants, func(g cardwords.Grant) bool { return strings.EqualFold(g.Action, action) })
+		if n := grants[i].Title; !alike[strings.ToLower(n)] {
+			return n
+		}
+		return grants[i].Title + " · " + cardwords.ToolWords(grants[i].Action)
+	}
+	byKind, _ := h.drawLines(r, tenantID, after)
+	group := func(tools ...string) string {
+		return cardTerm{Said: cardwords.Said{Counts: tools}}.group(byKind)
+	}
+	line := func(group, category, words string) map[string]any {
+		return map[string]any{"group": group, "category": category, "words": words}
+	}
+
+	var gone []map[string]any
+	var ended, stays []string
+	for _, t := range was {
+		if slices.Contains(is, t) {
+			stays = append(stays, t)
+		} else {
+			ended = append(ended, name(t))
+		}
+	}
+	if len(ended) > 0 {
+		gone = append(gone, line(cardlines.Cant, goneCategory, w.NoLonger(strings.Join(ended, w.ListSep))))
+	}
+	shown := map[int]cardwords.Card{}
+	for _, f := range goneFigures(cardFigures(before), cardFigures(after), stays) {
+		c, ok := shown[f.card]
+		if !ok {
+			if c, ok = h.cardInWords(r, tenantID, before[f.card], domains, titles, unproved); !ok {
+				v[changeUnsaidKey] = true
+				return
+			}
+			shown[f.card] = c
+		}
+		said := figureInWords(c, f, alike, w)
+		if said == "" {
+			v[changeUnsaidKey] = true
+			return
+		}
+		gone = append(gone, line(group(f.tools...), goneCategory, w.NoLonger(said)))
+	}
+	for _, t := range stays {
+		buys := func(g mandate.Grant) bool { return g.Purchase != nil }
+		old := grantWhere(before, t, buys)
+		if old == nil {
+			continue
+		}
+		next := &cardwords.Purchase{}
+		if g := grantWhere(after, t, buys); g != nil {
+			next = shownPurchase(purchaseBody(g.Purchase))
+		}
+		said, err := purchaseGone(shownPurchase(purchaseBody(old.Purchase)), next, w)
+		if err != nil {
+			v[changeUnsaidKey] = true
+			return
+		}
+		for _, one := range said {
+			gone = append(gone, line(group(t), goneCategory, w.NoLonger(name(t)+w.LabelSep+one)))
+		}
+	}
+	if fromCards {
+		if len(gone) > 0 {
+			v[changeUnsaidKey] = true
+		}
+		return
+	}
+
+	// What stays is said where no line of the change is about it: a tool all of whose Cards stand as they were.
+	kept := func(t string) bool {
+		return slices.Contains(grantsOf(stand), t) && !slices.Contains(grantsOf(drafted), t) && !slices.Contains(grantsOf(changed), t)
+	}
+	app := func(t string) string { tc, _ := toolClassOf(classes, t); return tc.AppName }
+	whole := func(name string) bool { // no tool of that app changes
+		return !slices.ContainsFunc(slices.Concat(was, is), func(t string) bool { return app(t) == name && !kept(t) })
+	}
+	names, in := []string{}, map[string][]string{}
+	for _, t := range is {
+		if !kept(t) {
+			continue
+		}
+		what := app(t)
+		if what == "" || !whole(what) {
+			what = name(t)
+		}
+		if !slices.Contains(names, what) {
+			names = append(names, what)
+		}
+		in[what] = append(in[what], t)
+	}
+	groups := []string{cardlines.GoesAhead, cardlines.AsksFirst, cardlines.Cant}
+	least := func(tools []string) string { // where the freest of them stands
+		return slices.MinFunc(tools, func(a, b string) int {
+			return cmp.Compare(slices.Index(groups, group(a)), slices.Index(groups, group(b)))
+		})
+	}
+	var same []map[string]any
+	if len(names) > mostKept {
+		var all []string
+		for _, n := range names {
+			all = append(all, in[n]...)
+		}
+		same = append(same, line(group(least(all)), keptCategory, w.RestAsBefore()))
+	} else {
+		for _, g := range groups {
+			var here []string
+			for _, n := range names {
+				if group(least(in[n])) == g {
+					here = append(here, n)
+				}
+			}
+			if len(here) > 0 {
+				same = append(same, line(g, keptCategory, w.AsBefore(strings.Join(here, w.ListSep))))
+			}
+		}
+	}
+	if len(gone)+len(same) == 0 {
+		return
+	}
+	at := slices.IndexFunc(lines, func(l map[string]any) bool { return l["category"] == "unclear" || l["category"] == "closed" })
+	if at < 0 {
+		at = len(lines)
+	}
+	v["category_lines"] = slices.Concat(gone, lines[:at], same, lines[at:])
+}
+
+// cardInWords is m as its lines are worded from, each of its amounts in its unit.
+func (h *MandatesHandler) cardInWords(r *http.Request, tenantID string, m mandate.Mandate, domains domainReads, titles map[string]string, unproved cardTools) (cardwords.Card, bool) {
+	b, _ := json.Marshal(mandateView(m, h.now()))
+	var now map[string]any
+	var body mandateBody
+	if json.Unmarshal(b, &now) != nil || json.Unmarshal(b, &body) != nil {
+		return cardwords.Card{}, false
+	}
+	h.shapeCard(r, tenantID, body, now, domains, titles)
+	c := shownCard(now, unproved)
+	return c, len(c.Grants) == len(m.Grants) && len(c.Aggregates) == len(m.Aggregates)
+}
+
+// figureInWords is f as c's own line says it, of the tools f names alone; "" where it can't be said.
+func figureInWords(c cardwords.Card, f cardFigure, alike map[string]bool, w *words.Words) string {
+	one := c
+	one.Together, one.Grants, one.Aggregates = true, nil, nil
+	for i, g := range c.Grants {
+		if !slices.Contains(f.tools, strings.ToLower(g.Action)) {
+			continue
+		}
+		caps := g.PerAction
+		g.PerAction, g.Purchase = nil, nil
+		if i == f.grant {
+			g.PerAction = caps[f.at : f.at+1]
+		}
+		one.Grants = append(one.Grants, g)
+	}
+	if f.grant < 0 {
+		a := c.Aggregates[f.at]
+		if len(a.Actions) > 0 {
+			a.Actions = slices.DeleteFunc(slices.Clone(a.Actions), func(t string) bool { return !slices.Contains(f.tools, strings.ToLower(t)) })
+		}
+		one.Aggregates = []cardwords.Aggregate{a}
+	}
+	said, err := cardwords.Say(one, alike, w)
+	if err != nil {
+		return ""
+	}
+	if i := slices.IndexFunc(said, func(s cardwords.Said) bool { return s.Figure }); i >= 0 {
+		return said[i].Words
+	}
+	return ""
+}
+
+// purchaseGone are the limits of was, a purchase's, that is has none of, as was's own terms say them.
+func purchaseGone(was, is *cardwords.Purchase, w *words.Words) ([]string, error) {
+	terms, err := cardwords.PurchaseTerms(*was, w)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, limit := range []func(p *cardwords.Purchase) (has bool, none func()){
+		func(p *cardwords.Purchase) (bool, func()) { return p.PerPurchase > 0, func() { p.PerPurchase = 0 } },
+		func(p *cardwords.Purchase) (bool, func()) { return p.PerDay > 0, func() { p.PerDay = 0 } },
+		func(p *cardwords.Purchase) (bool, func()) { return p.PerWeek > 0, func() { p.PerWeek = 0 } },
+		func(p *cardwords.Purchase) (bool, func()) { return p.PerMonth > 0, func() { p.PerMonth = 0 } },
+		func(p *cardwords.Purchase) (bool, func()) { return p.PerDayCount > 0, func() { p.PerDayCount = 0 } },
+		func(p *cardwords.Purchase) (bool, func()) { return p.PerHour > 0, func() { p.PerHour = 0 } },
+		func(p *cardwords.Purchase) (bool, func()) { return p.PriceUpTo > 0, func() { p.PriceUpTo = 0 } },
+		func(p *cardwords.Purchase) (bool, func()) {
+			return len(p.Categories) > 0, func() { p.Categories = nil }
+		},
+	} {
+		had, _ := limit(was)
+		has, _ := limit(is)
+		if !had || has {
+			continue
+		}
+		without := *was
+		_, none := limit(&without)
+		none()
+		rest, err := cardwords.PurchaseTerms(without, w)
+		if err != nil {
+			return nil, err
+		}
+		for _, t := range terms {
+			if !slices.ContainsFunc(rest, func(o cardwords.Term) bool { return o.Words == t.Words }) {
+				out = append(out, t.Words)
+			}
+		}
+	}
+	return out, nil
+}
