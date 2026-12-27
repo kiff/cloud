@@ -70,15 +70,16 @@ func TestWhatAnEndedCardBoughtCountsOnTheNext(t *testing.T) {
 // Invariant: what an ended Card bought counts on the next one where its day is another place's, in what's decided and in what its owner is told
 // Category: money
 // Attack: a Card in Tokyo buys on what is still yesterday in Los Angeles; its rules go to a Card with its day there, and the week and the month begin at nought
-// Refused: it asks, both ways round. A day's total counts what's dated today there or later, and one that begins again is said as its Card moves (BuyingDayAgain)
+// Refused: it asks, both ways round, and to the last of the 7 days or the 30: each counts from the moment it was decided, whatever date its own Card gave it
 func TestWhatAnEndedCardBoughtElsewhereCountsOnTheNext(t *testing.T) {
 	const tokyo, angeles = "Asia/Tokyo", "America/Los_Angeles"
 	ctx := context.Background()
-	for name, limits := range map[string]Limits{"the week": {AloneUpTo: 10000, PerWeek: 10000}, "the month": {AloneUpTo: 10000, PerMonth: 10000}} {
-		for _, way := range []struct {
-			from, to string
-			day      int64
-		}{{tokyo, angeles, 8620}, {angeles, tokyo, 0}} {
+	for name, w := range map[string]struct {
+		limits Limits
+		days   int
+	}{"the week": {Limits{AloneUpTo: 10000, PerWeek: 10000}, 7}, "the month": {Limits{AloneUpTo: 10000, PerMonth: 10000}, 30}} {
+		limits := w.limits
+		for _, way := range []struct{ from, to string }{{tokyo, angeles}, {angeles, tokyo}} {
 			t.Run(name+", from "+way.from, func(t *testing.T) {
 				s, now := testStore(t)
 				*now = time.Date(now.Year(), now.Month(), now.Day(), 20, 0, 0, 0, time.UTC) // the next day in Tokyo, and not in Los Angeles
@@ -91,11 +92,24 @@ func TestWhatAnEndedCardBoughtElsewhereCountsOnTheNext(t *testing.T) {
 					t.Fatalf("inside its budget: %v", err)
 				}
 				next, c := limits.After([]string{"card_ended"}).In(way.to), newCase(t, "pc_any")
-				if had, err := s.SpentBy(ctx, c.Tenant, []string{"card_ended"}, c.Currency, next); err != nil || had.Week != 8620 || had.Month != 8620 || had.Day != way.day {
+				if had, err := s.SpentBy(ctx, c.Tenant, []string{"card_ended"}, c.Currency, next); err != nil || had.Week != 8620 || had.Month != 8620 || had.Day != 8620 {
 					t.Errorf("what it's told to begin with: %+v %v", had, err)
 				}
 				if err := decide("pc_again", "card_next", next); !errors.Is(err, ErrOutsideLimits) {
 					t.Errorf("past what's left of it: %v, want its owner asked", err)
+				}
+				first := *now
+				// The last of those days in both places, where the date its own Card gave it is a day too old for the other.
+				*now = first.Add(time.Duration(w.days-1)*24*time.Hour + 10*time.Hour)
+				if err := decide("pc_last", "card_next", next); !errors.Is(err, ErrOutsideLimits) {
+					t.Errorf("on the last of its days: %v, want its owner asked", err)
+				}
+				*now = first.Add(time.Duration(w.days+1) * 24 * time.Hour)
+				if had, err := s.SpentBy(ctx, c.Tenant, []string{"card_ended"}, c.Currency, next); err != nil || w.days == 7 && had.Week != 0 || w.days == 30 && had.Month != 0 {
+					t.Errorf("once they're over: %+v %v", had, err)
+				}
+				if err := decide("pc_over", "card_next", next); err != nil {
+					t.Errorf("once they're over: %v", err)
 				}
 			})
 		}
