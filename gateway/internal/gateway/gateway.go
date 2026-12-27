@@ -1232,6 +1232,10 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	if t.loweredByWords(args, class) {
 		params[ClassWordsParam] = true
 	}
+	if _, said := classArgs[contract.ClassArgStep]; said { // only what the gateway read of the page says it
+		classArgs = maps.Clone(classArgs)
+		delete(classArgs, contract.ClassArgStep)
+	}
 	if step := t.pageStep(args); step != "" {
 		classArgs = map[string]string{contract.ClassArgStep: step}
 		if step == contract.StepSearch { // the words are its person's own by the runtime's mark, so KIFF checks the run
