@@ -32,7 +32,8 @@ func TestAZonesPlaceIsNamedInTheReadersLanguage(t *testing.T) {
 		{EN, zone("Etc/GMT"), "GMT"},
 		{FR, zone("Europe/London"), "heure de Londres"},
 		{PL, zone("Europe/Warsaw"), "czas lokalny: Warszawa"},
-		{"ja", zone("Asia/Tokyo"), "東京 時間"},
+		{"ja", zone("Asia/Tokyo"), "東京時間"},
+		{"ja", zone("Europe/Paris"), "パリ時間"},
 		// The city stands alone where the language would decline it.
 		{"lt", zone("Europe/Paris"), "laikas: Paryžius"},
 		{"et", zone("Europe/Paris"), "aeg: Pariis"},

@@ -978,7 +978,7 @@ var emailLinesMore = map[string]EmailLines{
 		"NewDeviceWasYou":         "ご本人であれば、何もする必要はありません。",
 		"NewDeviceWhen":           "日時",
 		"NewDeviceWhy":            "KIFF は、見たことのないデバイスからアカウントにサインインがあるたびに、このメールを送ります。",
-		"NewDeviceZone":           "{0} 時間",
+		"NewDeviceZone":           "{0}時間",
 		"PeopleLink":              "アカウントのメンバーを見る",
 		"RoleName.admin":          "管理者",
 		"RoleName.approver":       "承認者",
