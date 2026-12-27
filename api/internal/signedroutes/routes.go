@@ -119,7 +119,8 @@ var All = []Route{
 	// device's key takes it (kiff/tafs#498).
 	{ServiceKIFF, "POST /v1/me/did-this-happen/{proposal}/check", ByDevice, AskOwn},
 	{ServiceKIFF, "POST /v1/me/agents", ByApprover, AskNever},
-	{ServiceKIFF, "POST /v1/me/mandates", ByApproval, AskYes},
+	// Some phones show a computer's new Card and some have nothing to show for it.
+	{ServiceKIFF, "POST /v1/me/mandates", ByApproval, AskOnceDrawn("new_card")},
 	// A domain draft, activated by the digest the person was shown.
 	{ServiceKIFF, "POST /v1/me/domain/draft/activate", ByApprover, AskNever},
 	{ServiceKIFF, "POST /v1/keys", ByApprover, AskNever},
@@ -141,7 +142,7 @@ var All = []Route{
 	// Extra room on a Card. A replay can't add it twice: the
 	// revision id makes a second grant a no-op, and expected_base_limit
 	// refuses one made against a stale view of the Card.
-	{ServiceKIFF, "POST /v1/me/mandates/{id}/extra-room", ByApproval, AskYes},
+	{ServiceKIFF, "POST /v1/me/mandates/{id}/extra-room", ByApproval, AskOnceDrawn("more_room")},
 	// The account's time zone, the day a Card's "a day" follows
 	// (kiff/tafs#96): an account setting, so the owner's act behind the
 	// device's unlock. The route keeps its account.settings rule.
