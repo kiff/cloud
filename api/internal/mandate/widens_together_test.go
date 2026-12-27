@@ -1,6 +1,8 @@
 package mandate
 
 import (
+	"cmp"
+	"math/rand/v2"
 	"reflect"
 	"slices"
 	"strings"
@@ -58,6 +60,7 @@ func TestAChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 	fourteen := []Mandate{refunds(20400, 10000, true), heldCard("charges", owner, none, append(tools("read_charge", "list_payments", "read_payment"), paying(false, nil))...),
 		heldCard("asks-refunds", owner, stop, tools("read_balance", "read_account", "list_refunds")...)}
 	fifteen := []Mandate{refunds(204, 100, true), heldCard("charges", owner, none, append(tools("list_payments", "read_payment"), paying(false, nil))...), fourteen[2]}
+	inEUR := Grant{Action: "refund", Opens: []Opening{{Class: ClassMoney, Within: true, Total: "EUR"}}}
 	alone := "Lets refund go by itself, where each call asked you first"
 	home := "Holds work outside the Card for you instead of refusing it"
 
@@ -96,6 +99,10 @@ func TestAChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 			[]Mandate{heldCard("a", owner, stop, tools("mail", "post")...), heldCard("b", refuse, one(countOf(3, day)), tools("mail", "post")...)}, nil},
 		{"a number, on a change by the kind its person signed", []Mandate{heldCard("a", owner, stop, Grant{Action: "post", Kind: ClassWrite})},
 			[]Mandate{heldCard("a", owner, stop, Grant{Action: "post", Kind: ClassWrite}), heldCard("b", refuse, one(countOf(3, day)), Grant{Action: "post", Kind: ClassWrite})}, []string{"Lets post go by itself, where each call asked you first"}},
+		{"an opening that names its currency, where the other Card's didn't", []Mandate{heldCard("a", owner, stop, paying(true, upTo(8000))), heldCard("b", refuse, one(sumOf(20000, day)), inEUR)},
+			[]Mandate{heldCard("b", refuse, one(sumOf(20000, day)), inEUR)}, []string{"Removes the limit of 8000 on sum(amount) for each refund", CeilingGone}},
+		{"a higher total beside the same cap", []Mandate{heldCard("a", refuse, one(sumOf(300, day)), paying(true, upTo(100)))},
+			[]Mandate{heldCard("a", refuse, one(sumOf(900, day)), paying(true, upTo(100)))}, []string{"Raises the limit on sum(amount) each day from 300 to 900"}},
 		{"one tool of them goes", []Mandate{heldCard("a", owner, one(countOf(5, day)), tools("mail", "post")...)}, []Mandate{heldCard("a", owner, one(countOf(5, day)), tools("mail")...)}, nil},
 		{"a cap past which it asks, on a tool that asks each time", []Mandate{heldCard("a", owner, none, paying(false, upTo(20400)))}, []Mandate{asked(paying(false, nil))}, nil},
 	} {
@@ -112,6 +119,171 @@ func TestAChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 	ws, _ := WidensTogether("rae", fourteen, []Mandate{fourteen[0], fourteen[2]}, togetherAt)
 	if len(ws) != 1 || ws[0].Kind != GoesAlone || len(ws[0].Bounds) != 1 || ws[0].Bounds[0].ID != "limits" {
 		t.Errorf("how far it goes by itself: %+v", ws)
+	}
+}
+
+// Invariant: a call that asked its owner and goes by itself after a change is said as that, at whichever figure it asked
+// Category: money and sends
+// Attack: "up to €80 each, more asks" is taken away beside "€200 a day": a refund of €150 goes by itself, and nothing says so first
+// Refused: each figure of either side is tried, and one past it, by KIFF's own decision; one that refused before never asked
+func TestWhatAskedPastAFigureAndGoesByItselfIsSaid(t *testing.T) {
+	day := WindowCalendarDay
+	total := func(past string, n int64, unit string) Mandate {
+		return heldCard("total", past, []Aggregate{sumOf(n, day)}, Grant{Action: "refund", Opens: []Opening{{Class: ClassMoney, Within: true, Total: unit}}})
+	}
+	most := total(OnExceedRefuse, 200, "EUR")
+	each := func(past string, n int64) Mandate {
+		return heldCard("each", past, []Aggregate{KIFFGuard()}, paying(true, upTo(n)))
+	}
+	looks := func(past string, n int64) Mandate {
+		return heldCard("looks", past, []Aggregate{countOf(n, day)}, tools("mail")...)
+	}
+	for name, c := range map[string]struct {
+		before, after []Mandate
+		alone         string
+	}{
+		"a cap that asked, gone":                {[]Mandate{each(OnExceedOwner, 80), most}, []Mandate{most}, "refund"},
+		"a cap that asked, raised":              {[]Mandate{each(OnExceedOwner, 80), most}, []Mandate{each(OnExceedOwner, 120), most}, "refund"},
+		"a cap that refused, gone":              {[]Mandate{each(OnExceedRefuse, 80), most}, []Mandate{most}, ""},
+		"a cap that asked, over a total as low": {[]Mandate{each(OnExceedOwner, 200), most}, []Mandate{most}, ""},
+		"a count that asked, raised":            {[]Mandate{looks(OnExceedOwner, 3)}, []Mandate{looks(OnExceedOwner, 9)}, "mail"},
+		"two counts that read the same, where the second one asked": {[]Mandate{heldCard("a", OnExceedRefuse, []Aggregate{countOf(3, day)}, tools("post")...), looks(OnExceedOwner, 3)},
+			[]Mandate{heldCard("a", OnExceedRefuse, []Aggregate{countOf(9, day)}, tools("post")...), looks(OnExceedOwner, 9)}, "mail"},
+		"a count that refused, raised":                   {[]Mandate{looks(OnExceedRefuse, 3)}, []Mandate{looks(OnExceedRefuse, 9)}, ""},
+		"a total that asked, raised":                     {[]Mandate{total(OnExceedOwner, 100, "EUR")}, []Mandate{total(OnExceedOwner, 300, "EUR")}, "refund"},
+		"a total with no currency, which asks each time": {[]Mandate{total(OnExceedOwner, 100, "")}, []Mandate{total(OnExceedOwner, 300, "")}, ""},
+	} {
+		got, sure := WidensTogether("rae", c.before, c.after, togetherAt)
+		alone := ""
+		for _, w := range got {
+			alone = cmp.Or(alone, w.Alone)
+			if w.Alone != "" && len(w.Bounds) == 0 {
+				t.Errorf("%s: %q goes by itself with no bounds", name, w.Words)
+			}
+		}
+		if !sure || alone != c.alone {
+			t.Errorf("%s: alone %q (sure %v), want %q: %+v", name, alone, sure, c.alone, got)
+		}
+	}
+}
+
+// passesMore says whether a call of action goes by itself on t's Cards that didn't on was's, tried at each figure of either side's and
+// one past it.
+func (t together) passesMore(was together, action string) bool {
+	more := func(q Quantity, figure int64) bool {
+		return slices.ContainsFunc(at(q, figure), func(try try) bool {
+			return slices.ContainsFunc(t.tries(was, action, q, try.amount), func(req Request) bool {
+				goes, _ := t.answer(req, q, try.used)
+				if !goes {
+					return false
+				}
+				before, _ := was.answer(req, q, try.used)
+				return !before
+			})
+		})
+	}
+	for _, m := range slices.Concat(was.covering(action), t.covering(action)) {
+		for _, g := range m.Grants {
+			for _, p := range g.PerAction {
+				if strings.EqualFold(g.Action, action) && more(p.Quantity, p.Max) {
+					return true
+				}
+			}
+		}
+		for _, a := range m.Aggregates {
+			if a.Limit > 0 && a.Quantity.countsAction(action) && more(a.Quantity, a.Limit) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// Invariant: whatever two sets of Cards one holder has before and after, a call that goes by itself only after the change is never one that
+// nothing says
+// Category: authority
+// Attack: a mix of Cards that nobody thought of, where a limit goes unsaid
+// Refused: KIFF's own decision on both sides is held against the lines, at each figure of either and one past it
+func TestNoCallPassesUnsaid(t *testing.T) {
+	r := rand.New(rand.NewPCG(27, 12))
+	pick := func(n int) int { return r.IntN(n) }
+	figures := []int64{80, 120, 200}
+	cards := func() (ms []Mandate) {
+		for i := range 1 + pick(3) {
+			var gs []Grant
+			var aggs []Aggregate
+			if pick(3) > 0 {
+				g := Grant{Action: "refund", Opens: []Opening{{Class: ClassMoney, Within: pick(4) > 0}}}
+				if g.Opens[0].Within && pick(2) > 0 {
+					g.Opens[0].Total = "EUR"
+				}
+				if pick(2) > 0 {
+					g.PerAction = upTo(figures[pick(3)])
+				}
+				gs = append(gs, g)
+			}
+			if len(gs) == 0 || pick(2) > 0 {
+				gs = append(gs, tools("mail")...)
+			}
+			switch pick(4) {
+			case 0:
+				aggs = append(aggs, KIFFGuard())
+			case 1:
+				aggs = append(aggs, countOf(int64(pick(4)), WindowCalendarDay))
+			case 2:
+				aggs = append(aggs, countOf(figures[pick(3)], WindowCalendarDay))
+			default:
+				aggs = append(aggs, sumOf(figures[pick(3)], WindowCalendarDay))
+			}
+			ms = append(ms, heldCard(string(rune('a'+i)), []string{OnExceedOwner, OnExceedRefuse}[pick(2)], aggs, gs...))
+		}
+		return ms
+	}
+	more := 0
+	for n := range 4000 {
+		before, after := cards(), cards()
+		if n%2 == 0 { // one step from it, as most changes are: a Card's caps go, its totals move, or the whole Card does
+			next := slices.Clone(before)
+			i := pick(len(next))
+			next[i].Grants = slices.Clone(next[i].Grants)
+			switch pick(3) {
+			case 0:
+				next[i].Grants[0].PerAction = nil
+			case 1:
+				next[i].Aggregates = after[0].Aggregates
+			default:
+				if next = slices.Delete(next, i, i+1); len(next) == 0 {
+					next = after
+				}
+			}
+			after = next
+		}
+		got, sure := WidensTogether("rae", before, after, togetherAt)
+		a, b := together{"rae", after, togetherAt}, together{"rae", before, togetherAt}
+		if !sure {
+			t.Fatalf("pair %d can't be told", n)
+		}
+		for _, x := range a.actions() {
+			said, opens := "", ""
+			for _, w := range got {
+				if w.Action == x || w.Total != nil && w.Total.Quantity.countsAction(x) || w.Kind == "on_exceed" {
+					said = w.Words
+				}
+				if w.Action == x && w.Kind == "opens" || w.Alone == x {
+					opens = w.Words
+				}
+			}
+			passes := a.passesMore(b, x)
+			if passes {
+				more++
+			}
+			if passes && said == "" || !passes && opens != "" && len(b.covering(x)) > 0 && !b.stopped(x) {
+				t.Fatalf("pair %d, %s: more passes: %v, and the line is %q:\nbefore %+v\nafter  %+v", n, x, passes, said, before, after)
+			}
+		}
+	}
+	if more < 400 {
+		t.Fatalf("only %d pairs let a call through: the mix tries nothing", more)
 	}
 }
 

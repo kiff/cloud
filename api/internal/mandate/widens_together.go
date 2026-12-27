@@ -20,8 +20,9 @@ import (
 type TogetherWidening struct {
 	Widening
 	Was, Now *Mandate
-	// Bounds are, for a tool that would go by itself where it asked (Kind GoesAlone), all the Cards that bind it then: their figures are
-	// how far it goes.
+	// Alone is the tool that this lets go by itself where it asked: each of its calls (Kind GoesAlone), or one past the figure it's
+	// about. Bounds are all the Cards that bind it then: their figures are how far it goes.
+	Alone  string
 	Bounds []*Mandate
 }
 
@@ -48,9 +49,29 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 		return nil, false
 	}
 	b, a := together{holder, before, now}, together{holder, after, now}
+	var said []int // which of out was said last, once for two limits that read the same
 	add := func(w Widening, was, is *Mandate) {
-		if !slices.ContainsFunc(out, func(x TogetherWidening) bool { return x.Kind == w.Kind && x.Words == w.Words }) {
-			out = append(out, TogetherWidening{Widening: w, Was: was, Now: is})
+		i := slices.IndexFunc(out, func(x TogetherWidening) bool { return x.Kind == w.Kind && x.Words == w.Words })
+		if i < 0 {
+			i, out = len(out), append(out, TogetherWidening{Widening: w, Was: was, Now: is})
+		}
+		said = append(said, i)
+	}
+	// past marks what was said of one figure, where a call of one of tools past it asked, and goes by itself now.
+	past := func(q Quantity, figure int64, tools ...string) {
+		for _, i := range said {
+			if out[i].Alone != "" {
+				continue
+			}
+			for _, x := range tools {
+				if a.goesPast(b, x, q, figure) {
+					out[i].Alone = x
+					if len(tools) == 1 { // of several, each has bounds of its own
+						out[i].Bounds = a.covering(x)
+					}
+					break
+				}
+			}
 		}
 	}
 	say := func(action, kind string, was, is *Mandate, format string, args ...any) {
@@ -68,14 +89,11 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 		}
 		alone := had && a.runsWhereAsked(b, action)
 		for _, o := range a.opens(action) {
-			if had && b.opened(action, o) {
-				continue
-			}
-			// Money that was open already, now within the Card's bounds: it's more where a payment goes by itself, said as that,
-			// and it's nothing while each one asks.
+			// What was open stays what it was, however two Cards spell it: that a payment runs within the Card's bounds, and in
+			// which currency, opens nothing. Where one goes by itself now that asked, it's said as that (alone).
 			plain := o
 			plain.Within, plain.Total = false, ""
-			if had && o.Within && b.opened(action, plain) && (alone || a.asksEach(action)) {
+			if had && b.opened(action, plain) {
 				continue
 			}
 			add(actionOpening{action, o}.widening(), nil, on)
@@ -89,7 +107,7 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 		if alone {
 			f := "Lets %s go by itself, where each call asked you first"
 			out = append(out, TogetherWidening{Widening: Widening{Kind: GoesAlone, Words: English(f, []any{action}), Format: f, Args: []any{action}, Action: action},
-				Was: b.covering(action)[0], Now: on, Bounds: a.covering(action)})
+				Was: b.covering(action)[0], Now: on, Alone: action, Bounds: a.covering(action)})
 		}
 		// A Card that refuses past its limits refuses what KIFF asks about too, unless one beside it comes home: that's a question, on a
 		// tool that KIFF asks about at all.
@@ -112,11 +130,17 @@ func WidensTogether(holder string, before, after []Mandate, now time.Time) (out 
 				}
 			}
 			for _, p := range g.PerAction {
+				said = nil
 				a.heldEach(m, g.Action, p, say)
+				past(p.Quantity, p.Max, g.Action)
 			}
 		}
 		for _, t := range m.Aggregates {
+			said = nil
 			a.held(b, m, t, add)
+			if !t.Guard() {
+				past(t.Quantity, t.Limit, a.countedStill(m, t)...)
+			}
 		}
 	}
 	return out, true
@@ -282,6 +306,98 @@ func (t together) runsWhereAsked(was together, action string) bool {
 	return slices.ContainsFunc(asked(t.holder, slices.Concat(t.cards, was.cards), action, t.now), func(req Request) bool {
 		return open(t, req) && open(was, req) && !asks(t, req) && asks(was, req)
 	})
+}
+
+// answer is what KIFF decides of one call on t's Cards: it goes by itself, it asks its owner, or neither. used is what each total of q
+// has counted by then, and every other counted nothing.
+func (t together) answer(req Request, q Quantity, used int64) (goes, asks bool) {
+	req = StoppedOnly(t.cards, CardsAnswer(t.cards, req, t.now), t.now)
+	usage := UsageFunc(func(_ string, x Quantity, _ time.Time) (int64, error) {
+		if x.Kind == q.Kind && strings.EqualFold(x.Parameter, q.Parameter) {
+			return used, nil
+		}
+		return 0, nil
+	})
+	cards := t.covering(req.Action)
+	if len(cards) == 0 || req.OwnerAsk != "" && !t.anyHome(req.Action) {
+		return false, false
+	}
+	asks = req.OwnerAsk != ""
+	for _, m := range cards {
+		d, err := Evaluate([]Mandate{*m}, req, usage, t.now)
+		switch {
+		case err == nil && d.Outcome == OutcomeWithinLimit:
+		case err == nil && m.ComesHome() && (d.Outcome == OutcomeLimitReached || d.Outcome == OutcomePerActionExceeded):
+			asks = true
+		default:
+			return false, false
+		}
+	}
+	return !asks, asks
+}
+
+// tries are the calls of action that carry amount of q's, on t's Cards and was's.
+func (t together) tries(was together, action string, q Quantity, amount int64) (out []Request) {
+	in := map[string]string{} // what each is made on: something its Cards list, or any item where a total is for each
+	for _, m := range slices.Concat(was.cards, t.cards) {
+		for _, g := range m.Grants {
+			if g.Resources != nil && strings.EqualFold(g.Action, action) && len(g.Resources.Values) > 0 && in[strings.ToLower(g.Resources.Parameter)] == "" {
+				in[strings.ToLower(g.Resources.Parameter)] = g.Resources.Values[0]
+			}
+		}
+	}
+	for _, m := range slices.Concat(was.cards, t.cards) {
+		for _, a := range m.Aggregates {
+			if per := strings.ToLower(a.Quantity.Per); per != "" && in[per] == "" {
+				in[per] = "one"
+			}
+		}
+	}
+	for _, req := range asked(t.holder, slices.Concat(t.cards, was.cards), action, t.now) {
+		req.Resources = in
+		if q.Kind == KindSum {
+			req.Parameters = map[string]int64{q.Parameter: amount}
+			if req.Class == ClassMoney {
+				req.AmountArg = q.Parameter
+			}
+		}
+		out = append(out, req)
+	}
+	return out
+}
+
+// try is what one call carries, and what was counted before it.
+type try struct{ amount, used int64 }
+
+// at is one call that reaches figure of q's, and one that passes it by one.
+func at(q Quantity, figure int64) []try {
+	if q.Kind == KindSum {
+		return []try{{figure, 0}, {figure + 1, 0}}
+	}
+	return []try{{1, figure - 1}, {1, figure}}
+}
+
+// goesPast says whether a call of action one past figure asked its owner on was's Cards, and goes by itself on t's.
+func (t together) goesPast(was together, action string, q Quantity, figure int64) bool {
+	past := at(q, figure)[1]
+	return slices.ContainsFunc(t.tries(was, action, q, past.amount), func(req Request) bool {
+		goes, _ := t.answer(req, q, past.used)
+		if !goes {
+			return false
+		}
+		_, asked := was.answer(req, q, past.used)
+		return asked
+	})
+}
+
+// countedStill are the tools that a, on was, counted and the holder may still call.
+func (t together) countedStill(was *Mandate, a Aggregate) (over []string) {
+	for _, g := range was.Grants {
+		if a.Quantity.countsAction(g.Action) && len(t.covering(g.Action)) > 0 && !slices.ContainsFunc(over, func(x string) bool { return strings.EqualFold(x, g.Action) }) {
+			over = append(over, g.Action)
+		}
+	}
+	return over
 }
 
 func (t together) each(is func(Mandate) bool, action string) bool {
@@ -450,12 +566,7 @@ func (t together) counted(m *Mandate, b, a Aggregate, over []string) bool {
 
 // held says it where a total on was is kept by none of t's.
 func (t together) held(before together, was *Mandate, a Aggregate, add func(Widening, *Mandate, *Mandate)) {
-	var over []string // the tools it counted that the holder may still call
-	for _, g := range was.Grants {
-		if a.Quantity.countsAction(g.Action) && len(t.covering(g.Action)) > 0 && !slices.ContainsFunc(over, func(x string) bool { return strings.EqualFold(x, g.Action) }) {
-			over = append(over, g.Action)
-		}
-	}
+	over := t.countedStill(was, a)
 	all := func(is func(string) bool) bool {
 		return !slices.ContainsFunc(over, func(x string) bool { return !is(x) })
 	}

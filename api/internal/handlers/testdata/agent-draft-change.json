@@ -238,12 +238,12 @@
         "action": "refund_charge",
         "card": "card-bfa2cd6023097e65-1",
         "kind": "per_action",
-        "words": "Removes a limit on refund charge: up to €80 each"
+        "words": "Lets refund charge go by itself, where each over €80 asked you first: €200 in total a day"
       },
       {
         "card": "card-bfa2cd6023097e65-1",
         "kind": "aggregate",
-        "words": "Removes KIFF's safety ceiling: 10,000 calls a day"
+        "words": "Removes KIFF's own stop on a taf that loops"
       }
     ]
   }
