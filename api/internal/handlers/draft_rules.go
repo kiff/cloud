@@ -250,9 +250,9 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 			continue
 		}
 		held, ok := cardrules.HeldBy(m)
-		if later || !ok || len(m.HolderList()) != 1 || !gatewayCard(m) {
+		if later || !ok || len(m.HolderList()) != 1 || !gatewayCard(m) || held[0].RefusesPast && !onlyLooks(m, classes) {
 			// Written over from rules, what this Card says would be lost.
-			return r, nil, nil, refuseRules(http.StatusConflict, "card_not_a_rule", "the Card "+m.ID+" says something no rule does, or is shared, so these rules can't take its place")
+			return r, nil, nil, refuseRules(http.StatusConflict, "card_not_a_rule", "the Card "+m.ID+" says something no rule does, or is shared, so these rules can't take its place. This agent stays as it is; a new one drafted from the same rules can have them")
 		}
 		inForce[m.ID] = m
 		from.Before = append(from.Before, held...)
@@ -341,6 +341,14 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 }
 
 const errNothingToSign = "nothing_to_sign"
+
+// onlyLooks says that every tool on m only looks, by KIFF's class and by any kind its owner signed.
+func onlyLooks(m mandate.Mandate, classes map[string]tooloutcome.ToolClass) bool {
+	return len(m.Grants) > 0 && !slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool {
+		tc, known := toolClassOf(classes, g.Action)
+		return !known || tc.Unknown || tc.Class != mandate.ClassRead || g.Kind != "" && g.Kind != mandate.ClassRead
+	})
+}
 
 // stands says whether c, written for the Card in force cur, says what cur does: nothing of it is signed again.
 func (h *MandatesHandler) stands(r *http.Request, tenantID string, c contract.Card, cur mandate.Mandate) (bool, error) {

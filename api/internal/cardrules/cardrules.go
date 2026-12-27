@@ -108,6 +108,12 @@ type Held struct {
 	Wait time.Duration
 	// Shared is Runs or Asks on the Card of the tools with no limit that run, or that ask each time.
 	Shared string
+	// RefusesPast is that a Card whose tools run refuses past KIFF's own ceiling, as Cards did before KIFF wrote them. No rule says
+	// it and no owner asked for it; but on such a Card a call that asks is refused too, so only one of looks alone is a rule's.
+	RefusesPast bool
+	// Idle is that Limit is a figure for one call on a Card that asks before every call, so it says nothing more. No rule is
+	// written over it, so it takes no Card's id; a change that leaves it out says that it goes.
+	Idle bool
 	// Buys is what the Card that buys holds, in place of Limit.
 	Buys *Buys
 	// Kinds are the kinds its owner signed for its tools, by tool.
@@ -183,7 +189,7 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 		return out, problems
 	}
 	slices.SortStableFunc(rules, func(a, b Rule) int { return strings.Compare(a.action, b.action) })
-	left := slices.Clone(f.Before)
+	left := slices.DeleteFunc(slices.Clone(f.Before), func(h Held) bool { return h.Idle }) // its Card is there by what it's shared for
 	used := map[string]bool{}
 	idFor := func(match func(Held) bool, slot ...string) string {
 		if i := slices.IndexFunc(left, match); i >= 0 {
@@ -408,6 +414,7 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 		}
 	}
 	caps := len(limits)
+	each, ceiling := false, false // a count of none, which says that each call asks; KIFF's own ceiling
 	tools := make([]string, len(m.Grants))
 	for i, g := range m.Grants {
 		tools[i] = g.Action
@@ -419,7 +426,12 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 		if len(a.Quantity.Actions) > 0 || a.EffectiveMeasure() != usual.EffectiveMeasure() {
 			return nil, false
 		}
-		if !a.Guard() {
+		switch {
+		case a.Guard():
+			ceiling = true
+		case a.Limit == 0 && a.Quantity.String() == Count && a.Quantity.Per == "" && past == PastAsks && !each:
+			each = true
+		default:
 			limits = append(limits, Limit{Of: a.Quantity.String(), Most: a.Limit, Window: string(a.Window), Past: past, Per: a.Quantity.Per, tools: tools})
 		}
 	}
@@ -430,11 +442,19 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 	}
 	h := Held{CardID: m.ID, Wait: m.HoldFor(), Kinds: kinds}
 	switch {
-	case len(limits) == 0 && past == PastAsks:
-		h.Shared = Runs
-		return []Held{h}, true
-	case caps == 0 && len(limits) == 1 && limits[0].Most == 0 && limits[0].Of == Count && limits[0].Per == "" && past == PastAsks:
+	case each && caps == len(limits):
 		h.Shared = Asks
+		out := []Held{h}
+		for _, l := range limits {
+			idle := h
+			idle.Shared, idle.Idle, idle.Tool, idle.Tools, idle.Limit = "", true, l.tools[0], l.tools, &l
+			out = append(out, idle)
+		}
+		return out, true
+	case each:
+		return nil, false // a total beside it counts what they approve, and no rule says both
+	case len(limits) == 0 && (past == PastAsks || ceiling):
+		h.Shared, h.RefusesPast = Runs, past == PastRefused
 		return []Held{h}, true
 	case len(limits) == 0:
 		return nil, false
