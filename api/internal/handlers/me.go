@@ -233,6 +233,10 @@ type MeResponse struct {
 	TenantID    string `json:"tenant_id"`
 	TenantSlug  string `json:"tenant_slug"`
 	DisplayName string `json:"tenant_display_name,omitempty"`
+	// AccountName is the name an admin gave the account (PUT /v1/me/account-name); absent when nobody did. DisplayName is a
+	// label for a screen, and can be its reader's own address or "Unnamed account": what goes to people outside the account
+	// is read from here, never from there.
+	AccountName string `json:"account_name,omitempty"`
 	// ShownName is the name the account's tafs write on behalf of, set by
 	// its owner or an admin (PUT /v1/me/shown-name); absent when none is
 	// set. Never filled from the display name, which can hold an email.
@@ -430,6 +434,7 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		TenantID:    t.ID,
 		TenantSlug:  t.Slug,
 		DisplayName: h.accountName(r.Context(), t, viewer, email),
+		AccountName: tenant.GivenNameFor(t),
 		ShownName:   tenant.ShownNameFor(t),
 		APIKey:      id.APIKey,
 		// Roles are surfaced so the dashboard's onboarding mint
