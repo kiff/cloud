@@ -128,6 +128,21 @@ func TestAPurchasesTotalComesBackAsItWasLeft(t *testing.T) {
 	if rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/agent-drafts/"+jsonStr(d["id"]), nil); rr.Code != http.StatusServiceUnavailable {
 		t.Errorf("what was bought can't be read, and the change is served: %d %s", rr.Code, rr.Body)
 	}
+	// A budget is given anew and bought by, and then it's back to the first: the Card that this change itself ends counts as the one that ended before.
+	holds.err = nil
+	made(body(budget, look))
+	in, _ := buying()
+	if in.ID == "" || in.ID == card.ID {
+		t.Fatalf("the budget anew: %q", in.ID)
+	}
+	holds.week[in.ID] = 1500
+	rr = do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/restore", back)
+	if err := json.Unmarshal(rr.Body.Bytes(), &d); err != nil || rr.Code != http.StatusCreated {
+		t.Fatalf("back once more: %d %s", rr.Code, rr.Body)
+	}
+	if said := mustJSON(t, d["category_lines"]); !strings.Contains(said, "Already counted: €95 of €100") {
+		t.Errorf("what the Card that goes with this change bought isn't said: %s", said)
+	}
 }
 
 // Invariant: a figure that moves is said as the two figures, and what's counted under it is no part of either

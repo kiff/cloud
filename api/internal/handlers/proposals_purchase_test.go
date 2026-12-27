@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -239,6 +240,21 @@ func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 	if code := answer(f, "approve-once"); code != 0 || f.decided == nil || f.decided.By != purchase.ByOwner || f.decided.Limits.PerDay != 20000 ||
 		len(f.decided.Limits.Categories) != 1 {
 		t.Fatalf("approve: %d %+v", code, f.decided)
+	}
+	// Their yes is held against what the Cards that ended before this one bought too, and against no other's.
+	for id, change := range map[string]func(*mandate.Mandate){"card_ended": func(*mandate.Mandate) {}, "card_of_another": func(m *mandate.Mandate) { m.Subject = "agent://another" }} {
+		old := spendMandateForPurchase(id)
+		change(&old)
+		if err := store.Issue(ctx, old, "owner"); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.Revoke(ctx, old.TenantID, old.ID, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f = &fakeHolds{row: row}
+	if code := answer(f, "approve-once"); code != 0 || f.decided == nil || !slices.Equal(f.decided.Limits.Before, []string{"card_ended"}) {
+		t.Fatalf("approve, after a Card that ended: %d %+v", code, f.decided)
 	}
 	f = &fakeHolds{row: row}
 	if code := answer(f, "reject"); code != 0 || !f.refused || f.decided != nil {

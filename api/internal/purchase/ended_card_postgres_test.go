@@ -50,6 +50,12 @@ func TestWhatAnEndedCardBoughtCountsOnTheNext(t *testing.T) {
 			if err := decide(on("pc_again", "card_next"), after); !errors.Is(err, ErrOutsideLimits) {
 				t.Errorf("past what's left of it: %v, want its owner asked", err)
 			}
+			// A Card that refuses past its totals: its owner's own yes is held against the same.
+			ceiling, asked := after, on("pc_owners", "card_next")
+			ceiling.AloneUpTo = 0
+			if err := s.Decide(ctx, asked.Tenant, asked.CaseID, 1, open(t, s, asked), Decision{By: ByOwner, Signature: "exc_1", ApproverRole: "owner", Card: asked.Card, Limits: ceiling}); !errors.Is(err, ErrOverCard) {
+				t.Errorf("its owner's yes past it: %v, want it refused", err)
+			}
 			if err := decide(on("pc_apart", "card_other"), limits); err != nil {
 				t.Errorf("a Card of its own: %v", err)
 			}
