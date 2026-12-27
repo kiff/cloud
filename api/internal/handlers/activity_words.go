@@ -116,6 +116,9 @@ func callExecuted(row *proposals.CallRow, w *words.Words) (kind, detail string) 
 			return "not_done", w.NotBought
 		}
 		if o := row.ToolOutcome; o.RefusedBy == "connection" {
+			if o.Counted != nil && !*o.Counted {
+				return "not_done", w.ConnectionRefusedNothingDone(w.ConnectionWhy[o.Code])
+			}
 			return "not_done", w.ConnectionRefused(w.ConnectionWhy[o.Code])
 		}
 		switch {

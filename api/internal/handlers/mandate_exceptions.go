@@ -283,7 +283,11 @@ func (u *amountUnits) annotate(v map[string]any, e mandate.Exception) map[string
 	// moves money unless KIFF read an amount in a currency for it
 	// (heldReason); with one, its ask reads as any other call's that asks
 	// each time.
-	money := readMoney(heldAmount(e.Request.Parameters, parameterUnits(as, e.Action), bs))
+	amount, read := heldAmount(e.Request.Parameters, parameterUnits(as, e.Action), bs)
+	if args, _ := v["arguments"].(json.RawMessage); !read {
+		amount, read = heldFigure(e.Request, args) // the same sum that the hold is worded with
+	}
+	money := readMoney(amount, read)
 	for _, b := range bs {
 		if r := resourceReasonIn(b, u.lang); r != "" {
 			b["reason"] = r

@@ -27,6 +27,9 @@ func init() {
 		ConnectionRefused: func(w string) string {
 			return "Niet verzonden: de koppeling weigerde het vóór verzending" + why(w) + ". Het telt nog mee voor de limieten van vandaag tot KIFF kan bevestigen dat er niets is gedaan."
 		},
+		ConnectionRefusedNothingDone: func(w string) string {
+			return "Niet verzonden: de koppeling weigerde het vóór verzending" + why(w) + ". Er is niets gedaan, en het telt niet mee voor de limieten van vandaag."
+		},
 		AppRefusedCounts: func(w string) string {
 			return "De app weigerde het, en het telt nog mee voor de limieten van vandaag" + why(w)
 		},
