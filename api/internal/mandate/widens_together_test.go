@@ -142,11 +142,12 @@ func TestWhatAskedPastAFigureAndGoesByItselfIsSaid(t *testing.T) {
 		before, after []Mandate
 		alone         string
 	}{
-		"a cap that asked, gone":                {[]Mandate{each(OnExceedOwner, 80), most}, []Mandate{most}, "refund"},
-		"a cap that asked, raised":              {[]Mandate{each(OnExceedOwner, 80), most}, []Mandate{each(OnExceedOwner, 120), most}, "refund"},
-		"a cap that refused, gone":              {[]Mandate{each(OnExceedRefuse, 80), most}, []Mandate{most}, ""},
-		"a cap that asked, over a total as low": {[]Mandate{each(OnExceedOwner, 200), most}, []Mandate{most}, ""},
-		"a count that asked, raised":            {[]Mandate{looks(OnExceedOwner, 3)}, []Mandate{looks(OnExceedOwner, 9)}, "mail"},
+		"a cap that asked, gone":                   {[]Mandate{each(OnExceedOwner, 80), most}, []Mandate{most}, "refund"},
+		"a cap that asked at a large amount, gone": {[]Mandate{each(OnExceedOwner, 500000), total(OnExceedRefuse, 2000000, "EUR")}, []Mandate{total(OnExceedRefuse, 2000000, "EUR")}, "refund"},
+		"a cap that asked, raised":                 {[]Mandate{each(OnExceedOwner, 80), most}, []Mandate{each(OnExceedOwner, 120), most}, "refund"},
+		"a cap that refused, gone":                 {[]Mandate{each(OnExceedRefuse, 80), most}, []Mandate{most}, ""},
+		"a cap that asked, over a total as low":    {[]Mandate{each(OnExceedOwner, 200), most}, []Mandate{most}, ""},
+		"a count that asked, raised":               {[]Mandate{looks(OnExceedOwner, 3)}, []Mandate{looks(OnExceedOwner, 9)}, "mail"},
 		"two counts that read the same, where the second one asked": {[]Mandate{heldCard("a", OnExceedRefuse, []Aggregate{countOf(3, day)}, tools("post")...), looks(OnExceedOwner, 3)},
 			[]Mandate{heldCard("a", OnExceedRefuse, []Aggregate{countOf(9, day)}, tools("post")...), looks(OnExceedOwner, 9)}, "mail"},
 		"a count that refused, raised":                   {[]Mandate{looks(OnExceedRefuse, 3)}, []Mandate{looks(OnExceedRefuse, 9)}, ""},
