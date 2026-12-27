@@ -68,6 +68,9 @@ CREATE INDEX IF NOT EXISTS mandate_draws_usage_idx
 -- every draw a proposal id recorded in the tenant, on any mandate.
 CREATE INDEX IF NOT EXISTS mandate_draws_proposal_idx
     ON cloud_meta.mandate_draws (tenant_id, proposal_id);
+-- What an agent's calls have counted since a time, on whichever Card: what a new total of its begins with (postgres_carried.go).
+CREATE INDEX IF NOT EXISTS mandate_draws_subject_idx
+    ON cloud_meta.mandate_draws (tenant_id, subject, drawn_at DESC);
 
 -- Re-issuing a mandate id upserts the row, which is how a
 -- ceiling is changed — and what that costs is the previous ceiling.
