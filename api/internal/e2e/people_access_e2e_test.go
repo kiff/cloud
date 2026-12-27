@@ -21,6 +21,7 @@ type lookRig struct {
 	call func(name string, args map[string]any) (sent bool, answer string)
 	// what reached a tool, on planque's grant (permit mode) and on a verified call to the relay
 	onGrant, onRelay func() int
+	tenant, dbURL    string
 }
 
 // look is a tool, by its vendor's name, and the action it's connected as: on planque's grant, and with _verify on a relay.
@@ -147,7 +148,7 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 		return calls.Received + calls.Calls
 	}
 
-	return lookRig{call: callTool, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }}
+	return lookRig{call: callTool, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL}
 }
 
 // Invariant: who can get in, and an organization's directory, stay closed on a Card that only counts, and the people a record

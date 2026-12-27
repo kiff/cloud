@@ -1085,7 +1085,9 @@ type ClassTable struct {
 	// reviewed named tool of the same table does (pinnedAct).
 	Acts []pinnedAct `json:"pinned_acts"`
 	// Called are the rows of calls on the vendor's own API, by where each goes (calledRow).
-	Called     []calledRow `json:"called"`
+	Called []calledRow `json:"called"`
+	// Figures are the calls with a sum in them that no Card counts, by where each goes (figureRow).
+	Figures    []figureRow `json:"figures"`
 	Categories map[string]struct {
 		Opens []struct {
 			Name      string          `json:"name"`
@@ -1302,6 +1304,7 @@ func loadTables() {
 	twins = map[string]map[string]pinnedTwin{}
 	acts = map[string]map[string]pinnedAct{}
 	called = map[string]calledRow{}
+	figures = map[string]figureRow{}
 	looksOnly = map[string][]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
@@ -1533,6 +1536,10 @@ func loadTables() {
 				return
 			}
 			twins[app][k] = w
+		}
+		if why := takeFigures(t.Figures); why != "" {
+			tablesErr = fmt.Errorf("classes/%s: %s", e.Name(), why)
+			return
 		}
 		if why := takeCalled(t.Called); why != "" {
 			tablesErr = fmt.Errorf("classes/%s: %s", e.Name(), why)

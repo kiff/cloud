@@ -2903,6 +2903,10 @@
   {"address": "mcp.stripe.com", "tool": "stripe_api_write", "operation": "PostCustomers", "class": "write", "kind": "write", "why": "The same call as POST /v1/customers, made by Stripe's own server: stripe_api_write runs any operation of Stripe's API, and is marked destructive for that; fixed to this one, it only makes a customer."},
   {"address": "mcp.stripe.com", "tool": "stripe_api_write", "operation": "PostInvoices", "class": "write", "kind": "write", "only_fixed": {"auto_advance": "false"}, "why": "The same call as POST /v1/invoices, made by Stripe's own server: fixed to this operation and with auto_advance fixed at false, it only makes a draft that stays one."}
  ],
+ "figures": [
+  {"method": "POST", "address": "api.stripe.com/v1/invoiceitems", "amount": "amount", "currency": "currency", "places": {"ISK": "2", "MGA": "0", "UGX": "2"}, "why": "Stripe's API reference, create an invoice item: amount is \"the integer amount in cents\" of the line, and currency its three-letter ISO code. The line adds to an invoice and charges nobody, so no Card counts it, and it's the one call that carries the invoice's sum. Its supported currencies page: ISK and UGX are written with two decimals and MGA with none."},
+  {"address": "mcp.stripe.com", "tool": "stripe_api_write", "operation": "PostInvoiceitems", "amount": "amount", "currency": "currency", "places": {"ISK": "2", "MGA": "0", "UGX": "2"}, "why": "The same call as POST /v1/invoiceitems, made by Stripe's own server."}
+ ],
  "pinned_acts": [
   {
    "tool": "stripe_api_write",

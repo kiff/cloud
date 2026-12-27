@@ -76,4 +76,11 @@ const (
 	// own: the site the form goes to, and the page's. They word the hold and take no part in the decision.
 	ParamFormTo   = "kiff_form_to"
 	ParamFormFrom = "kiff_form_from"
+	// ParamFigureArg and ParamFigureCurrency are there together, for a call no Card counts by its amount: the argument that a
+	// reviewed row says is money, and the currency it's in, "" where nobody says. ParamFigurePlaces is beside them where that vendor
+	// counts the currency in other minor units than ISO 4217 has: how many decimal places, "0" to "4". They word the hold and take no
+	// part in the decision.
+	ParamFigureArg      = "kiff_figure_arg"
+	ParamFigureCurrency = "kiff_figure_currency"
+	ParamFigurePlaces   = "kiff_figure_places"
 )

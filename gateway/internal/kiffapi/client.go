@@ -525,7 +525,7 @@ func DeviceGrantFrom(ctx context.Context) string {
 // ErrUnavailable, which the gateway answers 503 to try again. Read as a
 // refused key, it would end a caller's paused run whose key is fine.
 func (c *Client) Me(ctx context.Context, key string) (Me, error) {
-	status, raw, err := c.do(ctx, key, http.MethodGet, "/v1/me", nil)
+	status, raw, err := c.do(ctx, key, http.MethodGet, "/v1/me?email=no", nil)
 	if err != nil {
 		if errors.Is(err, ErrUnauthorized) {
 			return Me{}, err
@@ -901,6 +901,8 @@ type ToolClass struct {
 	Sheds bool `json:"sheds,omitempty"`
 	// Platform: the tool is the platform's own (ClassRecord.Platform).
 	Platform *bool `json:"platform,omitempty"`
+	// Reaches is who its calls can reach (ClassRecord.Reaches).
+	Reaches json.RawMessage `json:"reaches,omitempty"`
 }
 
 type rawResp struct {

@@ -406,3 +406,73 @@ func TestAKindTheirOwnerSignedIsWrittenAgain(t *testing.T) {
 		t.Errorf("a kind nobody signed: %+v", g)
 	}
 }
+
+// Invariant: a Card from before KIFF wrote them, on which every call asks beside a figure that asks too, is read as one that asks,
+// and its figure as one that says nothing more. What refuses stays on the Card that refuses
+// Category: money
+// Attack: "asks" takes the place of the limits beside it, so a refund past the figure asks where it was refused; the two Cards
+// have the same figure, and the rule's is written on the one that asks
+// Refused: the Card with the limits keeps its id and both its figures; the figure of the other is said as left out, and once
+func TestAnOlderCardThatAsksEachTimeIsRead(t *testing.T) {
+	sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}
+	upTo := []mandate.PerActionLimit{{Quantity: sum, Max: 20400}}
+	asks := mandate.Mandate{ID: "a-asks", OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "refund", PerAction: upTo}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Window: mandate.WindowCalendarDay}}}
+	limits := mandate.Mandate{ID: "b-limits", OnExceed: mandate.OnExceedRefuse, Grants: []mandate.Grant{{Action: "refund", PerAction: upTo}},
+		Aggregates: []mandate.Aggregate{{Quantity: sum, Limit: 40800, Window: mandate.WindowCalendarDay}}}
+	held, ok := HeldBy(asks)
+	if !ok || len(held) != 2 || held[0].Shared != Asks || held[0].Limit != nil || !held[1].Idle || held[1].Shared != "" || held[1].Limit.Most != 20400 || held[1].Limit.Past != PastAsks {
+		t.Fatalf("read: %+v %v", held, ok)
+	}
+	beside, ok := HeldBy(limits)
+	if !ok || len(beside) != 2 {
+		t.Fatalf("the limits: %+v %v", beside, ok)
+	}
+	f := From{Agent: "rae", Domain: "gateway", Before: append(held, beside...), Classes: map[string]tooloutcome.ToolClass{"refund": {Class: mandate.ClassMoney, Amount: "amount", AmountUnit: "EUR"}},
+		Taken: func(id string) bool { return id == "a-asks" || id == "b-limits" }}
+	each := Limit{Of: "sum(amount)", Most: 20400, Currency: "EUR", Window: Each, Past: PastRefused}
+	day := Limit{Of: "sum(amount)", Most: 40800, Currency: "EUR", Window: "calendar_day", Past: PastRefused}
+	rules := []Rule{{Tool: "refund", EachCall: Asks, Limits: []Limit{each, day}}}
+	w, problems := write(f, rules...)
+	if len(problems) != 0 || len(w.Cards) != 2 || len(w.Ends) != 0 {
+		t.Fatalf("the same rules again: %+v %+v", w, problems)
+	}
+	for _, c := range w.Cards {
+		g := c.Grants[0]
+		switch c.ID {
+		case "a-asks":
+			if c.OnExceed != mandate.OnExceedOwner || len(g.PerActionMax) != 0 || len(c.Aggregates) != 1 || c.Aggregates[0].Limit != 0 {
+				t.Errorf("the one that asks: %+v", c)
+			}
+		case "b-limits":
+			if c.OnExceed != mandate.OnExceedRefuse || len(g.PerActionMax) != 1 || g.PerActionMax[0].Max != 20400 || len(c.Aggregates) != 1 || c.Aggregates[0].Limit != 40800 {
+				t.Errorf("the one with the limits: %+v", c)
+			}
+		default:
+			t.Errorf("a third Card, %s", c.ID)
+		}
+	}
+	left := LeftOut(f.Before, rules, []Action{{Tool: "refund", Action: "refund"}})
+	if len(left) != 1 || left[0].Limit == nil || left[0].Limit.Most != 20400 || left[0].Limit.Past != PastAsks {
+		t.Errorf("left out: %+v", left)
+	}
+
+	// A total beside a count of none says something else: how much of what they approve goes.
+	asks.Aggregates = append(asks.Aggregates, mandate.Aggregate{Quantity: sum, Limit: 40800, Window: mandate.WindowCalendarDay})
+	if h, ok := HeldBy(asks); ok {
+		t.Errorf("each call asked, and a day's total: read as %+v", h)
+	}
+}
+
+// A Card with KIFF's own ceiling and no limit of its owner's runs, whatever happens past that ceiling: it isn't theirs. That it
+// refuses there is said, since what else is on it would be refused where it asks (cardsFromRules).
+func TestAnOlderCardThatRefusesPastKIFFsCeilingIsRead(t *testing.T) {
+	m := mandate.Mandate{ID: "c", OnExceed: mandate.OnExceedRefuse, Grants: []mandate.Grant{{Action: "list"}, {Action: "find"}}, Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}}
+	if h, ok := HeldBy(m); !ok || len(h) != 1 || h[0].Shared != Runs || !h[0].RefusesPast {
+		t.Errorf("read: %+v %v", h, ok)
+	}
+	m.OnExceed = mandate.OnExceedOwner
+	if h, ok := HeldBy(m); !ok || h[0].Shared != Runs || h[0].RefusesPast {
+		t.Errorf("one that asks past it: %+v %v", h, ok)
+	}
+}

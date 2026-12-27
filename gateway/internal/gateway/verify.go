@@ -81,6 +81,8 @@ type profileFacts struct {
 	Money bool
 	// AskEachCall: every call of the write is the owner's to approve.
 	AskEachCall bool
+	// Only are the addresses the owner's approval says that every message goes to.
+	Only []string
 	// ReviewedEffect: a reviewed catalog profile declares the write's effect
 	// as one that moves no money and reaches no one outside (Tool.ReviewedEffect).
 	ReviewedEffect bool
@@ -105,8 +107,10 @@ func profileOp(profile []byte, tool string) (profileFacts, error) {
 			Claim      string        `json:"claim"`
 			AskEach    bool          `json:"ask_each_call"`
 			Related    *ClaimRelated `json:"claim_related"`
-			Resource   *struct{}     `json:"resource"`
-			Marker     *struct {
+			Resource   *struct {
+				Only []string `json:"only"`
+			} `json:"resource"`
+			Marker *struct {
 				Field string `json:"field"`
 			} `json:"marker"`
 		} `json:"operations"`
@@ -128,12 +132,16 @@ func profileOp(profile []byte, tool string) (profileFacts, error) {
 			if o.Kind == "write" && o.Resource != nil && claimKind.MatchString(o.Claim) {
 				claim = o.Claim
 			}
+			var only []string
+			if o.Kind == "write" && o.Effect == "sends" && o.Resource != nil {
+				only = o.Resource.Only
+			}
 			related := o.Related
 			if related != nil && (o.Kind != "write" || related.Kind != RelatedRefund || related.Path == "") {
 				related = nil
 			}
 			return profileFacts{Verify: o.VerifyRead, Status: status, Probation: money && !p.TestProven, Money: money, Claim: claim, ClaimRelated: related,
-				AskEachCall: o.AskEach && o.Kind == "write", ReviewedEffect: p.Source == "catalog" && o.Kind == "write" && slices.Contains(plainEffects, o.Effect)}, nil
+				AskEachCall: o.AskEach && o.Kind == "write", Only: only, ReviewedEffect: p.Source == "catalog" && o.Kind == "write" && slices.Contains(plainEffects, o.Effect)}, nil
 		}
 	}
 	return profileFacts{}, nil

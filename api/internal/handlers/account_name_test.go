@@ -128,6 +128,60 @@ func TestMeNamesTheAccountForPeople(t *testing.T) {
 	}
 }
 
+// Invariant: /v1/me says an account's name as a name only where an admin gave it
+// Category: people's data, and truth
+// Attack: a server writes to people outside the account in its name, and what it has for a name is the address of whoever looks,
+// "Unnamed account", or the address the account was made with
+// Refused: account_name is absent until an admin gives one, whoever looks and whether they ask for no address; then it's that name
+func TestMeSaysAnAccountsNameOnlyWhereSomebodyGaveIt(t *testing.T) {
+	ctx := context.Background()
+	store := tenant.NewMemoryStore()
+	made, err := tenant.EnsureForSubject(ctx, store, nopProvisioner{}, tenant.NewMemorySubjectStore(), "user_ana")
+	if err != nil {
+		t.Fatal(err)
+	}
+	older := tenant.Tenant{ID: tenant.NewID(), Slug: "older", DisplayName: "ana@example.com", Status: tenant.StatusActive}
+	if err := store.Create(ctx, older); err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	NewMeHandler(store, WithMeEmails(nameEmails{"user_ana": "ana@example.com"}, nil)).Register(mux)
+	for _, account := range []string{made.ID, older.ID} {
+		if err := store.SetMetadata(ctx, account, tenant.MetadataKeyAccountKind, string(tenant.AccountCompany)); err != nil {
+			t.Fatal(err)
+		}
+		said := func(id auth.Identity, path string) any {
+			t.Helper()
+			id.Tenant = account
+			r := httptest.NewRequest(http.MethodGet, path, nil)
+			rr := httptest.NewRecorder()
+			mux.ServeHTTP(rr, r.WithContext(auth.WithIdentity(r.Context(), id)))
+			var got map[string]any
+			if err := json.Unmarshal(rr.Body.Bytes(), &got); err != nil || rr.Code != http.StatusOK {
+				t.Fatalf("%d %s", rr.Code, rr.Body)
+			}
+			return got["account_name"]
+		}
+		maker := auth.Identity{Subject: "user_ana", Method: auth.MethodDeveloper, DeviceKey: []byte{1}, MemberRole: "admin"}
+		colleague := auth.Identity{Subject: "user_leo", Email: "leo@example.com", MemberRole: "viewer"}
+		for _, id := range []auth.Identity{maker, colleague} {
+			for _, path := range []string{"/v1/me", "/v1/me?email=no"} {
+				if got := said(id, path); got != nil {
+					t.Errorf("%s, %s: account_name %q, where nobody gave one", id.Subject, path, got)
+				}
+			}
+		}
+		if err := store.SetMetadata(ctx, account, tenant.MetadataKeyAccountName, "Kiff Agents"); err != nil {
+			t.Fatal(err)
+		}
+		for _, id := range []auth.Identity{maker, colleague} {
+			if got := said(id, "/v1/me?email=no"); got != "Kiff Agents" {
+				t.Errorf("%s: account_name %v, want the one given", id.Subject, got)
+			}
+		}
+	}
+}
+
 func TestAccountLabelNeverAnID(t *testing.T) {
 	ctx := context.Background()
 	store := tenant.NewMemoryStore()

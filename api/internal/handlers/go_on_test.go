@@ -248,6 +248,108 @@ func TestAServicesCheckSaysHowToGoOn(t *testing.T) {
 	}
 }
 
+// Invariant: a version to try, and the install of a try with no Card, are asked only of a phone that says it shows them
+// Category: authority
+// Attack: a computer has a draft confirmed as a trial, on a phone that would show it as a Card that goes live, or show nothing
+// Refused: not_askable, with not_yet, and no ask opens; the plain confirm of the same draft is asked as before
+func TestATryIsAskedOfAPhoneThatDrawsIt(t *testing.T) {
+	r := newAskRig(t)
+	computer, reader := mac(), phone()
+	ask := func(url, body string) (int, map[string]any) {
+		return r.do(&computer, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": body})
+	}
+	const confirm = "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm"
+	install := "https://" + askHosts.Tafs + "/v1/tafs/taf_1/trial/install"
+	try := [][2]string{{confirm, `{"version":"v1","as":"trial"}`}, {install, "{}"},
+		// The confirm reads a field's name in any case, and the last of two: so does this.
+		{confirm, `{"version":"v1","AS":"trial"}`}, {confirm, `{"version":"v1","as":"","as":"trial"}`}}
+	refused := func(whose string, asked [][2]string) {
+		t.Helper()
+		for _, c := range asked {
+			if code, got := ask(c[0], c[1]); code != http.StatusBadRequest || got["error"] != "not_askable" || got["go_on"] != auth.GoOnNotYet {
+				t.Errorf("%v of %s: %d %v", c, whose, code, got)
+			}
+		}
+	}
+	says := func(acts string) {
+		t.Helper()
+		if code, got := r.do(&reader, "", "GET", "/v1/me/asks?for=me&says=who_asks"+acts, nil); code != http.StatusOK {
+			t.Fatalf("the phone's read: %d %v", code, got)
+		}
+	}
+	refused("a phone that says nothing of it", try)
+	says("&says=install_try")
+	refused("a phone that draws the install alone", [][2]string{try[0], try[2], try[3]})
+	if open, err := r.store.OpenFor(t.Context(), askTenant, askPhone, r.now); err != nil || len(open) != 0 {
+		t.Fatalf("asks opened: %v %v", open, err)
+	}
+	says("&says=install_try&says=try_version")
+	for _, c := range try[:2] {
+		code, got := ask(c[0], c[1])
+		if code != http.StatusCreated {
+			t.Fatalf("%v of a phone that draws both: %d %v", c, code, got)
+		}
+		if code, _ := r.do(&reader, auth.KeyCritical, "POST", "/v1/me/asks/"+fmtAny(got["id"])+"/decline", nil); code != http.StatusOK {
+			t.Fatalf("the phone's no: %d", code)
+		}
+	}
+}
+
+// Invariant: a new Card, and more room on one, are asked only of a phone that says it shows them
+// Category: authority
+// Attack: a computer asks for either, and its person's phone can only decline what it has nothing to show for
+// Refused: not_askable, with not_yet, and no ask opens; a phone that says one of the two isn't asked the other
+func TestACardIsAskedOfAPhoneThatDrawsIt(t *testing.T) {
+	r := newAskRig(t)
+	computer, reader := mac(), phone()
+	ask := func(path string) (int, map[string]any) {
+		return r.do(&computer, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://api.kiff.test" + path, "body": "{}"})
+	}
+	const card, room = "/v1/me/mandates", "/v1/me/mandates/card_1/extra-room"
+	refused := func(whose, path string) {
+		t.Helper()
+		if code, got := ask(path); code != http.StatusBadRequest || got["error"] != "not_askable" || got["go_on"] != auth.GoOnNotYet {
+			t.Errorf("%s of %s: %d %v", path, whose, code, got)
+		}
+	}
+	says := func(acts string) {
+		t.Helper()
+		if code, got := r.do(&reader, "", "GET", "/v1/me/asks?for=me&says=who_asks"+acts, nil); code != http.StatusOK {
+			t.Fatalf("the phone's read: %d %v", code, got)
+		}
+	}
+	refused("a phone that says nothing of it", card)
+	refused("a phone that says nothing of it", room)
+	for _, c := range [][3]string{{"new_card", card, room}, {"more_room", room, card}} {
+		says("&says=" + c[0])
+		refused("a phone that draws the other alone", c[2])
+		if open, err := r.store.OpenFor(t.Context(), askTenant, askPhone, r.now); err != nil || len(open) != 0 {
+			t.Fatalf("asks opened: %v %v", open, err)
+		}
+		code, got := ask(c[1])
+		if code != http.StatusCreated {
+			t.Fatalf("%s of a phone that draws it: %d %v", c[1], code, got)
+		}
+		if code, _ := r.do(&reader, auth.KeyCritical, "POST", "/v1/me/asks/"+fmtAny(got["id"])+"/decline", nil); code != http.StatusOK {
+			t.Fatalf("the phone's no: %d", code)
+		}
+	}
+}
+
+// Invariant: the plain confirm of a draft needs nothing said
+// Category: ux
+// Attack: a phone people have today, which says nothing of a try, is no longer asked for a Card
+// Refused: nothing; the ask opens
+func TestAPlainConfirmIsAskedOfAnyPhone(t *testing.T) {
+	r := newAskRig(t)
+	computer := mac()
+	code, got := r.do(&computer, auth.KeyDevice, "POST", "/v1/me/asks",
+		map[string]any{"method": "POST", "url": "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", "body": `{"version":"v1"}`})
+	if code != http.StatusCreated {
+		t.Errorf("%d %v", code, got)
+	}
+}
+
 // Invariant: a taf's removal and its reply's send are asked only of a phone that shows them, as exactly that, once at a time
 // Category: authority
 // Attack: a computer asks a phone that can't draw it, sends words of its own, or asks again right after the no

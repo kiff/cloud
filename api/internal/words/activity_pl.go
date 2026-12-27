@@ -27,6 +27,12 @@ func init() {
 		ConnectionRefused: func(w string) string {
 			return "Nie wysłano: połączenie odrzuciło je przed wysłaniem" + why(w) + ". Nadal liczy się do dzisiejszych limitów, dopóki KIFF nie potwierdzi, że nic nie zostało zrobione."
 		},
+		ConnectionRefusedNothingDone: func(w string) string {
+			return "Nie wysłano: połączenie odrzuciło je przed wysłaniem" + why(w) + ". Nic nie zostało zrobione i nie liczy się to do dzisiejszych limitów."
+		},
+		AppRefusedNothingDone: func(w string) string {
+			return "Aplikacja je odrzuciła" + why(w) + ". Nic nie zostało zrobione i nie liczy się to do dzisiejszych limitów."
+		},
 		AppRefusedCounts: func(w string) string {
 			return "Aplikacja je odrzuciła, a nadal liczy się do dzisiejszych limitów" + why(w)
 		},

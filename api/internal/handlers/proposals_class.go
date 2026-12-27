@@ -86,6 +86,11 @@ const (
 	// differ: they word the hold (mandate.Request.FormTo) and take no part in the decision.
 	GatewayFormToParam   = contract.ParamFormTo
 	GatewayFormFromParam = contract.ParamFormFrom
+	// GatewayFigureArgParam and GatewayFigureCurrencyParam are the argument of the call that's money, on a call no Card counts by
+	// it, and its currency: they word the hold (mandate.Request.FigureArg) and take no part in the decision.
+	GatewayFigureArgParam      = contract.ParamFigureArg
+	GatewayFigureCurrencyParam = contract.ParamFigureCurrency
+	GatewayFigurePlacesParam   = contract.ParamFigurePlaces
 )
 
 // The values of GatewayEachCallWhyParam KIFF words; any other reads as none.
@@ -135,6 +140,9 @@ type callClass struct {
 	// formTo and formFrom: the site a page's form is sent to and the page's
 	// own (GatewayFormToParam), or both "".
 	formTo, formFrom string
+	// figureArg and figureCurrency: the argument that's money, and its
+	// currency (GatewayFigureArgParam), or both "".
+	figureArg, figureCurrency, figurePlaces string
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -162,14 +170,17 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	toBuy, okBuy := prop.Parameters[GatewayToBuyParam]
 	formTo, okTo := prop.Parameters[GatewayFormToParam]
 	formFrom, okFrom := prop.Parameters[GatewayFormFromParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOwn && !okUnit && !okBuy && !okTo && !okFrom {
+	figureArg, okFigure := prop.Parameters[GatewayFigureArgParam]
+	figureCurrency, okFigureIn := prop.Parameters[GatewayFigureCurrencyParam]
+	figurePlaces, okPlaces := prop.Parameters[GatewayFigurePlacesParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOwn && !okUnit && !okBuy && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
 			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayToBuyParam &&
-			k != GatewayFormToParam && k != GatewayFormFromParam {
+			k != GatewayFormToParam && k != GatewayFormFromParam && k != GatewayFigureArgParam && k != GatewayFigureCurrencyParam && k != GatewayFigurePlacesParam {
 			params[k] = p
 		}
 	}
@@ -193,6 +204,9 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.texts, out.toBuy = textsOf(toBuy)
 	out.formTo, _ = formTo.(string)
 	out.formFrom, _ = formFrom.(string)
+	out.figureArg, _ = figureArg.(string)
+	out.figureCurrency, _ = figureCurrency.(string)
+	out.figurePlaces, _ = figurePlaces.(string)
 	if w, _ := wroteAt.(string); out.recipientChecked && w != "" {
 		// An answer KIFF can't read is "never wrote in".
 		out.recipientWroteAt, _ = time.Parse(time.RFC3339, w)

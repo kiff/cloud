@@ -359,6 +359,75 @@ func TestMe_EmailIsResolvedForAPhone(t *testing.T) {
 	}
 }
 
+// Invariant: a caller that says it needs no address costs no lookup and gets none
+// Category: load, and people's data
+// Attack: each call of a server asks the sign-in provider for the address of the person it works for, and waits for it
+// Refused: with email=no nothing is asked, no address is in the answer, not as the account's name either, and a name an admin
+// gave it stays; without it, and with any other value, the answer is as ever
+func TestMe_ACallerThatNeedsNoAddressAsksForNone(t *testing.T) {
+	ctx := context.Background()
+	store := tenant.NewMemoryStore()
+	acct, err := tenant.EnsureForSubject(ctx, store, provisionsNothing{}, tenant.NewMemorySubjectStore(), "user_1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []auth.Identity{
+		{Subject: "user_1", Method: auth.MethodDeveloper, DeviceKey: []byte{1}},
+		{Subject: "user_1", Method: auth.MethodSession, Email: "own@example.test"},
+	} {
+		id.Tenant = acct.ID
+		emails := &emailLookup{email: "own@example.test"}
+		inner := http.NewServeMux()
+		handlers.NewMeHandler(store, handlers.WithMeEmails(emails, nil)).Register(inner)
+		me := func(path string) map[string]any {
+			t.Helper()
+			rr := httptest.NewRecorder()
+			withFakeIdentity(inner, id).ServeHTTP(rr, httptest.NewRequest(http.MethodGet, path, nil))
+			var got map[string]any
+			if err := json.Unmarshal(rr.Body.Bytes(), &got); err != nil || rr.Code != http.StatusOK {
+				t.Fatalf("%s: %d %s", path, rr.Code, rr.Body)
+			}
+			if path == "/v1/me?email=no" && strings.Contains(rr.Body.String(), "own@example.test") {
+				t.Errorf("%s: an address in the answer: %s", id.Method, rr.Body)
+			}
+			return got
+		}
+		if got := me("/v1/me?email=no"); got["tenant_display_name"] != handlers.Unnamed || got["subject"] != "user_1" || len(emails.asked) != 0 {
+			t.Errorf("%s: %v, asked %v", id.Method, got, emails.asked)
+		}
+		for _, path := range []string{"/v1/me", "/v1/me?email=", "/v1/me?email=yes"} {
+			if got := me(path); got["email"] != "own@example.test" || got["tenant_display_name"] != "own@example.test" {
+				t.Errorf("%s %s: %v", id.Method, path, got)
+			}
+		}
+	}
+	if err := store.SetMetadata(ctx, acct.ID, tenant.MetadataKeyAccountName, "Kiff Agents"); err != nil {
+		t.Fatal(err)
+	}
+	got := meOf(t, store, acct.ID, "/v1/me?email=no")
+	if got["tenant_display_name"] != "Kiff Agents" {
+		t.Errorf("a named account reads %v", got["tenant_display_name"])
+	}
+}
+
+type provisionsNothing struct{}
+
+func (provisionsNothing) Provision(context.Context, string) error   { return nil }
+func (provisionsNothing) Deprovision(context.Context, string) error { return nil }
+
+func meOf(t *testing.T, store tenant.Store, account, path string) map[string]any {
+	t.Helper()
+	inner := http.NewServeMux()
+	handlers.NewMeHandler(store, handlers.WithMeEmails(&emailLookup{}, nil)).Register(inner)
+	rr := httptest.NewRecorder()
+	withFakeIdentity(inner, auth.Identity{Subject: "user_1", Tenant: account, Method: auth.MethodSession}).ServeHTTP(rr, httptest.NewRequest(http.MethodGet, path, nil))
+	var got map[string]any
+	if err := json.Unmarshal(rr.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
 // /v1/me says which device a device's session belongs to and its platform
 // (device_id, device_platform), from KIFF's own record of the verified
 // session's device, so another service can tell a Chrome from a phone.

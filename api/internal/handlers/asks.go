@@ -277,7 +277,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	}
 	// An act the phone's app doesn't say it draws isn't sent to it: its person would be asked for something they can't see.
 	act, _ := signedroutes.Of(got.Service, got.Method, got.Path)
-	if act.Ask.Drawn != "" && !slices.Contains(phone.Draws, act.Ask.Drawn) {
+	if drawn := act.Ask.DrawnFor(asks.AsTrial([]byte(req.Body))); drawn != "" && !slices.Contains(phone.Draws, drawn) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable", "go_on": auth.GoOnNotYet,
 			"detail": "the tafs app on the phone doesn't show this one yet: update it, or do it on the phone"})
 		return

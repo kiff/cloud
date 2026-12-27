@@ -1,0 +1,1 @@
+{"v": "kiff.profile.v1", "vendor": "Outlook", "transport": "mcp", "pin": {"kind": "none"}, "source": "drafted", "test_proven": false, "operations": [{"tool": "send_mail", "title": "Send an email", "kind": "write", "effect": "sends", "shape": "single", "resource": {"arg": "subject", "noun": "message", "outside": false, "only": ["ana@shop.example"]}}]}

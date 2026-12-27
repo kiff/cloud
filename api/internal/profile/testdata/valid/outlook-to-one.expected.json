@@ -1,0 +1,53 @@
+{
+  "profile_sha256": "d0dafa98b3acb826a80556e878ebe29cf974df5d200da01ad06add0d7b5fe21a",
+  "words": {
+    "v": "kiff.words.v1",
+    "lines": [
+      {
+        "op": "send_mail",
+        "kind": "does",
+        "text": "Send an email: sends a message through Outlook."
+      },
+      {
+        "op": "send_mail",
+        "kind": "outside",
+        "text": "Send an email: reaches only ana@shop.example."
+      },
+      {
+        "op": "send_mail",
+        "kind": "scope",
+        "text": "Send an email: a Card's \"Only for\" can name which message it acts on."
+      },
+      {
+        "op": "send_mail",
+        "kind": "missing",
+        "text": "Send an email: if an answer is lost, KIFF can't check whether it happened, so it stays counted."
+      },
+      {
+        "op": "tell_both",
+        "kind": "does",
+        "text": "Tell both: sends a message through Outlook."
+      },
+      {
+        "op": "tell_both",
+        "kind": "outside",
+        "text": "Tell both: reaches only ana@shop.example, books@shop.example."
+      },
+      {
+        "op": "tell_both",
+        "kind": "scope",
+        "text": "Tell both: a Card's \"Only for\" can name which message it acts on."
+      },
+      {
+        "op": "tell_both",
+        "kind": "missing",
+        "text": "Tell both: if an answer is lost, KIFF can't check whether it happened, so it stays counted."
+      },
+      {
+        "kind": "unpinned",
+        "text": "Outlook's server isn't pinned to a version, so KIFF checks it daily."
+      }
+    ]
+  },
+  "words_sha256": "a0293cf65e5090d757729ec674a76f6e88b9ad75e068225bdcd9fcc843f9c434"
+}

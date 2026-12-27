@@ -27,6 +27,12 @@ func init() {
 		ConnectionRefused: func(w string) string {
 			return "Non inviato: il collegamento l'ha rifiutata prima dell'invio" + why(w) + ". Conta ancora per i limiti di oggi finché KIFF non può confermare che non è stato fatto nulla."
 		},
+		ConnectionRefusedNothingDone: func(w string) string {
+			return "Non inviato: il collegamento l'ha rifiutata prima dell'invio" + why(w) + ". Non è stato fatto nulla, e non conta per i limiti di oggi."
+		},
+		AppRefusedNothingDone: func(w string) string {
+			return "L'app l'ha rifiutata" + why(w) + ". Non è stato fatto nulla, e non conta per i limiti di oggi."
+		},
 		AppRefusedCounts: func(w string) string { return "L'app l'ha rifiutata, e conta ancora per i limiti di oggi" + why(w) },
 		AppRefusedMoney:  "L'app l'ha rifiutata. Conta nel totale di oggi finché KIFF non può confermare che non si è mosso denaro.",
 		AppRefusedOther:  "L'app l'ha rifiutata. Conta nel totale di oggi finché KIFF non può confermare che non è stato fatto nulla.",
