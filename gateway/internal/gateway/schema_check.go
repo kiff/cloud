@@ -3,11 +3,10 @@ package gateway
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
-
-	"github.com/kiff/cloud/gateway/internal/secret"
 )
 
 // A call's arguments are checked against the tool's stored schema before
@@ -45,13 +44,13 @@ func schemaChecked(t Tool, relays []string, tenant string) bool {
 // refused here: KIFF writes the first over, and withFixed answers for the
 // others. The gateway's own request argument isn't the tool's either, so it
 // isn't checked.
-func toolSchemaRefusal(t Tool, args map[string]any) string {
+func toolSchemaRefusal(t Tool, args map[string]any) misfit {
 	if len(t.InputSchema) == 0 {
-		return ""
+		return misfit{}
 	}
 	var s map[string]any
 	if json.Unmarshal(t.InputSchema, &s) != nil || s == nil {
-		return ""
+		return misfit{}
 	}
 	props, _ := s["properties"].(map[string]any)
 	if props == nil {
@@ -79,26 +78,44 @@ func toolSchemaRefusal(t Tool, args map[string]any) string {
 	return schemaRefusal(s, own)
 }
 
-// schemaRefusal is why args don't fit s, as the agent reads it, or "" when
+// schemaRefusal is why args don't fit s, as the agent reads it, or none when
 // they do, or when s isn't a schema this check reads.
-func schemaRefusal(s map[string]any, args map[string]any) string {
+func schemaRefusal(s map[string]any, args map[string]any) misfit {
 	if !readable(s) {
-		return ""
+		return misfit{}
 	}
-	if why := fits(s, args, "arguments"); why != "" {
-		return "the arguments don't fit the tool's schema: " + why
+	why := fits(s, args, "arguments")
+	if why == (misfit{}) {
+		return misfit{}
 	}
-	return ""
+	const lead = "the arguments don't fit the tool's schema: "
+	return misfit{says: lead + why.says, logs: lead + why.logs}
 }
 
-// loggedWhy is a refusal's reason as our log keeps it: it names the argument,
-// never its value. An argument the schema doesn't list is named by the agent,
-// so the reason is cut, and a key or a token in it is taken out.
-func loggedWhy(why string) string {
-	if r := []rune(secret.Redact(why)); len(r) > 200 {
-		return string(r[:200])
+// misfit is why a call doesn't fit its tool's schema: says is what its agent
+// reads, and logs is what our log keeps. They differ in one thing, the name of
+// an argument that the schema doesn't list, which is whatever the agent wrote.
+// Neither ever holds a value. The zero misfit is a call that fits.
+type misfit struct{ says, logs string }
+
+func plainMisfit(says string) misfit { return misfit{says: says, logs: says} }
+
+var (
+	argumentName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.-]{0,63}$`)
+	nameRun      = regexp.MustCompile(`[A-Za-z0-9]{16,}`)
+)
+
+// loggedName is an unlisted argument's name as our log keeps it: only what is
+// one. An address or somebody's words have other characters than a name; a key
+// is told by its shape, a long unbroken run that mixes letters and digits.
+func loggedName(name string) string {
+	key := slices.ContainsFunc(nameRun.FindAllString(name, -1), func(run string) bool {
+		return strings.ContainsAny(run, "0123456789") && strings.Trim(run, "0123456789") != ""
+	})
+	if key || !argumentName.MatchString(name) {
+		return "(not a name)"
 	}
-	return secret.Redact(why)
+	return name
 }
 
 var (
@@ -167,28 +184,28 @@ func readable(s map[string]any) bool {
 	return true
 }
 
-// fits is why v doesn't fit s, at path, or "".
-func fits(s map[string]any, v any, path string) string {
+// fits is why v doesn't fit s, at path, or none.
+func fits(s map[string]any, v any, path string) misfit {
 	if t, ok := s["type"].(string); ok {
 		if why := typed(t, v, path); why != "" {
-			return why
+			return plainMisfit(why)
 		}
 	}
 	if enum, ok := s["enum"].([]any); ok && !slices.ContainsFunc(enum, func(e any) bool { return same(e, v) }) {
-		return path + " isn't one of the values it allows"
+		return plainMisfit(path + " isn't one of the values it allows")
 	}
 	if alts, ok := s["oneOf"].([]any); ok {
 		n := 0
 		for _, a := range alts {
-			if fits(a.(map[string]any), v, path) == "" {
+			if fits(a.(map[string]any), v, path) == (misfit{}) {
 				n++
 			}
 		}
 		switch {
 		case n == 0:
-			return path + " is none of the forms it allows: give it exactly one form's keys, each the form requires"
+			return plainMisfit(path + " is none of the forms it allows: give it exactly one form's keys, each the form requires")
 		case n > 1:
-			return path + " fits more than one of the forms it allows: give it exactly one form's keys"
+			return plainMisfit(path + " fits more than one of the forms it allows: give it exactly one form's keys")
 		}
 	}
 	switch x := v.(type) {
@@ -198,7 +215,7 @@ func fits(s map[string]any, v any, path string) string {
 			for _, r := range req {
 				if name, ok := r.(string); ok {
 					if _, there := x[name]; !there {
-						return path + " is missing " + name
+						return plainMisfit(path + " is missing " + name)
 					}
 				}
 			}
@@ -207,45 +224,46 @@ func fits(s map[string]any, v any, path string) string {
 			p, listed := props[k].(map[string]any)
 			if !listed {
 				if s["additionalProperties"] == false {
-					return path + " has " + k + ", which it doesn't take"
+					says := func(name string) string { return path + " has " + name + ", which it doesn't take" }
+					return misfit{says: says(k), logs: says(loggedName(k))}
 				}
 				continue
 			}
-			if why := fits(p, x[k], path+"."+k); why != "" {
+			if why := fits(p, x[k], path+"."+k); why != (misfit{}) {
 				return why
 			}
 		}
 	case []any:
 		if m, ok := s["maxItems"].(float64); ok && float64(len(x)) > m {
-			return fmt.Sprintf("%s has %d items, more than %d", path, len(x), int(m))
+			return plainMisfit(fmt.Sprintf("%s has %d items, more than %d", path, len(x), int(m)))
 		}
 		if m, ok := s["minItems"].(float64); ok && float64(len(x)) < m {
-			return fmt.Sprintf("%s has %d items, fewer than %d", path, len(x), int(m))
+			return plainMisfit(fmt.Sprintf("%s has %d items, fewer than %d", path, len(x), int(m)))
 		}
 		if is, ok := s["items"].(map[string]any); ok {
 			for i, item := range x {
-				if why := fits(is, item, path+"."+strconv.Itoa(i+1)); why != "" {
+				if why := fits(is, item, path+"."+strconv.Itoa(i+1)); why != (misfit{}) {
 					return why
 				}
 			}
 		}
 	case string:
 		if m, ok := s["maxLength"].(float64); ok && float64(len([]rune(x))) > m {
-			return fmt.Sprintf("%s is longer than %d characters", path, int(m))
+			return plainMisfit(fmt.Sprintf("%s is longer than %d characters", path, int(m)))
 		}
 	case json.Number:
 		f, err := x.Float64()
 		if err != nil {
-			return "" // a number past a float's range isn't compared here
+			return misfit{} // a number past a float's range isn't compared here
 		}
 		if m, ok := s["minimum"].(float64); ok && f < m {
-			return fmt.Sprintf("%s is below %v", path, m)
+			return plainMisfit(fmt.Sprintf("%s is below %v", path, m))
 		}
 		if m, ok := s["maximum"].(float64); ok && f > m {
-			return fmt.Sprintf("%s is above %v", path, m)
+			return plainMisfit(fmt.Sprintf("%s is above %v", path, m))
 		}
 	}
-	return ""
+	return misfit{}
 }
 
 // typed is why v isn't of JSON type t, at path, or "".
