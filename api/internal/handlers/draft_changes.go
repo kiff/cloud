@@ -12,10 +12,13 @@ const errCardsInForce = "KIFF couldn't read the Cards in force, so it can't say 
 
 // changeUnread says whether d still waits for a yes on a change, and v, as its person is served it, doesn't say of each Card
 // it changes or ends how that reads now. Without that, a changed Card reads as a new one, and one that ends goes in silence.
-// Such a draft is never served to be approved. Answered or run out, it's a record, and it's read as one.
+// The same where what the yes takes away can't be said (withWhatChanges). Such a draft is never served to be approved. Answered or run out, it's a record, and it's read as one.
 func (h *MandatesHandler) changeUnread(d agentdrafts.D, v map[string]any) bool {
 	if !d.Revision || !h.waitsForYes(d) {
 		return false
+	}
+	if v[changeUnsaidKey] == true {
+		return true
 	}
 	ends, _ := v["retires"].([]map[string]any)
 	cards, _ := v["cards"].([]any)
