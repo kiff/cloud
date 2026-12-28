@@ -51,6 +51,24 @@ func TestCardsInForceReadAsTheirApprovalDid(t *testing.T) {
 		t.Fatalf("the yes: %d %s", rr.Code, rr.Body.String())
 	}
 	tab := read("/v1/me/agents/rae/card-lines")
+	// Each line says its heading, and what its calls do is said beside it on the approval alone.
+	kinds := 0
+	for _, l := range jsonObjects(approval["category_lines"]) {
+		if want := wordsIn(langEN).GroupHeading(jsonStr(l["group"])); want == "" || l[groupWordsKey] != want {
+			t.Errorf("under %q: %v", l[groupWordsKey], l)
+		}
+		if l[categoryWordsKey] != nil {
+			kinds++
+		}
+	}
+	if kinds < 3 {
+		t.Errorf("%d lines of the approval say what their calls do: %v", kinds, approval["category_lines"])
+	}
+	for _, l := range jsonObjects(tab["category_lines"]) {
+		if l[categoryWordsKey] != nil {
+			t.Errorf("said again on the Card in force: %v", l)
+		}
+	}
 	// The order of two Cards' limits within a group is the only thing that may differ.
 	if was, is := byGroup(approval["category_lines"]), byGroup(tab["category_lines"]); !reflect.DeepEqual(was, is) {
 		t.Fatalf("the approval said\n%v\nand the Cards in force say\n%v", was, is)
@@ -68,6 +86,7 @@ func TestCardsInForceReadAsTheirApprovalDid(t *testing.T) {
 func byGroup(lines any) map[string][]string {
 	out := map[string][]string{}
 	for _, l := range jsonObjects(lines) {
+		delete(l, categoryWordsKey) // an approval's alone (withHeadings)
 		b, _ := json.Marshal(l)
 		g, _ := l["group"].(string)
 		out[g] = append(out[g], string(b))

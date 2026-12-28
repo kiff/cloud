@@ -3,10 +3,12 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -74,7 +76,16 @@ func TestACardIsReadInItsPersonsChatLanguage(t *testing.T) {
 			t.Errorf("%s changes what's signed: %s, want %s", name, v, versions["none said"])
 		}
 	}
-	if got := readerSaid(agentKey("rae", ""), "fr"); got.Lang != "" {
+	// A key carries the id of whoever made it, and is nobody who reads.
+	key := agentKey("rae", "")
+	key.Subject = "alice"
+	if got := readerSaid(key, "fr"); got.Lang != "" {
 		t.Errorf("a key says what somebody reads: %+v", got)
+	}
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	r = r.WithContext(auth.WithIdentity(r.Context(), key))
+	r.Header.Set("Accept-Language", "en")
+	if got := replyLanguage(inChatsLanguage(r, agentdrafts.Reader{Lang: "fr", User: "alice"})); got != "en" {
+		t.Errorf("its maker's key reads in %s", got)
 	}
 }
