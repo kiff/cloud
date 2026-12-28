@@ -412,6 +412,20 @@ body says, `400 not_askable`.
   phone the ask and the computer its status and `phone_name`: `open`,
   `declined`, `expired`, `done`, `ended` or `cancelled`. No other device, the
   person's other phones included, finds it.
+- **An ask that ran out may go on to another phone, by its person's own pick.**
+  For an hour after it `expired`, `GET /v1/me/asks/{id}` gives the computer
+  `other_phones`: the person's own phones that can approve now, each with its
+  `id`, `name` and `added_at`, and `new: true` for one added in the last 7
+  days. They come by name, and nothing says which is likely: the computer
+  offers them, and sends nothing before its person picks one. It then asks
+  again with the same `method`, `url` and `body` and `"other_phone": {"ask":
+  "<the one that ran out>", "phone": "<id>"}`. Another request, an ask that was
+  declined, or a phone that isn't on the list is `409 cant_go_on`. It doesn't
+  wait as the same ask made again would; a pause holds it.
+  - The person's other phones are told (`ask_passed`), and any of them ends it
+    with `{"reason": "not_me"}`, which signs that computer out.
+  - The picked phone's yes makes it the one that computer asks from then on. A
+    `new` phone's yes answers that ask alone.
 - The computer cancels its own ask with `POST /v1/me/asks/{id}/cancel`,
   signed by its device key, no body: `200` with `status: "cancelled"`. It's
   final, and it counts as one miss toward the pause. Another device gets

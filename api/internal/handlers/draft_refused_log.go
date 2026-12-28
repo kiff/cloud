@@ -71,6 +71,9 @@ func ruleSaid(sentence string, sent []byte) string {
 	if len(sent) > maxDraftKept || json.Unmarshal(sent, &draft) != nil {
 		return ""
 	}
+	if d, ok := draft.(map[string]any); !ok || d["cards"] == nil && d["rules"] == nil {
+		return "" // a restore names a draft that KIFF keeps: its refusal may say what's in it, and this body doesn't hold that
+	}
 	names, texts := map[string]bool{}, []string{}
 	var walk func(any)
 	walk = func(v any) {
@@ -129,8 +132,9 @@ func ruleSaid(sentence string, sent []byte) string {
 	return cut(strings.Join(strings.Fields(out.String()), " "), 240)
 }
 
-// inQuotes is what a sentence quotes, in either kind of quotation marks.
-var inQuotes = regexp.MustCompile(`"[^"]*"|“[^”]*”|'[^' ]'`)
+// inQuotes is what a sentence quotes, in either kind of quotation marks: whole, with a quotation mark of its own escaped as Go
+// writes one.
+var inQuotes = regexp.MustCompile(`"(?:[^"\\]|\\.)*"|“[^”]*”|'[^' ]'`)
 
 func inAWord(c rune) bool { return unicode.IsLetter(c) || unicode.IsDigit(c) || unicode.IsMark(c) }
 

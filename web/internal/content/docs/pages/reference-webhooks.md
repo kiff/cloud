@@ -21,6 +21,12 @@ a computer that phone paired asks it to approve an act. The payload never
 carries the request; the phone reads it with `GET /v1/me/asks?for=me`
 ([Device signatures](/docs/reference-device-signatures)).
 
+With `ask_passed` it gets `kiff.ask.passed` when an ask that ran out went on
+to another of the person's phones, picked on the computer: `ask` has its `id`,
+the `phone` it went to, `computer_name`, `phone_name` and `phone_added_at`. Tell
+the person's other phones, each in its language, with a way to say that it
+wasn't them.
+
 ## Somebody joined
 
 A target may add `member_joined`: it gets `kiff.member.joined` within a
