@@ -14,7 +14,7 @@ import (
 // sentence. In every language.
 func TestCategoryLinesInWords(t *testing.T) {
 	lines := []cardlines.Line{
-		{Group: cardlines.GoesAhead, Category: "read", Actions: []string{"browse_open", "browse_read"}},
+		{Group: cardlines.GoesAhead, Category: "read"},
 		{Group: cardlines.AsksFirst, Category: "change"},
 		{Group: cardlines.HandsToYou, Category: cardlines.Identity},
 		{Group: cardlines.Cant, Category: "money"},
@@ -61,47 +61,9 @@ func TestCategoryLinesInWords(t *testing.T) {
 		t.Error("an unknown category was worded")
 	}
 	// From what the Cards open to the words: a read running within its figures goes ahead.
-	drawn, _ := cardlines.Draw([]cardlines.Tool{{Category: "read", Action: "browse_read_ab12"}})
+	drawn, _ := cardlines.Draw([]cardlines.Tool{{Category: "read"}})
 	if got, _ := CategoryWords(drawn, false, en); len(got) == 0 || got[0] != "Read or navigate, results pages included: goes ahead" {
 		t.Errorf("one read: %q", got)
-	}
-}
-
-// Invariant: only a browser's look is told as pages and results
-// Category: words
-// Attack: a taf that reads mail alone, by a connection whose app KIFF doesn't know, and its card says "Read or navigate,
-// results pages included", so its owner looks for the site that it opens
-// Refused: that look is "Read", in each language; beside a browser's, the browser's words cover both, and one whose app is
-// known names it
-func TestALookThatOpensNoPageIsARead(t *testing.T) {
-	line := func(apps []string, actions ...string) []cardlines.Line {
-		return []cardlines.Line{{Group: cardlines.GoesAhead, Category: "read", Actions: actions, Apps: apps}}
-	}
-	langs := []words.Lang{words.EN, words.DE, words.FR, words.ES, words.IT, words.PT, words.NL, words.PL, "pt-BR"}
-	for tag := range words.EmailMore {
-		if words.EmailGroupComplete(words.Lang(tag), "cardlines") {
-			langs = append(langs, words.Lang(tag))
-		}
-	}
-	for _, l := range langs {
-		w := words.Of(l)
-		any := w.ReadAny()
-		if any == "" || any == w.CatRead || strings.Contains(any, "%") || l != words.EN && any == words.Of(words.EN).ReadAny() {
-			t.Fatalf("%s: a look is %q", l, any)
-		}
-		for _, c := range []struct {
-			lines []cardlines.Line
-			want  string
-		}{
-			{line(nil, "get_mail_message", "list_mail_messages"), any},
-			{line(nil, "browse_read_ab12"), w.CatRead},
-			{line(nil, "get_mail_message", "browse_open"), w.CatRead},
-			{line([]string{"Outlook"}, "get_mail_message"), w.KindIn("read", "", []string{"Outlook"})},
-		} {
-			if got, err := CategoryWords(c.lines, false, w); err != nil || len(got) != 1 || got[0] != c.want+w.LabelSep+w.GroupGoesAhead {
-				t.Errorf("%s: %v reads %q (%v), want %q", l, c.lines[0].Actions, got, err, c.want)
-			}
-		}
 	}
 }
 

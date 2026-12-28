@@ -11,23 +11,7 @@ func KIFFGuard() Aggregate {
 	return Aggregate{Quantity: Quantity{Kind: KindCount}, Limit: GuardLimit, Window: WindowCalendarDay, Origin: OriginGuard}
 }
 
-// countsWhatWasDone says whether card counts calls and leaves out those proved to have done nothing (MeasureEffects), with no count of every
-// try beside it: then nothing on it would stop a taf that goes on trying what's refused.
-func countsWhatWasDone(card Mandate) bool {
-	done := false
-	for _, a := range card.Aggregates {
-		if a.Quantity.Kind != KindCount || a.Guard() {
-			continue
-		}
-		if measureOf(a) == MeasureAttempts && a.Quantity.AllCalls() {
-			return false
-		}
-		done = done || measureOf(a) == MeasureEffects
-	}
-	return done
-}
-
-// NeedsGuard says whether KIFF adds its safety ceiling to card: one that counts what was done alone (countsWhatWasDone), or a Card with
+// NeedsGuard says whether KIFF adds its safety ceiling to card, a Card with
 // no total of its own, by the four rules tafs wrote it under before KIFF
 // did (each a Card whose other terms already bind its calls, so a count of
 // its own would read as a figure the owner never set):
@@ -60,11 +44,8 @@ func countsWhatWasDone(card Mandate) bool {
 // OwnerTotalFor exclude it), so a Card that leaves force later leaves card
 // asking, never wider.
 func NeedsGuard(card Mandate, others []Mandate, classOf func(action string) string, now time.Time) bool {
-	if len(card.Grants) == 0 {
+	if len(card.Aggregates) > 0 || len(card.Grants) == 0 {
 		return false
-	}
-	if len(card.Aggregates) > 0 {
-		return countsWhatWasDone(card)
 	}
 	return heldBoundedElsewhere(card, others, now) || moneyLookups(card) || flowsOrAsks(card, classOf) || payAndReads(card, classOf)
 }
