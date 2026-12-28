@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
-	"strings"
+	"regexp"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/currency"
@@ -43,6 +43,13 @@ func mayOrderSaid(action string, args json.RawMessage, w *words.Words) (json.Raw
 		if line = orderLine(page, w); line == "" {
 			return args, ""
 		}
+		if kept, has := step[contract.StepSavedWay]; has {
+			if string(kept) != "true" {
+				return args, ""
+			}
+			line += " " + w.SavedWayToPay()
+			delete(step, contract.StepSavedWay)
+		}
 		delete(step, contract.StepMayOrder)
 		b, err := json.Marshal(step)
 		if err != nil {
@@ -65,21 +72,29 @@ func mayOrderSaid(action string, args json.RawMessage, w *words.Words) (json.Raw
 	return out, line
 }
 
-// orderLine words what a page shows for an order: its total in a currency KIFF knows, or that there's none. "" for anything else.
+// pageFigure is a total as the browser reads it off a page: a figure, and the currency's code where the page names one.
+var pageFigure = regexp.MustCompile(`^([0-9]{1,15}(?:\.[0-9]{1,6})?)(?: ([A-Z]{3}))?$`)
+
+// orderLine words what a page shows for an order: its total, the bare figure where the page names no currency, or that there's none.
+// A sum that KIFF can't count, in a currency it doesn't know or with more places than that has, is written as the page has it. ""
+// for anything else.
 func orderLine(page string, w *words.Words) string {
 	if page == contract.OrderNoTotal {
 		return w.MayOrder("")
 	}
-	total, code, _ := strings.Cut(page, " ")
-	scale, known := currency.Exponent(code)
-	if !known || code != strings.ToUpper(strings.TrimSpace(code)) {
+	m := pageFigure.FindStringSubmatch(page)
+	switch {
+	case m == nil:
 		return ""
+	case m[2] == "":
+		return w.MayOrderBare(m[1])
 	}
-	minor, ok := permit.MinorUnits(total, scale)
-	if !ok {
-		return ""
+	if scale, known := currency.Exponent(m[2]); known {
+		if minor, ok := permit.MinorUnits(m[1], scale); ok {
+			return w.MayOrder(cardwords.MoneyAll(minor, m[2], scale, w))
+		}
 	}
-	return w.MayOrder(cardwords.MoneyAll(minor, code, scale, w))
+	return w.MayOrder(page)
 }
 
 // withOrder puts line, that a step may place an order, before reason, why the call waits, where that says more than that KIFF asks,

@@ -16,7 +16,13 @@ func TestAPressThatMayPlaceAnOrderSaysSoInEachLanguage(t *testing.T) {
 	en := Of("en")
 	for lang := range saidOf {
 		w := Of(lang)
-		with, without := w.MayOrder("€15.00"), w.MayOrder("")
+		if bare := w.MayOrderBare("15.00"); strings.Count(bare, "15.00") != 1 || strings.Contains(bare, "{0}") || bare == w.MayOrder("15.00") || lang != "en" && bare == en.MayOrderBare("15.00") {
+			t.Errorf("%s: a total with no currency: %q", lang, bare)
+		}
+		with, without, saved := w.MayOrder("€15.00"), w.MayOrder(""), w.SavedWayToPay()
+		if saved == "" || strings.Contains(saved, "{0}") || saved == with || saved == without || lang != "en" && saved == en.SavedWayToPay() {
+			t.Errorf("%s: a saved way to pay: %q", lang, saved)
+		}
 		if strings.Count(with, "€15.00") != 1 || without == "" || strings.Contains(with+without, "{0}") || strings.Contains(with+without, "may_place") || with == without {
 			t.Errorf("%s: %q and %q", lang, with, without)
 		}

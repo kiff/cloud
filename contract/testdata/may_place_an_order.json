@@ -1,0 +1,6 @@
+[
+ {"may_place_an_order": "15.00 EUR"},
+ {"may_place_an_order": "15.00"},
+ {"may_place_an_order": "no total on the page"},
+ {"may_place_an_order": "no total on the page", "saved_way_to_pay": true}
+]
