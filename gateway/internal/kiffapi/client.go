@@ -221,6 +221,9 @@ type Proposal struct {
 	// KIFF knows it reads (contract.PracticeKnown): it is decided on the Cards in
 	// force and never asks anyone.
 	Practice string `json:"practice,omitempty"`
+	// NobodyWaits says that nobody waits for the call (gateway.NobodyWaitsHeader): KIFF makes it only where it asks nobody and uses none
+	// of its owner's count, and says no more than a code (contract.NotMade…).
+	NobodyWaits bool `json:"nobody_waits,omitempty"`
 	// RunGrant is the run's grant, as its KIFF-Run-Grant header carried
 	// it: KIFF checks it is for this agent and that the person it names
 	// may still use it, refuses the call otherwise, and records the call,

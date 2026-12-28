@@ -73,7 +73,9 @@ const (
 	// OutcomeWithdrawn: the agent withdrew the held call when its run was
 	// cancelled. Nothing was authorized, and the same proposal is
 	// never re-decided.
-	OutcomeWithdrawn      Outcome = "withdrawn"
+	OutcomeWithdrawn Outcome = "withdrawn"
+	// OutcomeCounted: a call that nobody waits for (Request.NobodyWaits), which would use some of its owner's count. Nothing is drawn.
+	OutcomeCounted        Outcome = "counted"
 	OutcomeApprovedNoRoom Outcome = "approved_no_room"
 	// OutcomeAskChanged: what the owner was asked about (an invoice's
 	// number, client or amount, as the gateway read it) changed before the

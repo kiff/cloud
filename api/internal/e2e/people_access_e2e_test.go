@@ -18,9 +18,11 @@ import (
 )
 
 // lookRig is a support taf's looks, as planque serves them, each marked read-only: through the gateway, permitGate and decide,
-// under a Card that grants each with a count of limit a day and opens nothing more.
+// under a Card that grants each with a count of limit a day, and opens nothing more.
 type lookRig struct {
 	call func(name string, args map[string]any) (sent bool, answer string)
+	// check is call, saying that nobody waits for it
+	check func(name string, args map[string]any) (sent bool, answer string)
 	// what reached a tool, on planque's grant (permit mode) and on a verified call to the relay
 	onGrant, onRelay func() int
 	tenant, dbURL    string
@@ -137,12 +139,12 @@ func newSignedRig(t *testing.T, limits []map[string]any, onlyLook bool, as func(
 	}
 
 	op := 0
-	callTool := func(name string, args map[string]any) (bool, string) {
+	callWith := func(name string, args map[string]any, headers ...string) (bool, string) {
 		op++
 		if args["kiff_operation_id"] == nil { // which a taf's own call has
 			args["idempotency_key"] = fmt.Sprintf("op-support-%d", op)
 		}
-		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
+		code, out := callWithHeaders(t, http.MethodPost, gw+"/mcp", agentKey, headers, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
 			"params": map[string]any{"name": name, "arguments": args}})
 		if code != http.StatusOK {
 			t.Fatalf("%s: %d %v", name, code, out)
@@ -167,7 +169,11 @@ func newSignedRig(t *testing.T, limits []map[string]any, onlyLook bool, as func(
 		return calls.Received + calls.Calls
 	}
 
-	return lookRig{call: callTool, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL,
+	callTool := func(name string, args map[string]any) (bool, string) { return callWith(name, args) }
+	check := func(name string, args map[string]any) (bool, string) {
+		return callWith(name, args, "KIFF-Nobody-Waits", "1")
+	}
+	return lookRig{call: callTool, check: check, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL,
 		api: api, owner: owner, key: key}
 }
 

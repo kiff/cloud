@@ -114,6 +114,7 @@ type fakeAPI struct {
 	// what a trial of a draft answers, when set, and onLive one on the Cards in
 	// force.
 	practices       map[string]string
+	unwaited        map[string]bool // proposals that nobody waits for
 	practiceAsks    bool
 	onDraft, onLive string
 	// runGrants are the run_grant each proposal carried, by proposal id.
@@ -136,7 +137,7 @@ func newFakeAPI() *fakeAPI {
 	return &fakeAPI{ingested: map[string]int{}, approved: map[string]bool{}, drawn: map[string]int64{},
 		refuse: map[int64]kiffapi.Decision{}, why: map[int64][]string{}, card: refundCard, permits: map[string]kiffapi.PermitRequest{},
 		issued: map[string]time.Time{}, now: time.Now, params: map[string]map[string]any{},
-		trying: map[string]bool{}, practices: map[string]string{}, trialDrafts: map[string]string{}, runGrants: map[string]string{}, agentRuns: map[string]string{},
+		trying: map[string]bool{}, practices: map[string]string{}, unwaited: map[string]bool{}, trialDrafts: map[string]string{}, runGrants: map[string]string{}, agentRuns: map[string]string{},
 		words: map[string]gateway.TafWords{}, sealedReleases: map[string]json.RawMessage{}, blocks: map[string]json.RawMessage{}}
 }
 
@@ -293,6 +294,10 @@ func (f *fakeAPI) decide(p kiffapi.Proposal) (kiffapi.Decision, error) {
 	f.params[p.ID] = p.Parameters
 	f.trialDrafts[p.ID] = p.TrialDraft
 	f.practices[p.ID] = p.Practice
+	f.unwaited[p.ID] = p.NobodyWaits
+	if p.NobodyWaits && f.holdTools[p.ActionName] {
+		return kiffapi.Decision{Outcome: "blocked", Reasons: []string{contract.NotMadeAsksFirst}}, nil
+	}
 	if p.Practice != "" && f.practiceAsks {
 		return kiffapi.Decision{Outcome: "refused", Reasons: []string{"trial_would_ask"}, Message: "this would ask its person"}, nil
 	}

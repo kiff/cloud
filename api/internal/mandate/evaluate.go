@@ -218,6 +218,9 @@ type Request struct {
 	// AsksNoOne: a practice run's read, made for real, or a trial's call: one
 	// that would ask its owner is told so, and nothing is held for them.
 	AsksNoOne bool `json:"-"`
+	// NobodyWaits: a look that its caller says nobody waits for. It AsksNoOne, and where its owner set a count on it, it isn't made
+	// (OutcomeCounted), so the count is there for the run that somebody waits for.
+	NobodyWaits bool `json:"-"`
 	// AskedBy is the person whose run made the call, as their run grant
 	// says: the hold is theirs ("asked by"), and they may never answer it.
 	// It takes no part in the decision or the fingerprint.

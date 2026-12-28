@@ -714,7 +714,7 @@ func (g *Gateway) serverFor(version, resource string, link bool) *mcp.Server {
 	return &mcp.Server{
 		ResourceMetadata: metadataURL(resource),
 		Tasks:            true,
-		Experimental:     map[string]any{TrialCapability: true, TrialSendsCapability: true, HoldCapability: true},
+		Experimental:     map[string]any{TrialCapability: true, TrialSendsCapability: true, HoldCapability: true, NobodyWaitsCapability: true},
 		Auth: func(r *http.Request) (mcp.Handler, error) {
 			return g.authenticate(r, resource, link)
 		},
@@ -746,6 +746,8 @@ type agent struct {
 	agentRun string
 	// hold: the request carries HoldHeader, with any value.
 	hold bool
+	// nobodyWaits: the request carries NobodyWaitsHeader, with any value.
+	nobodyWaits bool
 	// trialDraft is set once KIFF said the KIFF-Trial draft is being tried
 	// (kiff/tafs#173): its calls are sent, decided on its trial Cards.
 	trialDraft string
@@ -797,7 +799,7 @@ func (g *Gateway) authenticate(r *http.Request, resource string, link bool) (mcp
 	a := &agent{g: g, key: key, credentialID: credentialID(key, me), me: me,
 		trial: strings.TrimSpace(r.Header.Get(TrialHeader)), trialRun: strings.TrimSpace(r.Header.Get(TrialRunHeader)),
 		runGrant: strings.TrimSpace(r.Header.Get(RunGrantHeader)), agentRun: strings.TrimSpace(r.Header.Get(AgentRunHeader)),
-		hold: len(r.Header.Values(HoldHeader)) > 0}
+		hold: len(r.Header.Values(HoldHeader)) > 0, nobodyWaits: len(r.Header.Values(NobodyWaitsHeader)) > 0}
 	if me.WaitsForStart {
 		// Every call of it is a trial's, whatever the request says: KIFF
 		// decides each and nothing is sent. KIFF's API refuses to let one
@@ -1385,6 +1387,12 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	if name := t.missingCurrency(asJSON(args)); name != "" {
 		return nil, "", invalid(name + " is required: say the currency this amount is in")
 	}
+	if a.nobodyWaits {
+		if !t.looksAfresh(params) {
+			return notLooked(), "", nil
+		}
+		op = nobodyWaitsOperation()
+	}
 	// A tool that reads its amount does so before anything else, trials and
 	// retries included: no path decides it without the amount (amount.go).
 	if why := a.withLookedUpAmount(ctx, t, params, asJSON(args)); why != "" {
@@ -1425,7 +1433,10 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		Tool: name, OperationID: op, Arguments: argsJSON, Afresh: t.looksAfresh(params), ProfileRevision: t.ProfileRevision,
 		Measure: measureOf(t), KiffClass: classSent(params), Alike: t.alike(classSent(params), argsJSON),
 	}
-	joined, key, err := a.joinWaiting(ctx, t, c, params)
+	var joined json.RawMessage
+	if !a.nobodyWaits {
+		joined, key, err = a.joinWaiting(ctx, t, c, params)
+	}
 	if joined != nil || err != nil {
 		return withResource(joined, t), key, err
 	}
@@ -1468,7 +1479,7 @@ func (a *agent) operationReused(ctx context.Context, tool, op string) json.RawMe
 func (a *agent) proposal(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, body json.RawMessage) kiffapi.Proposal {
 	words := tafWordsFrom(ctx)
 	p := kiffapi.Proposal{ID: in.Key, Domain: Domain, EntityID: in.Key, EntityType: "ToolCall",
-		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: a.withHold(params), TrialDraft: a.trialDraft, Practice: t.practice, RunGrant: a.runGrant, AgentRun: a.agentRun,
+		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: a.withHold(params), TrialDraft: a.trialDraft, Practice: t.practice, NobodyWaits: a.nobodyWaits, RunGrant: a.runGrant, AgentRun: a.agentRun,
 		TafAbout: words.About, TafReason: words.Reason, BrowserBlock: browserBlockFrom(ctx)}
 	if t.needsPermit() {
 		p.Permit = &kiffapi.PermitRequest{Audience: t.Audience, Tool: t.UpstreamTool, Arguments: body}
