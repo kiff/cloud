@@ -4,12 +4,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/contract"
 )
 
 // Invariant: what an owner says of a tool goes on the Card by their own yes alone, of the tool they read, with KIFF's stop beside it
@@ -189,6 +192,45 @@ func TestOnlyTheirOwnSignedWordIsCarried(t *testing.T) {
 	} {
 		if got := kindSigned(in(c.held, c.ended), now)(c.sent); got != c.want {
 			t.Errorf("%s: carried %v, want %v", name, got, c.want)
+		}
+	}
+}
+
+// Invariant: what KIFF shows of a word that may be given, and of one that stands, decides nothing: it's KIFF's to say, and nobody's to send
+// Category: authority
+// Attack: a Card is sent with "it still stands", or with "they may say it", so that a call goes that nobody said it of
+// Refused: such a Card isn't taken, whoever sends it, whatever the field says, and nothing that a decision reads has a place for either
+func TestWhatKIFFShowsOfTheirWordDecidesNothing(t *testing.T) {
+	for _, decided := range []any{contract.CardGrant{}, mandate.Grant{}, mandate.Request{}} {
+		typ := reflect.TypeOf(decided)
+		for i := range typ.NumField() {
+			name, _, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
+			for _, shown := range []string{"may_say_alone", "said_stands"} {
+				if plain := strings.ReplaceAll(shown, "_", ""); strings.EqualFold(name, shown) || strings.EqualFold(typ.Field(i).Name, plain) {
+					t.Errorf("%s reads %s", typ, shown)
+				}
+			}
+		}
+	}
+	r := newDraftRig(t)
+	send := func(by auth.Identity, field string, v any) int {
+		c := card("rae-refund", "rae")
+		if field != "" {
+			c["grants"].([]map[string]any)[0][field] = v
+		}
+		code, _ := r.submit(by, map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}})
+		return code
+	}
+	for who, by := range map[string]auth.Identity{"Coach": agentKey("setup-agent", ""), "its owner": admin()} {
+		for _, field := range []string{"may_say_alone", "said_stands"} {
+			for _, v := range []any{true, false} {
+				if code := send(by, field, v); code != http.StatusBadRequest {
+					t.Errorf("%s sends %s %v: %d, want it refused", who, field, v, code)
+				}
+			}
+		}
+		if code := send(by, "", nil); code != http.StatusCreated {
+			t.Errorf("%s sends the same Card without: %d", who, code)
 		}
 	}
 }
