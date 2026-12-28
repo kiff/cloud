@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
@@ -117,10 +119,66 @@ func TestTheOwnersWholeWordIsPickedInTheOneYes(t *testing.T) {
 	if code, _ := again("kai", "kai-refund", of); code != http.StatusBadRequest {
 		t.Errorf("another agent's draft says it: %d", code)
 	}
+	// The tool changed since: their word stands no more, the Card says that it asks, and no change of it carries the old word.
+	changed.SaidOf = "sha256:" + strings.Repeat("d4", 32)
+	tools["refund"] = changed
+	rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil)
+	var all map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &all)
+	seen := false
+	for _, c := range jsonObjects(all["mandates"]) {
+		if c["id"] != "rae-refund" {
+			continue
+		}
+		seen = true
+		if g := jsonObjects(c["grants"]); len(g) != 1 || g[0]["said_stands"] != false || g[0]["gate"] == "none" || g[0]["gate"] == nil {
+			t.Errorf("the Card once its tool changed: %v", c["grants"])
+		}
+	}
+	if !seen {
+		t.Errorf("the Card isn't listed: %d %s", rr.Code, rr.Body)
+	}
+	if code, out := again("rae", "rae-refund", of); code != http.StatusBadRequest || !strings.Contains(fmt.Sprint(out["error"]), "isn't the one its owner said that of") {
+		t.Errorf("a change that carries a word on what the tool was: %d %v", code, out)
+	}
 	// A tool that something else speaks for has none to give.
 	changed.SaidOf = ""
 	tools["refund"] = changed
 	if code, _ := view("?kind=refund:write&alone=refund"); code < 400 {
 		t.Errorf("a word on a tool KIFF knows is shown: %d", code)
+	}
+}
+
+// What's carried is what the person signed for this agent and this tool, to the letter, on a Card in force.
+func TestOnlyTheirOwnSignedWordIsCarried(t *testing.T) {
+	now := time.Date(2026, 12, 20, 9, 0, 0, 0, time.UTC)
+	of, other := "sha256:"+strings.Repeat("c3", 32), "sha256:"+strings.Repeat("d4", 32)
+	in := func(g mandate.Grant, ended bool) map[string]mandate.Mandate {
+		m := mandate.Mandate{ID: "c1", Grants: []mandate.Grant{g}}
+		if ended {
+			m.RevokedAt = &now
+		}
+		return map[string]mandate.Mandate{"c1": m}
+	}
+	theirs := mandate.Grant{Action: "refund", Kind: "write", KindFrom: "person", SaidOf: of}
+	with := func(change func(*mandate.Grant)) mandate.Grant { g := theirs; change(&g); return g }
+	for name, c := range map[string]struct {
+		held  mandate.Grant
+		ended bool
+		sent  mandate.Grant
+		want  bool
+	}{
+		"the very same":                     {theirs, false, theirs, true},
+		"by its name in other letters":      {theirs, false, with(func(g *mandate.Grant) { g.Action = "Refund" }), true},
+		"a kind that isn't theirs, on both": {with(func(g *mandate.Grant) { g.KindFrom, g.SaidOf = "", "" }), false, with(func(g *mandate.Grant) { g.KindFrom, g.SaidOf = "", "" }), false},
+		"of another tool":                   {theirs, false, with(func(g *mandate.Grant) { g.SaidOf = other }), false},
+		"one they gave no word on":          {with(func(g *mandate.Grant) { g.SaidOf = "" }), false, theirs, false},
+		"another kind":                      {theirs, false, with(func(g *mandate.Grant) { g.Kind = "irreversible" }), false},
+		"another tool's name":               {theirs, false, with(func(g *mandate.Grant) { g.Action = "pay" }), false},
+		"on a Card that ended":              {theirs, true, theirs, false},
+	} {
+		if got := kindSigned(in(c.held, c.ended), now)(c.sent); got != c.want {
+			t.Errorf("%s: carried %v, want %v", name, got, c.want)
+		}
 	}
 }
