@@ -70,6 +70,11 @@ func TestWhichLooksGoByTheirAppsMark(t *testing.T) {
 			t.Errorf("%s: names its tool %v, want %v, with floor %v and class %v", name, sent, c.sent, p[ClassFloorParam], p[ClassParam])
 		}
 	}
+	theirs := books
+	theirs.marks = map[string]string{"over": MarkRecords}
+	if p, err := theirs.params(map[string]any{"over": "Ana"}); err != nil || p[SaidOfParam] != nil || p[ClassParam] != string(ClassIrreversible) || p[OwnerAskParam] != OwnerAskEachCall {
+		t.Errorf("a look that carries a value of its person's: %v, %v: want it asked for, and no word on its tool", p, err)
+	}
 	class, by := books.ClassBy()
 	was := books.SaidOf(class, by)
 	other := books

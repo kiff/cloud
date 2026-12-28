@@ -131,4 +131,10 @@ func TestTheWholeWordCountsBesideAWriteAlone(t *testing.T) {
 			t.Errorf("beside a kind of %q it counts: %v, want %v", kind, got, want)
 		}
 	}
+	for from, want := range map[string]bool{"app": true, "person": false, "": false} { // a look is its app's word, and nobody else's
+		m := heldCard("a", OnExceedOwner, []Aggregate{KIFFGuard()}, Grant{Action: "log", Kind: ClassRead, KindFrom: from, SaidOf: saidOfThis})
+		if got := m.saysOf("log", "", saidOfThis); got != want {
+			t.Errorf("a look by the word of %q counts: %v, want %v", from, got, want)
+		}
+	}
 }

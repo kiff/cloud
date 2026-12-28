@@ -42,9 +42,10 @@ func (t Tool) SaidOf(c Class, by string) string {
 }
 
 // callSaidOf is SaidOf for one call, "" too where the call itself carries a sum of money: what it carries decides, and not what was
-// said of the tool. And "" where this call is held for more than its tool is: one that asks for a link or a key.
+// said of the tool. And "" where this call is held for more than its tool is: one that asks for a link or a key, or
+// that carries a value from the person's records.
 func (t Tool) callSaidOf(c Class, by string, args map[string]any) string {
-	if tc, tby := t.ClassBy(); namesMoney(args) || tc != c || tby != by || t.handsOutOnCall(args) {
+	if tc, tby := t.ClassBy(); namesMoney(args) || tc != c || tby != by || t.handsOutOnCall(args) || t.carriesARecord(t.marks) {
 		return ""
 	}
 	return t.SaidOf(c, by)

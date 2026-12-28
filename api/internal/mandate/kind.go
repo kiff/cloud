@@ -92,10 +92,11 @@ func KindClass(ms []Mandate, req Request, now time.Time) string {
 	return out
 }
 
-// saysOf says whether each grant of m for action signs its owner's whole word on the tool whose digest of is (Grant.SaidOf).
+// saysOf says whether each grant of m for action signs its owner's whole word on the tool whose digest of is (Grant.SaidOf), or names it
+// as a look by its app's mark. A digest where no Card may carry one says nothing (saidOfValid), however it came to be there.
 func (m Mandate) saysOf(action, entityState, of string) bool {
 	gs := m.grantsFor(action, entityState)
-	return of != "" && len(gs) > 0 && !slices.ContainsFunc(gs, func(g Grant) bool { return g.SaidOf != of || g.Kind != ClassWrite && !g.LooksByMark() })
+	return of != "" && len(gs) > 0 && !slices.ContainsFunc(gs, func(g Grant) bool { return g.SaidOf != of || !saidOfValid(g) })
 }
 
 // LooksByMark says whether g names its tool as a look by its app's own mark, of the very tool that was read (Grant.SaidOf). Its calls go
