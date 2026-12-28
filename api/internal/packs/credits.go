@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/kiff/cloud/api/internal/onetx"
 )
 
 // CreditGrant is a pack of credits to record.
@@ -348,7 +350,7 @@ func (p *Postgres) TakeBackShare(ctx context.Context, source Source, txn string,
 // Credits implements CreditLedger.
 func (p *Postgres) Credits(ctx context.Context, tenantID string, from, to time.Time) (int64, int64, error) {
 	var drawn, left int64
-	if err := p.pool.QueryRow(ctx, `
+	if err := onetx.Of(ctx, p.pool).QueryRow(ctx, `
 		SELECT (SELECT COALESCE(SUM(credits), 0)::bigint FROM cloud_meta.credit_pack_draws WHERE tenant_id = $1 AND at >= $2 AND at < $3),
 		       (SELECT COALESCE(SUM(credits_left), 0)::bigint FROM cloud_meta.credit_packs WHERE tenant_id = $1 AND revoked_at IS NULL)`,
 		tenantID, from.UTC(), to.UTC()).Scan(&drawn, &left); err != nil {

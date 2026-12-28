@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/kiff/cloud/api/internal/onetx"
 	"github.com/kiff/cloud/api/internal/pgschema"
 )
 
@@ -753,7 +754,7 @@ func (s *PostgresStore) List(ctx context.Context, tenantID string) ([]Mandate, e
 }
 
 func (s *PostgresStore) Used(ctx context.Context, tenantID, mandateID, quantityKey string, since time.Time, excludeProposalID string) (int64, error) {
-	return used(ctx, s.pool, tenantID, mandateID, quantityKey, since, excludeProposalID)
+	return used(ctx, onetx.Of(ctx, s.pool), tenantID, mandateID, quantityKey, since, excludeProposalID)
 }
 
 func used(ctx context.Context, q querier, tenantID, mandateID, quantityKey string, since time.Time, excludeProposalID string) (int64, error) {

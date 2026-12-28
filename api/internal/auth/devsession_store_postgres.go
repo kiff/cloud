@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/kiff/cloud/api/internal/onetx"
 	"github.com/kiff/cloud/api/internal/pgschema"
 )
 
@@ -229,7 +230,7 @@ func (s *PostgresDeveloperSessionStore) InsertVoiceSessionWithin(ctx context.Con
 		return fmt.Errorf("insert voice session: %w", err)
 	}
 	if within != nil {
-		if err := within(ctx, tx); err != nil {
+		if err := within(onetx.With(ctx, s.pool, tx), tx); err != nil {
 			return err
 		}
 	}

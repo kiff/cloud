@@ -188,7 +188,7 @@ func TestHoldsOnTwoServersAreMadeOneAtATime(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			errs <- servers[i%2].WithCreditLock(r.ctx, r.tenant, func(tx pgx.Tx) error {
+			errs <- servers[i%2].WithCreditLock(r.ctx, r.tenant, func(_ context.Context, tx pgx.Tx) error {
 				var open int
 				if err := tx.QueryRow(r.ctx, `SELECT count(*) FROM cloud_meta.browser_holds WHERE tenant_id = $1`, r.tenant).Scan(&open); err != nil {
 					return err
@@ -237,7 +237,7 @@ func TestAHoldWaitingPastItsBoundOnTheLockFailsClosed(t *testing.T) {
 	defer cancel()
 	start := time.Now()
 	ran := false
-	err = r.p.WithCreditLock(ctx, r.tenant, func(pgx.Tx) error { ran = true; return nil })
+	err = r.p.WithCreditLock(ctx, r.tenant, func(context.Context, pgx.Tx) error { ran = true; return nil })
 	if err == nil || ran || time.Since(start) > 15*time.Second {
 		t.Fatalf("waited %s: err %v, ran %v", time.Since(start).Round(time.Second), err, ran)
 	}
