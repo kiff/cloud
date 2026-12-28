@@ -27,6 +27,7 @@ type Buys struct {
 	Purchase
 	Limits    []Limit
 	DeliverTo *mandate.DeliveryAddress
+	Alone     bool // a purchase inside its figures goes by itself
 	// FillsIn is the tool that fills in and clicks on the shop's pages under its purchases' yes, or "" (mandate.Grant.FillsIn).
 	FillsIn string
 }
@@ -185,7 +186,7 @@ func buysOf(m mandate.Mandate, totals int) (Held, bool) {
 	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" || (p.Mode != mandate.PurchaseAskEachTime && p.Mode != mandate.PurchaseAsksAbove) || (p.Mode == mandate.PurchaseAsksAbove) != (p.AloneUpTo > 0) {
 		return Held{}, false
 	}
-	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo, FillsIn: fills}
+	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo, Alone: p.AloneUpTo > 0, FillsIn: fills}
 	past := PastRefused
 	add := func(of, window, currency string, most int64) {
 		if most > 0 {

@@ -2,6 +2,7 @@ package proposals_test
 
 import (
 	"context"
+	"errors"
 	"github.com/kiff/cloud/api/internal/testdb"
 	"net/http"
 	"net/http/httptest"
@@ -745,5 +746,54 @@ func TestPostgresReader_ListCallsOneRowPerCall(t *testing.T) {
 	}
 	if p := list(rig.tenantA.ID, proposals.CallQuery{Trial: "drf_other"}); p.Counts.All != 0 {
 		t.Errorf("another trial = %+v", p.Counts)
+	}
+}
+
+// Invariant: a read of an account's calls or decisions never keeps a connection while it asks its pool for another
+// Category: availability
+// Attack: as many Activity pages at once as the pool has connections: each keeps one and asks for another to read its receipts, so all
+// of them, and every call after them, wait until somebody gives up
+// Refused: each read is whole on a pool of one connection, its receipts and its agents with it
+func TestAReadKeepsNoConnectionWhileItAsksForAnother(t *testing.T) {
+	rig := newListIntegrationRig(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	rig.seedEntityInState(t, rig.tenantA.ID, "order-paid")
+	rig.drivePostAs(t, auth.Identity{Tenant: rig.tenantA.ID, Subject: "calls-a", Roles: []string{"ops_agent"}},
+		`{"id":"c-one","entity_id":"order-paid","entity_type":"Order","action_name":"AUTO_REFUND","actor_id":"a","parameters":{"amount":100,"reason":"x"}}`)
+	cfg, err := pgxpool.ParseConfig(testdb.URL(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.MaxConns = 1
+	one, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer one.Close()
+	reader := proposals.NewPostgresReader(tenant.NewSchemaPool(one), receipt.NewPostgresStore(one))
+	for name, read := range map[string]func(context.Context) (int, error){
+		"the calls": func(ctx context.Context) (int, error) {
+			page, err := reader.ListCalls(ctx, rig.tenantA.ID, proposals.CallQuery{})
+			if err == nil && len(page.Agents) == 0 {
+				err = errors.New("no agent named")
+			}
+			return len(page.Calls), err
+		},
+		"the decisions": func(ctx context.Context) (int, error) {
+			rows, err := reader.ListDecisions(ctx, rig.tenantA.ID, 10)
+			return len(rows), err
+		},
+		"the decisions of a time": func(ctx context.Context) (int, error) {
+			rows, err := reader.ListDecisionsInWindow(ctx, rig.tenantA.ID, proposals.DecisionQuery{})
+			return len(rows), err
+		},
+	} {
+		short, stop := context.WithTimeout(ctx, 3*time.Second)
+		n, err := read(short)
+		stop()
+		if err != nil || n == 0 {
+			t.Errorf("%s: %d rows, %v", name, n, err)
+		}
 	}
 }

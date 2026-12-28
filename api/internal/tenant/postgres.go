@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/kiff/cloud/api/internal/onetx"
 	"github.com/kiff/cloud/api/internal/pgschema"
 )
 
@@ -105,7 +106,7 @@ func (s *PostgresStore) Get(ctx context.Context, id string) (Tenant, error) {
 		FROM ` + MetaSchema + `.tenants
 		WHERE id = $1
 	`
-	row := s.pool.QueryRow(ctx, stmt, id)
+	row := onetx.Of(ctx, s.pool).QueryRow(ctx, stmt, id)
 	return scanTenant(row)
 }
 

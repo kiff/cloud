@@ -159,10 +159,11 @@ func (s *PostgresStore) processWarningWork(ctx context.Context) (bool, error) {
 	var tenant, id string
 	var at time.Time
 	var raw []byte
-	err = tx.QueryRow(ctx, `SELECT w.id,w.tenant_id,w.mandate_id,w.observed_at,w.card FROM cloud_meta.mandate_warning_work w
+	var clock bool
+	err = tx.QueryRow(ctx, `SELECT w.id,w.tenant_id,w.mandate_id,w.observed_at,w.card,w.transaction_key IS NULL FROM cloud_meta.mandate_warning_work w
 	WHERE w.completed_at IS NULL AND w.available_at<=now()
 	AND NOT EXISTS(SELECT 1 FROM cloud_meta.mandate_warning_work old WHERE old.tenant_id=w.tenant_id AND old.mandate_id=w.mandate_id AND old.completed_at IS NULL AND old.id<w.id)
-	ORDER BY w.id LIMIT 1 FOR UPDATE OF w SKIP LOCKED`).Scan(&job, &tenant, &id, &at, &raw)
+	ORDER BY w.id LIMIT 1 FOR UPDATE OF w SKIP LOCKED`).Scan(&job, &tenant, &id, &at, &raw, &clock)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
 	}
@@ -191,7 +192,12 @@ func (s *PostgresStore) processWarningWork(ctx context.Context) (bool, error) {
 	if stale {
 		note = SkippedWarningWork
 	}
-	_, err = tx.Exec(ctx, `UPDATE cloud_meta.mandate_warning_work SET completed_at=now(),last_error=$2 WHERE id=$1`, job, note)
+	if clock {
+		// The clock's own look at a Card says nothing once it's done, and there's one a minute for each Card: it's kept no longer.
+		_, err = tx.Exec(ctx, `DELETE FROM cloud_meta.mandate_warning_work WHERE id=$1`, job)
+	} else {
+		_, err = tx.Exec(ctx, `UPDATE cloud_meta.mandate_warning_work SET completed_at=now(),last_error=$2 WHERE id=$1`, job, note)
+	}
 	if err != nil {
 		return false, err
 	}
@@ -321,14 +327,30 @@ func (s *PostgresStore) evaluateWarningJob(ctx context.Context, tx pgx.Tx, tenan
 	return err
 }
 
+// pruneWarningWorkFor is how long one clean-up of the work goes on; what's left then goes with the next, a minute later.
+const pruneWarningWorkFor = 10 * time.Second
+
+// pruneWarningWork takes out the completed work of calls once it's seven days old, all there is of it, in pieces, so that no piece
+// holds its rows for long. Each row has a copy of its Card, with whatever address is on it, so none stays longer than that however
+// many come in. Failed and pending work is never pruned. It reads mandate_warning_work_completed, so it touches only the rows it
+// removes (in id order it read the whole table, over 30 s).
+func (s *PostgresStore) pruneWarningWork(ctx context.Context, piece int) error {
+	for began := time.Now(); time.Since(began) < pruneWarningWorkFor; {
+		tag, err := s.pool.Exec(ctx, `DELETE FROM cloud_meta.mandate_warning_work WHERE id IN (SELECT id FROM cloud_meta.mandate_warning_work WHERE completed_at<now()-interval '7 days' ORDER BY completed_at LIMIT $1)`, piece)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() < int64(piece) {
+			return nil
+		}
+	}
+	return nil
+}
+
 // ScheduleWarningObservations revisits committed Cards once a minute for aging,
 // room expiry and recovery. Pending work is never overwritten by a newer read.
 func (s *PostgresStore) ScheduleWarningObservations(ctx context.Context) error {
-	// Work snapshots are operational data, not the warning evidence. Retain
-	// completed snapshots seven days; failed/pending work is never pruned.
-	// The prune reads mandate_warning_work_completed, so it touches only the
-	// rows it removes (in id order it read the whole table, over 30 s).
-	if _, err := s.pool.Exec(ctx, `DELETE FROM cloud_meta.mandate_warning_work WHERE id IN (SELECT id FROM cloud_meta.mandate_warning_work WHERE completed_at<now()-interval '7 days' ORDER BY completed_at LIMIT 1000)`); err != nil {
+	if err := s.pruneWarningWork(ctx, 1000); err != nil {
 		return err
 	}
 	_, err := s.pool.Exec(ctx, `INSERT INTO cloud_meta.mandate_warning_work(tenant_id,mandate_id,observed_at,card)

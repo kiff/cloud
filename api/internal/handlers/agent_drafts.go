@@ -135,6 +135,9 @@ type agentDraftBody struct {
 	// Rules are what the owner agreed, one for each tool, in place of Cards:
 	// KIFF writes the Cards from them (draft_rules.go).
 	Rules []cardrules.Rule `json:"rules,omitempty"`
+	// Change is what the owner asked to change of the rules in force, in place of Rules: KIFF keeps every other rule from its own
+	// copy (draft_change.go).
+	Change *cardrules.Change `json:"change,omitempty"`
 	// Actions are which of the account's tools each rule is for, beside the
 	// rules since nobody agreed to those names.
 	Actions []cardrules.Action `json:"actions,omitempty"`
@@ -578,9 +581,9 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	var retire retiring
-	if body.Rules != nil {
+	if body.Rules != nil || body.Change != nil {
 		var refusal *rulesRefusal
-		if r, body.Cards, retire.ids, refusal = h.cardsFromRules(r, tenantID, agentID, body); refusal != nil {
+		if r, body.Cards, retire.ids, refusal = h.cardsFromRules(r, tenantID, agentID, body, true); refusal != nil {
 			writeJSON(w, refusal.status, refusal.body)
 			return
 		}
@@ -653,14 +656,14 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var retire retiring
-	if body.Rules != nil {
+	if body.Rules != nil || body.Change != nil {
 		agentID, err := agents.NormalizeID(body.AgentID)
 		if err != nil {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "agent_id: " + err.Error()})
 			return
 		}
 		var refusal *rulesRefusal
-		if r, body.Cards, retire.ids, refusal = h.cardsFromRules(r, tenantID, agentID, body); refusal != nil {
+		if r, body.Cards, retire.ids, refusal = h.cardsFromRules(r, tenantID, agentID, body, false); refusal != nil {
 			writeJSON(w, refusal.status, refusal.body)
 			return
 		}
@@ -758,9 +761,15 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
 	}
-	for _, k := range []string{"job", "no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "suggested", "missing", "left_out", "asks_anyway", "on_no_card", "holds", "hands_to"} {
+	for _, k := range []string{"job", "no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "stays", "suggested", "missing", "left_out", "asks_anyway", "on_no_card", "holds", "not_connected", "hands_to"} {
 		if x, ok := full[k]; ok {
 			v[k] = x
+		}
+	}
+	if ruled.from != "" {
+		v["from"] = ruled.from
+		if x, ok := full["widens"]; ok {
+			v["widens"] = x
 		}
 	}
 	return v, 0, ""
@@ -1075,6 +1084,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	}
 	if d.RulesDigest != "" {
 		v["rules"], v["rules_digest"], v["actions"] = d.Rules, d.RulesDigest, d.RuleActions
+		if stays := staysOf(d); stays != nil {
+			v["stays"] = stays
+		}
 		if d.Unmarked() {
 			v["missing"] = missingOf(d)
 		} else {
@@ -1085,6 +1097,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			if held := h.heldByRules(r, tenantID, d.AgentID, drafted); held != nil {
 				markHeld(held, marksOf(d))
 				v["holds"] = held
+				if gone := h.notConnected(r, tenantID, held); len(gone) > 0 {
+					v["not_connected"] = gone // each stays as it was signed, and whoever draws the card says which
+				}
 				if left := rulesFrom(r).leftOut; len(left) > 0 {
 					v["left_out"] = left
 				}
@@ -1111,6 +1126,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		// fingerprint, with each way it widens in words.
 		switch {
 		case !waits:
+			if rulesFrom(r).from != "" && len(ws) > 0 {
+				v["widens"] = ws // whoever asks for a change says it with the lines of its card, before there's one
+			}
 		case err != nil || len(drafted) != len(cards):
 			v["confirm_key"] = "critical" // unread: never offered as a tap
 		case len(ws) > 0:

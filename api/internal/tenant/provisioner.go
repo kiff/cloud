@@ -3,6 +3,7 @@ package tenant
 import (
 	"context"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -80,10 +81,11 @@ func (p *Provisioner) Provision(ctx context.Context, tenantID string) error {
 	if err != nil {
 		return fmt.Errorf("acquire conn for schema apply: %w", err)
 	}
-	defer func() {
+	giveBack := sync.OnceFunc(func() {
 		_, _ = conn.Exec(context.Background(), "RESET search_path")
 		conn.Release()
-	}()
+	})
+	defer giveBack()
 	tx, err := conn.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin schema-apply tx: %w", err)
@@ -119,6 +121,7 @@ func (p *Provisioner) Provision(ctx context.Context, tenantID string) error {
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("commit schema apply: %w", err)
 	}
+	giveBack() // the store asks the same pool: as many sign-ups at once as it has connections would wait for each other
 
 	// Step 3: stamp the tenant row.
 	now := time.Now().UTC()

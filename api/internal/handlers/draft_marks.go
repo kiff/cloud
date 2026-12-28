@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"encoding/json"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"net/http"
@@ -100,6 +101,26 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 	return ""
 }
 
+// staysMarked is why marks can't be said of a change's draft, or "": what its owner signed before is theirs, whoever had the idea
+// then, and nobody says anew whose it was. A mark with their words is taken there too: it says what they typed, and they may well
+// name an old figure beside the new one.
+func staysMarked(marks []ruleMark, actions []cardrules.Action) string {
+	for _, m := range marks {
+		if m.Words != "" {
+			continue
+		}
+		for _, a := range actions {
+			if a.Stays == nil || !a.Stays.Kept || a.Tool != m.Tool || m.On != "" && a.On != m.On {
+				continue
+			}
+			if m.Limit == nil && a.Stays.EachCall || m.Limit != nil && slices.Contains(a.Stays.Limits, *m.Limit) {
+				return "what's marked on " + strconv.Quote(m.Tool) + " stays as its owner signed it, so whose idea it was isn't said again: mark what the change puts, and nothing else"
+			}
+		}
+	}
+	return ""
+}
+
 // errOpenedByAnother: a look at somebody else's record that the assistant would open.
 const errOpenedByAnother = "opened_by_its_owner"
 
@@ -171,12 +192,12 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 	}
 	var rules []cardrules.Rule
 	_ = json.Unmarshal(d.Rules, &rules)
-	if why := marksRefusal(*body.Suggested, rules); why != "" {
+	var ruled []cardrules.Action
+	_ = json.Unmarshal(d.RuleActions, &ruled)
+	if why := cmp.Or(marksRefusal(*body.Suggested, rules), staysMarked(*body.Suggested, ruled)); why != "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": why})
 		return
 	}
-	var ruled []cardrules.Action
-	_ = json.Unmarshal(d.RuleActions, &ruled)
 	classes, read := h.toolClassesRead(r, tenantID)
 	if !read {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "tools_unread", "message": "KIFF couldn't read what these tools do; try again"})

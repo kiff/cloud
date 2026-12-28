@@ -77,6 +77,8 @@ const (
 	GatewayReachesByParam      = contract.ParamReachesBy
 	// GatewaySaidOfParam is there where the owner's own word may decide the call: the digest of the tool it has to be of.
 	GatewaySaidOfParam = contract.ParamSaidOf
+	// GatewayReachesOnlyParam is who a mail goes to where its connection fixes it (mandate.Request.ReachesOnly).
+	GatewayReachesOnlyParam = contract.ParamReachesOnly
 	// GatewayOwnListParam marks a call on the calling taf's own list, which
 	// needs no Card (ownListCall).
 	GatewayOwnListParam = contract.ParamOwnList
@@ -130,9 +132,11 @@ type callClass struct {
 	recipientChecked bool
 	recipientWroteAt time.Time
 	reachesUnbound   bool
+	reachesBy        string
 	// saidOf: the digest the owner's word has to be of (GatewaySaidOfParam), or "".
-	saidOf    string
-	reachesBy string
+	saidOf string
+	// reachesOnly: the addresses the call reaches alone (GatewayReachesOnlyParam), or none.
+	reachesOnly []string
 	// amountUnit is the currency the call's amount is in
 	// (GatewayAmountCurrencyParam), or "".
 	amountUnit string
@@ -171,6 +175,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	reaches, okReaches := prop.Parameters[GatewayReachesUnboundParam]
 	reachesBy, okBy2 := prop.Parameters[GatewayReachesByParam]
 	saidOf, okSaid := prop.Parameters[GatewaySaidOfParam]
+	reachesOnly, okOnly := prop.Parameters[GatewayReachesOnlyParam]
 	ownList, okOwn := prop.Parameters[GatewayOwnListParam]
 	toBuy, okBuy := prop.Parameters[GatewayToBuyParam]
 	formTo, okTo := prop.Parameters[GatewayFormToParam]
@@ -178,13 +183,13 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	figureArg, okFigure := prop.Parameters[GatewayFigureArgParam]
 	figureCurrency, okFigureIn := prop.Parameters[GatewayFigureCurrencyParam]
 	figurePlaces, okPlaces := prop.Parameters[GatewayFigurePlacesParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okSaid && !okOwn && !okUnit && !okBuy && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces {
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOnly && !okSaid && !okOwn && !okUnit && !okBuy && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayToBuyParam &&
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayReachesOnlyParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayToBuyParam &&
 			k != GatewaySaidOfParam && k != GatewayFormToParam && k != GatewayFormFromParam && k != GatewayFigureArgParam && k != GatewayFigureCurrencyParam && k != GatewayFigurePlacesParam {
 			params[k] = p
 		}
@@ -205,6 +210,9 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.reachesUnbound, _ = reaches.(bool)
 	out.reachesBy, _ = reachesBy.(string)
 	out.saidOf, _ = saidOf.(string)
+	if only, ok := textsOf(reachesOnly); ok && contract.ReachesFault(only) == "" {
+		out.reachesOnly = only
+	}
 	out.amountUnit, _ = amountUnit.(string)
 	out.ownList, _ = ownList.(bool)
 	out.texts, out.toBuy = textsOf(toBuy)

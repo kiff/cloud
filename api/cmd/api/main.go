@@ -522,6 +522,7 @@ func run() error {
 		return err
 	}
 	defer closeLockPool()
+	turns := turnPool{locks: lockPool}
 
 	apiKeyStore, walletNonceStore, walletStore, err := buildStores(ctx, pool)
 	if err != nil {
@@ -739,13 +740,13 @@ func run() error {
 	if len(gatewayKeys) == 0 {
 		logger.Warn("gateway calls refused", slog.String("reason", envGatewayVerifyKeys+" unset"))
 	}
-	if err := startPrune(ctx, pool, logger); err != nil {
+	if err := startPrune(ctx, pool, turns, logger); err != nil {
 		return err
 	}
 	kicks := newDeletionKicks()
-	startSweepExpired(ctx, pool, deletionReceivers(permitIssuer, logger), kicks, logger)
-	resumes := startTellResumes(ctx, pool, haltStore, permitIssuer, logger)
-	tellApproved := startTellApproved(ctx, pool, agentDrafts, permitIssuer, logger)
+	startSweepExpired(ctx, pool, turns, deletionReceivers(permitIssuer, logger), kicks, logger)
+	resumes := startTellResumes(ctx, turns, haltStore, permitIssuer, logger)
+	tellApproved := startTellApproved(ctx, turns, agentDrafts, permitIssuer, logger)
 
 	// Agent records. Same pattern: Postgres when there is a
 	// pool, in memory otherwise.
@@ -926,18 +927,18 @@ func run() error {
 	// A session a device signed in that has ended, however it ended, is
 	// told to the account's app backend, so its phone stops getting alerts.
 	if ends, ok := devSessionStore.(auth.SessionEnds); ok && alertDispatcher != nil {
-		run := func(f func()) { f() }
+		run := func(f func(context.Context)) { f(ctx) }
 		if pool != nil {
-			run = func(f func()) { onceAcross(ctx, pool, "kiff.session-ends", logger, f) }
+			run = func(f func(context.Context)) { onceAcross(ctx, turns, "kiff.session-ends", logger, f) }
 		}
 		go handlers.SweepSessionEnds(ctx, ends, alertDispatcher, time.Minute, run, logger)
 	}
 	// Somebody who came into an account that already had somebody is told to
 	// its app backend, which stops using what one person wrote for themselves.
 	if joins, ok := memberStore.(membership.Joins); ok && alertDispatcher != nil {
-		run := func(f func()) { f() }
+		run := func(f func(context.Context)) { f(ctx) }
 		if pool != nil {
-			run = func(f func()) { onceAcross(ctx, pool, "kiff.member-joins", logger, f) }
+			run = func(f func(context.Context)) { onceAcross(ctx, turns, "kiff.member-joins", logger, f) }
 		}
 		go handlers.SweepMemberJoins(ctx, joins, alertDispatcher, time.Minute, run, logger)
 	}
@@ -3017,6 +3018,10 @@ func buildTenantRuntime(ctx context.Context, pool *pgxpool.Pool, databaseURL str
 	return cloudruntime.New(resolver), store, source, registry, closer, nil
 }
 
+// storeConns is how many connections the stores' pool has: every signed call is answered on them. Unsaid, pgx takes 4 on a small
+// server. The database's own sum is at runtime.AccountConns.
+const storeConns = 12
+
 // openPool dials Postgres if a URL is provided, applies the cloud's
 // schemas, and returns the pool plus a close function. When no URL
 // is set, returns (nil, no-op closer, nil) — callers fall back to
@@ -3030,7 +3035,12 @@ func openPool(ctx context.Context, url string, logger *slog.Logger) (*pgxpool.Po
 	}
 	dialCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	pool, err := pgxpool.New(dialCtx, url)
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		return nil, nil, fmt.Errorf("parse postgres config: %w", err)
+	}
+	cfg.MaxConns = storeConns
+	pool, err := pgxpool.NewWithConfig(dialCtx, cfg)
 	if err != nil {
 		return nil, nil, fmt.Errorf("connect postgres: %w", err)
 	}
@@ -3165,7 +3175,8 @@ func openPool(ctx context.Context, url string, logger *slog.Logger) (*pgxpool.Po
 // pg_advisory_unlock, so the pool is small; MaxConns bounds how
 // many distinct keys can hold or block on a lock at once (excess
 // callers queue in Go for a lock-pool connection rather than
-// deadlocking). Returns (nil, no-op, nil) when no database URL is
+// deadlocking). The background jobs take their turns on it too
+// (turnPool). Returns (nil, no-op, nil) when no database URL is
 // set so the binary's in-memory mode skips the lock entirely.
 func openLockPool(ctx context.Context, url string) (*pgxpool.Pool, func(), error) {
 	if url == "" {
@@ -4122,11 +4133,11 @@ const sweepEvery = 24 * time.Hour
 // their exp (auth.PairingKeptAfterExpiry), and logs the devices dry run
 // (auth.DeviceCleanupDryRun): counts of unused and likely superseded devices,
 // ending none.
-func startSweepExpired(ctx context.Context, pool *pgxpool.Pool, receivers []tenant.DeletionReceiver, kicks deletionKicks, logger *slog.Logger) {
+func startSweepExpired(ctx context.Context, pool *pgxpool.Pool, turns turnPool, receivers []tenant.DeletionReceiver, kicks deletionKicks, logger *slog.Logger) {
 	if pool == nil {
 		return
 	}
-	startDeletionSteps(ctx, pool, receivers, kicks, logger)
+	startDeletionSteps(ctx, pool, turns, receivers, kicks, logger)
 	store := tenant.NewPostgresStore(pool)
 	prov := tenant.NewProvisioner(pool, store)
 	devices := auth.NewPostgresDeviceStore(pool)
@@ -4144,12 +4155,12 @@ func startSweepExpired(ctx context.Context, pool *pgxpool.Pool, receivers []tena
 			case <-time.After(wait):
 			}
 			wait = sweepEvery
-			onceAcross(ctx, pool, "kiff.sweep-expired", logger, func() {
+			onceAcross(ctx, turns, "kiff.sweep-expired", logger, func(ctx context.Context) {
 				sweepExpiredOnce(ctx, store, prov, receivers, time.Now().UTC(), logger)
 			})
 			// Unclaimed pairings, and pairing refusals, a day past their exp, on every account: nothing reads
 			// them then. A claimed one stays (auth.PairingKeptAfterExpiry).
-			onceAcross(ctx, pool, "kiff.pairings-expired", logger, func() {
+			onceAcross(ctx, turns, "kiff.pairings-expired", logger, func(ctx context.Context) {
 				n, err := pairings.DeleteExpired(ctx, time.Now().UTC().Add(-auth.PairingKeptAfterExpiry))
 				if err != nil {
 					logger.Error("pairings: deleting expired unclaimed failed", slog.String("err", err.Error()))
@@ -4158,7 +4169,7 @@ func startSweepExpired(ctx context.Context, pool *pgxpool.Pool, receivers []tena
 				logger.Info("pairings: deleted expired unclaimed", slog.Int64("count", n))
 			})
 			// Integration proof runs and overrides past their 60 days.
-			onceAcross(ctx, pool, "kiff.proofs-expired", logger, func() {
+			onceAcross(ctx, turns, "kiff.proofs-expired", logger, func(ctx context.Context) {
 				n, err := proofs.NewPostgresStore(pool).Sweep(ctx, time.Now().UTC().Add(-proofs.Retention))
 				if err != nil {
 					logger.Error("proofs: sweeping expired runs failed", slog.String("err", err.Error()))
@@ -4167,7 +4178,7 @@ func startSweepExpired(ctx context.Context, pool *pgxpool.Pool, receivers []tena
 				logger.Info("proofs: swept expired runs and overrides", slog.Int("count", n))
 			})
 			// Counts only: which devices a cleanup would end. Ending is off.
-			onceAcross(ctx, pool, "kiff.devices-dry-run", logger, func() {
+			onceAcross(ctx, turns, "kiff.devices-dry-run", logger, func(ctx context.Context) {
 				if _, err := auth.DeviceCleanupDryRun(ctx, devices, time.Now().UTC(), auth.DeviceUnusedAfter, logger); err != nil {
 					logger.Error("devices dry run: failed", slog.String("err", err.Error()))
 				}
@@ -4470,20 +4481,44 @@ func splitList(s string) []string {
 // lock named name, held for the run: with more than one host, a job that
 // scrubs or prunes runs once, not once per host. Another host holding it, or
 // the lock unreadable, skips this run; the job's next run tries again.
-func onceAcross(ctx context.Context, pool *pgxpool.Pool, name string, logger *slog.Logger, fn func()) {
-	tryOnceAcross(ctx, pool, name, logger, fn)
+func onceAcross(ctx context.Context, turns turnPool, name string, logger *slog.Logger, fn func(context.Context)) {
+	tryOnceAcross(ctx, turns, name, logger, fn)
+}
+
+// turnPool is where a job's turn takes its connection from: the pool that runs advisory locks alone (openLockPool), and never the
+// one its work asks. A turn keeps its connection while its job works, so on one pool as many jobs as it has connections would wait
+// for each other for good, and every call with them. It's a type of its own so that the stores' pool isn't passed here.
+type turnPool struct {
+	locks *pgxpool.Pool
+	wait  time.Duration // how long a job waits for its turn's connection; 0: turnWait
+}
+
+// turnWait is how long a job waits for a connection to take its turn on; without one its next run tries again. turnWork is how long
+// its work may take: the longest, erasing what's due, takes minutes. Neither goes on for good, whatever it waits for.
+const (
+	turnWait = 30 * time.Second
+	turnWork = time.Hour
+)
+
+func (t turnPool) waits() time.Duration {
+	if t.wait > 0 {
+		return t.wait
+	}
+	return turnWait
 }
 
 // tryOnceAcross is onceAcross, saying whether fn ran.
-func tryOnceAcross(ctx context.Context, pool *pgxpool.Pool, name string, logger *slog.Logger, fn func()) (ran bool) {
-	conn, err := pool.Acquire(ctx)
+func tryOnceAcross(ctx context.Context, turns turnPool, name string, logger *slog.Logger, fn func(context.Context)) (ran bool) {
+	wait, stop := context.WithTimeout(ctx, turns.waits())
+	defer stop()
+	conn, err := turns.locks.Acquire(wait)
 	if err != nil {
 		logger.Warn("background job: no database connection", slog.String("job", name), slog.String("err", err.Error()))
 		return false
 	}
 	defer conn.Release()
 	var got bool
-	if err := conn.QueryRow(ctx, `SELECT pg_try_advisory_lock(hashtextextended($1, 0))`, name).Scan(&got); err != nil {
+	if err := conn.QueryRow(wait, `SELECT pg_try_advisory_lock(hashtextextended($1, 0))`, name).Scan(&got); err != nil {
 		logger.Warn("background job: lock unreadable", slog.String("job", name), slog.String("err", err.Error()))
 		return
 	}
@@ -4498,7 +4533,9 @@ func tryOnceAcross(ctx context.Context, pool *pgxpool.Pool, name string, logger 
 			_ = conn.Conn().Close(context.Background())
 		}
 	}()
-	fn()
+	work, end := context.WithTimeout(ctx, turnWork)
+	defer end()
+	fn(work)
 	return true
 }
 
@@ -4574,7 +4611,7 @@ const deletionKickWait = 30 * time.Second
 // account each deletionStepsEvery as the retry, on one API at a time. Each
 // step sent is logged with its account and receiver; a failed one is sent
 // again at the next reconcile.
-func startDeletionSteps(ctx context.Context, pool *pgxpool.Pool, receivers []tenant.DeletionReceiver, kicks deletionKicks, logger *slog.Logger) {
+func startDeletionSteps(ctx context.Context, pool *pgxpool.Pool, turns turnPool, receivers []tenant.DeletionReceiver, kicks deletionKicks, logger *slog.Logger) {
 	if len(receivers) == 0 {
 		go func() { // nothing to send: drain, so a kick never waits
 			for {
@@ -4600,7 +4637,7 @@ func startDeletionSteps(ctx context.Context, pool *pgxpool.Pool, receivers []ten
 		t := time.NewTicker(deletionStepsEvery)
 		defer t.Stop()
 		all := func() {
-			onceAcross(ctx, pool, "kiff.deletion-steps", logger, func() {
+			onceAcross(ctx, turns, "kiff.deletion-steps", logger, func(ctx context.Context) {
 				if _, err := tenant.ReconcileDeletionSteps(ctx, store, receivers, time.Now().UTC(), note); err != nil {
 					logger.Error("deletion steps: failed", slog.String("err", err.Error()))
 				}
@@ -4617,7 +4654,7 @@ func startDeletionSteps(ctx context.Context, pool *pgxpool.Pool, receivers []ten
 				// Under the same lock as the reconcile, waiting briefly for another host's to end.
 				ran := false
 				for deadline := time.Now().Add(deletionKickWait); !ran && time.Now().Before(deadline) && ctx.Err() == nil; {
-					ran = tryOnceAcross(ctx, pool, "kiff.deletion-steps", logger, func() {
+					ran = tryOnceAcross(ctx, turns, "kiff.deletion-steps", logger, func(ctx context.Context) {
 						if _, err := tenant.ReconcileDeletionStepsFor(ctx, store, receivers, id, time.Now().UTC(), note); err != nil {
 							logger.Error("deletion steps: failed", slog.String("tenant", id), slog.String("err", err.Error()))
 						}
@@ -4640,9 +4677,9 @@ const tellEvery = time.Minute
 // startTell sends tafs cloud each word it's owed: when the function it returns is called, right after one is stored, and every
 // tellEvery, on one API at a time. With no address in env, or no permit key to sign with, nobody is told, and it returns nil. pass
 // sends what's owed to url, as words says it ("resumes"), and note hears how each went.
-func startTell(ctx context.Context, pool *pgxpool.Pool, env, words string, issuer *permit.Issuer, logger *slog.Logger, pass func(url string, note func(err error, attrs ...any)) error) func() {
+func startTell(ctx context.Context, turns turnPool, env, words string, issuer *permit.Issuer, logger *slog.Logger, pass func(ctx context.Context, url string, note func(err error, attrs ...any)) error) func() {
 	url := strings.TrimSpace(os.Getenv(env))
-	if url == "" || pool == nil {
+	if url == "" || turns.locks == nil {
 		return nil
 	}
 	if issuer == nil {
@@ -4654,8 +4691,8 @@ func startTell(ctx context.Context, pool *pgxpool.Pool, env, words string, issue
 		t := time.NewTicker(tellEvery)
 		defer t.Stop()
 		for {
-			onceAcross(ctx, pool, "kiff."+words, logger, func() {
-				if err := pass(url, func(err error, attrs ...any) {
+			onceAcross(ctx, turns, "kiff."+words, logger, func(ctx context.Context) {
+				if err := pass(ctx, url, func(err error, attrs ...any) {
 					if err != nil {
 						logger.Error(words+": tafs cloud didn't take one; it's sent again", append(attrs, slog.String("err", err.Error()))...)
 						return
@@ -4682,8 +4719,8 @@ func startTell(ctx context.Context, pool *pgxpool.Pool, env, words string, issue
 }
 
 // startTellResumes tells of each halt a person lifted (halts.TellOwed).
-func startTellResumes(ctx context.Context, pool *pgxpool.Pool, store halts.Store, issuer *permit.Issuer, logger *slog.Logger) func() {
-	return startTell(ctx, pool, envResumeTafsURL, "resumes", issuer, logger, func(url string, note func(error, ...any)) error {
+func startTellResumes(ctx context.Context, turns turnPool, store halts.Store, issuer *permit.Issuer, logger *slog.Logger) func() {
+	return startTell(ctx, turns, envResumeTafsURL, "resumes", issuer, logger, func(ctx context.Context, url string, note func(error, ...any)) error {
 		_, err := halts.TellOwed(ctx, store, halts.TafsCloud{URL: url, Key: &issuer.Key, Iss: issuer.Iss}, time.Now().UTC(), func(h halts.Halt, err error) {
 			note(err, slog.String("tenant", h.TenantID), slog.String("agent", h.AgentID))
 		})
@@ -4692,8 +4729,8 @@ func startTellResumes(ctx context.Context, pool *pgxpool.Pool, store halts.Store
 }
 
 // startTellApproved tells of each draft that a yes put in force (agentdrafts.TellApproved).
-func startTellApproved(ctx context.Context, pool *pgxpool.Pool, store agentdrafts.Store, issuer *permit.Issuer, logger *slog.Logger) func() {
-	return startTell(ctx, pool, envYesTafsURL, "approvals", issuer, logger, func(url string, note func(error, ...any)) error {
+func startTellApproved(ctx context.Context, turns turnPool, store agentdrafts.Store, issuer *permit.Issuer, logger *slog.Logger) func() {
+	return startTell(ctx, turns, envYesTafsURL, "approvals", issuer, logger, func(ctx context.Context, url string, note func(error, ...any)) error {
 		_, err := agentdrafts.TellApproved(ctx, store, agentdrafts.TafsCloud{URL: url, Key: &issuer.Key, Iss: issuer.Iss}, time.Now().UTC(), func(d agentdrafts.D, err error) {
 			note(err, slog.String("tenant", d.TenantID), slog.String("agent", d.AgentID), slog.String("draft", d.ID))
 		})
@@ -4704,7 +4741,7 @@ func startTellApproved(ctx context.Context, pool *pgxpool.Pool, store agentdraft
 // startPrune prunes the accounts in envPruneTenants every hour, the first
 // time a minute after start. A malformed age stops the start; an account
 // that can't be pruned is logged and tried again next hour.
-func startPrune(ctx context.Context, pool *pgxpool.Pool, logger *slog.Logger) error {
+func startPrune(ctx context.Context, pool *pgxpool.Pool, turns turnPool, logger *slog.Logger) error {
 	ids := splitCSV(os.Getenv(envPruneTenants))
 	if len(ids) == 0 {
 		return nil
@@ -4732,7 +4769,7 @@ func startPrune(ctx context.Context, pool *pgxpool.Pool, logger *slog.Logger) er
 			case <-time.After(wait):
 			}
 			wait = time.Hour
-			onceAcross(ctx, pool, "kiff.prune", logger, func() {
+			onceAcross(ctx, turns, "kiff.prune", logger, func(ctx context.Context) {
 				for _, id := range ids {
 					got, err := prov.Prune(ctx, id, age, time.Now(), false)
 					if err != nil {
