@@ -256,7 +256,7 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 	case !noTools && len(raw) == 0 && len(retire.ids) == 0, len(raw) > maxDraftCards:
 		return draftPlan{}, http.StatusBadRequest, "a draft has between 1 and 20 Cards, or none with no_tools"
 	}
-	existing, err := h.store.List(r.Context(), tenantID)
+	existing, err := h.accountCards(r.Context(), tenantID)
 	if err != nil {
 		return draftPlan{}, http.StatusInternalServerError, "list Cards failed"
 	}
@@ -581,6 +581,7 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	var retire retiring
+	r = withAccountRead(r)
 	if body.Rules != nil || body.Change != nil {
 		var refusal *rulesRefusal
 		if r, body.Cards, retire.ids, refusal = h.cardsFromRules(r, tenantID, agentID, body, true); refusal != nil {
@@ -627,6 +628,7 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 // first start words Cards over tools the same signature connects
 // (draft_preview_contract.go).
 func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
+	r = withAccountRead(r)
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
 		return
@@ -781,7 +783,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 // it where they see its terms, with the phone's signature. retireRest
 // retires the agent's Cards raw doesn't name (draftCards).
 func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id auth.Identity, tenantID, agentID, label string, raw []json.RawMessage, noTools, confirm bool, retire retiring) {
-	r = withRewriteMark(r)
+	r = withRewriteMark(withAccountRead(r))
 	d, secret, status, msg := h.newDraft(r, id, tenantID, agentID, label, raw, noTools, retire, "")
 	if status != 0 {
 		if msg == errConnectsNewTaf {
@@ -801,6 +803,8 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 		writeJSON(w, status, out)
 		return
 	}
+	drafted := r
+	r = withoutAccountRead(r)
 	// Submitted by one who may confirm, a draft is confirmed at once, unless
 	// it widens a Card in force and the approval key didn't sign the submit:
 	// then it waits, as a draft does, for the owner to confirm it with the
@@ -833,6 +837,11 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 			writeJSON(w, status, draftError(msg))
 			return
 		}
+	}
+	if confirm {
+		r = withAccountRead(r) // what's in force changed
+	} else {
+		r = drafted
 	}
 	v := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
 	// Shown once, to whoever submitted it; never to a view-only session, which approves nothing and so never holds

@@ -18,7 +18,18 @@ const nowhere = "postgres://nobody@127.0.0.1:1/none?sslmode=disable"
 // Refused: once it closes nobody waits for a place any more, so the pool closes, and so does it
 func TestTheResolverClosesWhileAConnectionIsWaitedFor(t *testing.T) {
 	r := &CloudResolver{pools: map[string]*accountPool{}}
-	r.limit = newConnLimit(1, time.Minute, r.closeIdle)
+	r.limit = newConnLimit(1, time.Minute, func() bool {
+		// It asks for r.mu only once Close has begun, so that the two meet at every run: Close holds r.mu, or has let its pools go.
+		for r.mu.TryLock() {
+			begun := len(r.pools) == 0
+			r.mu.Unlock()
+			if begun {
+				break
+			}
+			time.Sleep(time.Millisecond)
+		}
+		return r.closeIdle()
+	})
 	r.limit.taken <- struct{}{} // the one there is stays at work
 	cfg, err := pgxpool.ParseConfig(nowhere)
 	if err != nil {

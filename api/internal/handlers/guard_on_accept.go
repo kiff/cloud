@@ -159,11 +159,11 @@ const ceilingNotKIFFs = "these Cards' safety ceiling isn't the one KIFF's rules 
 // rest of the draft's checks read them; the issue that follows locks only
 // the Cards it writes, revises and retires.
 func (h *MandatesHandler) guardsForDraft(r *http.Request, tenantID string, raw []json.RawMessage, cards []mandate.Mandate, signed bool) ([]json.RawMessage, guardChange, int, string) {
-	existing, err := h.store.List(r.Context(), tenantID)
+	existing, err := h.accountCards(r.Context(), tenantID)
 	if err != nil {
 		return nil, guardChange{}, http.StatusServiceUnavailable, "the account's Cards could not be read; try again"
 	}
-	inForce := slices.DeleteFunc(existing, func(m mandate.Mandate) bool { return !m.Active(h.now()) })
+	inForce := inForceOf(existing, h.now())
 	guarded, ch := guardsApplied(raw, cards, inForce, h.storedClassOf(r, tenantID), h.now())
 	if ch.reshaped && signed {
 		return nil, guardChange{}, http.StatusConflict, ceilingNotKIFFs
@@ -250,15 +250,20 @@ func guardMismatch(c mandate.Mandate, inForce []mandate.Mandate, classOf func(st
 // guardRefusal is guardMismatch for a Card issued directly, against the
 // account's Cards in force and its tools' stored classes.
 func (h *MandatesHandler) guardRefusal(r *http.Request, tenantID string, m mandate.Mandate) (int, string) {
-	existing, err := h.store.List(r.Context(), tenantID)
+	existing, err := h.accountCards(r.Context(), tenantID)
 	if err != nil {
 		return http.StatusServiceUnavailable, "the account's Cards could not be read; try again"
 	}
-	inForce := slices.DeleteFunc(existing, func(o mandate.Mandate) bool { return !o.Active(h.now()) })
+	inForce := inForceOf(existing, h.now())
 	if why := guardMismatch(m, inForce, h.storedClassOf(r, tenantID), h.now()); why != "" {
 		return http.StatusUnprocessableEntity, why
 	}
 	return 0, ""
+}
+
+// inForceOf is a copy of cards with those in force at now alone.
+func inForceOf(cards []mandate.Mandate, now time.Time) []mandate.Mandate {
+	return slices.DeleteFunc(slices.Clone(cards), func(m mandate.Mandate) bool { return !m.Active(now) })
 }
 
 // storedClassOf is the class KIFF decides an action's calls in, from the
@@ -318,11 +323,11 @@ func (h *MandatesHandler) unmarkedCeilingRefusal(r *http.Request, tenantID strin
 	if !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return slices.ContainsFunc(c.Aggregates, unmarkedCeiling) }) {
 		return 0, ""
 	}
-	existing, err := h.store.List(r.Context(), tenantID)
+	existing, err := h.accountCards(r.Context(), tenantID)
 	if err != nil {
 		return http.StatusServiceUnavailable, "the account's Cards could not be read; try again"
 	}
-	inForce := slices.DeleteFunc(existing, func(o mandate.Mandate) bool { return !o.Active(h.now()) })
+	inForce := inForceOf(existing, h.now())
 	if why := unmarkedCeilingWhy(cards, inForce); why != "" {
 		return http.StatusUnprocessableEntity, why
 	}
