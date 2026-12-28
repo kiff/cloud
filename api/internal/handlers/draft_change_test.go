@@ -368,3 +368,48 @@ func TestWhatStaysIsSaidOfRulesSentWhole(t *testing.T) {
 		t.Errorf("an agent with nothing in force: %d, stays %s", code, mustJSON(t, out["stays"]))
 	}
 }
+
+// Invariant: what stays is KIFF's own word, from the Cards in force, and never its caller's
+// Category: the yes
+// Attack: whoever drafts says inside its actions that every rule stays, or that KIFF kept it, so that a figure of the assistant's
+// reads as one its owner signed: on an agent with Cards, on one with none, and on a change that says what changes
+// Refused: the preview and the draft say what KIFF read, and nothing where nothing is in force
+func TestWhatStaysIsNeverTheCallersWord(t *testing.T) {
+	r := newChangeRig(t)
+	said := func(n int) (out []any) {
+		for _, a := range r.actions()[:n] {
+			one := map[string]any{"stays": map[string]any{"each_call": true, "limits": []int{0, 1}, "kept": true}}
+			maps.Copy(one, a.(map[string]any))
+			out = append(out, one)
+		}
+		return out
+	}
+	rules := []any{map[string]any{"tool": "post_message", "each_call": "runs"},
+		map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{euros(99900, "refused"), euros(9900, "asks")}}, map[string]any{"tool": "read_charge", "each_call": "runs"}}
+	inForce := map[string]any{"agent_id": "rae", "label": "Rae", "actions": said(3), "rules": rules}
+	first := map[string]any{"agent_id": "kai", "label": "Kai", "actions": said(3), "rules": rules}
+	_, shown := r.ask("/v1/me/agent-drafts/preview", asChange(t, hundred))
+	change := asChange(t, hundred)
+	change["from"] = shown["from"]
+	for name, c := range map[string]struct {
+		body map[string]any
+		want string // "null": nothing is said of what stays
+	}{
+		"rules sent whole, with Cards in force": {inForce, `[{"each_call":false,"limits":[]},{"each_call":true,"limits":[]},{"each_call":true,"limits":[]}]`},
+		"a first draft":                         {first, "null"},
+		"a change that says what changes": {map[string]any{"agent_id": "rae", "label": "Rae", "actions": said(4), "change": change},
+			`[{"each_call":true,"kept":true,"limits":[]},{"each_call":true,"kept":true,"limits":[]},{"each_call":true,"kept":true,"limits":[1]}]`},
+	} {
+		for path, ok := range map[string]int{"/v1/me/agent-drafts/preview": http.StatusOK, "/v1/me/agent-drafts": http.StatusCreated} {
+			code, out := r.post(agentKey("setup-agent", ""), path, c.body)
+			if code != ok || mustJSON(t, out["stays"]) != c.want {
+				t.Errorf("%s, %s: %d, stays %s, want %s", name, path, code, mustJSON(t, out["stays"]), c.want)
+			}
+			for _, a := range jsonObjects(out["actions"]) {
+				if got := mustJSON(t, a["stays"]); c.want == "null" && got != "null" || got == `{"each_call":true,"kept":true,"limits":[0,1]}` {
+					t.Errorf("%s, %s: the caller's word stands on %v: %s", name, path, a["tool"], got)
+				}
+			}
+		}
+	}
+}
