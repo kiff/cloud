@@ -18,14 +18,23 @@ import (
 // sends its signed alert, connection_signed_out, to the account's targets
 // that list it: tafs cloud then tells the people who see the taf.
 //
+// A site that ended the sign-in a person saved in planque's hosted browser is
+// told the same way, by the site's name: planque holds the taf's timed run for
+// it only once this answers 202, so nobody's run waits without a word to them.
+//
 //	POST /v1/me/connections/signed-out  {grant, agent, vendor, reason, signed_out_at}
 
 // connectionSignOutReasons are planque's reasons, kept for the receiver's
 // records; people read only the vendor and the taf.
-var connectionSignOutReasons = []string{"refresh_refused", "no_refresh_token"}
+var connectionSignOutReasons = []string{"refresh_refused", "no_refresh_token", siteSignedOut}
 
-// connectionSignOutEvery is how often one grant may alert: a vendor that
-// flaps between refusing and accepting tells the owner once an hour at most.
+// siteSignedOut is a site that ended the sign-in a person saved: one
+// connection holds several, and each is signed in to again by itself.
+const siteSignedOut = "site_signed_out"
+
+// connectionSignOutEvery is how often one sign-in may alert (signInOf): a
+// vendor or a site that flaps between refusing and accepting tells the owner
+// once an hour at most.
 const connectionSignOutEvery = time.Hour
 
 // ConnectionsHandler serves planque's notices about its connections.
@@ -34,7 +43,7 @@ type ConnectionsHandler struct {
 	now    func() time.Time
 
 	mu   sync.Mutex
-	last map[string]time.Time // tenant/grant → when it last alerted
+	last map[string]time.Time // tenant/sign-in (signInOf) → when it last alerted
 }
 
 // NewConnectionsHandler wires the handler; alerts may be nil (nothing is sent).
@@ -89,7 +98,7 @@ func (h *ConnectionsHandler) signedOut(w http.ResponseWriter, r *http.Request) {
 	case !okVendor || vendor == "":
 		refuse("vendor is the vendor's name for people, at most 64 characters")
 	case !containsString(connectionSignOutReasons, body.Reason):
-		refuse("reason is refresh_refused or no_refresh_token")
+		refuse("reason is " + strings.Join(connectionSignOutReasons, ", "))
 	case errAt != nil || at.After(now.Add(5*time.Minute)) || at.Before(now.Add(-7*24*time.Hour)):
 		refuse("signed_out_at is RFC 3339, within the last 7 days")
 	default:
@@ -98,14 +107,25 @@ func (h *ConnectionsHandler) signedOut(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// tell sends the alert, at most once an hour per grant. A resend of the same
+// signInOf names the sign-in that ended: a connection's own, by its grant, or
+// one site's of the several a connection may hold, by the grant and the site.
+// Two sites that end in the same second are two alerts, with an id each.
+func signInOf(grant, vendor, reason string) string {
+	if reason == siteSignedOut {
+		return grant + ":" + vendor
+	}
+	return grant
+}
+
+// tell sends the alert, at most once an hour per sign-in. A resend of the same
 // sign-out (planque's sweep) carries the same event_id, so a receiver that
 // got the first drops it.
 func (h *ConnectionsHandler) tell(tenant, grant, agent, vendor, reason string, at, now time.Time) {
 	if h.alerts == nil {
 		return
 	}
-	key := tenant + "/" + grant
+	signIn := signInOf(grant, vendor, reason)
+	key := tenant + "/" + signIn
 	h.mu.Lock()
 	if last, ok := h.last[key]; ok && now.Sub(last) < connectionSignOutEvery {
 		h.mu.Unlock()
@@ -120,7 +140,7 @@ func (h *ConnectionsHandler) tell(tenant, grant, agent, vendor, reason string, a
 	h.mu.Unlock()
 	h.alerts.Notify(alert.Event{TenantID: tenant, EntityID: grant, EntityType: "connection",
 		Outcome: alert.ConnectionSignedOut, DecidedAt: at,
-		EventID:    "conn-out:" + grant + ":" + at.Format(time.RFC3339),
+		EventID:    "conn-out:" + signIn + ":" + at.Format(time.RFC3339),
 		Connection: &alert.Connection{Grant: grant, Agent: agent, Vendor: vendor, Reason: reason, SignedOutAt: at}})
 }
 
