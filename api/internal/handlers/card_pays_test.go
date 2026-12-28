@@ -97,11 +97,12 @@ func TestUpToAFigureByItselfIsSignedOnlyWhereItsPaid(t *testing.T) {
 		}
 		return d
 	}
+	limits := []any{money(3000, "each"), money(20000, "rolling_30d")}
 	draft := func(ideas ...any) (map[string]any, string) {
 		t.Helper()
 		d := send(coach, "/v1/me/agent-drafts", map[string]any{"agent_id": "shop", "label": "Shop",
 			"actions": []any{map[string]any{"tool": "buy", "action": "browse_pay_vqdf"}},
-			"rules": []any{map[string]any{"tool": "buy", "each_call": "runs", "limits": []any{money(3000, "each"), money(20000, "rolling_30d")},
+			"rules": []any{map[string]any{"tool": "buy", "each_call": "runs", "limits": limits,
 				"purchase": map[string]any{"currency": "EUR", "ways": []any{"card_on_page"}, "categories": []any{"stationery_stores_office_and_school_supply_stores"}}}}})
 		d = send(admin(), "/v1/me/agent-drafts/"+d["id"].(string)+"/complete", map[string]any{"version": d["version"],
 			"suggested":  append([]any{}, ideas...),
@@ -126,6 +127,13 @@ func TestUpToAFigureByItselfIsSignedOnlyWhereItsPaid(t *testing.T) {
 	if _, own := draft(map[string]any{"tool": "buy", "limit": 0}); !strings.Contains(own, "Coach's suggestion: Buys up to €30 a purchase without asking you") {
 		t.Errorf("the figure it buys alone up to, where it was Coach's idea: %s", own)
 	}
+	// So is its own total, where nobody gave a figure for one purchase: as the Card's own first line, and never as a limit beside it.
+	both := limits
+	limits = []any{money(20000, "rolling_30d")}
+	if _, own := draft(map[string]any{"tool": "buy", "limit": 0}); !strings.Contains(own, "Coach's suggestion: Buys by itself up to €200 in any 30 days, with no limit for each purchase") {
+		t.Errorf("the total it buys inside, where it was Coach's idea: %s", own)
+	}
+	limits = both
 	// The kinds of shop a Card must name, picked by Coach, are said as its suggestion, and nothing else is.
 	const kinds = "Coach's suggestion: only these kinds of shop: stationery shops"
 	if d, own := draft(map[string]any{"tool": "buy", "kinds": true}); !strings.Contains(own, kinds) || strings.Count(own, "Coach's suggestion") != strings.Count(own, kinds) {

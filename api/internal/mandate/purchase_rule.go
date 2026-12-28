@@ -207,6 +207,16 @@ func (p *PurchaseRule) Totals() []PurchaseTotal {
 	return out
 }
 
+// AloneInTotal is the total that a purchase goes by itself inside, where its owner gave no figure for one: the least, which is then
+// what the Card buys alone up to. Nil where they gave one, or where each asks.
+func (p *PurchaseRule) AloneInTotal() *PurchaseTotal {
+	totals := p.Totals()
+	if p.Mode != PurchaseAsksAbove || p.PerPurchase > 0 || len(totals) == 0 || totals[0].Limit != p.AloneUpTo {
+		return nil
+	}
+	return &totals[0]
+}
+
 // Bounds on a purchase rule.
 const (
 	MaxPurchaseCategories = 20
@@ -318,8 +328,8 @@ func validatePurchase(action string, g Grant) error {
 		if len(totals) > 0 && p.AloneUpTo > totals[0].Limit {
 			return bad("the figure it buys alone up to is over its total")
 		}
-		if p.PerPurchase > 0 && p.PerPurchase <= p.AloneUpTo {
-			return bad("a per-purchase limit is above the figure it buys alone up to")
+		if p.PerPurchase > 0 && p.PerPurchase < p.AloneUpTo {
+			return bad("a per-purchase limit is at least the figure it buys alone up to")
 		}
 	default:
 		return bad(fmt.Sprintf("mode %q", p.Mode))
@@ -425,7 +435,8 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		if w.Mode == PurchaseAskEachTime && n.Mode != PurchaseAskEachTime {
 			out = append(out, phrase{"Lets %s buy within its limits without asking you", []any{g.Action}})
 		}
-		if w.Mode == PurchaseAsksAbove && (n.AloneUpTo > w.AloneUpTo || n.Mode == PurchaseWithinLimits) {
+		// Inside a total alone, before and after, a purchase goes as far as the total does: that one's line says it.
+		if w.Mode == PurchaseAsksAbove && (n.AloneUpTo > w.AloneUpTo && (w.AloneInTotal() == nil || n.AloneInTotal() == nil) || n.Mode == PurchaseWithinLimits) {
 			out = append(out, phrase{"Raises what %s buys without asking you", []any{g.Action}})
 		}
 		// A total or a count that refused, and now asks, is no longer a ceiling.

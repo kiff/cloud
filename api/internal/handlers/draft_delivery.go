@@ -187,13 +187,16 @@ func withoutTheirs(v map[string]any, also ...mandate.Mandate) map[string]any {
 func (m markedRules) ofBuying(held cardrules.Held, card string, zone *time.Location, w *words.Words) []cardTerm {
 	var out []cardTerm
 	scale, _ := currency.Exponent(held.Buys.Currency)
-	for _, l := range held.Buys.Limits {
+	in := held.Buys.InTotal()
+	for i, l := range held.Buys.Limits {
 		mark := m.of(l, held.Tool)
 		if mark == (figureMark{}) {
 			continue
 		}
 		var said string
 		switch money := cardwords.Money(l.Most, held.Buys.Currency, scale, w); {
+		case in == &held.Buys.Limits[i] && w.BuysInTotal(l.Window, money) != "":
+			said = w.BuysInTotal(l.Window, money) // as the Card's own first line
 		case l.Of == cardrules.Count && l.Window == string(mandate.WindowRollingHour):
 			said = w.PurchasesAnHour(l.Most)
 		case l.Of == cardrules.Count:

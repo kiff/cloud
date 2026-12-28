@@ -716,8 +716,8 @@ const (
 	WhyMoney   = "moves_money"
 	WhyNoMoney = "no_currency" // it's about money, and says no amount, or none in a currency KIFF knows
 	WhyLasting = "cant_be_undone"
-	// Of a purchase, which goes by itself up to a figure inside a total, and only where KIFF pays it so.
-	WhyBuys    = "buys"           // one of the two is missing, or they don't go together
+	// Of a purchase, which goes by itself inside a total, and only where KIFF pays it so.
+	WhyBuys    = "buys"           // the total is missing, or a figure for each doesn't go with it
 	WhyPaid    = "not_paid_alone" // KIFF pays no purchase here that its owner didn't approve
 	WhyRefuses = "refused_past"   // a total or a count past which it's refused: with one, each purchase asks
 )
@@ -729,7 +729,7 @@ const (
 	// NeedsCountAlone is a count too, and the rule has a figure that keeps one from being enough: of something else, or apart
 	// for each item. What's missing is that it's the only one, so nobody is asked for a count they gave.
 	NeedsCountAlone = "count_alone"
-	// NeedsEach is what one purchase may cost, past which it asks.
+	// NeedsEach is another figure for what one purchase may cost, past which it asks: the one given doesn't go with the others.
 	NeedsEach = "each"
 )
 
