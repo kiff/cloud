@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -215,6 +216,10 @@ func TestRuntimeKeysReachOnlyRuntimeRoutes(t *testing.T) {
 		{"POST", "/v1/guard/connect", []string{"runtime-unbound"}, []string{"runtime-agent"}},
 		{"POST", "/v1/guard/observations", []string{"runtime-unbound"}, []string{"runtime-agent"}},
 		{"PUT", "/v1/me/domain/draft", []string{"runtime-unbound"}, []string{"runtime-agent"}},
+		// Coach submits the rules its person agreed, and asks first how they'd stand: each new taf goes by both. A preview says
+		// what rules an agent has, so it's Coach's alone.
+		{"POST", "/v1/me/agent-drafts", []string{"setup-reader", "runtime-agent", "runtime-unbound"}, []string{"gateway"}},
+		{"POST", "/v1/me/agent-drafts/preview", []string{"setup-reader"}, []string{"runtime-agent", "runtime-unbound", "gateway"}},
 	} {
 		for _, key := range c.allowed {
 			if code, byBoundary := callAs(t, h, keys[key], c.method, c.path); byBoundary {
@@ -224,6 +229,48 @@ func TestRuntimeKeysReachOnlyRuntimeRoutes(t *testing.T) {
 		for _, key := range c.refused {
 			if code, byBoundary := callAs(t, h, keys[key], c.method, c.path); !byBoundary {
 				t.Errorf("%s %s %s: %d, want 403 runtime_key_forbidden", key, c.method, c.path, code)
+			}
+		}
+	}
+}
+
+// Invariant: each route that the agents' runtime asks with an agent's own key is one that KIFF lets that key ask
+// Category: availability
+// Attack: the runtime begins to ask a route that KIFF refuses its key, its own tests answer that route by hand, and no new agent
+// can be set up
+// Refused: the shared list (contract/testdata/engine_routes.json, which the runtime's tests hold its calls to) is walked here
+// with the kind of key each route is asked with: Coach's, or an agent's gateway key
+func TestTheRuntimesRoutesAreOpenToItsKeys(t *testing.T) {
+	raw, err := os.ReadFile("../../../contract/testdata/engine_routes.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var routes []struct {
+		Route string   `json:"route"`
+		Keys  []string `json:"keys"`
+	}
+	if err := json.Unmarshal(raw, &routes); err != nil || len(routes) == 0 {
+		t.Fatalf("%d routes, %v", len(routes), err)
+	}
+	h, keys := boundaryRouter(t)
+	registered := registeredRoutes(t)
+	param, kinds := regexp.MustCompile(`\{[^}]+\}`), map[string]string{"setup": "setup-reader", "agent": "gateway"}
+	shape := func(route string) string { return param.ReplaceAllString(route, "{}") }
+	for _, c := range routes {
+		if !slices.ContainsFunc(registered, func(r string) bool { return shape(r) == shape(c.Route) }) {
+			t.Errorf("%s: KIFF has no such route", c.Route)
+		}
+		method, path, _ := strings.Cut(c.Route, " ")
+		if len(c.Keys) == 0 {
+			t.Errorf("%s: asked with no key", c.Route)
+		}
+		for _, kind := range c.Keys {
+			key, known := kinds[kind]
+			if !known {
+				t.Fatalf("%s: a key of kind %q", c.Route, kind)
+			}
+			if code, byBoundary := callAs(t, h, keys[key], method, param.ReplaceAllString(path, "x1")); byBoundary {
+				t.Errorf("%s is refused to the runtime's %s key (%d)", c.Route, kind, code)
 			}
 		}
 	}
