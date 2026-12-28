@@ -37,7 +37,10 @@ Beside what any draft of rules answers:
 | `not_connected` | the tools whose app isn't connected now, on the draft too, as long as it waits. Each stays as it was signed |
 
 Only a Card that comes out otherwise with the change than without it is drafted. Every other one stands, with its signature and what it
-counted. What the draft says of `stays` is in the version that its owner signs, and `suggested` may mark nothing of it.
+counted. What the draft says of `stays` is in the version that its owner signs, and `suggested`
+may call none of it the assistant's. A mark with its owner's own words is taken there too: people often name the old figure beside
+the new one. A term that the change names again as it stands is one that stays. A `most` left out keeps the figure in force; one of
+0 is refused, with `each_call` as what to say in its place.
 
 ## What it refuses
 

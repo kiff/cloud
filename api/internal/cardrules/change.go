@@ -22,12 +22,19 @@ type Change struct {
 // Put is a tool that something changes on, with the fields that change and no other. A limit takes the place of the one with its
 // name, or is one more. A tool that has no rule has its whole one here.
 type Put struct {
-	Tool     string    `json:"tool"`
-	On       string    `json:"on,omitempty"`
-	EachCall string    `json:"each_call,omitempty"`
-	Limits   []Limit   `json:"limits,omitempty"`
-	Wait     string    `json:"wait,omitempty"`
-	Purchase *Purchase `json:"purchase,omitempty"`
+	Tool     string     `json:"tool"`
+	On       string     `json:"on,omitempty"`
+	EachCall string     `json:"each_call,omitempty"`
+	Limits   []PutLimit `json:"limits,omitempty"`
+	Wait     string     `json:"wait,omitempty"`
+	Purchase *Purchase  `json:"purchase,omitempty"`
+}
+
+// PutLimit is one figure that a change puts. A figure left out stays as it's in force, and one sent as nought is refused as whole
+// rules refuse it, so the two are never read alike.
+type PutLimit struct {
+	Limit
+	Most *int64 `json:"most,omitempty"`
 }
 
 // Away is a tool the agent loses or, with Limit, one limit of a tool that stays.
@@ -161,7 +168,7 @@ func Apply(f From, c Change, actions []Action) (Changed, []Problem) {
 		}
 	}
 
-	ch := changing{f: f, actions: actions, rules: cloned(was), fixed: fixed, put: map[string]bool{}}
+	ch := changing{f: f, actions: actions, rules: cloned(was), fixed: fixed}
 	ends := ch.apply(c)
 	if len(ch.problems) > 0 {
 		return Changed{}, ch.problems
@@ -354,7 +361,6 @@ type changing struct {
 	actions  []Action
 	rules    []Rule
 	fixed    map[string]Problem
-	put      map[string]bool // what the change names, so that it's never called something that stays
 	problems []Problem
 }
 
@@ -404,7 +410,6 @@ func (c *changing) apply(ch Change) (ends []string) {
 		i := slices.IndexFunc(c.rules, func(r Rule) bool { return r.action == action })
 		if i < 0 {
 			i, c.rules = len(c.rules), append(c.rules, Rule{Tool: p.Tool, On: p.On, action: action})
-			c.put[action] = true
 		}
 		r := &c.rules[i]
 		if p.On != "" {
@@ -414,13 +419,12 @@ func (c *changing) apply(ch Change) (ends []string) {
 			if r.EachCall != p.EachCall {
 				r.kept = 0 // it goes to the tools that do so, and waits as they do
 			}
-			r.EachCall, c.put[action] = p.EachCall, true
+			r.EachCall = p.EachCall
 		}
 		if p.Wait != "" {
-			r.Wait, c.put[action] = p.Wait, true
+			r.Wait = p.Wait
 		}
 		if p.Purchase != nil {
-			c.put[action] = true
 			b := Purchase{}
 			if r.Purchase != nil {
 				b = *r.Purchase
@@ -455,7 +459,14 @@ func (c *changing) apply(ch Change) (ends []string) {
 }
 
 // putLimit puts l on action's tool: in the place of the one with its name, or as one more.
-func (c *changing) putLimit(p Put, action, field string, l Limit) {
+func (c *changing) putLimit(p Put, action, field string, put PutLimit) {
+	l := put.Limit
+	if put.Most != nil {
+		if l.Most = *put.Most; l.Most <= 0 {
+			c.say(p.Tool, p.On, field+".most", "", aboveZero, Asks)
+			return
+		}
+	}
 	others := []string{action}
 	for _, o := range l.With {
 		other := c.find(o.Tool, o.On, true)
@@ -482,7 +493,6 @@ func (c *changing) putLimit(p Put, action, field string, l Limit) {
 		}
 		l.Most, l.Currency = cmp.Or(l.Most, had.Most), cmp.Or(l.Currency, had.Currency)
 	}
-	c.put[action+"\x00"+l.name().String()+"\x00"+strings.Join(l.tools, "\x00")] = true
 	to := slices.IndexFunc(c.rules, func(r Rule) bool { return r.action == action })
 	if i == to {
 		c.rules[i].Limits[j] = l
@@ -630,7 +640,7 @@ func (c *changing) drop(gone map[string]bool) {
 	}
 }
 
-// stays is what of each rule is as it was, and wasn't named by the change.
+// stays is what of each rule is as it was. A term that the change names again as it stands is one of them: nothing of it is new.
 func (c *changing) stays(was []Rule) []Stay {
 	out := make([]Stay, len(c.rules))
 	for i, r := range c.rules {
@@ -639,9 +649,9 @@ func (c *changing) stays(was []Rule) []Stay {
 		if at < 0 {
 			continue
 		}
-		out[i].EachCall, out[i].Kept = !c.put[r.action], true
+		out[i].EachCall, out[i].Kept = sameButLimits(was[at], r), true
 		for j, l := range r.Limits {
-			if !c.put[r.action+"\x00"+l.name().String()+"\x00"+strings.Join(l.tools, "\x00")] && inForce(was, l) {
+			if inForce(was, l) {
 				out[i].Limits = append(out[i].Limits, j)
 			}
 		}

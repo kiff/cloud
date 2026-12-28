@@ -643,7 +643,7 @@ func check(f From, rules []Rule) []Problem {
 				say(at("currency"), "KIFF doesn't know this to be an amount in a currency, so it would hold the figure in whatever the call is in")
 			}
 			if l.Most <= 0 {
-				say(at("most"), "a limit is above zero; for none without asking, each_call is asks", Asks)
+				say(at("most"), aboveZero, Asks)
 			} else if l.Most > maxMost {
 				say(at("most"), "a figure is at most "+strconv.FormatInt(maxMost, 10))
 			}
@@ -920,6 +920,9 @@ func spelled(d time.Duration) string {
 
 // maxMost is the largest whole number every reader of JSON keeps exactly: a rule's figure is in its digest.
 const maxMost = 1<<53 - 1
+
+// aboveZero is what's said of a figure of nought or less.
+const aboveZero = "a limit is above zero; for none without asking, each_call is asks"
 
 // BackID is the id under which agent has the terms of a Card that has ended, card at revision, again: one no Card of the account ever
 // had (taken), so no yes to that Card counts for this one. What its calls had counted does, inside the window (mandate.Beginning).

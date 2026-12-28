@@ -102,9 +102,13 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 }
 
 // staysMarked is why marks can't be said of a change's draft, or "": what its owner signed before is theirs, whoever had the idea
-// then, and nobody says anew whose it was.
+// then, and nobody says anew whose it was. A mark with their words is taken there too: it says what they typed, and they may well
+// name an old figure beside the new one.
 func staysMarked(marks []ruleMark, actions []cardrules.Action) string {
 	for _, m := range marks {
+		if m.Words != "" {
+			continue
+		}
 		for _, a := range actions {
 			if a.Stays == nil || !a.Stays.Kept || a.Tool != m.Tool || m.On != "" && a.On != m.On {
 				continue

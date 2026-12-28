@@ -158,10 +158,10 @@ func TestAChangeWritesWhatItNamesAndNothingElse(t *testing.T) {
 		ends   int
 		rules  string
 	}{
-		{"one of two figures", Change{Put: []Put{{Tool: "deposit", Limits: []Limit{eur(10000, "calendar_day", PastAsks)}}}},
+		{"one of two figures", Change{Put: []Put{{Tool: "deposit", Limits: puts(eur(10000, "calendar_day", PastAsks))}}},
 			[]string{"same: deposit, sum(amount) 10000 calendar_day, owner, 24h"}, 0,
 			"deposit runs= [" + inDay + "asks 10000] [" + inDay + "refused 41000]= [sum(amount) rolling_7d asks 5000 +invoice]=" + rest},
-		{"a total, by its other tool", Change{Put: []Put{{Tool: "invoice", Limits: []Limit{eur(7000, "rolling_7d", PastAsks)}}}},
+		{"a total, by its other tool", Change{Put: []Put{{Tool: "invoice", Limits: puts(eur(7000, "rolling_7d", PastAsks))}}},
 			[]string{"same: deposit, invoice, sum(amount) 7000 rolling_7d, owner, 24h"}, 0,
 			"deposit runs= [" + inDay + "asks 13500]= [" + inDay + "refused 41000]=; invoice runs= [sum(amount) rolling_7d asks 7000 +deposit]; look runs=; mail asks=; post/Shop asks="},
 		{"a limit away", Change{Away: []Away{{Tool: "deposit", Limit: name(eur(0, "calendar_day", PastRefused))}}},
@@ -176,10 +176,10 @@ func TestAChangeWritesWhatItNamesAndNothingElse(t *testing.T) {
 			[]string{"same: look, post_z9zz, owner, 24h"}, 0, dep + "; invoice runs=; look runs=; mail asks=; post/Other runs; post/Shop asks="},
 		{"what each call does", Change{Put: []Put{{Tool: "mail", EachCall: Runs}}},
 			[]string{"same: look, mail, owner, 24h"}, 1, dep + "; invoice runs=; look runs=; mail runs; post/Shop asks="},
-		{"a limit that stood over two is of one", Change{Put: []Put{{Tool: "deposit", Limits: []Limit{{Of: "sum(amount)", Window: "rolling_7d", Past: PastAsks, With: []Other{}}}}}},
+		{"a limit that stood over two is of one", Change{Put: []Put{{Tool: "deposit", Limits: puts(Limit{Of: "sum(amount)", Window: "rolling_7d", Past: PastAsks, With: []Other{}})}}},
 			[]string{"same: deposit, sum(amount) 5000 rolling_7d, owner, 24h", "same: invoice, post, count 0 calendar_day, owner, 24h"}, 0, ""},
-		{"nothing", Change{Put: []Put{{Tool: "deposit", Limits: []Limit{eur(13500, "calendar_day", PastAsks)}}}}, nil, 0,
-			strings.Replace(dep, "asks 13500]=", "asks 13500]", 1) + rest},
+		{"nothing", Change{Put: []Put{{Tool: "deposit", Limits: puts(eur(13500, "calendar_day", PastAsks))}}}, nil, 0,
+			dep + rest},
 	} {
 		f, actions := works(t)
 		got, problems := Apply(f, c.change, actions)
@@ -214,7 +214,7 @@ func TestWhatAChangeCantNameIsSaidAtOnce(t *testing.T) {
 	f, actions := works(t)
 	got, problems := Apply(f, Change{
 		Away: []Away{{Tool: "refund"}, {Tool: "deposit", Limit: &Name{Of: "sum(amount)", Window: "rolling_1h", Past: PastAsks}}, {Tool: "look"}, {Tool: "look"}},
-		Put:  []Put{{Tool: "post", EachCall: Runs}, {Tool: "deposit", Limits: []Limit{eur(1, "calendar_day", PastAsks), eur(2, "calendar_day", PastAsks)}}, {Tool: "tidy", EachCall: Runs}},
+		Put:  []Put{{Tool: "post", EachCall: Runs}, {Tool: "deposit", Limits: puts(eur(1, "calendar_day", PastAsks), eur(2, "calendar_day", PastAsks))}, {Tool: "tidy", EachCall: Runs}},
 	}, actions)
 	var said []string
 	for _, p := range problems {
@@ -234,8 +234,8 @@ func TestWhatAChangeCantNameIsSaidAtOnce(t *testing.T) {
 
 	// Two of one name, one of the tool's own and one it shares: which is said by the tools it counts.
 	f, actions = works(t)
-	both := Change{Put: []Put{{Tool: "deposit", Limits: []Limit{eur(9000, "rolling_7d", PastAsks)}}}}
-	w, _ := Apply(f, Change{Put: []Put{{Tool: "deposit", Limits: []Limit{{Of: "sum(amount)", Most: 6000, Currency: "EUR", Window: "rolling_7d", Past: PastRefused}}}}}, actions)
+	both := Change{Put: []Put{{Tool: "deposit", Limits: puts(eur(9000, "rolling_7d", PastAsks))}}}
+	w, _ := Apply(f, Change{Put: []Put{{Tool: "deposit", Limits: puts(Limit{Of: "sum(amount)", Most: 6000, Currency: "EUR", Window: "rolling_7d", Past: PastRefused})}}}, actions)
 	if len(w.Cards) != 1 {
 		t.Fatalf("%+v", w.Cards)
 	}
@@ -272,7 +272,7 @@ func TestAPurchasesOtherFiguresStand(t *testing.T) {
 		put  Put
 		want string
 	}{
-		"three by itself": {Put{Limits: []Limit{{Of: Total, Most: 300, Window: Each, Past: PastAsks}}}, "alone 300 day 0 week 10000 of " + strings.Join(rule.Purchase.Categories, "+")},
+		"three by itself": {Put{Limits: puts(Limit{Of: Total, Most: 300, Window: Each, Past: PastAsks})}, "alone 300 day 0 week 10000 of " + strings.Join(rule.Purchase.Categories, "+")},
 		"another shop":    {Put{Purchase: &Purchase{Categories: []string{"book_stores"}}}, "alone 200 day 0 week 10000 of book_stores"},
 	} {
 		c.put.Tool = rule.Tool
@@ -345,7 +345,7 @@ func TestAToolWhoseAppIsGoneStands(t *testing.T) {
 		return f, actions
 	}
 	f, actions := gone("look_k3f9", "mail_k3f9")
-	got, problems := Apply(f, Change{Put: []Put{{Tool: "deposit", Limits: []Limit{eur(10000, "calendar_day", PastAsks)}}}}, actions)
+	got, problems := Apply(f, Change{Put: []Put{{Tool: "deposit", Limits: puts(eur(10000, "calendar_day", PastAsks))}}}, actions)
 	if len(problems) != 0 || len(got.Cards) != 1 || len(got.Ends) != 0 || !strings.Contains(toldRules(got.Rules, got.Stays), "look_k3f9 runs=; mail_k3f9 asks=") {
 		t.Errorf("a figure beside it: %+v %+v %s", got.Cards, problems, toldRules(got.Rules, got.Stays))
 	}
@@ -364,7 +364,7 @@ func TestAToolWhoseAppIsGoneStands(t *testing.T) {
 	if got, problems = Apply(f, Change{Put: []Put{{Tool: "mail", EachCall: Runs}}}, actions); len(problems) != 0 || len(got.Cards) != 1 || !strings.Contains(toldRules(got.Rules, got.Stays), "5000 +invoice_k3f9]=") {
 		t.Errorf("a sum it's counted in stands: %+v %s", problems, toldRules(got.Rules, got.Stays))
 	}
-	if _, problems = Apply(f, Change{Put: []Put{{Tool: "deposit", Limits: []Limit{eur(10000, "rolling_7d", PastAsks)}}}}, actions); len(problems) != 1 || problems[0].Code != NotConnected || problems[0].Tool != "deposit" {
+	if _, problems = Apply(f, Change{Put: []Put{{Tool: "deposit", Limits: puts(eur(10000, "rolling_7d", PastAsks))}}}, actions); len(problems) != 1 || problems[0].Code != NotConnected || problems[0].Tool != "deposit" {
 		t.Errorf("a sum it's counted in, changed: %+v", problems)
 	}
 	if got, problems = Apply(f, Change{Away: []Away{{Tool: "invoice_k3f9"}, {Tool: "deposit"}}}, actions); len(problems) != 0 || len(got.Cards) != 0 || len(got.Ends) != 3 {
@@ -418,5 +418,63 @@ func TestWhatOfAPurchaseStaysIsSaid(t *testing.T) {
 	}
 	if got := Standing(f, []Rule{look}, nil); got[0].EachCall {
 		t.Errorf("a rule for none of the account's tools: %+v", got)
+	}
+}
+
+// puts are figures as a change sends them. One with no figure of its own keeps what's in force.
+func puts(limits ...Limit) (out []PutLimit) {
+	for _, l := range limits {
+		p := PutLimit{Limit: l}
+		if l.Most != 0 {
+			p.Most = &l.Most
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+// Invariant: a figure sent as nought is never read as one left out
+// Category: money, the yes
+// Attack: "nothing by yourself any more" is sent as 0, and answered with "that's in force already", or passed over beside another
+// change, while up to 135 a day go on by themselves
+// Refused: with what to say in its place, alone, below nought and beside another change; one left out keeps its figure
+func TestANoughtIsSaidAndNeverPassedOver(t *testing.T) {
+	f, actions := works(t)
+	of := func(most *int64) PutLimit {
+		return PutLimit{Limit: Limit{Of: "sum(amount)", Window: "calendar_day", Past: PastAsks}, Most: most}
+	}
+	nought, below := int64(0), int64(-1)
+	for name, put := range map[string][]Put{
+		"alone":                 {{Tool: "deposit", Limits: []PutLimit{of(&nought)}}},
+		"below nought":          {{Tool: "deposit", Limits: []PutLimit{of(&below)}}},
+		"beside another change": {{Tool: "stock", EachCall: Asks}, {Tool: "deposit", Limits: []PutLimit{of(&nought)}}},
+	} {
+		got, problems := Apply(f, Change{Put: put}, actions)
+		if len(problems) != 1 || problems[0].Field != "limits[0].most" || problems[0].Why != aboveZero || !slices.Equal(problems[0].Can, []string{Asks}) || len(got.Cards) != 0 {
+			t.Errorf("%s: %+v, %d Cards", name, problems, len(got.Cards))
+		}
+	}
+	if got, problems := Apply(f, Change{Put: []Put{{Tool: "deposit", Limits: []PutLimit{of(nil)}}}}, actions); len(problems) != 0 || !strings.Contains(toldRules(got.Rules, got.Stays), "asks 13500]=") {
+		t.Errorf("one left out: %+v, %s", problems, toldRules(got.Rules, got.Stays))
+	}
+}
+
+// What's named again as it stands is said to stay: whoever drafts often sends both figures of a tool, and the one that nobody changed
+// was signed by its owner. The tool's own terms as well.
+func TestWhatIsNamedAgainAsItStandsStays(t *testing.T) {
+	f, actions := works(t)
+	again := eur(13500, "calendar_day", PastAsks)
+	raised := eur(50000, "calendar_day", PastRefused)
+	got, problems := Apply(f, Change{Put: []Put{{Tool: "deposit", EachCall: Runs, Limits: puts(again, raised)}}}, actions)
+	if len(problems) > 0 {
+		t.Fatal(problems)
+	}
+	i := slices.IndexFunc(got.Rules, func(r Rule) bool { return r.Tool == "deposit" })
+	stays := func(window, past string) bool {
+		j := slices.IndexFunc(got.Rules[i].Limits, func(l Limit) bool { return l.Window == window && l.Past == past })
+		return slices.Contains(got.Stays[i].Limits, j)
+	}
+	if !got.Stays[i].EachCall || !stays("calendar_day", PastAsks) || !stays("rolling_7d", PastAsks) || stays("calendar_day", PastRefused) {
+		t.Errorf("what stays: %s", toldRules(got.Rules, got.Stays))
 	}
 }

@@ -150,7 +150,8 @@ func TestAChangeSignsWhatItNames(t *testing.T) {
 			t.Errorf("%s said to be the assistant's idea: %d %v", what, code, out)
 		}
 	}
-	code, marked := r.post(admin(), "/v1/me/agent-drafts/"+id+"/complete", map[string]any{"version": draft["version"], "suggested": []any{map[string]any{"tool": "refund_charge", "limit": 0}}})
+	code, marked := r.post(admin(), "/v1/me/agent-drafts/"+id+"/complete", map[string]any{"version": draft["version"], "suggested": []any{map[string]any{"tool": "refund_charge", "limit": 0},
+		map[string]any{"tool": "refund_charge", "limit": 1, "words": "never more than 410 a day"}}}) // what they typed of the one that stays
 	if code != http.StatusOK {
 		t.Fatalf("complete: %d %v", code, marked)
 	}
