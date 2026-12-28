@@ -89,6 +89,14 @@ whole for that word alone. Leave `read_only` out: a read-only
 tool is also the setup agent's, and this one isn't. It's for a relay's tool:
 any other is refused.
 
+### A step of a purchase
+
+Where a Card lets its agent buy by itself, what the purchase needs on the shop's
+pages goes under the same yes, and nobody is asked for each click. The permit of
+such a call says `"to_buy": true`. A call its person approved doesn't have it,
+nor has any other. A relay can go by it to say first what a step would send that
+no field on the page shows, such as how many.
+
 ### Who a send reaches
 
 A tool that sends to someone can name a `recipient_lookup`: the call's
