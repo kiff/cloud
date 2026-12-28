@@ -467,7 +467,7 @@ func (t titledTools) ToolTitles(context.Context, string) (map[string]string, err
 // Invariant: a line about data leaving says so, by the name of a tool that has no other calls and of no other
 // Category: words
 // Attack: a taf reads the mail and adds an event; only the mail read's rarer calls would hand out a link, and none of them is
-// open: "Read the mail: can't", beside "Read: goes ahead", and its person thinks that it can't read their mail
+// open: "Read the mail: can't", beside "Read or navigate: goes ahead", and its person thinks that it can't read their mail
 // Refused: the mail's rarer calls have no line, and the last one says of everything not listed that it can't
 func TestALineOnDataLeavingSaysWhatLeaves(t *testing.T) {
 	t.Parallel()
@@ -485,7 +485,7 @@ func TestALineOnDataLeavingSaysWhatLeaves(t *testing.T) {
 		t.Fatalf("%d %v", code, out)
 	}
 	_, said := groupsOf(t, out)
-	want := []string{"Read: goes ahead", "Data leaving · " + cardwords.Name("mystery_tool", "") + ": asks you first"}
+	want := []string{"Read or navigate, results pages included: goes ahead", "Data leaving · " + cardwords.Name("mystery_tool", "") + ": asks you first"}
 	if len(said) < 3 || !slices.Equal(said[:2], want) || strings.Contains(strings.Join(said[2:], " "), "Data leaving") ||
 		said[len(said)-1] != "It can't send, change or share anything else." {
 		t.Errorf("said %q, want %q first, and what can't last", said, want)

@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -110,7 +112,7 @@ func TestOnceAcrossRunsOnOneHost(t *testing.T) {
 		t.Fatal(err)
 	}
 	ran := 0
-	onceAcross(ctx, pool, "kiff.test-once", logger, func() { ran++ })
+	onceAcross(ctx, turnPool{locks: pool}, "kiff.test-once", logger, func(context.Context) { ran++ })
 	if ran != 0 {
 		t.Fatal("ran while another host held the lock")
 	}
@@ -118,9 +120,120 @@ func TestOnceAcrossRunsOnOneHost(t *testing.T) {
 		t.Fatal(err)
 	}
 	other.Release()
-	onceAcross(ctx, pool, "kiff.test-once", logger, func() { ran++ })
-	onceAcross(ctx, pool, "kiff.test-once", logger, func() { ran++ })
+	onceAcross(ctx, turnPool{locks: pool}, "kiff.test-once", logger, func(context.Context) { ran++ })
+	onceAcross(ctx, turnPool{locks: pool}, "kiff.test-once", logger, func(context.Context) { ran++ })
 	if ran != 2 {
 		t.Fatalf("ran %d times with the lock free, want 2 (released after each run)", ran)
+	}
+}
+
+// Invariant: jobs that take their turns at the same moment never keep the connections that people's calls wait for
+// Category: availability
+// Attack: as many jobs as the stores' pool has connections begin in the same second; each keeps one for its turn and asks for another
+// to do its work, so all of them wait for each other for good, and every call after them waits too, with the database idle
+// Refused: each job does its work, and a call is answered while all of them are in their turn
+func TestJobsAtOnceLeaveTheStoresTheirConnections(t *testing.T) {
+	url := testdb.URL(t)
+	if url == "" {
+		t.Skip("KIFF_TEST_POSTGRES_URL not set")
+	}
+	const size = 4 // what the stores' pool has on a small server
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.MaxConns = size
+	stores, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stores.Close()
+	logger := slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil))
+	locks, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer locks.Close()
+	var inTurn, done sync.WaitGroup
+	inTurn.Add(size)
+	worked := make(chan error, size)
+	for i := range size {
+		done.Add(1)
+		go func() {
+			defer done.Done()
+			onceAcross(ctx, turnPool{locks: locks}, fmt.Sprintf("kiff.test-at-once-%d", i), logger, func(ctx context.Context) {
+				inTurn.Done()
+				inTurn.Wait() // every job has its turn before one begins its work
+				short, stop := context.WithTimeout(ctx, 5*time.Second)
+				defer stop()
+				var one int
+				worked <- stores.QueryRow(short, `SELECT 1`).Scan(&one)
+			})
+		}()
+	}
+	inTurn.Wait()
+	short, stop := context.WithTimeout(ctx, 5*time.Second)
+	defer stop()
+	if err := stores.Ping(short); err != nil {
+		t.Errorf("a call beside them got no answer: %v", err)
+	}
+	done.Wait()
+	for range size {
+		if err := <-worked; err != nil {
+			t.Errorf("a job got no connection for its work: %v", err)
+		}
+	}
+}
+
+// Invariant: a turn ends, whatever it waits for
+// Category: availability
+// Attack: every connection for turns is taken and none comes back, so a job waits for good; or its work asks for something that never
+// comes, and it keeps its turn, and its connection, until the server is started anew
+// Refused: a job with no connection gives its turn up and its next run tries again, and its work is told when to end
+func TestATurnEndsWhateverItWaitsFor(t *testing.T) {
+	url := testdb.URL(t)
+	if url == "" {
+		t.Skip("KIFF_TEST_POSTGRES_URL not set")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.MaxConns = 1
+	locks, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer locks.Close()
+	logger := slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil))
+	turns := turnPool{locks: locks, wait: 200 * time.Millisecond}
+	taken, err := locks.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tryOnceAcross(ctx, turns, "kiff.test-ends", logger, func(context.Context) { t.Error("worked with no turn") }) || ctx.Err() != nil {
+		t.Fatalf("a job with no connection waited on: %v", ctx.Err())
+	}
+	taken.Release()
+	if !tryOnceAcross(ctx, turns, "kiff.test-ends", logger, func(work context.Context) {
+		time.Sleep(2 * turns.wait) // its wait's limit isn't its work's
+		until, ok := work.Deadline()
+		if own, _ := ctx.Deadline(); !ok || until.After(own) || work.Err() != nil {
+			t.Errorf("its work ends at %v (%v), %v", until, ok, work.Err())
+		}
+	}) {
+		t.Error("the next run got no turn")
+	}
+	if end, ok := func() (time.Time, bool) {
+		var at time.Time
+		var said bool
+		tryOnceAcross(context.Background(), turns, "kiff.test-ends", logger, func(work context.Context) { at, said = work.Deadline() })
+		return at, said
+	}(); !ok || time.Until(end) > turnWork {
+		t.Errorf("work with no end of its own: %v, %v", end, ok)
 	}
 }

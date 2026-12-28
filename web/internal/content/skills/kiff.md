@@ -228,8 +228,7 @@ Guidance:
 - A Card narrows what the domain allows. It cannot make a forbidden action
   legal.
 - State each limit's measure: `count` defaults to authorized attempts,
-  `sum(<parameter>)` to effects. A Card written from an agent's rules counts
-  effects in both. Propose overrides explicitly. A trusted,
+  `sum(<parameter>)` to effects. Propose overrides explicitly. A trusted,
   final no-effect outcome may release effect quantities once; generic
   errors and timeouts do not, and attempt quantities are never returned.
 - Approval lets one exact call past the limits its owner was shown, a

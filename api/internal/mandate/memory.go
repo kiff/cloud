@@ -371,12 +371,7 @@ func (s *MemoryStore) List(_ context.Context, tenantID string) ([]Mandate, error
 			out = append(out, m)
 		}
 	}
-	sort.Slice(out, func(i, j int) bool {
-		if !out[i].ValidFrom.Equal(out[j].ValidFrom) {
-			return out[i].ValidFrom.After(out[j].ValidFrom)
-		}
-		return out[i].ID < out[j].ID // as the database lists them, so a draft read twice keeps the same Cards
-	})
+	sort.Slice(out, func(i, j int) bool { return out[i].ValidFrom.After(out[j].ValidFrom) })
 	return out, nil
 }
 

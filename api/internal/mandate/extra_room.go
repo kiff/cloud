@@ -358,13 +358,10 @@ func keepRoom(m Mandate, old []Aggregate) Mandate {
 			continue
 		}
 		for _, before := range old {
-			if a.Quantity.Key() == before.Quantity.Key() && a.Window == before.Window && keepsMeasure(before, a) {
+			if a.Quantity.Key() == before.Quantity.Key() && a.Window == before.Window && a.EffectiveMeasure() == before.EffectiveMeasure() {
 				// Management bodies cannot create grants. The dedicated operation owns
 				// fixed amount, identity and expiry; a base-limit edit preserves them.
 				m.Aggregates[i].ExtraRoom = append([]RoomGrant(nil), before.ExtraRoom...)
-				for j := range m.Aggregates[i].ExtraRoom {
-					m.Aggregates[i].ExtraRoom[j].Measure = a.EffectiveMeasure() // it's room in this limit, whatever it counts now
-				}
 				break
 			}
 		}

@@ -656,7 +656,7 @@ func (t together) counted(was, m *Mandate, b, a Aggregate, over []string) bool {
 		return false
 	}
 	return slices.ContainsFunc(t.cards[at].Aggregates, func(x Aggregate) bool {
-		return x.Quantity.Key() == b.Quantity.Key() && keepsMeasure(x, b) &&
+		return x.Quantity.Key() == b.Quantity.Key() && measureOf(x) == measureOf(b) &&
 			!slices.ContainsFunc(over, func(tool string) bool { return !t.cards[at].Covers(tool, "") || !x.Quantity.countsAction(tool) })
 	})
 }
@@ -680,7 +680,7 @@ func (t together) held(before together, was *Mandate, a Aggregate, add func(Wide
 		stands := func(x string, as func(m *Mandate, b Aggregate) bool) bool {
 			return slices.ContainsFunc(t.covering(x), func(m *Mandate) bool {
 				return slices.ContainsFunc(m.Aggregates, func(b Aggregate) bool {
-					return b.Quantity.Kind == KindCount && b.Quantity.Per == "" && measureOf(b) == MeasureAttempts && b.Quantity.countsAction(x) && b.Limit <= a.Limit && windowLooseness(b.Window) <= windowLooseness(a.Window) && as(m, b)
+					return b.Quantity.Kind == KindCount && b.Quantity.Per == "" && b.Quantity.countsAction(x) && b.Limit <= a.Limit && windowLooseness(b.Window) <= windowLooseness(a.Window) && as(m, b)
 				})
 			})
 		}
@@ -688,7 +688,7 @@ func (t together) held(before together, was *Mandate, a Aggregate, add func(Wide
 			say(nil, nil, CeilingGone)
 		} else if !all(func(x string) bool {
 			return stands(x, func(m *Mandate, b Aggregate) bool { return !b.Guard() || binds(was, m) })
-		}) && !countsWhatWasDone(*was) { // there the stop stood for their own count alone, and that one says how it moved
+		}) {
 			say(nil, nil, CeilingAsks)
 		}
 		return
@@ -705,7 +705,7 @@ func (t together) held(before together, was *Mandate, a Aggregate, add func(Wide
 		for j := range m.Aggregates {
 			b := &m.Aggregates[j]
 			if b.Guard() || !strings.EqualFold(b.Quantity.Parameter, a.Quantity.Parameter) || b.Quantity.Kind != a.Quantity.Kind || !strings.EqualFold(b.Quantity.Per, a.Quantity.Per) ||
-				!keepsMeasure(a, *b) || !all(b.Quantity.countsAction) || a.Quantity.Per != "" && t.countsMore(*b, m, over) {
+				measureOf(*b) != measureOf(a) || !all(b.Quantity.countsAction) || a.Quantity.Per != "" && t.countsMore(*b, m, over) {
 				continue
 			}
 			if b.Limit <= a.Limit && windowLooseness(b.Window) <= windowLooseness(a.Window) {
