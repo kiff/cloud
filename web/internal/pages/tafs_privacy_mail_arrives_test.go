@@ -1,0 +1,87 @@
+package pages
+
+import (
+	"bytes"
+	"context"
+	"strings"
+	"testing"
+
+	"github.com/a-h/templ"
+)
+
+// What your company's data is (§3) names the address a person told Coach their own mail arrives at: kept with each connection of
+// that sign-in once they approve a mail tool fixed to it, until they disconnect it or sign in again (planque's ReceivesAt), in every
+// language, once, right after "Your tools". It promises no way to have it forgotten alone, since no app has one.
+func TestTafsPrivacyNamesWhereTheirMailArrives(t *testing.T) {
+	pages := map[string]struct {
+		page templ.Component
+		line string
+	}{
+		"ar":   {TafsPrivacyAR(), "<strong>أين يصل بريدك:</strong> عندما تخبر Coach بالعنوان الذي يصل إليه بريدك، وتوافق على أداة بريد لا ترسل إلا إليه، يحتفظ planque بذلك العنوان مع كل اتصال أُنشئ بتسجيل الدخول ذاك، حتى لا يُطلب منك مرة أخرى، إلى أن تقطع الاتصال أو تسجّل الدخول من جديد."},
+		"az":   {TafsPrivacyAZ(), "<strong>Poçtunuzun gəldiyi yer:</strong> Coach-a öz poçtunuzun gəldiyi ünvanı deyib yalnız ona göndərən poçt alətini təsdiq etdikdə, planque həmin ünvanı o girişlə yaradılmış hər əlaqə ilə saxlayır ki, bir daha soruşulmasın, əlaqəni kəsənə və ya yenidən daxil olana qədər."},
+		"bg":   {TafsPrivacyBG(), "<strong>Къде пристига пощата ви:</strong> когато кажете на Coach адреса, на който пристига собствената ви поща, и одобрите инструмент за поща, който изпраща само до него, planque пази този адрес с всяка връзка, създадена с този вход, за да не ви бъде искан отново, докато не прекъснете връзката или не влезете отново."},
+		"bn":   {TafsPrivacyBN(), "<strong>আপনার মেইল কোথায় আসে:</strong> যখন আপনি Coach-কে বলেন কোন ঠিকানায় আপনার নিজের মেইল আসে এবং শুধু সেখানেই পাঠায় এমন একটি মেইল টুল অনুমোদন করেন, planque সেই ঠিকানা ওই সাইন-ইনে তৈরি প্রতিটি সংযোগের সাথে রাখে, যাতে আবার জিজ্ঞেস করা না হয়, যতক্ষণ না আপনি সংযোগ বিচ্ছিন্ন করেন বা আবার সাইন ইন করেন।"},
+		"ca":   {TafsPrivacyCA(), "<strong>On arriba el vostre correu:</strong> quan digueu a Coach l'adreça on arriba el vostre correu i aproveu una eina de correu que només hi envia, planque guarda aquesta adreça amb cada connexió feta amb aquest inici de sessió, perquè no us la tornin a demanar, fins que la desconnecteu o torneu a iniciar la sessió."},
+		"cs":   {TafsPrivacyCS(), "<strong>Kam vám chodí pošta:</strong> když Coachovi řeknete adresu, na kterou vám chodí vlastní pošta, a schválíte poštovní nástroj, který posílá jen na ni, planque si tu adresu uchová u každého připojení vytvořeného tímto přihlášením, abyste se na ni nemuseli být znovu dotázáni, dokud připojení neodpojíte nebo se znovu nepřihlásíte."},
+		"de":   {TafsPrivacyDE(), "<strong>Wo deine Mails ankommen:</strong> Wenn du Coach die Adresse nennst, an der deine eigenen Mails ankommen, und ein Mail-Tool genehmigst, das nur an sie sendet, bewahrt planque diese Adresse bei jeder Verbindung mit dieser Anmeldung auf, damit du nicht erneut danach gefragt wirst, bis du die Verbindung trennst oder dich neu anmeldest."},
+		"dv":   {TafsPrivacyDV(), "<strong>ތިޔަބައިމީހާގެ މެއިލް އަންނަ ތަން:</strong> ތިޔަބައިމީހާގެ މެއިލް އަންނަ އެޑްރެސް Coach އަށް ބުނެ، އެ އެޑްރެހަށް އެކަނި ފޮނުވާ މެއިލް ޓޫލެއް ހުއްދަކުރުމުން، planque އިން އެ އެޑްރެސް އެ ސައިން އިން އިން ހެދޭ ކޮންމެ ގުޅުމަކާއެކު ބަހައްޓާނެ، އަލުން ނުސުވާލުކުރުމަށް، ގުޅުން ކަނޑާލަންދެން ނުވަތަ އަލުން ސައިން އިން ކުރަންދެން."},
+		"dz":   {TafsPrivacyDZ(), "<strong>ཁྱོད་ཀྱི་ཡིག་འཕྲིན་ལྷོད་སའི་ས་གནས།</strong> ཁྱོད་རའི་ཡིག་འཕྲིན་ལྷོད་སའི་ཁ་བྱང་ Coach ལུ་སླབ་སྟེ་ དེ་ལུ་རྐྱངམ་ཅིག་གཏང་མི་ཡིག་འཕྲིན་ལག་ཆས་ཅིག་ གནང་བ་བྱིན་པ་ཅིན་ planque གིས་ ནང་བསྐྱོད་དེ་གིས་བཟོ་མི་མཐུད་མཚམས་རེ་རེ་དང་གཅིག་ཁར་ ཁ་བྱང་དེ་ བཞག་འོང་། ལོག་འདྲི་མི་དགོཔ་སྦེ་ ཁྱོད་ཀྱིས་མཐུད་མཚམས་བཏོག་ཚུན་ ཡང་ན་ ལོག་སྟེ་ནང་བསྐྱོད་འབད་ཚུན།"},
+		"el":   {TafsPrivacyEL(), "<strong>Πού φτάνει η αλληλογραφία σας:</strong> όταν λέτε στον Coach τη διεύθυνση στην οποία φτάνει η δική σας αλληλογραφία και εγκρίνετε ένα εργαλείο αλληλογραφίας που στέλνει μόνο σε αυτήν, το planque κρατά αυτή τη διεύθυνση σε κάθε σύνδεση που έγινε με αυτή τη σύνδεση λογαριασμού, ώστε να μη σας ζητηθεί ξανά, μέχρι να την αποσυνδέσετε ή να συνδεθείτε ξανά."},
+		"es":   {TafsPrivacyES(), "<strong>Dónde llega tu correo:</strong> cuando le dices a Coach la dirección a la que llega tu propio correo y apruebas una herramienta de correo que solo envía a ella, planque guarda esa dirección con cada conexión hecha con ese inicio de sesión, para que no te la vuelvan a pedir, hasta que la desconectes o vuelvas a iniciar sesión."},
+		"et":   {TafsPrivacyET(), "<strong>Kuhu sinu kirjad jõuavad:</strong> kui ütled Coachile aadressi, kuhu sinu enda kirjad jõuavad, ja kinnitad kirjatööriista, mis saadab ainult sinna, hoiab planque seda aadressi iga selle sisselogimisega tehtud ühenduse juures, et seda sinult uuesti ei küsitaks, kuni ühenduse katkestad või uuesti sisse logid."},
+		"fr":   {TafsPrivacyFR(), "<strong>Où arrive votre courrier :</strong> quand vous indiquez à Coach l'adresse où arrive votre propre courrier et approuvez un outil de messagerie qui n'envoie qu'à elle, planque garde cette adresse avec chaque connexion faite avec cette connexion de compte, pour qu'on ne vous la redemande pas, jusqu'à ce que vous la déconnectiez ou vous reconnectiez."},
+		"he":   {TafsPrivacyHE(), "<strong>לאן הדואר שלכם מגיע:</strong> כשאתם אומרים ל-Coach לאיזו כתובת מגיע הדואר שלכם ומאשרים כלי דואר ששולח רק אליה, planque שומר את הכתובת הזו עם כל חיבור שנעשה בכניסה הזו, כדי שלא יבקשו אותה מכם שוב, עד שתנתקו אותו או תיכנסו מחדש."},
+		"hi":   {TafsPrivacyHI(), "<strong>आपकी मेल कहाँ आती है:</strong> जब आप Coach को वह पता बताते हैं जिस पर आपकी अपनी मेल आती है, और ऐसा मेल टूल मंज़ूर करते हैं जो सिर्फ़ उसी पर भेजता है, तो planque वह पता उस साइन-इन से बने हर कनेक्शन के साथ रखता है, ताकि आपसे फिर न पूछा जाए, जब तक आप कनेक्शन हटा न दें या फिर से साइन इन न करें।"},
+		"hr":   {TafsPrivacyHR(), "<strong>Kamo vam stiže pošta:</strong> kada Coachu kažete adresu na koju vam stiže vlastita pošta i odobrite alat za poštu koji šalje samo na nju, planque čuva tu adresu uz svaku vezu napravljenu tom prijavom, kako vas ne bi ponovno pitali, dok vezu ne prekinete ili se ponovno ne prijavite."},
+		"hu":   {TafsPrivacyHU(), "<strong>Hová érkezik a leveled:</strong> ha megmondod Coachnak, melyik címre érkeznek a saját leveleid, és jóváhagysz egy levelezőeszközt, amely csak oda küld, a planque megőrzi ezt a címet minden kapcsolatnál, amely ezzel a bejelentkezéssel készült, hogy ne kérdezzék meg újra, amíg le nem választod, vagy újra be nem jelentkezel."},
+		"hy":   {TafsPrivacyHY(), "<strong>Ուր է գալիս ձեր նամակը.</strong> երբ Coach-ին ասում եք այն հասցեն, որին գալիս է ձեր սեփական նամակը, և հաստատում եք նամակի գործիք, որն ուղարկում է միայն դրան, planque-ը պահում է այդ հասցեն այդ մուտքով ստեղծված յուրաքանչյուր կապի հետ, որպեսզի այն կրկին չհարցնեն, մինչև կապը անջատեք կամ նորից մուտք գործեք։"},
+		"id":   {TafsPrivacyID(), "<strong>Ke mana email Anda datang:</strong> saat Anda memberi tahu Coach alamat tempat email Anda sendiri datang, dan menyetujui alat email yang hanya mengirim ke sana, planque menyimpan alamat itu bersama setiap koneksi yang dibuat dengan login tersebut, agar Anda tidak ditanya lagi, sampai Anda memutuskannya atau login lagi."},
+		"it":   {TafsPrivacyIT(), "<strong>Dove arriva la tua posta:</strong> quando dici a Coach l'indirizzo a cui arriva la tua posta e approvi uno strumento di posta che invia solo lì, planque conserva quell'indirizzo con ogni connessione fatta con quell'accesso, perché non ti venga richiesto, finché non la disconnetti o accedi di nuovo."},
+		"ja":   {TafsPrivacyJA(), "<strong>メールの届く先：</strong>自分のメールが届くアドレスをCoachに伝え、そのアドレスにだけ送るメールツールを承認すると、planqueはそのアドレスを、そのサインインで作られた各接続に保持します。もう一度尋ねられないようにするためで、接続を解除するか、もう一度サインインするまで保持されます。"},
+		"ka":   {TafsPrivacyKA(), "<strong>სად მოდის თქვენი ფოსტა:</strong> როცა Coach-ს ეუბნებით მისამართს, სადაც თქვენი საკუთარი ფოსტა მოდის, და ამტკიცებთ ფოსტის ხელსაწყოს, რომელიც მხოლოდ იქ აგზავნის, planque ინახავს ამ მისამართს ამ შესვლით შექმნილ ყველა კავშირთან, რომ ხელახლა არ გკითხონ, სანამ კავშირს არ გათიშავთ ან თავიდან არ შეხვალთ."},
+		"km":   {TafsPrivacyKM(), "<strong>កន្លែងដែលសំបុត្ររបស់អ្នកមកដល់៖</strong> នៅពេលអ្នកប្រាប់ Coach អំពីអាសយដ្ឋានដែលសំបុត្ររបស់អ្នកផ្ទាល់មកដល់ ហើយយល់ព្រមលើឧបករណ៍សំបុត្រដែលផ្ញើទៅតែអាសយដ្ឋាននោះ planque រក្សាទុកអាសយដ្ឋាននោះជាមួយការតភ្ជាប់នីមួយៗដែលបានធ្វើជាមួយការចូលនោះ ដើម្បីកុំឱ្យសួរអ្នកម្តងទៀត រហូតដល់អ្នកផ្តាច់ ឬចូលម្តងទៀត។"},
+		"ko":   {TafsPrivacyKO(), "<strong>메일이 도착하는 곳:</strong> 내 메일이 도착하는 주소를 Coach에게 알려 주고 그 주소로만 보내는 메일 도구를 승인하면, planque는 그 주소를 그 로그인으로 만든 각 연결에 보관합니다. 다시 묻지 않기 위해서이며, 연결을 해제하거나 다시 로그인할 때까지 보관합니다."},
+		"lo":   {TafsPrivacyLO(), "<strong>ບ່ອນທີ່ອີເມວຂອງທ່ານມາຮອດ:</strong> ເມື່ອທ່ານບອກ Coach ທີ່ຢູ່ທີ່ອີເມວຂອງທ່ານເອງມາຮອດ ແລະ ອະນຸມັດເຄື່ອງມືອີເມວທີ່ສົ່ງໄປຫາທີ່ຢູ່ນັ້ນເທົ່ານັ້ນ, planque ເກັບທີ່ຢູ່ນັ້ນໄວ້ກັບທຸກການເຊື່ອມຕໍ່ທີ່ເຮັດດ້ວຍການເຂົ້າສູ່ລະບົບນັ້ນ ເພື່ອບໍ່ໃຫ້ຖາມທ່ານອີກ, ຈົນກວ່າທ່ານຈະຕັດການເຊື່ອມຕໍ່ ຫຼື ເຂົ້າສູ່ລະບົບໃໝ່."},
+		"lt":   {TafsPrivacyLT(), "<strong>Kur ateina jūsų laiškai:</strong> kai pasakote Coach adresą, kuriuo ateina jūsų pačių laiškai, ir patvirtinate pašto įrankį, kuris siunčia tik juo, planque saugo tą adresą prie kiekvieno ryšio, sukurto tuo prisijungimu, kad jo nebeklaustų, kol ryšio neatjungsite arba neprisijungsite iš naujo."},
+		"lv":   {TafsPrivacyLV(), "<strong>Kur pienāk tavs pasts:</strong> kad pasaki Coach adresi, uz kuru pienāk tavs pasts, un apstiprini pasta rīku, kas sūta tikai uz to, planque glabā šo adresi pie katra savienojuma, kas izveidots ar šo pieteikšanos, lai tev to vairs nejautātu, līdz tu savienojumu atvieno vai piesakies no jauna."},
+		"mk":   {TafsPrivacyMK(), "<strong>Каде пристигнува вашата пошта:</strong> кога ќе му кажете на Coach на која адреса пристигнува вашата пошта и ќе одобрите алатка за пошта што испраќа само до неа, planque ја чува таа адреса кај секоја врска направена со таа најава, за да не ве прашаат повторно, додека не ја исклучите или не се најавите повторно."},
+		"mn":   {TafsPrivacyMN(), "<strong>Таны шуудан хаана ирдэг вэ:</strong> өөрийн шуудан ирдэг хаягаа Coach-д хэлж, зөвхөн тэр хаяг руу илгээдэг шуудангийн хэрэгслийг зөвшөөрөхөд planque тэр хаягийг тэр нэвтрэлтээр хийсэн холболт бүртэй хамт хадгалдаг, дахин асуухгүйн тулд, та холболтыг салгах эсвэл дахин нэвтрэх хүртэл."},
+		"ne":   {TafsPrivacyNE(), "<strong>तपाईंको मेल कहाँ आइपुग्छ:</strong> जब तपाईं Coach लाई आफ्नो मेल आइपुग्ने ठेगाना भन्नुहुन्छ र त्यहीँ मात्र पठाउने मेल टुल स्वीकृत गर्नुहुन्छ, planque ले त्यो ठेगाना त्यो साइन-इनबाट बनेका हरेक जडानसँग राख्छ, ताकि फेरि सोधिँदैन, तपाईंले जडान नहटाउन्जेल वा फेरि साइन इन नगर्नुन्जेल।"},
+		"nl":   {TafsPrivacyNL(), "<strong>Waar je mail aankomt:</strong> als je Coach het adres noemt waar je eigen mail aankomt, en een mailtool goedkeurt die alleen daarheen stuurt, bewaart planque dat adres bij elke koppeling met die aanmelding, zodat het je niet opnieuw wordt gevraagd, tot je de koppeling verbreekt of opnieuw inlogt."},
+		"pl":   {TafsPrivacyPL(), "<strong>Gdzie przychodzi Twoja poczta:</strong> gdy podasz Coachowi adres, na który przychodzi Twoja poczta, i zatwierdzisz narzędzie pocztowe, które wysyła tylko na niego, planque przechowuje ten adres przy każdym połączeniu utworzonym tym logowaniem, aby nie pytać Cię o niego ponownie, dopóki nie odłączysz połączenia lub nie zalogujesz się ponownie."},
+		"pt":   {TafsPrivacyPT(), "<strong>Onde chega o seu correio:</strong> quando diz ao Coach o endereço onde chega o seu próprio correio e aprova uma ferramenta de correio que só envia para ele, o planque guarda esse endereço com cada ligação feita com esse início de sessão, para que não lho peçam outra vez, até desligar a ligação ou iniciar sessão de novo."},
+		"ptbr": {TafsPrivacyPTBR(), "<strong>Onde seu e-mail chega:</strong> quando você diz ao Coach o endereço em que seu próprio e-mail chega e aprova uma ferramenta de e-mail que envia só para ele, o planque guarda esse endereço com cada conexão feita com esse login, para que não peçam de novo, até você desconectar ou entrar de novo."},
+		"ro":   {TafsPrivacyRO(), "<strong>Unde îți ajunge corespondența:</strong> când îi spui lui Coach adresa la care îți ajunge corespondența și aprobi un instrument de e-mail care trimite doar la ea, planque păstrează acea adresă la fiecare conexiune făcută cu acea autentificare, ca să nu ți se mai ceară, până când o deconectezi sau te autentifici din nou."},
+		"si":   {TafsPrivacySI(), "<strong>ඔබගේ තැපෑල පැමිණෙන තැන:</strong> ඔබගේම තැපෑල පැමිණෙන ලිපිනය Coach ට පවසා, එයට පමණක් යවන තැපැල් මෙවලමක් අනුමත කළ විට, planque එම ලිපිනය එම පුරනය වීමෙන් සාදන ලද සෑම සම්බන්ධතාවක් සමඟම තබා ගනී, නැවත ඔබෙන් නොඅසන ලෙස, ඔබ එය විසන්ධි කරන තුරු හෝ නැවත පුරනය වන තුරු."},
+		"sk":   {TafsPrivacySK(), "<strong>Kam vám chodí pošta:</strong> keď Coachovi poviete adresu, na ktorú vám chodí vlastná pošta, a schválite poštový nástroj, ktorý posiela len na ňu, planque si túto adresu uchová pri každom pripojení vytvorenom týmto prihlásením, aby sa vás na ňu znova nepýtali, kým pripojenie neodpojíte alebo sa znova neprihlásite."},
+		"sl":   {TafsPrivacySL(), "<strong>Kam prihaja vaša pošta:</strong> ko Coachu poveste naslov, na katerega prihaja vaša pošta, in odobrite poštno orodje, ki pošilja samo nanj, planque ta naslov hrani ob vsaki povezavi, ustvarjeni s to prijavo, da vas po njem ne sprašujejo znova, dokler povezave ne prekinete ali se znova ne prijavite."},
+		"sq":   {TafsPrivacySQ(), "<strong>Ku mbërrin posta juaj:</strong> kur i tregoni Coach adresën ku mbërrin posta juaj dhe miratoni një mjet poste që dërgon vetëm atje, planque e ruan këtë adresë me çdo lidhje të bërë me atë hyrje, që të mos ju pyesin sërish, derisa ta shkëputni ose të hyni përsëri."},
+		"sr":   {TafsPrivacySR(), "<strong>Gde vam stiže pošta:</strong> kada Coach-u kažete adresu na koju vam stiže pošta i odobrite alatku za poštu koja šalje samo na nju, planque čuva tu adresu uz svaku vezu napravljenu tom prijavom, da vas ne bi ponovo pitali, dok vezu ne prekinete ili se ponovo ne prijavite."},
+		"ta":   {TafsPrivacyTA(), "<strong>உங்கள் அஞ்சல் வந்து சேரும் இடம்:</strong> உங்கள் சொந்த அஞ்சல் வந்து சேரும் முகவரியை Coach இடம் சொல்லி, அதற்கு மட்டும் அனுப்பும் அஞ்சல் கருவியை அங்கீகரிக்கும்போது, planque அந்த முகவரியை அந்த உள்நுழைவில் செய்யப்பட்ட ஒவ்வொரு இணைப்புடனும் வைத்திருக்கும், மீண்டும் உங்களிடம் கேட்கப்படாதபடி, நீங்கள் அதைத் துண்டிக்கும் வரை அல்லது மீண்டும் உள்நுழையும் வரை."},
+		"en":   {TafsPrivacy(), "<strong>Where your mail arrives:</strong> when you tell Coach the address your own mail arrives at, and approve a mail tool that sends only to it, planque keeps that address with each connection made with that sign-in, so you aren't asked for it again, until you disconnect it or sign in again."},
+		"tg":   {TafsPrivacyTG(), "<strong>Почтаи шумо ба куҷо меояд:</strong> вақте ки ба Coach суроғаеро мегӯед, ки почтаи худатон ба он меояд, ва асбоби почтаеро тасдиқ мекунед, ки танҳо ба он мефиристад, planque он суроғаро бо ҳар пайвасте, ки бо ҳамон вуруд сохта шудааст, нигоҳ медорад, то дубора напурсанд, то вақте ки пайвастро ҷудо кунед ё аз нав ворид шавед."},
+		"th":   {TafsPrivacyTH(), "<strong>อีเมลของคุณไปถึงที่ใด:</strong> เมื่อคุณบอก Coach ว่าอีเมลของคุณเองไปถึงที่อยู่ใด และอนุมัติเครื่องมืออีเมลที่ส่งไปที่นั่นเท่านั้น planque จะเก็บที่อยู่นั้นไว้กับทุกการเชื่อมต่อที่ทำด้วยการลงชื่อเข้าใช้นั้น เพื่อไม่ต้องถามคุณอีก จนกว่าคุณจะยกเลิกการเชื่อมต่อหรือลงชื่อเข้าใช้ใหม่"},
+		"tk":   {TafsPrivacyTK(), "<strong>Poçtaňyz nirä gelýär:</strong> Coach-a öz poçtaňyzyň gelýän salgysyny aýdyp, diňe oňa iberýän poçta guralyny tassyklasaňyz, planque şol salgyny şol giriş bilen edilen her birikme bilen saklaýar, sizden ýene soralmaz ýaly, birikmäni aýyrýançaňyz ýa-da täzeden girýänçäňiz."},
+		"tr":   {TafsPrivacyTR(), "<strong>Postanızın geldiği yer:</strong> Coach'a kendi postanızın geldiği adresi söyleyip yalnızca oraya gönderen bir posta aracını onayladığınızda, planque bu adresi o oturum açmayla yapılan her bağlantıyla birlikte saklar; size yeniden sorulmaması için, bağlantıyı kesene ya da yeniden oturum açana kadar."},
+		"ur":   {TafsPrivacyUR(), "<strong>آپ کی میل کہاں آتی ہے:</strong> جب آپ Coach کو وہ پتا بتاتے ہیں جس پر آپ کی اپنی میل آتی ہے، اور ایسا میل ٹول منظور کرتے ہیں جو صرف اسی پر بھیجتا ہے، تو planque وہ پتا اس سائن ان سے بنے ہر کنکشن کے ساتھ رکھتا ہے، تاکہ آپ سے دوبارہ نہ پوچھا جائے، جب تک آپ کنکشن منقطع نہ کریں یا دوبارہ سائن ان نہ کریں۔"},
+		"vi":   {TafsPrivacyVI(), "<strong>Thư của bạn đến đâu:</strong> khi bạn cho Coach biết địa chỉ mà thư của chính bạn đến, và chấp thuận một công cụ thư chỉ gửi tới đó, planque giữ địa chỉ đó cùng mỗi kết nối được tạo bằng lần đăng nhập đó, để bạn không bị hỏi lại, cho đến khi bạn ngắt kết nối hoặc đăng nhập lại."},
+		"zh":   {TafsPrivacyZH(), "<strong>您的郵件送達之處：</strong>當您告訴 Coach 您自己的郵件送達的地址，並核准只寄往該地址的郵件工具時，planque 會將該地址與以該登入建立的每個連線一同保存，以免再次詢問您，直到您中斷連線或重新登入為止。"},
+	}
+	if len(pages) != 49 {
+		t.Fatalf("%d languages, want every one of the 49", len(pages))
+	}
+	for lang, p := range pages {
+		var b bytes.Buffer
+		if err := p.page.Render(context.Background(), &b); err != nil {
+			t.Fatal(err)
+		}
+		s := strings.ReplaceAll(b.String(), "&#39;", "'")
+		if n := strings.Count(s, "<li>"+p.line+"</li>"); n != 1 {
+			t.Errorf("%s: the address where their own mail arrives is named %d times, want once", lang, n)
+			continue
+		}
+		if strings.Index(s, "/subprocessors#composio") > strings.Index(s, p.line) {
+			t.Errorf("%s: it stands before \"Your tools\", not right after it", lang)
+		}
+	}
+}
