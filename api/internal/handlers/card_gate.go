@@ -10,6 +10,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 )
 
 // A drafted grant's gate is what KIFF does with its calls on this Card, so
