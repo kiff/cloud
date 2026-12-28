@@ -785,6 +785,8 @@ func TestACardBuysAloneUpToItsFigureAndAsksPastIt(t *testing.T) {
 		}, nil, "held", ""},
 		{"past its total", func(r *mandate.PurchaseRule) { r.AloneUpTo = 9000 }, purchase.ErrOutsideLimits, "held", ""},
 		{"its room unread", func(r *mandate.PurchaseRule) { r.AloneUpTo = 9000 }, errors.New("away"), "refused", reasonPurchaseCase},
+		{"inside a total alone", func(r *mandate.PurchaseRule) { r.AloneUpTo, r.PerWeek = 9000, 9000 }, nil, "decided", ""},
+		{"over a total alone", func(r *mandate.PurchaseRule) { r.AloneUpTo, r.PerWeek = 8000, 8000 }, nil, "held", ""},
 		{"past the ceiling they set", func(r *mandate.PurchaseRule) { r.AloneUpTo, r.PerPurchase = 3000, 8000 }, nil, "refused", reasonPurchaseOverCard},
 	} {
 		rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseAsksAbove, Currency: "EUR", PerWeek: 50000,
@@ -807,6 +809,35 @@ func TestACardBuysAloneUpToItsFigureAndAsksPastIt(t *testing.T) {
 		}
 		if c.reason != "" && (len(resp.Reasons) != 1 || resp.Reasons[0] != c.reason) {
 			t.Errorf("%s: refused for %v, want %s", c.name, resp.Reasons, c.reason)
+		}
+	}
+}
+
+// Invariant: a purchase whose price KIFF can't read never goes by itself, however much is left of its total
+// Category: money
+// Attack: "up to €500 a week, by yourself", and a checkout that shows no total, one that isn't its lines' sum, or none in money
+// Refused: each opens no case, so nothing is decided, held or counted
+func TestAPurchaseWithNoPriceReadNeverGoesByItself(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
+	pay := &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t1/g_web",
+		Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`)}
+	for name, edit := range map[string]func(map[string]any){
+		"no total":                    func(b map[string]any) { delete(b, "total") },
+		"a total of nothing":          func(b map[string]any) { b["total"] = 0 },
+		"one that isn't its lines'":   func(b map[string]any) { b["total"] = 100 },
+		"one below nothing":           func(b map[string]any) { b["total"] = -8420 },
+		"no line that says its price": func(b map[string]any) { b["lines"] = []any{} },
+	} {
+		rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 50000, PerWeek: 50000,
+			Categories: []string{"stationary_office_supplies_printing_and_writing_paper"}}
+		f := &fakeOpener{rows: map[string]purchase.Row{}}
+		h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
+			purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}
+		_, resp, stop := h.openPurchase(context.Background(), id, kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_web"},
+			pay, signUnder(t, key, planqueCheckoutLabel, checkoutBody("t1", "op-pay", edit)))
+		if !stop || f.decided != nil || len(f.rows) != 0 || len(resp.Reasons) != 1 || resp.Reasons[0] != reasonPurchaseCheckout {
+			t.Errorf("%s: stopped %v, decided %+v, %d cases: %+v", name, stop, f.decided, len(f.rows), resp)
 		}
 	}
 }

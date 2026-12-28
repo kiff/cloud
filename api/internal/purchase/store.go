@@ -418,7 +418,7 @@ func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, ove
 			return fmt.Errorf("%w: over the Card's purchases a day", over)
 		}
 	}
-	today, _ := l.day(now)
+	_, today := l.day(now)
 	for _, t := range []struct {
 		most int64
 		days int
@@ -428,8 +428,10 @@ func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, ove
 			continue
 		}
 		var used int64
-		err := q.QueryRow(ctx, `SELECT coalesce(sum(used), 0)::bigint FROM purchase.room WHERE tenant_id = $1 AND card_id = ANY($2) AND day > $3 AND currency = $4`,
-			c.Tenant, l.counted(c.Card.ID), today.AddDate(0, 0, -t.days), c.Currency).Scan(&used)
+		// By the moment each was decided, and not by the date its room is kept under: that's a day where its own Card is, and
+		// one that ended may have been elsewhere.
+		err := q.QueryRow(ctx, `SELECT coalesce(sum(reserved), 0)::bigint FROM purchase.cases WHERE tenant_id = $1 AND card_id = ANY($2) AND decided_at >= $3 AND currency = $4`,
+			c.Tenant, l.counted(c.Card.ID), today.AddDate(0, 0, 1-t.days), c.Currency).Scan(&used)
 		if err != nil {
 			return err
 		}
@@ -449,10 +451,10 @@ type Spent struct {
 // SpentBy is what the Cards of ids have bought in currency by now, their days in l's zone, as inRoom counts it. It reserves nothing.
 func (s *Store) SpentBy(ctx context.Context, tenant string, ids []string, currency string, l Limits) (b Spent, err error) {
 	now := s.now()
-	today, start := l.day(now)
-	if err = s.Pool.QueryRow(ctx, `SELECT coalesce(sum(used) FILTER (WHERE day > $4), 0)::bigint, coalesce(sum(used) FILTER (WHERE day > $5), 0)::bigint, coalesce(sum(used), 0)::bigint
-		FROM purchase.room WHERE tenant_id = $1 AND card_id = ANY($2) AND currency = $3 AND day > $6`,
-		tenant, ids, currency, today.AddDate(0, 0, -1), today.AddDate(0, 0, -7), today.AddDate(0, 0, -30)).Scan(&b.Day, &b.Week, &b.Month); err != nil {
+	_, start := l.day(now)
+	if err = s.Pool.QueryRow(ctx, `SELECT coalesce(sum(reserved) FILTER (WHERE decided_at >= $4), 0)::bigint, coalesce(sum(reserved) FILTER (WHERE decided_at >= $5), 0)::bigint, coalesce(sum(reserved), 0)::bigint
+		FROM purchase.cases WHERE tenant_id = $1 AND card_id = ANY($2) AND currency = $3 AND decided_at >= $6`,
+		tenant, ids, currency, start, start.AddDate(0, 0, -6), start.AddDate(0, 0, -29)).Scan(&b.Day, &b.Week, &b.Month); err != nil {
 		return Spent{}, err
 	}
 	err = s.Pool.QueryRow(ctx, `SELECT count(*) FILTER (WHERE decided_at >= $3), count(*) FILTER (WHERE decided_at >= $4) FROM purchase.cases

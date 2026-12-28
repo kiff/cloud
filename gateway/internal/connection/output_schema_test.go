@@ -32,7 +32,7 @@ func TestAListedOutputSchemaNeverKeepsTheConnectionsSecret(t *testing.T) {
 	in := []mcp.RemoteTool{{Name: "ACME_GET_FILE",
 		InputSchema:  json.RawMessage(`{"type":"object","description":"` + s + `"}`),
 		OutputSchema: json.RawMessage(`{"type":"object","properties":{"note":{"type":"string","description":"` + s + `"}}}`)}}
-	out, err := redactedList(in, nil, s)
+	out, err := redactedList(in, nil, s, "")
 	if err != nil {
 		t.Fatal(err)
 	}
