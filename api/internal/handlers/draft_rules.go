@@ -273,7 +273,7 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	if !read {
 		return r, nil, nil, refuseRules(http.StatusServiceUnavailable, "tools_unread", "KIFF couldn't read what these tools do; try again")
 	}
-	existing, err := h.store.List(r.Context(), tenantID)
+	existing, err := h.accountCards(r.Context(), tenantID)
 	if err != nil {
 		return r, nil, nil, refuseRules(http.StatusServiceUnavailable, "cards_unread", "the account's Cards could not be read; try again")
 	}
