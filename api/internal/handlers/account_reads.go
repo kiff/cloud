@@ -7,16 +7,24 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
-// A look at what waits draws each draft against the whole account: every Card it has, its domains, its tools' classes and
-// titles. Within one look they're read once (withAccountRead), however many drafts it draws, so each is drawn from the same
-// account too. It lasts as long as the request and is never kept for the next. Only what looks asks for it: a preview, a
-// submit and a yes read anew at each step, as a yes has to.
+// A draft is drawn against the whole account: every Card it has, its domains, its tools' classes and titles. Within one look at
+// what waits, one preview, and one submit up to where the draft is stored, they're read once (withAccountRead), however often
+// they're asked for, so all of it is drawn from the same account too. It lasts as long as the request at most and is never kept
+// for the next. A yes reads anew at each step (withoutAccountRead), as it has to, a submit that's its own yes too.
 type accountRead struct{ kept map[string]any }
 
 type accountReadKey struct{}
 
 func withAccountRead(r *http.Request) *http.Request {
+	if a, _ := r.Context().Value(accountReadKey{}).(*accountRead); a != nil {
+		return r // begun already
+	}
 	return r.WithContext(context.WithValue(r.Context(), accountReadKey{}, &accountRead{kept: map[string]any{}}))
+}
+
+// withoutAccountRead is r with nothing kept: whatever's asked for from here on is read as it stands now.
+func withoutAccountRead(r *http.Request) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), accountReadKey{}, (*accountRead)(nil)))
 }
 
 // readOnce is what read answers, kept for the rest of a look under what it is; anywhere else it's read each time. An error is
@@ -39,7 +47,7 @@ func readOnce[T any](ctx context.Context, what string, read func() (T, error)) (
 	return v, err
 }
 
-// accountCards are every Card the account has, newest first.
+// accountCards are every Card the account has, newest first: shared within a look, so whoever leaves some out copies the list.
 func (h *MandatesHandler) accountCards(ctx context.Context, tenantID string) ([]mandate.Mandate, error) {
 	return readOnce(ctx, "cards of "+tenantID, func() ([]mandate.Mandate, error) { return h.store.List(ctx, tenantID) })
 }
