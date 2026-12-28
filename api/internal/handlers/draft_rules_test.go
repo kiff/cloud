@@ -972,7 +972,7 @@ func TestAFigureInAllOverTwoAccountsNamesBoth(t *testing.T) {
 	if lines := mustJSON(t, out.Lines); !strings.Contains(lines, `"List charges · Demo Shop, List charges · Second Shop: 3 calls a day, UTC, then calls are refused"`) {
 		t.Errorf("its person reads %s", lines)
 	}
-	if len(out.Cards) != 1 || len(out.Cards[0]["grants"].([]any)) != 2 || len(out.Cards[0]["aggregates"].([]any)) != 1 {
+	if len(out.Cards) != 1 || len(out.Cards[0]["grants"].([]any)) != 2 || len(out.Cards[0]["aggregates"].([]any)) != 2 { // their count, and KIFF's stop
 		t.Errorf("the Cards: %s", mustJSON(t, out.Cards))
 	}
 }

@@ -230,6 +230,10 @@ type Request struct {
 	// for its owner and take no part in the decision or the fingerprint.
 	FormTo   string `json:",omitempty"`
 	FormFrom string `json:",omitempty"`
+	// ReachesOnly are the addresses that this mail goes to alone, as its connection fixes them and its owner approved them, where
+	// the call itself names nobody. A held mail names them, and the owner's yes holds for them alone (askValuesDiffer). They take no part
+	// in the decision or the fingerprint.
+	ReachesOnly []string `json:",omitempty"`
 	// FigureArg is the argument of the call that a reviewed row says is money,
 	// on a call no Card counts by it, and FigureCurrency the currency it's in,
 	// "" where nobody says. FigurePlaces are that currency's decimal places

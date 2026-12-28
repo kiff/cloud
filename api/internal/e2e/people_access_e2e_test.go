@@ -22,6 +22,8 @@ type lookRig struct {
 	// what reached a tool, on planque's grant (permit mode) and on a verified call to the relay
 	onGrant, onRelay func() int
 	tenant, dbURL    string
+	api, owner       string
+	key              func(body map[string]any) string
 }
 
 // look is a tool, by its vendor's name, and the action it's connected as: on planque's grant, and with _verify on a relay.
@@ -34,6 +36,12 @@ func newLookRig(t *testing.T, limit int, looks ...look) lookRig {
 
 // newCallRig is newLookRig where as says more of a tool as it's connected, or of its grant on the Card.
 func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]any), looks ...look) lookRig {
+	t.Helper()
+	return newLimitRig(t, []map[string]any{{"quantity": "count", "limit": limit, "window": "calendar_day"}}, as, looks...)
+}
+
+// newLimitRig is newCallRig on a Card with these limits.
+func newLimitRig(t *testing.T, limits []map[string]any, as func(l look, tool, grant map[string]any), looks ...look) lookRig {
 	t.Helper()
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -113,8 +121,7 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 		}
 	}
 	// Coach's Card: each tool granted, a count, nothing opened.
-	card := map[string]any{"id": "card-support", "subject": "agt_support", "domain": "gateway", "grants": grants,
-		"aggregates": []map[string]any{{"quantity": "count", "limit": limit, "window": "calendar_day"}}}
+	card := map[string]any{"id": "card-support", "subject": "agt_support", "domain": "gateway", "grants": grants, "aggregates": limits}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
@@ -122,7 +129,9 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 	op := 0
 	callTool := func(name string, args map[string]any) (bool, string) {
 		op++
-		args["idempotency_key"] = fmt.Sprintf("op-support-%d", op)
+		if args["kiff_operation_id"] == nil { // which a taf's own call has
+			args["idempotency_key"] = fmt.Sprintf("op-support-%d", op)
+		}
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
 			"params": map[string]any{"name": name, "arguments": args}})
 		if code != http.StatusOK {
@@ -148,7 +157,8 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 		return calls.Received + calls.Calls
 	}
 
-	return lookRig{call: callTool, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL}
+	return lookRig{call: callTool, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL,
+		api: api, owner: owner, key: key}
 }
 
 // Invariant: who can get in, and an organization's directory, stay closed on a Card that only counts, and the people a record

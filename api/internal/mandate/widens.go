@@ -341,13 +341,13 @@ func matchingAggregate(next []Aggregate, a Aggregate) (Aggregate, bool) {
 	// ceiling: each is matched to its own first, so neither reads as the
 	// other relabelled.
 	for _, b := range next {
-		if b.Quantity.Same(a.Quantity) && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Origin == a.Origin {
+		if b.Quantity.Same(a.Quantity) && keepsMeasure(a, b) && b.Window == a.Window && b.Origin == a.Origin {
 			return b, true
 		}
 	}
 	var found []Aggregate
 	for _, b := range next {
-		if b.Quantity.Same(a.Quantity) && measureOf(b) == measureOf(a) {
+		if b.Quantity.Same(a.Quantity) && keepsMeasure(a, b) {
 			if b.Window == a.Window {
 				return b, true
 			}
@@ -400,6 +400,13 @@ func windowWords(w Window) string {
 		return "for the Card's whole life"
 	}
 	return string(w)
+}
+
+// keepsMeasure says whether b counts what a did: the same measure, or an owner's count of every try (attempts) that counts now what was done
+// (effects). "Three a day" was never three tries, and all that leaves the count is a call that's proved to have done nothing. That one
+// move alone, and never of KIFF's own stop.
+func keepsMeasure(a, b Aggregate) bool {
+	return measureOf(b) == measureOf(a) || a.Quantity.Kind == KindCount && !a.Guard() && !b.Guard() && measureOf(a) == MeasureAttempts && measureOf(b) == MeasureEffects
 }
 
 func measureOf(a Aggregate) Measure {

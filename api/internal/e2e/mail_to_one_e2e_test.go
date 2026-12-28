@@ -3,6 +3,7 @@ package e2e
 import (
 	"context"
 	"encoding/json"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -72,7 +73,31 @@ func TestAMailToOneSignedAddressGoesWithinItsCount(t *testing.T) {
 			t.Errorf("mail %d of 2: %s", i+1, answer)
 		}
 	}
-	held("past the count", "mail_me")
+	// As a taf sends it: with KIFF's own operation id.
+	if sent, answer := rig.call("mail_me", map[string]any{"subject": "This week's new contacts", "body": "Two.", "kiff_operation_id": "op-the-weeks-mail"}); sent || !strings.Contains(answer, `"state":"held"`) {
+		t.Errorf("past the count, mail_me should wait: %v %s", sent, answer)
+	}
+	// The held mail names who gets it, though the call names nobody; one that isn't held to them is drawn as before, with no reader.
+	_, out := call(t, http.MethodGet, rig.api+"/v1/me/card-exceptions?status=held", rig.owner, nil)
+	waits, _ := out["exceptions"].([]any)
+	named := 0
+	for _, w := range waits {
+		e, _ := w.(map[string]any)
+		m, _ := e["mail"].(map[string]any)
+		switch b, _ := json.Marshal(m["to"]); {
+		case e["action"] == "mail_other" || e["action"] == "mail_unsaid" || e["action"] == "mail_me_verify":
+			if m != nil {
+				t.Errorf("%v is drawn as going to %s", e["action"], b)
+			}
+		case e["action"] == "mail_me" && m != nil:
+			if named++; string(b) != `["`+me+`"]` || m["subject"] != "This week's new contacts" || m["body"] != "Two." {
+				t.Errorf("the held mail: %v", m)
+			}
+		}
+	}
+	if named != 1 {
+		t.Errorf("%d held mails name who gets them, want the one past the count: %v", named, out)
+	}
 	if rig.onGrant() != 2 || rig.onRelay() != 0 {
 		t.Errorf("two went: grant %d, relay %d", rig.onGrant(), rig.onRelay())
 	}

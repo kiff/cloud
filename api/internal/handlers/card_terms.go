@@ -44,11 +44,18 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 		if group == cardlines.GoesAhead && t.Money {
 			bounded = append(bounded, t)
 		}
-		if one := [2]string{group, t.Words}; !seen[one] {
+		if one := [2]string{group, t.Words}; seen[one] {
+			if !t.Folded { // the only limit of another Card
+				delete(said[slices.IndexFunc(said, func(l map[string]any) bool { return l["group"] == group && l["words"] == t.Words })], "folded")
+			}
+		} else {
 			seen[one] = true
 			line := map[string]any{"group": group, "category": "limit", "words": t.Words}
 			if t.suggested {
 				line["suggested"] = true
+			}
+			if t.Folded {
+				line["folded"] = true
 			}
 			if len(t.Terms) > 0 {
 				line["terms"] = termsView(t.Terms)

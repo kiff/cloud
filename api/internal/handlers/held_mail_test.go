@@ -11,6 +11,9 @@ import (
 	"testing"
 	"time"
 
+	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
+
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
@@ -20,7 +23,7 @@ func mailOf(t *testing.T, tool string, args map[string]any) map[string]any {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return heldMail(tool, raw)
+	return heldMail(tool, raw, nil)
 }
 
 // The owner's scenario: "I'm running late for my 10 a.m." The taf found the
@@ -201,5 +204,65 @@ func TestAChangeReachesTheTafOnceAndIsNeverLogged(t *testing.T) {
 	}
 	if strings.Contains(logs.String(), "10:15") || strings.Contains(logs.String(), "Send it as it was") {
 		t.Errorf("a note reached the logs:\n%s", logs.String())
+	}
+}
+
+// Invariant: a held mail names who gets it where its connection fixes that and the call names nobody
+// Category: the yes
+// Attack: the card shows a mail with no reader, or one that somebody other than the gateway said; or a reader stands there though the
+// call names somebody else too; or a look-alike letter reads as the one it imitates
+// Refused: the approved address is To; a caller KIFF can't vouch for says nothing, nor does a list with anything but addresses in
+// it; a call that names anybody beside them isn't drawn at all, as today
+func TestAHeldMailNamesWhoItsConnectionFixes(t *testing.T) {
+	words := map[string]any{"subject": "New contacts", "body": "Two."}
+	and := func(k string, v any) map[string]any {
+		out := map[string]any{k: v}
+		for w, x := range words {
+			out[w] = x
+		}
+		return out
+	}
+	me := []any{"me@shop.example"}
+	for name, c := range map[string]struct {
+		args     map[string]any
+		said     any
+		unsigned bool
+		want     []string // nil: no mail is drawn
+	}{
+		"its one address":                   {args: words, said: me, want: []string{"me@shop.example"}},
+		"two":                               {args: words, said: []any{"me@shop.example", "ana@shop.example"}, want: []string{"me@shop.example", "ana@shop.example"}},
+		"a look-alike letter":               {args: words, said: []any{"op\u0435rator@desk.example"}, want: nil}, // it's no plain address
+		"nobody said":                       {args: words},
+		"said by a caller KIFF can't vouch": {args: words, said: me, unsigned: true},
+		"something that's no address":       {args: words, said: []any{"me@shop.example", 1}},
+		"words beside the address":          {args: words, said: []any{"Me <me@shop.example>"}},
+		"not a list":                        {args: words, said: "me@shop.example"},
+		"the call names somebody too":       {args: and("to", "eve@else.example"), said: me},
+		"a copy to somebody":                {args: and("cc_emails", []string{"eve@else.example"}), said: me},
+		"a hidden copy":                     {args: and("bcc_emails", []string{"eve@else.example"}), said: me},
+	} {
+		ctx := context.Background()
+		if !c.unsigned {
+			ctx = withGatewaySigned(ctx)
+		}
+		params := map[string]any{}
+		if c.said != nil {
+			params[GatewayReachesOnlyParam] = c.said
+		}
+		class, left := takeClass(ctx, domain.Spec{Domain: gatewayDomain}, kiffproposal.ActionProposal{ID: "p1", ActionName: "mail_me", Parameters: params})
+		if len(left.Parameters) != 0 {
+			t.Errorf("%s: kept with the call: %v", name, left.Parameters)
+		}
+		raw, _ := json.Marshal(c.args)
+		got := heldMail("OUTLOOK_SEND_EMAIL", raw, class.reachesOnly)
+		if c.want == nil {
+			if got != nil {
+				t.Errorf("%s: drawn as %v", name, got)
+			}
+			continue
+		}
+		if want := map[string]any{"to": c.want, "subject": "New contacts", "body": "Two.", "format": "text"}; !reflect.DeepEqual(got, want) {
+			t.Errorf("%s:\n got %#v\nwant %#v", name, got, want)
+		}
 	}
 }

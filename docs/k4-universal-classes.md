@@ -698,6 +698,12 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     call that sends two forms and doesn't name one and the same other site for both. Held by
     `gateway/internal/gateway/form_sent_to_test.go`, `api/internal/handlers/held_form_sent_to_test.go` and, end to end,
     the clicks of a purchase.
+  - **A held mail says who gets it where its connection fixes that.** Such a call names nobody, so the gateway sends the
+    addresses that its owner's approval of the connection names as `kiff_reaches_only`, and only where the call is held
+    to them (`goesToSigned`). apps/api reads them only on the gateway's signed call, keeps them on the request
+    (`ReachesOnly`), never in its fingerprint, and the held mail has them as its `to`. They decide nothing. The owner's yes
+    holds for them alone: where the mail would go to anybody else by the time it's sent, or nobody says to whom, the call
+    ends unsent as one whose question changed, and is asked anew. A hold from before they were said is answered as it was.
   - **A call that asks every call says why.** Beside `each_call`, the gateway sends `kiff_each_call_why`: `records` for
     a call carrying a value from the person's records, or `hands_out_read` for a tool planque marks read-only whose
     answer hands out a link or a key (`eachCallWhy`). apps/api reads it only on the gateway's signed call (`takeClass`,

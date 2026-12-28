@@ -51,8 +51,9 @@ type Rule struct {
 	// Purchase is there for the tool that pays a shop's checkout, and for no other.
 	Purchase *Purchase `json:"purchase,omitempty"`
 
-	action string  // the account's tool it's for (resolve)
-	under  []Limit // the other rules' limits that count it too (resolve)
+	action string        // the account's tool it's for (resolve)
+	under  []Limit       // the other rules' limits that count it too (resolve)
+	kept   time.Duration // how long its questions wait on the Card in force, where it's read from one (standing)
 }
 
 // holding is every limit that counts r's tool, whichever rule says it.
@@ -70,6 +71,9 @@ type Action struct {
 	Tool   string `json:"tool"`
 	On     string `json:"on,omitempty"`
 	Action string `json:"action"`
+	// Stays is KIFF's own, where the agent has Cards in force: what of its rule stays as its owner signed it, so it's in what they
+	// sign.
+	Stays *Stay `json:"stays,omitempty"`
 }
 
 // Limit is one figure: of what, how much, over what, and what happens past it.
@@ -89,6 +93,7 @@ type Limit struct {
 // Problem is a rule KIFF can't hold as it was agreed: which tool, which of its fields, why, and what KIFF can hold
 // instead. Every one is answered at once.
 type Problem struct {
+	Code  string   `json:"code,omitempty"` // what's wrong with what a change names (NotThere and the others), or none
 	Tool  string   `json:"tool"`
 	On    string   `json:"on,omitempty"`
 	Field string   `json:"field"`
@@ -103,7 +108,8 @@ type Held struct {
 	CardID string
 	Tool   string // KIFF's name for it (Action.Action); of several, the first
 	Limit  *Limit
-	// Tools are the tools Limit counts: Tool alone for a figure for each call, and each of the Card's for a total.
+	// Tools are the tools Limit counts: Tool alone for a figure for each call, and each of the Card's for a total. With Shared, they're
+	// those of the Card.
 	Tools []string
 	// Wait is how long its questions wait.
 	Wait time.Duration
@@ -153,6 +159,8 @@ type From struct {
 	Kinds map[string]Kind
 	// Before is what the agent's Cards in force hold (HeldBy).
 	Before []Held
+	// Gone says that a tool on a Card in force is none of the account's now, its app not being connected; nil: none is.
+	Gone func(action string) bool
 	// Taken says a Card id was ever used on the account.
 	Taken func(id string) bool
 	// Pays says a tool pays a shop's checkout; nil: none does.
@@ -217,6 +225,9 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 				continue
 			}
 			w := waitOf(r, unsaid)
+			if r.Wait == "" && r.kept > 0 {
+				w = r.kept
+			}
 			if !slices.Contains(waits, w) {
 				waits = append(waits, w)
 			}
@@ -369,7 +380,11 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 			g := &card.Grants[slices.IndexFunc(card.Grants, func(g contract.CardGrant) bool { return g.Action == p.action })]
 			g.PerActionMax = append(g.PerActionMax, contract.CardPerAction{Quantity: p.l.Of, Max: p.l.Most})
 		} else {
-			card.Aggregates = append(card.Aggregates, contract.CardAggregate{Quantity: p.l.Of, Limit: p.l.Most, Window: p.l.Window, Per: p.l.Per})
+			t := contract.CardAggregate{Quantity: p.l.Of, Limit: p.l.Most, Window: p.l.Window, Per: p.l.Per}
+			if p.l.Of == Count {
+				t.Measure = string(mandate.MeasureEffects) // "three a day" is three done: one proved to have done nothing isn't of them
+			}
+			card.Aggregates = append(card.Aggregates, t)
 		}
 	}
 	if len(problems) > 0 {
@@ -428,9 +443,8 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 	}
 	slices.Sort(tools)
 	for _, a := range m.Aggregates {
-		usual := a
-		usual.Measure = ""
-		if len(a.Quantity.Actions) > 0 || a.EffectiveMeasure() != usual.EffectiveMeasure() {
+		// A count is of what was done, and of every try on a Card from before; a sum is of what moved.
+		if len(a.Quantity.Actions) > 0 || a.Quantity.Kind == mandate.KindSum && a.EffectiveMeasure() != mandate.MeasureEffects {
 			return nil, false
 		}
 		switch {
@@ -450,7 +464,7 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 	h := Held{CardID: m.ID, Wait: m.HoldFor(), Kinds: kinds}
 	switch {
 	case each && caps == len(limits):
-		h.Shared = Asks
+		h.Shared, h.Tools = Asks, tools
 		out := []Held{h}
 		for _, l := range limits {
 			idle := h
@@ -461,7 +475,7 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 	case each:
 		return nil, false // a total beside it counts what they approve, and no rule says both
 	case len(limits) == 0 && (past == PastAsks || ceiling):
-		h.Shared, h.RefusesPast = Runs, past == PastRefused
+		h.Shared, h.Tools, h.RefusesPast = Runs, tools, past == PastRefused
 		return []Held{h}, true
 	case len(limits) == 0:
 		return nil, false
@@ -629,7 +643,7 @@ func check(f From, rules []Rule) []Problem {
 				say(at("currency"), "KIFF doesn't know this to be an amount in a currency, so it would hold the figure in whatever the call is in")
 			}
 			if l.Most <= 0 {
-				say(at("most"), "a limit is above zero; for none without asking, each_call is asks", Asks)
+				say(at("most"), aboveZero, Asks)
 			} else if l.Most > maxMost {
 				say(at("most"), "a figure is at most "+strconv.FormatInt(maxMost, 10))
 			}
@@ -906,6 +920,9 @@ func spelled(d time.Duration) string {
 
 // maxMost is the largest whole number every reader of JSON keeps exactly: a rule's figure is in its digest.
 const maxMost = 1<<53 - 1
+
+// aboveZero is what's said of a figure of nought or less.
+const aboveZero = "a limit is above zero; for none without asking, each_call is asks"
 
 // BackID is the id under which agent has the terms of a Card that has ended, card at revision, again: one no Card of the account ever
 // had (taken), so no yes to that Card counts for this one. What its calls had counted does, inside the window (mandate.Beginning).
