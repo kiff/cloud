@@ -1279,6 +1279,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	}
 	withTerms(v, drawn, terms)
 	withDoes(shownCards, keptLines(drawn))
+	withTools(v, keptLines(drawn), grantedOf(shownCards), titles, wordsIn(replyLanguage(r)))
 	withTermsByCard(v, shownCards, terms)
 	h.withWhatChanges(r, tenantID, d, v, drafted, ws, len(cards), domains, titles, classes, unproved)
 	if picks != nil {

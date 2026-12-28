@@ -121,6 +121,9 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 	}
 	withTerms(v, stored, terms)
 	withDoes(shown, drawn)
+	if !withTools(v, drawn, grantedOf(shown), titles, ws) {
+		return nil, groupsNotWorded
+	}
 	lines, _ = v["category_lines"].([]map[string]any)
 	return lines, ""
 }
