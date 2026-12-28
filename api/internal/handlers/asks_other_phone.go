@@ -102,6 +102,35 @@ func (h *AsksHandler) passedNotice(a asks.Ask, phone auth.ApprovalDevice, now ti
 			ComputerName: a.ComputerName, PhoneName: phone.Name, PhoneAddedAt: phone.CreatedAt.UTC().Format(time.RFC3339)}})
 }
 
+// passedView is an ask that went on to another phone, as the person's others read it: which computer sent it, which phone was
+// picked and when it was added, and nothing of what's asked.
+type passedView struct {
+	statusView
+	ComputerName string     `json:"computer_name"`
+	PhoneAddedAt *time.Time `json:"phone_added_at,omitempty"`
+	Passed       bool       `json:"passed"`
+	// Unpaired is there for a computer no phone paired: "This wasn't me" signs that one out.
+	Unpaired *unpairedView `json:"unpaired,omitempty"`
+}
+
+// toldOf says id is a device of the person's that heard of a, which went on to another phone: it may read who asked and where, and
+// say "This wasn't me".
+func toldOf(a asks.Ask, id auth.Identity) bool {
+	return a.From != "" && a.Tenant == id.Tenant && a.Subject == id.Subject && a.Computer != id.DeviceID && !id.ViewOnly()
+}
+
+func (h *AsksHandler) passedViewOf(ctx context.Context, a asks.Ask) passedView {
+	v := passedView{statusView: statusOf(a), ComputerName: a.ComputerName, Passed: true}
+	if a.UnpairedSince != nil {
+		v.Unpaired = &unpairedView{Since: a.UnpairedSince.UTC()}
+	}
+	if d, err := h.devices.Get(ctx, a.Phone); err == nil && d.Tenant == a.Tenant {
+		added := d.CreatedAt.UTC()
+		v.PhoneName, v.PhoneAddedAt = d.Name, &added
+	}
+	return v
+}
+
 // PassedEnded is what the app backend is told once an ask that went on to another phone ends (asks.Telling): each phone of the
 // person's that heard of it takes its alert away.
 func PassedEnded(alerts alert.Notifier, now func() time.Time) func(asks.Ask) {

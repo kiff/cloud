@@ -495,6 +495,8 @@ func (h *AsksHandler) get(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		writeJSON(w, http.StatusOK, v)
+	case err == nil && toldOf(a, id):
+		writeJSON(w, http.StatusOK, h.passedViewOf(r.Context(), a))
 	default:
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})
 	}
@@ -588,7 +590,7 @@ func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		// One that went on to another phone is ended from any phone of its person's: each was told.
-		if err == nil && asked.From != "" && asked.Tenant == id.Tenant && asked.Subject == id.Subject {
+		if err == nil && toldOf(asked, id) {
 			phone = asked.Phone
 		}
 	}

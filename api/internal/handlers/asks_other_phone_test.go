@@ -183,8 +183,27 @@ func TestAPickSendsTheSameAskAndTellsTheOthers(t *testing.T) {
 	if told == nil || told.Ask == nil || told.Ask.Phone != "dev_second" || told.Ask.PhoneName != "dev_second" || told.Ask.ComputerName == "" || told.Ask.PhoneAddedAt == "" {
 		t.Fatalf("the others are told %+v", r.notes.got)
 	}
-	// "This wasn't me" on the first phone ends it, and signs that computer out.
+	// The first phone reads who asked and where it went, and nothing of what's asked. A colleague's finds nothing.
 	p, out := phone(), ""
+	st, read := r.do(&p, auth.KeyDevice, "GET", "/v1/me/asks/"+a.ID, nil)
+	if st != http.StatusOK || read["passed"] != true || read["status"] != "open" || read["computer_name"] != a.ComputerName || read["phone_name"] != "dev_second" ||
+		read["phone_added_at"] == nil || read["unpaired"] == nil {
+		t.Errorf("the first phone reads %d %v", st, read)
+	}
+	for _, kept := range []string{"method", "url", "body", "body_sha256", "other_phones"} {
+		if _, said := read[kept]; said {
+			t.Errorf("the first phone reads its %s", kept)
+		}
+	}
+	if st, got := r.do(&p, auth.KeyDevice, "GET", "/v1/me/asks/"+first, nil); st != http.StatusOK || got["passed"] != nil {
+		t.Errorf("its own, which ran out: %d %v", st, got)
+	}
+	bo := p
+	bo.Subject, bo.DeviceID = "user_bo", "dev_a_colleague"
+	if st, got := r.do(&bo, auth.KeyDevice, "GET", "/v1/me/asks/"+a.ID, nil); st != http.StatusNotFound {
+		t.Errorf("a colleague reads %d %v", st, got)
+	}
+	// "This wasn't me" on the first phone ends it, and signs that computer out.
 	r.mux = http.NewServeMux()
 	r.asksHandler().WithSignOut(func(_ context.Context, computer string, _ time.Time) error { out = computer; return nil }).Register(r.mux)
 	if st, got := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+a.ID+"/decline", map[string]any{"reason": "not_me"}); st != http.StatusOK || got["status"] != asks.StatusDeclined || out != askMac {

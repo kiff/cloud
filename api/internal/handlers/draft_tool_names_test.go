@@ -171,6 +171,34 @@ func TestTwoToolsThatReadAlikeArentSigned(t *testing.T) {
 	}
 }
 
+// Invariant: a preview tells two accounts of one app apart as the submit does, by the connections beside the rules
+// Category: availability
+// Attack: a new agent for two shops is refused at the preview, and would have been taken at the submit
+// Refused: both read the account that each connection names
+func TestAPreviewReadsTheAccountsItsConnectionsName(t *testing.T) {
+	t.Parallel()
+	r := newDraftRigOn(t, namedGateway{stubDomainSource{yaml: shopsYAML()}}, WithMandatesToolTitles(twoShops()))
+	var rules, actions, connects []any
+	for i, action := range []string{"list_charges_ojjr", "list_charges_xeai"} {
+		on := []string{"Stripe", "Stripe 2"}[i]
+		rules = append(rules, map[string]any{"tool": "list_charges", "on": on, "each_call": "asks"})
+		actions = append(actions, map[string]any{"tool": "list_charges", "on": on, "action": action})
+		connects = append(connects, agentdrafts.Connect{Grant: "grt_" + action, Digest: strings.Repeat("a", 64), App: "Stripe", Account: []string{"Demo Shop", "Paris Shop"}[i], Tools: []string{action}})
+	}
+	b := map[string]any{"agent_id": "rae", "label": "Rae", "rules": rules, "actions": actions}
+	ask := func() (int, string) {
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", b)
+		return rr.Code, rr.Body.String()
+	}
+	if code, out := ask(); code != http.StatusUnprocessableEntity || !strings.Contains(out, "both read") {
+		t.Fatalf("with no account said: %d %s", code, out)
+	}
+	b["connections"] = connects
+	if code, out := ask(); code != http.StatusOK || !strings.Contains(out, "Demo Shop") || !strings.Contains(out, "Paris Shop") {
+		t.Fatalf("with the connections: %d %s", code, out)
+	}
+}
+
 // One account of an app is as it was: its tool by its title, and the agent told nothing more. Cards signed before a name was
 // kept say that it isn't known, so the agent asks and doesn't pick.
 func TestOneAccountIsAsBeforeAndAnOldCardSaysItIsntKnown(t *testing.T) {
