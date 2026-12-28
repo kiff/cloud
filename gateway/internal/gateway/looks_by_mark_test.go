@@ -78,10 +78,44 @@ func TestWhichLooksGoByTheirAppsMark(t *testing.T) {
 	if of := other.SaidOf(class, by); of == was {
 		t.Error("a tool whose app took its mark away is still the look that was read")
 	}
+	// Where the tool with no mark has a digest too, as a change that its person may speak for, the two never meet: a Card that named
+	// the look says nothing of it, nor the other way round.
+	digest := func(x Tool) string {
+		class, by := x.ClassBy()
+		return x.SaidOf(class, by)
+	}
+	peek := look("studiotime", "STUDIOTIME_PEEK_ROOMS", top)
+	bare := peek
+	bare.ReadOnly = false
+	if a, b := digest(peek), digest(bare); a == "" || b == "" || a == b {
+		t.Errorf("a look %q, and the same tool once its app took the mark away %q: want two digests that differ", a, b)
+	}
 	more := look("acmenotes", "ACMENOTES_LIST_USER_NOTEBOOKS", top+`,"over":{"type":"string"},"share":{"type":"boolean"}`)
 	class, by = more.ClassBy()
 	if of := more.SaidOf(class, by); of == was || of == "" {
 		t.Errorf("a tool that takes a field more: %q", of)
+	}
+}
+
+// Invariant: the mark that opens a look is its app's own tag, as the connection server hands it on
+// Category: authority
+// Attack: a tool whose app never tagged it, or says that it can change things, is answered as a look, and is then registered as one
+// Refused: the floor that's answered is a read for the tagged one alone, and that's what the connection server registers it by
+func TestAnAppsOwnTagIsWhatALookIsAnsweredBy(t *testing.T) {
+	mux := classifyRoute(t, "build")
+	tool := func(tagged, destructive bool, name string) ClassifyTool {
+		return ClassifyTool{VendorTool: name, App: "acmenotes", InputSchema: json.RawMessage(`{"type":"object","properties":{"top":{"type":"integer"}}}`), ReadOnlyHint: tagged, DestructiveHint: destructive}
+	}
+	const list, peek = "ACMENOTES_LIST_USER_NOTEBOOKS", "ACMENOTES_PEEK_ROOMS"
+	body, _ := json.Marshal([]ClassifyTool{tool(true, false, list), tool(false, false, list), tool(true, true, list), tool(true, false, peek), tool(false, false, peek)})
+	code, out := askClassify(t, mux, body, signClassify("req_looks", body, "classify:"))
+	if code != 200 || len(out.Tools) != 5 {
+		t.Fatalf("classify: %d %+v", code, out)
+	}
+	for i, read := range []bool{true, false, false, true, false} {
+		if got := out.Tools[i].Floor == string(ClassRead); got != read || read && out.Tools[i].Class != string(ClassIrreversible) {
+			t.Errorf("%d: %+v, want it answered as a look %v", i, out.Tools[i], read)
+		}
 	}
 }
 
