@@ -225,13 +225,13 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	}
 	phone, since, as, err := h.phoneToAsk(r.Context(), id, computer)
 	if errors.Is(err, errPhoneRanOut) {
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "no_phone_to_ask", "phone_name": phone.Name,
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "no_phone_to_ask", "phone_name": h.phoneName(r, phone),
 			"detail": "your phone's sign-in has run out: sign in to tafs again on " + phone.Name})
 		return
 	}
 	if errors.Is(err, errPhoneSignedOut) {
 		// Adding a phone stands beside it: an app that doesn't read the name goes on so, and that phone can be the one added.
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "no_phone_to_ask", "phone_name": phone.Name, "go_on": auth.GoOnAddPhone,
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "no_phone_to_ask", "phone_name": h.phoneName(r, phone), "go_on": auth.GoOnAddPhone,
 			"detail": "your phone is signed out: sign in to tafs again on " + phone.Name})
 		return
 	}
@@ -360,7 +360,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 			"detail": "your phone declined or didn't answer the last ask from a computer that isn't paired: ask again later"})
 		return
 	case errors.Is(err, asks.ErrPaused):
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "asks_paused", "phone_name": phone.Name,
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "asks_paused", "phone_name": h.phoneName(r, phone),
 			"detail": "three asks were declined, expired or cancelled within an hour: lift the pause on your phone, in Devices"})
 		return
 	case err != nil:
@@ -374,7 +374,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		h.alerts.Notify(alert.Event{TenantID: a.Tenant, EntityID: a.ID, EntityType: "ask", Outcome: alert.AskWaiting, DecidedAt: now,
 			EventID: "ask-waiting:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject, ExpiresAt: a.ExpiresAt.UTC().Format(time.RFC3339)}})
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"id": a.ID, "status": asks.StatusOpen, "expires_at": a.ExpiresAt, "phone_name": phone.Name})
+	writeJSON(w, http.StatusCreated, map[string]any{"id": a.ID, "status": asks.StatusOpen, "expires_at": a.ExpiresAt, "phone_name": h.phoneName(r, phone)})
 }
 
 // list answers the phone the asks waiting on it.
@@ -442,7 +442,11 @@ func (h *AsksHandler) get(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, viewOf(a))
 	case err == nil && a.Tenant == id.Tenant && a.Computer == id.DeviceID:
 		v := statusOf(a)
-		if d, derr := h.devices.Get(r.Context(), a.Phone); derr == nil && d.Tenant == a.Tenant {
+		// One read, since a computer asks this every few seconds: its person's phones hold the one that was asked, unless it's gone.
+		phones := h.phonesOf(r.Context(), a.Tenant, a.Subject)
+		if i := slices.IndexFunc(phones, func(d auth.ApprovalDevice) bool { return d.ID == a.Phone }); i >= 0 {
+			v.PhoneName = askedPhoneName(r, phones[i], phones)
+		} else if d, derr := h.devices.Get(r.Context(), a.Phone); derr == nil && d.Tenant == a.Tenant {
 			v.PhoneName = d.Name
 		}
 		v.CameTo = a.CameToAt(h.now())
