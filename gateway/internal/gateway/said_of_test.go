@@ -45,6 +45,32 @@ func TestWhichToolsAPersonsOwnWordDecides(t *testing.T) {
 			t.Errorf("%s (%s, %s): digest %q, want one: %v", name, class, by, of, c.has)
 		}
 	}
+	// Each of them by itself, whatever else has held the call: the same tool has a digest without it.
+	plain := tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note)
+	if plain.SaidOf(ClassIrreversible, ClassByUnproved) == "" || plain.SaidOf(ClassIrreversible, ClassByUnknown) == "" {
+		t.Fatal("a tool that only its name held has no digest")
+	}
+	for name, x := range map[string]Tool{
+		"a look, by its vendor":    tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.ReadOnly = true }),
+		"money, by its connection": tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.Money = true }),
+		"an amount":                tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.AmountArg = "amount" }),
+		"one that hands over":      tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.HandOver = true }),
+		"an answer with a key in it": tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) {
+			x.OutputSchema = json.RawMessage(`{"type":"object","properties":{"api_key":{"type":"string"}}}`)
+		}),
+		"one named for access":      tool("acmecrm", "ACMECRM_CREATE_SHARE_LINK", note),
+		"one that KIFF has read":    tool("quickbooks", "QUICKBOOKS_QUERY_INVOICES", note),
+		"one that reaches somebody": tool("acmecrm", "ACMECRM_LOG_ACTIVITY", `"to":{"type":"string"}`),
+	} {
+		for _, by := range []string{ClassByUnproved, ClassByUnknown} {
+			if x.SaidOf(ClassIrreversible, by) != "" {
+				t.Errorf("%s (%s): a word of theirs is taken for it", name, by)
+			}
+		}
+	}
+	if plain.SaidOf(ClassIrreversible, "") != "" || plain.SaidOf(ClassWrite, ClassByUnproved) != "" {
+		t.Error("one whose class a rule gave, or that isn't held: a word of theirs is taken for it")
+	}
 	log := tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note+`,"price":{"type":"number"}`)
 	for name, c := range map[string]struct {
 		args map[string]any
@@ -90,13 +116,16 @@ func TestTheDigestOfATool(t *testing.T) {
 			t.Errorf("%s: another digest", name)
 		}
 	}
+	other := realTool{"othercrm", "ACMECRM_LOG_ACTIVITY", ""}.managed()
+	other.InputSchema = json.RawMessage(base)
 	for name, got := range map[string]string{
-		"a field more":            of("ACMECRM_LOG_ACTIVITY", strings.Replace(base, `"kind":{`, `"public":{"type":"boolean"},"kind":{`, 1)),
-		"the field called title":  of("ACMECRM_LOG_ACTIVITY", strings.Replace(base, `"title":{"type":"string","description":"What to call it"},`, "", 1)),
-		"another type":            of("ACMECRM_LOG_ACTIVITY", strings.Replace(base, `"title":{"type":"string"`, `"title":{"type":"object"`, 1)),
-		"a value more":            of("ACMECRM_LOG_ACTIVITY", strings.Replace(base, `"visit"]`, `"visit","post"]`, 1)),
-		"no longer required":      of("ACMECRM_LOG_ACTIVITY", strings.Replace(base, `,"required":["title"]`, "", 1)),
-		"another tool of the app": of("ACMECRM_START_TIMER", base),
+		"the same name in another app": other.SaidOf(ClassIrreversible, ClassByUnknown),
+		"a field more":                 of("ACMECRM_LOG_ACTIVITY", strings.Replace(base, `"kind":{`, `"public":{"type":"boolean"},"kind":{`, 1)),
+		"the field called title":       of("ACMECRM_LOG_ACTIVITY", strings.Replace(base, `"title":{"type":"string","description":"What to call it"},`, "", 1)),
+		"another type":                 of("ACMECRM_LOG_ACTIVITY", strings.Replace(base, `"title":{"type":"string"`, `"title":{"type":"object"`, 1)),
+		"a value more":                 of("ACMECRM_LOG_ACTIVITY", strings.Replace(base, `"visit"]`, `"visit","post"]`, 1)),
+		"no longer required":           of("ACMECRM_LOG_ACTIVITY", strings.Replace(base, `,"required":["title"]`, "", 1)),
+		"another tool of the app":      of("ACMECRM_START_TIMER", base),
 	} {
 		if got == was || got == "" {
 			t.Errorf("%s: digest %q, want another", name, got)

@@ -18,7 +18,7 @@ const SaidOfParam = contract.ParamSaidOf
 // address, or whose class any rule or row gave, has none, so no answer of theirs lowers it.
 func (t Tool) SaidOf(c Class, by string) string {
 	if c != ClassIrreversible || by != ClassByUnproved && by != ClassByUnknown || t.known() || t.ReadOnly || t.Money || t.AmountArg != "" ||
-		t.HandOver || t.accessNamed() || t.answerHandsOut() || t.reachesUnbound() {
+		t.accessNamed() || t.answerHandsOut() || t.reachesUnbound() {
 		return ""
 	}
 	shape := schemaShape(t.InputSchema)
