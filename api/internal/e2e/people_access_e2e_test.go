@@ -124,7 +124,9 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 	op := 0
 	callTool := func(name string, args map[string]any) (bool, string) {
 		op++
-		args["idempotency_key"] = fmt.Sprintf("op-support-%d", op)
+		if args["kiff_operation_id"] == nil { // which a taf's own call has
+			args["idempotency_key"] = fmt.Sprintf("op-support-%d", op)
+		}
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
 			"params": map[string]any{"name": name, "arguments": args}})
 		if code != http.StatusOK {

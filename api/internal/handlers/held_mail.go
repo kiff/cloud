@@ -16,7 +16,8 @@ import (
 // call's own arguments, the ones the gateway sends on approval.
 //
 // The view's mail is there only when the whole call can be drawn: a tool
-// of contract.MailTool's list, a To, and no argument this file doesn't name. Anything else (a
+// of contract.MailTool's list, a To (the call's own, or the one its owner
+// approved with the connection), and no argument this file doesn't name. Anything else (a
 // tool not listed, a forward whose message isn't in the call, a reply whose
 // recipient is the thread's, an argument a vendor added, a mailbox other
 // than the owner's own) leaves mail out, and the apps show details and
@@ -25,6 +26,8 @@ import (
 // heldMail is a held call's message in parts, or nil when it can't all be
 // drawn:
 //
+// only are the addresses it goes to where its connection fixes them and the call names nobody (mandate.Request.ReachesOnly).
+//
 //	{to: [...], cc: [...], bcc: [...], from, subject, body, format: "text"|"html",
 //	 attachments: [{name, mimetype, s3key, size}], signature: true, reply: true, draft: true}
 //
@@ -32,7 +35,7 @@ import (
 // look-alike letter is shown escaped. The subject and the body keep their
 // words, with direction marks taken out; the body keeps its line breaks.
 // Lists, the subject and from are left out when the call has none.
-func heldMail(tool string, args json.RawMessage) map[string]any {
+func heldMail(tool string, args json.RawMessage, only []string) map[string]any {
 	spec, ok := contract.MailToolNamed(tool)
 	if !ok || len(args) == 0 {
 		return nil
@@ -78,6 +81,16 @@ func heldMail(tool string, args json.RawMessage) map[string]any {
 		if len(list) > 0 {
 			out[part] = list
 		}
+	}
+	if len(only) > 0 {
+		if len(out) > 0 {
+			return nil // it names somebody beside them: who gets it isn't theirs alone
+		}
+		to := make([]string, len(only))
+		for i, a := range only {
+			to[i] = cardwords.Escaped(a)
+		}
+		out["to"] = to
 	}
 	if out["to"] == nil {
 		return nil // a reply to the thread's sender: KIFF can't say who that is
