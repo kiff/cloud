@@ -17,10 +17,15 @@ const (
 	categoryWordsKey = "category_words"
 )
 
-// withHeadings puts on each of v's lines by category the heading of its group, in w's language.
+// withHeadings puts on each of v's lines by category the heading of its group, in w's language. A line that says what a change does
+// has none: "No longer: list files" is no thing that an agent can't do.
 func withHeadings(v map[string]any, w *words.Words) {
 	lines, _ := v["category_lines"].([]map[string]any)
 	for _, l := range lines {
+		switch l["category"] {
+		case moreCategory, goneCategory, movedCategory:
+			continue
+		}
 		group, _ := l["group"].(string)
 		if said := w.GroupHeading(group); said != "" {
 			l[groupWordsKey] = said

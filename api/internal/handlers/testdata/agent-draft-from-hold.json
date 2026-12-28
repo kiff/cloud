@@ -112,32 +112,38 @@
       {
         "category": "limit",
         "group": "asks_first",
+        "group_words": "Asks you first",
         "words": "refund: up to €320 each; more asks you first"
       },
       {
         "category": "limit",
         "group": "asks_first",
+        "group_words": "Asks you first",
         "words": "€2,000 in total a day, UTC, then it asks you"
       },
       {
         "category": "limit",
         "group": "asks_first",
+        "group_words": "Asks you first",
         "words": "Already counted: €100 of €2,000"
       },
       {
         "category": "limit",
         "group": "asks_first",
+        "group_words": "Asks you first",
         "words": "If you don't answer within 10 minutes, nothing is done."
       },
       {
         "category": "unclear",
         "folded": true,
         "group": "cant",
+        "group_words": "Can't",
         "words": "If it can't tell what a step would do, it doesn't do it."
       },
       {
         "category": "closed",
         "group": "cant",
+        "group_words": "Can't",
         "words": "It can't send, change or share anything else."
       }
     ],
