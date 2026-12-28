@@ -76,6 +76,27 @@ func TestCardsInForceReadAsTheirApprovalDid(t *testing.T) {
 	if lines, _ := tab["category_lines"].([]any); len(lines) < 4 {
 		t.Fatalf("too few lines to hold anything: %v", tab)
 	}
+	// What's left of each limit comes with it where it's asked for: the same as the Cards' own list says, each with its Card.
+	if tab["limits"] != nil {
+		t.Errorf("limits nobody asked for: %v", tab["limits"])
+	}
+	left := map[string][]string{}
+	for _, l := range jsonObjects(read("/v1/me/agents/rae/card-lines?include=use")["limits"]) {
+		id := jsonStr(l["card"])
+		delete(l, "card")
+		b, _ := json.Marshal(l)
+		left[id] = append(left[id], string(b))
+	}
+	own := map[string][]string{}
+	for _, m := range jsonObjects(read("/v1/me/mandates?include=use")["mandates"]) {
+		for _, l := range jsonObjects(m["limits"]) {
+			b, _ := json.Marshal(l)
+			own[jsonStr(m["id"])] = append(own[jsonStr(m["id"])], string(b))
+		}
+	}
+	if len(left) != 2 || !reflect.DeepEqual(left, own) {
+		t.Errorf("what's left reads\n%v\nand on the Cards' own list\n%v", left, own)
+	}
 	tools["post_message"] = tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true}
 	if after := read("/v1/me/agents/rae/card-lines"); reflect.DeepEqual(after, tab) {
 		t.Errorf("a tool that KIFF decides otherwise since still reads as it did: %v", after)

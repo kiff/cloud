@@ -44,11 +44,15 @@ func (h *MandatesHandler) cardLines(w http.ResponseWriter, r *http.Request) {
 	out := map[string]any{"agent": agent, "cards": len(cards)}
 	if len(cards) > 0 {
 		r = h.inAgentsLanguage(r, tenantID, agent)
-		lines, why := h.inForceGroups(r, tenantID, cards, ms)
+		use := r.URL.Query().Get("include") == "use"
+		lines, limits, why := h.inForceGroups(r, tenantID, cards, ms, use)
 		if why != "" {
 			out["unread"] = why
 		} else {
 			out["category_lines"] = lines
+		}
+		if why == "" && use && limits != nil {
+			out["limits"] = limits
 		}
 	}
 	if id.IsVoice() {
@@ -58,30 +62,32 @@ func (h *MandatesHandler) cardLines(w http.ResponseWriter, r *http.Request) {
 }
 
 // inForceGroups are the lines by category of cards, one agent's Cards in force, read beside all the account's; or why there are none.
-func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards, all []mandate.Mandate) ([]map[string]any, string) {
+// With use, limits are those Cards' limits too, each with what's used and left of it now and the Card it's on, as GET
+// /v1/me/mandates?include=use has them: an app that shows both asks once, and shows no limit of a Card it has no line of.
+func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards, all []mandate.Mandate, use bool) (lines, limits []map[string]any, why string) {
 	drawn, err := h.drawLines(r, tenantID, cards)
 	switch {
 	case errors.Is(err, cardlines.ErrUnclearUnheld):
-		return nil, groupsNotWorded
+		return nil, nil, groupsNotWorded
 	case err != nil:
-		return nil, groupsNotRead
+		return nil, nil, groupsNotRead
 	case len(drawn) == 0:
-		return nil, groupsNotGateway
+		return nil, nil, groupsNotGateway
 	}
 	classes, read := h.toolClassesRead(r, tenantID)
 	if !read {
-		return nil, groupsNotRead
+		return nil, nil, groupsNotRead
 	}
 	stored, err := json.Marshal(drawn)
 	if err != nil {
-		return nil, groupsNotWorded
+		return nil, nil, groupsNotWorded
 	}
 	ws := wordsIn(replyLanguage(r))
 	titles := h.toolTitles(r, tenantID)
 	v := map[string]any{}
-	lines := categoryLinesView(agentdrafts.D{Lines: stored}, titles, classes, ws)
+	lines = categoryLinesView(agentdrafts.D{Lines: stored}, titles, classes, ws)
 	if lines == nil {
-		return nil, groupsNotWorded
+		return nil, nil, groupsNotWorded
 	}
 	v["category_lines"] = lines
 	// Each Card's own terms, worded as a draft's are, stand in the group of the calls they bound.
@@ -95,7 +101,7 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 		b, err := json.Marshal(mandateView(withCurrentDomainName(cards[i], names), now))
 		var c map[string]any
 		if err != nil || json.Unmarshal(b, &c) != nil {
-			return nil, groupsNotWorded
+			return nil, nil, groupsNotWorded
 		}
 		// Each amount in its currency, by the Card's own domain, as an approval has it.
 		sel := cardDomain(cards[i])
@@ -113,21 +119,33 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 		askingWhereUnpaid(c, unproved.unpaid)
 		withKindFloorsBeside(c, &cards[i], classes, all, now)
 		shown = append(shown, c)
+		if !use {
+			continue
+		}
+		left, _ := h.limitLines(r.Context(), tenantID, cards[i], now, ws)
+		withUnits(left, of, ws)
+		if sel != "" {
+			withUnitGaps(left, units, cards[i], titles)
+		}
+		for _, l := range left {
+			l["card"] = cards[i].ID
+		}
+		limits = append(limits, left...)
 	}
 	terms := withLines(shown, unproved, false, ws)
 	for _, c := range shown {
 		if _, ok := c["lines"]; !ok { // a term with no words is never left out in silence
-			return nil, groupsNotWorded
+			return nil, nil, groupsNotWorded
 		}
 	}
 	withTerms(v, stored, terms)
 	withDoes(shown, drawn)
 	if !withTools(v, drawn, grantedOf(shown, nil), titles, classes, ws) {
-		return nil, groupsNotWorded
+		return nil, nil, groupsNotWorded
 	}
 	withHeadings(v, ws)
 	lines, _ = v["category_lines"].([]map[string]any)
-	return lines, ""
+	return lines, limits, ""
 }
 
 // doesKey is, on a grant as shown, what its tool does on that Card: the category of KIFF's own line about it. It's beside
