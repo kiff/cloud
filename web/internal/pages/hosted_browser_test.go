@@ -123,11 +123,13 @@ func TestEveryNoScreenshotSentenceIsInItsParagraph(t *testing.T) {
 // As shipped shots is on, as planque's PLANQUE_HOSTED_SCREENSHOTS is live, and
 // downloads, the page first: planque's PLANQUE_BROWSER_DOWNLOADS names an
 // account only once this deploy is live, and its file reads refuse a taf's key,
-// Setup's and an API key. Every other feature switch is off, each waiting for
-// its words in every language and its planque switch. With every switch off
-// the paragraph is the base text, word for word.
+// Setup's and an API key. health is on, the page first too: planque keeps when a
+// person signed in and when that ended for every site once this deploy is live.
+// Every other feature switch is off, each waiting for its words in every
+// language and its planque switch. With every switch off the paragraph is the
+// base text, word for word.
 func TestBrowserSwitchesAsShippedMatchPlanque(t *testing.T) {
-	want := browserSwitches{Customers: true, Shots: true, Downloads: true}
+	want := browserSwitches{Customers: true, Shots: true, Downloads: true, Health: true}
 	if hostedBrowserSwitches != want {
 		t.Errorf("hosted_browser.json: %+v, want %+v (each switch as planque runs it)", hostedBrowserSwitches, want)
 	}
@@ -171,7 +173,7 @@ func TestEveryBrowserSwitchOnHasItsWords(t *testing.T) {
 }
 
 // What each switch swaps in, and what it leaves: pictures replace the
-// no-screenshot sentence; downloads and the sign-in check add to it.
+// no-screenshot sentence; downloads and what's kept of a sign-in add to it.
 func TestBrowserSwitchesSwapOnlyTheirSentence(t *testing.T) {
 	saved := hostedBrowserOn["en"]
 	defer func() { hostedBrowserOn["en"] = saved }()
