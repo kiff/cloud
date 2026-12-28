@@ -2,6 +2,7 @@ package mandate
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 )
@@ -102,5 +103,39 @@ func TestACountOfWhatWasDoneHasKIFFsStop(t *testing.T) {
 		if got := NeedsGuard(heldCard("a", OnExceedOwner, c.totals, tools("mail", "post")...), nil, nil, now); got != c.want {
 			t.Errorf("%s: KIFF's stop %v, want %v", name, got, c.want)
 		}
+	}
+}
+
+// Invariant: a person's count may move from every try to what was done with nothing said, and KIFF's own stop never does
+// Category: authority
+// Attack: a change turns KIFF's stop into a count of what was done, so refused calls no longer count towards it, and nothing says so
+// Refused: only an owner's count of calls keeps its place that way; where the stop goes for one of those, the change says it went
+func TestKIFFsOwnStopNeverBecomesACountOfWhatWasDone(t *testing.T) {
+	day := WindowCalendarDay
+	done := func(a Aggregate) Aggregate { a.Measure = MeasureEffects; return a }
+	for name, c := range map[string]struct {
+		was, is Aggregate
+		keeps   bool
+	}{
+		"theirs, tries to done":       {countOf(3, day), done(countOf(3, day)), true},
+		"theirs, done to tries":       {done(countOf(3, day)), countOf(3, day), false},
+		"the stop, tries to done":     {KIFFGuard(), done(KIFFGuard()), false},
+		"the stop to theirs, of done": {KIFFGuard(), done(countOf(GuardLimit, day)), false},
+		"theirs to the stop, of done": {countOf(GuardLimit, day), done(KIFFGuard()), false},
+		"the stop as it was":          {KIFFGuard(), KIFFGuard(), true},
+	} {
+		if got := keepsMeasure(c.was, c.is); got != c.keeps {
+			t.Errorf("%s: kept %v, want %v", name, got, c.keeps)
+		}
+	}
+	was := heldCard("a", OnExceedOwner, []Aggregate{KIFFGuard()}, tools("mail")...)
+	is := heldCard("a", OnExceedOwner, []Aggregate{done(countOf(GuardLimit, day))}, tools("mail")...)
+	gone := func(words string) bool { return words == CeilingGone }
+	if ws := Widens(&was, is); !slices.ContainsFunc(ws, func(w Widening) bool { return gone(w.Words) }) {
+		t.Errorf("the stop went for a count of what was done, and the Card says %v", ws)
+	}
+	ws, sure := WidensTogether("rae", []Mandate{was}, []Mandate{is}, time.Date(2026, 3, 2, 10, 0, 0, 0, time.UTC))
+	if !sure || !slices.ContainsFunc(ws, func(w TogetherWidening) bool { return gone(w.Words) }) {
+		t.Errorf("the stop went for a count of what was done, and of all its holder may do KIFF says %v (sure %v)", ws, sure)
 	}
 }
