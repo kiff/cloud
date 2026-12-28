@@ -55,10 +55,17 @@ func TestAnAddressThatCarriesARecordSaysSo(t *testing.T) {
 	ours.ReviewedEffect = true
 	waits, elsewhere := PlanqueTool(t, "browse_open", false), PlanqueTool(t, "browse_open", false)
 	elsewhere.UpstreamURL, elsewhere.Audience = "https://tools.example/mcp/acc_1/grt_1", "https://tools.example/mcp/acc_1/grt_1"
-	for name, c := range map[string]struct {
+	cases := map[string]struct {
 		tool Tool
 		by   any
-	}{"approved": {ours, ClassByRecord}, "before its connection's yes": {waits, nil}, "on another server": {elsewhere, nil}} {
+	}{"approved": {ours, ClassByRecord}, "before its connection's yes": {waits, nil}, "on another server": {elsewhere, nil}}
+	for _, name := range browseWrites { // each tool that's given an address, and not the open alone
+		each := cases["approved"]
+		each.tool = PlanqueTool(t, name, false)
+		each.tool.ReviewedEffect = true
+		cases[name] = each
+	}
+	for name, c := range cases {
 		c.tool.marks = map[string]string{"query:order": MarkRecords}
 		p, err := c.tool.params(map[string]any{"url": "https://shop.example/?order=ZK-48213"})
 		if err != nil {

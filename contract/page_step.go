@@ -26,9 +26,12 @@ func PageTool(action string) bool {
 	return action == "browse_act" || strings.HasPrefix(action, "browse_act_")
 }
 
-// OpensPages says whether action is the tool of a browser connection that opens the page at an address, by the name planque gives it.
+var opensPages = regexp.MustCompile(`^browse_(open|read|checkout|find|view|hand|look|product|product_data)(_[a-z0-9]{1,4})?$`)
+
+// OpensPages says whether action is a tool of a browser connection that opens the page at the address it's given and types nothing
+// there, by the name planque gives it: its own, or with its grant's mark. Whatever stands in that address leaves for the site.
 func OpensPages(action string) bool {
-	return action == "browse_open" || strings.HasPrefix(action, "browse_open_")
+	return opensPages.MatchString(action)
 }
 
 // NarrowOpening says whether an opening that names argument opens what one of the whole class doesn't: it says what is read, or

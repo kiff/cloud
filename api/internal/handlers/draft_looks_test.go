@@ -124,7 +124,8 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 // Attack: the Card opens nothing for the tool, so its row says that such a call is refused while KIFF asks
 // Refused: the row says it asks, for that tool alone
 func TestAPagesOpenerSaysThatWhatCarriesARecordAsks(t *testing.T) {
-	for action, want := range map[string]string{"browse_open": gateAsks, "browse_open_k3x9": gateAsks, "browse_opener": gateClosed, "list_notebooks": gateClosed} {
+	for action, want := range map[string]string{"browse_open": gateAsks, "browse_open_k3x9": gateAsks, "browse_read_k3x9": gateAsks, "browse_look": gateAsks,
+		"browse_hand_result": gateClosed, "browse_opener": gateClosed, "list_notebooks": gateClosed} {
 		if got := accessGate(mandate.Grant{Action: action}, string(mandate.ClassWrite)); got != want {
 			t.Errorf("%s: %s, want %s", action, got, want)
 		}

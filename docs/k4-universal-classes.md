@@ -680,7 +680,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     `TestABrowserToolMaySendARecordOut`); else `none`.
   - **A browser call that carries a value from the person's records asks every call.** The agents runtime marks where
     each value a browser call types came from, in the call's `_meta` (`dev.kiff/provenance`): the person's own words
-    (`request`), their records (`records`) or `unknown`. A `browse_act` or `browse_open` call with any value marked
+    (`request`), their records (`records`) or `unknown`. A `browse_act` call, or one of any tool that opens a page
+    (`contract.OpensPages`: a read, a look or a search of a page as much as an open), with any value marked
     `records`, on a person's run or not, is data leaving: it is irreversible and asks its owner every call (`each_call`),
     as a hand-out does, whatever a Card opens or counts, so no count answers it. Its Card is served `gate_why: "access"`
     for those calls (above), and the card lines draw them as data leaving, asked first. Such a line names

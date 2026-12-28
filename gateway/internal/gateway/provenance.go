@@ -25,10 +25,10 @@ import (
 //     KIFF checks that grant when it decides, and refuses the call if it
 //     fails. A call with no grant is no runtime run of ours, so its marks
 //     are unknown;
-//   - a browse_open with any value marked records is irreversible: an
+//   - a call that opens a page (contract.OpensPages) with any value marked records is irreversible: an
 //     address carrying a record's value asks, instead of opening as a
 //     silent write. That raise holds on any call;
-//   - a browse_act or browse_open with any value marked records asks its
+//   - a browse_act, or a call that opens a page, with any value marked records asks its
 //     owner every call (each_call), as a hand-out does: no Card's count
 //     answers it, since the value leaves for the site. That holds on any
 //     call too.
@@ -74,23 +74,19 @@ func (a *agent) provenance(ctx context.Context) map[string]string {
 	return records
 }
 
-// opensARecord says a browse_open call carries a record's value in its
+// opensARecord says a call that opens a page (contract.OpensPages) carries a record's value in its
 // address, as the runtime marked it: it asks, whatever the tool's class.
 func (t Tool) opensARecord(marks map[string]string) bool {
-	return t.classedName() == "browse_open" && t.carriesARecord(marks)
+	return contract.OpensPages(t.classedName()) && t.carriesARecord(marks)
 }
 
 // mayCarryARecord says some calls of t can carry a value from the person's
-// records out to a site: planque's browse_act (a fill) and browse_open (an
-// address). KIFF's served gate reads it as a tool that may hand out
+// records out to a site: planque's browse_act (a fill), and each tool of its browser that
+// opens an address, a read, a look or a search of a page among them. KIFF's served gate reads it as a tool that may hand out
 // (HandsOutCalls "some"), so a Card that opens it is served "asks" for those
 // calls, as a hand-out's are.
 func (t Tool) mayCarryARecord() bool {
-	switch t.classedName() {
-	case "browse_act", "browse_open":
-		return true
-	}
-	return false
+	return t.classedName() == browseAct || contract.OpensPages(t.classedName())
 }
 
 // carriesARecord says the call carries a value from the person's records,
