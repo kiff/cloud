@@ -53,7 +53,7 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 	if !strings.Contains(lines, "only looks, by its app's own word. It runs on its own, for this job.") || strings.Contains(lines, "undone") || strings.Contains(lines, "You said") {
 		t.Errorf("its lines: %s", lines)
 	}
-	if l := fmt.Sprint(v["category_lines"]); !strings.Contains(l, "goes_ahead") || strings.Contains(l, "asks_first") {
+	if l := fmt.Sprint(v["category_lines"]); !strings.Contains(l, "category:read group:goes_ahead") || strings.Contains(l, "category:irreversible") {
 		t.Errorf("by category: %s", l)
 	}
 	confirm := func() int {
@@ -116,5 +116,17 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 	if code, d := submit(drafted("rae-look", func(g map[string]any) { g["kind"], g["kind_from"], g["said_of"] = "read", "app", of })); code != http.StatusCreated ||
 		jsonObjects(d["cards"])[0] != nil && jsonStr(jsonObjects(jsonObjects(d["cards"])[0]["grants"])[0]["said_of"]) != "" {
 		t.Errorf("a tool whose app marks nothing is drafted as a look: %d %v", code, d)
+	}
+}
+
+// Invariant: on any Card that grants a page's opener, the calls of it that carry a value from the person's records ask them
+// Category: truth of what's shown
+// Attack: the Card opens nothing for the tool, so its row says that such a call is refused while KIFF asks
+// Refused: the row says it asks, for that tool alone
+func TestAPagesOpenerSaysThatWhatCarriesARecordAsks(t *testing.T) {
+	for action, want := range map[string]string{"browse_open": gateAsks, "browse_open_k3x9": gateAsks, "browse_opener": gateClosed, "list_notebooks": gateClosed} {
+		if got := accessGate(mandate.Grant{Action: action}, string(mandate.ClassWrite)); got != want {
+			t.Errorf("%s: %s, want %s", action, got, want)
+		}
 	}
 }
