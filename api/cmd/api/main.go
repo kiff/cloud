@@ -919,6 +919,9 @@ func run() error {
 		alert.WithDeliveryStore(alertDeliveries),
 		alert.WithRetries(alertRetries),
 	)
+	// An ask that went on to another phone is told as over to the person's
+	// others, however it ends.
+	askStore = asks.Telling(askStore, handlers.PassedEnded(alertDispatcher, func() time.Time { return time.Now().UTC() }))
 	// Failed deliveries are sent again on a backoff for about a day; a
 	// target that keeps failing is switched off.
 	retrier := &alert.Retrier{Targets: alertStore, Retries: alertRetries, Deliveries: alertDeliveries,

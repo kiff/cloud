@@ -648,7 +648,8 @@ func (h *AsksHandler) cancel(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
 	default:
 		// The phone's alert for it goes: the phone didn't end it, so it can't know.
-		if h.alerts != nil {
+		// One that went on to another phone is said by its store (asks.Telling), however it ends.
+		if h.alerts != nil && a.From == "" {
 			notify := []string{a.Subject}
 			h.alerts.Notify(alert.Event{TenantID: a.Tenant, EntityID: a.ID, EntityType: "ask", Outcome: alert.AskEnded, DecidedAt: now,
 				EventID: "ask-ended:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject, ExpiresAt: a.ExpiresAt.UTC().Format(time.RFC3339)}})

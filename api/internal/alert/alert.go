@@ -231,6 +231,9 @@ type Ask struct {
 	ComputerName string `json:"computer_name,omitempty"`
 	PhoneName    string `json:"phone_name,omitempty"`
 	PhoneAddedAt string `json:"phone_added_at,omitempty"`
+	// Passed, on an ask_ended: the ask had gone on to another phone, so the
+	// person's other phones were told of it too.
+	Passed bool `json:"passed,omitempty"`
 }
 
 // Event is the decision essentials an alert carries. No request

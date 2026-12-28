@@ -19,13 +19,19 @@ func TestWhetherAPhoneWasToldIsTheBackendsWord(t *testing.T) {
 		outcome, answer string
 		want            *bool
 	}{
-		"one phone":              {AskWaiting, `{"sent": 1, "phone": "known"}`, &yes},
-		"none":                   {AskWaiting, `{"sent": 0}`, &no},
+		"one phone":              {AskWaiting, `{"sent": 1, "quiet": 0, "phone": "known"}`, &yes},
+		"two, one of them quiet": {AskWaiting, `{"sent": 2, "quiet": 1, "phone": "known"}`, &yes},
+		"none":                   {AskWaiting, `{"sent": 0, "quiet": 0, "phone": "known"}`, &no},
+		"alerts off on each":     {AskWaiting, `{"sent": 2, "quiet": 2, "phone": "known"}`, &no},
+		"none, and not known":    {AskWaiting, `{"sent": 0, "quiet": 0, "phone": "not_known"}`, &no},
+		"which one isn't known":  {AskWaiting, `{"sent": 1, "quiet": 0, "phone": "not_known"}`, nil},
+		"from before, one":       {AskWaiting, `{"sent": 1}`, nil},
+		"from before, none":      {AskWaiting, `{"sent": 0}`, nil},
 		"it had this one before": {AskWaiting, `{"duplicate": true}`, nil},
 		"no body":                {AskWaiting, ``, nil},
 		"a page":                 {AskWaiting, `<html>ok</html>`, nil},
-		"a word for a number":    {AskWaiting, `{"sent": "0"}`, nil},
-		"another alert":          {AskEnded, `{"sent": 0}`, nil},
+		"a word for a number":    {AskWaiting, `{"sent": "0", "quiet": 0, "phone": "known"}`, nil},
+		"another alert":          {AskEnded, `{"sent": 0, "quiet": 0, "phone": "known"}`, nil},
 	} {
 		t.Run(name, func(t *testing.T) {
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, c.answer) }))

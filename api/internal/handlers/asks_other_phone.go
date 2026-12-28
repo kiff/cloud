@@ -101,3 +101,13 @@ func (h *AsksHandler) passedNotice(a asks.Ask, phone auth.ApprovalDevice, now ti
 		EventID: "ask-passed:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject, ExpiresAt: a.ExpiresAt.UTC().Format(time.RFC3339),
 			ComputerName: a.ComputerName, PhoneName: phone.Name, PhoneAddedAt: phone.CreatedAt.UTC().Format(time.RFC3339)}})
 }
+
+// PassedEnded is what the app backend is told once an ask that went on to another phone ends (asks.Telling): each phone of the
+// person's that heard of it takes its alert away.
+func PassedEnded(alerts alert.Notifier, now func() time.Time) func(asks.Ask) {
+	return func(a asks.Ask) {
+		notify := []string{a.Subject}
+		alerts.Notify(alert.Event{TenantID: a.Tenant, EntityID: a.ID, EntityType: "ask", Outcome: alert.AskEnded, DecidedAt: now(),
+			EventID: "ask-ended:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject, ExpiresAt: a.ExpiresAt.UTC().Format(time.RFC3339), Passed: true}})
+	}
+}

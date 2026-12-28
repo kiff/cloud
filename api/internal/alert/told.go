@@ -6,9 +6,10 @@ import (
 	"io"
 )
 
-// Told is what the app backend says of an ask's alert (AskWaiting), once it has handed it on: whether any of its person's phones
-// took it. It's called only where the backend says so, by how many took it ("sent"): an answer that says nothing of it, or that it
-// had this alert before, is nothing known, and never "no phone was told".
+// Told is what the app backend says of an ask's alert (AskWaiting), once it has handed it on: whether the phone that's asked shows
+// it. The backend says how many phones took it (sent), how many of those show nothing, with their alerts off (quiet), and whether
+// it knows which of them is the one asked (phone). None that shows it is "no phone was told"; some, and the one asked isn't known,
+// is nothing known. So is an answer without all three, and one that it had this alert before.
 type Told func(ctx context.Context, tenant, ask string, told bool)
 
 // maxToldAnswer bounds what's read of a backend's answer: a few words.
@@ -33,11 +34,17 @@ func (s *HTTPSink) tell(ctx context.Context, payload []byte, answer io.Reader) {
 		return
 	}
 	var said struct {
-		Sent *int `json:"sent"`
+		Sent  *int   `json:"sent"`
+		Quiet *int   `json:"quiet"`
+		Phone string `json:"phone"`
 	}
 	b, err := io.ReadAll(io.LimitReader(answer, maxToldAnswer))
-	if err != nil || json.Unmarshal(b, &said) != nil || said.Sent == nil || *said.Sent < 0 {
+	if err != nil || json.Unmarshal(b, &said) != nil || said.Sent == nil || said.Quiet == nil || *said.Quiet < 0 || *said.Quiet > *said.Sent {
 		return
 	}
-	s.told(ctx, ev.Tenant, ev.Ask.ID, *said.Sent > 0)
+	shown := *said.Sent > *said.Quiet
+	if shown && said.Phone != "known" {
+		return
+	}
+	s.told(ctx, ev.Tenant, ev.Ask.ID, shown)
 }

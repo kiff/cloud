@@ -21,15 +21,17 @@ a computer that phone paired asks it to approve an act. The payload never
 carries the request; the phone reads it with `GET /v1/me/asks?for=me`
 ([Device signatures](/docs/reference-device-signatures)).
 
-Answer `ask_waiting` with `{"sent": <how many phones took it>}`, and the
-computer that asks can say that no phone was told. Any other answer says
-nothing of it.
+Answer `ask_waiting` with `{"sent": <how many phones took it>, "quiet": <how
+many of those show no alert>, "phone": "known"}`, and the computer that asks can
+say that no phone was told. `"not_known"` is that you can't say which of them is
+the phone asked. Any other answer says nothing of it.
 
 With `ask_passed` it gets `kiff.ask.passed` when an ask that ran out went on
 to another of the person's phones, picked on the computer: `ask` has its `id`,
 the `phone` it went to, `computer_name`, `phone_name` and `phone_added_at`. Tell
 the person's other phones, each in its language, with a way to say that it
-wasn't them.
+wasn't them. However that ask ends before its time, `kiff.ask.ended` has
+`passed: true`: take the alert off each of them.
 
 ## Somebody joined
 
