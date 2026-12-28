@@ -108,6 +108,8 @@ var (
 // loggedName is an unlisted argument's name as our log keeps it: only what is
 // one. An address or somebody's words have other characters than a name; a key
 // is told by its shape, a long unbroken run that mixes letters and digits.
+// One word alone reads as a name, whatever it is: a surname, a handle, a short
+// key. So the log can hold that word, and never a value.
 func loggedName(name string) string {
 	key := slices.ContainsFunc(nameRun.FindAllString(name, -1), func(run string) bool {
 		return strings.ContainsAny(run, "0123456789") && strings.Trim(run, "0123456789") != ""
