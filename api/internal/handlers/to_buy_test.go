@@ -33,8 +33,8 @@ func (b buysBy) KindClass(_ context.Context, _ string, req mandate.Request) (str
 	return mandate.KindClass(b.cards, req, b.at), nil
 }
 
-func (b buysBy) ToBuy(_ context.Context, _ string, req mandate.Request, texts []string) (goes, held bool, err error) {
-	goes, held = mandate.ToBuy(b.cards, req, texts, b.at)
+func (b buysBy) ToBuy(_ context.Context, _ string, req mandate.Request, texts []string, says bool) (goes, held bool, err error) {
+	goes, held = mandate.ToBuy(b.cards, req, texts, says, b.at)
 	return b.err == nil && goes, b.err == nil && held, b.err
 }
 
@@ -53,6 +53,8 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 				{Action: "browse_act_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}}}
 	}
 	alone, each := card(mandate.PurchaseAsksAbove, 3000), card(mandate.PurchaseAskEachTime, 0)
+	counted := card(mandate.PurchaseWithinLimits, 0)
+	counted.Grants[0].Purchase.PerWeek, counted.Grants[0].Purchase.PerPurchase, counted.Grants[0].Purchase.PerDayCount = 0, 3000, 3
 	plainCard := card(mandate.PurchaseAsksAbove, 3000)
 	plainCard.Grants = plainCard.Grants[1:]
 	const goes, asks = mandate.OutcomeWithinLimit, mandate.OutcomeOwnerRequired
@@ -60,15 +62,24 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 		card  mandate.Mandate
 		toBuy any
 		err   error
+		says  bool   // it also sends numbers that its form's mark alone says
 		out   bool   // not from KIFF's gateway
 		plain bool   // it sends nothing: a write by its steps
 		ask   string // the tool's own ask, and why
 		why   string
 		want  mandate.Outcome
 	}{
-		"in the cart":             {card: alone, toBuy: []any{}, want: goes},
-		"the address they signed": {card: alone, toBuy: []any{"1 rue de l'Exemple", "75001"}, want: goes},
-		"a newsletter":            {card: alone, toBuy: []any{"a@b.example"}, want: asks},
+		"in the cart": {card: alone, toBuy: []any{}, want: goes},
+		"in the cart, one of them by the shop's button":     {card: alone, toBuy: []any{}, says: true, want: goes},
+		"the same with no total on the Card":                {card: counted, toBuy: []any{}, says: true, want: asks},
+		"in the cart, with no total on the Card":            {card: counted, toBuy: []any{}, want: goes},
+		"the shop's button and a message":                   {card: alone, toBuy: []any{"Where is my order?"}, says: true, want: asks},
+		"the shop's button where each purchase asks":        {card: each, toBuy: []any{}, says: true, want: asks},
+		"the shop's button on Cards nobody can read":        {card: alone, toBuy: []any{}, says: true, err: errors.New("no database"), want: asks},
+		"the shop's button, said by somebody else":          {card: alone, toBuy: []any{}, says: true, out: true},
+		"the shop's button, in a word KIFF can't read":      {card: alone, toBuy: "yes", says: true, want: asks},
+		"the address they signed":                           {card: alone, toBuy: []any{"1 rue de l'Exemple", "75001"}, want: goes},
+		"a newsletter":                                      {card: alone, toBuy: []any{"a@b.example"}, want: asks},
 		"a message left in a field, in the job's own words": {card: alone, toBuy: []any{"Where is my order?"}, plain: true, want: asks},
 		"the same on a Card that doesn't buy":               {card: plainCard, toBuy: []any{"Where is my order?"}, plain: true, want: goes},
 		"their address, left in its fields":                 {card: alone, toBuy: []any{"75001"}, plain: true, want: goes},
@@ -89,7 +100,9 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 		if c.plain {
 			params = map[string]any{GatewayClassParam: "write"}
 		}
-		if c.toBuy != nil {
+		if c.toBuy != nil && c.says {
+			params[GatewayToBuySaysParam] = c.toBuy
+		} else if c.toBuy != nil {
 			params[GatewayToBuyParam] = c.toBuy
 		}
 		if c.why != "" {

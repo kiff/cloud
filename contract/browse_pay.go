@@ -59,10 +59,33 @@ func ActBesidePay(pay string) string {
 	return "browse_act" + strings.TrimPrefix(pay, BrowsePay)
 }
 
+var browseActName = regexp.MustCompile(`^browse_act(_[a-z0-9]{4})?$`)
+
+// IsBrowseAct says tool is the browser's tool that fills in and clicks on a page, as the connection server names it for a
+// grant: by its own name, or with the grant's mark (ActBesidePay).
+func IsBrowseAct(tool string) bool {
+	return browseActName.MatchString(tool)
+}
+
 // LooksBrowsePay says tool is named like the browser's pay ("browse_pay", or
 // "browse_pay_" and anything, in any case) without being one IsBrowsePay
 // reads: a pay KIFF can't tell from another tool, refused rather than
 // treated as a plain call.
 func LooksBrowsePay(tool string) bool {
 	return browsePayLike.MatchString(tool) && !IsBrowsePay(tool)
+}
+
+// SmallNumbers says whether s is one to most whole numbers of at most three digits, as the browser's mark of a form writes the
+// numbers that a name sends: "1", or "1, 3" where it's sent twice.
+func SmallNumbers(s string, most int) bool {
+	list := strings.Split(s, ", ")
+	if len(list) > most {
+		return false
+	}
+	for _, v := range list {
+		if n, err := strconv.Atoi(v); err != nil || n < 0 || n > 999 || strconv.Itoa(n) != v {
+			return false
+		}
+	}
+	return true
 }

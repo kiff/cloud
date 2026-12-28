@@ -702,6 +702,17 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     call that sends two forms and doesn't name one and the same other site for both. Held by
     `gateway/internal/gateway/form_sent_to_test.go`, `api/internal/handlers/held_form_sent_to_test.go` and, end to end,
     the clicks of a purchase.
+  - **A step that sends numbers no field shows says them.** A shop's button can send a quantity by itself. The browser's mark of
+    such a form then has `counts`, the numbers by the names they go under (`{"quantity": "20"}`, or `"1, 3"` for a name sent
+    twice): whole ones of three digits at most, each name one of `fields`, and no more of them than that name is sent. Any other
+    `counts` makes it no mark, and the call asks. The browser sends that request with those numbers or not at all. Such a call
+    never passes for a look or a search. Under a Card that buys, it goes with nobody asked only where that Card's owner signed a
+    total for its purchases: the gateway names it `kiff_to_buy_says`, and an api that doesn't know that name asks.
+    **Whoever is asked is shown the mark as `to`, where the form goes, and `sends`, those numbers** (`shownArguments`), and not
+    how often a name is sent, which reads as another quantity. The call's record keeps the mark whole, and what's decided, signed
+    and sent goes by it. A mark KIFF can't read whole is shown as it came. Held by `TestWhichStepsAreNoMoreThanAPurchaseNeeds`,
+    `TestAHeldPageStepShowsWhereItGoesAndHowMany`, `TestTheAppsAreShownThatViewAndTheRecordStaysWhole` and, end to end, the
+    clicks of a purchase.
   - **A held mail says who gets it where its connection fixes that.** Such a call names nobody, so the gateway sends the
     addresses that its owner's approval of the connection names as `kiff_reaches_only`, and only where the call is held
     to them (`goesToSigned`). apps/api reads them only on the gateway's signed call, keeps them on the request

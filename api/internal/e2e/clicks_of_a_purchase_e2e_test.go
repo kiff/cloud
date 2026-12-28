@@ -206,6 +206,19 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	try("a form that gets, in parts", "browse_act_k3x9", "op-parts-get", false, parts("get", map[string]any{"id": 1}))
 	try("in parts, on another connection's pages", "browse_act_q1q1", "op-parts-other", false, inParts)
 	try("in parts, on a server that isn't a relay", "act_direct", "op-parts-direct", false, inParts)
+	// How many a shop's button sends by itself, where no field shows it: the mark says it, and the Card that buys holds its
+	// purchases to a total its owner signed.
+	says := func(counts map[string]any) map[string]any {
+		step := parts("post", map[string]any{"id": 1, "quantity": 1})
+		step["form"].(map[string]any)["counts"] = counts
+		return step
+	}
+	twenty := says(map[string]any{"quantity": "20"})
+	try("twenty by the button", "browse_act_k3x9", "op-says", true, twenty)
+	try("a number under a name its form doesn't send", "browse_act_k3x9", "op-says-name", false, says(map[string]any{"gift": "1"}))
+	try("a number of four digits", "browse_act_k3x9", "op-says-long", false, says(map[string]any{"quantity": "2000"}))
+	try("twenty by the button, on another connection's pages", "browse_act_q1q1", "op-says-other", false, twenty)
+	try("twenty by the button, on a server that isn't a relay", "act_direct", "op-says-direct", false, twenty)
 	try("the address on the Card", "browse_act_k3x9", "op-address", true, typed("f5", "1 rue de l'Exemple", "Street", true), typed("f6", "75001", "Postal code", true))
 	try("a newsletter", "browse_act_k3x9", "op-news", false, typed("f7", "a@b.example", "Your email", false), cart)
 	try("a message to the shop", "browse_act_k3x9", "op-message", false, typed("f8", "Where is my order?", "Message", false), cart)

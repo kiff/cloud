@@ -17,9 +17,9 @@ import (
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
-// A held irreversible call no review classed, with no amount read, says why
-// it waits: it can't be undone, and KIFF can't tell whether it moves money or
-// gives up money. For a relay tool (planque's browse_act) and a tool on any
+// A held call no review classed, with no amount read, says why it waits:
+// KIFF can't tell what it does, whether it can be undone or whether it moves
+// money or gives up money. For a relay tool (planque's browse_act) and a tool on any
 // other server alike, through gateway → permitGate → decide: the owner reads
 // the line as the hold's reason in their language, the agent reads KIFF's
 // English for an ask as for any call that asks each time, and neither call
@@ -161,8 +161,8 @@ func TestAHeldUnreviewedIrreversibleCallSaysKIFFCantTellIfItMovesMoney(t *testin
 
 	// The owner reads why in their language, on each hold.
 	for _, c := range []struct{ lang, want string }{
-		{"en", "This can't be undone, and KIFF can't tell whether it moves money or gives up money, so it waits for your approval each time"},
-		{"fr", "Cela ne peut pas être annulé, et KIFF ne peut pas savoir si cela déplace de l'argent ou renonce à de l'argent, donc cela attend votre approbation à chaque fois"},
+		{"en", "KIFF can't tell what this does, whether it can be undone or whether it moves money or gives up money, so it waits for your approval each time"},
+		{"fr", "KIFF ne peut pas savoir ce que cela fait, si cela peut être annulé ni si cela déplace de l'argent ou renonce à de l'argent, donc cela attend votre approbation à chaque fois"},
 	} {
 		req, _ := http.NewRequest(http.MethodGet, api+"/v1/me/card-exceptions?status=held", nil)
 		req.Header.Set("Authorization", "Bearer "+owner)
