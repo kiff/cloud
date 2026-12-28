@@ -272,7 +272,7 @@ func TestAPurchasesOtherFiguresStand(t *testing.T) {
 		put  Put
 		want string
 	}{
-		"three by itself": {Put{Limits: puts(Limit{Of: Total, Most: 300, Window: Each, Past: PastAsks})}, "alone 300 day 0 week 10000 of " + strings.Join(rule.Purchase.Categories, "+")},
+		"three by itself": {Put{Limits: puts(Limit{Of: Total, Most: 300, Currency: "EUR", Window: Each, Past: PastAsks})}, "alone 300 day 0 week 10000 of " + strings.Join(rule.Purchase.Categories, "+")},
 		"another shop":    {Put{Purchase: &Purchase{Categories: []string{"book_stores"}}}, "alone 200 day 0 week 10000 of book_stores"},
 	} {
 		c.put.Tool = rule.Tool
@@ -285,6 +285,10 @@ func TestAPurchasesOtherFiguresStand(t *testing.T) {
 		if week < 0 || got.Rules[0].Limits[week].Most != 10000 || !slices.Contains(got.Stays[0].Limits, week) || got.Stays[0].EachCall != (c.put.Purchase == nil) {
 			t.Errorf("%s: %s", what, toldRules(got.Rules, got.Stays))
 		}
+	}
+	bare := Put{Tool: rule.Tool, Limits: puts(Limit{Of: Total, Most: 30000, Window: Each, Past: PastAsks})}
+	if got, problems := Apply(f, Change{Put: []Put{bare}}, actions); len(problems) != 1 || problems[0].Field != "limits[0].currency" || len(got.Cards) != 0 {
+		t.Errorf("a new figure of nothing: %+v %+v", got.Cards, problems)
 	}
 }
 
@@ -456,6 +460,26 @@ func TestANoughtIsSaidAndNeverPassedOver(t *testing.T) {
 	}
 	if got, problems := Apply(f, Change{Put: []Put{{Tool: "deposit", Limits: []PutLimit{of(nil)}}}}, actions); len(problems) != 0 || !strings.Contains(toldRules(got.Rules, got.Stays), "asks 13500]=") {
 		t.Errorf("one left out: %+v, %s", problems, toldRules(got.Rules, got.Stays))
+	}
+}
+
+// Invariant: a new sum of money says its currency
+// Category: money
+// Attack: "up to 3 euros" sent as 30000 of nothing takes the currency of the limit in force and is signed as 300 euros
+func TestANewSumSaysItsCurrency(t *testing.T) {
+	f, actions := works(t)
+	bare := func(most int64) []Put {
+		return []Put{{Tool: "deposit", Limits: []PutLimit{{Limit: Limit{Of: "sum(amount)", Window: "calendar_day", Past: PastAsks}, Most: &most}}}}
+	}
+	got, problems := Apply(f, Change{Put: bare(30000)}, actions)
+	if len(problems) != 1 || problems[0].Field != "limits[0].currency" || problems[0].Why != newSumBare || !slices.Equal(problems[0].Can, []string{"EUR"}) || len(got.Cards) != 0 {
+		t.Errorf("a new sum of nothing: %+v, %d Cards", problems, len(got.Cards))
+	}
+	if got, problems := Apply(f, Change{Put: bare(13500)}, actions); len(problems) != 0 || len(got.Cards) != 0 {
+		t.Errorf("the figure in force, said again: %+v, %d Cards", problems, len(got.Cards))
+	}
+	if got, problems := Apply(f, Change{Put: []Put{{Tool: "deposit", Limits: puts(eur(300, "calendar_day", PastAsks))}}}, actions); len(problems) != 0 || len(got.Cards) == 0 {
+		t.Errorf("one that says it: %+v", problems)
 	}
 }
 
