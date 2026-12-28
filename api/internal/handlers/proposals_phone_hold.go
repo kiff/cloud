@@ -188,7 +188,7 @@ func (h *ProposalsHandler) holdPhone(ctx context.Context, tenant, approval, op s
 type PhoneLines struct {
 	Credits *CreditsHandler
 	Holds   interface {
-		WithCreditLock(ctx context.Context, tenantID string, fn func(pgx.Tx) error) error
+		WithCreditLock(ctx context.Context, tenantID string, fn func(context.Context, pgx.Tx) error) error
 		InsertPhoneHold(ctx context.Context, tx pgx.Tx, h meter.PhoneHold) error
 	}
 	Now func() time.Time
@@ -231,7 +231,7 @@ func (l *PhoneLines) HoldPhone(ctx context.Context, tenant, approval, op string,
 		id string
 		c  meter.PhoneCap
 	)
-	err := l.Holds.WithCreditLock(ctx, tenant, func(tx pgx.Tx) error {
+	err := l.Holds.WithCreditLock(ctx, tenant, func(ctx context.Context, tx pgx.Tx) error {
 		b, from, to, err := l.balance(ctx, tenant)
 		if err != nil {
 			return err

@@ -37,7 +37,7 @@ import (
 
 // BrowserHoldStore is the meter's side of the holds.
 type BrowserHoldStore interface {
-	WithCreditLock(ctx context.Context, tenantID string, fn func(pgx.Tx) error) error
+	WithCreditLock(ctx context.Context, tenantID string, fn func(context.Context, pgx.Tx) error) error
 	InsertBrowserHold(ctx context.Context, tx pgx.Tx, h meter.BrowserHold, keyHash []byte) error
 	SettleBrowserHold(ctx context.Context, id string, keyHash []byte, seconds int64, now time.Time) (meter.BrowserHold, error)
 }
@@ -187,8 +187,8 @@ func (h *BrowserHoldsHandler) make(w http.ResponseWriter, r *http.Request) {
 		c    meter.BrowserCap
 		kind meter.BalanceKind
 	)
-	err := h.holds.WithCreditLock(r.Context(), tenant, func(tx pgx.Tx) error {
-		b, from, to, err := h.balance(r.Context(), tenant)
+	err := h.holds.WithCreditLock(r.Context(), tenant, func(ctx context.Context, tx pgx.Tx) error {
+		b, from, to, err := h.balance(ctx, tenant)
 		if err != nil {
 			return err
 		}
@@ -203,7 +203,7 @@ func (h *BrowserHoldsHandler) make(w http.ResponseWriter, r *http.Request) {
 		}
 		hold = meter.BrowserHold{ID: "bh_" + ulid.MustNew(ulid.Timestamp(now), ulid.DefaultEntropy()).String(), Tenant: tenant,
 			Session: body.Session, Run: body.Run, PeriodStart: from.UTC(), PeriodEnd: to.UTC(), Made: now, Seconds: c.Seconds, HeldCredits: c.HeldCredits}
-		return h.holds.InsertBrowserHold(r.Context(), tx, hold, hash)
+		return h.holds.InsertBrowserHold(ctx, tx, hold, hash)
 	})
 	switch {
 	case errors.Is(err, meter.ErrBrowserHoldTaken):

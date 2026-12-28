@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/kiff/cloud/api/internal/onetx"
 )
 
 // TrialSuffix marks the holder of a trial's Cards (kiff/tafs#173). While
@@ -87,7 +89,7 @@ const TrialKeep = 48 * time.Hour
 // WithTrial runs fn under the trial's lock, so its writes are decided one
 // at a time, each on the draws of those before it.
 type TrialLedger interface {
-	WithTrial(ctx context.Context, tenantID, subject, trialID string, now time.Time, fn func(TrialDraws) error) error
+	WithTrial(ctx context.Context, tenantID, subject, trialID string, now time.Time, fn func(context.Context, TrialDraws) error) error
 }
 
 // TrialDraws are one trial run's simulated draws, read and added under
@@ -144,7 +146,7 @@ func (a *Authorizer) TrialWith(ctx context.Context, tenantID, trialID string, re
 	}
 	now := a.now()
 	var d Decision
-	err = ledger.WithTrial(ctx, tenantID, req.Subject, trialID, now, func(t TrialDraws) error {
+	err = ledger.WithTrial(ctx, tenantID, req.Subject, trialID, now, func(ctx context.Context, t TrialDraws) error {
 		var err error
 		d, err = Trial(ms, req, withTrialDraws(usageFor(ctx, a.store, tenantID, ""), t), now)
 		if err != nil || d.Outcome != OutcomeWithinLimit {
@@ -191,7 +193,7 @@ func withTrialDraws(real Usage, t TrialDraws) Usage {
 }
 
 // WithTrial runs fn on one trial's simulated draws, under the trials' lock.
-func (s *MemoryStore) WithTrial(_ context.Context, tenantID, subject, trialID string, _ time.Time, fn func(TrialDraws) error) error {
+func (s *MemoryStore) WithTrial(ctx context.Context, tenantID, subject, trialID string, _ time.Time, fn func(context.Context, TrialDraws) error) error {
 	s.trialMu.Lock()
 	defer s.trialMu.Unlock()
 	if s.trials == nil {
@@ -199,7 +201,7 @@ func (s *MemoryStore) WithTrial(_ context.Context, tenantID, subject, trialID st
 	}
 	k := key(tenantID, subject, trialID)
 	t := &memoryTrial{draws: append([]TrialDraw(nil), s.trials[k]...)}
-	if err := fn(t); err != nil {
+	if err := fn(ctx, t); err != nil {
 		return err
 	}
 	s.trials[k] = t.draws
@@ -226,7 +228,7 @@ func (t *memoryTrial) Add(draws []TrialDraw) error {
 // WithTrial runs fn on one trial's simulated draws in a transaction
 // holding the trial's lock, and drops the account's trial draws older than
 // TrialKeep before now.
-func (s *PostgresStore) WithTrial(ctx context.Context, tenantID, subject, trialID string, now time.Time, fn func(TrialDraws) error) error {
+func (s *PostgresStore) WithTrial(ctx context.Context, tenantID, subject, trialID string, now time.Time, fn func(context.Context, TrialDraws) error) error {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return err
@@ -238,7 +240,7 @@ func (s *PostgresStore) WithTrial(ctx context.Context, tenantID, subject, trialI
 	if _, err := tx.Exec(ctx, `DELETE FROM cloud_meta.trial_draws WHERE tenant_id = $1 AND drawn_at < $2`, tenantID, now.Add(-TrialKeep)); err != nil {
 		return err
 	}
-	if err := fn(&postgresTrial{ctx: ctx, tx: tx, tenantID: tenantID, subject: subject, trialID: trialID}); err != nil {
+	if err := fn(onetx.With(ctx, s.pool, tx), &postgresTrial{ctx: ctx, tx: tx, tenantID: tenantID, subject: subject, trialID: trialID}); err != nil {
 		return err
 	}
 	return tx.Commit(ctx)

@@ -3018,6 +3018,10 @@ func buildTenantRuntime(ctx context.Context, pool *pgxpool.Pool, databaseURL str
 	return cloudruntime.New(resolver), store, source, registry, closer, nil
 }
 
+// storeConns is how many connections the stores' pool has: every signed call is answered on them. Unsaid, pgx takes 4 on a small
+// server. The database's own sum is at runtime.AccountConns.
+const storeConns = 12
+
 // openPool dials Postgres if a URL is provided, applies the cloud's
 // schemas, and returns the pool plus a close function. When no URL
 // is set, returns (nil, no-op closer, nil) — callers fall back to
@@ -3031,7 +3035,12 @@ func openPool(ctx context.Context, url string, logger *slog.Logger) (*pgxpool.Po
 	}
 	dialCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	pool, err := pgxpool.New(dialCtx, url)
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		return nil, nil, fmt.Errorf("parse postgres config: %w", err)
+	}
+	cfg.MaxConns = storeConns
+	pool, err := pgxpool.NewWithConfig(dialCtx, cfg)
 	if err != nil {
 		return nil, nil, fmt.Errorf("connect postgres: %w", err)
 	}
