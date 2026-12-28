@@ -200,7 +200,7 @@ func comparable(ms []Mandate) bool {
 			if len(g.EntityStates) > 0 || len(g.NextSteps) > 0 || !buysAlone(ms, g.Action) {
 				return false
 			}
-			known := Grant{Action: g.Action, PerAction: g.PerAction, Resources: g.Resources, Opens: g.Opens, Kind: g.Kind, KindFrom: g.KindFrom, Purchase: g.Purchase}
+			known := Grant{Action: g.Action, PerAction: g.PerAction, Resources: g.Resources, Opens: g.Opens, Kind: g.Kind, KindFrom: g.KindFrom, SaidOf: g.SaidOf, Purchase: g.Purchase}
 			known.EntityStates, known.NextSteps = g.EntityStates, g.NextSteps
 			if !reflect.DeepEqual(g, known) {
 				return false
@@ -506,6 +506,7 @@ func asked(holder string, ms []Mandate, action string, now time.Time) (out []Req
 		}
 	}
 	whole, kinded, domainID := false, false, ""
+	var said []string
 	for _, m := range ms {
 		domainID = cmp.Or(domainID, m.DomainID)
 		for _, g := range m.Grants {
@@ -513,6 +514,7 @@ func asked(holder string, ms []Mandate, action string, now time.Time) (out []Req
 				continue
 			}
 			kinded = kinded || strings.TrimSpace(g.Kind) != ""
+			keep(&said, g.SaidOf)
 			for _, o := range g.Opens {
 				keep(&units, strings.ToUpper(o.Total))
 				if o.Argument != "" {
@@ -567,6 +569,11 @@ func asked(holder string, ms []Mandate, action string, now time.Time) (out []Req
 		reaching(plain)
 		if plain.ReachUnsaid = kinded; kinded { // a change by the kind a person signed alone
 			out = append(out, plain)
+			for _, of := range said { // and of a tool they gave their whole word on
+				if plain.SaidOf = of; of != "" {
+					out = append(out, plain)
+				}
+			}
 		}
 	}
 	return out

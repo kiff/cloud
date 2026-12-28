@@ -122,7 +122,11 @@ type Held struct {
 }
 
 // Kind is what the owner signed that a tool does (mandate.Grant.Kind), and where that came from.
-type Kind struct{ Kind, From string }
+type Kind struct {
+	Kind, From string
+	// SaidOf is the tool they gave their whole word on beside it (mandate.Grant.SaidOf), or "".
+	SaidOf string
+}
 
 // Written is what the rules make: the Cards, and the Cards of before that no rule needs now.
 type Written struct {
@@ -421,7 +425,7 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 			if kinds == nil {
 				kinds = map[string]Kind{}
 			}
-			kinds[g.Action] = Kind{Kind: g.Kind, From: g.KindFrom}
+			kinds[g.Action] = Kind{Kind: g.Kind, From: g.KindFrom, SaidOf: g.SaidOf}
 		}
 	}
 	caps := len(limits)
@@ -687,7 +691,7 @@ func grantOf(f From, r Rule, asks bool) contract.CardGrant {
 	if !asks && searchesAlone(r, tc) {
 		opens = append(opens, contract.CardOpening{Class: tc.Class, Argument: contract.ClassArgStep, Value: contract.StepSearch})
 	}
-	return contract.CardGrant{Action: r.action, Opens: opens, Kind: k.Kind, KindFrom: k.From}
+	return contract.CardGrant{Action: r.action, Opens: opens, Kind: k.Kind, KindFrom: k.From, SaidOf: k.SaidOf}
 }
 
 // sharedOf is which shared Card r's tool is on: Asks for one KIFF asks about each time, whatever its limits, Runs for one

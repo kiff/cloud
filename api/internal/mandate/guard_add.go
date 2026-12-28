@@ -1,6 +1,7 @@
 package mandate
 
 import (
+	"slices"
 	"strings"
 	"time"
 )
@@ -62,6 +63,9 @@ func countsWhatWasDone(card Mandate) bool {
 func NeedsGuard(card Mandate, others []Mandate, classOf func(action string) string, now time.Time) bool {
 	if len(card.Grants) == 0 {
 		return false
+	}
+	if slices.ContainsFunc(card.Grants, func(g Grant) bool { return g.SaidOf != "" }) {
+		return !card.StopsEveryTry() // a tool that goes by its owner's word alone
 	}
 	if len(card.Aggregates) > 0 {
 		return countsWhatWasDone(card)

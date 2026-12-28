@@ -385,6 +385,10 @@ type Grant struct {
 	// KindFrom is where the kind shown came from (reviewed, app, guess or
 	// person), for the apps to draw. KIFF never decides on it.
 	KindFrom string `json:",omitempty"`
+	// SaidOf is the owner's whole word on a tool nobody reviewed, beside the kind write: it only changes something, nobody else can
+	// see what it does, and it isn't billed and starts nothing elsewhere. It's the digest of the tool they said it of, and a call
+	// counts it only while the tool is that one (Request.SaidOf). Its calls then run with no number of theirs, under KIFF's own stop.
+	SaidOf string `json:",omitempty"`
 }
 
 // ResourceScope limits a grant to calls whose string parameter is one

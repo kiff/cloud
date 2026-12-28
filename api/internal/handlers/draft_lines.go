@@ -292,7 +292,8 @@ func (h *MandatesHandler) readTogether(r *http.Request, tenantID string, d agent
 	for i, m := range cards {
 		cards[i] = asRead(d, h.signedNow(r, tenantID, m))
 	}
-	picks.applyTo(cards)
+	classes, _ := h.toolClassesRead(r, tenantID)
+	picks.applyTo(cards, classes)
 	beside, err := h.besideDraft(r, tenantID, cards)
 	if err != nil {
 		return nil

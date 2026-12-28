@@ -354,6 +354,10 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_platform boolean;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS reaches_only jsonb;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_reaches jsonb;
 
+-- class_said_of: the digest of a tool nobody reviewed, that its person's own word on it is bound to (gateway Tool.SaidOf). '': no word
+-- of theirs lowers what its calls ask, or none is written yet. Written again at each gateway start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_said_of text NOT NULL DEFAULT '';
+
 -- app_name: the app as its people know it ("Google Calendar"), from the relay's
 -- own catalog (contract.Connection.AppName). For the lines somebody approves,
 -- and nothing else. '' for a tool whose relay hasn't said.

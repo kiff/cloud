@@ -903,6 +903,8 @@ type ToolClass struct {
 	Platform *bool `json:"platform,omitempty"`
 	// Reaches is who its calls can reach (ClassRecord.Reaches).
 	Reaches json.RawMessage `json:"reaches,omitempty"`
+	// SaidOf is the digest its person's own word on it is bound to (ClassRecord.SaidOf).
+	SaidOf string `json:"said_of,omitempty"`
 }
 
 type rawResp struct {

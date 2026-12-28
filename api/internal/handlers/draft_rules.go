@@ -260,7 +260,7 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 			// A kind that may no longer be signed for its tool goes, as a call is held to the floor whatever its Card says.
 			if k, had := from.Kinds[g.Action]; g.Kind != "" && kindBelowFloor(mandate.Mandate{Grants: []mandate.Grant{g}}, classes) == "" &&
 				kindUnworded(mandate.Mandate{Grants: []mandate.Grant{g}}, classes) == "" && (!had || mandate.ClassRank(g.Kind) > mandate.ClassRank(k.Kind)) {
-				from.Kinds[g.Action] = cardrules.Kind{Kind: g.Kind, From: g.KindFrom}
+				from.Kinds[g.Action] = cardrules.Kind{Kind: g.Kind, From: g.KindFrom, SaidOf: g.SaidOf}
 			}
 		}
 	}

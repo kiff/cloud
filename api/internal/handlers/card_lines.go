@@ -91,9 +91,7 @@ func everyCallAsksIn(g map[string]any) string {
 	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) == gateWhyAccess {
 		return ""
 	}
-	unknown, _ := g["kind_unknown"].(bool)
-	class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
-	return class
+	return shownGateClass(g)
 }
 
 // accessAsksIn is the class a shown grant's calls are decided in when
@@ -104,9 +102,7 @@ func accessAsksIn(g map[string]any) string {
 	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) != gateWhyAccess {
 		return ""
 	}
-	unknown, _ := g["kind_unknown"].(bool)
-	class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
-	return class
+	return shownGateClass(g)
 }
 
 // homeBesideKey marks, for its lines alone, a grant of a Card that refuses
