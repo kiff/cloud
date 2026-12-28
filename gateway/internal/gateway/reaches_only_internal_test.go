@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"slices"
 	"testing"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // Invariant: a send goes by its person's count only where their approval names everybody it goes to, its relay says the very same, and
@@ -76,6 +78,11 @@ func TestASendIsHeldToWhoItsPersonSigned(t *testing.T) {
 		}
 		if got := p[ReachesUnboundParam] == true; got != c.marked || p[ClassParam] != string(ClassIrreversible) {
 			t.Errorf("%s: marked %v, class %v; want %v", name, got, p[ClassParam], c.marked)
+		}
+		// Who gets it is said to KIFF, so a held mail names them, exactly where the call is held to them.
+		said, isSaid := p[contract.ParamReachesOnly].([]string)
+		if want := !c.marked && c.record == only; isSaid != want || want && !slices.Equal(said, c.tool.SignedOnly) {
+			t.Errorf("%s: KIFF is told it goes to %v", name, p[contract.ParamReachesOnly])
 		}
 		var is Reaches
 		if err := json.Unmarshal(c.tool.ClassRecord().Reaches, &is); err != nil {

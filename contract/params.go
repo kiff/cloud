@@ -63,6 +63,9 @@ const (
 	// whose grant scopes that argument to the addresses it lists binds who
 	// (a door's listed recipient), so its count may answer the call.
 	ParamReachesBy = "kiff_reaches_by"
+	// ParamReachesOnly is there for a mail whose connection fixes who gets it: the addresses its person's approval names, which this
+	// call reaches alone. It says who a held mail goes to, since the call itself names nobody, and a yes to it holds for them only.
+	ParamReachesOnly = "kiff_reaches_only"
 	// ParamOwnList is true for a call on the platform's own control server
 	// that keeps or reads the calling agent's own list of items. Nothing leaves
 	// the platform by it, it reaches and charges no one, and it deletes

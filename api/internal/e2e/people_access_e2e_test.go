@@ -22,6 +22,8 @@ type lookRig struct {
 	// what reached a tool, on planque's grant (permit mode) and on a verified call to the relay
 	onGrant, onRelay func() int
 	tenant, dbURL    string
+	api, owner       string
+	key              func(body map[string]any) string
 }
 
 // look is a tool, by its vendor's name, and the action it's connected as: on planque's grant, and with _verify on a relay.
@@ -122,7 +124,9 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 	op := 0
 	callTool := func(name string, args map[string]any) (bool, string) {
 		op++
-		args["idempotency_key"] = fmt.Sprintf("op-support-%d", op)
+		if args["kiff_operation_id"] == nil { // which a taf's own call has
+			args["idempotency_key"] = fmt.Sprintf("op-support-%d", op)
+		}
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
 			"params": map[string]any{"name": name, "arguments": args}})
 		if code != http.StatusOK {
@@ -148,7 +152,8 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 		return calls.Received + calls.Calls
 	}
 
-	return lookRig{call: callTool, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL}
+	return lookRig{call: callTool, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL,
+		api: api, owner: owner, key: key}
 }
 
 // Invariant: who can get in, and an organization's directory, stay closed on a Card that only counts, and the people a record

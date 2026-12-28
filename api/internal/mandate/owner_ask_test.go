@@ -167,6 +167,49 @@ func TestAnAnswerAppliesOnlyToTheInvoiceTheOwnerWasShown(t *testing.T) {
 	}
 }
 
+// Invariant: a yes to a mail holds for whom it named
+// Category: authority
+// Attack: "To: me" is approved, and the connection's address is another by the time the mail goes; or it's fixed no more
+// Refused: the call ends unsent, for good, and its owner is asked anew; one that names the same people, in any order, goes. A hold
+// that named nobody, as before they were said, is answered as it was
+func TestAYesToAMailHoldsForWhomItNamed(t *testing.T) {
+	me, both := []string{"me@shop.example"}, []string{"me@shop.example", "ana@shop.example"}
+	for name, c := range map[string]struct {
+		asked, now []string
+		want       mandate.Outcome
+	}{
+		"the same":                   {me, me, mandate.OutcomeWithinLimit},
+		"the same two, turned round": {both, []string{both[1], both[0]}, mandate.OutcomeWithinLimit},
+		"somebody else":              {me, []string{"eve@else.example"}, mandate.OutcomeAskChanged},
+		"one more":                   {me, both, mandate.OutcomeAskChanged},
+		"one fewer":                  {both, me, mandate.OutcomeAskChanged},
+		"nobody said any more":       {me, nil, mandate.OutcomeAskChanged},
+		"named nobody":               {nil, me, mandate.OutcomeWithinLimit},
+	} {
+		for _, approved := range []bool{true, false} {
+			r := newRig(t, homeCard("card-a", 50000, 500000))
+			req := refund(1000)
+			req.OwnerAsk, req.OwnerAskWhy, req.ReachesOnly = "each_call", "Send?", c.asked
+			d, err := r.a.Authorize(context.Background(), tenantID, "p1", req)
+			if err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+				t.Fatalf("%s: held: %+v %v", name, d, err)
+			}
+			want := c.want
+			if approved {
+				if _, err := r.store.ApproveOnce(context.Background(), tenantID, d.ExceptionID, "owner@x", r.clock); err != nil {
+					t.Fatal(err)
+				}
+			} else if want == mandate.OutcomeWithinLimit {
+				want = mandate.OutcomeOwnerRequired // still waiting
+			}
+			req.ReachesOnly = c.now
+			if got, _ := r.a.Authorize(context.Background(), tenantID, "p1", req); got.Outcome != want {
+				t.Errorf("%s, approved %v: %+v, want %s", name, approved, got, want)
+			}
+		}
+	}
+}
+
 // Each fact the ask shows voids an answer when it changes: the number, the
 // total, the currency, the client, and for a send its recipient.
 func TestEachFactOfAnInvoiceAskVoidsTheAnswerWhenItChanges(t *testing.T) {

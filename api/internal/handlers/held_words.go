@@ -119,7 +119,7 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 	if tool == "" {
 		tool = e.Action
 	}
-	if mail := heldMail(tool, args); mail != nil {
+	if mail := heldMail(tool, args, e.Request.ReachesOnly); mail != nil {
 		v["mail"] = mail
 	}
 	if e.Request.TafAbout != "" {
