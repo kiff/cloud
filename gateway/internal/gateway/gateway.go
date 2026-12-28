@@ -1256,6 +1256,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	params[ClassFloorParam] = string(t.ClassFloor(class, by))
 	if of := t.callSaidOf(class, by, args); of != "" {
 		params[SaidOfParam] = of
+		if by == "" {
+			params[ClassByParam] = ClassByName
+		}
 	}
 	// A call classed a write or a read here is one a review says reaches no one
 	// (a contact saved, a draft made): any other write that may is irreversible
@@ -1273,7 +1276,11 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		params[contract.ParamReachesOnly] = slices.Clone(t.SignedOnly)
 	}
 	if typed, byWords, ok := t.toBuy(args); ok {
-		params[contract.ParamToBuy] = append([]string{}, typed...)
+		if saysNumbers(args[actSteps]) {
+			params[contract.ParamToBuySays] = append([]string{}, typed...)
+		} else {
+			params[contract.ParamToBuy] = append([]string{}, typed...)
+		}
 		if byWords {
 			params[ClassWordsParam] = true
 		}
@@ -1451,6 +1458,11 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	// decision or a forward without its record is the failure to avoid.
 	// The taf's words go with this call's proposal, a retry's included.
 	work := withTafWords(context.WithoutCancel(ctx), words)
+	// Which rule of KIFF's made this call irreversible, where one did: by a code, and never what it carries.
+	if by, _ := params[ClassByParam].(string); by != "" && created && a.g.Logger != nil {
+		a.g.Logger.InfoContext(ctx, "gateway: a rule raised a call", slog.String("event", "gateway_call_raised"), slog.String("invocation", in.Key),
+			slog.String("tool", name), slog.String("by", by))
+	}
 	if !created {
 		out, err = a.retry(work, t, in, params)
 	} else {

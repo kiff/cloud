@@ -99,6 +99,9 @@ func (a Aggregate) StopsPerItemOf(action string) bool {
 // OpensClass says whether g opens class for some of its calls: an opening
 // of that class, for every call or for one argument's value.
 func (g Grant) OpensClass(class string) bool {
+	if g.LooksByMark() && (class == ClassIrreversible || class == ClassMoney) {
+		return true // as Opened has it: such a call asks
+	}
 	for _, o := range g.Opens {
 		if o.Class == class {
 			return true

@@ -541,6 +541,12 @@ func (tc ToolClass) KindFloor() string {
 	return tc.Class
 }
 
+// LooksByMark says whether the tool is a look by its app's own mark, held for its name alone: a draft names it as one, and the yes to
+// that Card lets its calls go (SaidOf). A tool that a person's own word decides is never one: that one's floor isn't a read.
+func (tc ToolClass) LooksByMark() bool {
+	return tc.SaidOf != "" && tc.Class == contract.ClassIrreversible && tc.Floor == contract.ClassRead
+}
+
 // ToolOpening is an opening for one value of one argument.
 type ToolOpening struct {
 	Argument string `json:"argument"`

@@ -75,3 +75,42 @@ func TestALookAtSomebodyElsesRecordRunsOnlyByItsOwnOpening(t *testing.T) {
 		t.Errorf("opening it is a widening: %+v", ws)
 	}
 }
+
+// Invariant: a call that only a value from the person's records raised asks them, on a Card that opens nothing for its tool, and one yes
+// is for one call
+// Category: authority
+// Attack: such a call is let go by a Card's count, or by nothing to hold it by; or another act of that tool goes with it
+// Refused: the count answers it on no Card, with no ask it's closed, and what isn't raised by a record is closed as before
+func TestAValueOfTheirsLeavingAsksWhateverTheCardOpens(t *testing.T) {
+	card := func(os ...mandate.Opening) mandate.Mandate {
+		m := spendMandate(500000)
+		m.OnExceed = mandate.OnExceedOwner
+		for i := range m.Grants {
+			m.Grants[i].Opens = os
+		}
+		return m
+	}
+	leaves := k4Req(mandate.ClassIrreversible, nil)
+	leaves.RecordLeaves, leaves.OwnerAsk, leaves.OwnerAskWhy = true, words.OwnerAskEachCall, "it carries a value of theirs"
+	bare, plain, refuses := leaves, k4Req(mandate.ClassIrreversible, nil), card()
+	bare.OwnerAsk, refuses.OnExceed = "", mandate.OnExceedRefuse
+	for name, c := range map[string]struct {
+		m      mandate.Mandate
+		r      mandate.Request
+		closed bool
+	}{
+		"nothing opened":             {card(), leaves, false},
+		"the class opened":           {card(mandate.Opening{Class: mandate.ClassIrreversible}), leaves, false},
+		"with nothing to hold it by": {card(), bare, true},
+		"another act of the tool":    {card(), plain, true},
+		"a Card that refuses":        {refuses, leaves, false},
+	} {
+		d, err := mandate.Trial([]mandate.Mandate{c.m}, c.r, used(0), base)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed() || (d.Outcome == mandate.OutcomeCategoryClosed) != c.closed {
+			t.Errorf("%s: %+v, want it closed: %v", name, d, c.closed)
+		}
+	}
+}

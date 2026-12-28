@@ -69,6 +69,10 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		name = heldName(e.Action, title, vendor)
 	}
 	args, _ := v["arguments"].(json.RawMessage)
+	if len(args) > 0 {
+		args = shownArguments(e.Action, args)
+		v["arguments"] = args
+	}
 	if len(args) == 0 {
 		v["summary"] = cut(strings.TrimSpace(name+" "+e.EntityID), heldLineMax)
 	} else {

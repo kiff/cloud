@@ -60,8 +60,24 @@ func TestWhatGoesUnderAPurchasesYes(t *testing.T) {
 		})}, nil, false},
 		"a kind of its own": {[]mandate.Mandate{card(func(m *mandate.Mandate) { m.Grants[1].Kind = "read" })}, nil, false},
 	} {
-		if got, _ := mandate.ToBuy(c.cards, call, c.texts, now); got != c.want {
+		if got, _ := mandate.ToBuy(c.cards, call, c.texts, false, now); got != c.want {
 			t.Errorf("%s: %v", name, got)
 		}
+		// These Cards all have a total, so a call that also sends numbers nobody was shown changes nothing.
+		if got, _ := mandate.ToBuy(c.cards, call, c.texts, true, now); got != c.want {
+			t.Errorf("%s, with a number of the shop's own: %v", name, got)
+		}
+	}
+	// Without a total nothing bounds what such a number puts in the cart, so it asks; what the steps say goes as it did.
+	noTotal := card(func(m *mandate.Mandate) {
+		m.Grants[0].Purchase = &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 3000, PerDayCount: 3, Categories: []string{"stationery"}}
+	})
+	for says, want := range map[bool]bool{false: true, true: false} {
+		if goes, held := mandate.ToBuy([]mandate.Mandate{noTotal}, call, nil, says, now); goes != want || !held {
+			t.Errorf("no total, says %v: goes %v, held %v", says, goes, held)
+		}
+	}
+	if goes, _ := mandate.ToBuy([]mandate.Mandate{card(nil), noTotal}, call, nil, true, now); goes {
+		t.Error("one Card of two has no total, and it went")
 	}
 }

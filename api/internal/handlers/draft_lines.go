@@ -153,8 +153,8 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			c := cardlines.CategoryOf(g.Action, "", false, false)
 			if ok {
 				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
-				if g.Kind != "" && g.KindFrom == "person" {
-					// What the person said it does is what its line is about.
+				if g.Kind != "" && g.KindFrom == "person" || g.LooksByMark() && saidAlone(tc, g) {
+					// What the person said it does is what its line is about, or what its app's mark says on a Card that names it.
 					c = cardlines.CategoryOf(g.Action, g.Kind, false, false)
 					deletes[strings.ToLower(g.Action)] = g.Kind == string(mandate.ClassDelete)
 				}

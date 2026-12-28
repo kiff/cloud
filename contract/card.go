@@ -72,7 +72,8 @@ type CardGrant struct {
 	KindFrom string `json:"kind_from,omitempty"`
 	// SaidOf is there beside the kind "write" where the person also said that nobody else can see what the tool does, and that it
 	// isn't billed and starts nothing elsewhere: the digest of the tool that they said it of. A tool that changed has another, and
-	// its calls ask again. Only the person's own yes puts it on a Card.
+	// its calls ask again. Only the person's own yes puts it on a Card. Beside the kind "read" from "app" it's the digest of a look
+	// that its app marks as one: KIFF writes it on a draft, and the yes to that Card lets that tool's calls go.
 	SaidOf string `json:"said_of,omitempty"`
 }
 

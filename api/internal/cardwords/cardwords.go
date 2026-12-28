@@ -478,6 +478,9 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			term(w.SumAsks(), g.Action) // their word is of the tool, and what a call carries decides that call
 		}
 		for _, o := range g.Opens {
+			if g.lookByMark() {
+				break // it opens nothing: its line says what goes, and what asks
+			}
 			// Where the Card already says each call asks (a count of 0) or
 			// the grant's own line does (a kind the owner lowered that asks
 			// each time), its opening doesn't say it twice.
@@ -717,6 +720,9 @@ func moneyMost(c Card, a Aggregate) (most int64, unit string, scale int, ok bool
 // refuses such a Card (Worded).
 func youSaid(g Grant, name string, c Card, w *words.Words) (string, error) {
 	if g.SaidAlone && !g.SaidStands {
+		if g.lookByMark() {
+			return w.ChangedSinceApproved(name), nil
+		}
 		return w.ChangedSinceSaid(name), nil
 	}
 	if !Lowered(g.Kind, g.Class) {
@@ -729,6 +735,9 @@ func youSaid(g Grant, name string, c Card, w *words.Words) (string, error) {
 	protection := w.KindAsksEachTime
 	if runsOnItsOwn(g, c) {
 		protection = w.KindRunsOnItsOwn
+	}
+	if g.lookByMark() {
+		return w.LooksByItsApp(name) + " " + protection, nil
 	}
 	if g.SaidAlone {
 		return w.SaidNobodySees(name) + " " + protection, nil
@@ -744,6 +753,9 @@ func runsOnItsOwn(g Grant, c Card) bool {
 	if g.EveryCallAsks || eachCallAsks(c, g.Action) {
 		return false
 	}
+	if g.lookByMark() {
+		return g.SaidStands
+	}
 	if g.Kind == mandate.ClassRead {
 		// A read the person signed on a tool no rule knows stays irreversible
 		// at KIFF: it runs on its own only where the grant opens it and the
@@ -752,6 +764,9 @@ func runsOnItsOwn(g Grant, c Card) bool {
 	}
 	return g.Kind == mandate.ClassWrite || opensEveryCall(g)
 }
+
+// lookByMark says whether the Card names g's tool as a look by its app's own mark (mandate.Grant.LooksByMark).
+func (g Grant) lookByMark() bool { return g.SaidAlone && g.Kind == mandate.ClassRead }
 
 // Lowered says whether a grant's signed kind is below its tool's class:
 // one the owner lowered. No kind, or no class read, is never lowered.

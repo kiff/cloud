@@ -676,12 +676,13 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     out, since a call may send an argument its input schema
     doesn't list, closed or not: the gateway holds only planque's browse tools to their schema,
     `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`; or planque's
-    `browse_act` and `browse_open`, whose call can carry a value from the person's records out to a site,
+    `browse_act` and each of its tools that open a page (`contract.OpensPages`), whose call can carry a value from the person's records out to a site,
     `TestABrowserToolMaySendARecordOut`); else `none`.
   - **A browser call that carries a value from the person's records asks every call.** The agents runtime marks where
     each value a browser call types came from, in the call's `_meta` (`dev.kiff/provenance`): the person's own words
-    (`request`), their records (`records`) or `unknown`. A `browse_act` or `browse_open` call with any value marked
-    `records`, on a person's run or not, is data leaving: it is irreversible and asks its owner every call (`each_call`),
+    (`request`), their records (`records`) or `unknown`. A call with any value marked
+    `records`, on a person's run or not, is data leaving, whichever of the browser's tools opens the address and whatever
+    it's called: it is irreversible and asks its owner every call (`each_call`),
     as a hand-out does, whatever a Card opens or counts, so no count answers it. Its Card is served `gate_why: "access"`
     for those calls (above), and the card lines draw them as data leaving, asked first. Such a line names
     the app and not the tool, since the tool's other calls have a line of their own; where these are refused, the last line
@@ -689,6 +690,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     a site's own search box still go ahead (a write), and a fill with no mark keeps its class. Held by
     `TestACallCarryingARecordAsksEveryCall` and, through the gateway, permitGate and decide,
     `TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts`.
+    A page's opener, whose other calls go by themselves, asks for such a call on a Card that doesn't open the class too, and isn't
+    refused: only the value raised it (`kiff_class_by: "record"`, `mandate.Request.RecordLeaves`), and the yes is to that call alone.
+    A Card set to refuse still refuses. Held by `TestAValueOfTheirsLeavingAsksWhateverTheCardOpens` and, end to end, the clicks of a purchase.
   - **A step whose form goes to another site says which.** Where planque's own `browse_act` names a step's form by its
     host alone (`form: {"host": "https://pay.example"}`, that one key), and that host isn't the call's own, the gateway
     sends the two sites as `kiff_form_to` and `kiff_form_from`. apps/api reads them only on the gateway's signed call
@@ -698,6 +702,17 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     call that sends two forms and doesn't name one and the same other site for both. Held by
     `gateway/internal/gateway/form_sent_to_test.go`, `api/internal/handlers/held_form_sent_to_test.go` and, end to end,
     the clicks of a purchase.
+  - **A step that sends numbers no field shows says them.** A shop's button can send a quantity by itself. The browser's mark of
+    such a form then has `counts`, the numbers by the names they go under (`{"quantity": "20"}`, or `"1, 3"` for a name sent
+    twice): whole ones of three digits at most, each name one of `fields`, and no more of them than that name is sent. Any other
+    `counts` makes it no mark, and the call asks. The browser sends that request with those numbers or not at all. Such a call
+    never passes for a look or a search. Under a Card that buys, it goes with nobody asked only where that Card's owner signed a
+    total for its purchases: the gateway names it `kiff_to_buy_says`, and an api that doesn't know that name asks.
+    **Whoever is asked is shown the mark as `to`, where the form goes, and `sends`, those numbers** (`shownArguments`), and not
+    how often a name is sent, which reads as another quantity. The call's record keeps the mark whole, and what's decided, signed
+    and sent goes by it. A mark KIFF can't read whole is shown as it came. Held by `TestWhichStepsAreNoMoreThanAPurchaseNeeds`,
+    `TestAHeldPageStepShowsWhereItGoesAndHowMany`, `TestTheAppsAreShownThatViewAndTheRecordStaysWhole` and, end to end, the
+    clicks of a purchase.
   - **A held mail says who gets it where its connection fixes that.** Such a call names nobody, so the gateway sends the
     addresses that its owner's approval of the connection names as `kiff_reaches_only`, and only where the call is held
     to them (`goesToSigned`). apps/api reads them only on the gateway's signed call, keeps them on the request
@@ -801,6 +816,15 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     or access word speaks for. Their yes signs it as the kind `write` with `said_of`, a digest of the tool as it was: its app, its
     name and its fields. Its calls then go by themselves, but for one that carries a sum of money, and the Card says both. Once
     the tool changes, `said_stands` is false, each call asks again, and the Card says that too;
+  - **a look goes by its app's own read-only mark, once a Card names it.** Where only a word in its name held such a tool, or a verb
+    no rule knows (`looksByItsMark`; `kiff_class_by: "name"` or `"unknown"`), a draft names it: `kind: read`, `kind_from: app`, and its
+    digest in `said_of`. The line says that it only looks, by its app's own word, and the one yes to that Card lets its calls go. Its
+    class stays `irreversible`, so a Card that doesn't name it asks as before, one signed before among them. An address, a send, a sum,
+    the app's own "destructive", a link or a key in its answer, a description or an argument that says it can change things, a word for a
+    key in its name, a name that begins with a change, and any row of ours hold it whatever its mark says. A call that carries a sum
+    asks, and so does each call once the tool is another one. No count answers those. `testdata/looks-by-mark-count.txt` counts the apps' lists.
+    Held by `TestWhichLooksGoByTheirAppsMark`, `TestADraftNamesEachLookByItsAppsMark` and, through the gateway, permitGate and
+    decide, `TestALookOnAnyAppGoesOnceItsCardNamesIt`;
   - the Card says so: the gateway records it (`gateway.tools.class_unproved`), and when KIFF shows a Card its opening
     on that tool reads that its app doesn't say what it does, that it could charge you, send, delete or share, maybe
     for good (`OpensUnproved`), and its widening line the same (`mandate.UnprovedFormat`), never only "May do what

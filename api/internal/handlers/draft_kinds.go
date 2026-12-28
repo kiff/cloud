@@ -122,11 +122,11 @@ func (p *kindPicks) applyTo(cards []mandate.Mandate, classes map[string]tooloutc
 		for j := range cards[i].Grants {
 			g := &cards[i].Grants[j]
 			if k, ok := p.pickFor(g.Action); ok {
-				g.Kind, g.KindFrom = k, "person"
+				g.Kind, g.KindFrom, g.SaidOf = k, "person", "" // in place of what its app's mark says, too
 				found[strings.ToLower(g.Action)] = true
 				if p.alone[strings.ToLower(g.Action)] {
 					tc, _ := toolClassOf(classes, g.Action)
-					if tc.SaidOf == "" {
+					if tc.SaidOf == "" || tc.LooksByMark() {
 						return errNotTheirs(g.Action)
 					}
 					g.SaidOf = tc.SaidOf
@@ -156,10 +156,11 @@ func (p *kindPicks) applyToJSON(card map[string]any, found map[string]bool, clas
 		action := jsonStr(g["action"])
 		if k, ok := p.pickFor(action); ok {
 			g["kind"], g["kind_from"] = k, "person"
+			delete(g, "said_of")
 			found[strings.ToLower(action)] = true
 			if p.alone[strings.ToLower(action)] {
 				tc, _ := toolClassOf(classes, action)
-				if tc.SaidOf == "" {
+				if tc.SaidOf == "" || tc.LooksByMark() {
 					return errNotTheirs(action)
 				}
 				g["said_of"], said = tc.SaidOf, true

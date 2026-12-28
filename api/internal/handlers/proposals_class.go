@@ -87,6 +87,9 @@ const (
 	// GatewayToBuyParam marks a browser's call that does no more than a
 	// purchase needs, with each text it types (callClass.toBuy).
 	GatewayToBuyParam = contract.ParamToBuy
+	// GatewayToBuySaysParam is in its place where the call also sends numbers that its form's mark alone says
+	// (callClass.says).
+	GatewayToBuySaysParam = contract.ParamToBuySays
 	// GatewayFormToParam and GatewayFormFromParam are the site a page's form is sent to and the page's own, where they
 	// differ: they word the hold (mandate.Request.FormTo) and take no part in the decision.
 	GatewayFormToParam   = contract.ParamFormTo
@@ -146,6 +149,8 @@ type callClass struct {
 	// (GatewayToBuyParam): the Card that buys says whether it goes under its yes.
 	toBuy bool
 	texts []string
+	// says: it also sends numbers that no field shows and no step types (GatewayToBuySaysParam).
+	says bool
 	// formTo and formFrom: the site a page's form is sent to and the page's
 	// own (GatewayFormToParam), or both "".
 	formTo, formFrom string
@@ -185,18 +190,19 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	reachesOnly, okOnly := prop.Parameters[GatewayReachesOnlyParam]
 	ownList, okOwn := prop.Parameters[GatewayOwnListParam]
 	toBuy, okBuy := prop.Parameters[GatewayToBuyParam]
+	toBuySays, okSays := prop.Parameters[GatewayToBuySaysParam]
 	formTo, okTo := prop.Parameters[GatewayFormToParam]
 	formFrom, okFrom := prop.Parameters[GatewayFormFromParam]
 	figureArg, okFigure := prop.Parameters[GatewayFigureArgParam]
 	figureCurrency, okFigureIn := prop.Parameters[GatewayFigureCurrencyParam]
 	figurePlaces, okPlaces := prop.Parameters[GatewayFigurePlacesParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOnly && !okSaid && !okOwn && !okUnit && !okBuy && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces && !newer(ctx, spec, prop.Parameters) {
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOnly && !okSaid && !okOwn && !okUnit && !okBuy && !okSays && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces && !newer(ctx, spec, prop.Parameters) {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayReachesOnlyParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayToBuyParam &&
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayReachesOnlyParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayToBuyParam && k != GatewayToBuySaysParam &&
 			k != GatewaySaidOfParam && k != GatewayFormToParam && k != GatewayFormFromParam && k != GatewayFigureArgParam && k != GatewayFigureCurrencyParam && k != GatewayFigurePlacesParam {
 			params[k] = p
 		}
@@ -223,7 +229,10 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	}
 	out.amountUnit, _ = amountUnit.(string)
 	out.ownList, _ = ownList.(bool)
-	out.texts, out.toBuy = textsOf(toBuy)
+	if out.texts, out.toBuy = textsOf(toBuy); okSays {
+		out.texts, out.toBuy = textsOf(toBuySays)
+		out.says = true
+	}
 	out.formTo, _ = formTo.(string)
 	out.formFrom, _ = formFrom.(string)
 	out.figureArg, _ = figureArg.(string)
@@ -280,7 +289,7 @@ func textsOf(v any) ([]string, bool) {
 
 // buyReader reads whether a call goes under a purchase its Card's owner signed (mandate.Authorizer.ToBuy).
 type buyReader interface {
-	ToBuy(ctx context.Context, tenantID string, req mandate.Request, texts []string) (goes, held bool, err error)
+	ToBuy(ctx context.Context, tenantID string, req mandate.Request, texts []string, says bool) (goes, held bool, err error)
 }
 
 // stepReader reads whether a step on a page goes, or asks, on a Card that opens the search alone (mandate.Authorizer.PageStep).
@@ -329,7 +338,8 @@ func (c callClass) does() string {
 	case c.class == mandate.ClassWrite && c.eachCallWhy == eachCallWhyPlain:
 		return contract.DoesPlain
 	case c.class == mandate.ClassRead, c.eachCallWhy == eachCallWhyHandsOutRead,
-		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead:
+		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead,
+		c.by == mandate.ClassByName && !c.reviewed:
 		return contract.DoesLook
 	case c.by == mandate.ClassByUnproved, c.by == mandate.ClassByUnknown, c.eachCallWhy == eachCallWhyHandsOut:
 		return ""
@@ -380,8 +390,10 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if req.Class == mandate.ClassMoney || c.reviewed || (c.by == mandate.ClassByUnknown && c.floor != mandate.ClassRead) {
 		req.ClassFloor = req.Class
 	}
+	req.RecordLeaves = req.Class == mandate.ClassIrreversible && !c.reviewed && c.by == mandate.ClassByRecord
 	// Their whole word on the tool counts where nothing but its name held it, and never for money or where review spoke.
-	if req.Class == mandate.ClassIrreversible && !c.reviewed && (c.by == mandate.ClassByUnknown || c.by == mandate.ClassByUnproved) {
+	// So does a look by its app's own mark that a word in its name held.
+	if req.Class == mandate.ClassIrreversible && !c.reviewed && (c.by == mandate.ClassByUnknown || c.by == mandate.ClassByUnproved || c.by == mandate.ClassByName) {
 		req.SaidOf = c.saidOf
 	}
 	// The owner's signed kinds (Grant.Kind): the strictest over the Cards
@@ -417,7 +429,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	// Cards can't be read it isn't a yes.
 	records := req.OwnerAsk == words.OwnerAskEachCall && c.eachCallWhy == eachCallWhyRecords
 	if br, ok := h.mandates.(buyReader); ok && c.toBuy && !unread && (req.Class == mandate.ClassIrreversible || len(c.texts) > 0) {
-		goes, held, err := br.ToBuy(ctx, tenant, *req, c.texts)
+		goes, held, err := br.ToBuy(ctx, tenant, *req, c.texts, c.says)
 		switch {
 		case err == nil && goes:
 			req.Class, req.ClassFloor = mandate.ClassWrite, mandate.ClassWrite

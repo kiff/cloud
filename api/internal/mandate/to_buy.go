@@ -44,7 +44,11 @@ func (m Mandate) FillsToBuy(action string) bool {
 // ToBuy says whether req, a call that does no more than a purchase needs and types texts, goes under a purchase's yes: every
 // Card in force for it holds it so, and each text is of the delivery address that Card's owner signed. held says whether any
 // of them does: there a text that isn't of it asks, whatever else would let the call go.
-func ToBuy(ms []Mandate, req Request, texts []string, now time.Time) (goes, held bool) {
+//
+// says is for a call that sends numbers which no field of the page shows and no step types: how many, as a shop's button has
+// it. Nobody reads them where nobody is asked, so it goes only where each of those Cards also has a total for its purchases,
+// which the pay is held to whatever ends up in the cart.
+func ToBuy(ms []Mandate, req Request, texts []string, says bool, now time.Time) (goes, held bool) {
 	goes = true
 	for _, m := range ms {
 		if !appliesTo(m, req) || !m.Active(now) {
@@ -52,9 +56,14 @@ func ToBuy(ms []Mandate, req Request, texts []string, now time.Time) (goes, held
 		}
 		fills := m.FillsToBuy(req.Action)
 		held = held || fills
-		goes = goes && fills && !slices.ContainsFunc(texts, func(t string) bool { return !m.deliversTo(t) })
+		goes = goes && fills && (!says || m.buysInATotal(req.Action)) && !slices.ContainsFunc(texts, func(t string) bool { return !m.deliversTo(t) })
 	}
 	return goes && held, held
+}
+
+// buysInATotal says whether every purchase that action's calls go under is held to a total m's owner signed.
+func (m Mandate) buysInATotal(action string) bool {
+	return !slices.ContainsFunc(m.Grants, func(g Grant) bool { return g.FillsIn() == action && len(g.Purchase.Totals()) == 0 })
 }
 
 // deliversTo says whether text is one line of an address m's purchases go to, compared whole.
@@ -81,7 +90,7 @@ func (m Mandate) deliversTo(text string) bool {
 }
 
 // ToBuy is ToBuy over the Cards of req's subject. An error is never a yes.
-func (a *Authorizer) ToBuy(ctx context.Context, tenantID string, req Request, texts []string) (goes, held bool, err error) {
+func (a *Authorizer) ToBuy(ctx context.Context, tenantID string, req Request, texts []string, says bool) (goes, held bool, err error) {
 	if a == nil {
 		return false, false, nil
 	}
@@ -89,6 +98,6 @@ func (a *Authorizer) ToBuy(ctx context.Context, tenantID string, req Request, te
 	if err != nil {
 		return false, false, fmt.Errorf("%w: load mandates: %v", ErrUsageUnavailable, err)
 	}
-	goes, held = ToBuy(ms, req, texts, a.now())
+	goes, held = ToBuy(ms, req, texts, says, a.now())
 	return goes, held, nil
 }
