@@ -9,9 +9,11 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
@@ -45,6 +47,13 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 // newLimitRig is newCallRig on a Card with these limits.
 func newLimitRig(t *testing.T, limits []map[string]any, as func(l look, tool, grant map[string]any), looks ...look) lookRig {
 	t.Helper()
+	return newSignedRig(t, limits, true, as, func(*pgxpool.Pool, string, map[string]any) {}, looks...)
+}
+
+// newSignedRig is newLimitRig where the tools' own mark says whether they only look, and sign puts on the Card what its owner signs of
+// the tools as they're stored.
+func newSignedRig(t *testing.T, limits []map[string]any, onlyLook bool, as func(l look, tool, grant map[string]any), sign func(*pgxpool.Pool, string, map[string]any), looks ...look) lookRig {
+	t.Helper()
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
 	}
@@ -59,7 +68,7 @@ func newLimitRig(t *testing.T, limits []map[string]any, as func(l look, tool, gr
 	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
 	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
 
-	_, tenantID := newTenant(t, ctx, dbURL)
+	pool, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 	relay, grant := freeAddr(t), freeAddr(t)
 	extra := filepath.Join(t.TempDir(), "tools.json")
@@ -69,7 +78,7 @@ func newLimitRig(t *testing.T, limits []map[string]any, as func(l look, tool, gr
 		if l.args != "" {
 			props = l.args + "," + props
 		}
-		tools = append(tools, `{"name":"`+l.tool+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{`+props+`},"additionalProperties":false}}`)
+		tools = append(tools, `{"name":"`+l.tool+`","readOnlyHint":`+strconv.FormatBool(onlyLook)+`,"inputSchema":{"type":"object","properties":{`+props+`},"additionalProperties":false}}`)
 	}
 	if err := os.WriteFile(extra, []byte("["+strings.Join(tools, ",")+"]"), 0o600); err != nil {
 		t.Fatal(err)
@@ -112,9 +121,9 @@ func newLimitRig(t *testing.T, limits []map[string]any, as func(l look, tool, gr
 		app, _, _ := strings.Cut(strings.ToLower(tool), "_")
 		for _, body := range []map[string]any{
 			{"name": name, "url": grantURL, "tool": tool, "vendor_tool": tool, "mode": "relay", "credential": relayToken,
-				"audience": grantURL, "idempotency_argument": "idempotency_key", "app": app, "read_only": true},
+				"audience": grantURL, "idempotency_argument": "idempotency_key", "app": app, "read_only": onlyLook},
 			{"name": name + "_verify", "url": relayURL, "tool": tool, "vendor_tool": tool, "mode": "verify",
-				"audience": relayURL, "idempotency_argument": "idempotency_key", "app": app, "read_only": true},
+				"audience": relayURL, "idempotency_argument": "idempotency_key", "app": app, "read_only": onlyLook},
 		} {
 			grant := map[string]any{"action": body["name"]}
 			as(l, body, grant)
@@ -124,6 +133,7 @@ func newLimitRig(t *testing.T, limits []map[string]any, as func(l look, tool, gr
 	}
 	// Coach's Card: each tool granted, a count, nothing opened.
 	card := map[string]any{"id": "card-support", "subject": "agt_support", "domain": "gateway", "grants": grants, "aggregates": limits}
+	sign(pool, tenantID, card)
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}

@@ -1,6 +1,8 @@
 package mandate
 
 import (
+	"encoding/hex"
+	"slices"
 	"strings"
 	"time"
 
@@ -70,6 +72,9 @@ func KindClass(ms []Mandate, req Request, now time.Time) string {
 		c := req.Class
 		if k := m.kindFor(req.Action, req.EntityState); k != "" {
 			c = worseClass(k, floor)
+			if m.saysOf(req.Action, req.EntityState, req.SaidOf) {
+				c = k // their whole word on this very tool, where nothing else says more
+			}
 		}
 		if !found {
 			out, found = c, true
@@ -81,6 +86,26 @@ func KindClass(ms []Mandate, req Request, now time.Time) string {
 		return req.Class
 	}
 	return out
+}
+
+// saysOf says whether each grant of m for action signs its owner's whole word on the tool whose digest of is (Grant.SaidOf).
+func (m Mandate) saysOf(action, entityState, of string) bool {
+	gs := m.grantsFor(action, entityState)
+	return of != "" && len(gs) > 0 && !slices.ContainsFunc(gs, func(g Grant) bool { return g.SaidOf != of || g.Kind != ClassWrite })
+}
+
+// saidOfValid says whether g's SaidOf may stand on it: a digest, beside a kind of write that the person said.
+func saidOfValid(g Grant) bool {
+	hash, ok := strings.CutPrefix(g.SaidOf, "sha256:")
+	_, err := hex.DecodeString(hash)
+	return ok && err == nil && len(hash) == 64 && g.Kind == ClassWrite && g.KindFrom == "person"
+}
+
+// StopsEveryTry says whether m counts each try of every call it lets through, whoever's count it is: what stops a taf that loops.
+func (m Mandate) StopsEveryTry() bool {
+	return slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool {
+		return a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Quantity.AllCalls() && measureOf(a) == MeasureAttempts
+	})
 }
 
 // kindFor is the strictest Kind m's grants for action sign, or "" when

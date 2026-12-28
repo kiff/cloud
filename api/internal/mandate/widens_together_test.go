@@ -347,6 +347,7 @@ func TestACardWithATermThatIsntComparedIsNeverCalledTheSame(t *testing.T) {
 	grants := map[string]func(*Grant){
 		"EntityStates": func(g *Grant) { g.EntityStates = []string{"PAID"} }, "NextSteps": func(g *Grant) { g.NextSteps = []string{"s"} }, "Purchase": func(g *Grant) { g.Purchase = &PurchaseRule{} },
 		"Opens": func(g *Grant) { g.Opens = []Opening{{Class: ClassDelete}} }, "Kind": func(g *Grant) { g.Kind = ClassWrite },
+		"SaidOf": func(g *Grant) { g.Kind, g.KindFrom, g.SaidOf = ClassWrite, "person", saidOfThis },
 	}
 	for i := range reflect.TypeFor[Grant]().NumField() {
 		f := reflect.TypeFor[Grant]().Field(i).Name

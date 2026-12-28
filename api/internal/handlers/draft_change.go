@@ -74,7 +74,7 @@ func carryGone(c *contract.Card, from cardrules.From, cur mandate.Mandate) strin
 			return g.Action
 		}
 		had := cur.Grants[at]
-		c.Grants[i] = contract.CardGrant{Action: had.Action, Kind: had.Kind, KindFrom: had.KindFrom}
+		c.Grants[i] = contract.CardGrant{Action: had.Action, Kind: had.Kind, KindFrom: had.KindFrom, SaidOf: had.SaidOf}
 		for _, o := range had.Opens {
 			c.Grants[i].Opens = append(c.Grants[i].Opens, contract.CardOpening{Class: o.Class, Argument: o.Argument, Value: o.Value, Within: o.Within})
 		}
@@ -134,7 +134,7 @@ func (h *MandatesHandler) withCarried(r *http.Request, tenantID string, m mandat
 
 // sameGrant says whether a says what b does, to the letter.
 func sameGrant(a, b mandate.Grant) bool {
-	return reflect.DeepEqual(grantsView([]mandate.Grant{a})[0]["opens"], grantsView([]mandate.Grant{b})[0]["opens"]) && a.Action == b.Action && a.Kind == b.Kind && a.KindFrom == b.KindFrom &&
+	return reflect.DeepEqual(grantsView([]mandate.Grant{a})[0]["opens"], grantsView([]mandate.Grant{b})[0]["opens"]) && a.Action == b.Action && a.Kind == b.Kind && a.KindFrom == b.KindFrom && a.SaidOf == b.SaidOf &&
 		len(a.PerAction)+len(b.PerAction)+len(a.EntityStates)+len(b.EntityStates)+len(a.NextSteps)+len(b.NextSteps) == 0 &&
 		a.Resources == nil && b.Resources == nil && a.Purchase == nil && b.Purchase == nil
 }

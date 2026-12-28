@@ -53,6 +53,7 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.
 		gr.Kind, gr.Class = jsonStr(g["kind"]), jsonStr(g["tool_class"])
+		gr.SaidAlone, gr.SaidStands = jsonStr(g["said_of"]) != "", g["said_stands"] == true
 		if gr.Purchase = shownPurchase(g["purchase"]); gr.Purchase != nil {
 			gr.Purchase.Zone = c.Zone
 		}
@@ -91,9 +92,7 @@ func everyCallAsksIn(g map[string]any) string {
 	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) == gateWhyAccess {
 		return ""
 	}
-	unknown, _ := g["kind_unknown"].(bool)
-	class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
-	return class
+	return shownGateClass(g)
 }
 
 // accessAsksIn is the class a shown grant's calls are decided in when
@@ -104,9 +103,7 @@ func accessAsksIn(g map[string]any) string {
 	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) != gateWhyAccess {
 		return ""
 	}
-	unknown, _ := g["kind_unknown"].(bool)
-	class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
-	return class
+	return shownGateClass(g)
 }
 
 // homeBesideKey marks, for its lines alone, a grant of a Card that refuses
@@ -324,6 +321,7 @@ func withLines(cards []map[string]any, unproved cardTools, rules bool, w *words.
 			c["lines"] = lines
 		}
 		withGateWhen(c, w)
+		withWhoSees(c, w)
 		closeStop(c)
 		if cur, ok := c["current"].(map[string]any); ok {
 			withLinesRead(cur, unproved, together, all, w)
@@ -419,7 +417,7 @@ func withShownGrants(gs, shown []map[string]any) {
 // grant, put on a Card in force's grants by withInForceLines: display only,
 // none of them part of what was signed.
 var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_choices", "kind_known", "kind_unknown", "app",
-	"gate", "gate_why", "gate_else", "gate_when", "gate_limit", "gate_from", "gate_within"}
+	"gate", "gate_why", "gate_else", "gate_when", "gate_limit", "gate_from", "gate_within", "may_say_alone", "said_stands"}
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
 func withOwnLines(shown map[string]any, unproved cardTools, w *words.Words) {
@@ -436,7 +434,19 @@ func withLinesRead(shown map[string]any, unproved cardTools, together bool, besi
 		shown["lines"] = lines
 	}
 	withGateWhen(shown, w)
+	withWhoSees(shown, w)
 	closeStop(shown)
+}
+
+// withWhoSees puts the question itself, in its reader's language, on each grant whose owner may give their whole word on the tool
+// (may_say_alone), so every app asks it in the same words.
+func withWhoSees(shown map[string]any, w *words.Words) {
+	for _, g := range jsonObjects(shown["grants"]) {
+		if g["may_say_alone"] != nil {
+			action := jsonStr(g["action"])
+			g["may_say_alone"] = w.WhoSees(cardwords.Name(action, jsonStr(g["title"])))
+		}
+	}
 }
 
 // closeStop serves a shown stop on money (mandate.StopsOnly) as closed on each

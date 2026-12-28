@@ -378,7 +378,7 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 	// the stored classes.
 	if picks != nil {
 		cards := []mandate.Mandate{mc}
-		if why := picks.applyTo(cards); why != "" {
+		if why := picks.applyTo(cards, nil); why != "" {
 			refuse(http.StatusBadRequest, why)
 			return
 		}

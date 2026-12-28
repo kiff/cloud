@@ -290,7 +290,7 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 			status, msg = http.StatusForbidden, errSetupReadsReserved
 		}
 		if status == 0 {
-			status, msg = h.draftKindRefusal(r, tenantID, m)
+			status, msg = h.draftKindRefusal(r, tenantID, m, kindSigned(held, now))
 		}
 		if status != 0 {
 			return draftPlan{}, status, "card " + strconv.Itoa(i) + ": " + msg
@@ -1199,7 +1199,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			continue
 		}
 		h.shapeCard(r, tenantID, body, shown, domains, titles)
-		picks.applyToJSON(shown, picked)
+		if why := picks.applyToJSON(shown, picked, classes); why != "" {
+			return v, why
+		}
 		// What happens past a limit, as the Card would be issued: the draft's
 		// own policy, else, on a revision, the Card in force's (omitting it
 		// keeps it), else the owner's, as for any new Card.
@@ -1291,7 +1293,8 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, picks *kindPicks) json.RawMessage {
 	delete(v, "category_lines")
 	plan, status, _ := h.storedDraft(r, tenantID, d)
-	if status != 0 || picks.applyTo(plan.cards) != "" {
+	classes, _ := h.toolClassesRead(r, tenantID)
+	if status != 0 || picks.applyTo(plan.cards, classes) != "" {
 		return nil
 	}
 	drawn, err := h.drawLines(namedAs(r, d.ToolNames), tenantID, plan.cards)
@@ -1299,7 +1302,6 @@ func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentd
 		return nil
 	}
 	b, _ := json.Marshal(drawn)
-	classes, _ := h.toolClassesRead(r, tenantID)
 	d.Lines = b
 	titles := titlesNamed(h.toolTitles(r, tenantID), d.ToolNames) // as the stored draft's
 	if lines := categoryLinesView(d, titles, classes, wordsIn(replyLanguage(r))); lines != nil {
@@ -1540,6 +1542,8 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 		// (draft_kinds.go).
 		Kinds     map[string]string `json:"kinds"`
 		KindsSaid map[string]string `json:"kinds_said"`
+		// Alone are the tools they gave their whole word on beside the kind write: only they see what it does, and it isn't billed.
+		Alone []string `json:"alone"`
 		// Coach is the digest of Coach's own tools as this person was shown
 		// them with the job: the same yes gives them (draft_coach.go). Absent,
 		// the yes is to the job alone.
@@ -1575,7 +1579,7 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
-	picks, why := pickedKinds(body.Kinds, body.KindsSaid)
+	picks, why := pickedKinds(body.Kinds, body.KindsSaid, body.Alone)
 	if why == "" && picks != nil && body.As == asTrial {
 		why = "kinds are picked only in a plain confirm: a trial issues its Cards as drafted"
 	}
@@ -1693,7 +1697,8 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 		return agentdrafts.D{}, status, msg
 	}
 	cards := plan.cards
-	if msg := picks.applyTo(cards); msg != "" {
+	classes, _ := h.toolClassesRead(r, tenantID)
+	if msg := picks.applyTo(cards, classes); msg != "" {
 		return agentdrafts.D{}, http.StatusBadRequest, msg
 	}
 	lowers, status, msg := h.pickedRefusal(r, tenantID, cards, picks)
@@ -2181,7 +2186,7 @@ func revisionBody(rv mandate.Revision, cur mandate.Mandate) mandateBody {
 		b.ValidUntil = &until
 	}
 	for _, g := range rv.Grants {
-		gb := mandateGrantBody{Action: g.Action, EntityStates: g.EntityStates, NextSteps: g.NextSteps, Opens: openingsBody(g.Opens), Purchase: purchaseBody(g.Purchase), Kind: g.Kind, KindFrom: g.KindFrom}
+		gb := mandateGrantBody{Action: g.Action, EntityStates: g.EntityStates, NextSteps: g.NextSteps, Opens: openingsBody(g.Opens), Purchase: purchaseBody(g.Purchase), Kind: g.Kind, KindFrom: g.KindFrom, SaidOf: g.SaidOf}
 		for _, l := range g.PerAction {
 			gb.PerActionMax = append(gb.PerActionMax, mandatePerActionBody{Quantity: l.Quantity.String(), Max: l.Max})
 		}

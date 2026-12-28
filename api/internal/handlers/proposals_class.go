@@ -76,6 +76,8 @@ const (
 	// someone with nothing binding who (mandate.Request.ReachesUnbound).
 	GatewayReachesUnboundParam = contract.ParamReachesUnbound
 	GatewayReachesByParam      = contract.ParamReachesBy
+	// GatewaySaidOfParam is there where the owner's own word may decide the call: the digest of the tool it has to be of.
+	GatewaySaidOfParam = contract.ParamSaidOf
 	// GatewayReachesOnlyParam is who a mail goes to where its connection fixes it (mandate.Request.ReachesOnly).
 	GatewayReachesOnlyParam = contract.ParamReachesOnly
 	// GatewayOwnListParam marks a call on the calling taf's own list, which
@@ -132,6 +134,8 @@ type callClass struct {
 	recipientWroteAt time.Time
 	reachesUnbound   bool
 	reachesBy        string
+	// saidOf: the digest the owner's word has to be of (GatewaySaidOfParam), or "".
+	saidOf string
 	// reachesOnly: the addresses the call reaches alone (GatewayReachesOnlyParam), or none.
 	reachesOnly []string
 	// amountUnit is the currency the call's amount is in
@@ -177,6 +181,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	wroteAt, okWrote := prop.Parameters[GatewayRecipientWroteAtParam]
 	reaches, okReaches := prop.Parameters[GatewayReachesUnboundParam]
 	reachesBy, okBy2 := prop.Parameters[GatewayReachesByParam]
+	saidOf, okSaid := prop.Parameters[GatewaySaidOfParam]
 	reachesOnly, okOnly := prop.Parameters[GatewayReachesOnlyParam]
 	ownList, okOwn := prop.Parameters[GatewayOwnListParam]
 	toBuy, okBuy := prop.Parameters[GatewayToBuyParam]
@@ -185,14 +190,14 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	figureArg, okFigure := prop.Parameters[GatewayFigureArgParam]
 	figureCurrency, okFigureIn := prop.Parameters[GatewayFigureCurrencyParam]
 	figurePlaces, okPlaces := prop.Parameters[GatewayFigurePlacesParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOnly && !okOwn && !okUnit && !okBuy && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces && !newer(ctx, spec, prop.Parameters) {
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOnly && !okSaid && !okOwn && !okUnit && !okBuy && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces && !newer(ctx, spec, prop.Parameters) {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
 			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayReachesOnlyParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayToBuyParam &&
-			k != GatewayFormToParam && k != GatewayFormFromParam && k != GatewayFigureArgParam && k != GatewayFigureCurrencyParam && k != GatewayFigurePlacesParam {
+			k != GatewaySaidOfParam && k != GatewayFormToParam && k != GatewayFormFromParam && k != GatewayFigureArgParam && k != GatewayFigureCurrencyParam && k != GatewayFigurePlacesParam {
 			params[k] = p
 		}
 	}
@@ -212,6 +217,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.recipientChecked, _ = recipientChecked.(bool)
 	out.reachesUnbound, _ = reaches.(bool)
 	out.reachesBy, _ = reachesBy.(string)
+	out.saidOf, _ = saidOf.(string)
 	if only, ok := textsOf(reachesOnly); ok && contract.ReachesFault(only) == "" {
 		out.reachesOnly = only
 	}
@@ -374,6 +380,10 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if req.Class == mandate.ClassMoney || c.reviewed || (c.by == mandate.ClassByUnknown && c.floor != mandate.ClassRead) {
 		req.ClassFloor = req.Class
 	}
+	// Their whole word on the tool counts where nothing but its name held it, and never for money or where review spoke.
+	if req.Class == mandate.ClassIrreversible && !c.reviewed && (c.by == mandate.ClassByUnknown || c.by == mandate.ClassByUnproved) {
+		req.SaidOf = c.saidOf
+	}
 	// The owner's signed kinds (Grant.Kind): the strictest over the Cards
 	// covering the call, each floored at what the gateway read now. A kind
 	// that can't be read is never a lower class: the call is decided as at
@@ -387,7 +397,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 			if mandate.ClassRank(req.Class) < mandate.ClassRank(mandate.ClassIrreversible) {
 				req.Class, byKind = mandate.ClassIrreversible, true
 			}
-		case c.by == mandate.ClassByUnknown && mandate.ClassRank(k) < mandate.ClassRank(req.Class):
+		case c.by == mandate.ClassByUnknown && req.SaidOf == "" && mandate.ClassRank(k) < mandate.ClassRank(req.Class):
 			// The person said it only reads (or signed any kind below): it
 			// stays irreversible, and only every covering Card that opened it
 			// and holds a count answers it, within that count. With no count

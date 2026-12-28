@@ -2,11 +2,13 @@ package handlers
 
 import (
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
 // The person's kinds, picked in the one approval of a setup (the owner's row
@@ -21,25 +23,34 @@ import (
 // fingerprint, never a tap in an approval window. A confirm with no kinds is
 // the confirm it always was.
 
+// alone, ["<action>"], are the tools the person gave their whole word on beside the kind write: nobody else can see what it does, and
+// it isn't billed and starts nothing elsewhere. "I don't know", and no answer, name none. KIFF writes the digest of the tool as it's
+// stored into the Card (mandate.Grant.SaidOf), and its own stop beside it, so what's signed is of the tool they read.
+
 // kindPicks are a confirm's or a preview's picks, by action as the draft
-// grants it, and the digests the person read, by Card.
+// grants it, the digests the person read, by Card, and the tools they gave
+// their whole word on.
 type kindPicks struct {
 	kinds map[string]string
 	said  map[string]string
+	alone map[string]bool
 }
 
 // pickedKinds reads kinds as given, or why they can't be picked: each
 // action named once whatever its case, and each kind one a person may sign
 // (mandate.KindValid, from the person: never money).
-func pickedKinds(kinds, said map[string]string) (*kindPicks, string) {
+func pickedKinds(kinds, said map[string]string, alone []string) (*kindPicks, string) {
 	if len(kinds) == 0 {
+		if len(alone) > 0 {
+			return nil, errAloneAlone
+		}
 		if len(said) > 0 {
 			return nil, "kinds_said goes with the kinds it was read for"
 		}
 		return nil, ""
 	}
 	seen := map[string]bool{}
-	out := &kindPicks{kinds: map[string]string{}, said: said}
+	out := &kindPicks{kinds: map[string]string{}, said: said, alone: map[string]bool{}}
 	for action, kind := range kinds {
 		action, kind = strings.TrimSpace(action), strings.TrimSpace(kind)
 		key := strings.ToLower(action)
@@ -52,14 +63,24 @@ func pickedKinds(kinds, said map[string]string) (*kindPicks, string) {
 		seen[key] = true
 		out.kinds[action] = kind
 	}
+	for _, action := range alone {
+		action = strings.TrimSpace(action)
+		if k, ok := out.pickFor(action); !ok || k != mandate.ClassWrite || out.alone[strings.ToLower(action)] {
+			return nil, errAloneAlone
+		}
+		out.alone[strings.ToLower(action)] = true
+	}
 	return out, ""
 }
+
+// errAloneAlone is an answer on who sees a tool with none on what it does.
+const errAloneAlone = "alone names a tool once, beside its kind write: that only its owner sees what it does is said of one that only changes something"
 
 // pickedKindsQuery reads a preview's picks from its query, kind=<action>:<kind>
 // once for each.
 func pickedKindsQuery(r *http.Request) (*kindPicks, string) {
-	vs := r.URL.Query()["kind"]
-	if len(vs) == 0 {
+	vs, alone := r.URL.Query()["kind"], r.URL.Query()["alone"]
+	if len(vs) == 0 && len(alone) == 0 {
 		return nil, ""
 	}
 	kinds := map[string]string{}
@@ -73,7 +94,7 @@ func pickedKindsQuery(r *http.Request) (*kindPicks, string) {
 		}
 		kinds[action] = kind
 	}
-	return pickedKinds(kinds, nil)
+	return pickedKinds(kinds, nil, alone)
 }
 
 // pickFor is the kind picked for action, matched as a call finds its grant
@@ -92,7 +113,7 @@ func (p *kindPicks) pickFor(action string) (string, bool) {
 
 // applyTo writes the picks into cards, the draft's Cards as they would be
 // issued, or why it can't: a pick for a tool no Card grants.
-func (p *kindPicks) applyTo(cards []mandate.Mandate) string {
+func (p *kindPicks) applyTo(cards []mandate.Mandate, classes map[string]tooloutcome.ToolClass) string {
 	if p == nil {
 		return ""
 	}
@@ -103,25 +124,54 @@ func (p *kindPicks) applyTo(cards []mandate.Mandate) string {
 			if k, ok := p.pickFor(g.Action); ok {
 				g.Kind, g.KindFrom = k, "person"
 				found[strings.ToLower(g.Action)] = true
+				if p.alone[strings.ToLower(g.Action)] {
+					tc, _ := toolClassOf(classes, g.Action)
+					if tc.SaidOf == "" {
+						return errNotTheirs(g.Action)
+					}
+					g.SaidOf = tc.SaidOf
+				}
 			}
+		}
+		if slices.ContainsFunc(cards[i].Grants, func(g mandate.Grant) bool { return g.SaidOf != "" }) && !cards[i].StopsEveryTry() {
+			cards[i].Aggregates = append(slices.Clone(cards[i].Aggregates), mandate.KIFFGuard())
 		}
 	}
 	return p.missing(found)
 }
 
+// errNotTheirs is a whole word given on a tool that something else speaks for.
+func errNotTheirs(action string) string {
+	return action + " isn't a tool its owner's word alone decides: KIFF knows what it does, or it names money, an address, access or a delete"
+}
+
 // applyToJSON writes the picks into a drafted Card as shown (a preview), and
 // says which actions it granted.
-func (p *kindPicks) applyToJSON(card map[string]any, found map[string]bool) {
+func (p *kindPicks) applyToJSON(card map[string]any, found map[string]bool, classes map[string]tooloutcome.ToolClass) string {
 	if p == nil {
-		return
+		return ""
 	}
+	said := false
 	for _, g := range jsonObjects(card["grants"]) {
 		action := jsonStr(g["action"])
 		if k, ok := p.pickFor(action); ok {
 			g["kind"], g["kind_from"] = k, "person"
 			found[strings.ToLower(action)] = true
+			if p.alone[strings.ToLower(action)] {
+				tc, _ := toolClassOf(classes, action)
+				if tc.SaidOf == "" {
+					return errNotTheirs(action)
+				}
+				g["said_of"], said = tc.SaidOf, true
+			}
 		}
 	}
+	if m, ok := shownMandate(card); said && ok && !m.StopsEveryTry() {
+		guard := mandate.KIFFGuard()
+		aggs, _ := card["aggregates"].([]any)
+		card["aggregates"] = append(slices.Clone(aggs), map[string]any{"quantity": guard.Quantity.String(), "limit": guard.Limit, "window": string(guard.Window), "origin": string(guard.Origin)})
+	}
+	return ""
 }
 
 // missing is why some pick names no tool the draft grants, or "".

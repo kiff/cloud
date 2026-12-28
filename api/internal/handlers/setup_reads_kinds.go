@@ -66,7 +66,7 @@ func setupReadsPicks(body string, tools []string) (setupReadsApproveBody, *kindP
 		// read from it, is refused by its digest.
 		return b, nil, ""
 	}
-	p, why := pickedKinds(b.Kinds, b.KindsSaid)
+	p, why := pickedKinds(b.Kinds, b.KindsSaid, nil)
 	if why != "" || p == nil {
 		return b, p, why
 	}
@@ -231,7 +231,7 @@ func (h *MandatesHandler) previewSetupReads(w http.ResponseWriter, r *http.Reque
 	}
 	if picks != nil {
 		cards := []mandate.Mandate{m}
-		if why := picks.applyTo(cards); why != "" {
+		if why := picks.applyTo(cards, classes); why != "" {
 			refuse(http.StatusBadRequest, why)
 			return
 		}

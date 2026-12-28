@@ -24,7 +24,7 @@ func (h *MandatesHandler) stopRefusal(r *http.Request, tenantID string, m mandat
 	}
 	for _, g := range m.Grants {
 		tc, _ := toolClassOf(classes, g.Action)
-		if class, _ := gateClassOf(tc, g.Kind); class != mandate.ClassMoney || !g.CapsAmount(tc.Amount) {
+		if class, _ := gateClassOf(tc, g); class != mandate.ClassMoney || !g.CapsAmount(tc.Amount) {
 			return http.StatusBadRequest, errNoAggregate + ": with no total, each tool must move money and be capped on the amount it moves, and " + g.Action + " isn't"
 		}
 	}

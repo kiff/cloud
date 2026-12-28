@@ -76,10 +76,12 @@ type gateView struct {
 // the class of a tool no rule knows keeps the class (answerable by a count).
 // provedBy says whether what the call does is proved: by review, as
 // unproved, or by the signed kind.
-func gateClassOf(tc tooloutcome.ToolClass, kind string) (class string, provedBy bool) {
+func gateClassOf(tc tooloutcome.ToolClass, g mandate.Grant) (class string, provedBy bool) {
 	class, provedBy = tc.Class, tc.Known || tc.Unproved
-	if kind = strings.TrimSpace(kind); kind != "" {
+	if kind := strings.TrimSpace(g.Kind); kind != "" {
 		switch {
+		case saidAlone(tc, g):
+			class, provedBy = kind, true
 		case tc.Unknown && mandate.ClassRank(kind) < mandate.ClassRank(class):
 			provedBy = true
 		case kind != class:
@@ -87,6 +89,23 @@ func gateClassOf(tc tooloutcome.ToolClass, kind string) (class string, provedBy 
 		}
 	}
 	return class, provedBy
+}
+
+// shownGateClass is gateClassOf on a grant as it's shown (withKindFloorsBeside).
+func shownGateClass(g map[string]any) string {
+	unknown, _ := g["kind_unknown"].(bool)
+	tc, gr := tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, mandate.Grant{Kind: strings.TrimSpace(jsonStr(g["kind"]))}
+	if g["said_stands"] == true {
+		tc.SaidOf = jsonStr(g["said_of"])
+		gr.SaidOf = tc.SaidOf
+	}
+	class, _ := gateClassOf(tc, gr)
+	return class
+}
+
+// saidAlone says whether g signs its owner's whole word on the tool as it's stored now (mandate.Grant.SaidOf).
+func saidAlone(tc tooloutcome.ToolClass, g mandate.Grant) bool {
+	return g.SaidOf != "" && g.SaidOf == tc.SaidOf && g.Kind == mandate.ClassWrite
 }
 
 // gateOf is grant g's gate on Card m, against its tool's stored class tc,
@@ -119,7 +138,7 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 
 // toolGate is gateOfBeside by the tool's class alone.
 func toolGate(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) gateView {
-	class, provedBy := gateClassOf(tc, g.Kind)
+	class, provedBy := gateClassOf(tc, g)
 	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc.Amount)}
 	// A look at somebody else's record asks until its own opening is signed, and runs then like any look (mandate.Opened).
 	if about := tc.About(); about != "" {
@@ -162,7 +181,7 @@ func toolGate(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, besi
 	}
 	// A write only because the person said so asks until they give it a number,
 	// on this Card or one beside it (mandate.Request.ReachUnsaid).
-	if v.gate == gateNone && class == mandate.ClassWrite && mandate.ClassRank(class) < mandate.ClassRank(tc.Class) && !m.NumberedFor(g.Action) &&
+	if v.gate == gateNone && class == mandate.ClassWrite && mandate.ClassRank(class) < mandate.ClassRank(tc.Class) && !saidAlone(tc, g) && !m.NumberedFor(g.Action) &&
 		!slices.ContainsFunc(mandate.CoveringBeside(m, g, beside, now), func(b mandate.Mandate) bool { return b.NumberedFor(g.Action) }) {
 		v.gate = gateAsks
 	}
@@ -407,8 +426,7 @@ func withGateWhen(card map[string]any, w *words.Words) {
 		}
 		// The class the gate was decided in, from what withKindFloors put
 		// on the grant: its tool's class, and whether no rule knows the tool.
-		unknown, _ := g["kind_unknown"].(bool)
-		class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
+		class := shownGateClass(g)
 		if class == "" {
 			continue
 		}
@@ -447,7 +465,7 @@ func withGateWhen(card map[string]any, w *words.Words) {
 func shownMandate(card map[string]any) (mandate.Mandate, bool) {
 	var m mandate.Mandate
 	for _, g := range jsonObjects(card["grants"]) {
-		gr := mandate.Grant{Action: jsonStr(g["action"]), Kind: strings.TrimSpace(jsonStr(g["kind"])), KindFrom: strings.TrimSpace(jsonStr(g["kind_from"]))}
+		gr := mandate.Grant{Action: jsonStr(g["action"]), Kind: strings.TrimSpace(jsonStr(g["kind"])), KindFrom: strings.TrimSpace(jsonStr(g["kind_from"])), SaidOf: jsonStr(g["said_of"])}
 		for _, o := range jsonObjects(g["opens"]) {
 			gr.Opens = append(gr.Opens, mandate.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]), Within: o["within"] == true})
 		}

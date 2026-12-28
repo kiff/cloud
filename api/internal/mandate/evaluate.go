@@ -141,6 +141,9 @@ type Request struct {
 	// The person said what the tool does, and no one said who sees what it
 	// writes. It asks its owner until they give it a number (reachBound).
 	ReachUnsaid bool `json:",omitempty"`
+	// SaidOf is the digest of the call's tool as the gateway read it now, where its owner's own word may decide the call (Grant.SaidOf),
+	// or "": what the call carries or what's known of the tool decides it then. Set only from a call the gateway signed.
+	SaidOf string `json:",omitempty"`
 	// ReachesBy, with ReachesUnbound, is the call's one address argument when
 	// it's also its resource: a Card whose grant scopes it to listed addresses
 	// binds who (scopedRecipient), so its count may answer the call.
@@ -708,7 +711,8 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 // (recipientBound). It rests on that fact and never on req's class: a person who
 // signs a tool as a write says what it does, not who it may write to: where
 // that kind alone makes it a write (ReachUnsaid), a number of theirs that counts
-// it bounds it, and KIFF's own ceiling doesn't.
+// it bounds it, and KIFF's own ceiling doesn't. So does their word that nobody
+// else sees what it does, of the tool as it is now (Grant.SaidOf).
 func reachBound(ms []Mandate, req Request, now time.Time) bool {
 	numbered := false
 	for _, m := range ms {
@@ -718,7 +722,7 @@ func reachBound(ms []Mandate, req Request, now time.Time) bool {
 		if (req.ReachesUnbound && !scopedRecipient(m, req)) || (req.RecipientChecked && !recipientBound(m, req, now)) {
 			return false
 		}
-		numbered = numbered || m.NumberedFor(req.Action)
+		numbered = numbered || m.NumberedFor(req.Action) || m.saysOf(req.Action, req.EntityState, req.SaidOf)
 	}
 	return !req.ReachUnsaid || numbered
 }

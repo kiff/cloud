@@ -6,7 +6,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/cardrules"
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/contract"
 )
 
 // pickRig is a draft for Rae's refund tool, whose class is a guessed delete
@@ -56,7 +59,7 @@ func TestAPersonsPickIsIssuedAsTheirKind(t *testing.T) {
 	if !strings.HasPrefix(said, "sha256:") || g["kind"] != "irreversible" || g["kind_from"] != "person" {
 		t.Fatalf("the preview: kinds_said %q, grant %v", said, g)
 	}
-	if want := kindsSaid("rae-refund", []kindOf{{"refund", "irreversible", "delete"}}); said != want {
+	if want := kindsSaid("rae-refund", []kindOf{{"refund", "irreversible", "delete", ""}}); said != want {
 		t.Errorf("the preview's kinds_said %q, want the issue route's %q", said, want)
 	}
 	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+id+"/confirm",
@@ -92,7 +95,7 @@ func TestAConfirmWithNoKindsIsAsBefore(t *testing.T) {
 // Attack: a confirm lowers a kind below the floor, signs a read where none is allowed, names a tool the draft doesn't grant, carries lines the person didn't read, or is tapped through without the fingerprint
 // Refused: 400 below the floor, a read without a read floor and a tool not granted; 409 read again for a stale or missing kinds_said; 403 critical_key_required for a lowering without the approval key; a trial takes no kinds
 func TestAPickIsHeldToWhatThePersonMaySign(t *testing.T) {
-	said := kindsSaid("rae-refund", []kindOf{{"refund", "irreversible", "delete"}})
+	said := kindsSaid("rae-refund", []kindOf{{"refund", "irreversible", "delete", ""}})
 	for _, c := range []struct {
 		name     string
 		body     map[string]any
@@ -171,5 +174,48 @@ func TestADraftedGrantSaysWhenItsToolIsUnknown(t *testing.T) {
 	}
 	if g[0]["tool_class"] != "irreversible" || g[1]["tool_class"] != "irreversible" {
 		t.Errorf("the classes moved: %v %v", g[0]["tool_class"], g[1]["tool_class"])
+	}
+}
+
+// Invariant: who sees a tool is said of one that its owner says only changes something, once
+// Category: correctness
+// Attack: the word beside a look, a delete or no kind at all, or given twice for one tool under two spellings, is taken as if it said something
+// Refused: with the reason that says how it's given; beside the kind write, once, it's taken
+func TestWhoSeesAToolIsSaidBesideAChange(t *testing.T) {
+	for name, c := range map[string]struct {
+		kinds map[string]string
+		alone []string
+		taken bool
+	}{
+		"beside a change":              {map[string]string{"log": "write"}, []string{"log"}, true},
+		"its name in other letters":    {map[string]string{"log": "write"}, []string{" LOG "}, true},
+		"beside a look":                {map[string]string{"log": "read"}, []string{"log"}, false},
+		"beside what can't be undone":  {map[string]string{"log": "irreversible"}, []string{"log"}, false},
+		"beside a delete":              {map[string]string{"log": "delete"}, []string{"log"}, false},
+		"beside another tool's change": {map[string]string{"log": "write"}, []string{"post"}, false},
+		"with no kind":                 {nil, []string{"log"}, false},
+		"twice":                        {map[string]string{"log": "write"}, []string{"log", "Log"}, false},
+	} {
+		out, why := pickedKinds(c.kinds, nil, c.alone)
+		if c.taken && (why != "" || !out.alone["log"]) || !c.taken && why != errAloneAlone {
+			t.Errorf("%s: %+v, %q", name, out, why)
+		}
+	}
+}
+
+// Invariant: a grant is the same only with its owner's same word on the same tool
+// Category: correctness
+// Attack: a tool that's gone from the account is written again without what its owner said of it, or with a word on another tool, and passes as the one they signed
+// Refused: the word is carried, and one that differs isn't the same grant
+func TestTheOwnersWordIsPartOfWhatStays(t *testing.T) {
+	g := mandate.Grant{Action: "log", Kind: mandate.ClassWrite, KindFrom: "person", SaidOf: "sha256:a"}
+	card := contract.Card{Grants: []contract.CardGrant{{Action: "log"}}}
+	if left := carryGone(&card, cardrules.From{Gone: func(string) bool { return true }}, mandate.Mandate{Grants: []mandate.Grant{g}}); left != "" || card.Grants[0].SaidOf != g.SaidOf {
+		t.Errorf("carried as %+v, %q", card.Grants[0], left)
+	}
+	other, none := g, g
+	other.SaidOf, none.SaidOf = "sha256:b", ""
+	if !sameGrant(g, g) || sameGrant(g, other) || sameGrant(g, none) {
+		t.Error("a grant with another word, or none, is the same one")
 	}
 }

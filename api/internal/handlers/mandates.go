@@ -2269,7 +2269,7 @@ func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 			grant.Opens = append(grant.Opens, mandate.Opening{Class: strings.TrimSpace(o.Class), Argument: strings.TrimSpace(o.Argument), Value: o.Value, Within: o.Within})
 		}
 		grant.Purchase = purchaseRule(g.Purchase)
-		grant.Kind, grant.KindFrom = strings.TrimSpace(g.Kind), strings.TrimSpace(g.KindFrom)
+		grant.Kind, grant.KindFrom, grant.SaidOf = strings.TrimSpace(g.Kind), strings.TrimSpace(g.KindFrom), strings.TrimSpace(g.SaidOf)
 		m.Grants = append(m.Grants, grant)
 	}
 	for _, a := range b.Aggregates {
@@ -2408,6 +2408,9 @@ func grantsView(gs []mandate.Grant) []map[string]any {
 		}
 		if g.KindFrom != "" {
 			gv["kind_from"] = g.KindFrom
+		}
+		if g.SaidOf != "" {
+			gv["said_of"] = g.SaidOf
 		}
 		out = append(out, gv)
 	}

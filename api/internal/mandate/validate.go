@@ -110,6 +110,12 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 		if !KindFromValid(g.KindFrom) {
 			return fmt.Errorf("%w: %s says its kind came from %q; it comes from reviewed, app, guess or person", ErrInvalidMandate, spec.Name, g.KindFrom)
 		}
+		if g.SaidOf != "" && !saidOfValid(g) {
+			return fmt.Errorf("%w: %s carries what its owner said of the tool without their kind, write from person, or with a digest that isn't one", ErrInvalidMandate, spec.Name)
+		}
+		if g.SaidOf != "" && !m.StopsEveryTry() {
+			return fmt.Errorf("%w: %s goes by its owner's word alone, so the Card holds a count of every try beside it, KIFF's own where they gave none", ErrInvalidMandate, spec.Name)
+		}
 		if err := validateOpens(spec.Name, g.Opens); err != nil {
 			return err
 		}

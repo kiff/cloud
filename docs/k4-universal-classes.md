@@ -796,6 +796,11 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     setup, with the Card's other lines; a call no Card opens is refused as closed, and the taf asks;
   - a Card that opens it and holds a count **answers** its calls, as for a reviewed irreversible class: the owner
     consented once. A money call is answered only by a Card that bounds its amount and a total, as any money call is;
+  - its owner may say what nobody else can: that it only changes something, and that nobody else sees what it does. KIFF offers it
+    (`may_say_alone`, the question and its answers in the reader's language) only on a tool that no review, mark, amount, address
+    or access word speaks for. Their yes signs it as the kind `write` with `said_of`, a digest of the tool as it was: its app, its
+    name and its fields. Its calls then go by themselves, but for one that carries a sum of money, and the Card says both. Once
+    the tool changes, `said_stands` is false, each call asks again, and the Card says that too;
   - the Card says so: the gateway records it (`gateway.tools.class_unproved`), and when KIFF shows a Card its opening
     on that tool reads that its app doesn't say what it does, that it could charge you, send, delete or share, maybe
     for good (`OpensUnproved`), and its widening line the same (`mandate.UnprovedFormat`), never only "May do what

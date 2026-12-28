@@ -97,6 +97,12 @@ func TestE1DraftAcceptGrammar(t *testing.T) {
 			func(c map[string]any) { e1Total(c)["measure"] = "calls" }, http.StatusBadRequest, "card 0: mandate: invalid: measure must be attempts or effects"},
 		{"A4 a sum over a parameter the action doesn't declare", "run 3: sum(amount) can't count a read",
 			func(c map[string]any) { e1Total(c)["quantity"] = "sum(amount)" }, http.StatusBadRequest, "card 0: mandate: invalid: sum(amount) sums \"amount\", which action refund does not declare"},
+		{"A4 what only the owner says of a tool", "said_of: signed with their own kind, on their own yes",
+			func(c map[string]any) {
+				g := c["grants"].([]map[string]any)[0]
+				g["kind"], g["kind_from"], g["said_of"] = "write", "person", "sha256:"+strings.Repeat("a", 64)
+				c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"})
+			}, http.StatusBadRequest, "card 0: refund's kind is write, but KIFF has no class stored for it yet, so it can't say whether that lowers it; try again once the tool is recorded, or sign it with no kind"},
 		// A5: each bound at its edge.
 		{"A5 grants below grants_min", "bounds.grants_min 1",
 			func(c map[string]any) { c["grants"] = []map[string]any{} }, http.StatusBadRequest, "card 0: mandate: invalid: at least one grant is required"},
@@ -137,7 +143,7 @@ func TestE1DraftAcceptEveryFieldHasACase(t *testing.T) {
 		return out
 	}
 	cardFields := []string{"aggregates", "domain", "environment", "grants", "hold_expiry", "id", "kinds_said", "location", "on_exceed", "revoked_at", "subject", "subjects", "title", "valid_from", "valid_until"}
-	grantFields := []string{"action", "entity_states", "kind", "kind_from", "next_steps", "opens", "per_action_max", "purchase", "resources"}
+	grantFields := []string{"action", "entity_states", "kind", "kind_from", "next_steps", "opens", "per_action_max", "purchase", "resources", "said_of"}
 	if got := tags(contract.Card{}); !slices.Equal(got, cardFields) {
 		t.Fatalf("contract.Card's fields changed: %v; give each new one a row in table A", got)
 	}

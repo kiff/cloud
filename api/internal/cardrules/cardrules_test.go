@@ -489,3 +489,23 @@ func TestAnOlderCardThatRefusesPastKIFFsCeilingIsRead(t *testing.T) {
 		t.Errorf("one that asks past it: %+v %v", h, ok)
 	}
 }
+
+// Invariant: what an owner said of a tool stays on its Card over a change of its rules, and a call their word doesn't cover still asks
+// Category: correctness
+// Attack: the change drops their word, or drops what opens the tool's own class, so a call that carries a sum is refused and not asked
+// Refused: the next Card carries both; one that asks before each call still asks
+func TestTheOwnersWholeWordStaysOverAChange(t *testing.T) {
+	of := "sha256:" + strings.Repeat("a1", 32)
+	f := From{Agent: "rae", Domain: "gateway", Classes: map[string]tooloutcome.ToolClass{"log": {Class: mandate.ClassIrreversible, Unknown: true, SaidOf: of}},
+		Kinds: map[string]Kind{"log": {Kind: mandate.ClassWrite, From: "person", SaidOf: of}}}
+	for _, each := range []string{Runs, Asks} {
+		w, problems := write(f, Rule{Tool: "log", EachCall: each})
+		if len(problems) != 0 || len(w.Cards) != 1 {
+			t.Fatalf("%s: %d Cards, %+v", each, len(w.Cards), problems)
+		}
+		g := w.Cards[0].Grants[0]
+		if g.SaidOf != of || g.Kind != mandate.ClassWrite || len(g.Opens) != 1 || g.Opens[0].Class != mandate.ClassIrreversible || g.Opens[0].Argument != "" {
+			t.Errorf("%s: the Card's grant is %+v", each, g)
+		}
+	}
+}

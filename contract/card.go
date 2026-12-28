@@ -70,6 +70,10 @@ type CardGrant struct {
 	// KindFrom is where the kind shown came from: reviewed, app, guess or
 	// person. For the apps to draw; KIFF never decides on it.
 	KindFrom string `json:"kind_from,omitempty"`
+	// SaidOf is there beside the kind "write" where the person also said that nobody else can see what the tool does, and that it
+	// isn't billed and starts nothing elsewhere: the digest of the tool that they said it of. A tool that changed has another, and
+	// its calls ask again. Only the person's own yes puts it on a Card.
+	SaidOf string `json:"said_of,omitempty"`
 }
 
 // CardPerAction caps one call: sum(<parameter>) at most Max.

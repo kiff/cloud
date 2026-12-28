@@ -126,7 +126,7 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 	// none was, or dropping one, widens too. Raising a kind doesn't.
 	// Compared state by state, as KindClass decides a call.
 	for _, action := range sortedKeys(now) {
-		if _, kept := was[action]; kept && kindLoweredIn(cur.Grants, next.Grants, action) {
+		if _, kept := was[action]; kept && (kindLoweredIn(cur.Grants, next.Grants, action) || saidIn(cur.Grants, next.Grants, action)) {
 			of(action, "kind", "Lowers the kind of %s, so it may ask you less", action)
 		}
 	}
@@ -554,6 +554,16 @@ func kindLoweredIn(cur, next []Grant, action string) bool {
 		}
 	}
 	return false
+}
+
+// saidIn says whether next signs its owner's whole word on action's tool (Grant.SaidOf) where cur signs none, or one of another tool.
+func saidIn(cur, next []Grant, action string) bool {
+	said := func(gs []Grant, of string) bool {
+		return slices.ContainsFunc(gs, func(g Grant) bool { return strings.EqualFold(g.Action, action) && g.SaidOf == of })
+	}
+	return slices.ContainsFunc(next, func(g Grant) bool {
+		return strings.EqualFold(g.Action, action) && g.SaidOf != "" && !said(cur, g.SaidOf)
+	})
 }
 
 // kindAt is the kind gs sign for action in entityState, as KindClass reads

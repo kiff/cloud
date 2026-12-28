@@ -56,6 +56,8 @@ type overlayClass struct {
 	Platform *bool `json:"platform,omitempty"`
 	// Reaches is who its calls can reach; not sent, KIFF doesn't know.
 	Reaches *tooloutcome.Reaches `json:"reaches,omitempty"`
+	// SaidOf is the digest its owner's own word on it is bound to; not sent, no word of theirs lowers what it asks.
+	SaidOf string `json:"said_of,omitempty"`
 }
 
 type overlayKey struct{}
@@ -116,7 +118,7 @@ func overlayFor(id auth.Identity, contract string, titles map[string]string, cla
 		if tcs == nil {
 			tcs = map[string]tooloutcome.ToolClass{}
 		}
-		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned, Unknown: c.Unknown, Floor: floor, Sheds: c.Sheds && c.Class == mandate.ClassIrreversible, Platform: c.Platform, Reaches: c.Reaches}
+		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned, Unknown: c.Unknown, Floor: floor, Sheds: c.Sheds && c.Class == mandate.ClassIrreversible, Platform: c.Platform, Reaches: c.Reaches, SaidOf: c.SaidOf}
 	}
 	return &contractOverlay{actions: parsed.Spec.Actions, titles: titles, classes: tcs}, 0, ""
 }

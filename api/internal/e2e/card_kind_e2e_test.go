@@ -241,7 +241,11 @@ func kindsSaidOf(t *testing.T, ctx context.Context, pool *pgxpool.Pool, tenantID
 			t.Fatal(err)
 		}
 		if rank[kind] < rank[class] {
-			b.WriteString(id + "\x00" + g["action"].(string) + "\x00" + kind + "\x00" + class + "\n")
+			b.WriteString(id + "\x00" + g["action"].(string) + "\x00" + kind + "\x00" + class)
+			if of, _ := g["said_of"].(string); of != "" {
+				b.WriteString("\x00" + of)
+			}
+			b.WriteString("\n")
 		}
 	}
 	if b.Len() == 0 {
