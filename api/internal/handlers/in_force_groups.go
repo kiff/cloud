@@ -1,0 +1,125 @@
+package handlers
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"strings"
+
+	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/cardlines"
+	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/mandate"
+)
+
+// Why an agent's Cards in force have no lines by category: the two are told apart, since asking again helps with the first alone.
+const (
+	groupsNotRead    = "not_read"    // the account's tools or Cards couldn't be read just now
+	groupsNotWorded  = "not_worded"  // KIFF doesn't know one of the tools, or has no words for it, well enough for a line
+	groupsNotGateway = "not_gateway" // none of the Cards covers a tool of the gateway's
+)
+
+// cardLines answers GET /v1/me/agents/{agent}/card-lines: what an agent may do by all its Cards in force, in the four groups its
+// approval was read in and by the same code (drawLines, categoryLinesView, withTerms). It's drawn from what's enforced now, never
+// kept from the approval: a tool that asks since its app changed it stands under what asks. Where KIFF can't draw it, it says why
+// and draws nothing: never fewer lines and no word.
+func (h *MandatesHandler) cardLines(w http.ResponseWriter, r *http.Request) {
+	id, tenantID, ok := h.identity(w, r)
+	if !ok {
+		return
+	}
+	agent := strings.TrimPrefix(r.PathValue("agent"), "agent://")
+	ms, err := h.store.List(r.Context(), tenantID)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "list mandates failed"})
+		return
+	}
+	now := h.now()
+	var cards []mandate.Mandate
+	for _, m := range ms {
+		if visibleTo(id, m) && m.Active(now) && (m.HeldBy(agent) || m.HeldBy("agent://"+agent)) {
+			cards = append(cards, m)
+		}
+	}
+	out := map[string]any{"agent": agent, "cards": len(cards)}
+	if len(cards) > 0 {
+		lines, why := h.inForceGroups(r, tenantID, cards, ms)
+		if why != "" {
+			out["unread"] = why
+		} else {
+			out["category_lines"] = lines
+		}
+	}
+	if id.IsVoice() {
+		out = withoutTheirs(out, cards...)
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// inForceGroups are the lines by category of cards, one agent's Cards in force, read beside all the account's; or why there are none.
+func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards, all []mandate.Mandate) ([]map[string]any, string) {
+	drawn, err := h.drawLines(r, tenantID, cards)
+	switch {
+	case errors.Is(err, cardlines.ErrUnclearUnheld):
+		return nil, groupsNotWorded
+	case err != nil:
+		return nil, groupsNotRead
+	case len(drawn) == 0:
+		return nil, groupsNotGateway
+	}
+	classes, read := h.toolClassesRead(r, tenantID)
+	if !read {
+		return nil, groupsNotRead
+	}
+	stored, err := json.Marshal(drawn)
+	if err != nil {
+		return nil, groupsNotWorded
+	}
+	ws := wordsIn(replyLanguage(r))
+	titles := h.toolTitles(r, tenantID)
+	v := map[string]any{}
+	lines := categoryLinesView(agentdrafts.D{Lines: stored}, titles, classes, ws)
+	if lines == nil {
+		return nil, groupsNotWorded
+	}
+	v["category_lines"] = lines
+	// Each Card's own terms, worded as a draft's are, stand in the group of the calls they bound.
+	unproved := toolsOf(classes, read)
+	unproved.unpaid = h.unpaidFor(tenantID)
+	now := h.now()
+	names := h.currentDomainNames(r, tenantID)
+	unitsOf := map[string][]domain.ActionSpec{}
+	shown := make([]map[string]any, 0, len(cards))
+	for i := range cards {
+		b, err := json.Marshal(mandateView(withCurrentDomainName(cards[i], names), now))
+		var c map[string]any
+		if err != nil || json.Unmarshal(b, &c) != nil {
+			return nil, groupsNotWorded
+		}
+		// Each amount in its currency, by the Card's own domain, as an approval has it.
+		sel := cardDomain(cards[i])
+		units, seen := unitsOf[sel]
+		if !seen {
+			units, _, _ = h.actionsFor(r, tenantID, sel)
+			unitsOf[sel] = units
+		}
+		of := cardUnits(units, cards[i])
+		withUnits(jsonObjects(c["aggregates"]), of, ws)
+		for _, g := range jsonObjects(c["grants"]) {
+			withUnits(jsonObjects(g["per_action_max"]), of, ws)
+		}
+		withTitles(jsonObjects(c["grants"]), titles)
+		askingWhereUnpaid(c, unproved.unpaid)
+		withKindFloorsBeside(c, &cards[i], classes, all, now)
+		shown = append(shown, c)
+	}
+	terms := withLines(shown, unproved, false, ws)
+	for _, c := range shown {
+		if _, ok := c["lines"]; !ok { // a term with no words is never left out in silence
+			return nil, groupsNotWorded
+		}
+	}
+	withTerms(v, stored, terms)
+	lines, _ = v["category_lines"].([]map[string]any)
+	return lines, ""
+}
