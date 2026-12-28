@@ -4,8 +4,10 @@ package runtime
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -40,7 +42,8 @@ type CloudResolver struct {
 	manifest    ManifestResolver  // typed projection of per-tenant config
 
 	mu    sync.Mutex
-	pools map[string]*pgxpool.Pool // tenantID -> pool with search_path = kiff_t_<id>
+	pools map[string]*accountPool // tenantID -> pool with search_path = kiff_t_<id>
+	limit *connLimit              // what all of them may have together
 }
 
 // NewCloudResolver wires the dependencies. databaseURL is the same
@@ -82,25 +85,29 @@ func NewCloudResolverWithManifest(
 	usageAgg *usage.Aggregator,
 	manifest ManifestResolver,
 ) *CloudResolver {
-	return &CloudResolver{
+	r := &CloudResolver{
 		databaseURL: databaseURL,
 		tenants:     tenants,
 		source:      source,
 		registry:    registry,
 		usage:       usageAgg,
 		manifest:    manifest,
-		pools:       map[string]*pgxpool.Pool{},
+		pools:       map[string]*accountPool{},
 	}
+	r.limit = newConnLimit(AccountConns, accountConnWait, r.closeIdle)
+	return r
 }
 
 // Close releases all per-tenant pools. Call once at process exit.
 func (r *CloudResolver) Close() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	for _, p := range r.pools {
-		p.Close()
+	for _, a := range r.pools {
+		if a.pool != nil {
+			a.pool.Close()
+		}
 	}
-	r.pools = map[string]*pgxpool.Pool{}
+	r.pools = map[string]*accountPool{}
 }
 
 // Resolve implements Resolver.
@@ -208,13 +215,21 @@ func (r *CloudResolver) Resolve(ctx context.Context, tenantID, domainID string) 
 
 // poolFor returns (and lazily creates) the per-tenant Postgres pool
 // whose AfterConnect hook pins search_path to kiff_t_<tenantID>.
-// Pools are kept small (MaxConns=4) so 50 tenants stay under 200
-// connections.
+// Pools are kept small (MaxConns=4), and all of them together have
+// AccountConns at most.
 func (r *CloudResolver) poolFor(ctx context.Context, tenantID string) (*pgxpool.Pool, error) {
 	r.mu.Lock()
-	defer r.mu.Unlock()
-	if p, ok := r.pools[tenantID]; ok {
-		return p, nil
+	a := r.pools[tenantID]
+	if a == nil {
+		a = &accountPool{}
+		r.pools[tenantID] = a
+	}
+	a.asked = time.Now()
+	r.mu.Unlock()
+	a.opening.Lock()
+	defer a.opening.Unlock()
+	if a.pool != nil {
+		return a.pool, nil
 	}
 
 	cfg, err := pgxpool.ParseConfig(r.databaseURL)
@@ -224,6 +239,7 @@ func (r *CloudResolver) poolFor(ctx context.Context, tenantID string) (*pgxpool.
 
 	schema := tenant.SchemaNameFor(tenantID)
 	cfg.MaxConns = 4
+	r.limit.on(cfg)
 	cfg.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
 		_, err := conn.Exec(ctx, "SET search_path TO "+schema+", public")
 		return err
@@ -244,6 +260,12 @@ func (r *CloudResolver) poolFor(ctx context.Context, tenantID string) (*pgxpool.
 		pool.Close()
 		return nil, err
 	}
-	r.pools[tenantID] = pool
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.pools[tenantID] != a { // closed meanwhile
+		pool.Close()
+		return nil, errors.New("runtime: the resolver is closed")
+	}
+	a.pool = pool
 	return pool, nil
 }
