@@ -19,6 +19,9 @@ func (r *rig) trialCall(t *testing.T, key, draft, tool string, args map[string]a
 	req, _ := http.NewRequest(http.MethodPost, r.srv.URL, bytes.NewReader(b))
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set(gateway.TrialHeader, draft)
+	for k, v := range r.headers {
+		req.Header.Set(k, v)
+	}
 	if r.trialRun != "" {
 		req.Header.Set(gateway.TrialRunHeader, r.trialRun)
 	}

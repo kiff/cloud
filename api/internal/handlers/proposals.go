@@ -584,6 +584,8 @@ type proposalRequest struct {
 	// knows it reads (contract.PracticeKnown): decided on the Cards in force as
 	// any call, but it asks no one (asksNoOne).
 	Practice string `json:"practice,omitempty"`
+	// NobodyWaits says that nobody waits for this call (withNobodyWaits).
+	NobodyWaits bool `json:"nobody_waits,omitempty"`
 
 	// RunGrant is the run grant of the person whose run makes the call,
 	// sent by the gateway from the run's KIFF-Run-Grant. KIFF checks it is
@@ -1054,6 +1056,9 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			known = "unknown" // still practice, so still the stricter of the two
 		}
 		ctx = withPractice(ctx, known)
+	}
+	if req.NobodyWaits {
+		ctx = withNobodyWaits(ctx)
 	}
 
 	ctx = withTafWords(ctx, string(req.TafAbout), string(req.TafReason))
@@ -2109,6 +2114,10 @@ func proposalFingerprint(ctx context.Context, p kiffproposal.ActionProposal) str
 		h.Write([]byte{0})
 		h.Write([]byte("practice"))
 	}
+	if nobodyWaits(ctx) {
+		h.Write([]byte{0})
+		h.Write([]byte("nobody_waits"))
+	}
 	if rc, ok := runcontext.FromContext(ctx); ok {
 		h.Write([]byte{0})
 		h.Write([]byte("run_context"))
@@ -2873,6 +2882,9 @@ func attributionData(ctx context.Context, id auth.Identity, prop kiffproposal.Ac
 	}
 	if known := practiceFrom(ctx); known != "" {
 		data["practice"] = known
+	}
+	if nobodyWaits(ctx) {
+		data["nobody_waits"] = true
 	}
 	if ownLook(ctx) {
 		data["own_look"] = true
