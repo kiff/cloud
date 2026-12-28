@@ -69,7 +69,9 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		name = heldName(e.Action, title, vendor)
 	}
 	args, _ := v["arguments"].(json.RawMessage)
+	order := "" // that this step may place an order, and of what total
 	if len(args) > 0 {
+		args, order = mayOrderSaid(e.Action, args, w)
 		args = shownArguments(e.Action, args)
 		v["arguments"] = args
 	}
@@ -102,6 +104,9 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		v["moves"] = heldMoves(amount, ok, v["amount_text"])
 	}
 	v["reason_text"] = heldReason(e, breaches, amount, ok, w)
+	if order != "" {
+		v["reason_text"] = withOrder(order, v["reason_text"].(string), w)
+	}
 	if line := w.HeldAskedAgain(); e.KindOf() == mandate.KindHold && e.Count > 1 && line != "" {
 		// Said where every app already shows why it waits, so its person
 		// reads it before they answer, on the app they have.
