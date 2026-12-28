@@ -99,15 +99,25 @@ func NewCloudResolverWithManifest(
 }
 
 // Close releases all per-tenant pools. Call once at process exit.
+//
+// They're closed once r.mu is given back: a pool closes after the connection it's making, and one that waits for a place asks for
+// r.mu itself (closeIdle).
 func (r *CloudResolver) Close() {
 	r.mu.Lock()
-	defer r.mu.Unlock()
+	pools := make([]*pgxpool.Pool, 0, len(r.pools))
 	for _, a := range r.pools {
 		if a.pool != nil {
-			a.pool.Close()
+			pools = append(pools, a.pool)
 		}
 	}
 	r.pools = map[string]*accountPool{}
+	if r.limit != nil {
+		r.limit.end()
+	}
+	r.mu.Unlock()
+	for _, p := range pools {
+		p.Close()
+	}
 }
 
 // Resolve implements Resolver.
@@ -221,13 +231,26 @@ func (r *CloudResolver) poolFor(ctx context.Context, tenantID string) (*pgxpool.
 	r.mu.Lock()
 	a := r.pools[tenantID]
 	if a == nil {
-		a = &accountPool{}
+		a = newAccountPool()
 		r.pools[tenantID] = a
 	}
 	a.asked = time.Now()
 	r.mu.Unlock()
-	a.opening.Lock()
-	defer a.opening.Unlock()
+	select {
+	case a.opening <- struct{}{}:
+	default:
+		wait, stop := context.WithTimeout(ctx, r.limit.wait)
+		defer stop()
+		select {
+		case a.opening <- struct{}{}:
+		case <-wait.Done():
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			return nil, ErrAccountConns
+		}
+	}
+	defer func() { <-a.opening }()
 	if a.pool != nil {
 		return a.pool, nil
 	}
