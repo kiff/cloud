@@ -66,12 +66,16 @@ func TestACallCarryingARecordAsksEveryCall(t *testing.T) {
 	}
 }
 
-// Invariant: KIFF's served gate knows that some of a browser tool's calls carry data out: browse_act and browse_open record class_hands_out "some", so a Card that opens them is served gate asks (gate_why access) for those calls and its own gate for the rest
+// Invariant: KIFF's served gate knows that some of a browser tool's calls carry data out: browse_act and each tool that opens a page record class_hands_out "some", so a Card that opens them is served gate asks (gate_why access) for those calls and its own gate for the rest
 // Category: authority
 // Attack: a Card's line says a page step goes ahead while a records fill through it asks, so the owner is told less than KIFF does
-// Refused: browse_act and browse_open record "some", never "none"
+// Refused: browse_act and each tool that opens a page record "some", never "none"
 func TestABrowserToolMaySendARecordOut(t *testing.T) {
-	for _, tl := range []Tool{browserAct(), browserOpen(t)} {
+	tools := []Tool{browserAct(), browserOpen(t)}
+	for _, name := range browseWrites {
+		tools = append(tools, PlanqueTool(t, name, false))
+	}
+	for _, tl := range tools {
 		if got := tl.HandsOutCalls(); got != HandsOutSome {
 			t.Errorf("%s: class_hands_out %q, want some", tl.UpstreamTool, got)
 		}

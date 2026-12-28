@@ -3,6 +3,8 @@ package gateway
 import (
 	"slices"
 	"testing"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // Invariant: a page tool of planque's browser is what KIFF's own row says, whether or not its connection has been approved, and
@@ -57,9 +59,18 @@ func TestAPageToolIsWhatItsRowSaysBeforeAndAfterItsYes(t *testing.T) {
 		if row.class == ClassWrite && !slices.Contains(browseWrites, name) {
 			t.Errorf("%s has a write's row and isn't among the page tools", name)
 		}
+		// Whatever opens a page is judged by what its address carries, one that's added later from its first day.
+		if opens := row.class == ClassWrite; contract.OpensPages(name) != opens || contract.OpensPages(name+"_k3x9") != opens {
+			t.Errorf("%s: opens a page %v, and the contract says %v", name, opens, contract.OpensPages(name))
+		}
 	}
 	if len(tables["browser"]) != len(browseWrites)+1 {
 		t.Errorf("%d rows for %d page tools and browse_act", len(tables["browser"]), len(browseWrites))
+	}
+	for _, name := range []string{"browse_hand_result", "browse_hand_result_k3x9", "browse_pay", "browse_opener", "open_page", "browse_open/x"} {
+		if contract.OpensPages(name) {
+			t.Errorf("%s opens no page of an address it's given", name)
+		}
 	}
 	// What acts and what pays keep their own class, as they're registered.
 	for name, want := range map[string]Class{"browse_act": ClassIrreversible, "browse_pay": ClassMoney} {

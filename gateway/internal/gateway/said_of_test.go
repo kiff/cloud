@@ -28,7 +28,7 @@ func TestWhichToolsAPersonsOwnWordDecides(t *testing.T) {
 		"a verb nobody knows":          {tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note), true},
 		"one of another kind of app":   {tool("studiotime", "STUDIOTIME_BOOK_ROOM", `"room":{"type":"string"},"at":{"type":"string"}`), true},
 		"a change nothing proves":      {tool("acmecrm", "ACMECRM_ADD_LABEL", note), true},
-		"a look, by its vendor":        {tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.ReadOnly = true }), false},
+		"a look, by its vendor":        {tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.ReadOnly = true }), true}, // its own: TestWhichLooksGoByTheirAppsMark
 		"destructive, by its vendor":   {tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.DestructiveHint = true }), false},
 		"money, by its connection":     {tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.Money = true }), false},
 		"an amount, by its connection": {tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.AmountArg = "amount" }), false},
@@ -51,7 +51,6 @@ func TestWhichToolsAPersonsOwnWordDecides(t *testing.T) {
 		t.Fatal("a tool that only its name held has no digest")
 	}
 	for name, x := range map[string]Tool{
-		"a look, by its vendor":    tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.ReadOnly = true }),
 		"money, by its connection": tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.Money = true }),
 		"an amount":                tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.AmountArg = "amount" }),
 		"one that hands over":      tool("acmecrm", "ACMECRM_LOG_ACTIVITY", note, func(x *Tool) { x.HandOver = true }),

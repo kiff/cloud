@@ -338,7 +338,8 @@ func (c callClass) does() string {
 	case c.class == mandate.ClassWrite && c.eachCallWhy == eachCallWhyPlain:
 		return contract.DoesPlain
 	case c.class == mandate.ClassRead, c.eachCallWhy == eachCallWhyHandsOutRead,
-		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead:
+		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead,
+		c.by == mandate.ClassByName && !c.reviewed:
 		return contract.DoesLook
 	case c.by == mandate.ClassByUnproved, c.by == mandate.ClassByUnknown, c.eachCallWhy == eachCallWhyHandsOut:
 		return ""
@@ -389,8 +390,10 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if req.Class == mandate.ClassMoney || c.reviewed || (c.by == mandate.ClassByUnknown && c.floor != mandate.ClassRead) {
 		req.ClassFloor = req.Class
 	}
+	req.RecordLeaves = req.Class == mandate.ClassIrreversible && !c.reviewed && c.by == mandate.ClassByRecord
 	// Their whole word on the tool counts where nothing but its name held it, and never for money or where review spoke.
-	if req.Class == mandate.ClassIrreversible && !c.reviewed && (c.by == mandate.ClassByUnknown || c.by == mandate.ClassByUnproved) {
+	// So does a look by its app's own mark that a word in its name held.
+	if req.Class == mandate.ClassIrreversible && !c.reviewed && (c.by == mandate.ClassByUnknown || c.by == mandate.ClassByUnproved || c.by == mandate.ClassByName) {
 		req.SaidOf = c.saidOf
 	}
 	// The owner's signed kinds (Grant.Kind): the strictest over the Cards

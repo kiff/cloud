@@ -43,3 +43,47 @@ func TestACallThatAsksEveryCallSaysWhy(t *testing.T) {
 		t.Errorf("a sealed fill: asks %v, why %v; want sealed_fill and none", p[OwnerAskParam], p[EachCallWhyParam])
 	}
 }
+
+// Invariant: a page whose address carries a value from the person's records is irreversible for that value, by a code of its own, and
+// nothing that was said of the tool speaks for the call
+// Category: authority
+// Attack: a page's opener that is irreversible already, on a server of somebody else's or before its connection's yes, keeps why it is,
+// and its person's word on the tool lets the value go
+// Refused: no digest is sent, and no code for the tool's own class
+func TestAnAddressThatCarriesARecordSaysSo(t *testing.T) {
+	ours := PlanqueTool(t, "browse_open", false)
+	ours.ReviewedEffect = true
+	waits, elsewhere := PlanqueTool(t, "browse_open", false), PlanqueTool(t, "browse_open", false)
+	elsewhere.UpstreamURL, elsewhere.Audience = "https://tools.example/mcp/acc_1/grt_1", "https://tools.example/mcp/acc_1/grt_1"
+	cases := map[string]struct {
+		tool Tool
+		by   any
+	}{"approved": {ours, ClassByRecord}, "before its connection's yes": {waits, nil}, "on another server": {elsewhere, nil}}
+	for _, name := range browseWrites { // each tool that's given an address, and not the open alone
+		each := cases["approved"]
+		each.tool = PlanqueTool(t, name, false)
+		each.tool.ReviewedEffect = true
+		cases[name] = each
+	}
+	// And one of the browser's that KIFF has no name for: by what it carries, it asks.
+	unnamed := PlanqueTool(t, "browse_open", false)
+	unnamed.UpstreamTool, unnamed.VendorTool = "browse_newest", "browse_newest"
+	cases["one that's on no list"] = struct {
+		tool Tool
+		by   any
+	}{unnamed, nil}
+	for name, c := range cases {
+		c.tool.marks = map[string]string{"query:order": MarkRecords}
+		p, err := c.tool.params(map[string]any{"url": "https://shop.example/?order=ZK-48213"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p[ClassParam] != string(ClassIrreversible) || p[ClassByParam] != c.by || p[SaidOfParam] != nil || p[OwnerAskParam] != OwnerAskEachCall || p[EachCallWhyParam] != EachCallWhyRecords {
+			t.Errorf("%s: %v by %v, said of %v, asks %v, why %v", name, p[ClassParam], p[ClassByParam], p[SaidOfParam], p[OwnerAskParam], p[EachCallWhyParam])
+		}
+		c.tool.marks = map[string]string{"query:order": MarkRequest}
+		if p, _ := c.tool.params(map[string]any{"url": "https://shop.example/?order=ZK-48213"}); p[ClassByParam] == ClassByRecord || p[EachCallWhyParam] != nil {
+			t.Errorf("%s, with the person's own words: by %v, why %v", name, p[ClassByParam], p[EachCallWhyParam])
+		}
+	}
+}

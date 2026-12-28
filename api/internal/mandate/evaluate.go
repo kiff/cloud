@@ -141,6 +141,10 @@ type Request struct {
 	// The person said what the tool does, and no one said who sees what it
 	// writes. It asks its owner until they give it a number (reachBound).
 	ReachUnsaid bool `json:",omitempty"`
+	// RecordLeaves: only what the call carries raised it to irreversible, a value from the person's records in a page's address. It
+	// asks its owner on a Card that doesn't open the class too: the tool is on their Card, and what's new is what leaves with this
+	// one call. Their yes is to that call alone. Set only from a call the gateway signed.
+	RecordLeaves bool `json:",omitempty"`
 	// SaidOf is the digest of the call's tool as the gateway read it now, where its owner's own word may decide the call (Grant.SaidOf),
 	// or "": what the call carries or what's known of the tool decides it then. Set only from a call the gateway signed.
 	SaidOf string `json:",omitempty"`
@@ -464,7 +468,7 @@ func Evaluate(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, 
 	// for this action, before anything is counted.
 	if req.K4 && GatedClass(req.Class) {
 		for _, m := range covering {
-			if !Opened(m, req) && !(req.othersRecord() && req.OwnerAsk != "") {
+			if !Opened(m, req) && !((req.othersRecord() || req.RecordLeaves) && req.OwnerAsk != "") {
 				return Decision{Outcome: OutcomeCategoryClosed, MandateID: m.ID,
 					Reason: fmt.Sprintf("this Card doesn't open %s calls for %s", req.Class, req.Action)}, nil
 			}
@@ -686,6 +690,13 @@ const ClassByUnknown = "unknown"
 // once, at setup (handlers classInto).
 const ClassByUnproved = "unproved"
 
+// ClassByName is the gateway's word for a look by its app's own mark that a word in its name alone held (gateway.ClassByName).
+const ClassByName = "name"
+
+// ClassByRecord is the gateway's word for opening a page whose address carries a value from the person's records
+// (gateway.ClassByRecord).
+const ClassByRecord = "record"
+
 // CountedOpening reports whether every Card of ms that covers req and is in
 // force opened req's class for it (Opened) and holds a count total of the owner's above 0 for the whole Card (never
 // KIFF's own ceiling): the owner chose how
@@ -697,7 +708,8 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
 		}
-		if !Opened(m, req) || !req.othersRecord() && !m.OwnerCountsFor(req.Action) {
+		if !Opened(m, req) || !req.othersRecord() && !m.OwnerCountsFor(req.Action) ||
+			slices.ContainsFunc(m.grantsFor(req.Action, req.EntityState), Grant.LooksByMark) { // what isn't that look asks, whatever is counted
 			return false
 		}
 		n++
@@ -1019,6 +1031,9 @@ func Opened(m Mandate, req Request) bool {
 	for _, g := range m.Grants {
 		if g.Action != req.Action {
 			continue
+		}
+		if g.LooksByMark() && (req.Class == ClassIrreversible || req.Class == ClassMoney) {
+			return true // the person has this tool on their Card: a call that's more than the look they named asks them (CountedOpening)
 		}
 		for _, o := range g.Opens {
 			if o.Class != req.Class {

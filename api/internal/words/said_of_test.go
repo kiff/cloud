@@ -21,7 +21,7 @@ func TestWhoSeesAToolIsSaidInEveryLanguage(t *testing.T) {
 	for _, l := range langs {
 		w := Of(l)
 		q := w.WhoSees("Log it")
-		for _, said := range []string{q.Ask, w.SaidNobodySees("Log it"), w.ChangedSinceSaid("Log it")} {
+		for _, said := range []string{q.Ask, w.SaidNobodySees("Log it"), w.ChangedSinceSaid("Log it"), w.LooksByItsApp("Log it"), w.ChangedSinceApproved("Log it")} {
 			if strings.Count(said, "Log it") != 1 || strings.Contains(said, "{0}") {
 				t.Errorf("%s: %q", l, said)
 			}

@@ -388,6 +388,7 @@ type Grant struct {
 	// SaidOf is the owner's whole word on a tool nobody reviewed, beside the kind write: it only changes something, nobody else can
 	// see what it does, and it isn't billed and starts nothing elsewhere. It's the digest of the tool they said it of, and a call
 	// counts it only while the tool is that one (Request.SaidOf). Its calls then run with no number of theirs, under KIFF's own stop.
+	// Beside the kind read it's a look that its app marks as one (LooksByMark), held to that tool the same way.
 	SaidOf string `json:",omitempty"`
 }
 

@@ -74,8 +74,14 @@ func (t Tool) ClassRecord() ClassRecord {
 	if who := t.reaches(c, by); who != nil {
 		reaches, _ = json.Marshal(who)
 	}
-	return ClassRecord{SaidOf: t.SaidOf(c, by), Reaches: reaches, Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: unknown,
-		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown && !shaped, HandsOut: t.HandsOutCalls(), Sheds: t.sheds() && !t.neverCarriesItsFact(),
+	// A look by its vendor's mark may be signed as one, and is one to whoever connects it. Each call still sends its own floor, so no
+	// kind lowers it but on a Card that names this very tool (SaidOf).
+	floor, said := t.ClassFloor(c, by), t.SaidOf(c, by)
+	if said != "" && t.looksByItsMark(c, by) {
+		floor = ClassRead
+	}
+	return ClassRecord{SaidOf: said, Reaches: reaches, Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: unknown,
+		Unproved: by == ClassByUnproved, Floor: string(floor), Known: t.known() && !unknown && !shaped, HandsOut: t.HandsOutCalls(), Sheds: t.sheds() && !t.neverCarriesItsFact(),
 		UnitSaid: t.EveryCallSaysCurrency(), Platform: t.Control && OnControlHost(t.UpstreamURL)}
 }
 

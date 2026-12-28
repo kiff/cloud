@@ -104,14 +104,14 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 		if err := validateNextSteps(spec.Name, g.NextSteps); err != nil {
 			return err
 		}
-		if g.Kind != "" && !KindValid(g.Kind, g.KindFrom) {
+		if g.Kind != "" && !KindValid(g.Kind, g.KindFrom) && !saidOfValid(g) {
 			return fmt.Errorf("%w: %s signs the kind %q; a Card signs write, irreversible or delete, or read when the person says so", ErrInvalidMandate, spec.Name, g.Kind)
 		}
 		if !KindFromValid(g.KindFrom) {
 			return fmt.Errorf("%w: %s says its kind came from %q; it comes from reviewed, app, guess or person", ErrInvalidMandate, spec.Name, g.KindFrom)
 		}
 		if g.SaidOf != "" && !saidOfValid(g) {
-			return fmt.Errorf("%w: %s carries what its owner said of the tool without their kind, write from person, or with a digest that isn't one", ErrInvalidMandate, spec.Name)
+			return fmt.Errorf("%w: %s carries what its owner said of the tool without the kind it goes with, write from person or read from app, or with a digest that isn't one", ErrInvalidMandate, spec.Name)
 		}
 		if g.SaidOf != "" && !m.StopsEveryTry() {
 			return fmt.Errorf("%w: %s goes by its owner's word alone, so the Card holds a count of every try beside it, KIFF's own where they gave none", ErrInvalidMandate, spec.Name)

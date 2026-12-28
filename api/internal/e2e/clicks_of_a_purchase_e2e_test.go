@@ -53,7 +53,7 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	}
 	// The stand-in planque, serving its page tool and its pay behind its transport credential, by the names a grant gives them.
 	relay := freeAddr(t)
-	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", tools("browse_act_k3x9", "browse_act_q1q1", "browse_pay_k3x9"))
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", tools("browse_act_k3x9", "browse_act_q1q1", "browse_pay_k3x9", "browse_open_k3x9"))
 	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_e2e"
 	other := freeAddr(t)
 	start(t, toolBin, nil, "http://"+other+"/calls", "-addr", other, "-tools", tools("browse_act"))
@@ -80,7 +80,7 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	}
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_shop", "roles": []string{"gateway_agent"}})
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
-	for name, tool := range map[string]string{"browse_act_k3x9": "browse_act", "browse_act_q1q1": "browse_act", "browse_pay_k3x9": "browse_pay"} {
+	for name, tool := range map[string]string{"browse_act_k3x9": "browse_act", "browse_act_q1q1": "browse_act", "browse_pay_k3x9": "browse_pay", "browse_open_k3x9": "browse_open"} {
 		as, err := contract.Registered(tool, relayURL)
 		if err != nil {
 			t.Fatal(err)
@@ -104,6 +104,12 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"}}}
 	if code, out := issueCard(t, api, owner, tenantID, buys); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card that buys: %d %v", code, out)
+	}
+	// Its pages open by a Card of their own, which opens no class for them.
+	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-pages", "subject": "agt_shop", "domain": "gateway", "on_exceed": "owner",
+		"grants":     []map[string]any{{"action": "browse_open_k3x9"}},
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"}}}); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card that opens pages: %d %v", code, out)
 	}
 	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-asks", "subject": "agt_shop", "domain": "gateway", "on_exceed": "owner",
 		"grants": []map[string]any{{"action": "browse_act_q1q1", "opens": open}, {"action": "act_direct", "opens": open}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
@@ -137,8 +143,12 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	try := func(name, tool, op string, goes bool, steps ...any) {
 		t.Helper()
 		before := reached()
+		arguments := map[string]any{"url": "https://shop.example/paper", "planque_op": op}
+		if len(steps) > 0 { // an open has none
+			arguments["steps"] = steps
+		}
 		body, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": tool,
-			"arguments": map[string]any{"url": "https://shop.example/paper", "steps": steps, "planque_op": op}, "_meta": map[string]any{"dev.kiff/provenance": marks}}})
+			"arguments": arguments, "_meta": map[string]any{"dev.kiff/provenance": marks}}})
 		req, _ := http.NewRequest(http.MethodPost, gw+"/mcp", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+agentKey)
 		req.Header.Set("Content-Type", "application/json")
@@ -166,16 +176,25 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	// Its Card is signed and buys by itself, and the shop's connection still waits for its yes: a click asks.
 	try("a click on a connection that waits for its yes", "browse_act_k3x9", "op-waiting", false, cart)
 	profile, _ := json.Marshal(map[string]any{"v": "kiff.profile.v1", "vendor": "Browser", "transport": "mcp", "source": "catalog", "operations": []map[string]any{
-		{"tool": "browse_act_k3x9", "title": "Act on a page", "kind": "write", "effect": "writes", "shape": "single"}, {"tool": "browse_act_q1q1", "title": "Act on a page", "kind": "write", "effect": "writes", "shape": "single"}}})
+		{"tool": "browse_act_k3x9", "title": "Act on a page", "kind": "write", "effect": "writes", "shape": "single"}, {"tool": "browse_act_q1q1", "title": "Act on a page", "kind": "write", "effect": "writes", "shape": "single"},
+		{"tool": "browse_open_k3x9", "title": "Open a page", "kind": "write", "effect": "opens_pages", "shape": "single"}}})
 	if _, err := pool.Exec(ctx, `INSERT INTO gateway.profiles (tenant_id, revision, profile, profile_sha256, words_sha256, device_id, signed_at, created_by)
 		SELECT $1, coalesce(max(revision), 0) + 1, $2, 'p', 'w', 'd', now(), 'owner' FROM gateway.profiles WHERE tenant_id = $1`, tenantID, profile); err != nil {
 		t.Fatalf("the connection's yes: %v", err)
 	}
 	if tag, err := pool.Exec(ctx, `UPDATE gateway.tools SET profile_revision = (SELECT max(revision) FROM gateway.profiles WHERE tenant_id = $1)
-		WHERE tenant_id = $1 AND name IN ('browse_act_k3x9', 'browse_act_q1q1')`, tenantID); err != nil || tag.RowsAffected() != 2 {
+		WHERE tenant_id = $1 AND name IN ('browse_act_k3x9', 'browse_act_q1q1', 'browse_open_k3x9')`, tenantID); err != nil || tag.RowsAffected() != 3 {
 		t.Fatalf("put its profile in force: %v %v", tag, err)
 	}
 	try("two in the cart", "browse_act_k3x9", "op-cart", true, typed("f2", "2", "How many", false), cart)
+	// A page opens by itself. One whose address carries a value from their records asks, on a Card that opens nothing for that tool, and
+	// is never refused as closed.
+	mine := marks
+	marks = map[string]any{"path:0": "unknown"}
+	try("a page of the shop", "browse_open_k3x9", "op-page", true)
+	marks = map[string]any{"query:order": "records"}
+	try("a page, with a value of theirs in its address", "browse_open_k3x9", "op-page-record", false)
+	marks = mine
 	// A shop whose cart sends its form in parts is a shop like any other; its mark still says names and never a value.
 	parts := func(method string, fields map[string]any) map[string]any {
 		return map[string]any{"click": "c4", "label": "Add to cart", "submits": true, "form": map[string]any{"method": method, "action": "https://shop.example/cart/add",
