@@ -474,6 +474,9 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 		if line != "" {
 			term(line, g.Action)
 		}
+		if g.SaidAlone && g.SaidStands && runsOnItsOwn(g, c) {
+			term(w.SumAsks(), g.Action) // their word is of the tool, and what a call carries decides that call
+		}
 		for _, o := range g.Opens {
 			// Where the Card already says each call asks (a count of 0) or
 			// the grant's own line does (a kind the owner lowered that asks

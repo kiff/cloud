@@ -40,6 +40,9 @@ func (w *Words) SaidNobodySees(tool string) string {
 	return strings.ReplaceAll(saidOf[w.lang]["on_the_card"], "{0}", tool)
 }
 
+// SumAsks is the line after it: a call of the tool that carries a sum of money asks all the same.
+func (w *Words) SumAsks() string { return saidOf[w.lang]["sum_asks"] }
+
 // ChangedSinceSaid is the Card's line once that tool isn't the one they said it of.
 func (w *Words) ChangedSinceSaid(tool string) string {
 	return strings.ReplaceAll(saidOf[w.lang]["changed_since"], "{0}", tool)

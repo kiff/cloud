@@ -14,7 +14,8 @@ mentioned became the change. So a draft may say what changes, and KIFF keeps eve
 ```
 
 - **`put`** has each tool that something changes on, with the fields that change and no other. A limit takes the place of the one with
-  its name, or is one more; what it leaves out (its figure, its currency, the tools it counts `with`) stays. `"with": []` makes a
+  its name, or is one more; what it leaves out (its figure, its currency, the tools it counts `with`) stays. A new sum of money
+  says its currency, or it's refused: without one, nobody can tell what the figure is in. `"with": []` makes a
   total count its own tool alone. A tool that has no rule has its whole one here.
 - **`away`** has each tool that goes and, with `limit`, one limit of a tool that stays. A total over several tools stays over the others
   when one goes.

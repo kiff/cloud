@@ -56,7 +56,7 @@ func TestTheOwnersWholeWordIsPickedInTheOneYes(t *testing.T) {
 	_, v := view("?kind=refund:write&alone=refund")
 	shown := v["cards"].([]any)[0].(map[string]any)
 	said, _ := shown["kinds_said"].(string)
-	if l := fmt.Sprint(shown["lines"]); !strings.Contains(l, "only changes something, and that nobody else sees what it does. It runs on its own, for this job.") || strings.Contains(l, "can be undone") {
+	if l := fmt.Sprint(shown["lines"]); !strings.Contains(l, "only changes something, and that nobody else sees what it does. It runs on its own, for this job. If one of its calls carries a sum of money, it asks you first.") || strings.Contains(l, "can be undone") {
 		t.Errorf("the Card doesn't say what's kept of their word: %s", l)
 	}
 	stop := false
@@ -141,7 +141,7 @@ func TestTheOwnersWholeWordIsPickedInTheOneYes(t *testing.T) {
 		if g := jsonObjects(c["grants"]); len(g) != 1 || g[0]["said_stands"] != false || g[0]["gate"] == "none" || g[0]["gate"] == nil {
 			t.Errorf("the Card once its tool changed: %v", c["grants"])
 		}
-		if l := fmt.Sprint(c["lines"]); !strings.Contains(l, "has changed since you said what it does, so it asks you each time.") || strings.Contains(l, "on its own") {
+		if l := fmt.Sprint(c["lines"]); !strings.Contains(l, "has changed since you said what it does, so it asks you each time.") || strings.Contains(l, "on its own") || strings.Contains(l, "carries a sum") {
 			t.Errorf("its lines once its tool changed: %s", l)
 		}
 	}

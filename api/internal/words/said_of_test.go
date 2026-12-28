@@ -26,6 +26,9 @@ func TestWhoSeesAToolIsSaidInEveryLanguage(t *testing.T) {
 				t.Errorf("%s: %q", l, said)
 			}
 		}
+		if w.SumAsks() == "" || strings.Contains(w.SumAsks(), "{") {
+			t.Errorf("%s: of a sum it says %q", l, w.SumAsks())
+		}
 		if q.Nobody == "" || q.Yes == "" || q.Unknown == "" || q.Nobody == q.Yes || q.Yes == q.Unknown || q.Nobody == q.Unknown {
 			t.Errorf("%s: its answers are %+v", l, q)
 		}

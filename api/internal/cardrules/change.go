@@ -458,6 +458,9 @@ func (c *changing) apply(ch Change) (ends []string) {
 	return slices.Compact(ends)
 }
 
+// newSumBare is said of a new sum of money that says no currency: only a limit whose figure stays keeps the one it had.
+const newSumBare = "a new sum of money says its currency; without one, nobody can tell what the figure is in"
+
 // putLimit puts l on action's tool: in the place of the one with its name, or as one more.
 func (c *changing) putLimit(p Put, action, field string, put PutLimit) {
 	l := put.Limit
@@ -488,6 +491,10 @@ func (c *changing) putLimit(p Put, action, field string, put PutLimit) {
 	l.tools = others
 	if i >= 0 {
 		had := c.rules[i].Limits[j]
+		if l.Currency == "" && had.Currency != "" && l.Most != 0 && l.Most != had.Most {
+			c.say(p.Tool, p.On, field+".currency", "", newSumBare, had.Currency) // its figure could be in any unit
+			return
+		}
 		if l.With == nil {
 			l.tools = had.tools
 		}
