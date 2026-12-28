@@ -1858,8 +1858,12 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 	if t.pageWaits() {
 		c, by = worse(c, ClassIrreversible), ClassByUnproved
 	}
-	if c.rank() < ClassIrreversible.rank() && t.opensARecord(marks) {
-		c, by = ClassIrreversible, ClassByRecord
+	if t.opensARecord(marks) {
+		if c.rank() < ClassIrreversible.rank() {
+			c, by = ClassIrreversible, ClassByRecord
+		} else {
+			by = "" // no word on the tool speaks for what this call carries
+		}
 	}
 	if t.handsOutOnCall(callArgs) {
 		c, by = worse(c, ClassIrreversible), ""
