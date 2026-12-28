@@ -38,6 +38,9 @@ func TestAComputerTellsTwoPhonesOfOneNameApart(t *testing.T) {
 		out := send(http.MethodPost, "/v1/me/asks", confirmAsk())
 		created, _ = out["phone_name"].(string)
 		read, _ = send(http.MethodGet, "/v1/me/asks/"+out["id"].(string), nil)["phone_name"].(string)
+		if _, err := r.store.EndFor(t.Context(), askTenant, askMac, r.now); err != nil { // a computer has one ask open at a time
+			t.Fatal(err)
+		}
 		return created, read
 	}
 	add := func(id, subject, name, platform string) {
