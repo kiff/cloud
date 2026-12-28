@@ -356,6 +356,62 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 			t.Errorf("%s: KIFF is told %v", name, params[contract.ParamToBuy])
 		}
 	}
+	// What a shop's button sends by itself, and no field shows, stands in the mark. It goes to KIFF under a name of its own, with
+	// each text typed beside it, and never under the one an api from before reads as nothing left to say. Any other counts make it
+	// no mark, and the call asks.
+	button := func(method string, counts any) map[string]any {
+		m := named(method, formURLEncoded, map[string]any{"product_id": json.Number("1"), "size": json.Number("2")})
+		m["counts"] = counts
+		return with(add, "form", m)
+	}
+	says := func(kv ...any) map[string]any {
+		m := map[string]any{}
+		for i := 0; i < len(kv); i += 2 {
+			m[kv[i].(string)] = kv[i+1]
+		}
+		return m
+	}
+	for name, c := range map[string]struct {
+		steps []map[string]any
+		ok    bool
+		typed []string
+	}{
+		"one of a product":              {[]map[string]any{button("post", says("product_id", "182"))}, true, nil},
+		"a name sent twice":             {[]map[string]any{button("post", says("size", "1, 3"))}, true, nil},
+		"by GET":                        {[]map[string]any{button("get", says("product_id", "0"))}, true, nil},
+		"beside a text":                 {[]map[string]any{{"fill": "f5", "value": "Paris", "label": "City", "submits": false}, button("post", says("product_id", "1"))}, true, []string{"Paris"}},
+		"a name the form doesn't send":  {[]map[string]any{button("post", says("gift", "1"))}, false, nil},
+		"one right and one it doesn't":  {[]map[string]any{button("post", says("product_id", "1", "gift", "1"))}, false, nil},
+		"more numbers than it's sent":   {[]map[string]any{button("post", says("product_id", "1, 2"))}, false, nil},
+		"four digits":                   {[]map[string]any{button("post", says("product_id", "1820"))}, false, nil},
+		"a word":                        {[]map[string]any{button("post", says("product_id", "many"))}, false, nil},
+		"a number written another way":  {[]map[string]any{button("post", says("product_id", "01"))}, false, nil},
+		"nothing under a name":          {[]map[string]any{button("post", says("product_id", ""))}, false, nil},
+		"a number that isn't a text":    {[]map[string]any{button("post", says("product_id", json.Number("1")))}, false, nil},
+		"no name":                       {[]map[string]any{button("post", says())}, false, nil},
+		"counts that are a list":        {[]map[string]any{button("post", []any{"1"})}, false, nil},
+		"counts on a mark with no name": {[]map[string]any{with(add, "form", map[string]any{"method": "post", "action": "https://shop.example/cart/add", "counts": says("product_id", "1")})}, false, nil},
+	} {
+		args := steps(c.steps...)
+		args["url"] = "https://shop.example/list"
+		if typed, _, ok := act.toBuy(args); ok != c.ok || !slices.Equal(typed, c.typed) {
+			t.Errorf("%s: %v %q, want %v %q", name, ok, typed, c.ok, c.typed)
+		}
+		params, err := act.params(args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if told, said := params[contract.ParamToBuySays]; said != c.ok || c.ok && !slices.Equal(told.([]string), append([]string{}, c.typed...)) {
+			t.Errorf("%s: KIFF is told %v", name, told)
+		}
+		if old, said := params[contract.ParamToBuy]; said {
+			t.Errorf("%s: an api from before would let it go: %v", name, old)
+		}
+		// It's never a look, nor a search that a Card lets by.
+		if params[ClassParam] != string(ClassIrreversible) || stepsSubmitNothing(args["steps"]) || act.pageStep(args) != "" {
+			t.Errorf("%s: read as a look or a search: %v", name, params[ClassParam])
+		}
+	}
 	// The runtime marks the job's own words, as it does on every call: they're a search by GET, and a message by POST.
 	marked := act
 	marked.marks = map[string]string{"f8": MarkRequest}

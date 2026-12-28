@@ -18,7 +18,7 @@ var namesSent = []string{
 	"kiff_class_by", "kiff_class_floor", "kiff_class_reviewed", "kiff_class_words", "kiff_each_call_why", "kiff_figure_arg", "kiff_figure_currency",
 	"kiff_figure_places", "kiff_form_from", "kiff_form_to", "kiff_invoice_refused", "kiff_lost_before", "kiff_own_list", "kiff_owner_ask",
 	"kiff_owner_ask_tool", "kiff_owner_ask_values", "kiff_reaches_by", "kiff_reaches_only", "kiff_reaches_unbound", "kiff_recipient_checked",
-	"kiff_recipient_wrote_at", "kiff_said_of", "kiff_to_buy",
+	"kiff_recipient_wrote_at", "kiff_said_of", "kiff_to_buy", "kiff_to_buy_says",
 }
 
 // notToTheAPI are the kiff_ names that the gateway sets elsewhere: what an agent writes beside a tool's own arguments, or an id it's
