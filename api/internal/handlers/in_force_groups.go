@@ -120,6 +120,34 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 		}
 	}
 	withTerms(v, stored, terms)
+	withDoes(shown, drawn)
 	lines, _ = v["category_lines"].([]map[string]any)
 	return lines, ""
+}
+
+// doesKey is, on a grant as shown, what its tool does on that Card: the category of KIFF's own line about it. It's beside
+// tool_class, which is what KIFF holds the call to and may be stricter (a page that's opened is held as a change, since opening
+// an address can act). An app heads its list by this one and decides nothing by it.
+const doesKey = "does"
+
+// withDoes puts what each tool does on cards' grants, from the lines as drawn, so a heading never stands against a line. Where two
+// lines speak for a tool, the one of its own kind counts, and not the one about the calls that would let something out. A tool on
+// no line has none.
+func withDoes(cards []map[string]any, lines []cardlines.Line) {
+	does := map[string]string{}
+	for _, l := range lines {
+		for _, a := range l.Actions {
+			if a = strings.ToLower(a); does[a] == "" || does[a] == cardlines.DataOut {
+				does[a] = l.Category
+			}
+		}
+	}
+	for _, c := range cards {
+		for _, g := range jsonObjects(c["grants"]) {
+			delete(g, doesKey) // KIFF's to say
+			if d := does[strings.ToLower(jsonStr(g["action"]))]; d != "" {
+				g[doesKey] = d
+			}
+		}
+	}
 }

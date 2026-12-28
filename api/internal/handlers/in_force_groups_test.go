@@ -7,6 +7,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -73,4 +74,31 @@ func byGroup(lines any) map[string][]string {
 		slices.Sort(out[g])
 	}
 	return out
+}
+
+// Invariant: the kind a tool is headed by is the one of KIFF's line about it, and never the class that its calls are held to
+// Category: truth
+// Attack: a taf that only opens a page reads "changes" over it, on a Card that says it can't change anything; or a drafter writes the
+// heading itself
+// Refused: opening a page is a read there, though it's held as a change; what a draft brings as its own is taken off
+func TestAToolIsHeadedByWhatItDoesOnItsCard(t *testing.T) {
+	lines, err := cardlines.Draw([]cardlines.Tool{
+		{Category: cardlines.CategoryOf("browse_open_ab12", mandate.ClassWrite, false, false), Action: "browse_open_ab12"},
+		{Category: cardlines.DataOut, Action: "add_event", Shut: true},
+		{Category: cardlines.CategoryOf("add_event", mandate.ClassWrite, false, false), Action: "add_event"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	grant := func(action string) map[string]any {
+		return map[string]any{"action": action, "tool_class": mandate.ClassWrite, "does": "read"}
+	}
+	c := map[string]any{"grants": []any{grant("browse_open_ab12"), grant("Add_Event"), grant("elsewhere")}}
+	withDoes([]map[string]any{c}, lines)
+	for i, want := range []any{"read", "change", nil} {
+		g := jsonObjects(c["grants"])[i]
+		if g["does"] != want || g["tool_class"] != mandate.ClassWrite {
+			t.Errorf("%v: does %v, want %v; held as %v", g["action"], g["does"], want, g["tool_class"])
+		}
+	}
 }
