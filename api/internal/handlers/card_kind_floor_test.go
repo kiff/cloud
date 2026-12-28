@@ -263,11 +263,11 @@ func TestTheDraftCheckRefusesAKindItCantCheck(t *testing.T) {
 	h := &MandatesHandler{titles: unreadableClasses{}, logger: testLogger()}
 	req := httptest.NewRequest(http.MethodPost, "/v1/me/agent-drafts", nil)
 	kinded := mandate.Mandate{Domain: gatewayDomain, Grants: []mandate.Grant{{Action: "refund", Kind: "irreversible"}}}
-	if status, msg := h.draftKindRefusal(req, "t1", kinded); status != http.StatusServiceUnavailable || !strings.Contains(msg, "can't be checked") {
+	if status, msg := h.draftKindRefusal(req, "t1", kinded, kindSigned(nil, time.Now())); status != http.StatusServiceUnavailable || !strings.Contains(msg, "can't be checked") {
 		t.Errorf("a kind with the classes unread: %d %q", status, msg)
 	}
 	plain := mandate.Mandate{Domain: gatewayDomain, Grants: []mandate.Grant{{Action: "refund"}}}
-	if status, msg := h.draftKindRefusal(req, "t1", plain); status != 0 {
+	if status, msg := h.draftKindRefusal(req, "t1", plain, kindSigned(nil, time.Now())); status != 0 {
 		t.Errorf("a Card with no kind, the classes unread: %d %q", status, msg)
 	}
 }

@@ -287,7 +287,7 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 			status, msg = http.StatusForbidden, errSetupReadsReserved
 		}
 		if status == 0 {
-			status, msg = h.draftKindRefusal(r, tenantID, m)
+			status, msg = h.draftKindRefusal(r, tenantID, m, kindSigned(held, now))
 		}
 		if status != 0 {
 			return draftPlan{}, status, "card " + strconv.Itoa(i) + ": " + msg

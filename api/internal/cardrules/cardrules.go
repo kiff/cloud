@@ -688,6 +688,9 @@ func classOf(f From, tool string) tooloutcome.ToolClass {
 func grantOf(f From, r Rule, asks bool) contract.CardGrant {
 	k, tc := f.Kinds[r.action], classOf(f, r.action)
 	opens := opensFor(tc, asks)
+	if k.SaidOf != "" { // a call of it that carries a sum, or one after it changed, is of its own class: opened it asks, and unopened it's refused
+		opens = opensFor(f.Classes[r.action], true)
+	}
 	if !asks && searchesAlone(r, tc) {
 		opens = append(opens, contract.CardOpening{Class: tc.Class, Argument: contract.ClassArgStep, Value: contract.StepSearch})
 	}

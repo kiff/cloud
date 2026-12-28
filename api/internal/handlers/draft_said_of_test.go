@@ -100,6 +100,23 @@ func TestTheOwnersWholeWordIsPickedInTheOneYes(t *testing.T) {
 	if g := m.Grants[0]; g.SaidOf != of || g.Kind != "write" || g.KindFrom != "person" || !m.StopsEveryTry() {
 		t.Errorf("the issued Card: %+v, stops every try %v", g, m.StopsEveryTry())
 	}
+	// What they signed is carried by the next change of that agent's Card, and by no other draft.
+	again := func(agent, id, of string) (int, map[string]any) {
+		c := card(id, agent)
+		g := c["grants"].([]map[string]any)[0]
+		g["kind"], g["kind_from"], g["said_of"] = "write", "person", of
+		c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"})
+		return r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": agent, "label": "Rae", "cards": []any{c}})
+	}
+	if code, out := again("rae", "rae-refund", of); code != http.StatusCreated {
+		t.Errorf("a change of the Card they said it on: %d %v", code, out)
+	}
+	if code, _ := again("rae", "rae-refund", "sha256:"+strings.Repeat("d4", 32)); code != http.StatusBadRequest {
+		t.Errorf("a change that says it of another tool: %d", code)
+	}
+	if code, _ := again("kai", "kai-refund", of); code != http.StatusBadRequest {
+		t.Errorf("another agent's draft says it: %d", code)
+	}
 	// A tool that something else speaks for has none to give.
 	changed.SaidOf = ""
 	tools["refund"] = changed

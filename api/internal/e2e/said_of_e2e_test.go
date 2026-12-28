@@ -24,6 +24,7 @@ func TestAnOrdinaryChangeOnAnyAppGoesOnItsOwnersWord(t *testing.T) {
 			db = pool
 			for _, g := range card["grants"].([]map[string]any) {
 				action, _, _ := strings.Cut(g["action"].(string), "_")
+				g["opens"] = []map[string]any{{"class": "irreversible"}} // as KIFF drafts a tool it doesn't know: opened, each call asks
 				if action == none.action {
 					continue
 				}

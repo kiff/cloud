@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"net/http"
@@ -163,9 +164,11 @@ func kindBelowFloor(m mandate.Mandate, classes map[string]tooloutcome.ToolClass)
 // status; 0 when they can. A draft, whoever submits it, carries no kind
 // below its tool's stored class: only the person lowers a kind, on their own
 // signed change of the Card (the issue route, held to the floor alone), so a
-// drafter can never put a lowering in their mouth. Every draft path reads
+// drafter can never put a lowering in their mouth. What they signed already
+// for this agent and this tool (signed) is carried, held to the floor as it is now: a
+// change of anything else isn't refused for it. Every draft path reads
 // it: create, preview, confirm, redraft and a trial's Cards.
-func (h *MandatesHandler) draftKindRefusal(r *http.Request, tenantID string, m mandate.Mandate) (int, string) {
+func (h *MandatesHandler) draftKindRefusal(r *http.Request, tenantID string, m mandate.Mandate, signed func(mandate.Grant) bool) (int, string) {
 	if !gatewayCard(m) || !slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Kind != "" || g.SaidOf != "" }) {
 		return 0, ""
 	}
@@ -173,10 +176,36 @@ func (h *MandatesHandler) draftKindRefusal(r *http.Request, tenantID string, m m
 	if !read {
 		return http.StatusServiceUnavailable, "KIFF couldn't read what this Card's tools do, so the kinds it drafts can't be checked; try again"
 	}
-	if msg := kindBelowClass(m, classes); msg != "" {
+	var theirs, drafted mandate.Mandate
+	for _, g := range m.Grants {
+		if signed(g) {
+			theirs.Grants = append(theirs.Grants, g)
+		} else {
+			drafted.Grants = append(drafted.Grants, g)
+		}
+	}
+	if msg := cmp.Or(kindBelowClass(drafted, classes), kindBelowFloor(theirs, classes)); msg != "" {
 		return http.StatusBadRequest, msg
 	}
 	return 0, ""
+}
+
+// kindSigned says of a grant whether a Card in force of held, one agent's, signs the very same of its tool: the kind, from the person, and
+// the tool they gave their whole word on, or none.
+func kindSigned(held map[string]mandate.Mandate, now time.Time) func(mandate.Grant) bool {
+	return func(g mandate.Grant) bool {
+		if g.KindFrom != "person" {
+			return false
+		}
+		for _, m := range held {
+			if m.Active(now) && slices.ContainsFunc(m.Grants, func(o mandate.Grant) bool {
+				return strings.EqualFold(o.Action, g.Action) && o.Kind == g.Kind && o.KindFrom == g.KindFrom && o.SaidOf == g.SaidOf
+			}) {
+				return true
+			}
+		}
+		return false
+	}
 }
 
 // kindBelowClass is why one of m's grants drafts a kind below its tool's
