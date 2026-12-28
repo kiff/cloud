@@ -215,6 +215,10 @@ func TestRuntimeKeysReachOnlyRuntimeRoutes(t *testing.T) {
 		{"POST", "/v1/guard/connect", []string{"runtime-unbound"}, []string{"runtime-agent"}},
 		{"POST", "/v1/guard/observations", []string{"runtime-unbound"}, []string{"runtime-agent"}},
 		{"PUT", "/v1/me/domain/draft", []string{"runtime-unbound"}, []string{"runtime-agent"}},
+		// Coach submits the rules its person agreed, and asks first how they'd stand: each new taf goes by both. A preview says
+		// what rules an agent has, so it's Coach's alone.
+		{"POST", "/v1/me/agent-drafts", []string{"setup-reader", "runtime-agent", "runtime-unbound"}, []string{"gateway"}},
+		{"POST", "/v1/me/agent-drafts/preview", []string{"setup-reader"}, []string{"runtime-agent", "runtime-unbound", "gateway"}},
 	} {
 		for _, key := range c.allowed {
 			if code, byBoundary := callAs(t, h, keys[key], c.method, c.path); byBoundary {
