@@ -221,6 +221,8 @@ var (
 	// ErrStaleCapped is an ask from a computer with StaleCap stale asks
 	// within StaleWindow.
 	ErrStaleCapped = errors.New("asks: this computer's asks went stale too often within an hour")
+	// ErrWentOn is an ask that repeats one (From) which went on already (WentOn).
+	ErrWentOn = errors.New("asks: that ask went on to another phone already")
 	// ErrNotOpen is a decline of an ask that isn't open.
 	ErrNotOpen = errors.New("asks: this ask isn't open")
 )
@@ -237,10 +239,13 @@ type Store interface {
 	// thing asked (ErrOpenElsewhere), and for that long after this computer's
 	// last ask of the same was missed (WaitError, Same). One that goes on to
 	// another phone (From) waits for neither, since its person is there and
-	// picked it; a pause holds it as any other.
+	// picked it; a pause holds it as any other. An ask goes on once (ErrWentOn).
 	Open(ctx context.Context, a Ask, now time.Time) error
 	// Get returns an ask by id. ErrNotFound when absent.
 	Get(ctx context.Context, id string, now time.Time) (Ask, error)
+	// WentOn is whether ask id, of computer on tenant, has gone on to another phone, whatever came of it there. So a request is
+	// with one phone after the other, only the newest ask of it may go on, and an answer on that one ends it for them all.
+	WentOn(ctx context.Context, id, tenant, computer string) (bool, error)
 	// OpenFor returns the open asks to phone, oldest first.
 	OpenFor(ctx context.Context, tenant, phone string, now time.Time) ([]Ask, error)
 	// Decline ends an open ask to phone, in tenant, as declined. ErrNotFound
@@ -284,8 +289,8 @@ type Store interface {
 	// against a later word that none did: an account may have two backends.
 	SetTold(ctx context.Context, id, tenant string, told bool) error
 	// EndFor ends every open ask from or to device: a removed phone or
-	// computer.
-	EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error)
+	// computer. It answers those it ended.
+	EndFor(ctx context.Context, tenant, device string, now time.Time) ([]Ask, error)
 	// Paused reports whether computer's asks are paused, or, by
 	// UnpairedPause, a person's unpaired computers'.
 	Paused(ctx context.Context, tenant, computer string, now time.Time) (bool, error)

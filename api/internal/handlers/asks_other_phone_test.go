@@ -70,6 +70,20 @@ func TestAnAskThatRanOutListsItsPersonsOtherPhones(t *testing.T) {
 		t.Fatal(err)
 	}
 	r.signIn("dev_a_colleague")
+	// Their own devices that can't answer: signed in like the others, each short of one thing.
+	for id, short := range map[string]func(*auth.ApprovalDevice){
+		"dev_an_ipad":        func(d *auth.ApprovalDevice) { d.Platform = "ipados" },
+		"dev_a_software_key": func(d *auth.ApprovalDevice) { d.HasApprovalKey = false },
+		"dev_an_old_app":     func(d *auth.ApprovalDevice) { d.SaysWhoAsks = false },
+	} {
+		d := auth.ApprovalDevice{ID: id, Tenant: askTenant, Subject: askSubject, Name: id, Platform: "ios",
+			PublicKey: askKey(t), HasApprovalKey: true, SaysWhoAsks: true, CreatedAt: r.now.Add(-60 * 24 * time.Hour)}
+		short(&d)
+		if err := r.devices.Insert(t.Context(), d); err != nil {
+			t.Fatal(err)
+		}
+		r.signIn(id)
+	}
 	st, sent := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
 	if st != http.StatusCreated {
 		t.Fatalf("the Mac asks: %d %v", st, sent)
@@ -138,6 +152,31 @@ func TestOnlyTheAskThatRanOutGoesOn(t *testing.T) {
 				r.t.Fatal(err)
 			}
 			return goOn(a.ID, "dev_second")
+		}},
+		"an ask whose next phone said no": {func(r *askRig, m auth.Identity) map[string]any {
+			first := r.ranOut(m)
+			a := r.goesTo(m, first, "dev_second")
+			if _, err := r.store.Decline(r.t.Context(), a.ID, askTenant, "dev_second", r.now); err != nil {
+				r.t.Fatal(err)
+			}
+			r.addPhone("dev_third", r.now.Add(-60*24*time.Hour))
+			if _, got := r.do(&m, auth.KeyDevice, "GET", "/v1/me/asks/"+first, nil); got["other_phones"] != nil {
+				r.t.Errorf("after a no it still lists %v", got["other_phones"])
+			}
+			return goOn(first, "dev_third")
+		}},
+		"an ask whose next phone said yes": {func(r *askRig, m auth.Identity) map[string]any {
+			first := r.ranOut(m)
+			r.saysYes(r.goesTo(m, first, "dev_second"))
+			r.addPhone("dev_third", r.now.Add(-60*24*time.Hour))
+			return goOn(first, "dev_third")
+		}},
+		"an ask before the last of its chain": {func(r *askRig, m auth.Identity) map[string]any {
+			first := r.ranOut(m)
+			r.goesTo(m, first, "dev_second")
+			r.now = r.now.Add(asks.Lifetime + time.Second)
+			r.addPhone("dev_third", r.now.Add(-60*24*time.Hour))
+			return goOn(first, "dev_third")
 		}},
 		"another computer's ask": {func(r *askRig, m auth.Identity) map[string]any {
 			r.saysWho()

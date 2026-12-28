@@ -3,6 +3,7 @@ package asks
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -119,7 +120,13 @@ func asksThatGoOn(t *testing.T, s Store) {
 	if p, _, err := s.AnsweredBy(ctx, tenant, "dev_web"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("a new phone's yes is kept: %q %v", p, err)
 	}
-	again := ask("dev_web", "dev_hand", first.ID, false)
+	second := ask("dev_web", "dev_old", "", false) // another request: the first went on already
+	second.Body, second.BodySHA256 = []byte(`{"a":1}`), BodySHA256([]byte(`{"a":1}`))
+	if err := run(second); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(Lifetime + time.Second)
+	again := ask("dev_web", "dev_hand", second.ID, false)
 	if err := run(again); err != nil {
 		t.Fatal(err)
 	}
@@ -137,5 +144,64 @@ func asksThatGoOn(t *testing.T, s Store) {
 	}
 	if err := run(ask("dev_web", "dev_hand", last, false)); !errors.Is(err, ErrPaused) {
 		t.Fatalf("after three misses: %v; want a pause", err)
+	}
+}
+
+// Invariant: an ask goes on once, whoever asks at once with it, and whatever came of it on the next phone
+// Category: approval
+// Attack: the second phone says no, and the computer goes back to the first ask and sends it to a third; or two requests race for one ask
+// Refused: ErrWentOn by the store itself, under the lock that holds a computer to one open ask
+func TestAnAskGoesOnOnce(t *testing.T) {
+	for name, open := range stores(t) {
+		t.Run(name, func(t *testing.T) { asksGoOnOnce(t, open()) })
+	}
+}
+
+func asksGoOnOnce(t *testing.T, s Store) {
+	const tenant = "t1"
+	ctx, now := context.Background(), time.Date(2026, 12, 28, 9, 0, 0, 0, time.UTC)
+	ends := map[string]func(Ask) error{
+		"a no": func(a Ask) error { _, err := s.Decline(ctx, a.ID, tenant, a.Phone, now); return err },
+		"a yes": func(a Ask) error {
+			_, _, err := s.Close(ctx, a.ID, a.Phone, a.Method, a.Path, a.BodySHA256, now)
+			return err
+		},
+		"no word":  func(Ask) error { now = now.Add(Lifetime); return nil },
+		"a cancel": func(a Ask) error { _, err := s.Cancel(ctx, a.ID, tenant, a.Computer, now); return err },
+	}
+	for name, end := range ends {
+		computer := "dev_" + strings.ReplaceAll(name, " ", "_")
+		ask := func(phone, from string) Ask {
+			return Ask{ID: NewID(), Tenant: tenant, Subject: "u_ana", Computer: computer, ComputerName: "PC", Phone: phone, Moved: from != "", Service: ServiceKIFF, Method: "POST",
+				Host: "api.kiff.test", Path: "/v1/me/agent-drafts/drf_1/confirm", Body: []byte("{}"), BodySHA256: BodySHA256([]byte("{}")), CreatedAt: now, ExpiresAt: now.Add(Lifetime), From: from}
+		}
+		first := ask("dev_one", "")
+		if err := s.Open(ctx, first, now); err != nil {
+			t.Fatal(err)
+		}
+		now = now.Add(Lifetime)
+		if went, err := s.WentOn(ctx, first.ID, tenant, computer); err != nil || went {
+			t.Fatalf("%s: before it goes on: %v %v", name, went, err)
+		}
+		next := ask("dev_two", first.ID)
+		if err := s.Open(ctx, next, now); err != nil {
+			t.Fatal(err)
+		}
+		if err := end(next); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Get(ctx, next.ID, now); err != nil {
+			t.Fatal(err)
+		}
+		went, err := s.WentOn(ctx, first.ID, tenant, computer)
+		if err != nil || !went {
+			t.Errorf("after %s it went on: %v %v", name, went, err)
+		}
+		if other, err := s.WentOn(ctx, first.ID, "t2", computer); err != nil || other {
+			t.Errorf("read on another account: %v %v", other, err)
+		}
+		if err := s.Open(ctx, ask("dev_three", first.ID), now); !errors.Is(err, ErrWentOn) {
+			t.Errorf("after %s, on to a third phone: %v", name, err)
+		}
 	}
 }

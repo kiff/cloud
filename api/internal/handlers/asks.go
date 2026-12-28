@@ -300,8 +300,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !ok {
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "cant_go_on",
-				"detail": "other_phone sends the same request again, once its ask ran out with no answer, to one of the phones that the ask lists in other_phones"})
+			cantGoOn(w)
 			return
 		}
 		// Whoever has it in hand never let this computer in: it says who asks.
@@ -377,6 +376,9 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, asks.ErrOpen):
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_open",
 			"detail": "this computer has an ask waiting on its phone: wait for it, or for it to expire"})
+		return
+	case errors.Is(err, asks.ErrWentOn): // since it was read
+		cantGoOn(w)
 		return
 	case errors.Is(err, asks.ErrOpenElsewhere):
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_open",
@@ -488,9 +490,11 @@ func (h *AsksHandler) get(w http.ResponseWriter, r *http.Request) {
 			v.PhoneName = d.Name
 		}
 		v.CameTo, v.Told = a.CameToAt(h.now()), a.Told
-		if goesOn(a, h.now()) {
-			var oerr error
-			if v.OtherPhones, oerr = h.otherPhoneViews(r, a, phones); oerr != nil {
+		if on, oerr := h.goesOn(r.Context(), a); on || oerr != nil {
+			if oerr == nil {
+				v.OtherPhones, oerr = h.otherPhoneViews(r, a, phones)
+			}
+			if oerr != nil {
 				h.logger.WarnContext(r.Context(), "asks: a person's other phones couldn't be read", slog.String("err", oerr.Error()))
 			}
 		}

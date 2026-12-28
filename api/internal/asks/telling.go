@@ -6,7 +6,7 @@ import (
 )
 
 // Telling is s, and calls ended with each ask that went on to another phone (From) as somebody ends it: a yes, a no, "This wasn't
-// me", its computer's cancel. Its person's other phones were told of it, so they're told that it's over. One that runs out ends
+// me", its computer's cancel, or the removal of either device. Its person's other phones were told of it, so they're told that it's over. One that runs out ends
 // at the time they were given.
 func Telling(s Store, ended func(Ask)) Store { return telling{s, ended} }
 
@@ -32,6 +32,14 @@ func (t telling) Stale(ctx context.Context, id, tenant, phone string, now time.T
 
 func (t telling) Cancel(ctx context.Context, id, tenant, computer string, now time.Time) (Ask, error) {
 	return t.say(t.Store.Cancel(ctx, id, tenant, computer, now))
+}
+
+func (t telling) EndFor(ctx context.Context, tenant, device string, now time.Time) ([]Ask, error) {
+	ended, err := t.Store.EndFor(ctx, tenant, device, now)
+	for _, a := range ended {
+		_, _ = t.say(a, err)
+	}
+	return ended, err
 }
 
 func (t telling) Close(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {

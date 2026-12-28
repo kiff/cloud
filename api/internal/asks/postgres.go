@@ -146,6 +146,13 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		if open {
 			return ErrOpen
 		}
+		if a.From != "" {
+			if went, err := wentOn(ctx, tx, a.From, a.Tenant, a.Computer); err != nil {
+				return err
+			} else if went {
+				return ErrWentOn
+			}
+		}
 		if a.counted() {
 			if err := waited(a, unpaired(ctx, tx, a.Tenant, a.Subject, now)); err != nil {
 				return err
@@ -181,6 +188,21 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		}
 		return nil
 	})
+}
+
+// wentOn is WentOn, in Open's own transaction or by itself.
+func wentOn(ctx context.Context, db interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}, id, tenant, computer string) (went bool, err error) {
+	if err := db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.device_asks
+		WHERE tenant_id = $1 AND computer_id = $2 AND passed_from = $3)`, tenant, computer, id).Scan(&went); err != nil {
+		return false, fmt.Errorf("read whether an ask went on: %w", err)
+	}
+	return went, nil
+}
+
+func (s *PostgresStore) WentOn(ctx context.Context, id, tenant, computer string) (bool, error) {
+	return wentOn(ctx, s.pool, id, tenant, computer)
 }
 
 // rests is whether a, an act of one thing at a time, may be asked now, under a lock of that thing: two computers ask for it one
@@ -355,16 +377,20 @@ func (s *PostgresStore) SetTold(ctx context.Context, id, tenant string, told boo
 	return nil
 }
 
-func (s *PostgresStore) EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error) {
+func (s *PostgresStore) EndFor(ctx context.Context, tenant, device string, now time.Time) ([]Ask, error) {
 	if err := expire(ctx, s.pool, now, tenant); err != nil {
-		return 0, err
+		return nil, err
 	}
-	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.device_asks SET status = 'ended', ended_at = $3, body = NULL
-		WHERE tenant_id = $1 AND status = 'open' AND (computer_id = $2 OR phone_id = $2)`, tenant, device, now.UTC())
+	rows, err := s.pool.Query(ctx, `UPDATE cloud_meta.device_asks SET status = 'ended', ended_at = $3, body = NULL
+		WHERE tenant_id = $1 AND status = 'open' AND (computer_id = $2 OR phone_id = $2) RETURNING `+selected, tenant, device, now.UTC())
 	if err != nil {
-		return 0, fmt.Errorf("end asks: %w", err)
+		return nil, fmt.Errorf("end asks: %w", err)
 	}
-	return int(tag.RowsAffected()), nil
+	ended, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Ask, error) { return scan(row) })
+	if err != nil {
+		return nil, fmt.Errorf("end asks: %w", err)
+	}
+	return ended, nil
 }
 
 func (s *PostgresStore) Paused(ctx context.Context, tenant, computer string, now time.Time) (bool, error) {

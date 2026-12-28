@@ -16,8 +16,8 @@ import (
 )
 
 // An ask that ran out goes on to another phone of its person's, by their own pick on the computer: they may have changed phones, with
-// the old one signed in, in a drawer. It's the same request, held to its bytes, and only an ask nobody answered goes on: a No is a No
-// on every phone. KIFF picks none and marks none as likely, since a phone added by somebody with the password would be the newest.
+// the old one signed in, in a drawer. It's the same request, held to its bytes, and only an ask nobody answered goes on, once (WentOn):
+// a No is a No on every phone, and for each ask that came before it. KIFF picks none and marks none as likely, since a phone added by somebody with the password would be the newest.
 // Each other phone of the person's is told (alert.AskPassed), and "This wasn't me" on any of them ends it (decline).
 
 // newPhoneFor is how long a phone counts as new: it's said so where it's picked, and its yes answers that one ask and no more. The
@@ -36,9 +36,13 @@ func isNewPhone(d auth.ApprovalDevice, now time.Time) bool {
 	return now.Sub(d.CreatedAt) < newPhoneFor
 }
 
-// goesOn says a may go on to another phone: it ran out with no answer, within the hour.
-func goesOn(a asks.Ask, now time.Time) bool {
-	return a.Status == asks.StatusExpired && a.EndedAt != nil && now.Sub(*a.EndedAt) < asks.MissWindow
+// goesOn says a may go on to another phone: it ran out with no answer, within the hour, and hasn't gone on yet.
+func (h *AsksHandler) goesOn(ctx context.Context, a asks.Ask) (bool, error) {
+	if a.Status != asks.StatusExpired || a.EndedAt == nil || h.now().Sub(*a.EndedAt) >= asks.MissWindow {
+		return false, nil
+	}
+	went, err := h.store.WentOn(ctx, a.ID, a.Tenant, a.Computer)
+	return err == nil && !went, err
 }
 
 // otherPhones are the person's phones that can answer a now, but for the one that didn't, by name and then by day: an order that
@@ -78,8 +82,11 @@ func (h *AsksHandler) passedOn(ctx context.Context, id auth.Identity, from, phon
 	if err != nil {
 		return p, false, err
 	}
-	if was.Tenant != id.Tenant || was.Subject != id.Subject || was.Computer != id.DeviceID || !goesOn(was, h.now()) || !was.Same(sent) {
+	if was.Tenant != id.Tenant || was.Subject != id.Subject || was.Computer != id.DeviceID || !was.Same(sent) {
 		return p, false, nil
+	}
+	if on, err := h.goesOn(ctx, was); err != nil || !on {
+		return p, false, err
 	}
 	phones, err := h.otherPhones(ctx, was)
 	if err != nil {
@@ -90,6 +97,11 @@ func (h *AsksHandler) passedOn(ctx context.Context, id auth.Identity, from, phon
 		return p, false, nil
 	}
 	return phones[i], true, nil
+}
+
+func cantGoOn(w http.ResponseWriter) {
+	writeJSON(w, http.StatusConflict, map[string]string{"error": "cant_go_on",
+		"detail": "other_phone sends the same request again, once, when its ask ran out with no answer, to one of the phones that the ask lists in other_phones"})
 }
 
 // passedNotice tells the app backend that a went on to phone, so it tells each other phone of the person's.
