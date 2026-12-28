@@ -238,6 +238,36 @@ func getForm(v any) bool {
 // writes true beside the four other keys, and leaves it out of any other form.
 const formSearch = "search"
 
+// formCounts is the key of a form's mark with the small numbers its request sends that no field shows and no step types, as a
+// shop's script puts them in: by the name they go under, "1", or "1, 3" for a name that's sent twice (contract.SmallNumbers).
+// The connection sends that request with those numbers or not at all.
+const formCounts = "counts"
+
+// markCounts says whether v is a mark's counts: at least one name, each one of fields and with no more numbers than it can be sent.
+func markCounts(v, fields any) bool {
+	counts, _ := v.(map[string]any)
+	names, _ := fields.(map[string]any)
+	for name, raw := range counts {
+		numbers, ok := raw.(string)
+		most, sent := markCount(names[name])
+		if !ok || !sent || !contract.SmallNumbers(numbers, int(most)) {
+			return false
+		}
+	}
+	return len(counts) > 0
+}
+
+// saysNumbers says whether any step of steps sends a form whose mark says numbers.
+func saysNumbers(steps any) bool {
+	list, _ := steps.([]any)
+	return slices.ContainsFunc(list, func(raw any) bool {
+		st, _ := raw.(map[string]any)
+		form, _ := st["form"].(map[string]any)
+		_, said := form[formCounts]
+		return said
+	})
+}
+
 // formURLEncoded is the enctype a form mark is given for, and formInParts the other one that a form that posts may have
 // (sendsNothingWritten). A form that gets is never sent in parts, so a mark that says so is none.
 const (
@@ -340,8 +370,7 @@ func stepsToBuy(steps any, marks map[string]string) (typed []string, ok bool) {
 
 // quantity says whether v is how many of a thing: a whole number of at most three digits.
 func quantity(v string) bool {
-	n, err := strconv.Atoi(v)
-	return err == nil && n >= 0 && len(v) <= 3 && v == strconv.Itoa(n)
+	return contract.SmallNumbers(v, 1)
 }
 
 // lastSearch is where list last sends a form by GET, or -1 where it doesn't or sends one by anything else.
@@ -361,9 +390,17 @@ func lastSearch(list []any) int {
 	return last
 }
 
-// sendsNothingWritten says whether v is a page's mark of a form it sends by GET or POST to an https address.
+// sendsNothingWritten says whether v is a page's mark of a form it sends by GET or POST to an https address. It may say
+// numbers that no field shows (formCounts), which no other reader of a mark takes: a call with them never passes for a look.
 func sendsNothingWritten(v any) bool {
 	m, _ := v.(map[string]any)
+	if counts, said := m[formCounts]; said {
+		if !markCounts(counts, m["fields"]) {
+			return false
+		}
+		m = maps.Clone(m)
+		delete(m, formCounts)
+	}
 	if method, _ := m["method"].(string); strings.EqualFold(method, "post") {
 		m = maps.Clone(m)
 		m["method"] = "get"
