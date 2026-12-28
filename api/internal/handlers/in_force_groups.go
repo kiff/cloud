@@ -43,6 +43,7 @@ func (h *MandatesHandler) cardLines(w http.ResponseWriter, r *http.Request) {
 	}
 	out := map[string]any{"agent": agent, "cards": len(cards)}
 	if len(cards) > 0 {
+		r = h.inAgentsLanguage(r, tenantID, agent)
 		lines, why := h.inForceGroups(r, tenantID, cards, ms)
 		if why != "" {
 			out["unread"] = why

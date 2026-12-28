@@ -194,6 +194,13 @@ holds is refused, `422 suggested_not_held`, and named in `unheld`: a limit
 that asks, on a tool whose every call asks already, is on no Card. Say the
 others again without it.
 
+**The language it's read in** may be said there too, in `chat_lang`: the one the
+person was answered in as the draft was made (`fr`, `pt-BR`). They then read the
+draft's lines, and the Card's once it's in force, in that language on any device.
+Anybody else on the account, and any key, reads them by their own
+`Accept-Language`, as everybody does where none is said. It isn't in the
+`version`: what's signed is each line's facts, and never its sentence.
+
 **What the taf is for** may be said with the draft, in `job`: one plain line of
 at most 140 characters, in the owner's words. It's part of the `version`, so the
 owner signs it, and it's answered as `job` and quoted in `card_title`. It's on no

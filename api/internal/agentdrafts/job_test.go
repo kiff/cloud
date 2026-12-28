@@ -2,6 +2,7 @@ package agentdrafts_test
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -104,6 +105,31 @@ func TestAnAgentIsForWhatItsPersonLastSigned(t *testing.T) {
 		draft("drf_j6", "none", "", time.Minute)
 		got, err := s.SignedJobs(ctx, "pg-jobs")
 		if err != nil || len(got) != 2 || got["rae"] != "the second" || got["other"] != "another's" {
+			t.Errorf("%s: %v %v", name, got, err)
+		}
+		// And its lines are in the language of the chat that its newest confirmed draft with one was made in.
+		for i, r := range []agentdrafts.Reader{{Lang: "fr", User: "alice"}, {Lang: "de", User: "bob"}, {}} {
+			id, at := fmt.Sprint("drf_r", i), now.Add(time.Duration(i+5)*time.Minute)
+			d := agentdrafts.D{ID: id, TenantID: "pg-jobs", AgentID: "rae", Label: "rae", Cards: []byte(`[]`), Rules: []byte(`[]`), RulesDigest: "r", Version: id, Status: agentdrafts.Draft,
+				CreatedBy: "alice", CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: "h"}
+			if err := s.Create(ctx, d); err != nil {
+				t.Fatal(name, err)
+			}
+			m, err := s.Mark(ctx, "pg-jobs", id, id, []byte(`[]`), nil, r, at)
+			if err != nil || m.Reader != r {
+				t.Fatalf("%s: %+v %v", name, m.Reader, err)
+			}
+			if got, err := s.SignedReaders(ctx, "pg-jobs"); err != nil || i == 0 && len(got) != 0 {
+				t.Errorf("%s, before the yes: %v %v", name, got, err)
+			}
+			if _, err := s.Confirm(ctx, "pg-jobs", id, m.Version, "alice", "admin", nil, nil, at); err != nil {
+				t.Fatal(name, err)
+			}
+			if _, err := s.Finish(ctx, "pg-jobs", id); err != nil {
+				t.Fatal(name, err)
+			}
+		}
+		if got, err := s.SignedReaders(ctx, "pg-jobs"); err != nil || len(got) != 1 || got["rae"] != (agentdrafts.Reader{Lang: "de", User: "bob"}) {
 			t.Errorf("%s: %v %v", name, got, err)
 		}
 		if d, err := s.Get(ctx, "pg-jobs", "drf_j2"); err != nil || d.Job != "the second" {

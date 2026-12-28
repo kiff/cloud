@@ -1068,7 +1068,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 // Card's kinds_said are the ones a confirm with them is held to; or why the
 // picks can't be shown: one names a tool the draft doesn't grant.
 func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d agentdrafts.D, domains domainReads, titles map[string]string, picks *kindPicks) (map[string]any, string) {
-	r = withEnding(r, d.Retires)
+	r = inChatsLanguage(withEnding(r, d.Retires), d.Reader)
 	titles = titlesNamed(titles, d.ToolNames)
 	classes, classesRead := h.toolClassesRead(r, tenantID)
 	classes = withSites(classes, d.Connects)
@@ -1453,6 +1453,7 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 		writeDraftError(w, err)
 		return
 	}
+	r = inChatsLanguage(r, d.Reader)
 	// kind=<action>:<kind>, once for each: the view with the person's picks,
 	// whose lines and kinds_said a confirm with them is held to.
 	picks, why := pickedKindsQuery(r)
@@ -1518,7 +1519,7 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 			h.logger.WarnContext(r.Context(), "agent drafts: one that connects an app has no words", slog.String("tenant", tenantID), slog.String("draft", d.ID))
 			continue
 		}
-		out = append(out, h.asReadBy(r, tenantID, v))
+		out = append(out, h.asReadBy(inChatsLanguage(r, d.Reader), tenantID, v))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"drafts": out})
 }
@@ -2021,7 +2022,7 @@ func (h *MandatesHandler) draftWidens(r *http.Request, tenantID, draftID string,
 			return nil, true, 0, ""
 		}
 	}
-	ws, err := h.widensInForce(withEnding(r, d.Retires), tenantID, plan.cards)
+	ws, err := h.widensInForce(inChatsLanguage(withEnding(r, d.Retires), d.Reader), tenantID, plan.cards)
 	if err != nil {
 		return nil, false, http.StatusServiceUnavailable, "the Cards in force couldn't be read; try again"
 	}
