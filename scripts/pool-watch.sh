@@ -67,26 +67,28 @@ var (
 	watchMu   sync.Mutex
 	watchHeld = map[watchKey][]*Conn{}
 	watchOf   = map[*Conn]watchKey{}
-	watchBy   = map[*Conn][]string{}
+	watchBy   = map[*Conn][]watchCall{}
 )
+
+type watchCall struct {
+	name string
+	line int // where it is in its own work
+	test bool
+}
 
 func watchMe(p *Pool) watchKey {
 	b := make([]byte, 64)
 	return watchKey{string(bytes.Fields(b[:runtime.Stack(b, false)])[1]), p}
 }
 
-// watchStack is our own functions on this goroutine's stack, the outermost first; one of a test's ends in "@test".
-func watchStack() (out []string) {
+// watchStack is our own functions on this goroutine's stack, the outermost first.
+func watchStack() (out []watchCall) {
 	pcs := make([]uintptr, 100)
 	fs := runtime.CallersFrames(pcs[:runtime.Callers(3, pcs)])
 	for {
 		f, more := fs.Next()
 		if strings.Contains(f.Function, "kiff/cloud") {
-			name := strings.TrimPrefix(f.Function, "github.com/kiff/cloud/")
-			if strings.HasSuffix(f.File, "_test.go") {
-				name += "@test"
-			}
-			out = append(out, name)
+			out = append(out, watchCall{strings.TrimPrefix(f.Function, "github.com/kiff/cloud/"), f.Line, strings.HasSuffix(f.File, "_test.go")})
 		}
 		if !more {
 			slices.Reverse(out)
@@ -101,16 +103,24 @@ func watchAsk(p *Pool) {
 	defer watchMu.Unlock()
 	ask := watchStack()
 	for _, c := range watchHeld[k] {
+		// Who keeps it is the innermost call that's still at work: what one call asks from one line is one call, and from another
+		// line it's the next.
 		by, same := watchBy[c], 0
-		for same < len(by) && same < len(ask) && by[same] == ask[same] {
+		for same < len(by) && same < len(ask) && by[same].name == ask[same].name {
 			same++
+			if by[same-1].line != ask[same-1].line {
+				break
+			}
 		}
-		ours := func(s []string) bool { return !slices.ContainsFunc(s, func(f string) bool { return strings.HasSuffix(f, "@test") }) }
-		if len(by) == 0 || !ours(by[len(by)-1:]) || !ours(ask[same:]) {
+		if same == 0 || by[same-1].test || slices.ContainsFunc(ask[same:], func(c watchCall) bool { return c.test }) {
 			continue
 		}
+		way := ""
+		for _, c := range ask[same:] {
+			way += " > " + c.name
+		}
 		if f, err := os.OpenFile("''' + said + '''", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o666); err == nil {
-			_, _ = f.WriteString("kept by " + by[len(by)-1] + ", asked by " + strings.Join(ask[max(0, same-1):], " > ") + "\\n")
+			_, _ = f.WriteString(by[same-1].name + " keeps one and asks for another" + way + "\\n")
 			_ = f.Close()
 		}
 	}
