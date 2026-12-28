@@ -87,6 +87,15 @@ func ofLabels(name string) bool {
 	return strings.HasSuffix(name, "_ADD_LABEL") || strings.HasSuffix(name, "_FIND_LABEL")
 }
 
+// refusedBefore says that this call is refused before anything is sent, as a relay says it: one on a record whose id starts
+// with "refused-before-". Whether KIFF takes that word depends on whose server says it.
+func refusedBefore(args json.RawMessage) bool {
+	var a struct {
+		ID string `json:"id"`
+	}
+	return json.Unmarshal(args, &a) == nil && strings.HasPrefix(a.ID, "refused-before-")
+}
+
 // losesAnswer says that this call does its work and its answer is lost: the first of a label on a record whose id starts with how.
 // "lost-said-…" is answered as a relay says that its app's answer was lost, "lost-waits-…" as it says that the app keeps the
 // call for its owner's approval, and "lost-cut-…" by a connection that closes.
@@ -384,6 +393,13 @@ func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage)
 	if name == "get_transport_echo" {
 		// A tool error that quotes the control transport it was called with.
 		return nil, &mcp.RPCError{Code: -32000, Message: "the call carried " + r.transport}
+	}
+	if refusedBefore(args) {
+		out, _ := json.Marshal(map[string]any{
+			"content": []any{map[string]any{"type": "text", "text": "Refused by the connection. Nothing was sent."}}, "isError": true,
+			"structuredContent": map[string]any{"refused_by": contract.RefusedByConnection, "code": "not_as_approved", "sent": false},
+		})
+		return out, nil
 	}
 	if ofLabels(name) {
 		log.Printf("%s %s", name, args)

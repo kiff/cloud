@@ -25,6 +25,19 @@ const unmatched = "unmatched"
 // few seconds, which say nothing about the apps.
 var quiet = map[string]bool{"GET /healthz": true}
 
+// StackHeader is where one of our own servers says that it's the test stack's: that stack asks this same KIFF, and an alarm on
+// what our servers are refused must not ring for a test. The line has "from": "test" then.
+//
+// It's a label for the log, never an authority: nothing is allowed, refused or looked up by it. A caller that sends it takes
+// only its own lines out of such an alarm. One that sends nothing, or any other value, is counted as production's, so a server
+// that forgets to say it rings the alarm and never silences it; and the value itself is never logged.
+const (
+	StackHeader = "KIFF-Caller-Stack"
+	testStack   = "test"
+)
+
+func fromTest(r *http.Request) bool { return r.Header.Get(StackHeader) == testStack }
+
 type ctxKey struct{}
 
 // holder carries the route out of the mux nearest the handler, and the one a request turned away before it asked for.
@@ -62,6 +75,9 @@ func Wrap(h http.Handler, logger *slog.Logger) http.Handler {
 		}
 		if held.asked != "" {
 			attrs = append(attrs, slog.String("asked", held.asked))
+		}
+		if fromTest(r) {
+			attrs = append(attrs, slog.String("from", testStack))
 		}
 		logger.LogAttrs(r.Context(), slog.LevelInfo, Msg, append(attrs,
 			slog.String("route", route),
