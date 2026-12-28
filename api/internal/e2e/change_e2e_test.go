@@ -1,6 +1,7 @@
 package e2e
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -46,6 +47,9 @@ func TestAChangeHoldsTheNextCall(t *testing.T) {
 	if code, asked := call(t, http.MethodPost, r.api+"/v1/me/agent-drafts/preview", coach, map[string]any{"agent_id": "agt_new", "label": "New", "actions": actions,
 		"rules": []any{map[string]any{"tool": "search_people", "each_call": "runs"}}}); code != http.StatusOK || asked["stays"] != nil {
 		t.Fatalf("a new agent's rules, as Coach asks them: %d %v", code, asked)
+	}
+	if code, kept := call(t, http.MethodGet, r.api+"/v1/me/agent-drafts", r.owner, nil); code != http.StatusOK || strings.Contains(fmt.Sprint(kept), "agt_new") {
+		t.Fatalf("a preview was kept: %d %v", code, kept)
 	}
 	change["from"] = shown["from"]
 	code, draft := call(t, http.MethodPost, r.api+"/v1/me/agent-drafts", coach, body)
