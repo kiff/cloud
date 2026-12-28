@@ -214,6 +214,28 @@ func TestAPickSendsTheSameAskAndTellsTheOthers(t *testing.T) {
 	}
 }
 
+// Invariant: the notice of a request that went on always names both devices
+// Category: availability
+// Attack: a device with no name, or one that shows nothing, and a notice the backend refuses until its target is switched off
+// Refused: what the device is stands in place of its name
+func TestADeviceWithNoNameIsSaidByWhatItIs(t *testing.T) {
+	for name, want := range map[string]string{"": "Android", " \u2060\u202e ": "Android", "Ana's phone": "Ana's phone", "3": "3", "電話": "電話"} {
+		if got := saidName(auth.ApprovalDevice{Name: name, Platform: "android"}); got != want {
+			t.Errorf("%q is said %q, want %q", name, got, want)
+		}
+	}
+	for p := range askingPlatforms {
+		if saidName(auth.ApprovalDevice{Platform: p}) == "" {
+			t.Errorf("a computer on %s has no name to say", p)
+		}
+	}
+	for p := range auth.AskedPlatforms {
+		if saidName(auth.ApprovalDevice{Platform: p}) == "" {
+			t.Errorf("a phone on %s has no name to say", p)
+		}
+	}
+}
+
 // Invariant: a plain decline is the asked phone's alone, whoever else was told
 func TestAnotherPhoneOnlySaysThisWasntMe(t *testing.T) {
 	r := newAskRig(t)

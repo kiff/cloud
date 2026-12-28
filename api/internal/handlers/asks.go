@@ -410,7 +410,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 			EventID: "ask-waiting:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject, ExpiresAt: a.ExpiresAt.UTC().Format(time.RFC3339)}})
 	}
 	if a.From != "" {
-		h.passedNotice(a, phone, now)
+		h.passedNotice(a, computer, phone, now)
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"id": a.ID, "status": asks.StatusOpen, "expires_at": a.ExpiresAt, "phone_name": h.phoneName(r, phone)})
 }

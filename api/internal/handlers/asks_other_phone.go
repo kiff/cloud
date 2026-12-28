@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/asks"
@@ -92,14 +93,14 @@ func (h *AsksHandler) passedOn(ctx context.Context, id auth.Identity, from, phon
 }
 
 // passedNotice tells the app backend that a went on to phone, so it tells each other phone of the person's.
-func (h *AsksHandler) passedNotice(a asks.Ask, phone auth.ApprovalDevice, now time.Time) {
+func (h *AsksHandler) passedNotice(a asks.Ask, computer, phone auth.ApprovalDevice, now time.Time) {
 	if h.alerts == nil {
 		return
 	}
 	notify := []string{a.Subject}
 	h.alerts.Notify(alert.Event{TenantID: a.Tenant, EntityID: a.ID, EntityType: "ask", Outcome: alert.AskPassed, DecidedAt: now,
 		EventID: "ask-passed:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject, ExpiresAt: a.ExpiresAt.UTC().Format(time.RFC3339),
-			ComputerName: a.ComputerName, PhoneName: phone.Name, PhoneAddedAt: phone.CreatedAt.UTC().Format(time.RFC3339)}})
+			ComputerName: saidName(computer), PhoneName: saidName(phone), PhoneAddedAt: phone.CreatedAt.UTC().Format(time.RFC3339)}})
 }
 
 // passedView is an ask that went on to another phone, as the person's others read it: which computer sent it, which phone was
@@ -126,9 +127,21 @@ func (h *AsksHandler) passedViewOf(ctx context.Context, a asks.Ask) passedView {
 	}
 	if d, err := h.devices.Get(ctx, a.Phone); err == nil && d.Tenant == a.Tenant {
 		added := d.CreatedAt.UTC()
-		v.PhoneName, v.PhoneAddedAt = d.Name, &added
+		v.PhoneName, v.PhoneAddedAt = saidName(d), &added
 	}
 	return v
+}
+
+// platformNames are what a device is, by its maker's own word, for one that has no name.
+var platformNames = map[string]string{"ios": "iPhone", "ipados": "iPad", "macos": "Mac", "android": "Android", "windows": "Windows", "linux": "Linux", "web": "tafs"}
+
+// saidName is d's name, or what d is where its name shows nothing: a notice with no name is one that the backend refuses each time
+// it's sent, and a target that refuses for a day is switched off.
+func saidName(d auth.ApprovalDevice) string {
+	if strings.ContainsFunc(d.Name, func(c rune) bool { return unicode.IsLetter(c) || unicode.IsNumber(c) }) {
+		return d.Name
+	}
+	return platformNames[d.Platform]
 }
 
 // PassedEnded is what the app backend is told once an ask that went on to another phone ends (asks.Telling): each phone of the
