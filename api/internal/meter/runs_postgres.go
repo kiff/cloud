@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/kiff/cloud/api/internal/onetx"
 )
 
 // KeepRun classifies r and keeps it, its run's first report: a run kept
@@ -126,7 +128,7 @@ func scanRun(row pgx.Row, tenantID string) (RunEntry, error) {
 
 // RunTotals are tenantID's runs that ended in [from, to).
 func (p *Postgres) RunTotals(ctx context.Context, tenantID string, from, to time.Time) (RunTotals, error) {
-	rows, err := p.pool.Query(ctx, `
+	rows, err := onetx.Of(ctx, p.pool).Query(ctx, `
 		SELECT agent_id, runtime_agent, setup, counted, free, count(*), COALESCE(SUM(credits), 0)::bigint,
 		       COALESCE(SUM(over_credits), 0)::bigint
 		  FROM cloud_meta.billable_runs
