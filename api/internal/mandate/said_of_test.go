@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/kiff/cloud/api/internal/domain"
 )
 
 var saidOfThis = "sha256:" + strings.Repeat("a1", 32)
@@ -80,6 +82,7 @@ func TestTheOwnersWholeWordOnACard(t *testing.T) {
 			t.Errorf("%s: valid %v, want %v", name, !c.ok, c.ok)
 		}
 	}
+	specs := []domain.ActionSpec{{Name: "log", Parameters: []domain.ParameterSpec{{Name: "amount", Type: "integer"}}}, {Name: "mail", Parameters: []domain.ParameterSpec{{Name: "amount", Type: "integer"}}}}
 	done := countOf(3, WindowCalendarDay)
 	done.Measure = MeasureEffects
 	some := countOf(3, WindowCalendarDay)
@@ -94,6 +97,11 @@ func TestTheOwnersWholeWordOnACard(t *testing.T) {
 		m := heldCard("a", OnExceedOwner, c.totals, good, Grant{Action: "mail"})
 		if m.StopsEveryTry() != c.stops || NeedsGuard(m, nil, nil, now) == c.stops {
 			t.Errorf("%s: stops every try %v, and KIFF adds its stop: %v", name, m.StopsEveryTry(), NeedsGuard(m, nil, nil, now))
+		}
+		// A Card with no such count is never signed: nothing would stop a taf that loops on a tool nobody reviewed.
+		err := Validate(m, specs)
+		if (err == nil) != c.stops || err != nil && len(c.totals) > 0 && !strings.Contains(err.Error(), "a count of every try") {
+			t.Errorf("%s: signed %v, want %v: %v", name, err == nil, c.stops, err)
 		}
 	}
 	before := heldCard("a", OnExceedOwner, []Aggregate{KIFFGuard()}, with(func(g *Grant) { g.SaidOf = "" }))
