@@ -36,7 +36,7 @@ func TestTheToolsNamedAreTheToolsGranted(t *testing.T) {
 		return map[string]any{"category_lines": lines}
 	}
 	v := view()
-	if !withTools(v, drawn, []string{"mail_list", "cal_find", "CAL_ADD", "cal_add", "mail_send"}, titles, w) {
+	if !withTools(v, drawn, []string{"mail_list", "cal_find", "CAL_ADD", "cal_add", "mail_send"}, titles, nil, w) {
 		t.Fatal("not said")
 	}
 	got, order := map[string]string{}, []string{}
@@ -49,14 +49,14 @@ func TestTheToolsNamedAreTheToolsGranted(t *testing.T) {
 			}
 		}
 	}
-	if len(got) != 2 || got["goes_ahead"] != strings.Join([]string{"List mails", "Find an event", "Add an event"}, w.ListSep) || got["asks_first"] != "Send a mail" {
+	if len(got) != 2 || got["goes_ahead"] != strings.Join([]string{"List mails", "Find an event", "Add an event (Change something)"}, w.ListSep) || got["asks_first"] != "Send a mail (Send or publish)" {
 		t.Errorf("named %v", got)
 	}
 	if i, j := slices.Index(order, "asks_first"), slices.Index(order, "cant"); i < 0 || j >= 0 && j < i {
 		t.Errorf("the groups' order is lost: %v", order)
 	}
 	v = view()
-	if before := len(v["category_lines"].([]map[string]any)); withTools(v, drawn, []string{"mail_list", "elsewhere"}, titles, w) || len(v["category_lines"].([]map[string]any)) != before {
+	if withTools(v, drawn, []string{"mail_list", "elsewhere"}, titles, nil, w) {
 		t.Error("a tool that no line speaks for is covered, and nothing says so")
 	}
 	// One that has a line of its own by its name isn't said again.
@@ -66,7 +66,7 @@ func TestTheToolsNamedAreTheToolsGranted(t *testing.T) {
 		t.Fatal(err)
 	}
 	v = map[string]any{"category_lines": []map[string]any{{"group": "goes_ahead", "category": "change", "words": "Add a note: goes ahead"}}}
-	if !withTools(v, apart, []string{"a", "b"}, map[string]string{"a": "Add a note", "b": "Remove a note"}, w) || len(v["category_lines"].([]map[string]any)) != 1 {
+	if !withTools(v, apart, []string{"a", "b"}, map[string]string{"a": "Add a note", "b": "Remove a note"}, nil, w) || len(v["category_lines"].([]map[string]any)) != 1 {
 		t.Errorf("said twice: %v", v)
 	}
 }
