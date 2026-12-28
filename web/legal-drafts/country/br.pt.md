@@ -28,7 +28,7 @@ listados em `/subprocessors`. Cada transferência se baseia na execução do con
 
 ## 4. Registros de acesso
 
-Como exige a lei brasileira (Marco Civil da Internet, art. 15), guardamos um registro de cada uso do tafs com login feito a partir do Brasil, more você aqui ou não: a sua conta, qual pessoa dela, a data e a hora em UTC, e o endereço IP e a porta, no máximo um para cada pessoa, endereço e porta por hora. Nada mais do que você envia fica nele. Ele é guardado por 184 dias e depois excluído, normalmente em até dois dias. Excluir a sua conta não o exclui, já que a lei pede que ele seja guardado. Ninguém o lê para outra finalidade: ele só é entregue mediante ordem judicial e, se uma autoridade nos pedir por escrito que guardemos por mais tempo os registros de alguém, eles ficam guardados até o encerramento desse caso.
+Como exige a lei brasileira (Marco Civil da Internet, art. 15), guardamos um registro de cada uso do tafs com login feito a partir do Brasil, more você no Brasil ou não: a sua conta, qual pessoa dela, a data e a hora em UTC, e o endereço IP e a porta, no máximo um para cada pessoa, endereço e porta por hora. Nada mais do que você envia fica nele. Ele é guardado por 184 dias e depois excluído, normalmente em até dois dias. Excluir a sua conta não o exclui, já que a lei pede que ele seja guardado. Ninguém o lê para outra finalidade: ele só é entregue mediante ordem judicial.
 
 ## 5. Seus direitos
 

@@ -28,7 +28,7 @@ countries `/subprocessors` lists. Each transfer rests on the performance of the 
 
 ## 4. Records of access
 
-As Brazilian law requires (Marco Civil da Internet, Art. 15), we keep a record of each signed-in use of tafs that comes from Brazil, whether or not you live here: your account, which person in it, the date and time in UTC, and the IP address and port, at most one for each person, address and port in an hour. Nothing else of what you send is in it. It's kept for 184 days, then deleted, usually within two days. Deleting your account doesn't delete it, since the law asks for it to be kept. Nobody reads it for anything else: it goes out only on a court order, and if an authority asks us in writing to keep someone's records for longer, those are kept until that matter is closed.
+As Brazilian law requires (Marco Civil da Internet, Art. 15), we keep a record of each signed-in use of tafs that comes from Brazil, whether or not you live in Brazil: your account, which person in it, the date and time in UTC, and the IP address and port, at most one for each person, address and port in an hour. Nothing else of what you send is in it. It's kept for 184 days, then deleted, usually within two days. Deleting your account doesn't delete it, since the law asks for it to be kept. Nobody reads it for anything else: it goes out only on a court order.
 
 ## 5. Your rights
 
