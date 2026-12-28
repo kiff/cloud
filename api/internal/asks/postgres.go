@@ -32,17 +32,17 @@ type PostgresStore struct{ pool *pgxpool.Pool }
 // NewPostgresStore wraps pool; the caller applies the schema.
 func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
 
-const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at, unpaired_since, moved`
+const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at, unpaired_since, moved, passed_from, once`
 
 // selected is columns as read: an open ask its phone's answer took
 // (taken_at) reads as answering.
 const selected = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256,
-	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since, moved, COALESCE(came_to, '')`
+	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since, moved, COALESCE(came_to, ''), COALESCE(passed_from, ''), once`
 
 func scan(row pgx.Row) (Ask, error) {
 	var a Ask
 	err := row.Scan(&a.ID, &a.Tenant, &a.Subject, &a.Computer, &a.ComputerName, &a.Phone, &a.Service, &a.Method, &a.Host, &a.Path,
-		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince, &a.Moved, &a.CameTo)
+		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince, &a.Moved, &a.CameTo, &a.From, &a.Once)
 	return a, err
 }
 
@@ -147,7 +147,7 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 			return ErrOpen
 		}
 		if a.counted() {
-			if err := unpaired(ctx, tx, a.Tenant, a.Subject, now); err != nil {
+			if err := waited(a, unpaired(ctx, tx, a.Tenant, a.Subject, now)); err != nil {
 				return err
 			}
 		} else if p, err := paused(ctx, tx, a.Tenant, a.Computer); err != nil {
@@ -164,14 +164,14 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 			return ErrStaleCapped
 		}
 		if a.Rests > 0 {
-			if err := rests(ctx, tx, a, now); err != nil {
+			if err := waited(a, rests(ctx, tx, a, now)); err != nil {
 				return err
 			}
 		}
 		_, err := tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL, $15, $16)`,
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL, $15, $16, NULLIF($17, ''), $18)`,
 			a.ID, a.Tenant, a.Subject, a.Computer, a.ComputerName, a.Phone, a.Service, a.Method, a.Host, a.Path, a.Body, a.BodySHA256,
-			a.CreatedAt.UTC(), a.ExpiresAt.UTC(), a.UnpairedSince, a.Moved)
+			a.CreatedAt.UTC(), a.ExpiresAt.UTC(), a.UnpairedSince, a.Moved, a.From, a.Once)
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 			return ErrOpen
@@ -283,7 +283,7 @@ func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, body
 		a, err = scan(tx.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'done', ended_at = $6, body = NULL
 		WHERE id = $1 AND phone_id = $2 AND status = 'open' AND method = $3 AND path = $4 AND body_sha256 = $5 RETURNING `+selected,
 			id, phone, method, path, bodySHA256, now.UTC()))
-		if err != nil || !a.Moved {
+		if err != nil || !a.keeps() {
 			return err
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.device_ask_phones (tenant_id, computer_id, phone_id, answered_at) VALUES ($1, $2, $3, $4)

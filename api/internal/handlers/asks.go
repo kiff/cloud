@@ -172,6 +172,9 @@ type statusView struct {
 	CameTo string `json:"came_to,omitempty"`
 	// SignedOut: "This wasn't me", and that computer is signed out.
 	SignedOut bool `json:"signed_out,omitempty"`
+	// OtherPhones are the phones that an ask which ran out may go on to, by
+	// its person's own pick: said to the computer that asked alone.
+	OtherPhones []otherPhoneView `json:"other_phones,omitempty"`
 }
 
 // shownStatus is an ask's status as a device reads it: one its phone's
@@ -256,6 +259,12 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		// Until, when given, ends the ask sooner: what it asks for (a hold,
 		// a draft) expires then. It never makes an ask last longer.
 		Until *time.Time `json:"until"`
+		// Other, when given, sends an ask that ran out to another of its
+		// person's phones, the one they picked (asks_other_phone.go).
+		Other *struct {
+			Ask   string `json:"ask"`
+			Phone string `json:"phone"`
+		} `json:"other_phone"`
 	}
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, asks.MaxBody+4<<10))
 	dec.DisallowUnknownFields()
@@ -274,6 +283,26 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, http.StatusBadRequest, refused)
 		return
+	}
+	sum := asks.BodySHA256([]byte(req.Body))
+	if req.Other != nil {
+		picked, ok, err := h.passedOn(r.Context(), id, req.Other.Ask, req.Other.Phone, asks.Ask{Tenant: id.Tenant, Service: got.Service, Method: got.Method, Host: got.Host, Path: got.Path, BodySHA256: sum})
+		signedIn := time.Time{}
+		if err == nil && ok {
+			signedIn, err = h.signedInSince(r.Context(), id)
+		}
+		if err != nil {
+			h.logger.WarnContext(r.Context(), "asks: finding the phone picked failed", slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+			return
+		}
+		if !ok {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "cant_go_on",
+				"detail": "other_phone sends the same request again, once its ask ran out with no answer, to one of the phones that the ask lists in other_phones"})
+			return
+		}
+		// Whoever has it in hand never let this computer in: it says who asks.
+		phone, since = picked, &signedIn
 	}
 	// An act the phone's app doesn't say it draws isn't sent to it: its person would be asked for something they can't see.
 	act, _ := signedroutes.Of(got.Service, got.Method, got.Path)
@@ -335,8 +364,11 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	a := asks.Ask{ID: asks.NewID(), Tenant: id.Tenant, Subject: id.Subject, Computer: id.DeviceID, ComputerName: id.DeviceName,
-		Phone: phone.ID, UnpairedSince: since, Moved: as == moved, Service: got.Service, Method: got.Method, Host: got.Host, Path: got.Path,
-		Body: []byte(req.Body), BodySHA256: asks.BodySHA256([]byte(req.Body)), CreatedAt: now, ExpiresAt: expires, Rests: act.Ask.Rests}
+		Phone: phone.ID, UnpairedSince: since, Moved: as == moved || req.Other != nil && as != unpaired, Service: got.Service, Method: got.Method, Host: got.Host, Path: got.Path,
+		Body: []byte(req.Body), BodySHA256: sum, CreatedAt: now, ExpiresAt: expires, Rests: act.Ask.Rests}
+	if req.Other != nil {
+		a.From, a.Once = req.Other.Ask, isNewPhone(phone, now)
+	}
 	var wait *asks.WaitError
 	switch err := h.store.Open(r.Context(), a, now); {
 	case errors.Is(err, asks.ErrOpen):
@@ -373,6 +405,9 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		notify := []string{a.Subject}
 		h.alerts.Notify(alert.Event{TenantID: a.Tenant, EntityID: a.ID, EntityType: "ask", Outcome: alert.AskWaiting, DecidedAt: now,
 			EventID: "ask-waiting:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject, ExpiresAt: a.ExpiresAt.UTC().Format(time.RFC3339)}})
+	}
+	if a.From != "" {
+		h.passedNotice(a, phone, now)
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"id": a.ID, "status": asks.StatusOpen, "expires_at": a.ExpiresAt, "phone_name": h.phoneName(r, phone)})
 }
@@ -450,6 +485,12 @@ func (h *AsksHandler) get(w http.ResponseWriter, r *http.Request) {
 			v.PhoneName = d.Name
 		}
 		v.CameTo = a.CameToAt(h.now())
+		if goesOn(a, h.now()) {
+			var oerr error
+			if v.OtherPhones, oerr = h.otherPhoneViews(r, a, phones); oerr != nil {
+				h.logger.WarnContext(r.Context(), "asks: a person's other phones couldn't be read", slog.String("err", oerr.Error()))
+			}
+		}
 		writeJSON(w, http.StatusOK, v)
 	default:
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})
@@ -528,6 +569,7 @@ func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	phone := id.DeviceID
 	if req.Reason == reasonNotMe {
 		// Only of a computer no phone paired: one this phone let in is removed
 		// in Devices. An ask that can't be read is answered later, never as if
@@ -542,12 +584,16 @@ func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "\"not_me\" is for a computer that isn't paired: remove a paired one in Devices"})
 			return
 		}
+		// One that went on to another phone is ended from any phone of its person's: each was told.
+		if err == nil && asked.From != "" && asked.Tenant == id.Tenant && asked.Subject == id.Subject {
+			phone = asked.Phone
+		}
 	}
 	end := h.store.Decline
 	if req.Reason == asks.StatusStale {
 		end = h.store.Stale
 	}
-	a, err := end(r.Context(), r.PathValue("id"), id.Tenant, id.DeviceID, h.now())
+	a, err := end(r.Context(), r.PathValue("id"), id.Tenant, phone, h.now())
 	switch {
 	case errors.Is(err, asks.ErrNotFound):
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})
@@ -870,6 +916,13 @@ func (h *AsksHandler) phoneOf(ctx context.Context, computer auth.ApprovalDevice)
 			signedOut = &its
 		}
 	}
+	if as == unpaired {
+		// The phone its person picked for it, once that phone said yes.
+		p, picked, err := h.pickedBefore(ctx, phones, computer, now)
+		if err != nil || picked {
+			return p, as, err
+		}
+	}
 	p, err = phones.Own(ctx, computer.Tenant, computer.Subject, now)
 	if errors.Is(err, auth.ErrNoPhoneAnswers) {
 		if signedOut != nil {
@@ -878,6 +931,29 @@ func (h *AsksHandler) phoneOf(ctx context.Context, computer auth.ApprovalDevice)
 		err = errNoPhone
 	}
 	return p, as, err
+}
+
+// pickedBefore is the phone that computer, which nobody paired, asks since its person picked it and it said yes, while it can answer.
+func (h *AsksHandler) pickedBefore(ctx context.Context, phones auth.AskedPhones, computer auth.ApprovalDevice, now time.Time) (auth.ApprovalDevice, bool, error) {
+	id, _, err := h.store.AnsweredBy(ctx, computer.Tenant, computer.ID)
+	if errors.Is(err, asks.ErrNotFound) {
+		return auth.ApprovalDevice{}, false, nil
+	}
+	if err != nil {
+		return auth.ApprovalDevice{}, false, err
+	}
+	d, err := h.devices.Get(ctx, id)
+	if errors.Is(err, auth.ErrDeviceNotFound) {
+		return auth.ApprovalDevice{}, false, nil
+	}
+	if err != nil {
+		return auth.ApprovalDevice{}, false, fmt.Errorf("a computer's phone: %w", err)
+	}
+	stands, err := phones.Stands(ctx, d, computer.Tenant, computer.Subject, now)
+	if err != nil || stands != auth.PhoneAnswers || !d.SaysWhoAsks {
+		return auth.ApprovalDevice{}, false, err
+	}
+	return d, true, nil
 }
 
 // phoneToAsk is phoneOf for the calling computer. One that asks a phone that never paired it says since when it's signed in: that

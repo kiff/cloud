@@ -338,6 +338,8 @@ func (d *Dispatcher) buildPayload(ev Event) webhookPayload {
 		p.Type = "kiff.ask.waiting"
 	case AskEnded:
 		p.Type = "kiff.ask.ended"
+	case AskPassed:
+		p.Type = "kiff.ask.passed"
 	case MemberJoined:
 		p.Type = "kiff.member.joined"
 	}

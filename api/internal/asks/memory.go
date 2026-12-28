@@ -90,7 +90,7 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 		}
 	}
 	if a.counted() {
-		if err := s.unpaired(a.Tenant, a.Subject, now); err != nil {
+		if err := waited(a, s.unpaired(a.Tenant, a.Subject, now)); err != nil {
 			return err
 		}
 	} else if s.paused(a.Tenant, a.Computer) {
@@ -115,7 +115,7 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 				missed = *o.EndedAt
 			}
 		}
-		if until := missed.Add(a.Rests); now.Before(until) {
+		if until := missed.Add(a.Rests); now.Before(until) && a.From == "" {
 			return &WaitError{Until: until.UTC(), Same: true}
 		}
 	}
@@ -189,7 +189,7 @@ func (s *MemoryStore) Close(_ context.Context, id, phone, method, path, bodySHA2
 		return copyAsk(a), false, nil
 	}
 	a = s.end(a, StatusDone, now)
-	if a.Moved {
+	if a.keeps() {
 		s.yes[a.Tenant+"/"+a.Computer] = a
 	}
 	return a, true, nil

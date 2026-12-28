@@ -87,6 +87,26 @@ func (a AskedPhones) Own(ctx context.Context, tenant, subject string, now time.T
 	return own, nil
 }
 
+// Answering are the person's phones that can answer a computer now, whoever let it in: each theirs, on the same account, signed in,
+// with an app that says who asks.
+func (a AskedPhones) Answering(ctx context.Context, tenant, subject string, now time.Time) ([]ApprovalDevice, error) {
+	devices, err := a.Devices.ListActive(ctx, tenant, subject)
+	if err != nil {
+		return nil, err
+	}
+	in, err := a.signedIn(ctx, tenant, subject, now)
+	if err != nil {
+		return nil, err
+	}
+	var out []ApprovalDevice
+	for _, d := range devices {
+		if approvesFor(d, tenant, subject) && d.SaysWhoAsks && in[d.ID] {
+			out = append(out, d)
+		}
+	}
+	return out, nil
+}
+
 func approvesFor(d ApprovalDevice, tenant, subject string) bool {
 	return d.Tenant == tenant && d.Subject == subject && !d.IsRevoked() && d.HasApprovalKey && d.KeyStore != KeyStoreSoftware && AskedPlatforms[d.Platform]
 }
