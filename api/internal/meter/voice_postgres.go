@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/kiff/cloud/api/internal/onetx"
 )
 
 // A hold's key: what tafs cloud proves a call's check and settle with. It's
@@ -69,7 +71,7 @@ func (p *Postgres) LockVoice(ctx context.Context, tx pgx.Tx, tenantID string) er
 // period that starts at periodStart.
 func (p *Postgres) VoiceIncludedUsed(ctx context.Context, tenantID string, periodStart time.Time) (int64, error) {
 	var used int64
-	err := p.pool.QueryRow(ctx, `SELECT used_seconds FROM cloud_meta.voice_included WHERE tenant_id = $1 AND period_start = $2`,
+	err := onetx.Of(ctx, p.pool).QueryRow(ctx, `SELECT used_seconds FROM cloud_meta.voice_included WHERE tenant_id = $1 AND period_start = $2`,
 		tenantID, periodStart.UTC()).Scan(&used)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return 0, nil
@@ -228,7 +230,7 @@ func (p *Postgres) ExtendVoiceHold(ctx context.Context, id string, keyHash []byt
 		if err := p.LockVoice(ctx, tx, h.Tenant); err != nil {
 			return err
 		}
-		c, err := more(ctx, *h)
+		c, err := more(onetx.With(ctx, p.pool, tx), *h)
 		if err != nil {
 			return err
 		}
@@ -391,7 +393,7 @@ func (p *Postgres) PruneVoice(ctx context.Context, now time.Time) error {
 // (each run rounded on its own, as it would be charged alone).
 func (p *Postgres) heldCredits(ctx context.Context, tenantID string, from, to time.Time) (int64, error) {
 	var held int64
-	if err := p.pool.QueryRow(ctx, `SELECT
+	if err := onetx.Of(ctx, p.pool).QueryRow(ctx, `SELECT
 		(SELECT COALESCE(SUM(held_credits), 0) FROM cloud_meta.voice_holds
 		  WHERE tenant_id = $1 AND settled_at IS NULL AND period_start >= $2 AND period_start < $3)
 		+ (SELECT COALESCE(SUM(held_credits), 0) FROM cloud_meta.browser_holds

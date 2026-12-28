@@ -13,6 +13,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/kiff/cloud/api/internal/onetx"
 )
 
 // A browser hold's key: what planque proves the session's settle with. It's
@@ -234,9 +236,9 @@ func (p *Postgres) PruneBrowser(ctx context.Context, now time.Time) error {
 }
 
 // creditGates let one request per account (by stripe) of this server wait
-// on the account's credit lock. A waiter holds a pool connection, and the
-// holder reads the balance on another one: without the gate, enough holds
-// asked at once would take every connection and none could finish. Each
+// on the account's credit lock. A waiter holds a pool connection, so without
+// the gate enough holds of one account asked at once would take every one of
+// them, and other accounts' calls would wait for their turn. Each
 // meter has its own, as each server does: across servers, the lock alone
 // keeps the holds apart.
 type creditGates [64]chan struct{}
@@ -253,11 +255,11 @@ func newCreditGates() *creditGates {
 // the same account before it fails closed.
 const creditLockWait = "5s"
 
-// WithCreditLock runs fn in one transaction that holds tenantID's credit lock
+// WithCreditLock runs fn in one transaction that holds tenantID's credit lock, which fn's context carries (onetx)
 // (LockVoice, the lock voice's holds take), and commits only when fn
 // returns nil: a browser hold is worked out and kept under it, so no two
 // holds of the account hold the same credits.
-func (p *Postgres) WithCreditLock(ctx context.Context, tenantID string, fn func(pgx.Tx) error) error {
+func (p *Postgres) WithCreditLock(ctx context.Context, tenantID string, fn func(context.Context, pgx.Tx) error) error {
 	h := fnv.New32a()
 	_, _ = h.Write([]byte(tenantID))
 	gate := p.gates[h.Sum32()%uint32(len(p.gates))]
@@ -278,7 +280,7 @@ func (p *Postgres) WithCreditLock(ctx context.Context, tenantID string, fn func(
 	if err := p.LockVoice(ctx, tx, tenantID); err != nil {
 		return err
 	}
-	if err := fn(tx); err != nil {
+	if err := fn(onetx.With(ctx, p.pool, tx), tx); err != nil {
 		return err
 	}
 	return tx.Commit(ctx)
