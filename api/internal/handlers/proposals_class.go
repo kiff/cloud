@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"maps"
 	"time"
 
 	"context"
@@ -155,6 +156,12 @@ type callClass struct {
 // gateway's own (withGatewaySigned). Anywhere else they're taken out and
 // read as nothing, so a call is never counted as reviewed on a path that
 // skipped the gateway's signature.
+//
+// It's the last to take any, so a name of the gateway's that's still there is
+// one this api doesn't know yet: a deploy changes the gateway first, and a way
+// back the api first. That one is set aside too, and the call is decided as it
+// was before the gateway said it. Left in, it would be a parameter that no
+// permit signs and no tool has, and every call that carries it is refused.
 func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionProposal) (callClass, kiffproposal.ActionProposal) {
 	c, okClass := prop.Parameters[GatewayClassParam]
 	a, okArgs := prop.Parameters[GatewayClassArgsParam]
@@ -178,7 +185,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	figureArg, okFigure := prop.Parameters[GatewayFigureArgParam]
 	figureCurrency, okFigureIn := prop.Parameters[GatewayFigureCurrencyParam]
 	figurePlaces, okPlaces := prop.Parameters[GatewayFigurePlacesParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOnly && !okOwn && !okUnit && !okBuy && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces {
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOnly && !okOwn && !okUnit && !okBuy && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces && !newer(ctx, spec, prop.Parameters) {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
@@ -193,6 +200,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	if spec.Domain != gatewayDomain || !gatewaySignedFrom(ctx) {
 		return callClass{}, prop
 	}
+	maps.DeleteFunc(params, func(name string, _ any) bool { return contract.ReservedArg(name) })
 	out := callClass{}
 	out.class, _ = c.(string)
 	out.by, _ = by.(string)
@@ -231,6 +239,20 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 		}
 	}
 	return out, prop
+}
+
+// newer says whether params hold a name of the gateway's own that nobody here took: only in the gateway's domain, on a call whose body
+// KIFF verified as the gateway's.
+func newer(ctx context.Context, spec domain.Spec, params map[string]any) bool {
+	if spec.Domain != gatewayDomain || !gatewaySignedFrom(ctx) {
+		return false
+	}
+	for name := range params {
+		if contract.ReservedArg(name) {
+			return true
+		}
+	}
+	return false
 }
 
 // textsOf is v as a list of texts, and whether it's one: a value of another shape, or with anything else in it, isn't.
