@@ -109,8 +109,13 @@ func NewKey(id string) (string, error) {
 	return id + ":" + base64.StdEncoding.EncodeToString(raw), nil
 }
 
-// Redact replaces every occurrence of each secret in s.
-func Redact(s string, secrets ...string) string {
+// Redact replaces every occurrence of each secret in s. The first is a parameter of its own, so a call that names none,
+// and so would take out nothing, doesn't build. An empty one is passed over.
+func Redact(s, first string, more ...string) string {
+	return redact(s, append([]string{first}, more...))
+}
+
+func redact(s string, secrets []string) string {
 	for _, v := range secrets {
 		if len(v) >= 4 {
 			s = strings.ReplaceAll(s, v, "[redacted]")
@@ -122,9 +127,9 @@ func Redact(s string, secrets ...string) string {
 // RedactJSON removes every occurrence of each secret from every string
 // in a JSON document, object keys included, so an escaped form cannot
 // slip past a byte-level replace. Invalid JSON is redacted as text.
-func RedactJSON(raw []byte, secrets ...string) []byte {
+func RedactJSON(raw []byte, first string, more ...string) []byte {
 	var live []string
-	for _, v := range secrets {
+	for _, v := range append([]string{first}, more...) {
 		if len(v) >= 4 {
 			live = append(live, v)
 		}
@@ -136,11 +141,11 @@ func RedactJSON(raw []byte, secrets ...string) []byte {
 	dec.UseNumber()
 	var v any
 	if err := dec.Decode(&v); err != nil {
-		return []byte(Redact(string(raw), live...))
+		return []byte(redact(string(raw), live))
 	}
 	out, err := json.Marshal(redactValue(v, live))
 	if err != nil {
-		return []byte(Redact(string(raw), live...))
+		return []byte(redact(string(raw), live))
 	}
 	return out
 }
@@ -148,7 +153,7 @@ func RedactJSON(raw []byte, secrets ...string) []byte {
 func redactValue(v any, secrets []string) any {
 	switch t := v.(type) {
 	case string:
-		return Redact(t, secrets...)
+		return redact(t, secrets)
 	case []any:
 		for i := range t {
 			t[i] = redactValue(t[i], secrets)
@@ -157,7 +162,7 @@ func redactValue(v any, secrets []string) any {
 	case map[string]any:
 		out := make(map[string]any, len(t))
 		for k, x := range t {
-			out[Redact(k, secrets...)] = redactValue(x, secrets)
+			out[redact(k, secrets)] = redactValue(x, secrets)
 		}
 		return out
 	}
