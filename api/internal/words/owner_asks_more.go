@@ -71,8 +71,16 @@ func ownerAsksOf(l OwnerAskLines, w *Words) (map[string]string, bool) {
 	return asks, true
 }
 
-// lowered is line with its first letter lower case (capitalised's inverse).
+// lowered is line with its first letter lower case (capitalised's inverse),
+// unless its first word is written in capitals, as a name is: "KIFF can't
+// tell…" stays as it is, and never reads "kIFF".
 func lowered(line string) string {
+	if line == "" {
+		return line
+	}
 	r, n := utf8.DecodeRuneInString(line)
+	if next, _ := utf8.DecodeRuneInString(line[n:]); unicode.IsUpper(r) && unicode.IsUpper(next) {
+		return line
+	}
 	return string(unicode.ToLower(r)) + line[n:]
 }
