@@ -353,7 +353,7 @@ func (d *Dispatcher) buildPayload(ev Event) webhookPayload {
 // DNS rebinding can't slip an internal address past registration.
 type HTTPSink struct {
 	client *http.Client
-	told Told // what a backend says of an ask's alert (told.go); nil, nobody asks
+	told   Told // what a backend says of an ask's alert (told.go); nil, nobody asks
 }
 
 // NewHTTPSink returns an HTTP webhook sink whose dialer refuses
