@@ -1,6 +1,7 @@
 package e2e
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -38,6 +39,17 @@ func TestAChangeHoldsTheNextCall(t *testing.T) {
 	code, shown := call(t, http.MethodPost, r.api+"/v1/me/agent-drafts/preview", r.owner, body) // the person's own session, as their app asks
 	if code != http.StatusOK || shown["from"] == nil {
 		t.Fatalf("the preview: %d %v", code, shown)
+	}
+	// Coach asks the same with its own key, before it shows the change and before it submits a new agent's rules.
+	if code, asked := call(t, http.MethodPost, r.api+"/v1/me/agent-drafts/preview", coach, body); code != http.StatusOK || asked["from"] != shown["from"] {
+		t.Fatalf("the preview, as Coach asks it: %d %v", code, asked)
+	}
+	if code, asked := call(t, http.MethodPost, r.api+"/v1/me/agent-drafts/preview", coach, map[string]any{"agent_id": "agt_new", "label": "New", "actions": actions[:1],
+		"rules": []any{map[string]any{"tool": "search_people", "each_call": "asks"}}}); code != http.StatusOK || asked["stays"] != nil {
+		t.Fatalf("a new agent's rules, as Coach asks them: %d %v", code, asked)
+	}
+	if code, kept := call(t, http.MethodGet, r.api+"/v1/me/agent-drafts", r.owner, nil); code != http.StatusOK || strings.Contains(fmt.Sprint(kept), "agt_new") {
+		t.Fatalf("a preview was kept: %d %v", code, kept)
 	}
 	change["from"] = shown["from"]
 	code, draft := call(t, http.MethodPost, r.api+"/v1/me/agent-drafts", coach, body)
