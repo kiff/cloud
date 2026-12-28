@@ -100,10 +100,16 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		{"action": "browse_pay_k3x9", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "within_limits", "currency": "EUR", "per_purchase": 3000, "per_day": 10000,
 			"deliver_to": map[string]any{"name": "Test Buyer", "line1": "1 rue de l'Exemple", "postal_code": "75001", "city": "Paris", "country": "FR"},
 			"categories": []string{"stationery_stores_office_and_school_supply_stores"}, "ways": []string{"card_on_page"}}},
-		{"action": "browse_act_k3x9", "opens": open}, {"action": "browse_open_k3x9"}},
+		{"action": "browse_act_k3x9", "opens": open}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"}}}
 	if code, out := issueCard(t, api, owner, tenantID, buys); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card that buys: %d %v", code, out)
+	}
+	// Its pages open by a Card of their own, which opens no class for them.
+	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-pages", "subject": "agt_shop", "domain": "gateway", "on_exceed": "owner",
+		"grants":     []map[string]any{{"action": "browse_open_k3x9"}},
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"}}}); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card that opens pages: %d %v", code, out)
 	}
 	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-asks", "subject": "agt_shop", "domain": "gateway", "on_exceed": "owner",
 		"grants": []map[string]any{{"action": "browse_act_q1q1", "opens": open}, {"action": "act_direct", "opens": open}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
