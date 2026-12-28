@@ -22,11 +22,11 @@ const sessionEndsPerPass = 500
 
 // SweepSessionEnds tells the ended sessions every interval. run runs each
 // pass, on one host at a time where there are several.
-func SweepSessionEnds(ctx context.Context, ends auth.SessionEnds, alerts alert.Deliverer, every time.Duration, run func(func()), logger *slog.Logger) {
+func SweepSessionEnds(ctx context.Context, ends auth.SessionEnds, alerts alert.Deliverer, every time.Duration, run func(func(context.Context)), logger *slog.Logger) {
 	t := time.NewTicker(every)
 	defer t.Stop()
 	for {
-		run(func() { TellSessionEnds(ctx, ends, alerts, time.Now().UTC(), logger) })
+		run(func(ctx context.Context) { TellSessionEnds(ctx, ends, alerts, time.Now().UTC(), logger) })
 		select {
 		case <-ctx.Done():
 			return

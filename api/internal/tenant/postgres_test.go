@@ -447,3 +447,37 @@ func TestDeprovisionErasesGatewayRows(t *testing.T) {
 		t.Fatalf("re-run left %d row(s)", n)
 	}
 }
+
+// Invariant: making an account keeps no connection while it asks its pool for another
+// Category: availability
+// Attack: as many people sign up at once as the pool has connections: each keeps the one that made their schema and asks for another to
+// mark the account active, so all of them, and every call after them, wait for good
+// Refused: an account is made whole on a pool of one connection
+func TestMakingAnAccountAsksForOneConnectionAtATime(t *testing.T) {
+	pool := requirePostgres(t)
+	truncateTenants(t, pool)
+	t.Cleanup(func() { dropTenantSchemas(t, pool) })
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	cfg, err := pgxpool.ParseConfig(testdb.URL(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.MaxConns = 1
+	one, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer one.Close()
+	store := tenant.NewPostgresStore(one)
+	made := tenant.Tenant{ID: tenant.NewID(), Slug: "one-at-a-time", DisplayName: "One at a time", Status: tenant.StatusProvisioning}
+	if err := store.Create(ctx, made); err != nil {
+		t.Fatal(err)
+	}
+	if err := tenant.NewProvisioner(one, store).Provision(ctx, made.ID); err != nil {
+		t.Fatalf("making it: %v", err)
+	}
+	if got, err := store.Get(ctx, made.ID); err != nil || got.Status != tenant.StatusActive {
+		t.Errorf("the account: %+v, %v", got.Status, err)
+	}
+}
