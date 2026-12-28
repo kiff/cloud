@@ -59,3 +59,10 @@ var siteName = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-
 func OnSites(host string, sites []string) bool {
 	return slices.ContainsFunc(sites, func(s string) bool { return host == s || strings.HasSuffix(host, "."+s) })
 }
+
+// StepMayOrder is what a step says when its press may place an order: the total the page shows, "15.00 EUR", or OrderNoTotal where it
+// shows none. The browser holds the step to the page's own words and presses only on a yes to that very call.
+const (
+	StepMayOrder = "may_place_an_order"
+	OrderNoTotal = "no total on the page"
+)
