@@ -37,6 +37,3 @@ var PlainFieldForTest = plainField
 // WithOwnerAskForTest is withOwnerAsk, for a test that hands it Cards the
 // store would have filtered out (out of force, for another action).
 var WithOwnerAskForTest = withOwnerAsk
-
-// CountOfWhatWasDoneForTest is the case of a call that did nothing under a person's count, for any store.
-var CountOfWhatWasDoneForTest = testCountOfWhatWasDone
