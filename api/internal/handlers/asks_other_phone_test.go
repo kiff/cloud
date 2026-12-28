@@ -70,6 +70,20 @@ func TestAnAskThatRanOutListsItsPersonsOtherPhones(t *testing.T) {
 		t.Fatal(err)
 	}
 	r.signIn("dev_a_colleague")
+	// Their own devices that can't answer: signed in like the others, each short of one thing.
+	for id, short := range map[string]func(*auth.ApprovalDevice){
+		"dev_an_ipad":        func(d *auth.ApprovalDevice) { d.Platform = "ipados" },
+		"dev_a_software_key": func(d *auth.ApprovalDevice) { d.HasApprovalKey = false },
+		"dev_an_old_app":     func(d *auth.ApprovalDevice) { d.SaysWhoAsks = false },
+	} {
+		d := auth.ApprovalDevice{ID: id, Tenant: askTenant, Subject: askSubject, Name: id, Platform: "ios",
+			PublicKey: askKey(t), HasApprovalKey: true, SaysWhoAsks: true, CreatedAt: r.now.Add(-60 * 24 * time.Hour)}
+		short(&d)
+		if err := r.devices.Insert(t.Context(), d); err != nil {
+			t.Fatal(err)
+		}
+		r.signIn(id)
+	}
 	st, sent := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
 	if st != http.StatusCreated {
 		t.Fatalf("the Mac asks: %d %v", st, sent)

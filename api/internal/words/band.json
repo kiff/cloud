@@ -1,0 +1,443 @@
+{
+"en": {
+"asks_none": "Nothing asks you first.",
+"only_reads": "In its apps it only reads: it sends, changes and pays nothing there.",
+"left_day": "{left} of {most} left today",
+"left_hour": "{left} of {most} left, counting the last hour",
+"left_24h": "{left} of {most} left, counting the last 24 hours",
+"left_rolling": "{left} of {most} left, counting the last 7 days",
+"left_ever": "{left} of {most} left"
+},
+"de": {
+"asks_none": "Nichts fragt dich zuerst.",
+"only_reads": "In seinen Apps liest er nur: Dort sendet, ändert und bezahlt er nichts.",
+"left_day": "{left} von {most} heute übrig",
+"left_hour": "{left} von {most} übrig, gerechnet über die letzte Stunde",
+"left_24h": "{left} von {most} übrig, gerechnet über die letzten 24 Stunden",
+"left_rolling": "{left} von {most} übrig, gerechnet über die letzten 7 Tage",
+"left_ever": "{left} von {most} übrig"
+},
+"es": {
+"asks_none": "Nada te pregunta primero.",
+"only_reads": "En sus apps solo lee: allí no envía, no cambia ni paga nada.",
+"left_day": "Quedan {left} de {most} hoy",
+"left_hour": "Quedan {left} de {most}, contando la última hora",
+"left_24h": "Quedan {left} de {most}, contando las últimas 24 horas",
+"left_rolling": "Quedan {left} de {most}, contando los últimos 7 días",
+"left_ever": "Quedan {left} de {most}"
+},
+"fr": {
+"asks_none": "Rien ne vous demande d'abord.",
+"only_reads": "Dans ses apps, il ne fait que lire : il n'y envoie rien, n'y modifie rien et n'y paie rien.",
+"left_day": "{left} sur {most} restants aujourd'hui",
+"left_hour": "{left} sur {most} restants, sur la dernière heure",
+"left_24h": "{left} sur {most} restants, sur les 24 dernières heures",
+"left_rolling": "{left} sur {most} restants, sur les 7 derniers jours",
+"left_ever": "{left} sur {most} restants"
+},
+"it": {
+"asks_none": "Niente ti chiede prima.",
+"only_reads": "Nelle sue app legge soltanto: lì non invia, non modifica e non paga nulla.",
+"left_day": "Restano {left} su {most} oggi",
+"left_hour": "Restano {left} su {most}, contando l'ultima ora",
+"left_24h": "Restano {left} su {most}, contando le ultime 24 ore",
+"left_rolling": "Restano {left} su {most}, contando gli ultimi 7 giorni",
+"left_ever": "Restano {left} su {most}"
+},
+"nl": {
+"asks_none": "Niets vraagt het je eerst.",
+"only_reads": "In zijn apps leest hij alleen: daar verstuurt, wijzigt en betaalt hij niets.",
+"left_day": "Nog {left} van {most} over vandaag",
+"left_hour": "Nog {left} van {most} over, gerekend over het laatste uur",
+"left_24h": "Nog {left} van {most} over, gerekend over de laatste 24 uur",
+"left_rolling": "Nog {left} van {most} over, gerekend over de laatste 7 dagen",
+"left_ever": "Nog {left} van {most} over"
+},
+"pl": {
+"asks_none": "Nic nie pyta Ciebie najpierw.",
+"only_reads": "W swoich aplikacjach tylko czyta: niczego tam nie wysyła, nie zmienia ani nie płaci.",
+"left_day": "Zostało {left} z {most} na dziś",
+"left_hour": "Zostało {left} z {most}, licząc ostatnią godzinę",
+"left_24h": "Zostało {left} z {most}, licząc ostatnie 24 godziny",
+"left_rolling": "Zostało {left} z {most}, licząc ostatnie 7 dni",
+"left_ever": "Zostało {left} z {most}"
+},
+"pt": {
+"asks_none": "Nada lhe pergunta primeiro.",
+"only_reads": "Nas suas apps só lê: aí não envia, não altera e não paga nada.",
+"left_day": "Restam {left} de {most} hoje",
+"left_hour": "Restam {left} de {most}, contando a última hora",
+"left_24h": "Restam {left} de {most}, contando as últimas 24 horas",
+"left_rolling": "Restam {left} de {most}, contando os últimos 7 dias",
+"left_ever": "Restam {left} de {most}"
+},
+"pt-BR": {
+"asks_none": "Nada pergunta a você primeiro.",
+"only_reads": "Nos seus apps só lê: lá não envia, não altera e não paga nada.",
+"left_day": "Restam {left} de {most} hoje",
+"left_hour": "Restam {left} de {most}, contando a última hora",
+"left_24h": "Restam {left} de {most}, contando as últimas 24 horas",
+"left_rolling": "Restam {left} de {most}, contando os últimos 7 dias",
+"left_ever": "Restam {left} de {most}"
+},
+"ar": {
+"asks_none": "لا شيء يسألك أولًا.",
+"only_reads": "في تطبيقاته يقرأ فقط: لا يرسل فيها شيئًا ولا يغيّر ولا يدفع.",
+"left_day": "تبقّى {left} من {most} اليوم",
+"left_hour": "تبقّى {left} من {most}، باحتساب الساعة الأخيرة",
+"left_24h": "تبقّى {left} من {most}، باحتساب آخر 24 ساعة",
+"left_rolling": "تبقّى {left} من {most}، باحتساب آخر 7 أيام",
+"left_ever": "تبقّى {left} من {most}"
+},
+"he": {
+"asks_none": "שום דבר לא שואל אותך קודם.",
+"only_reads": "באפליקציות שלו הוא רק קורא: הוא לא שולח, לא משנה ולא משלם בהן דבר.",
+"left_day": "נותרו {left} מתוך {most} היום",
+"left_hour": "נותרו {left} מתוך {most}, בספירת השעה האחרונה",
+"left_24h": "נותרו {left} מתוך {most}, בספירת 24 השעות האחרונות",
+"left_rolling": "נותרו {left} מתוך {most}, בספירת 7 הימים האחרונים",
+"left_ever": "נותרו {left} מתוך {most}"
+},
+"ur": {
+"asks_none": "کوئی چیز پہلے آپ سے نہیں پوچھتی۔",
+"only_reads": "اپنی ایپس میں یہ صرف پڑھتا ہے: وہاں کچھ نہیں بھیجتا، بدلتا یا ادا کرتا۔",
+"left_day": "آج {most} میں سے {left} باقی",
+"left_hour": "{most} میں سے {left} باقی، پچھلا ایک گھنٹہ گن کر",
+"left_24h": "{most} میں سے {left} باقی، پچھلے 24 گھنٹے گن کر",
+"left_rolling": "{most} میں سے {left} باقی، پچھلے 7 دن گن کر",
+"left_ever": "{most} میں سے {left} باقی"
+},
+"bg": {
+"asks_none": "Нищо не ви пита първо.",
+"only_reads": "В приложенията си само чете: там нищо не изпраща, не променя и не плаща.",
+"left_day": "Остават {left} от {most} днес",
+"left_hour": "Остават {left} от {most}, като се брои последният час",
+"left_24h": "Остават {left} от {most}, като се броят последните 24 часа",
+"left_rolling": "Остават {left} от {most}, като се броят последните 7 дни",
+"left_ever": "Остават {left} от {most}"
+},
+"ca": {
+"asks_none": "Res no et pregunta primer.",
+"only_reads": "A les seves apps només llegeix: allà no envia, no canvia ni paga res.",
+"left_day": "Queden {left} de {most} avui",
+"left_hour": "Queden {left} de {most}, comptant l'última hora",
+"left_24h": "Queden {left} de {most}, comptant les últimes 24 hores",
+"left_rolling": "Queden {left} de {most}, comptant els últims 7 dies",
+"left_ever": "Queden {left} de {most}"
+},
+"cs": {
+"asks_none": "Nic se vás nejdřív neptá.",
+"only_reads": "Ve svých aplikacích jen čte: nic v nich neposílá, nemění ani neplatí.",
+"left_day": "Zbývá {left} z {most} dnes",
+"left_hour": "Zbývá {left} z {most}, počítáno za poslední hodinu",
+"left_24h": "Zbývá {left} z {most}, počítáno za posledních 24 hodin",
+"left_rolling": "Zbývá {left} z {most}, počítáno za posledních 7 dní",
+"left_ever": "Zbývá {left} z {most}"
+},
+"el": {
+"asks_none": "Τίποτα δεν σε ρωτά πρώτα.",
+"only_reads": "Στις εφαρμογές του μόνο διαβάζει: δεν στέλνει, δεν αλλάζει και δεν πληρώνει τίποτα εκεί.",
+"left_day": "Απομένουν {left} από {most} σήμερα",
+"left_hour": "Απομένουν {left} από {most}, με βάση την τελευταία ώρα",
+"left_24h": "Απομένουν {left} από {most}, με βάση τις τελευταίες 24 ώρες",
+"left_rolling": "Απομένουν {left} από {most}, με βάση τις τελευταίες 7 ημέρες",
+"left_ever": "Απομένουν {left} από {most}"
+},
+"et": {
+"asks_none": "Miski ei küsi kõigepealt sinult.",
+"only_reads": "Oma rakendustes see ainult loeb: seal ei saada, ei muuda ega maksa see midagi.",
+"left_day": "Täna jäänud {left} / {most}",
+"left_hour": "Jäänud {left} / {most}, viimase tunni peale",
+"left_24h": "Jäänud {left} / {most}, viimase 24 tunni peale",
+"left_rolling": "Jäänud {left} / {most}, viimase 7 päeva peale",
+"left_ever": "Jäänud {left} / {most}"
+},
+"hr": {
+"asks_none": "Ništa vas najprije ne pita.",
+"only_reads": "U svojim aplikacijama samo čita: ondje ništa ne šalje, ne mijenja i ne plaća.",
+"left_day": "Preostalo {left} od {most} danas",
+"left_hour": "Preostalo {left} od {most}, računajući zadnji sat",
+"left_24h": "Preostalo {left} od {most}, računajući zadnja 24 sata",
+"left_rolling": "Preostalo {left} od {most}, računajući zadnjih 7 dana",
+"left_ever": "Preostalo {left} od {most}"
+},
+"hu": {
+"asks_none": "Semmi sem kérdez téged előbb.",
+"only_reads": "Az alkalmazásaiban csak olvas: ott semmit nem küld, nem módosít és nem fizet.",
+"left_day": "Ma még {left} / {most}",
+"left_hour": "Még {left} / {most}, az utolsó órát számolva",
+"left_24h": "Még {left} / {most}, az utolsó 24 órát számolva",
+"left_rolling": "Még {left} / {most}, az utolsó 7 napot számolva",
+"left_ever": "Még {left} / {most}"
+},
+"lt": {
+"asks_none": "Niekas pirmiausia neklausia jūsų.",
+"only_reads": "Savo programose tik skaito: ten nieko nesiunčia, nekeičia ir nemoka.",
+"left_day": "Šiandien liko {left} iš {most}",
+"left_hour": "Liko {left} iš {most}, skaičiuojant paskutinę valandą",
+"left_24h": "Liko {left} iš {most}, skaičiuojant paskutines 24 valandas",
+"left_rolling": "Liko {left} iš {most}, skaičiuojant paskutines 7 dienas",
+"left_ever": "Liko {left} iš {most}"
+},
+"lv": {
+"asks_none": "Nekas vispirms nejautā tev.",
+"only_reads": "Savās lietotnēs tas tikai lasa: tur neko nesūta, nemaina un nemaksā.",
+"left_day": "Šodien atlicis {left} no {most}",
+"left_hour": "Atlicis {left} no {most}, skaitot pēdējo stundu",
+"left_24h": "Atlicis {left} no {most}, skaitot pēdējās 24 stundas",
+"left_rolling": "Atlicis {left} no {most}, skaitot pēdējās 7 dienas",
+"left_ever": "Atlicis {left} no {most}"
+},
+"ro": {
+"asks_none": "Nimic nu vă întreabă mai întâi.",
+"only_reads": "În aplicațiile sale doar citește: acolo nu trimite, nu schimbă și nu plătește nimic.",
+"left_day": "Au mai rămas {left} din {most} azi",
+"left_hour": "Au mai rămas {left} din {most}, socotind ultima oră",
+"left_24h": "Au mai rămas {left} din {most}, socotind ultimele 24 de ore",
+"left_rolling": "Au mai rămas {left} din {most}, socotind ultimele 7 zile",
+"left_ever": "Au mai rămas {left} din {most}"
+},
+"sk": {
+"asks_none": "Nič sa vás najprv nepýta.",
+"only_reads": "Vo svojich aplikáciách len číta: nič v nich neposiela, nemení ani neplatí.",
+"left_day": "Zostáva {left} z {most} dnes",
+"left_hour": "Zostáva {left} z {most}, počítané za poslednú hodinu",
+"left_24h": "Zostáva {left} z {most}, počítané za posledných 24 hodín",
+"left_rolling": "Zostáva {left} z {most}, počítané za posledných 7 dní",
+"left_ever": "Zostáva {left} z {most}"
+},
+"sl": {
+"asks_none": "Nič vas ne vpraša najprej.",
+"only_reads": "V svojih aplikacijah samo bere: tam nič ne pošilja, ne spreminja in ne plačuje.",
+"left_day": "Danes ostaja {left} od {most}",
+"left_hour": "Ostaja {left} od {most}, šteto zadnjo uro",
+"left_24h": "Ostaja {left} od {most}, šteto zadnjih 24 ur",
+"left_rolling": "Ostaja {left} od {most}, šteto zadnjih 7 dni",
+"left_ever": "Ostaja {left} od {most}"
+},
+"az": {
+"asks_none": "Heç nə əvvəlcə sizdən soruşmur.",
+"only_reads": "Öz tətbiqlərində yalnız oxuyur: orada heç nə göndərmir, dəyişmir və ödəmir.",
+"left_day": "Bu gün {most}-dən {left} qalıb",
+"left_hour": "Son saat sayılmaqla {most}-dən {left} qalıb",
+"left_24h": "Son 24 saat sayılmaqla {most}-dən {left} qalıb",
+"left_rolling": "Son 7 gün sayılmaqla {most}-dən {left} qalıb",
+"left_ever": "{most}-dən {left} qalıb"
+},
+"bn": {
+"asks_none": "কোনো কিছু আগে আপনাকে জিজ্ঞেস করে না।",
+"only_reads": "নিজের অ্যাপগুলোতে এটি শুধু পড়ে: সেখানে কিছু পাঠায় না, বদলায় না বা পরিশোধ করে না।",
+"left_day": "আজ {most}-এর মধ্যে {left} বাকি",
+"left_hour": "শেষ এক ঘণ্টা ধরে {most}-এর মধ্যে {left} বাকি",
+"left_24h": "শেষ ২৪ ঘণ্টা ধরে {most}-এর মধ্যে {left} বাকি",
+"left_rolling": "শেষ ৭ দিন ধরে {most}-এর মধ্যে {left} বাকি",
+"left_ever": "{most}-এর মধ্যে {left} বাকি"
+},
+"hi": {
+"asks_none": "कुछ भी पहले आपसे नहीं पूछता।",
+"only_reads": "अपने ऐप्स में यह सिर्फ़ पढ़ता है: वहाँ कुछ नहीं भेजता, बदलता या भुगतान करता।",
+"left_day": "आज {most} में से {left} बाकी",
+"left_hour": "पिछला एक घंटा गिनकर {most} में से {left} बाकी",
+"left_24h": "पिछले 24 घंटे गिनकर {most} में से {left} बाकी",
+"left_rolling": "पिछले 7 दिन गिनकर {most} में से {left} बाकी",
+"left_ever": "{most} में से {left} बाकी"
+},
+"hy": {
+"asks_none": "Ոչինչ նախ ձեզ չի հարցնում։",
+"only_reads": "Իր հավելվածներում այն միայն կարդում է՝ այնտեղ ոչինչ չի ուղարկում, չի փոխում և չի վճարում։",
+"left_day": "Այսօր մնացել է {left}՝ {most}-ից",
+"left_hour": "Մնացել է {left}՝ {most}-ից, վերջին ժամը հաշված",
+"left_24h": "Մնացել է {left}՝ {most}-ից, վերջին 24 ժամը հաշված",
+"left_rolling": "Մնացել է {left}՝ {most}-ից, վերջին 7 օրը հաշված",
+"left_ever": "Մնացել է {left}՝ {most}-ից"
+},
+"id": {
+"asks_none": "Tidak ada yang bertanya kepada Anda lebih dulu.",
+"only_reads": "Di aplikasinya ia hanya membaca: di sana tidak mengirim, mengubah, atau membayar apa pun.",
+"left_day": "Sisa {left} dari {most} hari ini",
+"left_hour": "Sisa {left} dari {most}, dihitung satu jam terakhir",
+"left_24h": "Sisa {left} dari {most}, dihitung 24 jam terakhir",
+"left_rolling": "Sisa {left} dari {most}, dihitung 7 hari terakhir",
+"left_ever": "Sisa {left} dari {most}"
+},
+"ja": {
+"asks_none": "まずあなたに確認することはありません。",
+"only_reads": "自分のアプリでは読み取るだけです。そこで送信、変更、支払いは一切しません。",
+"left_day": "今日の残り {left}／{most}",
+"left_hour": "直近1時間での残り {left}／{most}",
+"left_24h": "直近24時間での残り {left}／{most}",
+"left_rolling": "直近7日間での残り {left}／{most}",
+"left_ever": "残り {left}／{most}"
+},
+"ka": {
+"asks_none": "ჯერ არაფერი გეკითხებათ.",
+"only_reads": "თავის აპებში მხოლოდ კითხულობს: იქ არაფერს აგზავნის, ცვლის ან იხდის.",
+"left_day": "დღეს დარჩა {left} {most}-დან",
+"left_hour": "დარჩა {left} {most}-დან, ბოლო საათის მიხედვით",
+"left_24h": "დარჩა {left} {most}-დან, ბოლო 24 საათის მიხედვით",
+"left_rolling": "დარჩა {left} {most}-დან, ბოლო 7 დღის მიხედვით",
+"left_ever": "დარჩა {left} {most}-დან"
+},
+"km": {
+"asks_none": "គ្មានអ្វីសួរអ្នកជាមុនទេ។",
+"only_reads": "នៅក្នុងកម្មវិធីរបស់វា វាគ្រាន់តែអាន៖ មិនផ្ញើ មិនផ្លាស់ប្ដូរ និងមិនបង់អ្វីទាំងអស់នៅទីនោះ។",
+"left_day": "ថ្ងៃនេះនៅសល់ {left} ក្នុងចំណោម {most}",
+"left_hour": "នៅសល់ {left} ក្នុងចំណោម {most} គិតរយៈពេល 1 ម៉ោងចុងក្រោយ",
+"left_24h": "នៅសល់ {left} ក្នុងចំណោម {most} គិតរយៈពេល 24 ម៉ោងចុងក្រោយ",
+"left_rolling": "នៅសល់ {left} ក្នុងចំណោម {most} គិតរយៈពេល 7 ថ្ងៃចុងក្រោយ",
+"left_ever": "នៅសល់ {left} ក្នុងចំណោម {most}"
+},
+"ko": {
+"asks_none": "먼저 나에게 묻는 일은 없습니다.",
+"only_reads": "자기 앱에서는 읽기만 합니다. 그곳에서 보내거나 바꾸거나 결제하는 일은 없습니다.",
+"left_day": "오늘 {most} 중 {left} 남음",
+"left_hour": "최근 1시간 기준 {most} 중 {left} 남음",
+"left_24h": "최근 24시간 기준 {most} 중 {left} 남음",
+"left_rolling": "최근 7일 기준 {most} 중 {left} 남음",
+"left_ever": "{most} 중 {left} 남음"
+},
+"lo": {
+"asks_none": "ບໍ່ມີຫຍັງຖາມທ່ານກ່ອນ.",
+"only_reads": "ໃນແອັບຂອງມັນ ມັນພຽງແຕ່ອ່ານ: ບໍ່ສົ່ງ, ບໍ່ປ່ຽນ ແລະ ບໍ່ຈ່າຍຫຍັງເລີຍຢູ່ບ່ອນນັ້ນ.",
+"left_day": "ມື້ນີ້ເຫຼືອ {left} ຈາກ {most}",
+"left_hour": "ເຫຼືອ {left} ຈາກ {most}, ນັບ 1 ຊົ່ວໂມງຫຼ້າສຸດ",
+"left_24h": "ເຫຼືອ {left} ຈາກ {most}, ນັບ 24 ຊົ່ວໂມງຫຼ້າສຸດ",
+"left_rolling": "ເຫຼືອ {left} ຈາກ {most}, ນັບ 7 ມື້ຫຼ້າສຸດ",
+"left_ever": "ເຫຼືອ {left} ຈາກ {most}"
+},
+"mk": {
+"asks_none": "Ништо не те прашува прво.",
+"only_reads": "Во своите апликации само чита: таму ништо не испраќа, не менува и не плаќа.",
+"left_day": "Преостануваат {left} од {most} денес",
+"left_hour": "Преостануваат {left} од {most}, сметано за последниот час",
+"left_24h": "Преостануваат {left} од {most}, сметано за последните 24 часа",
+"left_rolling": "Преостануваат {left} од {most}, сметано за последните 7 дена",
+"left_ever": "Преостануваат {left} од {most}"
+},
+"mn": {
+"asks_none": "Юу ч эхлээд танаас асуухгүй.",
+"only_reads": "Өөрийн апп-уудад зөвхөн уншина: тэнд юу ч илгээхгүй, өөрчлөхгүй, төлөхгүй.",
+"left_day": "Өнөөдөр {most}-аас {left} үлдсэн",
+"left_hour": "Сүүлийн 1 цагаар {most}-аас {left} үлдсэн",
+"left_24h": "Сүүлийн 24 цагаар {most}-аас {left} үлдсэн",
+"left_rolling": "Сүүлийн 7 хоногоор {most}-аас {left} үлдсэн",
+"left_ever": "{most}-аас {left} үлдсэн"
+},
+"ne": {
+"asks_none": "कुनै कुराले पहिले तपाईंलाई सोध्दैन।",
+"only_reads": "आफ्ना एपहरूमा यसले पढ्छ मात्र: त्यहाँ केही पठाउँदैन, बदल्दैन वा भुक्तानी गर्दैन।",
+"left_day": "आज {most} मध्ये {left} बाँकी",
+"left_hour": "पछिल्लो एक घण्टा गनेर {most} मध्ये {left} बाँकी",
+"left_24h": "पछिल्ला २४ घण्टा गनेर {most} मध्ये {left} बाँकी",
+"left_rolling": "पछिल्ला ७ दिन गनेर {most} मध्ये {left} बाँकी",
+"left_ever": "{most} मध्ये {left} बाँकी"
+},
+"sq": {
+"asks_none": "Asgjë nuk ju pyet më parë.",
+"only_reads": "Në aplikacionet e veta vetëm lexon: atje nuk dërgon, nuk ndryshon dhe nuk paguan asgjë.",
+"left_day": "Kanë mbetur {left} nga {most} sot",
+"left_hour": "Kanë mbetur {left} nga {most}, duke numëruar orën e fundit",
+"left_24h": "Kanë mbetur {left} nga {most}, duke numëruar 24 orët e fundit",
+"left_rolling": "Kanë mbetur {left} nga {most}, duke numëruar 7 ditët e fundit",
+"left_ever": "Kanë mbetur {left} nga {most}"
+},
+"sr": {
+"asks_none": "Ništa vas prvo ne pita.",
+"only_reads": "U svojim aplikacijama samo čita: tamo ništa ne šalje, ne menja i ne plaća.",
+"left_day": "Preostalo {left} od {most} danas",
+"left_hour": "Preostalo {left} od {most}, računajući poslednji sat",
+"left_24h": "Preostalo {left} od {most}, računajući poslednja 24 sata",
+"left_rolling": "Preostalo {left} od {most}, računajući poslednjih 7 dana",
+"left_ever": "Preostalo {left} od {most}"
+},
+"th": {
+"asks_none": "ไม่มีอะไรถามคุณก่อน",
+"only_reads": "ในแอปของตัวเองจะอ่านอย่างเดียว: ไม่ส่ง ไม่เปลี่ยน และไม่จ่ายอะไรในนั้นเลย",
+"left_day": "วันนี้เหลือ {left} จาก {most}",
+"left_hour": "เหลือ {left} จาก {most} นับ 1 ชั่วโมงล่าสุด",
+"left_24h": "เหลือ {left} จาก {most} นับ 24 ชั่วโมงล่าสุด",
+"left_rolling": "เหลือ {left} จาก {most} นับ 7 วันล่าสุด",
+"left_ever": "เหลือ {left} จาก {most}"
+},
+"tk": {
+"asks_none": "Hiç zat ilki sizden soramaýar.",
+"only_reads": "Öz programmalarynda diňe okaýar: ol ýerde hiç zat ibermeýär, üýtgetmeýär we tölemeýär.",
+"left_day": "Şu gün {most}-dan {left} galdy",
+"left_hour": "Soňky sagat boýunça {most}-dan {left} galdy",
+"left_24h": "Soňky 24 sagat boýunça {most}-dan {left} galdy",
+"left_rolling": "Soňky 7 gün boýunça {most}-dan {left} galdy",
+"left_ever": "{most}-dan {left} galdy"
+},
+"tr": {
+"asks_none": "Hiçbir şey önce size sormaz.",
+"only_reads": "Uygulamalarında yalnızca okur: orada hiçbir şey göndermez, değiştirmez ve ödemez.",
+"left_day": "Bugün {most} içinden {left} kaldı",
+"left_hour": "Son bir saat sayılarak {most} içinden {left} kaldı",
+"left_24h": "Son 24 saat sayılarak {most} içinden {left} kaldı",
+"left_rolling": "Son 7 gün sayılarak {most} içinden {left} kaldı",
+"left_ever": "{most} içinden {left} kaldı"
+},
+"vi": {
+"asks_none": "Không có gì hỏi bạn trước.",
+"only_reads": "Trong các ứng dụng của nó, nó chỉ đọc: không gửi, không thay đổi và không trả tiền gì ở đó.",
+"left_day": "Còn {left} trên {most} hôm nay",
+"left_hour": "Còn {left} trên {most}, tính trong 1 giờ gần nhất",
+"left_24h": "Còn {left} trên {most}, tính trong 24 giờ gần nhất",
+"left_rolling": "Còn {left} trên {most}, tính trong 7 ngày gần nhất",
+"left_ever": "Còn {left} trên {most}"
+},
+"zh": {
+"asks_none": "沒有任何事項會先詢問您。",
+"only_reads": "在它的應用程式中只會讀取：不會在其中傳送、變更或付款。",
+"left_day": "今天剩餘 {left}／{most}",
+"left_hour": "以最近 1 小時計，剩餘 {left}／{most}",
+"left_24h": "以最近 24 小時計，剩餘 {left}／{most}",
+"left_rolling": "以最近 7 天計，剩餘 {left}／{most}",
+"left_ever": "剩餘 {left}／{most}"
+},
+"dv": {
+"asks_none": "ފުރަތަމަ ތިޔަބައިމީހާގެ ހުއްދަ ނުހޯދޭ.",
+"only_reads": "އޭގެ އެޕްތަކުގައި މިއީ ހަމައެކަނި ކިޔާ އެއްޗެކެވެ: އެތަނުގައި އެއްވެސް އެއްޗެއް ނުފޮނުވޭ، ނުބަދަލުކުރޭ، ފައިސާއެއް ނުދައްކާ.",
+"left_day": "މިއަދު {most} އިން {left} ބާކީ",
+"left_hour": "ފަހު 1 ގަޑިއިރު ގުނާއިރު {most} އިން {left} ބާކީ",
+"left_24h": "ފަހު 24 ގަޑިއިރު ގުނާއިރު {most} އިން {left} ބާކީ",
+"left_rolling": "ފަހު 7 ދުވަސް ގުނާއިރު {most} އިން {left} ބާކީ",
+"left_ever": "{most} އިން {left} ބާކީ"
+},
+"si": {
+"asks_none": "කිසිවක් මුලින්ම ඔබෙන් නොඅසයි.",
+"only_reads": "එහි යෙදුම්වල එය කියවයි පමණි: එහි කිසිවක් නොයවයි, වෙනස් නොකරයි, නොගෙවයි.",
+"left_day": "අද {most} න් {left} ඉතිරියි",
+"left_hour": "පසුගිය පැය 1 ගණන් කර {most} න් {left} ඉතිරියි",
+"left_24h": "පසුගිය පැය 24 ගණන් කර {most} න් {left} ඉතිරියි",
+"left_rolling": "පසුගිය දින 7 ගණන් කර {most} න් {left} ඉතිරියි",
+"left_ever": "{most} න් {left} ඉතිරියි"
+},
+"dz": {
+"asks_none": "ཧེ་མ་ ཁྱེད་ལུ་ ག་ནི་ཡང་ མི་དྲི།",
+"only_reads": "ཁོ་རའི་ཨེབ་ཚུ་ནང་ ལྷག་ནི་རྐྱངམ་ཅིག་ཨིན། དེ་ནང་ ག་ནི་ཡང་ མི་གཏང་། མི་བསྒྱུར། དངུལ་ཡང་ མི་སྤྲོད།",
+"left_day": "ད་རིས་ {most} ལས་ {left} ལྷག་ཡོད།",
+"left_hour": "ཆུ་ཚོད་ ༡ མཇུག་མ་ བརྩིས་ཏེ་ {most} ལས་ {left} ལྷག་ཡོད།",
+"left_24h": "ཆུ་ཚོད་ ༢༤ མཇུག་མ་ བརྩིས་ཏེ་ {most} ལས་ {left} ལྷག་ཡོད།",
+"left_rolling": "ཉིན་གྲངས་ ༧ མཇུག་མ་ བརྩིས་ཏེ་ {most} ལས་ {left} ལྷག་ཡོད།",
+"left_ever": "{most} ལས་ {left} ལྷག་ཡོད།"
+},
+"ta": {
+"asks_none": "எதுவும் முதலில் உங்களிடம் கேட்காது.",
+"only_reads": "தன் ஆப்களில் இது படிக்க மட்டுமே செய்யும்: அங்கே எதையும் அனுப்பாது, மாற்றாது, செலுத்தாது.",
+"left_day": "இன்று {most}-இல் {left} மீதம்",
+"left_hour": "கடைசி 1 மணிநேரத்தைக் கணக்கிட்டு {most}-இல் {left} மீதம்",
+"left_24h": "கடைசி 24 மணிநேரத்தைக் கணக்கிட்டு {most}-இல் {left} மீதம்",
+"left_rolling": "கடைசி 7 நாட்களைக் கணக்கிட்டு {most}-இல் {left} மீதம்",
+"left_ever": "{most}-இல் {left} மீதம்"
+},
+"tg": {
+"asks_none": "Ҳеҷ чиз аввал аз шумо намепурсад.",
+"only_reads": "Дар барномаҳои худ танҳо мехонад: дар он ҷо ҳеҷ чизро намефиристад, тағйир намедиҳад ва пардохт намекунад.",
+"left_day": "Имрӯз аз {most} {left} мондааст",
+"left_hour": "Бо ҳисоби 1 соати охир аз {most} {left} мондааст",
+"left_24h": "Бо ҳисоби 24 соати охир аз {most} {left} мондааст",
+"left_rolling": "Бо ҳисоби 7 рӯзи охир аз {most} {left} мондааст",
+"left_ever": "Аз {most} {left} мондааст"
+}
+}
