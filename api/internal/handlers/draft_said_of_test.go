@@ -42,7 +42,11 @@ func TestTheOwnersWholeWordIsPickedInTheOneYes(t *testing.T) {
 	grant := func(v map[string]any) map[string]any {
 		return jsonObjects(v["cards"].([]any)[0].(map[string]any)["grants"])[0]
 	}
-	if _, v := view(""); grant(v)["may_say_alone"] != true || grant(v)["said_of"] != nil {
+	asked := func(v map[string]any) string {
+		q, _ := grant(v)["may_say_alone"].(map[string]any)
+		return fmt.Sprint(q["ask"], "|", q["nobody"], "|", q["yes"], "|", q["unknown"])
+	}
+	if _, v := view(""); !strings.HasPrefix(asked(v), "Can anyone but you see what “") || !strings.HasSuffix(asked(v), "|Nobody else|Yes|I don't know") || grant(v)["said_of"] != nil {
 		t.Fatalf("the tool isn't offered as theirs to say: %v", grant(v))
 	}
 	// A kind of write alone is below what KIFF lets them sign of a verb it doesn't know.
@@ -52,6 +56,9 @@ func TestTheOwnersWholeWordIsPickedInTheOneYes(t *testing.T) {
 	_, v := view("?kind=refund:write&alone=refund")
 	shown := v["cards"].([]any)[0].(map[string]any)
 	said, _ := shown["kinds_said"].(string)
+	if l := fmt.Sprint(shown["lines"]); !strings.Contains(l, "only changes something, and that nobody else sees what it does. It runs on its own, for this job.") || strings.Contains(l, "can be undone") {
+		t.Errorf("the Card doesn't say what's kept of their word: %s", l)
+	}
 	stop := false
 	for _, a := range jsonObjects(shown["aggregates"]) {
 		stop = stop || a["origin"] == "guard"
@@ -133,6 +140,9 @@ func TestTheOwnersWholeWordIsPickedInTheOneYes(t *testing.T) {
 		seen = true
 		if g := jsonObjects(c["grants"]); len(g) != 1 || g[0]["said_stands"] != false || g[0]["gate"] == "none" || g[0]["gate"] == nil {
 			t.Errorf("the Card once its tool changed: %v", c["grants"])
+		}
+		if l := fmt.Sprint(c["lines"]); !strings.Contains(l, "has changed since you said what it does, so it asks you each time.") || strings.Contains(l, "on its own") {
+			t.Errorf("its lines once its tool changed: %s", l)
 		}
 	}
 	if !seen {

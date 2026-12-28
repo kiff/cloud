@@ -53,6 +53,9 @@ type Grant struct {
 	// one the owner lowered: youSaid writes it on its own line.
 	Kind  string
 	Class string
+	// SaidAlone: beside the kind write, the owner said that nobody else sees what the tool does (mandate.Grant.SaidOf), and
+	// SaidStands that the tool is still the one they said it of. SaidStands isn't one of the Card's terms: KIFF sets it as it draws.
+	SaidAlone, SaidStands bool
 	// Amount is the argument the tool carries its money amount under
 	// (gateway.tools.amount_arg), or "": a cap bounds the money only on it.
 	Amount string
@@ -710,6 +713,9 @@ func moneyMost(c Card, a Aggregate) (most int64, unit string, scale int, ok bool
 // words for is an error, never a Card that lowers a kind in silence: KIFF
 // refuses such a Card (Worded).
 func youSaid(g Grant, name string, c Card, w *words.Words) (string, error) {
+	if g.SaidAlone && !g.SaidStands {
+		return w.ChangedSinceSaid(name), nil
+	}
 	if !Lowered(g.Kind, g.Class) {
 		return "", nil
 	}
@@ -720,6 +726,9 @@ func youSaid(g Grant, name string, c Card, w *words.Words) (string, error) {
 	protection := w.KindAsksEachTime
 	if runsOnItsOwn(g, c) {
 		protection = w.KindRunsOnItsOwn
+	}
+	if g.SaidAlone {
+		return w.SaidNobodySees(name) + " " + protection, nil
 	}
 	return said(name) + " " + protection, nil
 }

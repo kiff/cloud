@@ -53,6 +53,7 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.
 		gr.Kind, gr.Class = jsonStr(g["kind"]), jsonStr(g["tool_class"])
+		gr.SaidAlone, gr.SaidStands = jsonStr(g["said_of"]) != "", g["said_stands"] == true
 		if gr.Purchase = shownPurchase(g["purchase"]); gr.Purchase != nil {
 			gr.Purchase.Zone = c.Zone
 		}
@@ -320,6 +321,7 @@ func withLines(cards []map[string]any, unproved cardTools, rules bool, w *words.
 			c["lines"] = lines
 		}
 		withGateWhen(c, w)
+		withWhoSees(c, w)
 		closeStop(c)
 		if cur, ok := c["current"].(map[string]any); ok {
 			withLinesRead(cur, unproved, together, all, w)
@@ -432,7 +434,19 @@ func withLinesRead(shown map[string]any, unproved cardTools, together bool, besi
 		shown["lines"] = lines
 	}
 	withGateWhen(shown, w)
+	withWhoSees(shown, w)
 	closeStop(shown)
+}
+
+// withWhoSees puts the question itself, in its reader's language, on each grant whose owner may give their whole word on the tool
+// (may_say_alone), so every app asks it in the same words.
+func withWhoSees(shown map[string]any, w *words.Words) {
+	for _, g := range jsonObjects(shown["grants"]) {
+		if g["may_say_alone"] != nil {
+			action := jsonStr(g["action"])
+			g["may_say_alone"] = w.WhoSees(cardwords.Name(action, jsonStr(g["title"])))
+		}
+	}
 }
 
 // closeStop serves a shown stop on money (mandate.StopsOnly) as closed on each
