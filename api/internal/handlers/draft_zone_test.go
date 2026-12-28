@@ -33,11 +33,7 @@ func TestACardsDayIsWhereItsPersonIs(t *testing.T) {
 	coach.Roles = append(coach.Roles, auth.RoleSetupReader)
 	send := func(id auth.Identity, path string, body any) (int, map[string]any, string) {
 		t.Helper()
-		post := doApproved
-		if id.Subject == coach.Subject {
-			post = do // the assistant signs nothing, so KIFF's own stop is put beside what it sends
-		}
-		rr := post(t, r.mux, id, http.MethodPost, path, body)
+		rr := doApproved(t, r.mux, id, http.MethodPost, path, body)
 		var out map[string]any
 		_ = json.Unmarshal(rr.Body.Bytes(), &out)
 		return rr.Code, out, rr.Body.String()

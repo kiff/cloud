@@ -369,11 +369,7 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 			g := &card.Grants[slices.IndexFunc(card.Grants, func(g contract.CardGrant) bool { return g.Action == p.action })]
 			g.PerActionMax = append(g.PerActionMax, contract.CardPerAction{Quantity: p.l.Of, Max: p.l.Most})
 		} else {
-			t := contract.CardAggregate{Quantity: p.l.Of, Limit: p.l.Most, Window: p.l.Window, Per: p.l.Per}
-			if p.l.Of == Count {
-				t.Measure = string(mandate.MeasureEffects) // "three a day" is three done: one proved to have done nothing isn't of them
-			}
-			card.Aggregates = append(card.Aggregates, t)
+			card.Aggregates = append(card.Aggregates, contract.CardAggregate{Quantity: p.l.Of, Limit: p.l.Most, Window: p.l.Window, Per: p.l.Per})
 		}
 	}
 	if len(problems) > 0 {
@@ -432,8 +428,9 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 	}
 	slices.Sort(tools)
 	for _, a := range m.Aggregates {
-		// A count is of what was done, and of every try on a Card from before; a sum is of what moved.
-		if len(a.Quantity.Actions) > 0 || a.Quantity.Kind == mandate.KindSum && a.EffectiveMeasure() != mandate.MeasureEffects {
+		usual := a
+		usual.Measure = ""
+		if len(a.Quantity.Actions) > 0 || a.EffectiveMeasure() != usual.EffectiveMeasure() {
 			return nil, false
 		}
 		switch {

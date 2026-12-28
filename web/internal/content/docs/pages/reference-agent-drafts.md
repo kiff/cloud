@@ -162,10 +162,9 @@ purchase asks) or `not_paid_alone` (KIFF pays no purchase on this account that
 its owner didn't approve). `needs` is what would let it run by
 itself, inside it: a `total` of its amount over a time, a `count` of its
 calls over a time, or `count_alone`: such a count and no other figure, so
-don't ask again for one that was given; for a purchase, `each` is a lower
-figure for one purchase, where the one given is more than the total or more
-than what's never to be paid. Empty, no figure does: ask the person for none.
-For `not_known`, their saying what the tool does may.
+don't ask again for one that was given; for a purchase, `each` is another figure for
+what one may cost, where the one given is over its total. Empty, no figure does: ask the person
+for none. For `not_known`, their saying what the tool does may.
 
 **A figure that no Card holds** is in `on_no_card`, on the same answer: the
 `tool`, `on` and `action`, and its `limits`, each as the rule said it. Past each it
