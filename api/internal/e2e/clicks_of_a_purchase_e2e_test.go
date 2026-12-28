@@ -176,6 +176,17 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		t.Fatalf("put its profile in force: %v %v", tag, err)
 	}
 	try("two in the cart", "browse_act_k3x9", "op-cart", true, typed("f2", "2", "How many", false), cart)
+	// A shop whose cart sends its form in parts is a shop like any other; its mark still says names and never a value.
+	parts := func(method string, fields map[string]any) map[string]any {
+		return map[string]any{"click": "c4", "label": "Add to cart", "submits": true, "form": map[string]any{"method": method, "action": "https://shop.example/cart/add",
+			"enctype": "multipart/form-data", "fields": fields}}
+	}
+	inParts := parts("post", map[string]any{"id": 1, "quantity": 1})
+	try("in the cart, sent in parts", "browse_act_k3x9", "op-parts", true, inParts)
+	try("in parts, with a value for a count", "browse_act_k3x9", "op-parts-value", false, parts("post", map[string]any{"id": "0612345678"}))
+	try("a form that gets, in parts", "browse_act_k3x9", "op-parts-get", false, parts("get", map[string]any{"id": 1}))
+	try("in parts, on another connection's pages", "browse_act_q1q1", "op-parts-other", false, inParts)
+	try("in parts, on a server that isn't a relay", "act_direct", "op-parts-direct", false, inParts)
 	try("the address on the Card", "browse_act_k3x9", "op-address", true, typed("f5", "1 rue de l'Exemple", "Street", true), typed("f6", "75001", "Postal code", true))
 	try("a newsletter", "browse_act_k3x9", "op-news", false, typed("f7", "a@b.example", "Your email", false), cart)
 	try("a message to the shop", "browse_act_k3x9", "op-message", false, typed("f8", "Where is my order?", "Message", false), cart)

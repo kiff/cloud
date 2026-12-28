@@ -291,6 +291,10 @@ func TestAGetFormMarkMayNameItsFieldsAndNothingElse(t *testing.T) {
 func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 	act := PlanqueTool(t, browseAct, true)
 	post := func(action string) map[string]any { return map[string]any{"method": "post", "action": action} }
+	one := map[string]any{"id": json.Number("1")}
+	named := func(method, enctype string, fields map[string]any) map[string]any {
+		return map[string]any{"method": method, "action": "https://shop.example/cart/add", "enctype": enctype, "fields": fields}
+	}
 	add := map[string]any{"click": "c4", "label": "Add to cart", "submits": true, "form": post("https://shop.example/cart/add")}
 	with := func(st map[string]any, k string, v any) map[string]any {
 		out := map[string]any{k: v}
@@ -310,6 +314,12 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 		typed []string
 	}{
 		"in the cart":                        {steps(add), true, nil},
+		"in the cart, its names said":        {steps(with(add, "form", named("post", formURLEncoded, one))), true, nil},
+		"in the cart, sent in parts":         {steps(with(add, "form", named("post", formInParts, one))), true, nil},
+		"parts with a value for a count":     {steps(with(add, "form", named("post", formInParts, map[string]any{"id": "0612345678"}))), false, nil},
+		"parts with no name":                 {steps(with(add, "form", named("post", formInParts, map[string]any{}))), false, nil},
+		"a form that gets, in parts":         {steps(with(add, "form", named("get", formInParts, one))), false, nil},
+		"an enctype KIFF doesn't know":       {steps(with(add, "form", named("post", "text/plain", one))), false, nil},
 		"two of the blue one, in the cart":   {steps(map[string]any{"select": "f1", "option": "Blue", "label": "Colour", "submits": false}, map[string]any{"fill": "f2", "value": "2", "label": "How many", "submits": false}, add), true, nil},
 		"the next page":                      {steps(map[string]any{"click": "l1", "label": "Next", "to": "shop.example", "submits": false}), true, nil},
 		"the address":                        {steps(map[string]any{"fill": "f5", "value": "1 rue de l'Exemple", "label": "Street", "submits": true}, map[string]any{"fill": "f6", "value": "75001", "label": "Postal code", "submits": true}), true, []string{"1 rue de l'Exemple", "75001"}},
