@@ -18,11 +18,15 @@ import (
 // sends its signed alert, connection_signed_out, to the account's targets
 // that list it: tafs cloud then tells the people who see the taf.
 //
+// A site that ended the sign-in a person saved in planque's hosted browser is
+// told the same way, by the site's name: planque holds the taf's timed run for
+// it only once this answers 202, so nobody's run waits without a word to them.
+//
 //	POST /v1/me/connections/signed-out  {grant, agent, vendor, reason, signed_out_at}
 
 // connectionSignOutReasons are planque's reasons, kept for the receiver's
 // records; people read only the vendor and the taf.
-var connectionSignOutReasons = []string{"refresh_refused", "no_refresh_token"}
+var connectionSignOutReasons = []string{"refresh_refused", "no_refresh_token", "site_signed_out"}
 
 // connectionSignOutEvery is how often one grant may alert: a vendor that
 // flaps between refusing and accepting tells the owner once an hour at most.
@@ -89,7 +93,7 @@ func (h *ConnectionsHandler) signedOut(w http.ResponseWriter, r *http.Request) {
 	case !okVendor || vendor == "":
 		refuse("vendor is the vendor's name for people, at most 64 characters")
 	case !containsString(connectionSignOutReasons, body.Reason):
-		refuse("reason is refresh_refused or no_refresh_token")
+		refuse("reason is " + strings.Join(connectionSignOutReasons, ", "))
 	case errAt != nil || at.After(now.Add(5*time.Minute)) || at.Before(now.Add(-7*24*time.Hour)):
 		refuse("signed_out_at is RFC 3339, within the last 7 days")
 	default:

@@ -77,6 +77,13 @@ func TestConnectionSignedOutAlertsOnceFromTheConnectorKey(t *testing.T) {
 	if rec := post(connector, good); rec.Code != http.StatusAccepted || len(seen.events) != 1 {
 		t.Errorf("within the hour: %d, %d events", rec.Code, len(seen.events))
 	}
+	// A site that ended a saved sign-in is told by its name, for its own grant.
+	site := map[string]string{"grant": "g_3", "agent": "refunds-k3f9", "vendor": "supplier-portal.example", "reason": "site_signed_out", "signed_out_at": "2026-10-30T22:35:00Z"}
+	if rec := post(connector, site); rec.Code != http.StatusAccepted || len(seen.events) != 2 ||
+		seen.events[1].Connection.Vendor != "supplier-portal.example" || seen.events[1].Connection.Reason != "site_signed_out" {
+		t.Fatalf("a site signed out: %d %s, %+v", rec.Code, rec.Body.String(), seen.events)
+	}
+	seen.events = seen.events[:1]
 	// Another grant is its own.
 	other := map[string]string{"grant": "g_2", "agent": "refunds-k3f9", "vendor": "Stripe", "reason": "no_refresh_token", "signed_out_at": "2026-10-30T22:40:00Z"}
 	if rec := post(connector, other); rec.Code != http.StatusAccepted || len(seen.events) != 2 {
