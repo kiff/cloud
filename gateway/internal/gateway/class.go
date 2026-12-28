@@ -116,6 +116,10 @@ const ClassByUnknown = "unknown"
 // (apps/api classInto): its owner consented once, at setup.
 const ClassByUnproved = "unproved"
 
+// ClassByName is why a call is irreversible when a word in its tool's name alone held a look that its vendor marks as one
+// (looksByItsMark). It's said only beside the digest a Card may name it by (SaidOfParam), and lowers nothing by itself.
+const ClassByName = "name"
+
 // ClassByParam is the parameter KIFF is told that in (apps/api
 // GatewayClassByParam), beside ClassParam. Absent for every other call.
 const ClassByParam = contract.ParamClassBy

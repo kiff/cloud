@@ -159,7 +159,7 @@ func kindBelowFloor(m mandate.Mandate, classes map[string]tooloutcome.ToolClass)
 		// A tool no rule knows whose floor is a read (its vendor marks it
 		// read-only): the person says it only reads, or leaves it as it is.
 		// Never a write, which KIFF has no words for there.
-		if tc.Unknown && tc.KindFloor() == mandate.ClassRead && g.Kind == mandate.ClassWrite {
+		if (tc.Unknown || !tc.LooksByMark()) && tc.KindFloor() == mandate.ClassRead && g.Kind == mandate.ClassWrite {
 			return g.Action + "'s kind is write, but KIFF doesn't know what it does: say it only reads (read), or leave its kind as it is"
 		}
 		if g.Kind == mandate.ClassRead && g.KindFrom != "person" {

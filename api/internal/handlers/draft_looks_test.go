@@ -18,12 +18,13 @@ import (
 func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 	of := "sha256:" + strings.Repeat("c3", 32)
 	look := tooloutcome.ToolClass{Class: "irreversible", Floor: "read", SaidOf: of, HandsOutRead: true, App: "acmenotes"}
-	tools := classedTools{"refund": look}
-	r := newDraftRig(t, WithMandatesToolTitles(tools))
+	tools := classedTools{"list_notebooks": look}
+	r := newDraftRigOn(t, stubDomainSource{yaml: strings.ReplaceAll(strings.Replace(strings.Replace(refundCentsYAML, "required_parameters: [amount_cents]", "required_parameters: []", 1),
+		"      - name: amount_cents\n        type: int\n        min: 0\n        unit: EUR\n        scale: 2\n", "      - name: top\n        type: int\n", 1), "refund", "list_notebooks")}, WithMandatesToolTitles(tools))
 	drafted := func(id string, as func(g map[string]any)) map[string]any {
 		c := card(id, "rae")
 		c["aggregates"] = []map[string]any{}
-		g := map[string]any{"action": "refund"}
+		g := map[string]any{"action": "list_notebooks"}
 		as(g)
 		c["grants"] = []map[string]any{g}
 		return c
@@ -56,11 +57,11 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 	}
 	changed := look
 	changed.SaidOf = "sha256:" + strings.Repeat("d4", 32)
-	tools["refund"] = changed
+	tools["list_notebooks"] = changed
 	if code := confirm(); code < 400 {
 		t.Fatalf("read of one tool and signed of another: %d", code)
 	}
-	tools["refund"] = look
+	tools["list_notebooks"] = look
 	if code := confirm(); code != http.StatusOK {
 		t.Fatalf("the yes: %d", code)
 	}
@@ -69,7 +70,7 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 		t.Errorf("the issued Card: %+v, stops every try %v", g, m.StopsEveryTry())
 	}
 	// Once the tool isn't that one, the Card says that it asks; and the next change is read of the tool as it is.
-	tools["refund"] = changed
+	tools["list_notebooks"] = changed
 	rr = do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil)
 	var all map[string]any
 	_ = json.Unmarshal(rr.Body.Bytes(), &all)
@@ -107,7 +108,7 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 		}
 	}
 	// A tool that isn't one is never drafted as one, and Coach's own tools, given to ask, go on asking.
-	tools["refund"] = tooloutcome.ToolClass{Class: "irreversible", Unproved: true, Floor: "write", SaidOf: of, HandsOutRead: true}
+	tools["list_notebooks"] = tooloutcome.ToolClass{Class: "irreversible", Unproved: true, Floor: "write", SaidOf: of, HandsOutRead: true}
 	if code, d := submit(drafted("rae-look", func(g map[string]any) { g["kind"], g["kind_from"], g["said_of"] = "read", "app", of })); code != http.StatusCreated ||
 		jsonObjects(d["cards"])[0] != nil && jsonStr(jsonObjects(jsonObjects(d["cards"])[0]["grants"])[0]["said_of"]) != "" {
 		t.Errorf("a tool whose app marks nothing is drafted as a look: %d %v", code, d)

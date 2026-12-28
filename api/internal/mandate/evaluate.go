@@ -686,6 +686,9 @@ const ClassByUnknown = "unknown"
 // once, at setup (handlers classInto).
 const ClassByUnproved = "unproved"
 
+// ClassByName is the gateway's word for a look by its app's own mark that a word in its name alone held (gateway.ClassByName).
+const ClassByName = "name"
+
 // CountedOpening reports whether every Card of ms that covers req and is in
 // force opened req's class for it (Opened) and holds a count total of the owner's above 0 for the whole Card (never
 // KIFF's own ceiling): the owner chose how

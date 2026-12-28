@@ -66,7 +66,7 @@ func TestWhichLooksGoByTheirAppsMark(t *testing.T) {
 			t.Fatal(err)
 		}
 		// Whatever its Card says, a call is held to its own class where it names no tool.
-		if sent := p[SaidOfParam] != nil; sent != c.sent || p[ClassFloorParam] == string(ClassRead) || p[ClassParam] != string(ClassIrreversible) {
+		if sent := p[SaidOfParam] != nil; sent != c.sent || (p[ClassByParam] == ClassByName) != c.sent || p[ClassFloorParam] == string(ClassRead) || p[ClassParam] != string(ClassIrreversible) {
 			t.Errorf("%s: names its tool %v, want %v, with floor %v and class %v", name, sent, c.sent, p[ClassFloorParam], p[ClassParam])
 		}
 	}

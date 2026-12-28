@@ -1256,6 +1256,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	params[ClassFloorParam] = string(t.ClassFloor(class, by))
 	if of := t.callSaidOf(class, by, args); of != "" {
 		params[SaidOfParam] = of
+		if by == "" {
+			params[ClassByParam] = ClassByName
+		}
 	}
 	// A call classed a write or a read here is one a review says reaches no one
 	// (a contact saved, a draft made): any other write that may is irreversible
