@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -36,6 +37,13 @@ func toolNamed(action, title string) string {
 func toolSlugNamed(action string) string {
 	return words.Named(cardwords.ToolWords(action), maxToolRead)
 }
+
+// standIn is the name planque gives a tool whose own a gateway can't carry: it's made of the tool's own, and says nothing to
+// anybody. standInSaid is one in words, after a title: people signed names with it until each was told apart by its app.
+var (
+	standIn     = regexp.MustCompile(`(?i)^connector_[0-9a-f]{32}(_[a-z0-9]+)?$`)
+	standInSaid = regexp.MustCompile(`(?i) · connector [0-9a-f]{8,32}( [a-z0-9]+)?…?$`)
+)
 
 // alikeTools refuses a draft where two tools of one app read the same and nothing tells them apart: its person would approve
 // one for the other. account is the one that both are for, where that's known.
@@ -86,10 +94,13 @@ func (h *MandatesHandler) namesRead(r *http.Request, tenantID string, names map[
 		oneApp := slices.DeleteFunc(slices.Clone(same), func(o string) bool { return o == low || app(beside[o]) != app(action) })
 		switch {
 		case len(oneApp) == 0:
-			out[low] = name + " · " + toolSlugNamed(action) // as a Card's own lines tell two apps' apart
+			out[low] = name // each of another app, so its app tells them apart; one whose app isn't known stands beside those that say theirs
+			if more := cmp.Or(words.Named(app(action), maxAccountRead), toolSlugNamed(action)); app(action) != "" || !standIn.MatchString(action) {
+				out[low] += " · " + more
+			}
 		case mine != "" && !slices.ContainsFunc(oneApp, func(o string) bool { return strings.EqualFold(accounts[o], mine) || accounts[o] == "" }):
 			out[low] = name + " · " + mine
-		case rulesFrom(r).digest != "":
+		case rulesFrom(r).digest != "" || standIn.MatchString(action):
 			e := alikeTools{name: name, app: app(action)}
 			if slices.ContainsFunc(oneApp, func(o string) bool { return strings.EqualFold(accounts[o], mine) }) {
 				e.account = mine
