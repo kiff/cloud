@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"maps"
@@ -48,6 +49,10 @@ type rulesKept struct {
 	asksAnyway []cardrules.AsksAnyway
 	// onNoCard are the figures that no Card holds, answered as leftOut is.
 	onNoCard []cardrules.OnNoCard
+	// from and stays are a change's answer: the Cards it was read over, and what of each rule it left as it is. from is "" for whole
+	// rules.
+	from  string
+	stays []cardrules.Stay
 }
 
 // keptOf is the rules a stored draft keeps.
@@ -132,6 +137,7 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 		return nil
 	}
 	out := []heldTool{}
+	gone, asking := goneFrom(classes, stored), map[string]bool{} // the tools with no app now, and those of them that ask each time
 	at := func(action string) *heldTool {
 		i := slices.IndexFunc(out, func(t heldTool) bool { return strings.EqualFold(t.Action, action) })
 		if i < 0 {
@@ -149,6 +155,7 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 		}
 		for _, g := range m.Grants {
 			t := at(g.Action)
+			asking[t.Action] = asking[t.Action] || holds[0].Shared == cardrules.Asks
 			for _, held := range holds {
 				if held.Limit == nil || !slices.ContainsFunc(held.Tools, func(a string) bool { return strings.EqualFold(a, g.Action) }) {
 					continue
@@ -199,6 +206,10 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 			}
 		}
 		switch {
+		case gone(out[i].Action): // no call of it can be made, so no line says what one would do: its Card does
+			if out[i].EachCall = cardrules.Runs; asking[out[i].Action] {
+				out[i].EachCall = cardrules.Asks
+			}
 		case len(in) == 0:
 			return nil // no line speaks for it
 		case len(in) > 1:
@@ -218,9 +229,9 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 // cardsFromRules writes the Cards body's rules ask for (cardrules.Write), and names the agent's Cards no rule needs now.
 // The rules are the whole of what the agent may do. The request it answers carries them to the draft. Only a Card whose terms change is written: one that stands keeps its
 // signature and is never signed again. A preview and a submit of the same rules write the same Cards.
-func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID string, body agentDraftBody) (*http.Request, []json.RawMessage, []string, *rulesRefusal) {
-	if len(body.Cards) > 0 || body.NoTools {
-		return r, nil, nil, refuseRules(http.StatusBadRequest, "rules_alone", "a draft is made from rules, from cards, or with no_tools: one of them")
+func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID string, body agentDraftBody, submits bool) (*http.Request, []json.RawMessage, []string, *rulesRefusal) {
+	if len(body.Cards) > 0 || body.NoTools || body.Change != nil && body.Rules != nil {
+		return r, nil, nil, refuseRules(http.StatusBadRequest, "rules_alone", "a draft is made from rules, from a change to those in force, from cards, or with no_tools: one of them")
 	}
 	classes, read := h.toolClassesRead(r, tenantID)
 	if !read {
@@ -289,7 +300,25 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	if ids := slices.Sorted(maps.Keys(inForce)); len(ids) > 0 {
 		zone = inForce[ids[0]].Loc().String()
 	}
-	written, problems := cardrules.Write(from, body.Rules, body.Actions)
+	var written cardrules.Written
+	var problems []cardrules.Problem
+	var changed cardrules.Changed
+	if body.Change != nil {
+		from.Gone = goneFrom(classes, stored)
+		var refusal *rulesRefusal
+		if changed, refusal = changeOf(*body.Change, from, inForce, body.Actions, submits); refusal != nil {
+			return r, nil, nil, refusal
+		}
+		written, body.Rules, body.Actions = changed.Written, changed.Rules, changed.Actions
+		for i := range body.Actions {
+			body.Actions[i].Stays = &changed.Stays[i]
+		}
+	} else {
+		for i := range body.Actions {
+			body.Actions[i].Stays = nil // KIFF's to say
+		}
+		written, problems = cardrules.Write(from, body.Rules, body.Actions)
+	}
 	if len(problems) > 0 {
 		return r, nil, nil, &rulesRefusal{status: http.StatusUnprocessableEntity, body: map[string]any{"error": "rules_not_held", "problems": problems,
 			"message": "KIFF can't hold every rule as it was agreed; each is named with what KIFF can hold"}}
@@ -300,10 +329,15 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	}
 	raw, _ := json.Marshal(body.Rules)
 	actions, _ := json.Marshal(body.Actions)
-	kept := rulesKept{raw: raw, digest: digest, actions: actions, leftOut: h.leftOut(r, tenantID, agentID, from.Before, inForce, body, classes), asksAnyway: written.AsksAnyway, onNoCard: written.OnNoCard}
+	kept := rulesKept{raw: raw, digest: digest, actions: actions, asksAnyway: written.AsksAnyway, onNoCard: written.OnNoCard}
+	if body.Change != nil {
+		kept.from, kept.stays = cardsRead(inForce), changed.Stays
+	} else {
+		kept.leftOut = h.leftOut(r, tenantID, agentID, from.Before, inForce, body, classes)
+	}
 	// The assistant never says itself what was its idea: from its key, that's dropped, never kept as an answer.
 	if body.Suggested != nil && theirs {
-		if why := marksRefusal(*body.Suggested, body.Rules); why != "" {
+		if why := cmp.Or(marksRefusal(*body.Suggested, body.Rules), staysMarked(*body.Suggested, body.Actions)); why != "" {
 			return r, nil, nil, refuseRules(http.StatusBadRequest, "suggested_unread", why)
 		}
 		if why := lookSuggested(*body.Suggested, body.Rules, body.Actions, classes); why != "" {
