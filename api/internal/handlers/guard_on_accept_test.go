@@ -99,6 +99,8 @@ func TestADirectlyIssuedCardMustAgreeWithKIFFsCeiling(t *testing.T) {
 	classOf := func(a string) string { return map[string]string{"get_balance": "money", "list_orders": "read"}[a] }
 	lookups := mandate.Mandate{ID: "c", OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "get_balance", Opens: []mandate.Opening{{Class: mandate.ClassMoney}}}}}
 	owner := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 5, Window: mandate.WindowCalendarDay}
+	done := owner
+	done.Measure = mandate.MeasureEffects
 	withGuard := func(m mandate.Mandate, aggs ...mandate.Aggregate) mandate.Mandate {
 		m.Aggregates = aggs
 		return m
@@ -111,6 +113,8 @@ func TestADirectlyIssuedCardMustAgreeWithKIFFsCeiling(t *testing.T) {
 		"lookups with it":                  {withGuard(lookups, mandate.KIFFGuard()), false},
 		"the owner's count beside a guard": {withGuard(lookups, owner, mandate.KIFFGuard()), true},
 		"the owner's count alone":          {withGuard(lookups, owner), false},
+		"a count of what was done, alone":  {withGuard(lookups, done), true},
+		"the same, with KIFF's ceiling":    {withGuard(lookups, done, mandate.KIFFGuard()), false},
 		"a write Card with a guard":        {mandate.Mandate{ID: "w", OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "update_order"}}, Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}}, true},
 	} {
 		if got := guardMismatch(c.m, nil, classOf, now) != ""; got != c.refused {

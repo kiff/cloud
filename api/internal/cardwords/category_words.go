@@ -3,6 +3,7 @@ package cardwords
 import (
 	"cmp"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardlines"
@@ -36,7 +37,7 @@ func CategoryWords(lines []cardlines.Line, beyond bool, w *words.Words) ([]strin
 		case l.Tool != "" && l.Category == cardlines.DataOut:
 			// Only the calls that would let data leave, of tools whose other calls have a line of their own. With the tool
 			// first, "Look up a charge · Data leaving: can't" was read as a taf that can't look up a charge.
-			kind := Kind(l.Category, l.Act, l.Apps, w)
+			kind := Kind(l.Category, l.Act, l.Actions, l.Apps, w)
 			if kind == "" {
 				return nil, fmt.Errorf("a category %q under %q, which KIFF has no words for", l.Category, l.Group)
 			}
@@ -52,7 +53,7 @@ func CategoryWords(lines []cardlines.Line, beyond bool, w *words.Words) ([]strin
 		case l.Category == "closed" && l.Group == cardlines.Cant:
 			out = append(out, w.LineClosedCant)
 		default:
-			name := Kind(l.Category, l.Act, l.Apps, w)
+			name := Kind(l.Category, l.Act, l.Actions, l.Apps, w)
 			if name == "" {
 				return nil, fmt.Errorf("a category %q under %q, which KIFF has no words for", l.Category, l.Group)
 			}
@@ -63,12 +64,16 @@ func CategoryWords(lines []cardlines.Line, beyond bool, w *words.Words) ([]strin
 }
 
 // Kind is what calls of category do, in w's language, with the apps they're about ("Read in Outlook"), or "" where KIFF has
-// no words for it.
-func Kind(category, act string, apps []string, w *words.Words) string {
+// no words for it. A look's own words are the browser's, pages and results: where none of actions is one of its tools, and no
+// app is known, it's a look and no more ("Read").
+func Kind(category, act string, actions, apps []string, w *words.Words) string {
 	name := map[string]string{"read": w.CatRead, "search": w.CatSearch, "change": w.CatChange, "send": w.CatSend,
 		cardlines.Identity: w.CatIdentity, cardlines.DataOut: w.CatDataOut, "money": w.CatMoney}[category]
 	if name == "" {
 		return ""
+	}
+	if category == "read" && len(apps) == 0 && !slices.ContainsFunc(actions, cardlines.Browser) {
+		return cmp.Or(w.ReadAny(), name)
 	}
 	return cmp.Or(w.KindIn(category, act, apps), appended(name, apps))
 }
