@@ -57,8 +57,10 @@ func (r *askRig) saysYes(a asks.Ask) {
 func TestAnAskThatRanOutListsItsPersonsOtherPhones(t *testing.T) {
 	r := newAskRig(t)
 	m := mac()
-	r.addPhone("dev_b-old", r.now.Add(-60*24*time.Hour))
-	r.addPhone("dev_a-new", r.now.Add(-24*time.Hour))
+	// By name, which is neither the newest first nor the oldest.
+	r.addPhone("dev_c-oldest", r.now.Add(-60*24*time.Hour))
+	r.addPhone("dev_b-new", r.now.Add(-24*time.Hour))
+	r.addPhone("dev_a-older", r.now.Add(-30*24*time.Hour))
 	out := r.addPhone("dev_signed-out", r.now.Add(-60*24*time.Hour))
 	if err := r.sess.Revoke(t.Context(), "ds_in_"+out.DeviceID, r.now); err != nil {
 		t.Fatal(err)
@@ -79,13 +81,13 @@ func TestAnAskThatRanOutListsItsPersonsOtherPhones(t *testing.T) {
 	r.now = r.now.Add(asks.Lifetime + time.Second)
 	_, got := r.do(&m, auth.KeyDevice, "GET", "/v1/me/asks/"+id, nil)
 	list, _ := got["other_phones"].([]any)
-	if len(list) != 2 {
+	if len(list) != 3 {
 		t.Fatalf("it lists %v", got["other_phones"])
 	}
 	for i, want := range []struct {
 		id    string
 		isNew any
-	}{{"dev_a-new", true}, {"dev_b-old", nil}} {
+	}{{"dev_a-older", nil}, {"dev_b-new", true}, {"dev_c-oldest", nil}} {
 		p := list[i].(map[string]any)
 		if p["id"] != want.id || p["name"] != want.id || p["new"] != want.isNew || p["added_at"] == "" {
 			t.Errorf("%d: %v, want %s", i, p, want.id)
