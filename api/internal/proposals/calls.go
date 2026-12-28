@@ -264,16 +264,6 @@ func (r *PostgresReader) ListCalls(ctx context.Context, tenantID string, q CallQ
 	}
 	page := CallsPage{}
 	page.Calls, page.Counts = pageCalls(all, q)
-	decisions := make([]DecisionRow, len(page.Calls))
-	for i := range page.Calls {
-		decisions[i] = page.Calls[i].DecisionRow
-	}
-	if err := r.enrichReceipts(ctx, tenantID, decisions); err != nil {
-		return CallsPage{}, err
-	}
-	for i := range page.Calls {
-		page.Calls[i].DecisionRow = decisions[i]
-	}
 	agents, err := conn.Query(ctx, callAgentsSQL, MaxCallAgents)
 	if err != nil {
 		return CallsPage{}, fmt.Errorf("proposals: list call agents: %w", err)
@@ -291,6 +281,17 @@ func (r *PostgresReader) ListCalls(ctx context.Context, tenantID string, q CallQ
 	}
 	if err := agents.Err(); err != nil {
 		return CallsPage{}, fmt.Errorf("proposals: list call agents: %w", err)
+	}
+	conn.Release() // the receipts are read on a connection of their own
+	decisions := make([]DecisionRow, len(page.Calls))
+	for i := range page.Calls {
+		decisions[i] = page.Calls[i].DecisionRow
+	}
+	if err := r.enrichReceipts(ctx, tenantID, decisions); err != nil {
+		return CallsPage{}, err
+	}
+	for i := range page.Calls {
+		page.Calls[i].DecisionRow = decisions[i]
 	}
 	return page, nil
 }

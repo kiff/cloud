@@ -27,8 +27,23 @@ type Buys struct {
 	Purchase
 	Limits    []Limit
 	DeliverTo *mandate.DeliveryAddress
+	Alone     bool // a purchase inside its figures goes by itself
 	// FillsIn is the tool that fills in and clicks on the shop's pages under its purchases' yes, or "" (mandate.Grant.FillsIn).
 	FillsIn string
+}
+
+// InTotal is the total that a purchase goes by itself inside, where no figure for each was given (mandate.PurchaseRule.AloneInTotal), or nil.
+func (b *Buys) InTotal() (in *Limit) {
+	for i, l := range b.Limits {
+		switch {
+		case l.Of != Total:
+		case l.Window == Each || l.Past != PastAsks:
+			return nil
+		case in == nil || l.Most < in.Most:
+			in = &b.Limits[i]
+		}
+	}
+	return in
 }
 
 // fillsToBuy says whether r goes under a purchase of rules: it runs, with no figure or kind of its own, and is the page tool
@@ -64,9 +79,10 @@ var buyCounts = map[string]func(*contract.CardPurchase) *int{
 	string(mandate.WindowRollingHour): func(p *contract.CardPurchase) *int { return &p.PerHour },
 }
 
-// aloneUpTo is the most a purchase of r may cost to go ahead without asking, or 0 where every one asks: they said it runs, up
-// to a figure past which it asks, inside a total over a time, and KIFF pays such a purchase on this account. Past such a Card's
-// totals and counts a purchase asks too, so with one of them said to refuse, every purchase asks and that one is held.
+// aloneUpTo is the most a purchase of r may cost to go ahead without asking, or 0 where every one asks: they said it runs, inside a
+// total over a time, and KIFF pays such a purchase on this account. With a figure of theirs for each, past which it asks, it's that
+// one; with none it's the total itself, or what they said no purchase may cost where that's less. A count is no total. Past such a
+// Card's totals and counts a purchase asks too, so with one of them said to refuse, every purchase asks and that one is held.
 func aloneUpTo(f From, r Rule) int64 {
 	if r.EachCall != Runs || f.PaysAlone == nil || !f.PaysAlone(r.Purchase.Currency) {
 		return 0
@@ -84,7 +100,14 @@ func aloneUpTo(f From, r Rule) int64 {
 			total = l.Most
 		}
 	}
-	if alone > total || never > 0 && never <= alone {
+	switch {
+	case total == 0:
+		return 0
+	case alone == 0 && never > 0:
+		return min(total, never)
+	case alone == 0:
+		return total
+	case alone > total || never > 0 && never <= alone:
 		return 0
 	}
 	return alone
@@ -96,9 +119,8 @@ func buysAsking(f From, r Rule) *AsksAnyway {
 		return nil
 	}
 	a := AsksAnyway{Tool: r.Tool, On: r.On, Action: r.action, Why: WhyBuys, Needs: []string{}}
-	each, total, refuses := false, false, false
+	total, refuses := false, false
 	for _, l := range r.Limits {
-		each = each || l.Of == Total && l.Window == Each && l.Past == PastAsks
 		total = total || l.Of == Total && l.Window != Each && l.Past == PastAsks
 		refuses = refuses || l.Window != Each && l.Past != PastAsks
 	}
@@ -107,11 +129,9 @@ func buysAsking(f From, r Rule) *AsksAnyway {
 		a.Why = WhyPaid
 	case refuses:
 		a.Why = WhyRefuses
-	case !each && !total:
-		a.Needs = []string{NeedsEach, NeedsTotal}
 	case !total:
 		a.Needs = []string{NeedsTotal}
-	default: // none for each purchase, or one over the total or over what's never paid
+	default: // the one for each purchase is over the total, or over what's never paid
 		a.Needs = []string{NeedsEach}
 	}
 	return &a
@@ -166,7 +186,7 @@ func buysOf(m mandate.Mandate, totals int) (Held, bool) {
 	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" || (p.Mode != mandate.PurchaseAskEachTime && p.Mode != mandate.PurchaseAsksAbove) || (p.Mode == mandate.PurchaseAsksAbove) != (p.AloneUpTo > 0) {
 		return Held{}, false
 	}
-	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo, FillsIn: fills}
+	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo, Alone: p.AloneUpTo > 0, FillsIn: fills}
 	past := PastRefused
 	add := func(of, window, currency string, most int64) {
 		if most > 0 {
@@ -176,7 +196,9 @@ func buysOf(m mandate.Mandate, totals int) (Held, bool) {
 	add(Total, Each, p.Currency, p.PerPurchase)
 	if p.AloneUpTo > 0 {
 		past = PastAsks // past its totals and its counts too (mandate.PurchaseAsksAbove)
-		add(Total, Each, p.Currency, p.AloneUpTo)
+		if totals := p.Totals(); p.AloneUpTo != p.PerPurchase && (len(totals) == 0 || p.AloneUpTo != totals[0].Limit) {
+			add(Total, Each, p.Currency, p.AloneUpTo) // a figure of theirs, and not the total or what's never paid (aloneUpTo)
+		}
 	}
 	add(Total, string(mandate.WindowCalendarDay), p.Currency, p.PerDay)
 	add(Total, string(mandate.WindowRollingWeek), p.Currency, p.PerWeek)
@@ -239,8 +261,21 @@ func checkPurchase(r Rule, say func(field, why string, can ...string)) {
 		if slices.ContainsFunc(before, func(o Limit) bool { return sameLimit(o, l) && o.Past == l.Past }) {
 			say(at("window"), "two limits count the same thing over the same time")
 		}
+		if r.EachCall == Runs && l.Of == Total && l.Window == Each && l.Past == PastAsks && l.Most == leastTotal(r) {
+			say(at("most"), "a figure for each purchase that is the total itself says nothing more than the total: leave it out")
+		}
 		before = append(before, l)
 	}
+}
+
+// leastTotal is the lowest of r's totals over a time, past which it asks, or 0.
+func leastTotal(r Rule) (least int64) {
+	for _, l := range r.Limits {
+		if l.Of == Total && l.Window != Each && l.Past == PastAsks && (least == 0 || l.Most < least) {
+			least = l.Most
+		}
+	}
+	return least
 }
 
 const maxPurchases = 1_000_000

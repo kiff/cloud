@@ -37,7 +37,7 @@ func settleOrdered(t *testing.T, s *Store, c Case, card, authID, network, acquir
 // roomFree frees the Card's room, so one test can open more cases than a day's room holds.
 func roomFree(t *testing.T, s *Store) {
 	t.Helper()
-	if _, err := s.Pool.Exec(context.Background(), `TRUNCATE purchase.room`); err != nil {
+	if _, err := s.Pool.Exec(context.Background(), `TRUNCATE purchase.room; UPDATE purchase.cases SET reserved = 0`); err != nil {
 		t.Fatal(err)
 	}
 }

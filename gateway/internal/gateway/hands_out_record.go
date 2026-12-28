@@ -13,9 +13,9 @@ import (
 // or its app has a hands_out_when rule (either only where the rule holds it,
 // ruleHolds: never one about a link on a look whose links are left out); or it is a browser tool whose call
 // can carry a value from the person's records out (mayCarryARecord). A call reaches handsOutOnCall with
-// whatever arguments it sends: the gateway holds only planque's browse tools
-// to their input schema (schemaChecked), so a schema that lists none of a
-// rule's arguments, closed or not, doesn't keep a call from sending one.
+// whatever arguments it sends: the gateway holds a tool to its input schema on
+// a planque connection alone (schemaChecked), so a schema that lists none of a
+// rule's arguments, closed or not, isn't taken to keep a call from sending one.
 func (t Tool) MayHandOut() bool {
 	if t.handsOut() || t.mayCarryARecord() {
 		return true

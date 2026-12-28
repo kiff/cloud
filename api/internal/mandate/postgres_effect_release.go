@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/kiff/cloud/api/internal/onetx"
 )
 
 func (s *PostgresStore) ReleaseEffects(ctx context.Context, e NoEffectEvidence) ([]EffectRelease, error) {
@@ -134,7 +136,7 @@ func (s *PostgresStore) ReleasedProposals(ctx context.Context, tenant string, id
 }
 
 func (s *PostgresStore) LimitBalance(ctx context.Context, tenant string, m Mandate, a Aggregate, now time.Time, exclude string) (LimitBalance, error) {
-	return readLimitBalance(ctx, s.pool, tenant, m, a, now, exclude)
+	return readLimitBalance(ctx, onetx.Of(ctx, s.pool), tenant, m, a, now, exclude)
 }
 func (t pgCardTx) LimitBalance(ctx context.Context, tenant string, m Mandate, a Aggregate, now time.Time, exclude string) (LimitBalance, error) {
 	return readLimitBalance(ctx, t.tx, tenant, m, a, now, exclude)

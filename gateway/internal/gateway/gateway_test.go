@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -863,13 +864,35 @@ func TestIdenticalCallsWithoutIDsForwardOnce(t *testing.T) {
 	}
 }
 
-// The same operation id with different arguments is refused.
+// The same operation id with different arguments is refused, and the log has one line for it: the tool and the operation, and nothing
+// of whose it is or what it said.
 func TestOperationIDReusedIsRefused(t *testing.T) {
 	r := newRig(t)
+	var buf bytes.Buffer
+	r.gw.Logger = slog.New(slog.NewJSONHandler(&buf, nil))
 	r.call(t, "agent-key", amount(500, "op-1"))
+	r.call(t, "agent-key", amount(500, "op-1"))
+	if strings.Contains(buf.String(), "gateway_operation_reused") {
+		t.Errorf("the same call again is said to be another: %s", buf.String())
+	}
 	got := r.call(t, "agent-key", amount(700, "op-1"))
 	if !got.isError || !strings.Contains(got.text, "already used") || r.tool.count() != 1 {
 		t.Fatalf("%+v, tool calls = %d", got, r.tool.count())
+	}
+	said := 0
+	for _, raw := range strings.Split(strings.TrimSpace(buf.String()), "\n") {
+		var m map[string]any
+		if json.Unmarshal([]byte(raw), &m) != nil || m["event"] != "gateway_operation_reused" {
+			continue
+		}
+		said++
+		delete(m, "time")
+		if want := map[string]any{"level": "WARN", "msg": "gateway: an operation id came again with other arguments", "event": "gateway_operation_reused", "tool": "issue_refund", "operation_id": "op-1"}; !reflect.DeepEqual(m, want) {
+			t.Errorf("the line is %v, want %v", m, want)
+		}
+	}
+	if said != 1 {
+		t.Errorf("%d lines for one refusal", said)
 	}
 }
 

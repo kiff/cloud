@@ -26,8 +26,10 @@ past that: Stop (refuse it)
 ```
 
 The 41st change today is refused with `mandate_limit_reached`. Nobody is
-asked. A count limit counts attempts, so a change the billing system
-rejects still counts.
+asked. On a Card written from an agent's rules, a change that's proved to
+have done nothing, such as one the billing system refused, isn't one of
+the 40. On a Card you write yourself a count is of attempts, unless you
+set its measure to `effects`.
 
 ## Start a new agent small
 

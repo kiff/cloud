@@ -294,6 +294,18 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 		gone = append(gone, line(group(f.tools...), goneCategory, w.NoLonger(said)))
 		say(f.tools)
 	}
+	// A call that asked, and is refused on a Card that refuses past its limits: what lets somebody in has no line of its own there.
+	if lost, err := h.askedToLetIn(r, tenantID, before, byKind, stays, classes); err != nil {
+		v[changeUnsaidKey] = true
+		return
+	} else if len(lost.Actions) > 0 {
+		said, err := cardwords.CategoryWords([]cardlines.Line{lost}, false, w)
+		if err != nil || len(said) != 1 {
+			v[changeUnsaidKey] = true
+			return
+		}
+		gone = append(gone, line(cardlines.Cant, goneCategory, w.NoLonger(said[0])))
+	}
 	for _, t := range stays {
 		buys := func(g mandate.Grant) bool { return g.Purchase != nil }
 		old := grantWhere(before, t, buys)
@@ -400,6 +412,40 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 	v["category_lines"] = slices.Concat(more, gone, lines[:at], same, lines[at:])
 }
 
+// askedToLetIn is the line that before had of calls that share something or let somebody in, of the tools that stay and have none of it
+// among after, the lines of the Cards to come. Not an error where the Cards as they stand have no lines at all: a tool that KIFF can't
+// tell runs on them, and what's said of it is said by the lines to come.
+func (h *MandatesHandler) askedToLetIn(r *http.Request, tenantID string, before []mandate.Mandate, after []cardlines.Line, stays []string, classes map[string]tooloutcome.ToolClass) (cardlines.Line, error) {
+	was, err := h.drawLines(r, tenantID, before)
+	if err != nil && !unsaid(err) {
+		return cardlines.Line{}, err
+	}
+	for _, l := range was {
+		if l.Category != cardlines.DataOut || l.Tool != "" || l.Group == cardlines.Cant {
+			continue
+		}
+		l.Actions = slices.DeleteFunc(slices.Clone(l.Actions), func(t string) bool {
+			return !slices.Contains(stays, t) || slices.ContainsFunc(after, func(o cardlines.Line) bool {
+				return o.Category == cardlines.DataOut && slices.Contains(o.Actions, t)
+			})
+		})
+		l.Apps = nil // those of the tools that are left, where each has one
+		for _, t := range l.Actions {
+			c, _ := toolClassOf(classes, t)
+			if c.AppName == "" {
+				l.Apps = nil
+				break
+			}
+			if !slices.Contains(l.Apps, c.AppName) {
+				l.Apps = append(l.Apps, c.AppName)
+			}
+		}
+		slices.Sort(l.Apps)
+		return l, nil
+	}
+	return cardlines.Line{}, nil
+}
+
 // cardInWords is m as its lines are worded from, each of its amounts in its unit.
 func (h *MandatesHandler) cardInWords(r *http.Request, tenantID string, m mandate.Mandate, domains domainReads, titles map[string]string, unproved cardTools) (cardwords.Card, bool) {
 	b, _ := json.Marshal(mandateView(m, h.now()))
@@ -447,6 +493,7 @@ func figureInWords(c cardwords.Card, f cardFigure, alike map[string]bool, w *wor
 
 // termsOn are the terms of p that rest on the limit that none takes away.
 func termsOn(p cardwords.Purchase, none func(p *cardwords.Purchase), w *words.Words) ([]string, error) {
+	p.Bought = nil // what it begins with is said under its limit, and is no limit
 	terms, err := cardwords.PurchaseTerms(p, w)
 	if err != nil {
 		return nil, err

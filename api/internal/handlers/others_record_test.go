@@ -18,11 +18,17 @@ import (
 // Refused: the line stands on the draft in its reader's words, and the mark is refused with what to do in its place
 func TestALookAtSomebodyElsesRecordIsOpenedByItsOwner(t *testing.T) {
 	t.Parallel()
+	for about, line := range map[string]string{"pay bank": "Reads other people's pay, bank details",
+		contract.AboutPayer: "Reads who paid: their name, contact details, and their card's brand, last four digits and expiry date"} {
+		t.Run(about, func(t *testing.T) { aLookIsOpenedByItsOwner(t, about, line) })
+	}
+}
+
+func aLookIsOpenedByItsOwner(t *testing.T, about, line string) {
 	classes := classedTools{
-		"read_charge":  tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true, Opens: []tooloutcome.ToolOpening{{Argument: contract.ClassArgAbout, Value: "pay bank"}}},
+		"read_charge":  tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true, Opens: []tooloutcome.ToolOpening{{Argument: contract.ClassArgAbout, Value: about}}},
 		"post_message": tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true},
 	}
-	const line = "Reads other people's pay, bank details"
 	r := newDraftRigOn(t, gatewayDomainSource{stubDomainSource{yaml: rulesYAML}}, WithMandatesToolTitles(classes))
 	draft := func(does string) map[string]any {
 		t.Helper()

@@ -38,15 +38,15 @@ func TestTheClassStoredAtConnectIsTheClassACallGets(t *testing.T) {
 	}
 	// Stripe's charge read as planque registers it: stripe_api_read pinned
 	// to GetChargesCharge on planque's grant, its input narrowed to the
-	// charge's id, its answer cut by planque. Its reviewed row makes it a
-	// read, and it's stored as one at connect (stored money, the draft's
+	// charge's id, its receipt's link left out by planque. It's the same call
+	// as a look somebody read, which tells who paid, and it's stored as one that a Card opens by that (stored money, the draft's
 	// openings would put it on a money lookups' Card).
 	charge := Connection{Name: "read_charge", UpstreamTool: "read_charge", VendorTool: "stripe_api_read", App: "stripe", ReadOnly: true,
 		Mode: gateway.ModeRelay, URL: grant, Audience: grant,
 		FixedArgs: json.RawMessage(`{"stripe_api_operation_id":"GetChargesCharge","stripe_context":"acct_test"}`),
 		InputSchema: json.RawMessage(`{"type":"object","additionalProperties":false,"required":["id","idempotency_key"],"properties":{"id":{"type":"string"},` +
 			`"idempotency_key":{"type":"string"},"stripe_api_operation_id":{"type":"string","const":"GetChargesCharge"},"stripe_context":{"type":"string","const":"acct_test"}}}`)}
-	if got := classOf(charge).Class; got != string(gateway.ClassRead) {
-		t.Errorf("the charge read is stored %s at connect, want read", got)
+	if got := classOf(charge); got.Class != string(gateway.ClassIrreversible) || string(got.Opens) != `[{"argument":"about","value":"payer"}]` {
+		t.Errorf("the look at one payment is stored %s at connect, opened by %s", got.Class, got.Opens)
 	}
 }

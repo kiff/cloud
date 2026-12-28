@@ -131,9 +131,9 @@ func TestKIFFsCheckoutBlockIsTheContracts(t *testing.T) {
 // looks one up by the checkout's currency: another currency finds none.
 type currencyRules struct{ rule mandate.PurchaseRule }
 
-func (c currencyRules) PurchaseRule(_ context.Context, _, _, _, cur string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
+func (c currencyRules) PurchaseRule(_ context.Context, _, _, _, cur string) (mandate.Mandate, int, mandate.PurchaseRule, []string, bool, error) {
 	if cur != c.rule.Currency {
-		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, nil, false, nil
 	}
 	return fakeRules{&c.rule}.PurchaseRule(context.Background(), "", "", "", cur)
 }

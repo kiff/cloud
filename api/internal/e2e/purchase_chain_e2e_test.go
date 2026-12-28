@@ -501,8 +501,32 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	if by, text := decidedBy("op-run-later"); by != "card_limits executing" {
 		t.Fatalf("in a later run: %q %s", by, text)
 	}
+	// The Card ends, and its terms stand on another: what it bought counts there, for a purchase that KIFF decides and for its month.
+	var bought int64
+	if err := pool.QueryRow(ctx, `SELECT coalesce(sum(used), 0) FROM purchase.room WHERE tenant_id = $1 AND card_id = 'card-e2e-ask'`, tenantID).Scan(&bought); err != nil || bought < total {
+		t.Fatalf("what the first Card bought: %d %v", bought, err)
+	}
+	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates/card-e2e-ask/revoke", owner, nil); code != http.StatusOK {
+		t.Fatalf("the Card ends: %d %v", code, out)
+	}
+	alone["id"], up["per_month"] = "card-e2e-next", bought+total-1
+	signed(bought+total-1, bought+total-1) // a total alone, with no figure for one purchase
+	inRun = "run_e2e_3"
+	if by, text := decidedBy("op-next-card"); by != " held" {
+		t.Fatalf("on the next Card, past what's left of its month: %q %s", by, text)
+	}
+	asked("on the next Card, past what's left of its month")
+	up["per_month"] = bought + total
+	signed(bought+total, bought+total)
+	inRun = "run_e2e_4"
+	if by, text := decidedBy("op-next-card-fits"); by != "card_limits executing" {
+		t.Fatalf("on the next Card, inside what's left: %q %s", by, text)
+	}
+	up["per_month"] = 100000
+	signed(5000, 100000)
+	inRun = "run_e2e_5"
 	// Its owner pauses the Card's buying: the next one asks.
-	if _, err := pool.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, 'card-e2e-ask', 'owner', '', now())`, tenantID); err != nil {
+	if _, err := pool.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, 'card-e2e-next', 'owner', '', now())`, tenantID); err != nil {
 		t.Fatal(err)
 	}
 	if by, text := decidedBy("op-paused"); by != " held" {

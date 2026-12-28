@@ -4,6 +4,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // onlyLooks are an app's tools that only look, by their names at the vendor: somebody read each against the vendor's own API,
@@ -14,6 +16,9 @@ import (
 type onlyLooks struct {
 	Read  string   `json:"read"`
 	Tools []string `json:"tools"`
+	// About is what a look on the list tells of people, by its tool's name (contract.AboutValue): it asks until a Card opens it by
+	// that, and is a look like the others then (lookAbout).
+	About map[string][]string `json:"about"`
 }
 
 // fault is why the list can't stand beside its app's rows, or "". A tool whose row says it hands out a key, changes
@@ -39,7 +44,37 @@ func (o onlyLooks) fault(rows, drafts map[string]tableTool) string {
 			return "names " + name + ", whose row says it hands out a link, and not where in its answer that is"
 		}
 	}
+	for name, words := range o.About {
+		if !slices.Contains(o.Tools, name) || contract.AboutValue(words) == "" {
+			return "says of " + name + " what it tells of people, and it isn't on the list, or the words aren't KIFF's"
+		}
+	}
 	return ""
+}
+
+// lookAbout is what t's answer tells of people where t is a look somebody read (onlyLooksAt), or "".
+func lookAbout(t ClassedTool) string {
+	if !onlyLooksAt(t) {
+		return ""
+	}
+	name := t.Name
+	if t.Operation != "" {
+		name = sameLook(t)
+	}
+	return looksAbout[strings.ToLower(t.App)][name]
+}
+
+// about is what the answer of t's calls tells of people, or "". A refund case's own look tells the agent nothing: its answer stays
+// with KIFF.
+func (t Tool) about() string {
+	if t.caseRead {
+		return ""
+	}
+	if about := lookAbout(t.classedTool()); about != "" {
+		return about
+	}
+	row, _ := tableEntry(t.App, t.rowName())
+	return row.about
 }
 
 // linkPlace reads what a row says of where the link it hands out is: in fields by name, or signed the way a published format

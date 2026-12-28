@@ -154,16 +154,18 @@ KIFF asks before every call: `lets_somebody_in` (each answer carries what lets
 whoever holds it in), `not_known` (KIFF doesn't know what it does),
 `no_currency` (it's about money, and says no amount in a currency KIFF
 knows), `moves_money` or `cant_be_undone`. A purchase that asks each time
-though its rule says it runs is there too: `buys` (it goes by itself up to a
-figure for each, inside a total over a time, both past which it asks),
+though its rule says it runs is there too: `buys` (it goes by itself inside a
+total over a time, past which it asks, and up to a figure for each where the
+person gives one),
 `refused_past` (a total or a count past which it's refused, and with one each
 purchase asks) or `not_paid_alone` (KIFF pays no purchase on this account that
 its owner didn't approve). `needs` is what would let it run by
 itself, inside it: a `total` of its amount over a time, a `count` of its
 calls over a time, or `count_alone`: such a count and no other figure, so
-don't ask again for one that was given; for a purchase, `each` is what one may
-cost. Empty, no figure does: ask the person
-for none. For `not_known`, their saying what the tool does may.
+don't ask again for one that was given; for a purchase, `each` is a lower
+figure for one purchase, where the one given is more than the total or more
+than what's never to be paid. Empty, no figure does: ask the person for none.
+For `not_known`, their saying what the tool does may.
 
 **A figure that no Card holds** is in `on_no_card`, on the same answer: the
 `tool`, `on` and `action`, and its `limits`, each as the rule said it. Past each it
@@ -308,9 +310,12 @@ A change to an agent that's at work says all that the yes changes, in the
 same list. First, `more`: what it lets the agent do beyond before, each
 entry of `widens` in the same words ("Lets refund charge go by itself,
 where each over €80 asked you first: €200 in total a day"), also where no
-Card is written and a limit only ends. Then `changed`, a figure as it
+Card is written and a limit only ends. That line is about the calls that
+asked until now, each of them, some, or those past a limit, and never
+about one that went ahead already. Then `changed`, a figure as it
 stands and as it would, which is that entry's line where a limit is
-raised; `no_longer`, what goes; and, after the Cards' own lines,
+raised; `no_longer`, what goes, a call that asked and is refused now
+among it; and, after the Cards' own lines,
 `as_before`, what stays. Draw a category you don't know by its `group` and
 `words`. Where any of it can't be read, the change isn't served.
 

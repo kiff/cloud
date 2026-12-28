@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -9,6 +11,7 @@ import (
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/purchase"
 )
 
 // beginsKey holds, for its lines alone, what a shown total begins with. It's taken off before the terms are shown: a Card's body
@@ -40,9 +43,53 @@ func (h *MandatesHandler) withBeginnings(r *http.Request, tenantID string, d age
 		v[changeUnsaidKey] = true
 		return
 	}
-	if !putBeginnings(shown, ms, begin, now) {
+	if !putBeginnings(shown, ms, begin, now) || h.putBought(r, tenantID, shown, ms) != nil {
 		v[changeUnsaidKey] = true
 	}
+}
+
+// spent reads what Cards that buy have bought (purchase.Store).
+type spent interface {
+	SpentBy(ctx context.Context, tenant string, ids []string, currency string, l purchase.Limits) (purchase.Spent, error)
+}
+
+// putBought puts on each purchase rule of shown what its totals and counts begin with: what its Card has bought by now, and those that
+// the change ends or that ended before it (mandate.BoughtBefore), as KIFF counts it at the next purchase.
+func (h *MandatesHandler) putBought(r *http.Request, tenantID string, shown []map[string]any, ms []mandate.Mandate) error {
+	s, ok := h.purchaseHolds.(spent)
+	if !ok {
+		return nil // no purchase is ever decided here
+	}
+	var cards []mandate.Mandate
+	for i, m := range ms {
+		grants := jsonObjects(shown[i]["grants"])
+		for j, g := range m.Grants {
+			if g.Purchase == nil {
+				continue
+			}
+			if cards == nil {
+				var err error
+				if cards, err = h.store.List(r.Context(), tenantID); err != nil {
+					return err
+				}
+			}
+			var p map[string]any
+			if j < len(grants) && jsonStr(grants[j]["action"]) == g.Action {
+				p, _ = grants[j]["purchase"].(map[string]any)
+			}
+			if p == nil {
+				return fmt.Errorf("%s's purchase rule isn't among the Card's grants as shown", g.Action)
+			}
+			before := mandate.BoughtBefore(cards, m, g.Action, g.Purchase.Currency, func(id string) bool { return ending(r, id) }, h.now())
+			had, err := s.SpentBy(r.Context(), tenantID, append([]string{m.ID}, before...), g.Purchase.Currency, purchase.LimitsFrom(*g.Purchase).In(m.Loc().String()))
+			if err != nil {
+				h.logger.ErrorContext(r.Context(), "agent draft: what was bought can't be read", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+				return err
+			}
+			p[beginsKey] = &had
+		}
+	}
+	return nil
 }
 
 // putBeginnings puts on each of shown's totals what begin says its Card's begins with, and says whether every one has its own. ms are
@@ -75,5 +122,10 @@ func shownBeginning(v any) *cardwords.Begins {
 func dropBeginnings(shown map[string]any) {
 	for _, a := range jsonObjects(shown["aggregates"]) {
 		delete(a, beginsKey)
+	}
+	for _, g := range jsonObjects(shown["grants"]) {
+		if p, ok := g["purchase"].(map[string]any); ok {
+			delete(p, beginsKey)
+		}
 	}
 }

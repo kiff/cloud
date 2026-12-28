@@ -129,7 +129,18 @@ type Limits struct {
 	AloneUpTo  int64    `json:"alone_up_to,omitempty"`
 	Categories []string `json:"categories,omitempty"`
 	Location   string   `json:"location,omitempty"`
+	// Before are the Cards that ended before this one and bought as it does (mandate.BoughtBefore): what they bought counts here too.
+	Before []string `json:"before,omitempty"`
 }
+
+// After is l with what the Cards of ids bought counted too.
+func (l Limits) After(ids []string) Limits {
+	l.Before = ids
+	return l
+}
+
+// counted are the Cards whose purchases count toward l, on the Card card.
+func (l Limits) counted(card string) []string { return append([]string{card}, l.Before...) }
 
 // In is l with its days in the time zone named loc.
 func (l Limits) In(loc string) Limits {
@@ -315,10 +326,12 @@ func (s *Store) DecideTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 // decision.
 func (s *Store) withinLimits(ctx context.Context, tx Querier, c Case, l Limits, now time.Time) error {
 	// A force capture or an over-capture on one of its purchases pauses the
-	// Card's buying until the owner resumes it, and a capture on a card no
-	// case issued pauses every Card of the account (AllCards).
+	// Card's buying until the owner resumes it, on the Card its terms go on
+	// by too, and a capture on a card no case issued pauses every Card of the
+	// account (AllCards). A stop of the owner's own ends as they sign anew.
 	var paused bool
-	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM purchase.paused WHERE tenant_id = $1 AND card_id IN ($2, '*'))`, c.Tenant, c.Card.ID).Scan(&paused); err != nil {
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM purchase.paused WHERE tenant_id = $1 AND (card_id IN ($2, '*') OR card_id = ANY($3) AND reason <> $4))`,
+		c.Tenant, c.Card.ID, append([]string{}, l.Before...), StoppedByOwner).Scan(&paused); err != nil {
 		return err
 	}
 	if paused {
@@ -377,12 +390,13 @@ func underCard(ctx context.Context, q Querier, c Case, l Limits, now time.Time) 
 }
 
 // inRoom checks a case against the Card's counts and its totals: past one is
-// over, naming it. Each total sums the room of its days, this one the last.
+// over, naming it. Each total sums the room of its days, with no end to them: a Card's rows are dated where its owner was, so one that ended in
+// another place may have bought on a day that's still to come here.
 func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, over error) error {
 	count := func(since time.Time) (int, error) {
 		var n int
-		err := q.QueryRow(ctx, `SELECT count(*) FROM purchase.cases WHERE tenant_id = $1 AND card_id = $2 AND decided_at >= $3
-			AND decided IS NOT NULL AND state <> 'superseded' AND case_id <> $4`, c.Tenant, c.Card.ID, since, c.CaseID).Scan(&n)
+		err := q.QueryRow(ctx, `SELECT count(*) FROM purchase.cases WHERE tenant_id = $1 AND card_id = ANY($2) AND decided_at >= $3
+			AND decided IS NOT NULL AND state <> 'superseded' AND case_id <> $4`, c.Tenant, l.counted(c.Card.ID), since, c.CaseID).Scan(&n)
 		return n, err
 	}
 	if l.PerHourCount > 0 {
@@ -404,7 +418,7 @@ func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, ove
 			return fmt.Errorf("%w: over the Card's purchases a day", over)
 		}
 	}
-	today, _ := l.day(now)
+	_, today := l.day(now)
 	for _, t := range []struct {
 		most int64
 		days int
@@ -414,8 +428,10 @@ func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, ove
 			continue
 		}
 		var used int64
-		err := q.QueryRow(ctx, `SELECT coalesce(sum(used), 0)::bigint FROM purchase.room WHERE tenant_id = $1 AND card_id = $2 AND day > $3 AND day <= $4 AND currency = $5`,
-			c.Tenant, c.Card.ID, today.AddDate(0, 0, -t.days), today, c.Currency).Scan(&used)
+		// By the moment each was decided, and not by the date its room is kept under: that's a day where its own Card is, and
+		// one that ended may have been elsewhere.
+		err := q.QueryRow(ctx, `SELECT coalesce(sum(reserved), 0)::bigint FROM purchase.cases WHERE tenant_id = $1 AND card_id = ANY($2) AND decided_at >= $3 AND currency = $4`,
+			c.Tenant, l.counted(c.Card.ID), today.AddDate(0, 0, 1-t.days), c.Currency).Scan(&used)
 		if err != nil {
 			return err
 		}
@@ -424,6 +440,27 @@ func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, ove
 		}
 	}
 	return nil
+}
+
+// Spent is what a Card's totals and counts have had by now, each over its own time.
+type Spent struct {
+	Day, Week, Month int64
+	InHour, InDay    int
+}
+
+// SpentBy is what the Cards of ids have bought in currency by now, their days in l's zone, as inRoom counts it. It reserves nothing.
+func (s *Store) SpentBy(ctx context.Context, tenant string, ids []string, currency string, l Limits) (b Spent, err error) {
+	now := s.now()
+	_, start := l.day(now)
+	if err = s.Pool.QueryRow(ctx, `SELECT coalesce(sum(reserved) FILTER (WHERE decided_at >= $4), 0)::bigint, coalesce(sum(reserved) FILTER (WHERE decided_at >= $5), 0)::bigint, coalesce(sum(reserved), 0)::bigint
+		FROM purchase.cases WHERE tenant_id = $1 AND card_id = ANY($2) AND currency = $3 AND decided_at >= $6`,
+		tenant, ids, currency, start, start.AddDate(0, 0, -6), start.AddDate(0, 0, -29)).Scan(&b.Day, &b.Week, &b.Month); err != nil {
+		return Spent{}, err
+	}
+	err = s.Pool.QueryRow(ctx, `SELECT count(*) FILTER (WHERE decided_at >= $3), count(*) FILTER (WHERE decided_at >= $4) FROM purchase.cases
+		WHERE tenant_id = $1 AND card_id = ANY($2) AND decided_at >= least($3, $4) AND decided IS NOT NULL AND state <> 'superseded'`,
+		tenant, ids, now.Add(-time.Hour), start).Scan(&b.InHour, &b.InDay)
+	return b, err
 }
 
 // OverCard says whether a held case is already over the Card's own limits as

@@ -207,6 +207,16 @@ func (p *PurchaseRule) Totals() []PurchaseTotal {
 	return out
 }
 
+// AloneInTotal is the total that a purchase goes by itself inside, where its owner gave no figure for one: the least, which is then
+// what the Card buys alone up to. Nil where they gave one, or where each asks.
+func (p *PurchaseRule) AloneInTotal() *PurchaseTotal {
+	totals := p.Totals()
+	if p.Mode != PurchaseAsksAbove || p.PerPurchase > 0 || len(totals) == 0 || totals[0].Limit != p.AloneUpTo {
+		return nil
+	}
+	return &totals[0]
+}
+
 // Bounds on a purchase rule.
 const (
 	MaxPurchaseCategories = 20
@@ -230,6 +240,25 @@ func BuyingGrant(cards []Mandate, agent, action, currency string, now time.Time)
 		}
 	}
 	return Mandate{}, PurchaseRule{}, false
+}
+
+// BoughtBefore are the Cards of cards that somebody who holds m bought by with action, in currency, and that have ended at now, or that
+// ends says will have: what they bought counts toward m's totals and counts, inside their time, so terms that come back on a Card of
+// their own, or that another Card takes on, never begin at nought. A Card that still stands is another Card, and counts apart.
+func BoughtBefore(cards []Mandate, m Mandate, action, currency string, ends func(id string) bool, now time.Time) (ids []string) {
+	for _, c := range cards {
+		over := c.RevokedAt != nil || !c.ValidUntil.IsZero() && !now.Before(c.ValidUntil) || ends != nil && ends(c.ID)
+		if c.ID == m.ID || !over || !slices.ContainsFunc(m.HolderList(), c.HeldBy) {
+			continue
+		}
+		if slices.ContainsFunc(c.Grants, func(g Grant) bool {
+			return strings.EqualFold(g.Action, action) && g.Purchase != nil && g.Purchase.Currency == currency
+		}) {
+			ids = append(ids, c.ID)
+		}
+	}
+	slices.Sort(ids)
+	return slices.Compact(ids)
 }
 
 // oneCurrencyPerBuy refuses a Card that buys one action in two currencies:
@@ -299,8 +328,8 @@ func validatePurchase(action string, g Grant) error {
 		if len(totals) > 0 && p.AloneUpTo > totals[0].Limit {
 			return bad("the figure it buys alone up to is over its total")
 		}
-		if p.PerPurchase > 0 && p.PerPurchase <= p.AloneUpTo {
-			return bad("a per-purchase limit is above the figure it buys alone up to")
+		if p.PerPurchase > 0 && p.PerPurchase < p.AloneUpTo {
+			return bad("a per-purchase limit is at least the figure it buys alone up to")
 		}
 	default:
 		return bad(fmt.Sprintf("mode %q", p.Mode))
@@ -382,7 +411,9 @@ func (p *PurchaseRule) Addresses() []DeliveryAddress {
 // purchaseWidenings says how next's purchase rules widen cur's, per
 // action: a rule where there was none, asking turned into buying within
 // limits, a limit raised or removed, a category or a price rule added or
-// raised, or another currency.
+// raised, or another currency. A total or a count past which it asked gives
+// nothing by going where every purchase asks; one past which it was refused
+// does, since a yes can go past it then.
 func purchaseWidenings(cur, next []Grant) []phrase {
 	was := map[string]*PurchaseRule{}
 	for _, g := range cur {
@@ -404,7 +435,8 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		if w.Mode == PurchaseAskEachTime && n.Mode != PurchaseAskEachTime {
 			out = append(out, phrase{"Lets %s buy within its limits without asking you", []any{g.Action}})
 		}
-		if w.Mode == PurchaseAsksAbove && (n.AloneUpTo > w.AloneUpTo || n.Mode == PurchaseWithinLimits) {
+		// Inside a total alone, before and after, a purchase goes as far as the total does: that one's line says it.
+		if w.Mode == PurchaseAsksAbove && (n.AloneUpTo > w.AloneUpTo && (w.AloneInTotal() == nil || n.AloneInTotal() == nil) || n.Mode == PurchaseWithinLimits) {
 			out = append(out, phrase{"Raises what %s buys without asking you", []any{g.Action}})
 		}
 		// A total or a count that refused, and now asks, is no longer a ceiling.
@@ -414,18 +446,19 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		if n.Currency != w.Currency {
 			out = append(out, phrase{"Lets %s buy in %s", []any{g.Action, n.Currency}})
 		}
-		for _, l := range []struct {
+		onlyAsked := w.Mode == PurchaseAsksAbove && n.Mode == PurchaseAskEachTime
+		for i, l := range []struct {
 			name     string
 			was, now int64
 		}{
-			{"per purchase", w.PerPurchase, n.PerPurchase},
+			{"per purchase", w.PerPurchase, n.PerPurchase}, // refused in every mode
 			{"a day", w.PerDay, n.PerDay},
 			{"in 7 days", w.PerWeek, n.PerWeek},
 			{"in 30 days", w.PerMonth, n.PerMonth},
 			{"purchases an hour", int64(w.PerHour), int64(n.PerHour)},
 			{"purchases a day", int64(w.PerDayCount), int64(n.PerDayCount)},
 		} {
-			if l.was > 0 && (l.now == 0 || l.now > l.was) {
+			if l.was > 0 && (l.now == 0 || l.now > l.was) && (i == 0 || !onlyAsked) {
 				out = append(out, phrase{"Raises %s's limit " + l.name, []any{g.Action}})
 			}
 		}

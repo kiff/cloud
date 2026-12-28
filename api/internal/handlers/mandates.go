@@ -986,7 +986,7 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 			slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		return mandate.Mandate{}, http.StatusServiceUnavailable, "the domain's action contracts could not be read, so this mandate cannot be validated"
 	}
-	if err := mandate.Validate(m, actions); err != nil {
+	if err := mandate.Validate(m, h.withCarried(r, tenantID, m, actions)); err != nil {
 		return mandate.Mandate{}, http.StatusBadRequest, err.Error()
 	}
 	if status, msg := h.stopRefusal(r, tenantID, m); status != 0 {

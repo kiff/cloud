@@ -16,16 +16,16 @@ import (
 )
 
 // Stripe's read tool pinned to an operation KIFF's reviewed rows class as a
-// read (GetRefunds, GetChargesCharge) reaches its tool through the gateway,
-// permitGate and decide on a relay's call (permit mode), under a Card that
-// opens nothing. The charge read is one only on one of planque's grants,
-// which answers it from an allow-list with no receipt link: the same pinned
-// read in verify mode on planque's host gets its answer whole, so it hands
-// out a link and asks every call. The same tool on a sealed connection
-// keeps no app (only a vendor relay's tool does), so no row reaches it: it
-// stays money and closed. The tool pinned to the charges list, which is the
-// same call as Stripe's named one, is a read on planque's grant, which takes
-// each receipt link out of it, and money and closed on any other relay. A call to the reviewed read that sends expand, by
+// read (GetRefunds) reaches its tool through the gateway, permitGate and
+// decide on a relay's call (permit mode), under a Card that opens nothing.
+// One charge, and the list of them, are each the same call as a named look of
+// Stripe's on one of planque's grants, which takes each receipt link out of
+// it: the list is a read, and one charge, which tells who paid, waits until
+// the Card opens it by that. The same pinned read of a charge in verify mode on planque's
+// host gets its answer whole, so it hands out a link and asks every call,
+// and the list is money and closed on any other relay. The same tool on a
+// sealed connection keeps no app (only a vendor relay's tool does), so no
+// row reaches it: it stays money and closed. A call to the reviewed read that sends expand, by
 // any spelling, or any argument its schema doesn't name, is refused before
 // anything is decided. Nothing closed or refused reaches its tool.
 func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
@@ -97,7 +97,7 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
 	}
-	for name, op := range map[string]string{"read_charge": "GetChargesCharge", "list_on_grant": "GetCharges"} {
+	for name, op := range map[string]string{"read_charge": "GetChargesCharge", "charge_before": "GetChargesCharge", "list_on_grant": "GetCharges"} {
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": name, "url": grantURL, "tool": "stripe_api_read",
 			"vendor_tool": "stripe_api_read", "mode": "relay", "credential": relayToken, "audience": grantURL, "idempotency_argument": "idempotency_key",
 			"app": "stripe", "read_only": true, "fixed_arguments": pin(op)}); code != http.StatusCreated {
@@ -114,7 +114,7 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		t.Fatalf("connect refunds_direct: %d %v", code, out)
 	}
 	card := map[string]any{"id": "card-rows", "subject": "agt_rows", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "list_refunds"}, {"action": "read_charge"}, {"action": "list_on_grant"}, {"action": "details"}, {"action": "list_charges"}, {"action": "charge_off_grant", "opens": []map[string]any{{"class": "money"}}}, {"action": "refunds_direct"}},
+		"grants":     []map[string]any{{"action": "list_refunds"}, {"action": "charge_before"}, {"action": "read_charge", "opens": []map[string]any{{"class": "irreversible", "argument": "about", "value": "payer"}}}, {"action": "list_on_grant"}, {"action": "details"}, {"action": "list_charges"}, {"action": "charge_off_grant", "opens": []map[string]any{{"class": "money"}}}, {"action": "refunds_direct"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -167,8 +167,9 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	// An argument its schema doesn't name, expand in any spelling included, is
 	// refused outright: a pinned tool takes only those it lists.
 	for _, k := range []string{"expand", "expand[]", "Expand[0]", "expand%5B%5D", "include"} {
-		for _, name := range []string{"list_refunds", "list_on_grant"} {
-			if ok, text := callTool(name, map[string]any{"charge": "ch_1", k: []any{"charge"}}); ok || !strings.Contains(text, "isn't an argument of this tool") {
+		// On planque's grant by the tool's schema, which is checked first.
+		for name, why := range map[string]string{"list_refunds": "isn't an argument of this tool", "list_on_grant": "arguments has " + k + ", which it doesn't take"} {
+			if ok, text := callTool(name, map[string]any{"charge": "ch_1", k: []any{"charge"}}); ok || !strings.Contains(text, why) {
 				t.Fatalf("%s sent to %s: %v %s", k, name, ok, text)
 			}
 		}
@@ -185,6 +186,10 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		if ok, text := callTool("charge_off_grant", map[string]any{"charge": "ch_1"}); ok || !strings.Contains(text, `"state":"held"`) {
 			t.Fatalf("the charge read off planque's grant should ask each call: %v %s", ok, text)
 		}
+	}
+	// On planque's grant it tells who paid, so a Card that doesn't open that asks too.
+	if ok, text := callTool("charge_before", map[string]any{"charge": "ch_1"}); ok || !strings.Contains(text, `"state":"held"`) {
+		t.Fatalf("one payment read on a Card that says nothing of who paid: %v %s", ok, text)
 	}
 	if received(direct) != 0 || received(relay) != 0 || received(grant) != 0 {
 		t.Fatal("a closed, refused or asked call reached its tool")

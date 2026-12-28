@@ -25,6 +25,7 @@ func TestARowOfSomebodyElsesRecordSaysWhatOf(t *testing.T) {
 		"a condition":       row(`, "about": ["pay"], "condition": {"argument": "own", "equals": "yes", "then": "read"}`),
 		"a link":            row(`, "about": ["pay"], "hands_out": "link"`),
 		"a draft":           row(`, "about": ["pay"], "draft": true`),
+		"who paid, and pay": row(`, "about": ["pay", "payer"]`),
 		"a read":            `{"name": "ACME_GET_PAYSLIP", "class": "read", "kind": "others_record", "about": ["pay"]}`,
 		"of another kind":   `{"name": "ACME_GET_PAYSLIP", "class": "irreversible", "kind": "irreversible", "about": ["pay"]}`,
 		"of an open lookup": `{"name": "ACME_GET_PAYSLIP", "class": "read", "kind": "read", "about": ["pay"]}`,

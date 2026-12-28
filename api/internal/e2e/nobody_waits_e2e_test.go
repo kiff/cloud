@@ -36,7 +36,8 @@ func TestAScheduledCheckLeavesItsRunTheCount(t *testing.T) {
 		t.Errorf("a third in the day: %s", answer)
 	}
 
-	free := newCallRig(t, mandate.GuardLimit, func(l look, _, grant map[string]any) {
+	kiffsOwn := []map[string]any{{"quantity": "count", "limit": mandate.GuardLimit, "window": "calendar_day", "origin": string(mandate.OriginGuard)}}
+	free := newLimitRig(t, kiffsOwn, func(l look, _, grant map[string]any) {
 		if l.action == "employee" { // opened, and not by what it reads, so each look asks
 			grant["opens"] = []map[string]any{{"class": "irreversible"}}
 		}

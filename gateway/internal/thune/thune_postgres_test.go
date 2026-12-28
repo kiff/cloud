@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/testdb"
 	"github.com/kiff/cloud/gateway/internal/thune"
@@ -163,6 +165,80 @@ func (e *env) sendRefund(t *testing.T, key string, amount int64, lost bool) {
 	}
 	if err := e.gate.After(ctx, req, key, end); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// vendor reads charges as the gateway does, with the store asked on the way, and calls during while the read is under way.
+type vendor struct {
+	*processor
+	pool   *pgxpool.Pool
+	during func()
+}
+
+func (v *vendor) ReadCharge(ctx context.Context, tenant, account, charge string) (thune.Facts, error) {
+	if _, err := v.pool.Exec(ctx, `SELECT 1`); err != nil {
+		return thune.Facts{}, err
+	}
+	if v.during != nil {
+		v.during()
+	}
+	return v.processor.ReadCharge(ctx, tenant, account, charge)
+}
+
+// A refund that's still open is looked at with one connection for everything: the look keeps none while the vendor answers.
+func TestTheWatchKeepsNoConnectionWhileItReads(t *testing.T) {
+	e := newEnv(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	if _, err := e.gate.Before(ctx, req, thune.Ask{Amount: 2000}, "tc-1"); err != nil {
+		t.Fatal(err)
+	}
+	e.sendRefund(t, "tc-1", 2000, true)
+	e.advance(time.Minute)
+
+	cfg := testdb.Pool(t).Config()
+	cfg.MaxConns = 1
+	one, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer one.Close()
+	store := thune.NewStore(one)
+	store.SetClock(func() time.Time { e.mu.Lock(); defer e.mu.Unlock(); return *e.now })
+	watch := &thune.Watcher{Store: store, Calls: e.calls}
+	n, err := watch.RunAccount(ctx, "t1", "acct_1", &vendor{processor: e.proc, pool: one})
+	if err != nil || n != 1 {
+		t.Fatalf("looked at %d refunds, want 1: %v", n, err)
+	}
+}
+
+// While one agent's call looks at a refund, another's leaves it alone; and a look that was cut off is made again later.
+func TestARefundBeingLookedAtIsLeftAlone(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	if _, err := e.gate.Before(ctx, req, thune.Ask{Amount: 2000}, "tc-1"); err != nil {
+		t.Fatal(err)
+	}
+	e.sendRefund(t, "tc-1", 2000, true)
+	e.advance(time.Minute)
+	pool := testdb.Pool(t)
+
+	cut, cancel := context.WithCancel(ctx)
+	v := &vendor{processor: e.proc, pool: pool, during: func() {
+		if n, err := e.watch.RunAccount(ctx, "t1", "acct_1", e.proc); err != nil || n != 0 {
+			t.Errorf("a second look took %d refunds, want 0: %v", n, err)
+		}
+		cancel()
+	}}
+	if _, err := e.watch.RunAccount(cut, "t1", "acct_1", v); err == nil {
+		t.Fatal("the look that was cut off said nothing")
+	}
+	if n, err := e.watch.RunAccount(ctx, "t1", "acct_1", e.proc); err != nil || n != 0 {
+		t.Fatalf("right after, %d refunds were looked at, want 0: %v", n, err)
+	}
+	e.advance(6 * time.Minute)
+	if n, err := e.watch.RunAccount(ctx, "t1", "acct_1", e.proc); err != nil || n != 1 {
+		t.Fatalf("later, %d refunds were looked at, want 1: %v", n, err)
 	}
 }
 

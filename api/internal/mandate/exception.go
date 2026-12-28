@@ -133,7 +133,12 @@ func (e Exception) AskChanged() bool {
 // askValuesDiffer reports whether req's ask values (Request.OwnerAskValues)
 // differ from the ones the hold was worded from. A hold worded from none
 // never differs: only an ask with values can change under its answer.
+//
+// A mail that named who gets it (Request.ReachesOnly) differs too where it would go to anybody else now, or KIFF can't say to whom.
 func askValuesDiffer(e Exception, req Request) bool {
+	if to := e.Request.ReachesOnly; len(to) > 0 && !slices.Equal(slices.Sorted(slices.Values(to)), slices.Sorted(slices.Values(req.ReachesOnly))) {
+		return true
+	}
 	held := e.Request.OwnerAskValues
 	if len(held) == 0 {
 		return false

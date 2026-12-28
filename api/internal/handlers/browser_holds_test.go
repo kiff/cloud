@@ -40,7 +40,7 @@ type browserRig struct {
 // account's credits.
 type failing struct{ *meter.Postgres }
 
-func (failing) WithCreditLock(context.Context, string, func(pgx.Tx) error) error {
+func (failing) WithCreditLock(context.Context, string, func(context.Context, pgx.Tx) error) error {
 	return errors.New("the database is away")
 }
 
