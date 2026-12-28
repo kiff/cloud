@@ -1454,6 +1454,11 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	// decision or a forward without its record is the failure to avoid.
 	// The taf's words go with this call's proposal, a retry's included.
 	work := withTafWords(context.WithoutCancel(ctx), words)
+	// Which rule of KIFF's made this call irreversible, where one did: by a code, and never what it carries.
+	if by, _ := params[ClassByParam].(string); by != "" && created && a.g.Logger != nil {
+		a.g.Logger.InfoContext(ctx, "gateway: a rule raised a call", slog.String("event", "gateway_call_raised"), slog.String("invocation", in.Key),
+			slog.String("tool", name), slog.String("by", by))
+	}
 	if !created {
 		out, err = a.retry(work, t, in, params)
 	} else {

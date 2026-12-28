@@ -321,7 +321,9 @@ func accessGate(g mandate.Grant, class string) string {
 	if mandate.ClassRank(class) < mandate.ClassRank(mandate.ClassIrreversible) {
 		class = mandate.ClassIrreversible
 	}
-	if !g.OpensClass(class) {
+	// Of a page's opener they're those whose address carries a value from the person's records, which ask on any Card that grants it
+	// (mandate.Request.RecordLeaves).
+	if !g.OpensClass(class) && !contract.OpensPages(g.Action) {
 		return gateClosed
 	}
 	return gateAsks

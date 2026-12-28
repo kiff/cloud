@@ -26,6 +26,11 @@ func PageTool(action string) bool {
 	return action == "browse_act" || strings.HasPrefix(action, "browse_act_")
 }
 
+// OpensPages says whether action is the tool of a browser connection that opens the page at an address, by the name planque gives it.
+func OpensPages(action string) bool {
+	return action == "browse_open" || strings.HasPrefix(action, "browse_open_")
+}
+
 // NarrowOpening says whether an opening that names argument opens what one of the whole class doesn't: it says what is read, or
 // which step goes by itself, and an owner who opened the class so that each call asks said neither.
 func NarrowOpening(argument string) bool {

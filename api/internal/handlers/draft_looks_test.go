@@ -20,7 +20,7 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 	look := tooloutcome.ToolClass{Class: "irreversible", Floor: "read", SaidOf: of, HandsOutRead: true, App: "acmenotes"}
 	tools := classedTools{"list_notebooks": look}
 	r := newDraftRigOn(t, stubDomainSource{yaml: strings.ReplaceAll(strings.Replace(strings.Replace(refundCentsYAML, "required_parameters: [amount_cents]", "required_parameters: []", 1),
-		"      - name: amount_cents\n        type: int\n        min: 0\n        unit: EUR\n        scale: 2\n", "      - name: top\n        type: int\n", 1), "refund", "list_notebooks")}, WithMandatesToolTitles(tools))
+		"      - name: amount_cents\n        type: int\n        min: 0\n        unit: EUR\n        scale: 2\n", "      - name: top\n        type: string\n", 1), "refund", "list_notebooks")}, WithMandatesToolTitles(tools))
 	drafted := func(id string, as func(g map[string]any)) map[string]any {
 		c := card(id, "rae")
 		c["aggregates"] = []map[string]any{}

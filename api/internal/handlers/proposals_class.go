@@ -381,6 +381,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if req.Class == mandate.ClassMoney || c.reviewed || (c.by == mandate.ClassByUnknown && c.floor != mandate.ClassRead) {
 		req.ClassFloor = req.Class
 	}
+	req.RecordLeaves = req.Class == mandate.ClassIrreversible && !c.reviewed && c.by == mandate.ClassByRecord
 	// Their whole word on the tool counts where nothing but its name held it, and never for money or where review spoke.
 	// So does a look by its app's own mark that a word in its name held.
 	if req.Class == mandate.ClassIrreversible && !c.reviewed && (c.by == mandate.ClassByUnknown || c.by == mandate.ClassByUnproved || c.by == mandate.ClassByName) {

@@ -120,6 +120,10 @@ const ClassByUnproved = "unproved"
 // (looksByItsMark). It's said only beside the digest a Card may name it by (SaidOfParam), and lowers nothing by itself.
 const ClassByName = "name"
 
+// ClassByRecord is why opening a page is irreversible when its address carries a value from the person's records (opensARecord): the
+// value leaves for that site, so each such call asks, on a Card that doesn't open the class too.
+const ClassByRecord = "record"
+
 // ClassByParam is the parameter KIFF is told that in (apps/api
 // GatewayClassByParam), beside ClassParam. Absent for every other call.
 const ClassByParam = contract.ParamClassBy
@@ -1854,8 +1858,8 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 	if t.pageWaits() {
 		c, by = worse(c, ClassIrreversible), ClassByUnproved
 	}
-	if t.opensARecord(marks) {
-		c, by = worse(c, ClassIrreversible), ""
+	if c.rank() < ClassIrreversible.rank() && t.opensARecord(marks) {
+		c, by = ClassIrreversible, ClassByRecord
 	}
 	if t.handsOutOnCall(callArgs) {
 		c, by = worse(c, ClassIrreversible), ""
