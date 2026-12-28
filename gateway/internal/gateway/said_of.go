@@ -16,9 +16,13 @@ const SaidOfParam = contract.ParamSaidOf
 // what holds its calls is that alone (unproved, or a verb no rule knows). It rests on facts, and a word in the name takes it away and
 // never gives it: a tool that's marked read-only or destructive, that moves money, that hands out access or a link, that carries an
 // address, or whose class any rule or row gave, has none, so no answer of theirs lowers it.
+//
+// A look by its vendor's own mark (looksByItsMark) has one of its own, which no other tool's can stand for: a Card that names it as a
+// look signs that one, and it's gone the day the vendor takes its mark away.
 func (t Tool) SaidOf(c Class, by string) string {
-	if c != ClassIrreversible || by != ClassByUnproved && by != ClassByUnknown || t.known() || t.ReadOnly || t.Money || t.AmountArg != "" ||
-		t.accessNamed() || t.answerHandsOut() || t.reachesUnbound() {
+	look := t.looksByItsMark(c, by)
+	if !look && (c != ClassIrreversible || by != ClassByUnproved && by != ClassByUnknown || t.known() || t.ReadOnly || t.Money || t.AmountArg != "" ||
+		t.accessNamed() || t.answerHandsOut() || t.reachesUnbound()) {
 		return ""
 	}
 	shape := schemaShape(t.InputSchema)
@@ -26,7 +30,11 @@ func (t Tool) SaidOf(c Class, by string) string {
 		return ""
 	}
 	sum := sha256.New()
-	for _, part := range [][]byte{[]byte(t.App), []byte(t.classedName()), shape} {
+	parts := [][]byte{[]byte(t.App), []byte(t.classedName()), shape}
+	if look {
+		parts = append(parts, []byte("a look, by its vendor's mark"))
+	}
+	for _, part := range parts {
 		sum.Write(part)
 		sum.Write([]byte{0})
 	}
@@ -34,9 +42,9 @@ func (t Tool) SaidOf(c Class, by string) string {
 }
 
 // callSaidOf is SaidOf for one call, "" too where the call itself carries a sum of money: what it carries decides, and not what was
-// said of the tool.
+// said of the tool. And "" where this call is held for more than its tool is: one that asks for a link or a key.
 func (t Tool) callSaidOf(c Class, by string, args map[string]any) string {
-	if namesMoney(args) {
+	if tc, tby := t.ClassBy(); namesMoney(args) || tc != c || tby != by || t.handsOutOnCall(args) {
 		return ""
 	}
 	return t.SaidOf(c, by)

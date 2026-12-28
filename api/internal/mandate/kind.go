@@ -71,9 +71,13 @@ func KindClass(ms []Mandate, req Request, now time.Time) string {
 		}
 		c := req.Class
 		if k := m.kindFor(req.Action, req.EntityState); k != "" {
-			c = worseClass(k, floor)
-			if m.saysOf(req.Action, req.EntityState, req.SaidOf) {
+			switch {
+			case m.saysOf(req.Action, req.EntityState, req.SaidOf):
 				c = k // their whole word on this very tool, where nothing else says more
+			case slices.ContainsFunc(m.grantsFor(req.Action, req.EntityState), Grant.LooksByMark):
+				// The Card named a look, and this tool isn't that one any more, or this call carries more: it's of its own class.
+			default:
+				c = worseClass(k, floor)
 			}
 		}
 		if !found {
@@ -91,14 +95,19 @@ func KindClass(ms []Mandate, req Request, now time.Time) string {
 // saysOf says whether each grant of m for action signs its owner's whole word on the tool whose digest of is (Grant.SaidOf).
 func (m Mandate) saysOf(action, entityState, of string) bool {
 	gs := m.grantsFor(action, entityState)
-	return of != "" && len(gs) > 0 && !slices.ContainsFunc(gs, func(g Grant) bool { return g.SaidOf != of || g.Kind != ClassWrite })
+	return of != "" && len(gs) > 0 && !slices.ContainsFunc(gs, func(g Grant) bool { return g.SaidOf != of || g.Kind != ClassWrite && !g.LooksByMark() })
 }
 
-// saidOfValid says whether g's SaidOf may stand on it: a digest, beside a kind of write that the person said.
+// LooksByMark says whether g names its tool as a look by its app's own mark, of the very tool that was read (Grant.SaidOf). Its calls go
+// as looks do; one the mark doesn't speak for, since the tool changed or the call carries a sum, asks (Opened, CountedOpening).
+func (g Grant) LooksByMark() bool { return g.Kind == ClassRead && g.SaidOf != "" }
+
+// saidOfValid says whether g's SaidOf may stand on it: a digest, beside a kind of write that the person said, or a read that the app's
+// own mark says and the yes to the Card confirms.
 func saidOfValid(g Grant) bool {
 	hash, ok := strings.CutPrefix(g.SaidOf, "sha256:")
 	_, err := hex.DecodeString(hash)
-	return ok && err == nil && len(hash) == 64 && g.Kind == ClassWrite && g.KindFrom == "person"
+	return ok && err == nil && len(hash) == 64 && (g.Kind == ClassWrite && g.KindFrom == "person" || g.Kind == ClassRead && g.KindFrom == "app")
 }
 
 // StopsEveryTry says whether m counts each try of every call it lets through, whoever's count it is: what stops a taf that loops.

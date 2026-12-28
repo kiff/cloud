@@ -697,7 +697,8 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
 		}
-		if !Opened(m, req) || !req.othersRecord() && !m.OwnerCountsFor(req.Action) {
+		if !Opened(m, req) || !req.othersRecord() && !m.OwnerCountsFor(req.Action) ||
+			slices.ContainsFunc(m.grantsFor(req.Action, req.EntityState), Grant.LooksByMark) { // what isn't that look asks, whatever is counted
 			return false
 		}
 		n++
@@ -1019,6 +1020,9 @@ func Opened(m Mandate, req Request) bool {
 	for _, g := range m.Grants {
 		if g.Action != req.Action {
 			continue
+		}
+		if g.LooksByMark() && (req.Class == ClassIrreversible || req.Class == ClassMoney) {
+			return true // the person has this tool on their Card: a call that's more than the look they named asks them (CountedOpening)
 		}
 		for _, o := range g.Opens {
 			if o.Class != req.Class {

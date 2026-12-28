@@ -19,7 +19,8 @@ const (
 	// call, read from the tables now.
 	ParamClassFloor = "kiff_class_floor"
 	// ParamSaidOf is there for a call whose tool nobody reviewed, where nothing in the call or the tool says more than its person
-	// can: the digest of the tool as it is now. A Card that signed that same digest (CardGrant.SaidOf) lets the call go as a change.
+	// can: the digest of the tool as it is now. A Card that signed that same digest (CardGrant.SaidOf) lets the call go as a change,
+	// or as a look where that's what it signed.
 	ParamSaidOf = "kiff_said_of"
 	// ParamCaseRead is true on a refund case's own read.
 	ParamCaseRead = "kiff_case_read"

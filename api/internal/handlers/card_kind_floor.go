@@ -98,6 +98,9 @@ func kindsSaidOf(m mandate.Mandate, classes map[string]tooloutcome.ToolClass) st
 	gs := make([]kindOf, 0, len(m.Grants))
 	for _, g := range m.Grants {
 		tc, _ := toolClassOf(classes, g.Action)
+		if g.LooksByMark() {
+			continue // no kind of theirs: the Card's own line says it, and its version holds it
+		}
 		gs = append(gs, kindOf{g.Action, strings.TrimSpace(g.Kind), tc.Class, g.SaidOf})
 	}
 	return kindsSaid(m.ID, gs)
@@ -140,8 +143,14 @@ func kindBelowFloor(m mandate.Mandate, classes map[string]tooloutcome.ToolClass)
 		if g.SaidOf != "" && g.SaidOf != tc.SaidOf {
 			return g.Action + "'s tool isn't the one its owner said that of any more: read it again, and ask them again"
 		}
+		if g.SaidOf != "" && g.LooksByMark() != tc.LooksByMark() {
+			return g.Action + " is signed as another kind of tool than it is: read it again"
+		}
 		if g.SaidOf != "" {
-			continue // their whole word on this very tool, a kind of write (mandate.Validate)
+			continue // their whole word on this very tool, or the look its app marks it as (mandate.Validate)
+		}
+		if tc.LooksByMark() && !tc.Unknown && g.Kind == mandate.ClassRead {
+			return g.Action + "'s kind is read with nothing of which tool that was read of: draft it with no kind, and KIFF names it as its app marks it"
 		}
 		if floor := tc.KindFloor(); mandate.ClassRank(g.Kind) < mandate.ClassRank(floor) {
 			return g.Action + "'s kind is " + g.Kind + ", below the lowest a Card may sign for it (" + floor +
@@ -150,7 +159,7 @@ func kindBelowFloor(m mandate.Mandate, classes map[string]tooloutcome.ToolClass)
 		// A tool no rule knows whose floor is a read (its vendor marks it
 		// read-only): the person says it only reads, or leaves it as it is.
 		// Never a write, which KIFF has no words for there.
-		if tc.KindFloor() == mandate.ClassRead && g.Kind == mandate.ClassWrite {
+		if tc.Unknown && tc.KindFloor() == mandate.ClassRead && g.Kind == mandate.ClassWrite {
 			return g.Action + "'s kind is write, but KIFF doesn't know what it does: say it only reads (read), or leave its kind as it is"
 		}
 		if g.Kind == mandate.ClassRead && g.KindFrom != "person" {
@@ -213,6 +222,9 @@ func kindSigned(held map[string]mandate.Mandate, now time.Time) func(mandate.Gra
 func kindBelowClass(m mandate.Mandate, classes map[string]tooloutcome.ToolClass) string {
 	for _, g := range m.Grants {
 		tc, ok := toolClassOf(classes, g.Action)
+		if g.LooksByMark() && tc.LooksByMark() && g.SaidOf == tc.SaidOf {
+			continue // the app's own mark on this very tool, which KIFF wrote (draftLooks) and the yes confirms
+		}
 		if g.SaidOf != "" {
 			return g.Action + " carries what only its owner says of a tool: a draft never says it for them"
 		}
@@ -309,7 +321,7 @@ func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes ma
 			// tool for every call and the Card counts its calls, so the
 			// person's read lets it run within that count. Elsewhere it would
 			// still ask each call, so the apps offer nothing below its class.
-			if tc.KindFloor() == mandate.ClassRead && !(decoded && m.Grants[i].OpensEveryCall(mandate.ClassIrreversible) && m.OwnerCountsFor(action)) {
+			if tc.LooksByMark() && !tc.Unknown || tc.KindFloor() == mandate.ClassRead && !(decoded && m.Grants[i].OpensEveryCall(mandate.ClassIrreversible) && m.OwnerCountsFor(action)) {
 				g["kind_floor"] = tc.Class
 			}
 			// What the person may sign it as, from that floor: the apps offer exactly these.
@@ -321,12 +333,12 @@ func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes ma
 			// A tool no rule knows (irreversible by "unknown is closed"
 			// alone): the apps draw its kind "not known", where a tool whose
 			// write no review proves reads "guessed". Display only.
-			if tc.Unknown {
-				g["kind_unknown"] = true
+			if tc.Unknown && !(tc.LooksByMark() && jsonStr(g["kind"]) == mandate.ClassRead && jsonStr(g["said_of"]) == tc.SaidOf) {
+				g["kind_unknown"] = true // but for a look its Card names: what it does is said there
 			}
 			// One its owner may give their whole word on, with the kind write: the apps ask them then, and offer it nowhere else.
 			delete(g, "may_say_alone")
-			if tc.SaidOf != "" {
+			if tc.SaidOf != "" && !tc.LooksByMark() {
 				g["may_say_alone"] = true
 			}
 			// Their word stands while the tool is the one they said it of: false on one that changed, which asks again.
@@ -375,6 +387,9 @@ func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes ma
 			if gv.limit != "" {
 				g["gate_limit"] = gv.limit
 			}
+		}
+		if (mandate.Grant{Kind: strings.TrimSpace(jsonStr(g["kind"])), SaidOf: jsonStr(g["said_of"])}).LooksByMark() {
+			continue
 		}
 		gs = append(gs, kindOf{action, strings.TrimSpace(jsonStr(g["kind"])), jsonStr(g["tool_class"]), jsonStr(g["said_of"])})
 	}

@@ -311,6 +311,12 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 			}
 		}
 	}
+	// A look by its app's own mark is one on any Card written now, unless its owner signed a kind for it (draftLooks).
+	for name, tc := range classes {
+		if _, had := from.Kinds[name]; !had && tc.LooksByMark() {
+			from.Kinds[name] = cardrules.Kind{Kind: mandate.ClassRead, From: "app", SaidOf: tc.SaidOf}
+		}
+	}
 	from.Pays = func(action string) bool { return payTool.MatchString(strings.ToLower(strings.TrimSpace(action))) }
 	from.PaysAlone = func(currency string) bool { return !h.unpaidFor(tenantID)(currency) }
 	id, err := auth.IdentityFrom(r.Context())

@@ -123,7 +123,7 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 	for i := range body.Grants {
 		g := &body.Grants[i]
 		tc, ok := classes[g.Action]
-		if len(g.Opens) > 0 || !ok || tc.Conditioned || tc.Unknown || tc.Class != mandate.ClassIrreversible || tc.About() != "" {
+		if len(g.Opens) > 0 || !ok || tc.LooksByMark() && g.Kind == mandate.ClassRead || tc.Conditioned || tc.Unknown || tc.Class != mandate.ClassIrreversible || tc.About() != "" {
 			continue
 		}
 		if len(tc.Opens) == 0 {
@@ -142,6 +142,32 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 		filled = true
 	}
 	return filled
+}
+
+// draftLooks names, on a drafted gateway Card, each tool that its app marks as one that only looks and that KIFF held for its name alone
+// (ToolClass.LooksByMark): its line says so, and the yes to the Card lets its calls go. A grant that says something else of its tool keeps
+// it, a stricter kind among them, and so does one with an opening of its own. A name from before is written again of the tool as it is
+// now, so a change is read of today's tool, and goes where the mark did. It reports whether it wrote anything.
+func draftLooks(body *mandateBody, classes map[string]tooloutcome.ToolClass) bool {
+	if body.Domain != gatewayDomain || len(classes) == 0 {
+		return false
+	}
+	wrote := false
+	for i := range body.Grants {
+		g := &body.Grants[i]
+		tc, _ := toolClassOf(classes, g.Action)
+		named := g.Kind == mandate.ClassRead && g.KindFrom == "app"
+		switch {
+		case !tc.LooksByMark() && named:
+			g.Kind, g.KindFrom, g.SaidOf = "", "", ""
+		case !tc.LooksByMark() || named && g.SaidOf == tc.SaidOf || !named && (g.Kind != "" || g.SaidOf != "" || len(g.Opens) > 0 || g.Purchase != nil):
+			continue
+		default:
+			g.Kind, g.KindFrom, g.SaidOf = mandate.ClassRead, "app", tc.SaidOf
+		}
+		wrote = true
+	}
+	return wrote
 }
 
 // unprovedTools are the account's tools whose write no review proves
@@ -243,7 +269,10 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 		var body mandateBody
 		dec := json.NewDecoder(bytes.NewReader(c))
 		dec.DisallowUnknownFields()
-		if dec.Decode(&body) != nil || !draftOpenings(&body, classes) {
+		if dec.Decode(&body) != nil {
+			continue
+		}
+		if looks := draftLooks(&body, classes); !draftOpenings(&body, classes) && !looks {
 			continue
 		}
 		filled, err := json.Marshal(body)
@@ -255,8 +284,8 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 	return out, 0, ""
 }
 
-// openingsDigest is what KIFF filled into before to make after: each filled
-// grant's Card id, action and openings (class, argument, value), in the
+// openingsDigest is what KIFF filled into before to make after: each look it named
+// (draftLooks), with its tool's digest, each filled grant's Card id, action and openings (class, argument, value), in the
 // body's own order, then each Card KIFF added its safety ceiling to
 // (guarded, by index), with the ceiling itself, then each new Card it wrote
 // how long a question waits on (waited), with the wait, hashed. The preview answers
@@ -282,6 +311,9 @@ func openingsDigest(before, after []json.RawMessage, guarded []int, waited ...in
 			continue
 		}
 		for j, g := range now.Grants {
+			if j < len(was.Grants) && (g.Kind != was.Grants[j].Kind || g.SaidOf != was.Grants[j].SaidOf) {
+				line("look", now.ID, g.Action, g.Kind, g.SaidOf)
+			}
 			if len(g.Opens) == 0 || (j < len(was.Grants) && len(was.Grants[j].Opens) > 0) {
 				continue
 			}

@@ -82,6 +82,8 @@ func gateClassOf(tc tooloutcome.ToolClass, g mandate.Grant) (class string, prove
 		switch {
 		case saidAlone(tc, g):
 			class, provedBy = kind, true
+		case g.LooksByMark():
+			provedBy = false // not the look its Card named any more: each call asks, whatever is counted
 		case tc.Unknown && mandate.ClassRank(kind) < mandate.ClassRank(class):
 			provedBy = true
 		case kind != class:
@@ -95,17 +97,18 @@ func gateClassOf(tc tooloutcome.ToolClass, g mandate.Grant) (class string, prove
 func shownGateClass(g map[string]any) string {
 	unknown, _ := g["kind_unknown"].(bool)
 	tc, gr := tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, mandate.Grant{Kind: strings.TrimSpace(jsonStr(g["kind"]))}
+	gr.SaidOf = jsonStr(g["said_of"])
 	if g["said_stands"] == true {
-		tc.SaidOf = jsonStr(g["said_of"])
-		gr.SaidOf = tc.SaidOf
+		tc.SaidOf = gr.SaidOf
 	}
 	class, _ := gateClassOf(tc, gr)
 	return class
 }
 
-// saidAlone says whether g signs its owner's whole word on the tool as it's stored now (mandate.Grant.SaidOf).
+// saidAlone says whether g signs its owner's whole word on the tool as it's stored now (mandate.Grant.SaidOf), or names it as the look
+// that its app's mark says it is.
 func saidAlone(tc tooloutcome.ToolClass, g mandate.Grant) bool {
-	return g.SaidOf != "" && g.SaidOf == tc.SaidOf && g.Kind == mandate.ClassWrite
+	return g.SaidOf != "" && g.SaidOf == tc.SaidOf && (g.Kind == mandate.ClassWrite || g.LooksByMark())
 }
 
 // gateOf is grant g's gate on Card m, against its tool's stored class tc,
