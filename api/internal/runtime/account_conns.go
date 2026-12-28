@@ -13,8 +13,8 @@ import (
 // AccountConns is how many database connections the accounts' own pools may have together, on one API. Each account may have 4, so
 // without it they grow with how many accounts are at work, until the database refuses everybody.
 //
-// The sum it's from: the database gives 178, and a deploy has two APIs side by side. Each has 12 for the stores (cmd/api), 16 for
-// locks and these 48; two gateways have 4 each. That's 160.
+// The sum it's from: the database gives 174, and a deploy has two APIs side by side. Each has 12 for the stores (cmd/api), 16 for
+// locks and these 48; two gateways have 6 each (gateway/cmd/gateway), and a deploy asks 4 more for a moment. That's 168.
 const AccountConns = 48
 
 // accountConnWait is how long a new connection waits for one of the others to end.

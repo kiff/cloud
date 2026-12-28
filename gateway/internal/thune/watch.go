@@ -53,7 +53,7 @@ func (w *Watcher) maxWatch() time.Duration {
 
 // RunAccount takes due watch rows on one processor account, reads each
 // charge through r, and returns how many it processed. Rows another
-// watcher holds are skipped.
+// watcher has taken are skipped.
 func (w *Watcher) RunAccount(ctx context.Context, tenant, account string, r Reader) (int, error) {
 	n := w.Batch
 	if n <= 0 {
@@ -73,19 +73,22 @@ func (w *Watcher) RunAccount(ctx context.Context, tenant, account string, r Read
 	return done, nil
 }
 
-// one processes one due row; false when none is due.
+// watchTaken is how long a taken row is this watcher's: longer than a request lives. One that ends before it's done leaves the row
+// due again after it.
+const watchTaken = 5 * time.Minute
+
+// one processes one due row; false when none is due. The row is taken by its next time, and not by a transaction: the vendor is read
+// meanwhile, and that read asks the store's own pool too, so a connection kept here would have others wait for it. A row that two
+// watchers come to hold does no harm: what a charge says is acted on once (Settle).
 func (w *Watcher) one(ctx context.Context, tenant, account string, r Reader) (bool, error) {
 	s := w.Store
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return false, err
-	}
-	defer tx.Rollback(ctx)
 	var key string
 	var attempts int
-	err = tx.QueryRow(ctx, `SELECT w.key, w.attempts FROM gateway.thune_watch_work w JOIN gateway.thune_adjustments a ON a.key = w.key
+	err := s.pool.QueryRow(ctx, `UPDATE gateway.thune_watch_work SET available_at = $4 WHERE key = (
+		SELECT w.key FROM gateway.thune_watch_work w JOIN gateway.thune_adjustments a ON a.key = w.key
 		WHERE w.completed_at IS NULL AND w.available_at <= $1 AND a.tenant_id = $2 AND a.account = $3
-		ORDER BY w.available_at, w.key LIMIT 1 FOR UPDATE OF w SKIP LOCKED`, s.now(), tenant, account).Scan(&key, &attempts)
+		ORDER BY w.available_at, w.key LIMIT 1 FOR UPDATE OF w SKIP LOCKED) RETURNING key, attempts`,
+		s.now(), tenant, account, s.now().Add(watchTaken)).Scan(&key, &attempts)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
 	}
@@ -96,27 +99,27 @@ func (w *Watcher) one(ctx context.Context, tenant, account string, r Reader) (bo
 	if werr != nil {
 		// Back off: 5 s per attempt, at most 5 minutes.
 		backoff := time.Duration(min(300, 5*(attempts+1))) * time.Second
-		if _, err := tx.Exec(ctx, `UPDATE gateway.thune_watch_work SET attempts=attempts+1, last_error=$2, available_at=$3 WHERE key=$1`,
+		if _, err := s.pool.Exec(ctx, `UPDATE gateway.thune_watch_work SET attempts=attempts+1, last_error=$2, available_at=$3 WHERE key=$1`,
 			key, werr.Error(), s.now().Add(backoff)); err != nil {
 			return false, err
 		}
 		if w.Logger != nil {
 			w.Logger.WarnContext(ctx, "thune: watch failed", slog.String("invocation", key), slog.String("err", werr.Error()))
 		}
-		return true, tx.Commit(ctx)
+		return true, nil
 	}
 	if finished {
-		_, err = tx.Exec(ctx, `UPDATE gateway.thune_watch_work SET completed_at=$2 WHERE key=$1`, key, s.now())
+		_, err = s.pool.Exec(ctx, `UPDATE gateway.thune_watch_work SET completed_at=$2 WHERE key=$1`, key, s.now())
 	} else {
 		// Read again: soon at first, then less often, at most hourly.
 		next := time.Duration(min(3600, 30*(attempts+1))) * time.Second
-		_, err = tx.Exec(ctx, `UPDATE gateway.thune_watch_work SET attempts=attempts+1, last_error='', available_at=$2 WHERE key=$1`,
+		_, err = s.pool.Exec(ctx, `UPDATE gateway.thune_watch_work SET attempts=attempts+1, last_error='', available_at=$2 WHERE key=$1`,
 			key, s.now().Add(next))
 	}
 	if err != nil {
 		return false, err
 	}
-	return true, tx.Commit(ctx)
+	return true, nil
 }
 
 // watch reads key's charge once and records it. It reports whether the

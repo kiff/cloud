@@ -73,7 +73,7 @@ jobs:
           fi
       - run: ${{ matrix.test }}
       # The API's tests run on a pool that writes down whoever keeps a connection and asks for another (scripts/pool-watch.sh).
-      - if: matrix.app == 'api'
+      - if: matrix.app == 'api' || matrix.app == 'gateway'
         name: Watch the database pool
         run: '"$GITHUB_WORKSPACE/scripts/pool-watch.sh" start'
       # Every module under -race with Postgres: the one place the tests run in CI
@@ -90,7 +90,7 @@ jobs:
           KIFF_E2E: "1"
           KIFF_TEST_POSTGRES_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
 
-      - if: matrix.app == 'api'
+      - if: matrix.app == 'api' || matrix.app == 'gateway'
         name: Nobody keeps a connection and asks for another
         run: '"$GITHUB_WORKSPACE/scripts/pool-watch.sh" read'
 
