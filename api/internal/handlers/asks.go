@@ -175,6 +175,9 @@ type statusView struct {
 	// OtherPhones are the phones that an ask which ran out may go on to, by
 	// its person's own pick: said to the computer that asked alone.
 	OtherPhones []otherPhoneView `json:"other_phones,omitempty"`
+	// Told is whether any phone was told of the ask: false is "no phone was
+	// told", and none is nothing known. To the computer that asked alone.
+	Told *bool `json:"told,omitempty"`
 }
 
 // shownStatus is an ask's status as a device reads it: one its phone's
@@ -484,7 +487,7 @@ func (h *AsksHandler) get(w http.ResponseWriter, r *http.Request) {
 		} else if d, derr := h.devices.Get(r.Context(), a.Phone); derr == nil && d.Tenant == a.Tenant {
 			v.PhoneName = d.Name
 		}
-		v.CameTo = a.CameToAt(h.now())
+		v.CameTo, v.Told = a.CameToAt(h.now()), a.Told
 		if goesOn(a, h.now()) {
 			var oerr error
 			if v.OtherPhones, oerr = h.otherPhoneViews(r, a, phones); oerr != nil {

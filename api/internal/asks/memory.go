@@ -230,6 +230,16 @@ func (s *MemoryStore) AnsweredBy(_ context.Context, tenant, computer string) (st
 	return a.Phone, *a.EndedAt, nil
 }
 
+func (s *MemoryStore) SetTold(_ context.Context, id, tenant string, told bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if a, ok := s.asks[id]; ok && a.Tenant == tenant && (told || a.Told == nil) {
+		a.Told = &told
+		s.asks[id] = a
+	}
+	return nil
+}
+
 func (s *MemoryStore) EndFor(_ context.Context, tenant, device string, now time.Time) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

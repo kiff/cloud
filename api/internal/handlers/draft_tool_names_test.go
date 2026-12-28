@@ -165,7 +165,7 @@ func TestTwoToolsThatReadAlikeArentSigned(t *testing.T) {
 		r := newDraftRigOn(t, namedGateway{stubDomainSource{yaml: shopsYAML()}}, WithMandatesToolTitles(twoShops()))
 		code, out := signShops(t, r, c.on...)
 		why := fmtAny(out["error"])
-		if code != http.StatusUnprocessableEntity || !strings.Contains(why, `both read "List charges" of Stripe`) || !strings.Contains(why, c.way) || strings.Contains(why, c.no) {
+		if code != http.StatusUnprocessableEntity || !strings.Contains(why, `both read "List charges" of "Stripe"`) || !strings.Contains(why, c.way) || strings.Contains(why, c.no) {
 			t.Errorf("%s: %d %v", name, code, out)
 		}
 	}

@@ -160,6 +160,9 @@ type Ask struct {
 	// Once: that phone is new to the account, so its yes answers this ask and
 	// doesn't make it the phone the computer asks.
 	Once bool
+	// Told is whether a phone took the ask's alert, as the app backend said:
+	// nil where it said nothing.
+	Told *bool
 	// Service is the askable list the request matched (ServiceKIFF or
 	// ServiceTafs); Method and Path are the request's (an ask has no query).
 	Service    string
@@ -277,6 +280,9 @@ type Store interface {
 	// Close keeps it.
 	// ErrNotFound when none did.
 	AnsweredBy(ctx context.Context, tenant, computer string) (phone string, at time.Time, err error)
+	// SetTold keeps whether a phone took ask id's alert. That one did stands
+	// against a later word that none did: an account may have two backends.
+	SetTold(ctx context.Context, id, tenant string, told bool) error
 	// EndFor ends every open ask from or to device: a removed phone or
 	// computer.
 	EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error)

@@ -906,7 +906,14 @@ func run() error {
 	// store persists each attempt (delivered/failed/blocked) against
 	// the triggering decision.
 	allowPrivateWebhooks := os.Getenv(envAllowPrivateWebhooks) == "true"
-	alertDispatcher := alert.NewDispatcher(alertStore, alert.NewHTTPSink(allowPrivateWebhooks),
+	// An ask's computer says whether a phone was told of it, as the app
+	// backend answers.
+	told := func(ctx context.Context, tenantID, ask string, told bool) {
+		if err := askStore.SetTold(ctx, ask, tenantID, told); err != nil {
+			logger.WarnContext(ctx, "asks: whether a phone was told wasn't kept", slog.String("err", err.Error()))
+		}
+	}
+	alertDispatcher := alert.NewDispatcher(alertStore, alert.NewHTTPSink(allowPrivateWebhooks).WithTold(told),
 		alert.WithLogger(logger),
 		alert.WithBaseURL(os.Getenv(envAppBaseURL)),
 		alert.WithDeliveryStore(alertDeliveries),
@@ -915,7 +922,7 @@ func run() error {
 	// Failed deliveries are sent again on a backoff for about a day; a
 	// target that keeps failing is switched off.
 	retrier := &alert.Retrier{Targets: alertStore, Retries: alertRetries, Deliveries: alertDeliveries,
-		Sink: alert.NewHTTPSink(allowPrivateWebhooks), Logger: logger}
+		Sink: alert.NewHTTPSink(allowPrivateWebhooks).WithTold(told), Logger: logger}
 	retryCtx, stopRetries := context.WithCancel(ctx)
 	retriesDone := make(chan struct{})
 	go func() { defer close(retriesDone); retrier.Run(retryCtx) }()

@@ -412,6 +412,9 @@ body says, `400 not_askable`.
   phone the ask and the computer its status and `phone_name`: `open`,
   `declined`, `expired`, `done`, `ended` or `cancelled`. No other device, the
   person's other phones included, finds it.
+  The computer reads `told` too, once the app's backend said whether a phone
+  took the alert: `false` is that no phone was told. Without it nothing is
+  known, and the computer says nothing of it.
 - **An ask that ran out may go on to another phone, by its person's own pick.**
   For an hour after it `expired`, `GET /v1/me/asks/{id}` gives the computer
   `other_phones`: the person's own phones that can approve now, each with its

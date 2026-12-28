@@ -85,3 +85,6 @@ ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS slip_sha256 BYTEA NU
 -- its yes answers this ask alone and isn't kept in device_ask_phones.
 ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS passed_from TEXT NULL;
 ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS once BOOLEAN NOT NULL DEFAULT false;
+-- Whether a phone took the ask's alert, as the app backend said. NULL where
+-- it said nothing.
+ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS told BOOLEAN NULL;

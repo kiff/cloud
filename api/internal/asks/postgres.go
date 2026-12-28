@@ -37,12 +37,12 @@ const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, s
 // selected is columns as read: an open ask its phone's answer took
 // (taken_at) reads as answering.
 const selected = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256,
-	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since, moved, COALESCE(came_to, ''), COALESCE(passed_from, ''), once`
+	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since, moved, COALESCE(came_to, ''), COALESCE(passed_from, ''), once, told`
 
 func scan(row pgx.Row) (Ask, error) {
 	var a Ask
 	err := row.Scan(&a.ID, &a.Tenant, &a.Subject, &a.Computer, &a.ComputerName, &a.Phone, &a.Service, &a.Method, &a.Host, &a.Path,
-		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince, &a.Moved, &a.CameTo, &a.From, &a.Once)
+		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince, &a.Moved, &a.CameTo, &a.From, &a.Once, &a.Told)
 	return a, err
 }
 
@@ -346,6 +346,13 @@ func (s *PostgresStore) AnsweredBy(ctx context.Context, tenant, computer string)
 		return "", time.Time{}, fmt.Errorf("read a computer's phone: %w", err)
 	}
 	return phone, at, nil
+}
+
+func (s *PostgresStore) SetTold(ctx context.Context, id, tenant string, told bool) error {
+	if _, err := s.pool.Exec(ctx, `UPDATE cloud_meta.device_asks SET told = $3 WHERE id = $1 AND tenant_id = $2 AND ($3 OR told IS NULL)`, id, tenant, told); err != nil {
+		return fmt.Errorf("keep whether a phone was told: %w", err)
+	}
+	return nil
 }
 
 func (s *PostgresStore) EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error) {

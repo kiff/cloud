@@ -57,17 +57,17 @@ func (r *askRig) saysYes(a asks.Ask) {
 func TestAnAskThatRanOutListsItsPersonsOtherPhones(t *testing.T) {
 	r := newAskRig(t)
 	m := mac()
-	r.addPhone("b-old", r.now.Add(-60*24*time.Hour))
-	r.addPhone("a-new", r.now.Add(-24*time.Hour))
-	out := r.addPhone("signed-out", r.now.Add(-60*24*time.Hour))
+	r.addPhone("dev_b-old", r.now.Add(-60*24*time.Hour))
+	r.addPhone("dev_a-new", r.now.Add(-24*time.Hour))
+	out := r.addPhone("dev_signed-out", r.now.Add(-60*24*time.Hour))
 	if err := r.sess.Revoke(t.Context(), "ds_in_"+out.DeviceID, r.now); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.devices.Insert(t.Context(), auth.ApprovalDevice{ID: "a-colleague", Tenant: askTenant, Subject: "user_bo", Name: "Bo's phone", Platform: "ios",
+	if err := r.devices.Insert(t.Context(), auth.ApprovalDevice{ID: "dev_a_colleague", Tenant: askTenant, Subject: "user_bo", Name: "Bo's phone", Platform: "ios",
 		PublicKey: askKey(t), HasApprovalKey: true, SaysWhoAsks: true, CreatedAt: r.now}); err != nil {
 		t.Fatal(err)
 	}
-	r.signIn("a-colleague")
+	r.signIn("dev_a_colleague")
 	st, sent := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
 	if st != http.StatusCreated {
 		t.Fatalf("the Mac asks: %d %v", st, sent)
@@ -85,7 +85,7 @@ func TestAnAskThatRanOutListsItsPersonsOtherPhones(t *testing.T) {
 	for i, want := range []struct {
 		id    string
 		isNew any
-	}{{"a-new", true}, {"b-old", nil}} {
+	}{{"dev_a-new", true}, {"dev_b-old", nil}} {
 		p := list[i].(map[string]any)
 		if p["id"] != want.id || p["name"] != want.id || p["new"] != want.isNew || p["added_at"] == "" {
 			t.Errorf("%d: %v, want %s", i, p, want.id)
@@ -104,29 +104,29 @@ func TestAnAskThatRanOutListsItsPersonsOtherPhones(t *testing.T) {
 func TestOnlyTheAskThatRanOutGoesOn(t *testing.T) {
 	setup := func(t *testing.T) (*askRig, auth.Identity, string) {
 		r := newAskRig(t)
-		r.addPhone("second", r.now.Add(-60*24*time.Hour))
-		if err := r.devices.Insert(t.Context(), auth.ApprovalDevice{ID: "a-colleague", Tenant: askTenant, Subject: "user_bo", Name: "Bo's phone", Platform: "ios",
+		r.addPhone("dev_second", r.now.Add(-60*24*time.Hour))
+		if err := r.devices.Insert(t.Context(), auth.ApprovalDevice{ID: "dev_a_colleague", Tenant: askTenant, Subject: "user_bo", Name: "Bo's phone", Platform: "ios",
 			PublicKey: askKey(t), HasApprovalKey: true, SaysWhoAsks: true, CreatedAt: r.now}); err != nil {
 			t.Fatal(err)
 		}
-		r.signIn("a-colleague")
+		r.signIn("dev_a_colleague")
 		return r, mac(), ""
 	}
 	for name, c := range map[string]struct {
 		body func(r *askRig, m auth.Identity) map[string]any
 	}{
 		"another request": {func(r *askRig, m auth.Identity) map[string]any {
-			b := goOn(r.ranOut(m), "second")
+			b := goOn(r.ranOut(m), "dev_second")
 			r.draft("drf_2", askTenant)
 			b["url"] = "https://api.kiff.test/v1/me/agent-drafts/drf_2/confirm"
 			return b
 		}},
-		"a colleague's phone":          {func(r *askRig, m auth.Identity) map[string]any { return goOn(r.ranOut(m), "a-colleague") }},
+		"a colleague's phone":          {func(r *askRig, m auth.Identity) map[string]any { return goOn(r.ranOut(m), "dev_a_colleague") }},
 		"the phone that didn't answer": {func(r *askRig, m auth.Identity) map[string]any { return goOn(r.ranOut(m), askPhone) }},
 		"a phone that isn't there":     {func(r *askRig, m auth.Identity) map[string]any { return goOn(r.ranOut(m), "nobody") }},
-		"an ask that isn't there":      {func(r *askRig, m auth.Identity) map[string]any { return goOn("ask_none", "second") }},
+		"an ask that isn't there":      {func(r *askRig, m auth.Identity) map[string]any { return goOn("ask_none", "dev_second") }},
 		"an ask of more than an hour ago": {func(r *askRig, m auth.Identity) map[string]any {
-			b := goOn(r.ranOut(m), "second")
+			b := goOn(r.ranOut(m), "dev_second")
 			r.now = r.now.Add(asks.MissWindow)
 			return b
 		}},
@@ -135,11 +135,11 @@ func TestOnlyTheAskThatRanOutGoesOn(t *testing.T) {
 			if _, err := r.store.Decline(r.t.Context(), a.ID, askTenant, askPhone, r.now); err != nil {
 				r.t.Fatal(err)
 			}
-			return goOn(a.ID, "second")
+			return goOn(a.ID, "dev_second")
 		}},
 		"another computer's ask": {func(r *askRig, m auth.Identity) map[string]any {
 			r.saysWho()
-			return goOn(r.ranOut(r.browserPC("dev_web", r.now.Add(-time.Hour))), "second")
+			return goOn(r.ranOut(r.browserPC("dev_web", r.now.Add(-time.Hour))), "dev_second")
 		}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -157,10 +157,10 @@ func TestOnlyTheAskThatRanOutGoesOn(t *testing.T) {
 func TestAPickSendsTheSameAskAndTellsTheOthers(t *testing.T) {
 	r := newAskRig(t)
 	m := mac()
-	r.addPhone("second", r.now.Add(-60*24*time.Hour))
+	r.addPhone("dev_second", r.now.Add(-60*24*time.Hour))
 	first := r.ranOut(m)
 	r.do(&m, auth.KeyDevice, "GET", "/v1/me/asks/"+first, nil)
-	if open, err := r.store.OpenFor(t.Context(), askTenant, "second", r.now); err != nil || len(open) != 0 {
+	if open, err := r.store.OpenFor(t.Context(), askTenant, "dev_second", r.now); err != nil || len(open) != 0 {
 		t.Fatalf("sent with nobody's pick: %v %v", open, err)
 	}
 	was, err := r.store.Get(t.Context(), first, r.now)
@@ -168,8 +168,8 @@ func TestAPickSendsTheSameAskAndTellsTheOthers(t *testing.T) {
 		t.Fatal(err)
 	}
 	r.notes.got = nil
-	a := r.goesTo(m, first, "second")
-	if a.Phone != "second" || a.From != first || !was.Same(a) || a.UnpairedSince == nil {
+	a := r.goesTo(m, first, "dev_second")
+	if a.Phone != "dev_second" || a.From != first || !was.Same(a) || a.UnpairedSince == nil {
 		t.Errorf("it went as %+v", a)
 	}
 	var told *alert.Event
@@ -178,7 +178,7 @@ func TestAPickSendsTheSameAskAndTellsTheOthers(t *testing.T) {
 			told = &r.notes.got[i]
 		}
 	}
-	if told == nil || told.Ask == nil || told.Ask.Phone != "second" || told.Ask.PhoneName != "second" || told.Ask.ComputerName == "" || told.Ask.PhoneAddedAt == "" {
+	if told == nil || told.Ask == nil || told.Ask.Phone != "dev_second" || told.Ask.PhoneName != "dev_second" || told.Ask.ComputerName == "" || told.Ask.PhoneAddedAt == "" {
 		t.Fatalf("the others are told %+v", r.notes.got)
 	}
 	// "This wasn't me" on the first phone ends it, and signs that computer out.
@@ -196,8 +196,8 @@ func TestAPickSendsTheSameAskAndTellsTheOthers(t *testing.T) {
 // Invariant: a plain decline is the asked phone's alone, whoever else was told
 func TestAnotherPhoneOnlySaysThisWasntMe(t *testing.T) {
 	r := newAskRig(t)
-	r.addPhone("second", r.now.Add(-60*24*time.Hour))
-	a := r.goesTo(mac(), r.ranOut(mac()), "second")
+	r.addPhone("dev_second", r.now.Add(-60*24*time.Hour))
+	a := r.goesTo(mac(), r.ranOut(mac()), "dev_second")
 	p := phone()
 	if st, got := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+a.ID+"/decline", nil); st != http.StatusNotFound {
 		t.Errorf("a decline from a phone it isn't on: %d %v", st, got)
@@ -212,11 +212,11 @@ func TestANewPhonesYesMovesNoComputer(t *testing.T) {
 	for name, c := range map[string]struct {
 		added time.Duration
 		next  string
-	}{"a phone of two months": {60 * 24 * time.Hour, "second"}, "one of eight days": {8 * 24 * time.Hour, "second"}, "one of six days": {6 * 24 * time.Hour, askPhone}} {
+	}{"a phone of two months": {60 * 24 * time.Hour, "dev_second"}, "one of eight days": {8 * 24 * time.Hour, "dev_second"}, "one of six days": {6 * 24 * time.Hour, askPhone}} {
 		t.Run(name, func(t *testing.T) {
 			r := newAskRig(t)
-			r.addPhone("second", r.now.Add(-c.added))
-			r.saysYes(r.goesTo(mac(), r.ranOut(mac()), "second"))
+			r.addPhone("dev_second", r.now.Add(-c.added))
+			r.saysYes(r.goesTo(mac(), r.ranOut(mac()), "dev_second"))
 			if a := r.asked(); a.Phone != c.next {
 				t.Errorf("a paired computer asks %s next, want %s", a.Phone, c.next)
 			}
@@ -224,9 +224,9 @@ func TestANewPhonesYesMovesNoComputer(t *testing.T) {
 		t.Run(name+", for a computer nobody paired", func(t *testing.T) {
 			r := newAskRig(t)
 			r.saysWho()
-			r.addPhone("second", r.now.Add(-c.added))
+			r.addPhone("dev_second", r.now.Add(-c.added))
 			// The one asked by itself is the one longest on the account.
-			d, err := r.devices.Get(t.Context(), "second")
+			d, err := r.devices.Get(t.Context(), "dev_second")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -239,18 +239,18 @@ func TestANewPhonesYesMovesNoComputer(t *testing.T) {
 			// Picked: the rig's phone, which came to the account today.
 			r.saysYes(r.goesTo(pc, r.ranOut(pc), askPhone))
 			st, out := r.do(&pc, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
-			if st != http.StatusCreated || out["phone_name"] != "second" {
+			if st != http.StatusCreated || out["phone_name"] != "dev_second" {
 				t.Errorf("after a new phone's yes: %d %v", st, out)
 			}
 		})
 	}
 	t.Run("a computer nobody paired keeps an older phone it picked", func(t *testing.T) {
 		r := newAskRig(t)
-		r.addPhone("oldest", r.now.Add(-90*24*time.Hour))
-		r.addPhone("in-hand", r.now.Add(-30*24*time.Hour))
+		r.addPhone("dev_oldest", r.now.Add(-90*24*time.Hour))
+		r.addPhone("dev_in-hand", r.now.Add(-30*24*time.Hour))
 		pc := r.browserPC("dev_web", r.now.Add(-time.Hour))
-		r.saysYes(r.goesTo(pc, r.ranOut(pc), "in-hand"))
-		if st, out := r.do(&pc, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusCreated || out["phone_name"] != "in-hand" {
+		r.saysYes(r.goesTo(pc, r.ranOut(pc), "dev_in-hand"))
+		if st, out := r.do(&pc, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusCreated || out["phone_name"] != "dev_in-hand" {
 			t.Errorf("it asks %v next (%d)", out["phone_name"], st)
 		}
 	})

@@ -104,6 +104,17 @@ func asksThatGoOn(t *testing.T, s Store) {
 		}
 		now = now.Add(time.Second)
 	}
+	for _, c := range []struct{ said, want bool }{{false, false}, {true, true}, {false, true}} {
+		if err := s.SetTold(ctx, on.ID, "t2", !c.want); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.SetTold(ctx, on.ID, tenant, c.said); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := s.Get(ctx, on.ID, now); err != nil || got.Told == nil || *got.Told != c.want {
+			t.Fatalf("a phone told %v: %v %v, want %v", c.said, got.Told, err, c.want)
+		}
+	}
 	yes(on)
 	if p, _, err := s.AnsweredBy(ctx, tenant, "dev_web"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("a new phone's yes is kept: %q %v", p, err)

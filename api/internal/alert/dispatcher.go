@@ -353,6 +353,7 @@ func (d *Dispatcher) buildPayload(ev Event) webhookPayload {
 // DNS rebinding can't slip an internal address past registration.
 type HTTPSink struct {
 	client *http.Client
+	told Told // what a backend says of an ask's alert (told.go); nil, nobody asks
 }
 
 // NewHTTPSink returns an HTTP webhook sink whose dialer refuses
@@ -393,5 +394,6 @@ func (s *HTTPSink) Send(ctx context.Context, target Target, payload []byte) erro
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return fmt.Errorf("webhook returned %d", resp.StatusCode)
 	}
+	s.tell(ctx, payload, resp.Body)
 	return nil
 }
