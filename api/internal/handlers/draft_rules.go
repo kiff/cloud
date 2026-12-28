@@ -49,10 +49,46 @@ type rulesKept struct {
 	asksAnyway []cardrules.AsksAnyway
 	// onNoCard are the figures that no Card holds, answered as leftOut is.
 	onNoCard []cardrules.OnNoCard
-	// from and stays are a change's answer: the Cards it was read over, and what of each rule it left as it is. from is "" for whole
-	// rules.
-	from  string
-	stays []cardrules.Stay
+	// from is a change's answer: the Cards it was read over. It's "" for whole rules.
+	from string
+}
+
+// saysWhatStays puts beside each action what of its rule stays (cardrules.Action.Stays).
+func saysWhatStays(actions []cardrules.Action, rules []cardrules.Rule, stays []cardrules.Stay) {
+	for i, a := range actions {
+		if at := ruleOf(rules, a); at >= 0 {
+			actions[i].Stays = &stays[at]
+		}
+	}
+}
+
+// ruleOf is which of rules a is for, or -1.
+func ruleOf(rules []cardrules.Rule, a cardrules.Action) int {
+	return slices.IndexFunc(rules, func(r cardrules.Rule) bool { return r.Tool == a.Tool && (r.On == "" || r.On == a.On) })
+}
+
+// staysOf is what of each of d's rules stays as its owner signed it, in the rules' order, as its actions keep it. nil where it was
+// never said: a first draft, or one from before it was.
+func staysOf(d agentdrafts.D) []cardrules.Stay {
+	var rules []cardrules.Rule
+	var actions []cardrules.Action
+	if json.Unmarshal(d.Rules, &rules) != nil || json.Unmarshal(d.RuleActions, &actions) != nil {
+		return nil
+	}
+	out := make([]cardrules.Stay, len(rules))
+	said := false
+	for i := range out {
+		out[i].Limits = []int{}
+		for _, a := range actions {
+			if a.Stays != nil && ruleOf(rules, a) == i {
+				out[i], said = *a.Stays, true
+			}
+		}
+	}
+	if !said {
+		return nil
+	}
+	return out
 }
 
 // keptOf is the rules a stored draft keeps.
@@ -318,6 +354,9 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 			body.Actions[i].Stays = nil // KIFF's to say
 		}
 		written, problems = cardrules.Write(from, body.Rules, body.Actions)
+		if len(problems) == 0 && len(inForce) > 0 {
+			saysWhatStays(body.Actions, body.Rules, cardrules.Standing(from, body.Rules, body.Actions))
+		}
 	}
 	if len(problems) > 0 {
 		return r, nil, nil, &rulesRefusal{status: http.StatusUnprocessableEntity, body: map[string]any{"error": "rules_not_held", "problems": problems,
@@ -331,7 +370,7 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	actions, _ := json.Marshal(body.Actions)
 	kept := rulesKept{raw: raw, digest: digest, actions: actions, asksAnyway: written.AsksAnyway, onNoCard: written.OnNoCard}
 	if body.Change != nil {
-		kept.from, kept.stays = cardsRead(inForce), changed.Stays
+		kept.from = cardsRead(inForce)
 	} else {
 		kept.leftOut = h.leftOut(r, tenantID, agentID, from.Before, inForce, body, classes)
 	}

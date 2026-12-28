@@ -75,6 +75,52 @@ type Changed struct {
 type Stay struct {
 	EachCall bool  `json:"each_call"`
 	Limits   []int `json:"limits"`
+	// Kept says that KIFF put it there from the Cards in force, on a change that says what changes: nobody sent it, so nobody marks
+	// it. Without it whoever sent the rules sent this one again, the same.
+	Kept bool `json:"kept,omitempty"`
+}
+
+// Standing says of rules sent whole what in each is the same as f's Cards in force hold, in their order. What can't be told is said
+// not to stay.
+func Standing(f From, rules []Rule, actions []Action) []Stay {
+	was := standing(f, actions)
+	placed, _ := resolve(cloned(rules), actions)
+	out := make([]Stay, len(rules))
+	for i, r := range rules {
+		out[i].Limits = []int{}
+		var on []Rule // the account's tools it's for
+		for _, p := range placed {
+			if p.Tool == r.Tool && p.On == r.On {
+				on = append(on, p)
+			}
+		}
+		if len(on) == 0 {
+			continue
+		}
+		out[i].EachCall = !slices.ContainsFunc(on, func(p Rule) bool {
+			return !slices.ContainsFunc(was, func(w Rule) bool { return w.action == p.action && sameButLimits(w, p) })
+		})
+		for j := range r.Limits {
+			if !slices.ContainsFunc(on, func(p Rule) bool { return !inForce(was, p.Limits[j]) }) {
+				out[i].Limits = append(out[i].Limits, j)
+			}
+		}
+	}
+	return out
+}
+
+// sameButLimits says whether now, as it was sent, says of its tool what was does, its limits aside.
+func sameButLimits(was, now Rule) bool {
+	if was.EachCall != now.EachCall || waitOf(now, was.kept) != was.kept || (was.Purchase == nil) != (now.Purchase == nil) {
+		return false
+	}
+	return was.Purchase == nil || strings.EqualFold(was.Purchase.Currency, now.Purchase.Currency) &&
+		sameSet(was.Purchase.Ways, now.Purchase.Ways) && sameSet(was.Purchase.Categories, now.Purchase.Categories)
+}
+
+// sameSet says whether a and b hold the same, in whichever order.
+func sameSet(a, b []string) bool {
+	return slices.Equal(slices.Sorted(slices.Values(a)), slices.Sorted(slices.Values(b)))
 }
 
 // Apply puts c into what the Cards in force hold. A Card is written only where it would come out otherwise with the change than
@@ -593,7 +639,7 @@ func (c *changing) stays(was []Rule) []Stay {
 		if at < 0 {
 			continue
 		}
-		out[i].EachCall = !c.put[r.action]
+		out[i].EachCall, out[i].Kept = !c.put[r.action], true
 		for j, l := range r.Limits {
 			if !c.put[r.action+"\x00"+l.name().String()+"\x00"+strings.Join(l.tools, "\x00")] && inForce(was, l) {
 				out[i].Limits = append(out[i].Limits, j)
@@ -607,7 +653,7 @@ func (c *changing) stays(was []Rule) []Stay {
 func inForce(was []Rule, l Limit) bool {
 	return slices.ContainsFunc(was, func(w Rule) bool {
 		return slices.ContainsFunc(w.Limits, func(o Limit) bool {
-			return o.name() == l.name() && o.Most == l.Most && strings.EqualFold(o.Currency, l.Currency) && slices.Equal(o.tools, l.tools)
+			return o.name() == l.name() && o.Most == l.Most && strings.EqualFold(o.Currency, l.Currency) && sameSet(o.tools, l.tools)
 		})
 	})
 }

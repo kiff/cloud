@@ -32,7 +32,7 @@ Beside what any draft of rules answers:
 |---|---|
 | `rules`, `rules_digest`, `actions` | the whole list as it would stand |
 | `from` | the Cards it was read over, each at its revision. The draft has to carry it |
-| `stays` | in the rules' order, what the change left as its owner signed it: `each_call` for the rule but for its limits, and `limits` by their places |
+| `stays` | in the rules' order, what stays as its owner signed it: `each_call` for the rule but for its limits (whether it runs, how long it waits, what it buys), `limits` by their places, and `kept`, since KIFF put it there itself. On the draft too |
 | `widens` | on the preview too: the lines that stand above the yes |
 | `not_connected` | the tools whose app isn't connected now, on the draft too, as long as it waits. Each stays as it was signed |
 
@@ -53,4 +53,6 @@ counted. What the draft says of `stays` is in the version that its owner signs, 
 A sum on a tool whose app isn't connected can't be told, since its currency comes from the tool: that Card stays untouched, and a
 change of it is `not_connected`.
 
-Whole `rules` go on as before, with `left_out`, for whoever still sends them.
+Whole `rules` go on as before, with `left_out`, for whoever still sends them. Where the agent has Cards in force they're answered
+with `stays` too, without `kept`: what's the same as in force is said, so that nobody asks its owner again whose idea it was, and a
+mark on it is still taken.

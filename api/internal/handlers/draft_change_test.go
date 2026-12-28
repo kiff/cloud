@@ -131,7 +131,7 @@ func TestAChangeSignsWhatItNames(t *testing.T) {
 	if want := `[{"each_call":"asks","tool":"post_message"},{"each_call":"runs","tool":"read_charge"},{"each_call":"runs","limits":[{"currency":"EUR","most":10000,"of":"sum(amount)","past":"asks","window":"calendar_day"},{"currency":"EUR","most":41000,"of":"sum(amount)","past":"refused","window":"calendar_day"}],"tool":"refund_charge"}]`; rules != want {
 		t.Errorf("the whole list:\n%s\nwant\n%s", rules, want)
 	}
-	if got := mustJSON(t, shown["stays"]); got != `[{"each_call":true,"limits":[]},{"each_call":true,"limits":[]},{"each_call":true,"limits":[1]}]` {
+	if got := mustJSON(t, shown["stays"]); got != `[{"each_call":true,"kept":true,"limits":[]},{"each_call":true,"kept":true,"limits":[]},{"each_call":true,"kept":true,"limits":[1]}]` {
 		t.Errorf("what stays: %s", got)
 	}
 	if len(jsonObjects(shown["cards"])) != 1 || shown["not_connected"] != nil || shown["left_out"] != nil || shown["from"] == "" {
@@ -328,5 +328,43 @@ func TestAGoneToolsGrantIsCarriedToTheLetter(t *testing.T) {
 	}
 	if code, out := draft(nil); code >= http.StatusBadRequest {
 		t.Errorf("the very same: %d %v", code, out)
+	}
+}
+
+// Invariant: what an owner signed before is said to stay, also where whoever drafts sends every rule again
+// Category: the yes
+// Attack: "ask me past 100, not 135", said in a new chat, is sent with all the rules; the 410 that nobody mentioned then reads as an
+// idea of the assistant's, since nobody typed it in that chat; or the 100 is called one that stays; or a first draft says so
+// Refused: the preview and the draft name what's the same as in force and nothing else, in the rules' order; a mark on it is still
+// taken from whoever sends one today
+func TestWhatStaysIsSaidOfRulesSentWhole(t *testing.T) {
+	r := newChangeRig(t)
+	send := func(agent, path string, asks int, wait string) (int, map[string]any) {
+		look := map[string]any{"tool": "read_charge", "each_call": "runs"}
+		message := map[string]any{"tool": "post_message", "each_call": "asks"}
+		if wait != "" {
+			message["wait"] = wait
+		}
+		return r.post(agentKey("setup-agent", ""), path, map[string]any{"agent_id": agent, "label": "Rae", "actions": r.actions()[:3], "rules": []any{message,
+			map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{euros(41000, "refused"), euros(asks, "asks")}}, look}})
+	}
+	const want = `[{"each_call":true,"limits":[]},{"each_call":true,"limits":[0]},{"each_call":true,"limits":[]}]`
+	code, shown := send("rae", "/v1/me/agent-drafts/preview", 10000, "")
+	if code != http.StatusOK || mustJSON(t, shown["stays"]) != want {
+		t.Fatalf("the preview: %d, stays %s", code, mustJSON(t, shown["stays"]))
+	}
+	code, draft := send("rae", "/v1/me/agent-drafts", 10000, "")
+	if code != http.StatusCreated || mustJSON(t, draft["stays"]) != want {
+		t.Fatalf("the draft: %d, stays %s", code, mustJSON(t, draft["stays"]))
+	}
+	id := draft["id"].(string)
+	if code, out := r.post(admin(), "/v1/me/agent-drafts/"+id+"/complete", map[string]any{"version": draft["version"], "suggested": []any{map[string]any{"tool": "refund_charge", "limit": 0}, map[string]any{"tool": "read_charge"}}}); code != http.StatusOK || mustJSON(t, out["stays"]) != want {
+		t.Errorf("marked as today: %d %v", code, out)
+	}
+	if code, out := send("rae", "/v1/me/agent-drafts/preview", 10000, "2h"); code != http.StatusOK || !strings.HasPrefix(mustJSON(t, out["stays"]), `[{"each_call":false,`) {
+		t.Errorf("a question that waits for another time: %d, stays %s", code, mustJSON(t, out["stays"]))
+	}
+	if code, out := send("kai", "/v1/me/agent-drafts/preview", 10000, ""); code != http.StatusOK || out["stays"] != nil {
+		t.Errorf("an agent with nothing in force: %d, stays %s", code, mustJSON(t, out["stays"]))
 	}
 }

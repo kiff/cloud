@@ -371,3 +371,52 @@ func TestAToolWhoseAppIsGoneStands(t *testing.T) {
 		t.Errorf("all of them away: %+v %+v", got, problems)
 	}
 }
+
+// "Make it up to 3 euros by yourself", with every rule sent again: the week, the kinds of shop and what the page tool does stay as
+// they were signed, and the 3 is what's new. What can't be told isn't said to stay.
+func TestWhatOfAPurchaseStaysIsSaid(t *testing.T) {
+	f := buyingFrom()
+	f.PaysAlone = func(string) bool { return true }
+	each, week := Limit{Of: Total, Most: 200, Currency: "EUR", Window: Each, Past: PastAsks}, Limit{Of: Total, Most: 10000, Currency: "EUR", Window: "rolling_7d", Past: PastAsks}
+	rule := func(change func(*Rule)) Rule {
+		r := buyRule(each, week)
+		r.EachCall = Runs
+		p := *r.Purchase
+		r.Purchase = &p
+		change(&r)
+		return r
+	}
+	look := Rule{Tool: "post", EachCall: Runs}
+	actions := []Action{{Tool: "pay", On: "Browser", Action: "pay"}, {Tool: "post", On: "Browser", Action: "post"}}
+	w, problems := Write(f, []Rule{rule(func(*Rule) {}), look}, actions)
+	if len(problems) > 0 {
+		t.Fatal(problems)
+	}
+	f.Before, f.Taken = inForceOf(t, w.Cards), func(string) bool { return true }
+	for name, c := range map[string]struct {
+		pay  Rule
+		each bool
+		want []int
+	}{
+		"the same":              {rule(func(*Rule) {}), true, []int{0, 1}},
+		"3 euros and not 2":     {rule(func(r *Rule) { r.Limits = []Limit{each, week}; r.Limits[0].Most = 300 }), true, []int{1}},
+		"the figures turned":    {rule(func(r *Rule) { r.Limits = []Limit{week, each} }), true, []int{0, 1}},
+		"another currency":      {rule(func(r *Rule) { r.Limits = []Limit{each, week}; r.Limits[1].Currency = "USD" }), true, []int{0}},
+		"over another time":     {rule(func(r *Rule) { r.Limits = []Limit{each, week}; r.Limits[1].Window = "calendar_day" }), true, []int{0}},
+		"refused past the week": {rule(func(r *Rule) { r.Limits = []Limit{each, week}; r.Limits[1].Past = PastRefused }), true, []int{0}},
+		"another kind of shop":  {rule(func(r *Rule) { r.Purchase.Categories = append(slices.Clone(r.Purchase.Categories), "book_stores") }), false, []int{0, 1}},
+		"asks at each purchase": {rule(func(r *Rule) { r.EachCall = Asks }), false, []int{0, 1}},
+		"no purchase any more":  {rule(func(r *Rule) { r.Purchase = nil }), false, []int{0, 1}},
+	} {
+		got := Standing(f, []Rule{look, c.pay}, actions)
+		if len(got) != 2 || !got[0].EachCall || got[0].Kept || got[1].EachCall != c.each || !slices.Equal(got[1].Limits, c.want) {
+			t.Errorf("%s: %+v, want %v and %v", name, got, c.each, c.want)
+		}
+	}
+	if got := Standing(f, []Rule{{Tool: "write", EachCall: Runs}}, []Action{{Tool: "write", Action: "write"}}); got[0].EachCall || len(got[0].Limits) != 0 {
+		t.Errorf("a tool they never had: %+v", got)
+	}
+	if got := Standing(f, []Rule{look}, nil); got[0].EachCall {
+		t.Errorf("a rule for none of the account's tools: %+v", got)
+	}
+}

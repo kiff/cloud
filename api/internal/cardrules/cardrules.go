@@ -71,7 +71,8 @@ type Action struct {
 	Tool   string `json:"tool"`
 	On     string `json:"on,omitempty"`
 	Action string `json:"action"`
-	// Stays is KIFF's own, on a draft made from a change: what of its rule stays as its owner signed it, so it's in what they sign.
+	// Stays is KIFF's own, where the agent has Cards in force: what of its rule stays as its owner signed it, so it's in what they
+	// sign.
 	Stays *Stay `json:"stays,omitempty"`
 }
 

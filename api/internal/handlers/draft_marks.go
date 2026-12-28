@@ -106,7 +106,7 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 func staysMarked(marks []ruleMark, actions []cardrules.Action) string {
 	for _, m := range marks {
 		for _, a := range actions {
-			if a.Stays == nil || a.Tool != m.Tool || m.On != "" && a.On != m.On {
+			if a.Stays == nil || !a.Stays.Kept || a.Tool != m.Tool || m.On != "" && a.On != m.On {
 				continue
 			}
 			if m.Limit == nil && a.Stays.EachCall || m.Limit != nil && slices.Contains(a.Stays.Limits, *m.Limit) {

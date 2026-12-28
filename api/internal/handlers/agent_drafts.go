@@ -761,13 +761,13 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
 	}
-	for _, k := range []string{"job", "no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "suggested", "missing", "left_out", "asks_anyway", "on_no_card", "holds", "not_connected", "hands_to"} {
+	for _, k := range []string{"job", "no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "stays", "suggested", "missing", "left_out", "asks_anyway", "on_no_card", "holds", "not_connected", "hands_to"} {
 		if x, ok := full[k]; ok {
 			v[k] = x
 		}
 	}
 	if ruled.from != "" {
-		v["from"], v["stays"] = ruled.from, ruled.stays
+		v["from"] = ruled.from
 		if x, ok := full["widens"]; ok {
 			v["widens"] = x
 		}
@@ -1084,6 +1084,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	}
 	if d.RulesDigest != "" {
 		v["rules"], v["rules_digest"], v["actions"] = d.Rules, d.RulesDigest, d.RuleActions
+		if stays := staysOf(d); stays != nil {
+			v["stays"] = stays
+		}
 		if d.Unmarked() {
 			v["missing"] = missingOf(d)
 		} else {
