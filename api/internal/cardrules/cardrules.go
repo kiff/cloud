@@ -421,7 +421,7 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 			}
 			limits = append(limits, Limit{Of: p.Quantity.String(), Most: p.Max, Window: Each, Past: past, tools: []string{g.Action}})
 		}
-		if g.Kind != "" {
+		if g.Kind != "" || g.SaidOf != "" {
 			if kinds == nil {
 				kinds = map[string]Kind{}
 			}

@@ -56,7 +56,7 @@ func TestAPersonsPickIsIssuedAsTheirKind(t *testing.T) {
 	if !strings.HasPrefix(said, "sha256:") || g["kind"] != "irreversible" || g["kind_from"] != "person" {
 		t.Fatalf("the preview: kinds_said %q, grant %v", said, g)
 	}
-	if want := kindsSaid("rae-refund", []kindOf{{"refund", "irreversible", "delete"}}); said != want {
+	if want := kindsSaid("rae-refund", []kindOf{{"refund", "irreversible", "delete", ""}}); said != want {
 		t.Errorf("the preview's kinds_said %q, want the issue route's %q", said, want)
 	}
 	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+id+"/confirm",
@@ -92,7 +92,7 @@ func TestAConfirmWithNoKindsIsAsBefore(t *testing.T) {
 // Attack: a confirm lowers a kind below the floor, signs a read where none is allowed, names a tool the draft doesn't grant, carries lines the person didn't read, or is tapped through without the fingerprint
 // Refused: 400 below the floor, a read without a read floor and a tool not granted; 409 read again for a stale or missing kinds_said; 403 critical_key_required for a lowering without the approval key; a trial takes no kinds
 func TestAPickIsHeldToWhatThePersonMaySign(t *testing.T) {
-	said := kindsSaid("rae-refund", []kindOf{{"refund", "irreversible", "delete"}})
+	said := kindsSaid("rae-refund", []kindOf{{"refund", "irreversible", "delete", ""}})
 	for _, c := range []struct {
 		name     string
 		body     map[string]any

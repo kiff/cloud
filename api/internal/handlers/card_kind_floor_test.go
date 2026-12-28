@@ -201,7 +201,7 @@ func TestADraftNeverLowersAKind(t *testing.T) {
 		t.Errorf("a draft at the class: %d %v", code, out)
 	}
 	own := withKind("rae-own", "irreversible")
-	own["kinds_said"] = kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete"}})
+	own["kinds_said"] = kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete", ""}})
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", own); rr.Code != http.StatusCreated {
 		t.Errorf("the owner's own signed Card, lowered to the floor: %d %s", rr.Code, rr.Body.String())
 	}
@@ -386,11 +386,11 @@ func TestALoweredKindIsIssuedOnlyWithItsWords(t *testing.T) {
 		}
 		return c
 	}
-	right := kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete"}})
+	right := kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete", ""}})
 	for name, said := range map[string]string{
 		"none":                       "",
-		"another Card's":             kindsSaid("rae-other", []kindOf{{"refund", "irreversible", "delete"}}),
-		"read against another class": kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "money"}}),
+		"another Card's":             kindsSaid("rae-other", []kindOf{{"refund", "irreversible", "delete", ""}}),
+		"read against another class": kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "money", ""}}),
 		"read before it was lowered": "sha256:" + strings.Repeat("0", 64),
 	} {
 		if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", lowered(said)); rr.Code != http.StatusConflict || !strings.Contains(rr.Body.String(), errReadAgain) {
@@ -446,7 +446,7 @@ func TestTheIssueRouteRefusesALoweringWithNoWords(t *testing.T) {
 	r := newDraftRig(t, WithMandatesToolTitles(tools))
 	c := card("rae-pay", "rae")
 	c["grants"].([]map[string]any)[0]["kind"] = "irreversible"
-	c["kinds_said"] = kindsSaid("rae-pay", []kindOf{{"refund", "irreversible", "money"}})
+	c["kinds_said"] = kindsSaid("rae-pay", []kindOf{{"refund", "irreversible", "money", ""}})
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", c); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "no words") {
 		t.Errorf("a lowering with no words, issued: %d %s", rr.Code, rr.Body.String())
 	}
@@ -476,7 +476,7 @@ func TestAPreviewShowsALoweringsWordsAndIssuesNothing(t *testing.T) {
 	if err := json.Unmarshal(rr.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	want := kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete"}})
+	want := kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete", ""}})
 	if got.ID != "rae-own" || got.KindsSaid != want || !slices.Contains(got.Lines, "You said “refund” only changes, it doesn't delete. It asks you each time.") {
 		t.Fatalf("preview: %+v", got)
 	}
@@ -532,7 +532,7 @@ func TestAPreviewKeepsTheEditorRule(t *testing.T) {
 	for _, path := range []string{"/v1/me/mandates/preview", "/v1/me/mandates"} {
 		c := lowered("rae-own", "rae")
 		if path == "/v1/me/mandates" { // issue checks the digest first: given the right one, it's the editor rule that refuses
-			c["kinds_said"] = kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete"}})
+			c["kinds_said"] = kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete", ""}})
 		}
 		rr := doApproved(t, r.mux, ed, http.MethodPost, path, c)
 		if rr.Code != http.StatusForbidden || strings.Contains(rr.Body.String(), "kinds_said") || strings.Contains(rr.Body.String(), "You said") {
