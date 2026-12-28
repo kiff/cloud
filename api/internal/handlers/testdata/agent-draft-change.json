@@ -4,10 +4,22 @@
     "actions": [
       {
         "action": "read_charge",
+        "stays": {
+          "each_call": true,
+          "limits": [
+            0
+          ]
+        },
         "tool": "read_charge"
       },
       {
         "action": "refund_charge",
+        "stays": {
+          "each_call": true,
+          "limits": [
+            0
+          ]
+        },
         "tool": "refund_charge"
       }
     ],
@@ -241,8 +253,22 @@
     ],
     "rules_digest": "8b67340c539980d1fc9992e32e9ce0dd437ad314383ff7dfd33fd0329e317ba8",
     "status": "draft",
+    "stays": [
+      {
+        "each_call": true,
+        "limits": [
+          0
+        ]
+      },
+      {
+        "each_call": true,
+        "limits": [
+          0
+        ]
+      }
+    ],
     "suggested": [],
-    "version": "ebd56659dfc22a6b88fe40df4d4a4509e5a32c86d9a19ee0cda82bc9724f94d8",
+    "version": "a11216950e45dde9e43f1814fdceb410dcb8d840275f0e95e7243cd3db0c22be",
     "widens": [
       {
         "action": "refund_charge",
