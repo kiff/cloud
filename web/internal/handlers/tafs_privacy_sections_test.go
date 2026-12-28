@@ -23,9 +23,13 @@ func TestTafsPrivacyReportedAnswersAreInRetention(t *testing.T) {
 		if !strings.Contains(sec, "180") {
 			t.Errorf("%s: §8 doesn't say how long a reported answer is kept", path)
 		}
-		// The page head names a 180x180 icon; the policy's own text says 180 once.
-		if n := strings.Count(strings.ReplaceAll(body, "180x180", ""), "180"); n != 1 {
-			t.Errorf("%s: the reported answer's period is said %d times, want once, in §8", path, n)
+		// The page head names a 180x180 icon; the policy's own text says 180 only in §8: a reported answer's period, and a
+		// half-made taf's name's (TestTafsPrivacyRetentionNamesAHalfMadeTafsName pins that one).
+		if n := strings.Count(strings.ReplaceAll(body, "180x180", ""), "180") - strings.Count(sec, "180"); n != 0 {
+			t.Errorf("%s: 180 is said %d times outside §8, want none", path, n)
+		}
+		if n := strings.Count(sec, "180"); n != 2 {
+			t.Errorf("%s: §8 says 180 %d times, want twice: a reported answer and a half-made taf's name", path, n)
 		}
 	}
 	check("/tafs/privacy", getPage(t, TafsPrivacy(), "/tafs/privacy").Body.String())

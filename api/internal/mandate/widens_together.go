@@ -687,7 +687,7 @@ func (t together) held(before together, was *Mandate, a Aggregate, add func(Wide
 		stands := func(x string, as func(m *Mandate, b Aggregate) bool) bool {
 			return slices.ContainsFunc(t.covering(x), func(m *Mandate) bool {
 				return slices.ContainsFunc(m.Aggregates, func(b Aggregate) bool {
-					return b.Quantity.Kind == KindCount && b.Quantity.Per == "" && b.Quantity.countsAction(x) && b.Limit <= a.Limit && windowLooseness(b.Window) <= windowLooseness(a.Window) && as(m, b)
+					return b.Quantity.Kind == KindCount && b.Quantity.Per == "" && measureOf(b) == MeasureAttempts && b.Quantity.countsAction(x) && b.Limit <= a.Limit && windowLooseness(b.Window) <= windowLooseness(a.Window) && as(m, b)
 				})
 			})
 		}
