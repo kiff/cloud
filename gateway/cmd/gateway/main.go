@@ -67,6 +67,10 @@ import (
 
 const version = "0.1.0"
 
+// storeConns is how many database connections the gateway has: every call it decides is answered on them. Unsaid, pgx takes 4 on a
+// small server. The database's own sum is at runtime.AccountConns, in the API.
+const storeConns = 6
+
 // commit is the git commit the deploy built this gateway from (-X main.commit=…); empty in a plain build, which then
 // reads Go's own build info.
 var commit string
@@ -173,7 +177,12 @@ func run(args []string) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
-	pool, err := pgxpool.New(ctx, dbURL)
+	cfg, err := pgxpool.ParseConfig(dbURL)
+	if err != nil {
+		return fmt.Errorf("KIFF_DATABASE_URL: %w", err)
+	}
+	cfg.MaxConns = storeConns
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return err
 	}
