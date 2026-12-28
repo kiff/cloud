@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -122,5 +124,54 @@ func TestOnceAcrossRunsOnOneHost(t *testing.T) {
 	onceAcross(ctx, pool, "kiff.test-once", logger, func() { ran++ })
 	if ran != 2 {
 		t.Fatalf("ran %d times with the lock free, want 2 (released after each run)", ran)
+	}
+}
+
+// Invariant: jobs that take their turns at the same moment never keep the connections that people's calls wait for
+// Category: availability
+// Attack: as many jobs as the stores' pool has connections begin in the same second; each keeps one for its turn and asks for another
+// to do its work, so all of them wait for each other for good, and every call after them waits too, with the database idle
+// Refused: each job does its work, and a call is answered while all of them are in their turn
+func TestJobsAtOnceLeaveTheStoresTheirConnections(t *testing.T) {
+	url := testdb.URL(t)
+	if url == "" {
+		t.Skip("KIFF_TEST_POSTGRES_URL not set")
+	}
+	const size = 4 // what the stores' pool has on a small server
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.MaxConns = size
+	stores, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stores.Close()
+	logger := slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil))
+	var inTurn, done sync.WaitGroup
+	inTurn.Add(size)
+	worked := make(chan error, size)
+	for i := range size {
+		done.Add(1)
+		go func() {
+			defer done.Done()
+			onceAcross(ctx, stores, fmt.Sprintf("kiff.test-at-once-%d", i), logger, func() {
+				inTurn.Done()
+				inTurn.Wait() // every job has its turn before one begins its work
+				short, stop := context.WithTimeout(ctx, 5*time.Second)
+				defer stop()
+				var one int
+				worked <- stores.QueryRow(short, `SELECT 1`).Scan(&one)
+			})
+		}()
+	}
+	done.Wait()
+	for range size {
+		if err := <-worked; err != nil {
+			t.Errorf("a job got no connection for its work: %v", err)
+		}
 	}
 }
