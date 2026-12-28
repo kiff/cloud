@@ -96,6 +96,7 @@ func (r *PostgresReader) ListDecisions(ctx context.Context, tenantID string, lim
 	}
 
 	out, err := scanDecisionRows(rows)
+	conn.Release() // the receipts are read on a connection of their own
 	if err != nil {
 		return nil, err
 	}
@@ -188,6 +189,7 @@ func (r *PostgresReader) ListDecisionsInWindow(ctx context.Context, tenantID str
 		return nil, fmt.Errorf("proposals: list decisions in window: %w", err)
 	}
 	out, err := scanDecisionRows(rows)
+	conn.Release() // the receipts are read on a connection of their own
 	if err != nil {
 		return nil, err
 	}
@@ -405,7 +407,9 @@ func decodeDecisionRow(row DecisionRow, kind string, actorID *string, dataBytes 
 // first (GetByProposalID), falling back to the legacy
 // proposal_id == trace_id coincidence (Get) for receipts written
 // before G2 stamped proposal_id. One lookup per row is fine at v0.1
-// limits (<= MaxLimit rows); a future slice can batch.
+// limits (<= MaxLimit rows); a future slice can batch. The receipts'
+// store asks the same pool, so nobody calls this while it keeps a
+// connection: as many reads as the pool has would wait for each other.
 func (r *PostgresReader) enrichReceipts(ctx context.Context, tenantID string, out []DecisionRow) error {
 	for i := range out {
 		rec, err := r.receipts.GetByProposalID(ctx, tenantID, out[i].ProposalID)

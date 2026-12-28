@@ -21,11 +21,11 @@ const memberJoinsPerPass = 500
 
 // SweepMemberJoins tells the people who joined every interval. run runs each
 // pass, on one host at a time where there are several.
-func SweepMemberJoins(ctx context.Context, joins membership.Joins, alerts alert.Deliverer, every time.Duration, run func(func()), logger *slog.Logger) {
+func SweepMemberJoins(ctx context.Context, joins membership.Joins, alerts alert.Deliverer, every time.Duration, run func(func(context.Context)), logger *slog.Logger) {
 	t := time.NewTicker(every)
 	defer t.Stop()
 	for {
-		run(func() { TellMemberJoins(ctx, joins, alerts, logger) })
+		run(func(ctx context.Context) { TellMemberJoins(ctx, joins, alerts, logger) })
 		select {
 		case <-ctx.Done():
 			return
