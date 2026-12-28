@@ -111,9 +111,6 @@ func (r *CloudResolver) Close() {
 		}
 	}
 	r.pools = map[string]*accountPool{}
-	if r.limit != nil {
-		r.limit.end()
-	}
 	r.mu.Unlock()
 	for _, p := range pools {
 		p.Close()

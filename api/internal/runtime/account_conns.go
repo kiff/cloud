@@ -28,13 +28,11 @@ var ErrAccountConns = errors.New("runtime: the accounts' database connections ar
 type connLimit struct {
 	taken chan struct{}
 	wait  time.Duration
-	idle  func() bool   // closes the connections of a pool that does nothing with them; false: there's none
-	over  chan struct{} // closed once no more are made: nobody waits for a place any more
-	ended sync.Once
+	idle  func() bool // closes the connections of a pool that does nothing with them; false: there's none
 }
 
 func newConnLimit(most int, wait time.Duration, idle func() bool) *connLimit {
-	return &connLimit{taken: make(chan struct{}, most), wait: wait, idle: idle, over: make(chan struct{})}
+	return &connLimit{taken: make(chan struct{}, most), wait: wait, idle: idle}
 }
 
 // on has cfg's connections counted from before each is dialled until it's closed.
@@ -53,9 +51,6 @@ func (l *connLimit) on(cfg *pgxpool.Config) {
 	}
 }
 
-// end has nobody wait for a place any more.
-func (l *connLimit) end() { l.ended.Do(func() { close(l.over) }) }
-
 func (l *connLimit) take(ctx context.Context) error {
 	ctx, stop := context.WithTimeout(ctx, l.wait)
 	defer stop()
@@ -70,8 +65,6 @@ func (l *connLimit) take(ctx context.Context) error {
 		case l.taken <- struct{}{}:
 			return nil
 		case <-ctx.Done():
-			return ErrAccountConns
-		case <-l.over:
 			return ErrAccountConns
 		case <-time.After(20 * time.Millisecond): // a connection given back is idle, and not closed: look again
 		}
