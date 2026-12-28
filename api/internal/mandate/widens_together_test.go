@@ -49,6 +49,7 @@ func TestAChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 	one := func(a Aggregate) []Aggregate { return []Aggregate{a} }
 	none := one(countOf(0, day))
 	stop := one(KIFFGuard())
+	done := func(a Aggregate) Aggregate { a.Measure = MeasureEffects; return a }
 	owner, refuse := OnExceedOwner, OnExceedRefuse
 	// One holder's Cards, and two changes of them that were read as seven and eleven widenings, each Card against itself.
 	asked := func(gs ...Grant) Mandate { return heldCard("asks", owner, none, gs...) }
@@ -92,6 +93,22 @@ func TestAChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 			[]Mandate{heldCard("b", refuse, one(countOf(5, day)), tools("mail")...)}, nil},
 		{"one for each item can't", []Mandate{heldCard("a", refuse, one(forEach(countOf(5, day))), tools("mail")...)},
 			[]Mandate{heldCard("b", refuse, one(forEach(countOf(5, day))), tools("mail")...)}, []string{"Starts the count of the limit of 5 on count each day again"}},
+		{"a count of tries becomes one of what was done, with KIFF's stop", []Mandate{heldCard("a", refuse, one(countOf(5, day)), tools("mail")...)},
+			[]Mandate{heldCard("a", refuse, []Aggregate{done(countOf(5, day)), KIFFGuard()}, tools("mail")...)}, nil},
+		{"the same, on another Card", []Mandate{heldCard("a", refuse, one(countOf(5, day)), tools("mail")...)},
+			[]Mandate{heldCard("b", refuse, []Aggregate{done(countOf(5, day)), KIFFGuard()}, tools("mail")...)}, nil},
+		{"the same, and one more a day", []Mandate{heldCard("a", refuse, one(countOf(5, day)), tools("mail")...)},
+			[]Mandate{heldCard("a", refuse, []Aggregate{done(countOf(6, day)), KIFFGuard()}, tools("mail")...)}, []string{"Raises the limit on count each day from 5 to 6"}},
+		{"the same, over a shorter time", []Mandate{heldCard("a", refuse, one(countOf(5, week)), tools("mail")...)},
+			[]Mandate{heldCard("a", refuse, []Aggregate{done(countOf(5, day)), KIFFGuard()}, tools("mail")...)}, []string{"Makes the limit on count reset each day instead of in any 7 days"}},
+		{"what was done becomes tries", []Mandate{heldCard("a", refuse, []Aggregate{done(countOf(5, day)), KIFFGuard()}, tools("mail")...)},
+			[]Mandate{heldCard("a", refuse, one(countOf(5, day)), tools("mail")...)}, []string{"Removes the limit of 5 on count each day"}},
+		{"a count of what was done goes, on a Card that asks now", []Mandate{heldCard("a", refuse, []Aggregate{done(countOf(2, day)), KIFFGuard()}, tools("mail")...)},
+			[]Mandate{heldCard("a", owner, stop, tools("mail")...)}, []string{"Removes the limit of 2 on count each day"}},
+		{"it asks past it now", []Mandate{heldCard("a", refuse, []Aggregate{done(countOf(2, day)), KIFFGuard()}, tools("mail")...)},
+			[]Mandate{heldCard("a", owner, []Aggregate{done(countOf(2, day)), KIFFGuard()}, tools("mail")...)}, []string{"Holds work outside the Card for you instead of refusing it"}},
+		{"KIFF's stop asks now, and stood alone", []Mandate{heldCard("a", refuse, stop, tools("mail")...)},
+			[]Mandate{heldCard("a", owner, stop, tools("mail")...)}, []string{CeilingAsks}},
 		{"KIFF's stop goes", []Mandate{heldCard("a", refuse, []Aggregate{countOf(5, day), KIFFGuard()}, tools("mail")...)},
 			[]Mandate{heldCard("a", refuse, one(sumOf(5, day)), tools("mail")...)}, []string{"Removes the limit of 5 on count each day", CeilingGone}},
 

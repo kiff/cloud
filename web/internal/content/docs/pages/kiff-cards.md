@@ -20,7 +20,8 @@ For examples, see [Cards in practice](/docs/cards-in-practice).
 - **How much.** `count` or `sum(<parameter>)`, with a ceiling and a
   window ([Limits, warnings and extra room](/docs/card-limits)). Each
   limit counts `attempts` (default for `count`) or `effects` (default
-  for `sum`).
+  for `sum`). A Card written from an agent's rules counts `effects` in
+  both, with KIFF's own stop beside a count: 10,000 attempts a day.
 - **When it stops.** An optional expiry, or when an owner revokes it.
 - **Past the limit.** **Ask** holds the call for an approver
   ([Held calls and approvals](/docs/approvals)). **Stop** refuses it with

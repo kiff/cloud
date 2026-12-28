@@ -372,6 +372,8 @@ type Said struct {
 	// Figure is whether it says a cap or a total of its owner's, and Money whether it says, of tools it names, how much
 	// money: neither a count of calls nor another number a call carries.
 	Figure, Money bool
+	// Folded is whether it may stand under Details before a yes: KIFF's own stop, where a limit of its owner's stands beside it.
+	Folded bool
 	// Terms are the line's own, where it says several (PurchaseTerms): Words is exactly their join.
 	Terms []Term
 }
@@ -574,11 +576,11 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 	}
 	// KIFF's own stop, once, with what happens past it on this Card.
 	if guarded {
+		stop := w.KiffStopRefused
 		if asks {
-			term(w.KiffStopAsks, "")
-		} else {
-			term(w.KiffStopRefused, "")
+			stop = w.KiffStopAsks
 		}
+		out = append(out, Said{Words: stop, Folded: slices.ContainsFunc(c.Aggregates, func(a Aggregate) bool { return a.Origin != string(mandate.OriginGuard) })})
 	}
 	// A wait the Card names is said as before; KIFF's default only where a
 	// call can ask (mayAsk), so a Card with nothing to pass says no wait.

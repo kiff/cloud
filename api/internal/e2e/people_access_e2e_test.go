@@ -37,6 +37,12 @@ func newLookRig(t *testing.T, limit int, looks ...look) lookRig {
 // newCallRig is newLookRig where as says more of a tool as it's connected, or of its grant on the Card.
 func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]any), looks ...look) lookRig {
 	t.Helper()
+	return newLimitRig(t, []map[string]any{{"quantity": "count", "limit": limit, "window": "calendar_day"}}, as, looks...)
+}
+
+// newLimitRig is newCallRig on a Card with these limits.
+func newLimitRig(t *testing.T, limits []map[string]any, as func(l look, tool, grant map[string]any), looks ...look) lookRig {
+	t.Helper()
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
 	}
@@ -115,8 +121,7 @@ func newCallRig(t *testing.T, limit int, as func(l look, tool, grant map[string]
 		}
 	}
 	// Coach's Card: each tool granted, a count, nothing opened.
-	card := map[string]any{"id": "card-support", "subject": "agt_support", "domain": "gateway", "grants": grants,
-		"aggregates": []map[string]any{{"quantity": "count", "limit": limit, "window": "calendar_day"}}}
+	card := map[string]any{"id": "card-support", "subject": "agt_support", "domain": "gateway", "grants": grants, "aggregates": limits}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}

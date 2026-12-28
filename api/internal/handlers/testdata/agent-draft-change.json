@@ -60,7 +60,7 @@
     "holds": [
       {
         "action": "read_charge",
-        "ceiling": false,
+        "ceiling": true,
         "each_call": "runs",
         "limits": [
           {

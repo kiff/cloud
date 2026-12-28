@@ -142,7 +142,7 @@ func kindSaid(tool, app string, card []cardlines.Line, w *words.Words) string {
 	}
 	for _, l := range card {
 		if slices.Contains(l.Actions, strings.ToLower(tool)) {
-			return cardwords.Kind(l.Category, l.Act, apps, w)
+			return cardwords.Kind(l.Category, l.Act, []string{tool}, apps, w)
 		}
 	}
 	return ""
@@ -159,7 +159,7 @@ func withKind(title, tool string, card []cardlines.Line, w *words.Words) string 
 		if l.Category == "read" || l.Category == "search" || !of(l) || more && l.Category == cardlines.DataOut {
 			continue
 		}
-		if kind := cardwords.Kind(l.Category, l.Act, nil, w); kind != "" && !slices.Contains(kinds, kind) {
+		if kind := cardwords.Kind(l.Category, l.Act, []string{tool}, nil, w); kind != "" && !slices.Contains(kinds, kind) {
 			kinds = append(kinds, kind)
 		}
 	}
