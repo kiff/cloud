@@ -30,7 +30,11 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 		return c
 	}
 	submit := func(c map[string]any) (int, map[string]any) {
-		return r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}})
+		// As Coach sends it, with no yes on it: that comes after, on what the draft then says.
+		rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}})
+		var out map[string]any
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return rr.Code, out
 	}
 	code, d := submit(drafted("rae-look", func(map[string]any) {}))
 	if code != http.StatusCreated {
