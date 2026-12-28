@@ -422,7 +422,9 @@ body says, `400 not_askable`.
   days. They come by name, and nothing says which is likely: the computer
   offers them, and sends nothing before its person picks one. It then asks
   again with the same `method`, `url` and `body` and `"other_phone": {"ask":
-  "<the one that ran out>", "phone": "<id>"}`. Another request, an ask that was
+  "<the one that ran out>", "phone": "<id>"}`. An ask goes on once: after that
+  the one it went on as may, once it ran out as well, so an answer there ends it
+  for them all. Another request, an ask that went on already or was
   declined, or a phone that isn't on the list is `409 cant_go_on`. It doesn't
   wait as the same ask made again would; a pause holds it.
   - The person's other phones are told (`ask_passed`). Each reads it with `GET

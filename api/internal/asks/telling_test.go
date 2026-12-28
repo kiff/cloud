@@ -18,6 +18,11 @@ func TestAnAskThatWentOnIsToldAsOver(t *testing.T) {
 			_, err := s.Cancel(t.Context(), a.ID, a.Tenant, a.Computer, now)
 			return err
 		},
+		"a phone removed": func(s Store, a Ask) error { _, err := s.EndFor(t.Context(), a.Tenant, a.Phone, now); return err },
+		"a computer removed": func(s Store, a Ask) error {
+			_, err := s.EndFor(t.Context(), a.Tenant, a.Computer, now)
+			return err
+		},
 		"stale": func(s Store, a Ask) error { _, err := s.Stale(t.Context(), a.ID, a.Tenant, a.Phone, now); return err },
 	} {
 		t.Run(name, func(t *testing.T) {

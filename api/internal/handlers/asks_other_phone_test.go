@@ -153,6 +153,31 @@ func TestOnlyTheAskThatRanOutGoesOn(t *testing.T) {
 			}
 			return goOn(a.ID, "dev_second")
 		}},
+		"an ask whose next phone said no": {func(r *askRig, m auth.Identity) map[string]any {
+			first := r.ranOut(m)
+			a := r.goesTo(m, first, "dev_second")
+			if _, err := r.store.Decline(r.t.Context(), a.ID, askTenant, "dev_second", r.now); err != nil {
+				r.t.Fatal(err)
+			}
+			r.addPhone("dev_third", r.now.Add(-60*24*time.Hour))
+			if _, got := r.do(&m, auth.KeyDevice, "GET", "/v1/me/asks/"+first, nil); got["other_phones"] != nil {
+				r.t.Errorf("after a no it still lists %v", got["other_phones"])
+			}
+			return goOn(first, "dev_third")
+		}},
+		"an ask whose next phone said yes": {func(r *askRig, m auth.Identity) map[string]any {
+			first := r.ranOut(m)
+			r.saysYes(r.goesTo(m, first, "dev_second"))
+			r.addPhone("dev_third", r.now.Add(-60*24*time.Hour))
+			return goOn(first, "dev_third")
+		}},
+		"an ask before the last of its chain": {func(r *askRig, m auth.Identity) map[string]any {
+			first := r.ranOut(m)
+			r.goesTo(m, first, "dev_second")
+			r.now = r.now.Add(asks.Lifetime + time.Second)
+			r.addPhone("dev_third", r.now.Add(-60*24*time.Hour))
+			return goOn(first, "dev_third")
+		}},
 		"another computer's ask": {func(r *askRig, m auth.Identity) map[string]any {
 			r.saysWho()
 			return goOn(r.ranOut(r.browserPC("dev_web", r.now.Add(-time.Hour))), "dev_second")

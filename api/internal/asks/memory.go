@@ -89,6 +89,9 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 			return ErrOpen
 		}
 	}
+	if a.From != "" && s.wentOn(a.From, a.Tenant, a.Computer) {
+		return ErrWentOn
+	}
 	if a.counted() {
 		if err := waited(a, s.unpaired(a.Tenant, a.Subject, now)); err != nil {
 			return err
@@ -133,6 +136,22 @@ func (s *MemoryStore) Get(_ context.Context, id string, now time.Time) (Ask, err
 		return Ask{}, ErrNotFound
 	}
 	return copyAsk(a), nil
+}
+
+// wentOn is WentOn, under mu.
+func (s *MemoryStore) wentOn(id, tenant, computer string) bool {
+	for _, a := range s.asks {
+		if a.From == id && a.Tenant == tenant && a.Computer == computer {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *MemoryStore) WentOn(_ context.Context, id, tenant, computer string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.wentOn(id, tenant, computer), nil
 }
 
 func (s *MemoryStore) OpenFor(_ context.Context, tenant, phone string, now time.Time) ([]Ask, error) {
@@ -240,18 +259,16 @@ func (s *MemoryStore) SetTold(_ context.Context, id, tenant string, told bool) e
 	return nil
 }
 
-func (s *MemoryStore) EndFor(_ context.Context, tenant, device string, now time.Time) (int, error) {
+func (s *MemoryStore) EndFor(_ context.Context, tenant, device string, now time.Time) (ended []Ask, err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.expire(now)
-	n := 0
 	for _, a := range s.asks {
 		if a.Tenant == tenant && a.Pending() && (a.Computer == device || a.Phone == device) {
-			s.end(a, StatusEnded, now)
-			n++
+			ended = append(ended, copyAsk(s.end(a, StatusEnded, now)))
 		}
 	}
-	return n, nil
+	return ended, nil
 }
 
 func (s *MemoryStore) Paused(_ context.Context, tenant, computer string, now time.Time) (bool, error) {
