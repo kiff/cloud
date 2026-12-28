@@ -16,7 +16,7 @@ import (
 // connection out, and each sign-out alerts once an hour at most.
 // Category: abuse
 // Attack: an agent's key or a person's session sends sign-out alerts for another taf, or a flapping vendor floods the owner's phone
-// Refused: anything but a connector key gets 403; a second alert for the same grant within the hour is dropped
+// Refused: anything but a connector key gets 403; a second alert for the same sign-in within the hour is dropped
 func TestConnectionSignedOutAlertsOnceFromTheConnectorKey(t *testing.T) {
 	t.Parallel()
 	seen := &alertsSeen{}
@@ -82,6 +82,17 @@ func TestConnectionSignedOutAlertsOnceFromTheConnectorKey(t *testing.T) {
 	if rec := post(connector, site); rec.Code != http.StatusAccepted || len(seen.events) != 2 ||
 		seen.events[1].Connection.Vendor != "supplier-portal.example" || seen.events[1].Connection.Reason != "site_signed_out" {
 		t.Fatalf("a site signed out: %d %s, %+v", rec.Code, rec.Body.String(), seen.events)
+	}
+	// Another site of the same connection, told in the same second, is a sign-in of its own; the first told again isn't.
+	second := map[string]string{"grant": "g_3", "agent": "refunds-k3f9", "vendor": "bank.example", "reason": "site_signed_out", "signed_out_at": "2026-10-30T22:35:00Z"}
+	if rec := post(connector, second); rec.Code != http.StatusAccepted || len(seen.events) != 3 || seen.events[2].Connection.Vendor != "bank.example" ||
+		seen.events[2].EventID == seen.events[1].EventID {
+		t.Fatalf("a second site of one connection: %d %s, %+v", rec.Code, rec.Body.String(), seen.events)
+	}
+	for _, again := range []map[string]string{site, second} {
+		if rec := post(connector, again); rec.Code != http.StatusAccepted || len(seen.events) != 3 {
+			t.Errorf("%s told again within the hour: %d, %d events", again["vendor"], rec.Code, len(seen.events))
+		}
 	}
 	seen.events = seen.events[:1]
 	// Another grant is its own.
