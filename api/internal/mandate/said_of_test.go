@@ -119,3 +119,16 @@ func TestTheOwnersWholeWordOnACard(t *testing.T) {
 		t.Errorf("of all its holder may do, one that asks again: %v, sure %v", ws, sure)
 	}
 }
+
+// Invariant: the owner's whole word counts beside a kind of write alone, though a Card with another got past its own check
+// Category: authority
+// Attack: a digest stands beside a kind of delete, of money or none, on a Card that came to be there without KIFF's validation
+// Refused: it says nothing there, and says it beside a write
+func TestTheWholeWordCountsBesideAWriteAlone(t *testing.T) {
+	for kind, want := range map[string]bool{ClassWrite: true, ClassDelete: false, ClassMoney: false, ClassIrreversible: false, ClassRead: false, "": false} {
+		m := heldCard("a", OnExceedOwner, []Aggregate{KIFFGuard()}, Grant{Action: "log", Kind: kind, KindFrom: "person", SaidOf: saidOfThis})
+		if got := m.saysOf("log", "", saidOfThis); got != want {
+			t.Errorf("beside a kind of %q it counts: %v, want %v", kind, got, want)
+		}
+	}
+}

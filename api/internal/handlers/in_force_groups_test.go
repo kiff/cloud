@@ -86,6 +86,8 @@ func TestAToolIsHeadedByWhatItDoesOnItsCard(t *testing.T) {
 		{Category: cardlines.CategoryOf("browse_open_ab12", mandate.ClassWrite, false, false), Action: "browse_open_ab12"},
 		{Category: cardlines.DataOut, Action: "add_event", Shut: true},
 		{Category: cardlines.CategoryOf("add_event", mandate.ClassWrite, false, false), Action: "add_event"},
+		{Category: cardlines.DataOut, Action: "pay_out", Held: true},
+		{Category: cardlines.CategoryOf("pay_out", mandate.ClassMoney, false, false), Action: "pay_out", Held: true},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -93,9 +95,9 @@ func TestAToolIsHeadedByWhatItDoesOnItsCard(t *testing.T) {
 	grant := func(action string) map[string]any {
 		return map[string]any{"action": action, "tool_class": mandate.ClassWrite, "does": "read"}
 	}
-	c := map[string]any{"grants": []any{grant("browse_open_ab12"), grant("Add_Event"), grant("elsewhere")}}
+	c := map[string]any{"grants": []any{grant("browse_open_ab12"), grant("Add_Event"), grant("pay_out"), grant("elsewhere")}}
 	withDoes([]map[string]any{c}, lines)
-	for i, want := range []any{"read", "change", nil} {
+	for i, want := range []any{"read", "change", "money", nil} {
 		g := jsonObjects(c["grants"])[i]
 		if g["does"] != want || g["tool_class"] != mandate.ClassWrite {
 			t.Errorf("%v: does %v, want %v; held as %v", g["action"], g["does"], want, g["tool_class"])
