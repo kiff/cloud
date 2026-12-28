@@ -75,39 +75,34 @@ func (h *MandatesHandler) waitsForYes(d agentdrafts.D) bool {
 // connectionCategory is the category of a line that says what a yes connects.
 const connectionCategory = "connection"
 
-// connectionLines are the lines for the connections a draft's approval makes, one for each, by the names its tools go by;
-// nil when KIFF can't word one of them. They're drawn from cs, which the draft's version holds, so what's read is what's
-// signed. The app is the one KIFF holds for those tools (appOf); classes are the account's tools'. A tool with no title is
-// said by its kind, as the Cards' own lines (card) have it: its name at its vendor tells its person nothing. A title is the
-// app's own words, so a tool that does more than look has KIFF's kind beside it (withKind).
+// connectionLines are the lines for the connections a draft's approval makes, one for each; nil when KIFF can't word one of
+// them. They're drawn from cs, which the draft's version holds, so what's read is what's signed. The app is the one KIFF
+// holds for those tools (appOf); classes are the account's tools'. A line says the app and its account alone where the
+// Cards' own lines (card) speak for each of its tools, since each then stands by its name where its calls go (withTools).
+// Where they don't speak for one, as on a draft from before a line kept its tools, the line names them itself.
 func connectionLines(cs []agentdrafts.Connect, card []cardlines.Line, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []map[string]any {
 	out := make([]map[string]any, 0, len(cs))
+	spoken := groupOfEach(card)
 	for _, c := range cs {
-		app, names, alike := appOf(c.Tools, classes), []string{}, map[string]int{}
-		titled := make([]string, len(c.Tools))
-		for i, tool := range c.Tools {
-			titled[i] = titleOf(tool, titles)
-			alike[strings.ToLower(titled[i])]++
-		}
-		for i, tool := range c.Tools {
-			name := titled[i]
-			switch {
-			case name == "":
-				name = cmp.Or(kindSaid(tool, app, card, w), cardwords.ToolWords(tool))
-			case alike[strings.ToLower(name)] > 1:
-				name += " · " + cardwords.ToolWords(tool) // as the Card's own lines tell two apart
-			}
-			if titled[i] != "" {
-				name = withKind(name, tool, card, w)
-			}
+		names := []string{}
+		for _, name := range toolNames(c.Tools, card, titles, classes, w) {
 			if !slices.Contains(names, name) { // two of one kind are said once
 				names = append(names, name)
 			}
 		}
-		what, who := strings.TrimSpace(c.App), strings.TrimSpace(c.Account)
-		line := w.Connects(app, what, who, strings.Join(names, w.ListSep))
-		if app == "" && who == "" && !slices.ContainsFunc(c.Tools, func(tool string) bool { return !cardlines.Browser(tool) }) {
+		app, what, who := appOf(c.Tools, classes), strings.TrimSpace(c.App), strings.TrimSpace(c.Account)
+		sites := app == "" && who == "" && !slices.ContainsFunc(c.Tools, func(tool string) bool { return !cardlines.Browser(tool) })
+		alone := !slices.ContainsFunc(c.Tools, func(tool string) bool { return spoken[strings.ToLower(tool)] == "" })
+		line := ""
+		switch {
+		case sites && alone:
+			line = w.ConnectsSitesAlone(what)
+		case sites:
 			line = w.ConnectsSites(what, strings.Join(names, w.ListSep))
+		case alone:
+			line = w.ConnectsAlone(app, what, who)
+		default:
+			line = w.Connects(app, what, who, strings.Join(names, w.ListSep))
 		}
 		if line == "" {
 			return nil
@@ -115,6 +110,28 @@ func connectionLines(cs []agentdrafts.Connect, card []cardlines.Line, titles map
 		out = append(out, map[string]any{"group": cardlines.GoesAhead, "category": connectionCategory, "words": line})
 	}
 	return out
+}
+
+// toolNames are the names tools are read by on a card, one for each, in their order. One with no title is said by its kind,
+// as the Cards' own lines (card) have it: its name at its vendor tells its person nothing. A title is the app's own words, so
+// a tool that does more than look has KIFF's kind beside it (withKind). Two titled alike are told apart as those lines do.
+func toolNames(tools []string, card []cardlines.Line, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []string {
+	names, alike := make([]string, len(tools)), map[string]int{}
+	for i, tool := range tools {
+		names[i] = titleOf(tool, titles)
+		alike[strings.ToLower(names[i])]++
+	}
+	for i, tool := range tools {
+		if names[i] == "" {
+			names[i] = cmp.Or(kindSaid(tool, appOf(tools[i:i+1], classes), card, w), cardwords.ToolWords(tool))
+			continue
+		}
+		if alike[strings.ToLower(names[i])] > 1 {
+			names[i] += " · " + cardwords.ToolWords(tool)
+		}
+		names[i] = withKind(names[i], tool, card, w)
+	}
+	return names
 }
 
 // titleOf is tool's title as a line shows it, or "" where it has none. A tool is the same one in capitals or not: titles

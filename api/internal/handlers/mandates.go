@@ -486,6 +486,7 @@ func (h *MandatesHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/mandates", h.issue)
 	mux.HandleFunc("POST /v1/me/mandates/preview", h.preview)
 	mux.HandleFunc("GET /v1/me/mandates", h.list)
+	mux.HandleFunc("GET /v1/me/agents/{agent}/card-lines", h.cardLines)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/revoke", h.revoke)
 	mux.HandleFunc("GET /v1/me/mandates/{id}/buying", h.buying)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/buying/stop", h.stopBuying)

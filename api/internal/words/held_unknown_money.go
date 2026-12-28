@@ -38,5 +38,8 @@ func init() {
 // capitalised is line with its first letter upper case.
 func capitalised(line string) string {
 	r, n := utf8.DecodeRuneInString(line)
-	return string(unicode.ToUpper(r)) + line[n:]
+	if n == 0 {
+		return ""
+	}
+	return string(unicode.ToTitle(r)) + line[n:]
 }

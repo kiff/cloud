@@ -358,8 +358,12 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[st
 	if len(out) != len(cs) {
 		return nil
 	}
+	narrowed := narrowedTools(d.Cards)
 	for i, l := range lines {
 		line := map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
+		if kind := saysKind(l, narrowed, w); kind != "" && len(d.Cards) > 0 { // on an approval: once in force, the headings say enough
+			line[categoryWordsKey] = kind
+		}
 		if len(l.Apps) > 0 {
 			line["apps"] = l.Apps
 		}

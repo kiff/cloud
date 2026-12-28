@@ -60,6 +60,62 @@ var connectsVariant = map[Lang]string{
 	"zh":    "連接 {app}（{account}），用於：{tools}",
 }
 
+// connectsAlone is the same line where the tools have lines of their own, each by its name, in the group where its calls go.
+var connectsAlone = map[*Words]string{
+	&en: "Connects {app} ({account})",
+	&de: "Verbindet {app} ({account})",
+	&es: "Conecta {app} ({account})",
+	&fr: "Connecte {app} ({account})",
+	&it: "Collega {app} ({account})",
+	&nl: "Verbindt {app} ({account})",
+	&pl: "Łączy {app} ({account})",
+	&pt: "Liga {app} ({account})",
+}
+
+var connectsAloneVariant = map[Lang]string{
+	"pt-BR": "Conecta {app} ({account})",
+	"ar":    "يربط {app} ({account})",
+	"az":    "{app} ({account}) qoşulur",
+	"bg":    "Свързва {app} ({account})",
+	"bn":    "{app} ({account}) সংযুক্ত করে",
+	"ca":    "Connecta {app} ({account})",
+	"cs":    "Připojí {app} ({account})",
+	"dv":    "{app} ({account}) ގުޅުވައެވެ",
+	"el":    "Συνδέει {app} ({account})",
+	"et":    "Ühendab {app} ({account})",
+	"he":    "מחבר את {app} ({account})",
+	"hi":    "{app} ({account}) को जोड़ता है",
+	"hr":    "Povezuje {app} ({account})",
+	"hu":    "Csatlakoztatja: {app} ({account})",
+	"hy":    "Միացնում է {app} ({account})",
+	"id":    "Menghubungkan {app} ({account})",
+	"ja":    "{app}（{account}）を接続します",
+	"ka":    "აკავშირებს {app} ({account})",
+	"km":    "ភ្ជាប់ {app} ({account})",
+	"ko":    "{app}({account}) 연결",
+	"lo":    "ເຊື່ອມຕໍ່ {app} ({account})",
+	"lt":    "Prijungia {app} ({account})",
+	"lv":    "Savieno {app} ({account})",
+	"mk":    "Поврзува {app} ({account})",
+	"mn":    "{app} ({account}) холбогдоно",
+	"ne":    "{app} ({account}) जोड्छ",
+	"ro":    "Conectează {app} ({account})",
+	"si":    "{app} ({account}) සම්බන්ධ කරයි",
+	"dz":    "{app} ({account}) མཐུདཔ་ཨིན།",
+	"sk":    "Pripojí {app} ({account})",
+	"sl":    "Poveže {app} ({account})",
+	"sq":    "Lidh {app} ({account})",
+	"sr":    "Povezuje {app} ({account})",
+	"ta":    "{app} ({account}) இணைக்கப்படுகிறது",
+	"tg":    "{app} ({account})-ро пайваст мекунад",
+	"th":    "เชื่อมต่อ {app} ({account})",
+	"tk":    "{app} ({account}) birikdirilýär",
+	"tr":    "{app} ({account}) bağlanır",
+	"ur":    "{app} ({account}) کو جوڑتا ہے",
+	"vi":    "Kết nối {app} ({account})",
+	"zh":    "連接 {app}（{account}）",
+}
+
 // accountUnsaid stands where the account would, for an app that names nobody: its person is told, never shown a blank.
 var accountUnsaid = map[*Words]string{
 	&en: "this app doesn't say which account",
@@ -121,7 +177,21 @@ var accountUnsaidVariant = map[Lang]string{
 // since whoever runs a server may call it anything. account is "" where the app names nobody. What comes from outside is
 // written as a name (named).
 func (w *Words) Connects(own, app, account, tools string) string {
-	line := heldLine(connects, connectsVariant, w)
+	if tools == "" {
+		return ""
+	}
+	return strings.ReplaceAll(w.connecting(heldLine(connects, connectsVariant, w), own, app, account), toolsHere, tools)
+}
+
+// ConnectsAlone is Connects without the tools, for a card that names each of them on a line of its own.
+func (w *Words) ConnectsAlone(own, app, account string) string {
+	return w.connecting(heldLine(connectsAlone, connectsAloneVariant, w), own, app, account)
+}
+
+// toolsHere is where a line names the tools. No name from outside can hold it: a name keeps no braces (named, inMarks).
+const toolsHere = "{tools}"
+
+func (w *Words) connecting(line, own, app, account string) string {
 	if own = named(own); own == "" {
 		own = w.inMarks(app)
 	}
@@ -130,10 +200,10 @@ func (w *Words) Connects(own, app, account, tools string) string {
 	} else {
 		account = named(account)
 	}
-	if line == "" || own == "" || account == "" || tools == "" {
+	if line == "" || own == "" || account == "" {
 		return ""
 	}
-	return strings.NewReplacer("{app}", own, "{account}", account, "{tools}", tools).Replace(line)
+	return strings.NewReplacer("{app}", own, "{account}", account).Replace(line)
 }
 
 // noAccount takes the account out of a line, with the brackets it stands in.
@@ -142,9 +212,20 @@ var noAccount = strings.NewReplacer(" ({account})", "", "({account})", "", "（{
 // ConnectsSites is w's line for a browser that opens sites, or "" as Connects has it. A site isn't an app that keeps who's
 // signed in to itself: nobody is signed in anywhere by this yes, so no account is said, nor that one is missing.
 func (w *Words) ConnectsSites(sites, tools string) string {
-	line := heldLine(connects, connectsVariant, w)
-	if sites = w.inMarks(sites); line == "" || sites == "" || tools == "" {
+	if tools == "" {
 		return ""
 	}
-	return strings.NewReplacer("{app}", sites, "{tools}", tools).Replace(noAccount.Replace(line))
+	return strings.ReplaceAll(w.connectingSites(heldLine(connects, connectsVariant, w), sites), toolsHere, tools)
+}
+
+// ConnectsSitesAlone is ConnectsSites without the tools, as ConnectsAlone is Connects.
+func (w *Words) ConnectsSitesAlone(sites string) string {
+	return w.connectingSites(heldLine(connectsAlone, connectsAloneVariant, w), sites)
+}
+
+func (w *Words) connectingSites(line, sites string) string {
+	if sites = w.inMarks(sites); line == "" || sites == "" {
+		return ""
+	}
+	return strings.ReplaceAll(noAccount.Replace(line), "{app}", sites)
 }

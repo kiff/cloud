@@ -148,7 +148,7 @@ func lookSuggested(marks []ruleMark, rules []cardrules.Rule, actions []cardrules
 
 // completeDraft serves POST /v1/me/agent-drafts/{id}/complete: what a draft of rules can't say from its agent's key, said
 // on its owner's own session. It takes the draft, the version read, suggested, deliver_to where it buys, and time_zone, where
-// its person is, and answers the draft at a new version: the one read before is confirmed no more. It confirms nothing.
+// its person is, and chat_lang (chat_language.go), and answers the draft at a new version: the one read before is confirmed no more. It confirms nothing.
 func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
@@ -163,11 +163,13 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		Suggested *[]ruleMark           `json:"suggested"`
 		DeliverTo *contract.CardAddress `json:"deliver_to"`
 		TimeZone  string                `json:"time_zone"`
+		// ChatLang is the language they were answered in where the draft was made (readerSaid).
+		ChatLang string `json:"chat_lang"`
 	}
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&body); err != nil || body.Version == "" || body.Suggested == nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the body is {version, suggested, deliver_to, time_zone}: the version read, what was the assistant's idea (an empty list where nothing was), where a draft that buys has it delivered, and its person's time zone"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the body is {version, suggested, deliver_to, time_zone, chat_lang}: the version read, what was the assistant's idea (an empty list where nothing was), where a draft that buys has it delivered, and its person's time zone"})
 		return
 	}
 	d, err := h.drafts.Get(r.Context(), tenantID, r.PathValue("id"))
@@ -240,7 +242,7 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, refusal.status, refusal.body)
 		return
 	}
-	if d, err = h.drafts.Mark(r.Context(), tenantID, d.ID, body.Version, raw, cards, h.now()); err != nil {
+	if d, err = h.drafts.Mark(r.Context(), tenantID, d.ID, body.Version, raw, cards, readerSaid(id, body.ChatLang), h.now()); err != nil {
 		writeDraftError(w, err)
 		return
 	}

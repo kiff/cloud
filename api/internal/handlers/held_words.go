@@ -187,6 +187,20 @@ func titleHeld(v map[string]any, e mandate.Exception, signed agentdrafts.NamesBy
 		}
 		return
 	}
+	// A name signed with a tool's stand-in in it is read without it: beside another tool of that name, by the vendor's own.
+	if plain := standInSaid.ReplaceAllString(name, ""); plain != name {
+		vendor := ""
+		for other, n := range signed[e.Subject] {
+			if !strings.EqualFold(other, e.Action) && strings.EqualFold(standInSaid.ReplaceAllString(n, ""), plain) {
+				vendor = vendors[e.Action]
+			}
+		}
+		if name = plain; vendor != "" {
+			name += " · " + strings.ToLower(cardwords.Words(vendor))
+		}
+		v["title"] = signedTitle(name)
+		return
+	}
 	v["title"] = signedTitle(name)
 	called := func(action string) string { // the signed names' actions are in lower case, the vendors' as they came
 		for a, vendor := range vendors {

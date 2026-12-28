@@ -35,7 +35,7 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
-waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at, job, approval_told_at`
+waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at, job, approval_told_at, chat_lang, chat_user`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
@@ -43,7 +43,7 @@ func scan(row pgx.Row) (D, error) {
 	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo, toolNames, coachGiven []byte
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
 		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
-		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames, &coachGiven, &d.CoachDoneAt, &d.Job, &d.ToldAt)
+		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames, &coachGiven, &d.CoachDoneAt, &d.Job, &d.ToldAt, &d.Reader.Lang, &d.Reader.User)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -187,6 +187,25 @@ WHERE tenant_id = $1 AND job <> '' AND status IN ('confirmed', 'claimed') ORDER 
 	return out, rows.Err()
 }
 
+func (p *PostgresStore) SignedReaders(ctx context.Context, tenantID string) (map[string]Reader, error) {
+	rows, err := p.pool.Query(ctx, `SELECT DISTINCT ON (agent_id) agent_id, chat_lang, chat_user FROM cloud_meta.agent_drafts
+WHERE tenant_id = $1 AND chat_lang <> '' AND status IN ('confirmed', 'claimed') ORDER BY agent_id, confirmed_at DESC, id DESC`, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]Reader{}
+	for rows.Next() {
+		var agent string
+		var d Reader
+		if err := rows.Scan(&agent, &d.Lang, &d.User); err != nil {
+			return nil, err
+		}
+		out[agent] = d
+	}
+	return out, rows.Err()
+}
+
 func (p *PostgresStore) Waiting(ctx context.Context, tenantID string, at time.Time) ([]D, error) {
 	rows, err := p.pool.Query(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts
 WHERE tenant_id = $1 AND status = 'draft' AND expires_at > $2
@@ -264,15 +283,15 @@ WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL
 }
 
 // Mark implements Store.
-func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error) {
+func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, reader Reader, at time.Time) (D, error) {
 	d, err := p.Get(ctx, tenantID, id)
 	if err := cmp.Or(err, markable(d, true, version, at)); err != nil {
 		return D{}, err
 	}
 	d = d.Marked(suggested, cards)
-	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7, cards = $8
+	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7, cards = $8, chat_lang = $9, chat_user = $10
 WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND suggested IS NULL AND expires_at > $4
-RETURNING `+columns, tenantID, id, version, at.UTC(), []byte(suggested), d.Version, d.Inner, []byte(d.Cards)))
+RETURNING `+columns, tenantID, id, version, at.UTC(), []byte(suggested), d.Version, d.Inner, []byte(d.Cards), reader.Lang, reader.User))
 	if errors.Is(err, ErrNotFound) {
 		return D{}, p.why(ctx, tenantID, id, version, at)
 	}

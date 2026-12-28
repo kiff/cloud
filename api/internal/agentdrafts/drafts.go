@@ -163,6 +163,8 @@ type D struct {
 	HandsTo []HandsTo
 	// ToolNames are its tools by the names on its lines, in its version (VersionNaming); nil for a draft with no lines.
 	ToolNames []ToolName
+	// Reader is whose chat it was made in, and in which language: beside its version, and never in it.
+	Reader Reader
 	// Connects are the connections its one approval also connects, in its version (VersionConnecting); nil for a draft
 	// that connects nothing. Inner is its version before they were folded in, and Approval that approval as signed, once
 	// there is one.
@@ -371,7 +373,10 @@ type Store interface {
 	SignedJobs(ctx context.Context, tenantID string) (map[string]string, error)
 	// Mark says what of a waiting draft of rules was the assistant's idea, at the version it was read at, and answers it at
 	// its new one (Marked): the version read before is confirmed no more. Said once.
-	Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error)
+	// reader is kept with it, where it's said.
+	Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, reader Reader, at time.Time) (D, error)
+	// SignedReaders is, for each of an account's agents, whose chat its newest confirmed draft that says one was made in.
+	SignedReaders(ctx context.Context, tenantID string) (map[string]Reader, error)
 	// Sign keeps the approval of a waiting draft that names connections, at the version it's over, before its confirm.
 	Sign(ctx context.Context, tenantID, id, version string, a Approval, at time.Time) error
 	// Finish moves a confirming draft to confirmed: its Cards are issued.
@@ -555,7 +560,7 @@ func (m *MemoryStore) Get(_ context.Context, tenantID, id string) (D, error) {
 	return D{}, ErrNotFound
 }
 
-func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error) {
+func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, suggested, cards json.RawMessage, reader Reader, at time.Time) (D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
@@ -563,6 +568,7 @@ func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, sugg
 		return D{}, err
 	}
 	d = d.Marked(suggested, cards)
+	d.Reader = reader
 	m.drafts[id] = d
 	return d, nil
 }
@@ -609,6 +615,18 @@ func (m *MemoryStore) SignedJobs(_ context.Context, tenantID string) (map[string
 	for _, d := range m.drafts {
 		if d.TenantID == tenantID && (d.Status == Confirmed || d.Status == Claimed) && d.ConfirmedAt != nil && d.Job != "" && !d.ConfirmedAt.Before(at[d.AgentID]) {
 			out[d.AgentID], at[d.AgentID] = d.Job, *d.ConfirmedAt
+		}
+	}
+	return out, nil
+}
+
+func (m *MemoryStore) SignedReaders(_ context.Context, tenantID string) (map[string]Reader, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out, at := map[string]Reader{}, map[string]time.Time{}
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && (d.Status == Confirmed || d.Status == Claimed) && d.ConfirmedAt != nil && d.Reader.Lang != "" && !d.ConfirmedAt.Before(at[d.AgentID]) {
+			out[d.AgentID], at[d.AgentID] = d.Reader, *d.ConfirmedAt
 		}
 	}
 	return out, nil

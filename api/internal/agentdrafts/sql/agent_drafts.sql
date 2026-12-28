@@ -129,3 +129,10 @@ DO $$ BEGIN
 END $$;
 CREATE INDEX IF NOT EXISTS agent_drafts_untold_idx ON cloud_meta.agent_drafts (confirmed_at)
     WHERE status = 'confirmed' AND approval_told_at IS NULL;
+
+-- The language the draft's person was answered in as it was made, and who they are: its lines are written in it for them alone,
+-- and it's in no version. '' for a draft that nobody said it of, and for every one made before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS chat_lang TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS chat_user TEXT NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS agent_drafts_chat_lang_idx ON cloud_meta.agent_drafts (tenant_id, agent_id, confirmed_at)
+    WHERE chat_lang <> '';

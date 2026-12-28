@@ -53,7 +53,7 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 	if !strings.Contains(lines, "only looks, by its app's own word. It runs on its own, for this job.") || strings.Contains(lines, "undone") || strings.Contains(lines, "You said") {
 		t.Errorf("its lines: %s", lines)
 	}
-	if l := fmt.Sprint(v["category_lines"]); !strings.Contains(l, "category:read group:goes_ahead") || strings.Contains(l, "category:irreversible") {
+	if l := fmt.Sprint(v["category_lines"]); !strings.Contains(l, "category:read category_words:Read group:goes_ahead") || strings.Contains(l, "category:irreversible") {
 		t.Errorf("by category: %s", l)
 	}
 	confirm := func() int {

@@ -71,6 +71,16 @@ func TestASitesLineSaysNoAccountInEveryLanguage(t *testing.T) {
 			t.Errorf("%s: %q, want %q", l, got, app)
 		}
 	}
+	for _, l := range langs { // without its tools it's a whole line of its own, on the same app and account
+		w := Of(l)
+		app, site := w.ConnectsAlone("Shop", "", "ANA"), w.ConnectsSitesAlone("shop.example")
+		if strings.ContainsAny(app+site, "{}") || !strings.Contains(app, "Shop") || !strings.Contains(app, "ANA") || !strings.Contains(site, "shop.example") || strings.ContainsAny(site, "()（）") {
+			t.Errorf("%s: %q, %q", l, app, site)
+		}
+		if l != EN && (app == Of(EN).ConnectsAlone("Shop", "", "ANA") || strings.HasSuffix(app, ",")) {
+			t.Errorf("%s isn't said in it: %q", l, app)
+		}
+	}
 	if got := Of(EN).ConnectsSites("…", "Open a page") + Of(EN).ConnectsSites("shop.example", ""); got != "" {
 		t.Errorf("a site with no name, or no tool, has a line: %q", got)
 	}

@@ -392,10 +392,11 @@ func (j jobTools) ToolTitles(context.Context, string) (map[string]string, error)
 	return j.titles, nil
 }
 
+// connectionWords are the lines on what a yes connects, and the names of the tools it gives.
 func connectionWords(v map[string]any) (out []string) {
 	lines, _ := v["category_lines"].([]any)
 	for _, l := range lines {
-		if m := l.(map[string]any); m["category"] == "connection" {
+		if m := l.(map[string]any); m["category"] == "connection" || m["category"] == toolsCategory && m["folded"] == true {
 			out = append(out, m["group"].(string)+": "+m["words"].(string))
 		}
 	}
@@ -451,8 +452,8 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	cs := append(theApps(), agentdrafts.Connect{Grant: "grt_mail", Digest: strings.Repeat("b", 64), App: "Mail {tools}", Tools: []string{"refund_mail", "refund_note"}})
 	body := map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards, "connections": cs}
 	agent := agentKey(auth.SetupAgentID, "")
-	want := []string{"goes_ahead: Connects Shop (ana@example.com), to use: Refund a payment (Change something)",
-		"goes_ahead: Connects \"Mail tools\" (this app doesn't say which account), to use: Send · refund mail (Send or publish), Send · refund note (Send or publish)"}
+	want := []string{"goes_ahead: Connects Shop (ana@example.com)", "goes_ahead: Connects \"Mail tools\" (this app doesn't say which account)",
+		"asks_first: Refund a payment (Change something)", "goes_ahead: Send · refund mail (Send or publish), Send · refund note (Send or publish)"}
 	same := func(where string, v map[string]any, want []string) {
 		t.Helper()
 		if got := connectionWords(v); strings.Join(got, "\n") != strings.Join(want, "\n") {
@@ -470,10 +471,10 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	}
 	path := "/v1/me/agent-drafts/" + d["id"].(string)
 	same("the draft", doIn(t, r.mux, admin(), "en", http.MethodGet, path, nil), want)
-	same("in German", doIn(t, r.mux, admin(), "de", http.MethodGet, path, nil), []string{"goes_ahead: Verbindet Shop (ana@example.com), zur Nutzung von: Refund a payment (Etwas ändern)",
-		"goes_ahead: Verbindet „Mail tools“ (diese App sagt nicht, welches Konto), zur Nutzung von: Send · refund mail (Senden oder veröffentlichen), Send · refund note (Senden oder veröffentlichen)"})
+	same("in German", doIn(t, r.mux, admin(), "de", http.MethodGet, path, nil), []string{"goes_ahead: Verbindet Shop (ana@example.com)", "goes_ahead: Verbindet „Mail tools“ (diese App sagt nicht, welches Konto)",
+		"asks_first: Refund a payment (Etwas ändern)", "goes_ahead: Send · refund mail (Senden oder veröffentlichen), Send · refund note (Senden oder veröffentlichen)"})
 
-	if view := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "cards": cards}); len(connectionWords(view)) != 0 {
+	if view := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "cards": cards}); strings.Join(connectionWords(view), "\n") != strings.Join(want[2:], "\n") { // its tools' names alone
 		t.Fatalf("a draft that connects nothing: %v", connectionWords(view))
 	}
 }
@@ -505,10 +506,10 @@ func TestAConnectedToolIsReadByItsTitleOrItsKind(t *testing.T) {
 	path := "/v1/me/agent-drafts/" + d["id"].(string)
 	titles[query] = "Something else" // its app's title changes: the draft is still read by the names it's signed with
 	for lang, want := range map[string]string{
-		"en": "goes_ahead: Connects Outlook (ana@example.com), to use: Find today's emails in the inbox, Read in Outlook, Delete something in Outlook, Look through a folder (Delete something)",
-		"fr": "goes_ahead: Connecte Outlook (ana@example.com), pour utiliser : Find today's emails in the inbox, Lire dans Outlook, Supprimer quelque chose dans Outlook, Look through a folder (Supprimer quelque chose)"} {
+		"en": "goes_ahead: Connects Outlook (ana@example.com)\ngoes_ahead: Find today's emails in the inbox, Read in Outlook\ncant: Delete something in Outlook, Look through a folder (Delete something)",
+		"fr": "goes_ahead: Connecte Outlook (ana@example.com)\ngoes_ahead: Find today's emails in the inbox, Lire dans Outlook\ncant: Supprimer quelque chose dans Outlook, Look through a folder (Supprimer quelque chose)"} {
 		for _, at := range []string{path, path + "?kind=" + drop + ":delete"} { // and with a kind picked on it
-			if got := connectionWords(doIn(t, r.mux, admin(), lang, http.MethodGet, at, nil)); len(got) != 1 || got[0] != want {
+			if got := strings.Join(connectionWords(doIn(t, r.mux, admin(), lang, http.MethodGet, at, nil)), "\n"); got != want {
 				t.Errorf("%s, %s: %q, want %q", lang, at, got, want)
 			}
 		}
@@ -542,7 +543,7 @@ func TestALookIsntTitledByWhatAFewOfItsCallsCouldDo(t *testing.T) {
 		said = append(said, fmtAny(l["words"]))
 	}
 	const leaves = "Share something, or invite someone or let them in, with Outlook"
-	for _, want := range []string{"Connects Outlook (ana@example.com), to use: Read this week's emails, Make a link (Data leaving)", "Read in Outlook: goes ahead",
+	for _, want := range []string{"Connects Outlook (ana@example.com)", "Read this week's emails", "Read in Outlook: goes ahead",
 		leaves + " · Make a link: asks you first", "It can't send, change or share anything else."} {
 		if !slices.Contains(said, want) {
 			t.Errorf("they read %q, without %q", said, want)

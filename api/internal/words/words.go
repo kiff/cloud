@@ -146,6 +146,12 @@ func LinesFromHeader(header string) Lang {
 	return best
 }
 
+// LinesIn is tag as a language KIFF writes a person's lines in, or "" for one it has none in.
+func LinesIn(tag string) Lang {
+	l, _ := linesLang(tag)
+	return l
+}
+
 // linesLang is a tag as a Lang Of has lines in, false when it has none.
 func linesLang(tag string) (Lang, bool) {
 	if v, ok := variantOf(tag); ok {
