@@ -19,6 +19,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
@@ -652,6 +653,22 @@ func TestEachConnectionCountsItsOwnLine(t *testing.T) {
 	for want, v := range map[bool]map[string]any{true: of("connection", "limit"), false: of("connection", "connection", "limit")} {
 		if got := r.h.connectsUnread(d, v); got != want {
 			t.Errorf("%v: %v", v, got)
+		}
+	}
+}
+
+// Invariant: a tool that nobody titled, of an app KIFF doesn't know, is told by what it does where its app is connected
+// Category: words
+// Attack: a mail tool with no title stands on that line as "Read or navigate, results pages included", a browser's words
+// Refused: it reads "Read" there; the browser's own tool keeps the browser's words, and one of a known app names it
+func TestAConnectionsLookThatOpensNoPageIsARead(t *testing.T) {
+	en := words.Of(words.EN)
+	card := []cardlines.Line{{Group: cardlines.GoesAhead, Category: "read", Actions: []string{"get_mail_message", "browse_open"}}}
+	for _, c := range []struct{ tool, app, want string }{
+		{"get_mail_message", "", "Read"}, {"browse_open", "", en.CatRead}, {"get_mail_message", "Outlook", "Read in Outlook"}, {"not_on_it", "", ""},
+	} {
+		if got := kindSaid(c.tool, c.app, card, en); got != c.want {
+			t.Errorf("%s of %q reads %q, want %q", c.tool, c.app, got, c.want)
 		}
 	}
 }
