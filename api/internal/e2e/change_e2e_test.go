@@ -44,8 +44,8 @@ func TestAChangeHoldsTheNextCall(t *testing.T) {
 	if code, asked := call(t, http.MethodPost, r.api+"/v1/me/agent-drafts/preview", coach, body); code != http.StatusOK || asked["from"] != shown["from"] {
 		t.Fatalf("the preview, as Coach asks it: %d %v", code, asked)
 	}
-	if code, asked := call(t, http.MethodPost, r.api+"/v1/me/agent-drafts/preview", coach, map[string]any{"agent_id": "agt_new", "label": "New", "actions": actions,
-		"rules": []any{map[string]any{"tool": "search_people", "each_call": "runs"}}}); code != http.StatusOK || asked["stays"] != nil {
+	if code, asked := call(t, http.MethodPost, r.api+"/v1/me/agent-drafts/preview", coach, map[string]any{"agent_id": "agt_new", "label": "New", "actions": actions[:1],
+		"rules": []any{map[string]any{"tool": "search_people", "each_call": "asks"}}}); code != http.StatusOK || asked["stays"] != nil {
 		t.Fatalf("a new agent's rules, as Coach asks them: %d %v", code, asked)
 	}
 	if code, kept := call(t, http.MethodGet, r.api+"/v1/me/agent-drafts", r.owner, nil); code != http.StatusOK || strings.Contains(fmt.Sprint(kept), "agt_new") {
