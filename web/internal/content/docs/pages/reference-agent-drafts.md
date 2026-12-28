@@ -154,15 +154,16 @@ KIFF asks before every call: `lets_somebody_in` (each answer carries what lets
 whoever holds it in), `not_known` (KIFF doesn't know what it does),
 `no_currency` (it's about money, and says no amount in a currency KIFF
 knows), `moves_money` or `cant_be_undone`. A purchase that asks each time
-though its rule says it runs is there too: `buys` (it goes by itself up to a
-figure for each, inside a total over a time, both past which it asks),
+though its rule says it runs is there too: `buys` (it goes by itself inside a
+total over a time, past which it asks, and up to a figure for each where the
+person gives one),
 `refused_past` (a total or a count past which it's refused, and with one each
 purchase asks) or `not_paid_alone` (KIFF pays no purchase on this account that
 its owner didn't approve). `needs` is what would let it run by
 itself, inside it: a `total` of its amount over a time, a `count` of its
 calls over a time, or `count_alone`: such a count and no other figure, so
-don't ask again for one that was given; for a purchase, `each` is what one may
-cost. Empty, no figure does: ask the person
+don't ask again for one that was given; for a purchase, `each` is another figure for
+what one may cost, where the one given is over its total. Empty, no figure does: ask the person
 for none. For `not_known`, their saying what the tool does may.
 
 **A figure that no Card holds** is in `on_no_card`, on the same answer: the
