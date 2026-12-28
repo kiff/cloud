@@ -23,7 +23,7 @@ func TestARefusedDraftLeavesItsRuleInTheLogAndNothingOfItsOwn(t *testing.T) {
 		"notify_schmidt is held to more than 4210 at 12 rue Haute":                                              "…_… is held to more than # at … … …",
 		"job: " + job + " says too much":                                                                        "job: … says too much",
 		"a draft with no_tools has no Cards":                                                                    "a draft with no_tools has no Cards",
-		`no rule is for "Write to every guest called \"Anna Lindqvist from Berlin\" about the noise"`: "no rule is for …",
+		`no rule is for "Write to every guest called \"Anna Lindqvist from Berlin\" about the noise"`:           "no rule is for …",
 		"the title Zürich isn't one KIFF reads":                                                                 "the title … isn't one KIFF reads",
 	} {
 		if got := ruleSaid(sentence, []byte(sent)); got != want {
