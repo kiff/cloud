@@ -238,8 +238,12 @@ func getForm(v any) bool {
 // writes true beside the four other keys, and leaves it out of any other form.
 const formSearch = "search"
 
-// formURLEncoded is the one enctype a form mark is given for.
-const formURLEncoded = "application/x-www-form-urlencoded"
+// formURLEncoded is the enctype a form mark is given for, and formInParts the other one that a form that posts may have
+// (sendsNothingWritten). A form that gets is never sent in parts, so a mark that says so is none.
+const (
+	formURLEncoded = "application/x-www-form-urlencoded"
+	formInParts    = "multipart/form-data"
+)
 
 // maxMarkFields, maxMarkCount, maxMarkName and maxMarkNames bound a mark's
 // fields: a form the read found with more names, a name sent more times, a
@@ -363,6 +367,11 @@ func sendsNothingWritten(v any) bool {
 	if method, _ := m["method"].(string); strings.EqualFold(method, "post") {
 		m = maps.Clone(m)
 		m["method"] = "get"
+		// A form that posts may send its fields in parts, as many shops' carts do. The mark says the same of it:
+		// each name and how often, never a value.
+		if m["enctype"] == formInParts {
+			m["enctype"] = formURLEncoded
+		}
 	}
 	return getForm(m)
 }
