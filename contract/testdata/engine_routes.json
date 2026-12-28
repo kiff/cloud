@@ -1,0 +1,17 @@
+[
+ {"route": "GET /v1/me", "keys": ["setup", "agent"]},
+ {"route": "POST /v1/me/agent-drafts", "keys": ["setup"]},
+ {"route": "POST /v1/me/agent-drafts/preview", "keys": ["setup"]},
+ {"route": "GET /v1/me/agent-drafts/{id}/trial", "keys": ["agent"]},
+ {"route": "DELETE /v1/me/agent-drafts/{id}/trial", "keys": ["agent"]},
+ {"route": "POST /v1/me/access", "keys": ["setup", "agent"]},
+ {"route": "POST /v1/me/run-grants/resolve", "keys": ["setup", "agent"]},
+ {"route": "POST /v1/me/read-grants/resolve", "keys": ["setup", "agent"]},
+ {"route": "GET /v1/me/credits/allowance", "keys": ["setup", "agent"]},
+ {"route": "PUT /v1/me/runs/{run}/usage", "keys": ["setup", "agent"]},
+ {"route": "POST /v1/me/holds/{id}/withdraw", "keys": ["setup", "agent"]},
+ {"route": "POST /v1/me/handoffs", "keys": ["agent"]},
+ {"route": "POST /v1/me/handoffs/{id}/check", "keys": ["agent"]},
+ {"route": "GET /v1/me/pays/{proposal}", "keys": ["agent"]},
+ {"route": "POST /v1/agents/self/archive", "keys": ["agent"]}
+]

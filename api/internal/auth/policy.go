@@ -529,6 +529,8 @@ const (
 	// UnboundOrSetupKey: an unbound key, or the setup agent's own key
 	// (IsSetup: Coach). Never another agent's key, a taf's included.
 	UnboundOrSetupKey
+	// SetupKeyOnly: the setup agent's own key (IsSetup: Coach), and no other.
+	SetupKeyOnly
 )
 
 type keyScopeHandler struct{ s KeyScope }
@@ -644,6 +646,9 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// A draft grants nothing until an owner confirms it, so
 	// an agent or runtime may submit one; it cannot confirm it.
 	"POST /v1/me/agent-drafts": AnyRuntimeKey,
+	// Setup (Coach) asks how the rules its person agreed would stand before it submits them. A preview keeps nothing and grants
+	// nothing; it says which rules an agent has already, so no other agent's or runtime's key reads one.
+	"POST /v1/me/agent-drafts/preview": SetupKeyOnly,
 	// An agent reads its own agent's drafts, to see one confirmed
 	// (kiff/tafs#107); the handler refuses anyone else's.
 	"GET /v1/me/agent-drafts/{id}": AgentKeyOnly,
@@ -682,6 +687,8 @@ func (p *RoutePolicy) runtimeKeyAllowed(r *http.Request, id Identity) bool {
 		return id.AgentID == ""
 	case UnboundOrSetupKey:
 		return id.AgentID == "" || IsSetup(id)
+	case SetupKeyOnly:
+		return IsSetup(id)
 	}
 	return false
 }
