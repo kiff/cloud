@@ -196,10 +196,10 @@ type Cards struct {
 	// cards_said_read.go; a language with the Card's lines
 	// (email_more_cardlines*.go) writes it with them, {0} the count phrase.
 	OpensSaidRead func(count string) string
-	// HeldUnknownMoney is a held call's reason for an irreversible call no
-	// review classed and whose amount KIFF didn't read
-	// (OwnerAskUnknownMoney): it can't be undone, and KIFF can't tell
-	// whether it moves money or gives up money. It names no tool.
+	// HeldUnknownMoney is a held call's reason for a call no review classed,
+	// held as one that can't be undone, and whose amount KIFF didn't read
+	// (OwnerAskUnknownMoney): KIFF can't tell what it does, whether it can
+	// be undone or whether it moves money or gives up money. It names no tool.
 	HeldUnknownMoney string
 	// HeldUnknownPageStep is a held call's reason for a browser step on a
 	// web page (a fill, a click) held as HeldUnknownMoney's call is, with no

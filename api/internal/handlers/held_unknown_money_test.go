@@ -23,8 +23,8 @@ func askBreach(code string) map[string]any {
 
 // A held irreversible call no review classed (a rule's verb, "unknown is
 // closed", or a write no review proves), whose amount KIFF didn't read, says
-// why it waits: it can't be undone, and KIFF can't tell whether it moves money
-// or gives up money. In every language KIFF writes a hold's reason in, the
+// why it waits: KIFF can't tell what it does, whether it can be undone or
+// whether it moves money or gives up money. In every language KIFF writes a hold's reason in, the
 // eight and the languages with the Card's lines. Anything else keeps its own
 // reason: a call with an amount read, a reviewed or money call (each_call), an
 // invoice's ask (said from what KIFF read of it, first), and a spent count (which
