@@ -25,10 +25,10 @@ import (
 //     KIFF checks that grant when it decides, and refuses the call if it
 //     fails. A call with no grant is no runtime run of ours, so its marks
 //     are unknown;
-//   - a call that opens a page (contract.OpensPages) with any value marked records is irreversible: an
+//   - a call given an address with any value of it marked records is irreversible: an
 //     address carrying a record's value asks, instead of opening as a
 //     silent write. That raise holds on any call;
-//   - a browse_act, or a call that opens a page, with any value marked records asks its
+//   - a call with any value marked records, whatever the tool is called, asks its
 //     owner every call (each_call), as a hand-out does: no Card's count
 //     answers it, since the value leaves for the site. That holds on any
 //     call too.
@@ -74,30 +74,28 @@ func (a *agent) provenance(ctx context.Context) map[string]string {
 	return records
 }
 
-// opensARecord says a call that opens a page (contract.OpensPages) carries a record's value in its
-// address, as the runtime marked it: it asks, whatever the tool's class.
+// opensARecord says a call carries a record's value in the address it's given, as the runtime marked it: it asks, whatever the
+// tool's class. By what the call carries and never by the tool's name, so one that's new or renamed is in it. What browse_act types
+// is judged by its steps instead (callClassBy).
 func (t Tool) opensARecord(marks map[string]string) bool {
-	return contract.OpensPages(t.classedName()) && t.carriesARecord(marks)
+	return t.classedName() != browseAct && t.carriesARecord(marks)
 }
 
 // mayCarryARecord says some calls of t can carry a value from the person's
 // records out to a site: planque's browse_act (a fill), and each tool of its browser that
 // opens an address, a read, a look or a search of a page among them. KIFF's served gate reads it as a tool that may hand out
 // (HandsOutCalls "some"), so a Card that opens it is served "asks" for those
-// calls, as a hand-out's are.
+// calls, as a hand-out's are. It's what a Card shows; a call is decided by its marks (carriesARecord).
 func (t Tool) mayCarryARecord() bool {
 	return t.classedName() == browseAct || contract.OpensPages(t.classedName())
 }
 
 // carriesARecord says the call carries a value from the person's records,
-// as the runtime marked it (any value marked records, on a run or not):
+// as the runtime marked it (any value marked records, on a run or not, on any tool):
 // data leaving, so it asks its owner every call, as a hand-out does, whatever
 // a Card counts (params). A mark KIFF can't place on a field still counts:
 // unknown is closed.
 func (t Tool) carriesARecord(marks map[string]string) bool {
-	if !t.mayCarryARecord() {
-		return false
-	}
 	for _, m := range marks {
 		if m == MarkRecords {
 			return true

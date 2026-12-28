@@ -65,6 +65,13 @@ func TestAnAddressThatCarriesARecordSaysSo(t *testing.T) {
 		each.tool.ReviewedEffect = true
 		cases[name] = each
 	}
+	// And one of the browser's that KIFF has no name for: by what it carries, it asks.
+	unnamed := PlanqueTool(t, "browse_open", false)
+	unnamed.UpstreamTool, unnamed.VendorTool = "browse_newest", "browse_newest"
+	cases["one that's on no list"] = struct {
+		tool Tool
+		by   any
+	}{unnamed, nil}
 	for name, c := range cases {
 		c.tool.marks = map[string]string{"query:order": MarkRecords}
 		p, err := c.tool.params(map[string]any{"url": "https://shop.example/?order=ZK-48213"})

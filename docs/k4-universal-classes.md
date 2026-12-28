@@ -676,13 +676,13 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     out, since a call may send an argument its input schema
     doesn't list, closed or not: the gateway holds only planque's browse tools to their schema,
     `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`; or planque's
-    `browse_act` and `browse_open`, whose call can carry a value from the person's records out to a site,
+    `browse_act` and each of its tools that open a page (`contract.OpensPages`), whose call can carry a value from the person's records out to a site,
     `TestABrowserToolMaySendARecordOut`); else `none`.
   - **A browser call that carries a value from the person's records asks every call.** The agents runtime marks where
     each value a browser call types came from, in the call's `_meta` (`dev.kiff/provenance`): the person's own words
-    (`request`), their records (`records`) or `unknown`. A `browse_act` call, or one of any tool that opens a page
-    (`contract.OpensPages`: a read, a look or a search of a page as much as an open), with any value marked
-    `records`, on a person's run or not, is data leaving: it is irreversible and asks its owner every call (`each_call`),
+    (`request`), their records (`records`) or `unknown`. A call with any value marked
+    `records`, on a person's run or not, is data leaving, whichever of the browser's tools opens the address and whatever
+    it's called: it is irreversible and asks its owner every call (`each_call`),
     as a hand-out does, whatever a Card opens or counts, so no count answers it. Its Card is served `gate_why: "access"`
     for those calls (above), and the card lines draw them as data leaving, asked first. Such a line names
     the app and not the tool, since the tool's other calls have a line of their own; where these are refused, the last line

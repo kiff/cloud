@@ -143,8 +143,12 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	try := func(name, tool, op string, goes bool, steps ...any) {
 		t.Helper()
 		before := reached()
+		arguments := map[string]any{"url": "https://shop.example/paper", "planque_op": op}
+		if len(steps) > 0 { // an open has none
+			arguments["steps"] = steps
+		}
 		body, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": tool,
-			"arguments": map[string]any{"url": "https://shop.example/paper", "steps": steps, "planque_op": op}, "_meta": map[string]any{"dev.kiff/provenance": marks}}})
+			"arguments": arguments, "_meta": map[string]any{"dev.kiff/provenance": marks}}})
 		req, _ := http.NewRequest(http.MethodPost, gw+"/mcp", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+agentKey)
 		req.Header.Set("Content-Type", "application/json")
