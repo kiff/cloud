@@ -44,11 +44,14 @@ func asksNothing(lines []map[string]any, cards []mandate.Mandate) bool {
 	return len(lines) > 0
 }
 
-// inAppsOnlyLooks is whether every tool on cards is one that KIFF holds as a read (onlyLooks) and whose lines say that it looks: a
-// read can let something out as well. What the agent does outside its apps is on no Card, and isn't said.
+// inAppsOnlyLooks is whether every tool on cards is one that KIFF holds as a read (onlyLooks), by what's known of it and never by its
+// name alone, and whose lines say that it looks: a read can let something out as well. What the agent does outside its apps is on no Card, and isn't said.
 func inAppsOnlyLooks(drawn []cardlines.Line, cards []mandate.Mandate, classes map[string]tooloutcome.ToolClass) bool {
 	return len(cards) > 0 && !slices.ContainsFunc(cards, func(c mandate.Mandate) bool {
-		return !onlyLooks(c, classes) || slices.ContainsFunc(c.Grants, func(g mandate.Grant) bool { return !cardlines.OnlyLooked(drawn, g.Action) })
+		return !onlyLooks(c, classes) || slices.ContainsFunc(c.Grants, func(g mandate.Grant) bool {
+			tc, _ := toolClassOf(classes, g.Action)
+			return !tc.Known || !cardlines.OnlyLooked(drawn, g.Action)
+		})
 	})
 }
 
