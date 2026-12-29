@@ -84,7 +84,7 @@ func TestACallTheConnectionCantTakeIsTurnedBackUnasked(t *testing.T) {
 	}
 	// The connection is asked about this call, as it would be sent.
 	call, _ := c.params.(contract.ReadyCall)
-	if call.Name != refundTool.UpstreamTool || !strings.Contains(string(call.Arguments), "5000") || !strings.Contains(string(call.Arguments), "op-press") {
+	if call.Name != refundTool.UpstreamTool || !strings.Contains(string(call.Arguments), "5000") || !strings.Contains(string(call.Arguments), `"idempotency_key":"tc-`) {
 		t.Errorf("asked about %q with %s", call.Name, call.Arguments)
 	}
 	in := recorded(t, r.store, "op-press")
