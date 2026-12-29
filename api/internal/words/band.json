@@ -67,15 +67,15 @@
 "nl": {
 "asks_none": "Niets vraagt het je eerst.",
 "asks_none_but_ceiling": "Niets vraagt het je eerst, tenzij het op een dag veel vaker draait dan normaal.",
-"only_reads": "In zijn apps leest hij alleen: daar verstuurt, wijzigt en betaalt hij niets.",
+"only_reads": "In zijn apps leest het alleen: daar verstuurt, wijzigt en betaalt het niets.",
 "left_day": "Nog {left} van {most} over vandaag",
 "left_hour": "Nog {left} van {most} over, gerekend over het laatste uur",
 "left_24h": "Nog {left} van {most} over, gerekend over de laatste 24 uur",
 "left_rolling": "Nog {left} van {most} over, gerekend over de laatste 7 dagen",
 "left_ever": "Nog {left} van {most} over",
-"unread_not_read": "Wat hij mag, is nu even niet te lezen. Probeer het zo opnieuw.",
-"unread_not_worded": "KIFF kan nog niet in gewone woorden zeggen wat een van zijn tools doet. Wat hij mag, staat op zijn ondertekende kaarten.",
-"unread_not_gateway": "Zijn kaarten geven hem geen tool in een app, dus hier valt niets op te sommen."
+"unread_not_read": "Wat het mag, is nu even niet te lezen. Probeer het zo opnieuw.",
+"unread_not_worded": "KIFF kan nog niet in gewone woorden zeggen wat een van zijn tools doet. Wat het mag, staat op zijn ondertekende kaarten.",
+"unread_not_gateway": "Zijn kaarten geven het geen tool in een app, dus hier valt niets op te sommen."
 },
 "pl": {
 "asks_none": "Nic nie pyta Ciebie najpierw.",
