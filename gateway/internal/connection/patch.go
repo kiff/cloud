@@ -163,7 +163,8 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			}
 			// An app whose table doesn't name the tool isn't given to it, and the rest of what the relay says is taken all the
 			// same: its vendor's own word that a tool destroys something is never lost with an app.
-			if old.App == "" && !gateway.TableNames(next.App, vendor) {
+			noApp := old.App == "" && next.App != "" && !gateway.TableNames(next.App, vendor)
+			if noApp {
 				next.App = ""
 			}
 			switch {
@@ -184,6 +185,11 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			}
 			old.Class = classOf(conn).Class
 			next.Class = classOf(after).Class
+			// Nor does any of that rest make the tool less than it was.
+			if noApp && contract.ClassRank(next.Class) < contract.ClassRank(old.Class) {
+				why = fmt.Sprintf("class %q to %q, beside an app its table doesn't give it", old.Class, next.Class)
+				return errLowers
+			}
 			changed = true
 			return tx.SetRelay(r.Context(), name, next, old, c.me.CredentialID)
 		}, h.applier(r.Context(), c))
