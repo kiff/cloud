@@ -29,7 +29,7 @@ func TestACardsShopsAreKeptServedAndSaid(t *testing.T) {
 	if err != nil || !strings.Contains(line, w.BuysOnlyAt(shops)) {
 		t.Errorf("said: %q %v", line, err)
 	}
-	if line, err = cardwords.PurchaseLine(*shownPurchase(map[string]any{"mode": rule.Mode, "currency": "EUR", "shops": []any{"stationer.example"}, "categories": []any{rule.Categories[0]}}), w); err != nil || !strings.Contains(line, w.BuysOnlyAt(shops[:1])) {
+	if line, err = cardwords.PurchaseLine(*shownPurchase(map[string]any{"mode": mandate.PurchaseAskEachTime, "currency": "EUR", "shops": []any{"stationer.example"}, "categories": []any{rule.Categories[0]}}), w); err != nil || !strings.Contains(line, w.BuysOnlyAt(shops[:1])) {
 		t.Errorf("said, of a body as it came: %q %v", line, err)
 	}
 }
