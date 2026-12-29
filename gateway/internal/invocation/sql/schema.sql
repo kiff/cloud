@@ -366,6 +366,7 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_last text NOT NULL DEFA
 
 -- class_plain: KIFF can tell a call of the tool that's a plain change by what it sends (gateway Tool.sheds). NULL: not written yet.
 -- class_plain_since: when it came to, where it couldn't before. A Card signed earlier said that each call asks, and each still does.
+-- A tool from before this column has it from its first record on, where it's told by an argument's value (unless_value).
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_plain boolean;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_plain_since timestamptz;
 

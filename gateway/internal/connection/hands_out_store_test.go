@@ -90,11 +90,13 @@ func TestSinceWhenAPlainCallCanBeToldIsKept(t *testing.T) {
 	}
 	event := connection.Connection{URL: "https://mine.example/mcp", UpstreamTool: "add", VendorTool: "GOOGLECALENDAR_CREATE_EVENT", App: "googlecalendar", Mode: gateway.ModeVerify, Audience: "https://mine.example/mcp",
 		InputSchema: json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"summary":{"type":"string"},"attendees":{"type":"array"}}}`)}
-	always, later := event, event
+	always, later, sheet := event, event, event
+	sheet.Name, sheet.VendorArgs, sheet.App, sheet.VendorTool = "sheet", true, "googlesheets", "GOOGLESHEETS_CREATE_GOOGLE_SHEET1"
+	sheet.InputSchema = json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"title":{"type":"string"},"folder_id":{"type":"string"}}}`)
 	always.Name, always.VendorArgs, later.Name = "always", true, "later"
 	store := &connection.Store{Pool: pool, Keys: ring(t, "v1")}
 	if err := store.Change(ctx, "tenant-p", func(tx *connection.Tx) error {
-		return errors.Join(tx.Insert(ctx, always, ""), tx.Insert(ctx, later, ""))
+		return errors.Join(tx.Insert(ctx, always, ""), tx.Insert(ctx, later, ""), tx.Insert(ctx, sheet, ""))
 	}, func([]gateway.Tool) error { return nil }); err != nil {
 		t.Fatal(err)
 	}
@@ -130,5 +132,17 @@ func TestSinceWhenAPlainCallCanBeToldIsKept(t *testing.T) {
 	record()
 	if again := since("later"); again == nil || !again.Equal(*first) {
 		t.Errorf("recorded again, and since %v, was %v", again, first)
+	}
+	// A tool from before the record of it: what tells its plain calls came with that record, so its older Cards said that each asks.
+	if _, err := pool.Exec(ctx, `UPDATE gateway.tools SET class_plain = NULL, class_plain_since = NULL WHERE tenant_id = 'tenant-p'`); err != nil {
+		t.Fatal(err)
+	}
+	record()
+	if a := since("always"); a == nil {
+		t.Error("a tool from before is taken as one whose plain calls KIFF always could tell")
+	}
+	var plain *bool
+	if err := pool.QueryRow(ctx, `SELECT class_plain FROM gateway.tools WHERE tenant_id = 'tenant-p' AND name = 'sheet'`).Scan(&plain); err != nil || plain == nil || !*plain || since("sheet") != nil {
+		t.Errorf("one that it always could tell: %v since %v, %v", plain, since("sheet"), err)
 	}
 }

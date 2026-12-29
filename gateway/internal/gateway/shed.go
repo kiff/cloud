@@ -129,6 +129,12 @@ func (tt tableTool) plainAt(k string, v any) bool {
 	return ok && err == nil && string(got) == string(want)
 }
 
+// plainByValue says whether t's row names an argument that's harmless at one value alone.
+func (t Tool) plainByValue() bool {
+	tt, _ := tableEntry(t.App, t.rowName())
+	return len(tt.unlessValue) > 0
+}
+
 // carries says whether the argument k, one the tool lists, can carry the row's fact on a call of a tool that has plain ones
 // (onlySends of none): what its connection fixes there is harmless, and can't be sent as anything else.
 func (t Tool) carries(tt tableTool, k string) bool {
