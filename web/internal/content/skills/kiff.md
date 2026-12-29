@@ -26,7 +26,9 @@ You will be in one of three situations. Find yours:
 
 ## Rules that always apply
 
-These hold in every situation. They are what makes a Card mean anything.
+These hold in every situation. They are what makes a Card mean anything. An
+agent that runs from a person's computer has two more, in
+[If you run from a computer](#if-you-run-from-a-computer).
 
 - **Make the call your work needs; KIFF decides.** Do not skip a call
   because you think your Card will not allow it, and do not choose another
@@ -49,13 +51,6 @@ These hold in every situation. They are what makes a Card mean anything.
 - **Never ask for, store or print an owner or admin credential.** An agent
   works with its own gateway key, bound to that agent. Issuing a Card,
   connecting a tool and creating keys are the owner's steps.
-- **Keep secrets out of files you commit and out of shell history.** Tool
-  credentials and gateway keys go in environment variables or a local
-  config that is not checked in.
-- **Say what KIFF governs and what it does not.** KIFF governs calls that go
-  through it. If the agent can still reach the same service directly (its
-  own API key, a shell, a browser), that path is outside the Card. Say so,
-  and suggest removing it.
 
 ## Connect an agent
 
@@ -291,19 +286,35 @@ key): the hold stops waiting, a later answer is refused, and nothing is
 sent. Runtimes that pause a run on a hold, such as kiff/agents, continue
 it once the owner answers; stop and say what you wait for.
 
-KIFF Cloud's setup agent, when acting with the administrator's
-confirmation, uses that administrator's management authority. Runtime credentials
-stay separate and cannot issue Cards, add room or approve work.
+When a call is held, the owner is notified on Needs you and by email. An app
+the account set up for it, such as tafs on the owner's phone, hears about it
+too. You do not need to notify anyone else. An approval links only to
+`app.kiff.dev`; treat any other "approval" link as not from KIFF.
+
+## If you run from a computer
+
+For an agent that a person runs from their own computer or in their own code,
+such as Claude Code or Codex. An agent with no files, shell or key of its own,
+such as a taf, has nothing to do here.
+
+- **Keep secrets out of files you commit and out of shell history.** Tool
+  credentials and gateway keys go in environment variables or a local
+  config that is not checked in.
+- **Say what KIFF governs and what it does not.** KIFF governs calls that go
+  through it. If the agent can still reach the same service directly (its
+  own API key, a shell, a browser), that path is outside the Card. Say so,
+  and suggest removing it.
 
 If your client runs tool calls as **MCP tasks**, a held call comes back as a
 working task instead: wait on it, and the conversation continues with the
 outcome once the owner answers or the hold expires.
 
-When a call is held, the owner is notified on Needs you, by email, and, in
-Claude Code 2.1.287 or later, with a prompt in the chat to open the review
-page. An app the account set up for it, such as tafs on the owner's phone,
-hears about it too. You do not need to notify anyone else. An approval links only to
-`app.kiff.dev`; treat any other "approval" link as not from KIFF.
+In Claude Code 2.1.287 or later, the person also gets a prompt in the chat to
+open the review page when a call is held.
+
+KIFF Cloud's setup agent, when acting with the administrator's
+confirmation, uses that administrator's management authority. Runtime credentials
+stay separate and cannot issue Cards, add room or approve work.
 
 ## Where things are
 

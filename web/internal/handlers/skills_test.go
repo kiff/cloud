@@ -100,6 +100,17 @@ func TestSkillKiff(t *testing.T) {
 			t.Errorf("skill missing %q", want)
 		}
 	}
+	// What only an agent on a person's computer can do stands in its own section, once, and the rules for all point there.
+	all, rest, found := strings.Cut(body, "\n## If you run from a computer\n")
+	theirs, after, ended := strings.Cut(rest, "\n## ")
+	if !found || !ended || !strings.Contains(all, "](#if-you-run-from-a-computer)") {
+		t.Fatal("no section for an agent that runs from a computer, or no rule names it")
+	}
+	for _, only := range []string{"out of shell history", "Say what KIFF governs and what it does not.", "**MCP tasks**", "Claude Code 2.1.287", "KIFF Cloud's setup agent"} {
+		if !strings.Contains(theirs, only) || strings.Contains(all+after, only) {
+			t.Errorf("%q isn't in that section alone", only)
+		}
+	}
 	// The skill never reads a credential from the user's machine: no
 	// environment-variable key next to a KIFF URL. The Anthropic
 	// directory holds a plugin that does, and the person pastes the
