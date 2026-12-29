@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardwords"
@@ -135,7 +136,7 @@ func TestAPhoneLineIsReadWholeOnItsCard(t *testing.T) {
 			}
 		}
 		older, _ := json.Marshal(kept)
-		if lines := categoryLinesView(agentdrafts.D{Lines: older}, nil, nil, en); (lines == nil) != slices.Contains(c.says, notice) {
+		if lines := categoryLinesView(agentdrafts.D{Lines: older}, nil, nil, en, time.Now()); (lines == nil) != slices.Contains(c.says, notice) {
 			t.Errorf("%s: kept under an older notice: %v", name, lines)
 		}
 	}

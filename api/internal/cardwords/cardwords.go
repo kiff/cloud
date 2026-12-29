@@ -377,6 +377,8 @@ type Said struct {
 	// Figure is whether it says a cap or a total of its owner's, and Money whether it says, of tools it names, how much
 	// money: neither a count of calls nor another number a call carries.
 	Figure, Money bool
+	// AsksPast is whether its words say that what's past its figure asks its owner first, whatever goes ahead within it.
+	AsksPast bool
 	// Folded is whether it may stand under Details before a yes: KIFF's own stop, where a limit of its owner's stands beside it.
 	Folded bool
 	// Ceiling is whether it's there for KIFF's own stop alone: the stop, and how long a question waits. Neither says by itself that a
@@ -465,7 +467,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 		case isPhone:
 			term(phone, g.Action)
 		case len(caps) > 0 || len(side) > 0 || g.Resources != nil:
-			out = append(out, Said{Words: action, Action: g.Action, Figure: len(caps) > 0 || len(side) > 0, Money: ofMoney})
+			out = append(out, Said{Words: action, Action: g.Action, Figure: len(caps) > 0 || len(side) > 0, Money: ofMoney, AsksPast: asks && len(caps) > 0})
 		default:
 			byKind(action)
 		}
@@ -513,7 +515,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			if err != nil {
 				return nil, err
 			}
-			out = append(out, Said{Words: joined(terms), Action: g.Action, Terms: terms})
+			out = append(out, Said{Words: joined(terms), Action: g.Action, Terms: terms, AsksPast: g.Purchase.Mode == mandate.PurchaseAsksAbove})
 		}
 	}
 	guarded := false
@@ -566,7 +568,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			if sideTotal(c, a) {
 				line = Escaped(sumParameter(a.Quantity)) + " " + line
 			}
-			out = append(out, Said{Words: total(line), Counts: counts, Total: i + 1, Figure: true, Money: !sideTotal(c, a) && (len(a.Actions) > 0 || c.Together)})
+			out = append(out, Said{Words: total(line), Counts: counts, Total: i + 1, Figure: true, Money: !sideTotal(c, a) && (len(a.Actions) > 0 || c.Together), AsksPast: asks})
 			begins(a, counts)
 			continue
 		}
@@ -582,7 +584,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			byKind(of(said))
 			continue
 		}
-		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + DayIn(a.Window, c.Zone, w) + then), Counts: counts, Total: i + 1, Figure: true})
+		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + DayIn(a.Window, c.Zone, w) + then), Counts: counts, Total: i + 1, Figure: true, AsksPast: asks})
 		begins(a, counts)
 		if most, unit, scale, ok := moneyMost(c, a); ok {
 			out = append(out, Said{Words: total(w.AtMost(Money(most, unit, scale, w) + " " + w.WindowAmount[a.Window])), Counts: counts})

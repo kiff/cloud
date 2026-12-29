@@ -306,7 +306,9 @@ of everything not listed. A tool with no other calls is always named. A line tha
 before a yes has `folded` `true`: only the step KIFF can't tell where it
 isn't done; a line on money, a change, a send, a share or what's closed
 never has it. An app that doesn't know `folded` shows the line, so no line
-is ever hidden by an app that's older than the field. The `closed` line
+is ever hidden by an app that's older than the field. A line that goes ahead
+up to its figure and asks past it ("up to €20.00 each; more asks you first")
+has `asks_past` `true`, so an app that lists what asks can list it too. The `closed` line
 says "anything" only for a new taf whose every line reads or searches and
 that hands nothing on, and "anything else" everywhere else. KIFF draws
 each category the Cards open in the one group they make true, from the

@@ -2,6 +2,7 @@ package cardwords
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -50,5 +51,45 @@ func TestOnlyWhatALineByKindSaysIsLeftToIt(t *testing.T) {
 	c.OnExceed, c.Aggregates = "refuse", c.Aggregates[2:]
 	if said, _ = Say(c, nil, w); said[len(said)-1].ByKind || said[len(said)-1].Words != w.KiffStopRefused {
 		t.Errorf("KIFF's stop on a Card that refuses: %+v", said[len(said)-1])
+	}
+}
+
+// Invariant: a line that says that more asks is marked so, and no other is
+// Category: truth
+// Attack: a taf that refunds up to a figure by itself reads as one that nothing of asks, since its one line goes ahead
+// Refused: the mark on a figure past which calls are refused, on KIFF's own stop, and on a line with no figure
+func TestALineSaysThatPastItsFigureItAsks(t *testing.T) {
+	en := words.Of(words.EN)
+	each := Grant{Action: "refund_charge", PerAction: []PerAction{{Quantity: "sum(amount)", Max: 2000, Unit: "EUR", Scale: 2}}}
+	day := Aggregate{Quantity: "count", Limit: 20, Window: "calendar_day"}
+	own := Aggregate{Quantity: "count", Limit: 10000, Window: "calendar_day", Origin: string(mandate.OriginGuard)}
+	buys := Grant{Action: "buy", Purchase: &Purchase{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, PerPurchase: 3000}}
+	for name, c := range map[string]struct {
+		card Card
+		want int
+	}{
+		"a figure and a total, and it asks":    {Card{OnExceed: mandate.OnExceedOwner, Grants: []Grant{each}, Aggregates: []Aggregate{day, own}}, 2},
+		"a figure and a total, and it refuses": {Card{OnExceed: mandate.OnExceedRefuse, Grants: []Grant{each}, Aggregates: []Aggregate{day}}, 0},
+		"KIFF's own stop alone":                {Card{OnExceed: mandate.OnExceedOwner, Grants: []Grant{{Action: "read_charge"}}, Aggregates: []Aggregate{own}}, 0},
+		"it buys alone up to a figure":         {Card{OnExceed: mandate.OnExceedRefuse, Grants: []Grant{buys}}, 1},
+	} {
+		said, err := Say(c.card, nil, en)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		n := 0
+		for _, l := range said {
+			if l.AsksPast {
+				n++
+			}
+			if l.Total > 0 || len(l.Terms) == 0 {
+				if says := strings.Contains(l.Words, en.MoreAsksFirst) || strings.HasSuffix(l.Words, en.ThenAsks); says != l.AsksPast {
+					t.Errorf("%s: %q is marked %v", name, l.Words, l.AsksPast)
+				}
+			}
+		}
+		if n != c.want {
+			t.Errorf("%s: %d lines are marked, want %d: %+v", name, n, c.want, said)
+		}
 	}
 }
