@@ -7,7 +7,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kiff/cloud/api/internal/access"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/permit"
 )
@@ -59,20 +58,10 @@ func (c *CoachAct) act(w http.ResponseWriter, r *http.Request) {
 	tenantID, person := claims.Details[0].Tenant, claims.Act.Sub
 	agent := strings.TrimSpace(req.Agent)
 	if agent == "" {
-		list, err := g.Access.agents.List(ctx, tenantID)
+		out, err := g.Access.answersFor(ctx, tenantID, person)
 		if err != nil {
 			g.fail(w, r, err)
 			return
-		}
-		out := map[string]access.Answer{}
-		for _, a := range list {
-			if a.ArchivedAt != nil {
-				continue
-			}
-			if out[a.ID], err = g.Access.Answer(ctx, tenantID, a.ID, person); err != nil {
-				g.fail(w, r, err)
-				return
-			}
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"subject": person, "agents": out, "checked_at": now.UTC()})
 		return

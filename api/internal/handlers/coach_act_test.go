@@ -65,7 +65,8 @@ func TestCoachActsForThePersonItsPermitNames(t *testing.T) {
 	if err := targets.Replace(ctx, "t1", []permit.Target{{Domain: "gateway", Action: "taf_task", Tool: "taf_task", Audience: "https://tafs.example/v1/mcp"}}, "ana", now); err != nil {
 		t.Fatal(err)
 	}
-	ah := handlers.NewAccessHandler(grants, members, agentStore, nil).WithKeys(keys)
+	reads := &countedAgents{Store: agentStore}
+	ah := handlers.NewAccessHandler(grants, members, reads, nil).WithKeys(keys)
 	c := &handlers.CoachAct{Grants: &handlers.RunGrants{Key: key, Published: []permit.PublicKey{key.Public()}, Iss: "https://api.kiff.dev", Access: ah, Now: time.Now},
 		Targets: targets, Used: auth.NewMemorySignedRequests()}
 	mux := http.NewServeMux()
@@ -124,6 +125,20 @@ func TestCoachActsForThePersonItsPermitNames(t *testing.T) {
 		out["agents"].(map[string]any)["bills"].(map[string]any)["manage"] != true {
 		t.Errorf("Cy's answer for every taf: %d %v", code, out)
 	}
+	// The account's tafs are read once for all of them, and not once more for each.
+	reads.lists = 0
+	if code, _ := ask(cys, ""); code != http.StatusOK || reads.lists != 1 {
+		t.Errorf("an answer for every taf reads the account's tafs %d times: %d", reads.lists, code)
+	}
+	all := answered(ask(cys, ""))["agents"].(map[string]any)
+	for _, id := range []string{"setup", "refunds", "bills"} {
+		one, of := answered(ask(cys, id)), all[id].(map[string]any)
+		for _, may := range []string{"use", "oversee", "manage"} {
+			if one[may] != of[may] {
+				t.Errorf("%s, %s: %v alone, %v beside the others", id, may, one[may], of[may])
+			}
+		}
+	}
 	if code, out := ask(anas, "setup"); code != http.StatusOK || out["use"] == true {
 		t.Errorf("Ana, an approver, has no Coach unless it's shared: %d %v", code, out)
 	}
@@ -140,3 +155,16 @@ func TestCoachActsForThePersonItsPermitNames(t *testing.T) {
 		}
 	}
 }
+
+// countedAgents counts how often the account's agents are read.
+type countedAgents struct {
+	agents.Store
+	lists int
+}
+
+func (c *countedAgents) List(ctx context.Context, tenantID string) ([]agents.Agent, error) {
+	c.lists++
+	return c.Store.List(ctx, tenantID)
+}
+
+func answered(_ int, out map[string]any) map[string]any { return out }
