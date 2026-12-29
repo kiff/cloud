@@ -81,6 +81,33 @@ func oneQuestion(t *testing.T, r *rig) {
 	}
 }
 
+// Invariant: two same calls of one question end alike, whichever is collected, and nothing is sent where it wasn't allowed.
+// Category: authority
+// Attack: a taf writes one call twice in a turn; its person says no, or never answers, and the second call asks again or goes out
+// Refused: both read that end, no new question is opened, and the tool is never called
+func TestTwoSameCallsOfOneTurnEndAlike(t *testing.T) {
+	for name, why := range map[string]string{"their person said no": "mandate_owner_rejected", "nobody answered in time": "mandate_owner_expired"} {
+		t.Run(name, func(t *testing.T) {
+			r := newRig(t)
+			r.api.holdTools = map[string]bool{refundTool.Name: true}
+			first, second := r.held(t, amount(500, "turn-c1")), r.held(t, amount(500, "turn-c2"))
+			if second.call["exception_id"] != first.call["exception_id"] || strings.Contains(second.text, "earlier") {
+				t.Fatalf("not one question, or told of an earlier run: %+v", second)
+			}
+			r.api.holdsEnded = why
+			for _, op := range []string{"turn-c2", "turn-c1", "turn-c2"} {
+				got := r.call(t, "agent-key", amount(500, op))
+				if reasons, _ := got.call["reasons"].([]any); got.call["state"] != "refused" || got.call["invocation"] != first.call["invocation"] || len(reasons) != 1 || reasons[0] != why {
+					t.Fatalf("%s: %+v", op, got)
+				}
+			}
+			if n := r.tool.count(); n != 0 || len(r.api.again) != 1 {
+				t.Fatalf("sent %d times, joined %d times", n, len(r.api.again))
+			}
+		})
+	}
+}
+
 // A yes given before the first run collects it: the second run collects it, once.
 func TestAnAnsweredQuestionIsCollectedByTheRunThatAsksAgain(t *testing.T) {
 	r := newRig(t)

@@ -29,7 +29,7 @@ func TestACaseReadNeverJoinsTheAgentsHeldLookup(t *testing.T) {
 	// Its hold's time passes with no answer: apps/api refuses that
 	// proposal for good if it's decided again.
 	r.api.mu.Lock()
-	r.api.holdsExpired = true
+	r.api.holdsEnded = "mandate_owner_expired"
 	r.api.mu.Unlock()
 	got := r.call(t, "agent-key", caseCall(20, "ticket-7", "op-1"))
 	if strings.Contains(got.text, "couldn't read the charge") || strings.Contains(got.text, "couldn't build this refund's case") {

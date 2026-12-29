@@ -10,15 +10,16 @@ import (
 
 // One thing is one question. A taf that works by itself meets the same open
 // work at each run and makes the same call again, under a new operation id,
-// while the first still waits for its person. Asked anew each time, one
-// refund would be ten questions by morning, and ten yeses would pay it ten
-// times. So the same tool with the same arguments, from the same key and the
+// while the first still waits for its person; or it makes it twice in one turn.
+// Asked anew each time, one refund would be ten questions by morning, and ten
+// yeses would pay it ten times. So the same tool with the same arguments, from the same key and the
 // same person's run (or nobody's), joins the question that waits: one answer
 // for both, and the call is done once.
 
 // joinedNote is what a call that joined a waiting question is told beside it,
-// so its taf says what happened and never counts it as a second one.
-const joinedNote = "An earlier run already made this same call and it was still waiting, so KIFF joined the two: it is one question, " +
+// so its taf says what happened and never counts it as a second one. It holds
+// for the same call made twice in one turn too: it says no run was earlier.
+const joinedNote = "This same call was already waiting for the person, so KIFF joined the two: it is one question, " +
 	"and it is done once. If a second one is really meant, say so to the person, and make it after they have answered this one."
 
 // joinWaiting joins c to the same call already waiting for its person, when
