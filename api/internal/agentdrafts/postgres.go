@@ -290,12 +290,13 @@ WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL
 // Mark implements Store.
 func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, starts *Starts, reader Reader, at time.Time) (D, error) {
 	d, err := p.Get(ctx, tenantID, id)
-	if err := cmp.Or(err, markable(d, true, version, starts, at)); err != nil {
+	if err := cmp.Or(err, markable(d, true, version, starts, reader, at)); err != nil {
 		return D{}, err
 	}
+	reader = d.readBy(reader)
 	d = d.Marked(suggested, cards, starts)
 	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7, cards = $8, chat_lang = $9, chat_user = $10, starts = $11
-WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND suggested IS NULL AND expires_at > $4
+WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND (suggested IS NULL OR starts IS NULL OR coalesce(chat_lang, '') = '') AND expires_at > $4
 RETURNING `+columns, tenantID, id, version, at.UTC(), linesColumn(d.Suggested), d.Version, d.Inner, []byte(d.Cards), reader.Lang, reader.User, startsColumn(d.Starts)))
 	if errors.Is(err, ErrNotFound) {
 		return D{}, p.why(ctx, tenantID, id, version, at)

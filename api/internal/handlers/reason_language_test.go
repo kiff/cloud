@@ -68,6 +68,9 @@ func TestEveryCallReasonHasWordsInEveryLanguage(t *testing.T) {
 		t.Errorf("an irreversible tool over a total: %q", got)
 	}
 	// K4's closed category reads as closed until the owner opens it, never as a Card that doesn't cover it.
+	if got := callReasonIn("blocked", []string{reasonConnectionSignedOut}, "en"); !strings.Contains(got, "the app ended the sign-in") {
+		t.Errorf("a call on an app that's signed out: %q", got)
+	}
 	if got := callReasonIn("blocked", []string{"mandate_category_closed"}, "en"); got != "It's closed on your Card until you open it." {
 		t.Errorf("a closed category: %q", got)
 	}

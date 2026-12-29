@@ -970,9 +970,9 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	if ruled.digest != "" {
 		d.Rules, d.RulesDigest, d.RuleActions = ruled.raw, ruled.digest, ruled.actions
 		d.Version = agentdrafts.VersionRuled(d.Version, ruled.digest, ruled.actions)
-		if ruled.suggested != nil {
-			d = d.Marked(ruled.suggested, nil, nil)
-		}
+	}
+	if ruled.suggested != nil || ruled.starts != nil {
+		d = d.Marked(ruled.suggested, nil, ruled.starts)
 	}
 	if cs := connectsFrom(r); len(cs) > 0 {
 		if status, msg := connectsRefusal(cs, plan, len(lines) > 0); status != 0 {
@@ -1001,7 +1001,7 @@ func withJob(r *http.Request, job string) *http.Request {
 	return r.WithContext(context.WithValue(r.Context(), jobKey{}, job))
 }
 
-func draftView(d agentdrafts.D, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) map[string]any {
+func draftView(d agentdrafts.D, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words, now time.Time) map[string]any {
 	var cards []json.RawMessage
 	_ = json.Unmarshal(d.Cards, &cards)
 	v := map[string]any{"id": d.ID, "agent_id": d.AgentID, "label": d.Label, "status": d.Status, "version": d.Version,
@@ -1019,7 +1019,7 @@ func draftView(d agentdrafts.D, titles map[string]string, classes map[string]too
 	if d.FromHold != "" {
 		v["from_hold"] = d.FromHold // made for a held call ("Allow this from now on")
 	}
-	if lines := categoryLinesView(d, titles, classes, w); lines != nil {
+	if lines := categoryLinesView(d, titles, classes, w, now); lines != nil {
 		v["category_lines"] = lines // what its owner reads, by category, KIFF's (cardlines), each connection first
 	}
 	if len(d.Retires) > 0 {
@@ -1077,12 +1077,15 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	titles = titlesNamed(titles, d.ToolNames)
 	classes, classesRead := h.toolClassesRead(r, tenantID)
 	classes = withSites(classes, d.Connects)
-	v := draftView(d, titles, classes, wordsIn(replyLanguage(r)))
+	v := draftView(d, titles, classes, wordsIn(replyLanguage(r)), h.now())
 	// The tools whose write no review proves: an opening on one reads that
 	// its app doesn't say what it does.
 	unproved := toolsOf(classes, classesRead)
 	if t := trialSummary(d, h.now()); t != nil {
 		v["trial"] = t // its latest trial (kiff/tafs#173)
+	}
+	if d.Reader.Lang != "" {
+		v["chat_lang_kept"] = true // its chat's language was said, and isn't taken again (completeDraft)
 	}
 	cards, _ := v["cards"].([]json.RawMessage)
 	if domains == nil {
@@ -1315,7 +1318,7 @@ func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentd
 	b, _ := json.Marshal(drawn)
 	d.Lines = b
 	titles := titlesNamed(h.toolTitles(r, tenantID), d.ToolNames) // as the stored draft's
-	if lines := categoryLinesView(d, titles, classes, wordsIn(replyLanguage(r))); lines != nil {
+	if lines := categoryLinesView(d, titles, classes, wordsIn(replyLanguage(r)), h.now()); lines != nil {
 		v["category_lines"] = lines
 	}
 	return b

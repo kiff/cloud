@@ -32,7 +32,9 @@ var t0 = time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
 // fakeAPI decides like a Card with a €1,000 per-call limit that sends
 // larger calls home. It draws once per proposal id, as apps/api does.
 type fakeAPI struct {
-	mu sync.Mutex
+	// proposed is each proposal as it was sent for a decision.
+	proposed []kiffapi.Proposal
+	mu       sync.Mutex
 	// surcharged are the calls whose larger vendor figure was asked to count;
 	// surchargeFails fails that many asks first.
 	surcharged     []string
@@ -277,7 +279,16 @@ func (f *fakeAPI) RequestToolCall(_ context.Context, _, domain, entityID, _ stri
 }
 
 func (f *fakeAPI) Decide(_ context.Context, _ string, p kiffapi.Proposal) (kiffapi.Decision, error) {
+	f.mu.Lock()
+	f.proposed = append(f.proposed, p)
+	f.mu.Unlock()
+	if p.ConnectionRefused != "" {
+		return kiffapi.Decision{Outcome: "blocked", Reasons: []string{"connection_signed_out"}}, nil
+	}
 	d, err := f.decide(p)
+	if p.ConnectionFirst && d.Outcome == "owner_required" {
+		return kiffapi.Decision{Outcome: contract.OutcomeConnectionFirst}, err
+	}
 	if d.Permit != "" && f.afterPermit != nil {
 		f.afterPermit(p.ID)
 	}

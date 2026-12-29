@@ -1570,7 +1570,16 @@ func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, p
 	if err != nil {
 		return a.lostUnread(ctx, in, from, err)
 	}
-	d, err := a.g.API.Decide(ctx, a.key, a.proposal(ctx, t, in, params, body))
+	p := a.proposal(ctx, t, in, params, body)
+	p.ConnectionFirst = a.asksConnectionFirst(t, in)
+	d, err := a.g.API.Decide(ctx, a.key, p)
+	if p.ConnectionFirst && err == nil && d.Outcome == contract.OutcomeConnectionFirst {
+		if words, out := a.connectionSignedOut(ctx, t); out {
+			return a.signedOutUnasked(ctx, t, in, p, from, words)
+		}
+		p.ConnectionFirst = false
+		d, err = a.g.API.Decide(ctx, a.key, p) // from the start, by the Cards as they are now
+	}
 	if err == nil && t.caseRead && slices.Contains(d.Reasons, ReasonCaseReadUnasked) {
 		if n := caseNoteFrom(ctx); n != nil {
 			n.Unasked = true

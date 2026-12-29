@@ -54,6 +54,9 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 			if t.suggested {
 				line["suggested"] = true
 			}
+			if t.AsksPast && group == cardlines.GoesAhead {
+				line["asks_past"] = true // under any other heading, the heading says that it asks
+			}
 			if t.Folded {
 				line["folded"] = true
 			}
