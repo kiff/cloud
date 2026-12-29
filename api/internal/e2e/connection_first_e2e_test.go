@@ -147,7 +147,7 @@ func TestAPersonIsAskedOnlyWhereTheAppIsSignedIn(t *testing.T) {
 		if received, ready := counts(relay); state != "held" || hold == "" || received != int64(i) || ready != int64(i+2) || waiting() != 1 {
 			t.Fatalf("%s: %s, %d received, asked %d times, %d wait: %s", tool, state, received, ready, waiting(), text)
 		}
-		if code, out := approved(t, api, owner, tenantID, "/v1/me/card-exceptions/"+hold+"/approve-once", map[string]any{}); code != http.StatusOK {
+		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+hold+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
 			t.Fatalf("%s, the yes: %d %v", tool, code, out)
 		}
 		for range 2 {
