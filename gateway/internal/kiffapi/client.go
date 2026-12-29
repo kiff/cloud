@@ -224,6 +224,11 @@ type Proposal struct {
 	// NobodyWaits says that nobody waits for the call (gateway.NobodyWaitsHeader): KIFF makes it only where it asks nobody and uses none
 	// of its owner's count, and says no more than a code (contract.NotMade…).
 	NobodyWaits bool `json:"nobody_waits,omitempty"`
+	// ConnectionFirst says that the gateway asks the call's connection whether its app is signed in before anybody is asked about the
+	// call: KIFF answers a call that would wait with contract.OutcomeConnectionFirst, and makes nothing.
+	ConnectionFirst bool `json:"connection_first,omitempty"`
+	// ConnectionRefused is the connection's code where it said that it takes no call: KIFF records the call as not sent.
+	ConnectionRefused string `json:"connection_refused,omitempty"`
 	// RunGrant is the run's grant, as its KIFF-Run-Grant header carried
 	// it: KIFF checks it is for this agent and that the person it names
 	// may still use it, refuses the call otherwise, and records the call,

@@ -75,8 +75,10 @@ const (
 	// never re-decided.
 	OutcomeWithdrawn Outcome = "withdrawn"
 	// OutcomeCounted: a call that nobody waits for (Request.NobodyWaits), which would use some of its owner's count. Nothing is drawn.
-	OutcomeCounted        Outcome = "counted"
-	OutcomeApprovedNoRoom Outcome = "approved_no_room"
+	OutcomeCounted Outcome = "counted"
+	// OutcomeConnectionFirst: its owner would be asked, and nothing was made yet (Request.ConnectionFirst). It allows nothing.
+	OutcomeConnectionFirst Outcome = "connection_first"
+	OutcomeApprovedNoRoom  Outcome = "approved_no_room"
 	// OutcomeAskChanged: what the owner was asked about (an invoice's
 	// number, client or amount, as the gateway read it) changed before the
 	// call was sent. Their answer, given or not, doesn't apply to the new

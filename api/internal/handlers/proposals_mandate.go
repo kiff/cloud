@@ -120,6 +120,9 @@ func (h *ProposalsHandler) mandateRefusal(
 	if err != nil {
 		return h.mandateUnavailable(ctx, id, prop, err), true
 	}
+	if d.Outcome == mandate.OutcomeConnectionFirst {
+		return proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeConnectionFirst)}, true
+	}
 	if nobodyWaits(ctx) && (!d.Allowed() || d.Outcome == mandate.OutcomeNotCovered && requiresAuthority) {
 		return h.notMade(ctx, id, prop, notMadeCode(d)), true
 	}
@@ -299,27 +302,28 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 		OwnerAsk:    ownerAskFrom(ctx),
 		OwnerAskWhy: ownerAskWhyFrom(ctx),
 		// An invoice's ask is worded from what the gateway read of it.
-		OwnerAskValues: ownerAskValuesFrom(ctx),
-		LostBefore:     lostBeforeFrom(ctx),
-		Subject:        subject,
-		TrialDraft:     trial,
-		AsksNoOne:      asksNoOne(ctx),
-		NobodyWaits:    nobodyWaits(ctx),
-		AskedBy:        runGrantSubjectOf(ctx),
-		Domain:         cardDomain,
-		DomainID:       decidingDomainFrom(ctx),
-		Environment:    h.cardEnvironmentFor(ctx, id.Tenant, prop.ActionName, cardDomain),
-		Action:         prop.ActionName,
-		EntityState:    currentState,
-		EntityID:       prop.EntityID,
-		Parameters:     numeric,
-		Uncountable:    uncountable,
-		Resources:      resources,
-		Unreadable:     unreadable,
-		Declares:       declaredStrings(spec, prop.ActionName),
-		Observe:        observing(ctx),
-		TafAbout:       words.about,
-		TafReason:      words.reason,
+		OwnerAskValues:  ownerAskValuesFrom(ctx),
+		LostBefore:      lostBeforeFrom(ctx),
+		Subject:         subject,
+		TrialDraft:      trial,
+		AsksNoOne:       asksNoOne(ctx),
+		NobodyWaits:     nobodyWaits(ctx),
+		ConnectionFirst: connectionWordFrom(ctx).first,
+		AskedBy:         runGrantSubjectOf(ctx),
+		Domain:          cardDomain,
+		DomainID:        decidingDomainFrom(ctx),
+		Environment:     h.cardEnvironmentFor(ctx, id.Tenant, prop.ActionName, cardDomain),
+		Action:          prop.ActionName,
+		EntityState:     currentState,
+		EntityID:        prop.EntityID,
+		Parameters:      numeric,
+		Uncountable:     uncountable,
+		Resources:       resources,
+		Unreadable:      unreadable,
+		Declares:        declaredStrings(spec, prop.ActionName),
+		Observe:         observing(ctx),
+		TafAbout:        words.about,
+		TafReason:       words.reason,
 		// Only from a call the gateway signed (takeClass): false otherwise.
 		CaseRead: classFrom(ctx).caseRead,
 	}

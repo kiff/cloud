@@ -583,6 +583,9 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		// (the owner's (A)): it's told it would be asked, and nothing is held.
 		return ownerRequired(e), nil
 	}
+	if req.ConnectionFirst && !found {
+		return Decision{Outcome: OutcomeConnectionFirst}, nil
+	}
 	if found && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
 		// A retry of a held action: it keeps its place and its expiry, so
 		// retrying never buys more time.
