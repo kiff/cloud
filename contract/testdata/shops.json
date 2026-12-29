@@ -1,0 +1,34 @@
+{
+  "named": [
+    {"said": "stationer.example", "kept": "stationer.example"},
+    {"said": "www.stationer.example", "kept": "stationer.example"},
+    {"said": "Stationer.Example", "kept": "stationer.example"},
+    {"said": "https://www.stationer.example/pens?colour=blue", "kept": "stationer.example"},
+    {"said": "https://stationer.example:443/", "kept": "stationer.example"},
+    {"said": "paper.myshopify.com", "kept": "paper.myshopify.com"},
+    {"said": "b\u00fcro.example", "kept": "xn--bro-hoa.example"},
+    {"said": "www.example", "kept": "www.example"},
+    {"said": "http://stationer.example", "kept": ""},
+    {"said": "https://stationer.example:8443/", "kept": ""},
+    {"said": "https://pens@stationer.example/", "kept": ""},
+    {"said": "myshopify.com", "kept": ""},
+    {"said": "www.myshopify.com", "kept": ""},
+    {"said": "co.uk", "kept": ""},
+    {"said": "com", "kept": ""},
+    {"said": "stationer", "kept": ""},
+    {"said": "192.0.2.7", "kept": ""},
+    {"said": "stationer.example.", "kept": ""},
+    {"said": "stationer.example, paper.example", "kept": ""},
+    {"said": "", "kept": ""}
+  ],
+  "at": [
+    {"host": "stationer.example", "shops": ["stationer.example"], "at": true},
+    {"host": "www.stationer.example", "shops": ["stationer.example"], "at": true},
+    {"host": "checkout.stationer.example", "shops": ["stationer.example"], "at": true},
+    {"host": "notstationer.example", "shops": ["stationer.example"], "at": false},
+    {"host": "stationer.example.other.example", "shops": ["stationer.example"], "at": false},
+    {"host": "pens.myshopify.com", "shops": ["paper.myshopify.com"], "at": false},
+    {"host": "stationer.example", "shops": ["checkout.stationer.example"], "at": false},
+    {"host": "stationer.example", "shops": [], "at": false}
+  ]
+}

@@ -179,8 +179,14 @@ func init() {
 			}
 			return "" + en.Count(n) + " purchases in any hour"
 		},
-		AtShops:         func(list string) string { return "only these kinds of shop: " + list + "" },
-		DeliversOnlyTo:  func(address string) string { return "delivers only to: " + address },
+		AtShops:        func(list string) string { return "only these kinds of shop: " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "delivers only to: " + address },
+		BuysOnlyAtOne: func(shop string) string {
+			return "asks before buying anywhere but at " + shop + " or one of its own addresses"
+		},
+		BuysOnlyAtSeveral: func(list string) string {
+			return "asks before buying anywhere but at " + list + " or one of their own addresses"
+		},
 		OrdersFor:       func(who string) string { return "orders in the name of: " + who },
 		InvoicesTo:      func(who string) string { return "invoices made out to: " + who },
 		TypedNotChecked: "buyer and invoice details are typed in at checkout, not checked against the shop's page",

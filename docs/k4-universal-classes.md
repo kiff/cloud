@@ -713,6 +713,15 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     and sent goes by it. A mark KIFF can't read whole is shown as it came. Held by `TestWhichStepsAreNoMoreThanAPurchaseNeeds`,
     `TestAHeldPageStepShowsWhereItGoesAndHowMany`, `TestTheAppsAreShownThatViewAndTheRecordStaysWhole` and, end to end, the
     clicks of a purchase.
+  - **Their delivery address goes to the shops on their Card.** A purchase's rule may name its shops (`shops`, 20 at most, each a
+    host as `mandate.ShopNamed` keeps it, never a public suffix). Where a page step types a line of the signed address, or sends a
+    form that the browser says goes to the page's own origin and holds nothing of a person's but their name and address (`form:
+    {"host": "https://shop.example", "holds": ["address"]}`), the gateway names the page's site as `kiff_to_buy_at`. It goes with
+    nobody asked only where each Card that covers it names that shop (the same host, or one under it) and holds its purchases to a
+    total. No shop named, no site said, any other kind in `holds`, a form that goes elsewhere or doesn't say what it holds: it asks,
+    and where the shop is all that's missing the hold says where the address goes. The pay is held to the same shops, bought from
+    before or not. Held by `TestWhatGoesUnderAPurchasesYes`, `TestACardThatNamesItsShopsPaysOnlyThere`, `TestAShopOnACardIsOneShop`
+    and, end to end, the clicks of a purchase.
   - **A held mail says who gets it where its connection fixes that.** Such a call names nobody, so the gateway sends the
     addresses that its owner's approval of the connection names as `kiff_reaches_only`, and only where the call is held
     to them (`goesToSigned`). apps/api reads them only on the gateway's signed call, keeps them on the request

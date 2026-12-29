@@ -152,8 +152,14 @@ func init() {
 			}
 			return "" + pt.Count(n) + " compras em qualquer período de uma hora"
 		},
-		AtShops:         func(list string) string { return "só estes tipos de loja: " + list + "" },
-		DeliversOnlyTo:  func(address string) string { return "entrega só em: " + address },
+		AtShops:        func(list string) string { return "só estes tipos de loja: " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "entrega só em: " + address },
+		BuysOnlyAtOne: func(shop string) string {
+			return "pergunta antes de comprar em qualquer lado que não seja " + shop + " ou um dos seus próprios endereços"
+		},
+		BuysOnlyAtSeveral: func(list string) string {
+			return "pergunta antes de comprar em qualquer lado que não seja " + list + " ou um dos endereços próprios de uma delas"
+		},
 		OrdersFor:       func(who string) string { return "encomenda em nome de: " + who },
 		InvoicesTo:      func(who string) string { return "faturas em nome de: " + who },
 		TypedNotChecked: "os dados do comprador e da fatura são preenchidos no pagamento, sem verificação na página da loja",

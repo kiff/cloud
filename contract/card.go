@@ -142,6 +142,9 @@ type CardPurchase struct {
 	// signed as DeliverTo is: a checkout may ship to any one of them. Only
 	// beside a DeliverTo, each once.
 	DeliverAlso []CardAddress `json:"deliver_also,omitempty"`
+	// Shops are the hosts of the shops this rule's purchases are for, at most 20, with no "www." in front and none a domain that many
+	// shops share: a page is at one on its host or one under it (OnSites). Signed with the Card. None names no shop, and never any.
+	Shops []string `json:"shops,omitempty"`
 	// Buyer is who orders under this rule are in the name of, and the email
 	// the shop writes to (tafs's buying profile).
 	Buyer *CardBuyer `json:"buyer,omitempty"`

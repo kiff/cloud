@@ -42,6 +42,15 @@ func (s *Store) underCeiling(ctx context.Context, q Querier, c Case, now time.Ti
 	return nil
 }
 
+// atAShopOf is nil where l names no shop, or c is bought at one that it names. Bought from before or not, any other asks: its Card
+// says that it buys only there.
+func atAShopOf(c Case, l Limits) error {
+	if len(l.Shops) > 0 && !contract.OnSites(strings.ToLower(strings.TrimSpace(c.Merchant.Site)), l.Shops) {
+		return fmt.Errorf("%w: a shop that isn't on the Card", ErrOutsideLimits)
+	}
+	return nil
+}
+
 // boughtFromBefore is nil where the account has bought from c's shop before: its owner approved that purchase themselves, and
 // the bank says it was charged. What kind of shop a checkout is isn't known before the bank is asked, so the first purchase at
 // each new one asks. A shop is its host as KIFF kept it, and never a name; one bought from on test money is known there alone.

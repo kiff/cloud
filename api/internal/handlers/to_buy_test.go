@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -33,8 +34,8 @@ func (b buysBy) KindClass(_ context.Context, _ string, req mandate.Request) (str
 	return mandate.KindClass(b.cards, req, b.at), nil
 }
 
-func (b buysBy) ToBuy(_ context.Context, _ string, req mandate.Request, texts []string, says bool) (goes, held bool, err error) {
-	goes, held = mandate.ToBuy(b.cards, req, texts, says, b.at)
+func (b buysBy) ToBuy(_ context.Context, _ string, req mandate.Request, texts []string, says bool, at string) (goes, held bool, err error) {
+	goes, held = mandate.ToBuy(b.cards, req, texts, says, at, b.at)
 	return b.err == nil && goes, b.err == nil && held, b.err
 }
 
@@ -49,7 +50,7 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 	card := func(mode string, alone int64) mandate.Mandate {
 		return mandate.Mandate{ID: "c1", Subject: "shop", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Aggregates: []mandate.Aggregate{mandate.KIFFGuard()},
 			Grants: []mandate.Grant{{Action: "browse_pay_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassMoney}}, Purchase: &mandate.PurchaseRule{Mode: mode, Currency: "EUR", AloneUpTo: alone, PerWeek: 10000,
-				Categories: []string{"stationery"}, DeliverTo: &mandate.DeliveryAddress{Line1: "1 rue de l'Exemple", PostalCode: "75001", City: "Paris", Country: "FR"}}},
+				Categories: []string{"stationery"}, Shops: []string{"shop.example"}, DeliverTo: &mandate.DeliveryAddress{Line1: "1 rue de l'Exemple", PostalCode: "75001", City: "Paris", Country: "FR"}}},
 				{Action: "browse_act_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}}}
 	}
 	alone, each := card(mandate.PurchaseAsksAbove, 3000), card(mandate.PurchaseAskEachTime, 0)
@@ -62,6 +63,7 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 		card  mandate.Mandate
 		toBuy any
 		err   error
+		at    string // where, for one that types something; shop.example where it says none
 		says  bool   // it also sends numbers that its form's mark alone says
 		out   bool   // not from KIFF's gateway
 		plain bool   // it sends nothing: a write by its steps
@@ -79,7 +81,11 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 		"the shop's button, said by somebody else":          {card: alone, toBuy: []any{}, says: true, out: true},
 		"the shop's button, in a word KIFF can't read":      {card: alone, toBuy: "yes", says: true, want: asks},
 		"the address they signed":                           {card: alone, toBuy: []any{"1 rue de l'Exemple", "75001"}, want: goes},
-		"a newsletter":                                      {card: alone, toBuy: []any{"a@b.example"}, want: asks},
+		"the address they signed, at another site":          {card: alone, toBuy: []any{"1 rue de l'Exemple", "75001"}, at: "other.example", want: asks},
+		"their address, left in its fields at another site": {card: alone, toBuy: []any{"75001"}, at: "other.example", plain: true, want: asks},
+		"the form that holds it":                            {card: alone, toBuy: []any{}, at: "shop.example", want: goes},
+		"the form that holds it, at another site":           {card: alone, toBuy: []any{}, at: "other.example", want: asks},
+		"a newsletter": {card: alone, toBuy: []any{"a@b.example"}, want: asks},
 		"a message left in a field, in the job's own words": {card: alone, toBuy: []any{"Where is my order?"}, plain: true, want: asks},
 		"the same on a Card that doesn't buy":               {card: plainCard, toBuy: []any{"Where is my order?"}, plain: true, want: goes},
 		"their address, left in its fields":                 {card: alone, toBuy: []any{"75001"}, plain: true, want: goes},
@@ -104,6 +110,9 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 			params[GatewayToBuySaysParam] = c.toBuy
 		} else if c.toBuy != nil {
 			params[GatewayToBuyParam] = c.toBuy
+		}
+		if texts, _ := c.toBuy.([]any); c.at != "" || len(texts) > 0 {
+			params[GatewayToBuyAtParam] = cmp.Or(c.at, "shop.example")
 		}
 		if c.why != "" {
 			params[GatewayEachCallWhyParam] = c.why

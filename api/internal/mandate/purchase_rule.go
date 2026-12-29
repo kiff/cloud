@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // PurchaseRule is how a purchase under a grant is decided (Thune): every
@@ -49,6 +51,9 @@ type PurchaseRule struct {
 	// DeliverTo is: a checkout may ship to any one of them, and the case
 	// carries the one it matched. Only beside a DeliverTo, each once.
 	DeliverAlso []DeliveryAddress `json:",omitempty"`
+	// Shops are the shops the rule's purchases are for, each as ShopNamed keeps it, signed with the Card: where the delivery address
+	// may go with nobody asked. None is no shop named, and never any: the address then asks wherever it's sent.
+	Shops []string `json:",omitempty"`
 	// Buyer is who the rule's orders are in the name of and the email the
 	// shop writes to, from the owner's buying profile, signed with the Card.
 	Buyer *PurchaseBuyer `json:",omitempty"`
@@ -360,6 +365,9 @@ func validatePurchase(action string, g Grant) error {
 			seen = append(seen, a)
 		}
 	}
+	if why := ShopsProblem(p.Shops); why != "" {
+		return bad(why)
+	}
 	if b := p.Buyer; b != nil {
 		if strings.TrimSpace(b.Name) == "" || !plainField(b.Name) {
 			return bad(fmt.Sprintf("its buyer's name is one line of 1 to %d characters", MaxAddressField))
@@ -436,7 +444,9 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 			out = append(out, phrase{"Lets %s buy within its limits without asking you", []any{g.Action}})
 		}
 		// Inside a total alone, before and after, a purchase goes as far as the total does: that one's line says it.
-		if w.Mode == PurchaseAsksAbove && (n.AloneUpTo > w.AloneUpTo && (w.AloneInTotal() == nil || n.AloneInTotal() == nil) || n.Mode == PurchaseWithinLimits) {
+		// Held to its shops no more, it buys by itself at others too.
+		anywhere := w.Mode != PurchaseAskEachTime && n.Mode != PurchaseAskEachTime && len(w.Shops) > 0 && len(n.Shops) == 0
+		if anywhere || w.Mode == PurchaseAsksAbove && (n.AloneUpTo > w.AloneUpTo && (w.AloneInTotal() == nil || n.AloneInTotal() == nil) || n.Mode == PurchaseWithinLimits) {
 			out = append(out, phrase{"Raises what %s buys without asking you", []any{g.Action}})
 		}
 		// A total or a count that refused, and now asks, is no longer a ceiling.
@@ -489,6 +499,12 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 			if !slices.Contains(w.Addresses(), a) {
 				out = append(out, phrase{"Delivers %s's purchases to a new address", []any{g.Action}})
 				break
+			}
+		}
+		// So is a shop their address may go to. One that a shop they signed covers is no other shop.
+		for _, shop := range n.Shops {
+			if !contract.OnSites(shop, w.Shops) {
+				out = append(out, phrase{"Sends %s's delivery address to a new shop: %s", []any{g.Action, shop}})
 			}
 		}
 		// Who orders are for and what invoices say are the owner's to sign,

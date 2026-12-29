@@ -26,7 +26,7 @@ func TestAPurchasesTermsAreItsLineAndNoneOfItsMoneyFolds(t *testing.T) {
 		said := func(v int64) string { return Money(v, "EUR", 2, w) }
 		for name, p := range map[string]Purchase{
 			"alone up to a figure": {Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, PerPurchase: 9000, PerDay: 4000, PerWeek: 10000, PerMonth: 20000, PerDayCount: 3, PerHour: 2,
-				FillsIn: true, Ways: []string{mandate.WayCardOnPage}, Categories: []string{"book_stores"}, DeliverTo: address, Buyer: "Test Buyer", Invoice: "Test Ltd"},
+				FillsIn: true, Ways: []string{mandate.WayCardOnPage}, Categories: []string{"book_stores"}, DeliverTo: address, Shops: []string{"stationer.example", "paper.example"}, Buyer: "Test Buyer", Invoice: "Test Ltd"},
 			"within its limits": {Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 3000, PerWeek: 10000, Categories: []string{"book_stores"}, DeliverTo: address},
 			"asks each time":    {Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerWeek: 10000, Categories: []string{"book_stores"}, DeliverTo: address},
 		} {
@@ -46,6 +46,11 @@ func TestAPurchasesTermsAreItsLineAndNoneOfItsMoneyFolds(t *testing.T) {
 				kinds[one.Words] = one.Kind
 			}
 			want := map[string]string{w.PerWeekBuys(said(10000)): TermLimit, w.AtShops(w.ShopKinds["book_stores"]): TermShops, w.DeliversOnlyTo(address): TermDelivers}
+			if at := w.BuysOnlyAt(p.Shops); at != "" {
+				want[at] = TermAsks
+			} else if len(p.Shops) > 0 {
+				t.Errorf("%s, %s: its shops aren't said", l, name)
+			}
 			switch p.Mode {
 			case mandate.PurchaseAsksAbove:
 				want[w.BuysAloneUpTo(said(3000))], want[w.PurchasePastAsks], want[w.PurchaseOverRefusedAt(said(9000))] = TermBuys, TermAsks, TermRefused

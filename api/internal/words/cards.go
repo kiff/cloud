@@ -248,6 +248,10 @@ type Cards struct {
 	AtShops               func(list string) string
 	// DeliversOnlyTo is a purchase rule's delivery address, shown as typed.
 	DeliversOnlyTo func(address string) string
+	// BuysOnlyAtOne and BuysOnlyAtSeveral are a purchase rule's shops, by their hosts: one, or several joined by ListSep
+	// (BuysOnlyAt picks). An address that ends in one of them at a dot is that shop's own.
+	BuysOnlyAtOne     func(shop string) string
+	BuysOnlyAtSeveral func(list string) string
 	// OrdersFor is who a purchase rule's orders are in the name of, and
 	// InvoicesTo what its invoices say, each shown as typed.
 	OrdersFor  func(who string) string

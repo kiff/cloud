@@ -341,7 +341,7 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 		"steps that aren't a list":           {map[string]any{"steps": "all"}, false, nil},
 	} {
 		c.args["url"] = "https://shop.example/cart"
-		typed, _, ok := act.toBuy(c.args)
+		typed, _, _, ok := act.toBuy(c.args)
 		if ok != c.ok || !slices.Equal(typed, c.typed) {
 			t.Errorf("%s: %v %q, want %v %q", name, ok, typed, c.ok, c.typed)
 		}
@@ -394,7 +394,7 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 	} {
 		args := steps(c.steps...)
 		args["url"] = "https://shop.example/list"
-		if typed, _, ok := act.toBuy(args); ok != c.ok || !slices.Equal(typed, c.typed) {
+		if typed, _, _, ok := act.toBuy(args); ok != c.ok || !slices.Equal(typed, c.typed) {
 			t.Errorf("%s: %v %q, want %v %q", name, ok, typed, c.ok, c.typed)
 		}
 		params, err := act.params(args)
@@ -417,7 +417,7 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 	marked.marks = map[string]string{"f8": MarkRequest}
 	words := map[string]any{"fill": "f8", "value": "Where is my order?", "label": "Search", "submits": false}
 	search := map[string]any{"click": "c2", "label": "Go", "submits": true, "form": map[string]any{"method": "get", "action": "https://shop.example/search"}}
-	if typed, byWords, ok := marked.toBuy(steps(words, search)); !ok || !byWords || len(typed) != 0 {
+	if typed, _, byWords, ok := marked.toBuy(steps(words, search)); !ok || !byWords || len(typed) != 0 {
 		t.Errorf("a search in the job's own words: %v %v %q", ok, byWords, typed)
 	}
 	// It rests on the marks alone, so KIFF is told, and takes it on a run it checked and on no other.
@@ -433,7 +433,7 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 		"a message, sent before it's typed": steps(map[string]any{"click": "c5", "label": "Send", "submits": true, "form": post("https://shop.example/contact")}, words),
 		"a message beside a search":         steps(words, search, map[string]any{"click": "c5", "label": "Send", "submits": true, "form": post("https://shop.example/contact")}),
 	} {
-		if typed, _, ok := marked.toBuy(args); !ok || !slices.Equal(typed, []string{"Where is my order?"}) {
+		if typed, _, _, ok := marked.toBuy(args); !ok || !slices.Equal(typed, []string{"Where is my order?"}) {
 			t.Errorf("%s in the job's own words: told %q", name, typed)
 		}
 	}
@@ -455,8 +455,56 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 	} {
 		of := act
 		of.marks = c.marks
-		if typed, byWords, ok := of.toBuy(c.args); ok != c.ok || byWords || !slices.Equal(typed, c.typed) {
+		if typed, _, byWords, ok := of.toBuy(c.args); ok != c.ok || byWords || !slices.Equal(typed, c.typed) {
 			t.Errorf("from the records, %s: %v %v %q, want %v %q", name, ok, byWords, typed, c.ok, c.typed)
+		}
+	}
+	// Their name and address go in a form that says it holds those alone and goes to the page's own site, letter for letter. KIFF is
+	// told the site with it, and with any text that only the Card can say is theirs; what's chosen or put in a cart has none.
+	form := func(host string, holds ...any) map[string]any {
+		return map[string]any{"click": "c9", "label": "Continue", "submits": true, "form": map[string]any{"host": host, "holds": holds}}
+	}
+	for name, c := range map[string]struct {
+		page  string
+		steps []map[string]any
+		ok    bool
+		at    string
+	}{
+		"the address, and its form":        {"https://shop.example/order?qty=2", []map[string]any{street, form("https://shop.example", "name", "address")}, true, "shop.example"},
+		"the form alone":                   {"https://shop.example/order", []map[string]any{form("https://shop.example", "address")}, true, "shop.example"},
+		"the address, and no form":         {"https://shop.example/order", []map[string]any{street}, true, "shop.example"},
+		"in the cart":                      {"https://shop.example/pens", []map[string]any{add}, true, ""},
+		"the address, on a page unnamed":   {"http://shop.example/order", []map[string]any{street}, true, ""},
+		"its form, on a page unnamed":      {"http://shop.example/order", []map[string]any{form("https://shop.example", "address")}, false, ""},
+		"to another site":                  {"https://shop.example/order", []map[string]any{form("https://pay.example", "address")}, false, ""},
+		"to one under it":                  {"https://shop.example/order", []map[string]any{form("https://checkout.shop.example", "address")}, false, ""},
+		"to another port":                  {"https://shop.example/order", []map[string]any{form("https://shop.example:8443", "address")}, false, ""},
+		"over http":                        {"https://shop.example/order", []map[string]any{form("http://shop.example", "address")}, false, ""},
+		"a card in it":                     {"https://shop.example/order", []map[string]any{form("https://shop.example", "address", "card")}, false, ""},
+		"a mail address in it":             {"https://shop.example/order", []map[string]any{form("https://shop.example", "name", "address", "email")}, false, ""},
+		"a field nobody can place":         {"https://shop.example/order", []map[string]any{form("https://shop.example", "address", "other")}, false, ""},
+		"a kind KIFF doesn't know":         {"https://shop.example/order", []map[string]any{form("https://shop.example", "address", "iban")}, false, ""},
+		"a kind that isn't a word":         {"https://shop.example/order", []map[string]any{form("https://shop.example", true)}, false, ""},
+		"holding nothing it says":          {"https://shop.example/order", []map[string]any{form("https://shop.example")}, false, ""},
+		"a form that says no more":         {"https://shop.example/order", []map[string]any{with(form("https://shop.example"), "form", map[string]any{"host": "https://shop.example"})}, false, ""},
+		"a form that says something else":  {"https://shop.example/order", []map[string]any{with(form("https://shop.example"), "form", map[string]any{"host": "https://shop.example", "holds": []any{"address"}, "sends": "all"})}, false, ""},
+		"a send with no form named":        {"https://shop.example/order", []map[string]any{street, with(form("https://shop.example"), "form", nil)}, false, ""},
+		"their address, beside an unknown": {"https://shop.example/order", []map[string]any{form("https://shop.example", "address"), form("https://shop.example", "code")}, false, ""},
+	} {
+		args := steps(c.steps...)
+		args["url"] = c.page
+		if _, at, _, ok := act.toBuy(args); ok != c.ok || at != c.at {
+			t.Errorf("theirs, %s: %v at %q, want %v at %q", name, ok, at, c.ok, c.at)
+		}
+		params, err := act.params(args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if at, _ := params[contract.ParamToBuyAt].(string); at != c.at {
+			t.Errorf("theirs, %s: KIFF is told %q", name, at)
+		}
+		if params[ClassParam] != string(ClassIrreversible) {
+			t.Errorf("theirs, %s: its class moved: %v", name, params[ClassParam])
 		}
 	}
 	// Only planque's own page tool, on a grant of a planque this KIFF runs beside, whatever another connection calls itself.
@@ -476,7 +524,7 @@ func TestWhichStepsAreNoMoreThanAPurchaseNeeds(t *testing.T) {
 	} {
 		of := act
 		change(&of)
-		if _, _, ok := of.toBuy(steps(add)); ok {
+		if _, _, _, ok := of.toBuy(steps(add)); ok {
 			t.Errorf("%s: read as what a purchase needs", name)
 		}
 	}

@@ -26,3 +26,23 @@ func TestKeptFixedArgumentsCompareWithARelays(t *testing.T) {
 		t.Errorf("not in the relay's form: %s", got)
 	}
 }
+
+// Invariant: a class that lets more by is less than the one a tool had, whichever two they are
+// Category: authority
+// Attack: a relay's update whose app is left out would leave a tool that asked as one that goes by itself
+// Refused: read, then a write, then what can't be undone: each is less than the next, and none than itself
+func TestAClassThatLetsMoreByIsLess(t *testing.T) {
+	order := []string{"read", "write", "irreversible"}
+	for i, is := range order {
+		for j, was := range order {
+			if got := lessThan(is, was); got != (i < j) {
+				t.Errorf("%s, was %s: less is %v", is, was, got)
+			}
+		}
+	}
+	for _, asks := range []string{"money", "delete"} {
+		if !lessThan("write", asks) || lessThan(asks, "write") {
+			t.Errorf("a write isn't less than %s", asks)
+		}
+	}
+}
