@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"net/http"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -149,7 +150,8 @@ func lookSuggested(marks []ruleMark, rules []cardrules.Rule, actions []cardrules
 // completeDraft serves POST /v1/me/agent-drafts/{id}/complete: what a draft of rules can't say from its agent's key, said
 // on its owner's own session. It takes the draft, the version read, suggested, deliver_to where it buys, and time_zone, where
 // its person is, chat_lang (chat_language.go), and starts, when its taf works, and answers the draft at a new version: the one read before is confirmed no more. It confirms nothing.
-// A draft with no rules takes it for its hours alone: it needs nothing said, and may be confirmed without.
+// A draft with no rules, or one made again with its marks, takes it for its hours alone: it needs nothing said, and may be
+// confirmed without.
 func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
@@ -241,10 +243,20 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 	if delivered == nil {
 		delivered = d.Cards
 	}
-	if counted := countedIn(delivered, zone); counted != nil && d.RulesDigest != "" {
+	if counted := countedIn(delivered, zone); counted != nil && d.Unmarked() {
 		cards = counted
 	}
 	raw, _ := json.Marshal(*body.Suggested)
+	if !d.Unmarked() {
+		// Its marks, its address and its days were said before, and stand: this says its hours alone.
+		var before []ruleMark
+		_ = json.Unmarshal(d.Suggested, &before)
+		if len(*body.Suggested) > 0 && !reflect.DeepEqual(*body.Suggested, before) {
+			writeDraftError(w, agentdrafts.ErrState)
+			return
+		}
+		raw, cards = nil, nil
+	}
 	marked := d.Marked(raw, cards, body.Starts)
 	if body.Starts != nil && h.draftViewFor(r, tenantID, marked, nil, h.toolTitles(r, tenantID))["category_lines"] == nil {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": errStartsUnworded})

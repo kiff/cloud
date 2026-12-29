@@ -296,7 +296,7 @@ func VersionDelivered(version string, cards json.RawMessage) string {
 }
 
 // Marked is d with suggested said, and when its taf works where starts says it, at the version that names both. Its connections
-// stay the outermost. A draft with no rules has nobody's idea to say, so only its hours are said of it. cards are its Cards with
+// stay the outermost. A draft with no rules has nobody's idea to say, and one marked before keeps its marks, so only their hours are said. cards are its Cards with
 // where a purchase is delivered, which only its owner says; nil leaves them as they are.
 func (d D) Marked(suggested, cards json.RawMessage, starts *Starts) D {
 	version := d.Version
@@ -309,7 +309,7 @@ func (d D) Marked(suggested, cards json.RawMessage, starts *Starts) D {
 	if starts != nil {
 		d.Starts, version = starts, VersionStarting(version, *starts)
 	}
-	if d.RulesDigest != "" {
+	if d.Unmarked() && suggested != nil {
 		d.Suggested, version = suggested, VersionMarked(version, suggested)
 	}
 	d.Version = version
@@ -588,7 +588,7 @@ func Markable(d D, version string, starts *Starts, at time.Time) error {
 
 // markable is Markable, for a draft that may not have been found.
 func markable(d D, found bool, version string, starts *Starts, at time.Time) error {
-	hours := d.RulesDigest == "" && starts != nil && d.Starts == nil // all that a draft with no rules is told, once
+	hours := !d.Unmarked() && starts != nil && d.Starts == nil // all that a draft with no rules is told, or one marked before, once
 	switch {
 	case !found:
 		return ErrNotFound

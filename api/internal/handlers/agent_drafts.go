@@ -970,9 +970,9 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	if ruled.digest != "" {
 		d.Rules, d.RulesDigest, d.RuleActions = ruled.raw, ruled.digest, ruled.actions
 		d.Version = agentdrafts.VersionRuled(d.Version, ruled.digest, ruled.actions)
-		if ruled.suggested != nil {
-			d = d.Marked(ruled.suggested, nil, nil)
-		}
+	}
+	if ruled.suggested != nil || ruled.starts != nil {
+		d = d.Marked(ruled.suggested, nil, ruled.starts)
 	}
 	if cs := connectsFrom(r); len(cs) > 0 {
 		if status, msg := connectsRefusal(cs, plan, len(lines) > 0); status != 0 {

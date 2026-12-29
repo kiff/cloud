@@ -50,7 +50,8 @@ type rulesKept struct {
 	// onNoCard are the figures that no Card holds, answered as leftOut is.
 	onNoCard []cardrules.OnNoCard
 	// from is a change's answer: the Cards it was read over. It's "" for whole rules.
-	from string
+	from   string
+	starts *agentdrafts.Starts // when its taf works, where that was said
 }
 
 // saysWhatStays puts beside each action what of its rule stays (cardrules.Action.Stays).
@@ -91,9 +92,9 @@ func staysOf(d agentdrafts.D) []cardrules.Stay {
 	return out
 }
 
-// keptOf is the rules a stored draft keeps.
+// keptOf is what a stored draft keeps when it's made again: its rules, whose idea each was, and when its taf works.
 func keptOf(d agentdrafts.D) rulesKept {
-	return rulesKept{raw: d.Rules, digest: d.RulesDigest, actions: d.RuleActions, suggested: d.Suggested}
+	return rulesKept{raw: d.Rules, digest: d.RulesDigest, actions: d.RuleActions, suggested: d.Suggested, starts: d.Starts}
 }
 
 type rulesKey struct{}

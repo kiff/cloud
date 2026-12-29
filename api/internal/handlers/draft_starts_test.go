@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -178,5 +179,45 @@ func TestADraftWithNoRulesSaysItsHour(t *testing.T) {
 	r, path, d = made()
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": d["version"]}); rr.Code != http.StatusOK {
 		t.Errorf("a yes where nobody said an hour: %d %s", rr.Code, rr.Body)
+	}
+}
+
+// Invariant: a draft made again says what it said: its rules, whose idea each was, and when its taf works
+// Category: a yes to what wasn't said
+// Attack: a change's draft that ran out is made again; one marked before anybody said its hours, and told them after; its marks said
+// anew with them
+// Refused: a card with no hour where there was one, an hour that can never be said, and other marks than the signed ones
+func TestADraftMadeAgainKeepsItsHour(t *testing.T) {
+	t.Parallel()
+	hours := map[string]any{"cron": "0 16 * * 5", "time_zone": "Europe/Paris"}
+	const friday = "goes_ahead: Friday at 16:00 · Paris time"
+	r, path, d := startsRig(t)
+	complete := func(path string, body map[string]any) (int, map[string]any) {
+		var out map[string]any
+		rr := do(t, r.mux, admin(), http.MethodPost, path+"/complete", body)
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return rr.Code, out
+	}
+	// Marked, with no hour said; then its hour alone.
+	code, marked := complete(path, map[string]any{"version": d["version"], "suggested": []any{}})
+	if code != http.StatusOK {
+		t.Fatalf("%d %v", code, marked)
+	}
+	mark := []any{map[string]any{"tool": "post_message"}}
+	if code, out := complete(path, map[string]any{"version": marked["version"], "suggested": mark, "starts": hours}); code == http.StatusOK {
+		t.Errorf("other marks beside its hour: %v", out["suggested"])
+	}
+	code, said := complete(path, map[string]any{"version": marked["version"], "suggested": []any{}, "starts": hours})
+	if code != http.StatusOK || !slices.Equal(startsSaid(said), []string{friday}) || said["version"] == marked["version"] || fmtAny(said["cards"]) != fmtAny(marked["cards"]) {
+		t.Fatalf("its hour after its marks: %d %q", code, startsSaid(said))
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": said["version"]}); rr.Code != http.StatusOK {
+		t.Fatalf("the yes: %d %s", rr.Code, rr.Body)
+	}
+	// As a stored draft is made again: every word its person read.
+	kept := keptOf(agentdrafts.D{Rules: []byte(`[]`), RulesDigest: "d", Suggested: []byte(`[]`), Starts: &agentdrafts.Starts{Cron: "0 16 * * 5", TimeZone: "Europe/Paris"}})
+	first := agentdrafts.D{RulesDigest: kept.digest, Version: "v"}.Marked(kept.suggested, nil, kept.starts)
+	if first.Starts == nil || first.Unmarked() || first.Version == (agentdrafts.D{RulesDigest: "d", Version: "v"}).Marked(kept.suggested, nil, nil).Version {
+		t.Errorf("made again without its hour: %+v", first.Starts)
 	}
 }

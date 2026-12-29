@@ -295,7 +295,7 @@ func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, 
 	}
 	d = d.Marked(suggested, cards, starts)
 	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7, cards = $8, chat_lang = $9, chat_user = $10, starts = $11
-WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND suggested IS NULL AND expires_at > $4
+WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND (suggested IS NULL OR starts IS NULL) AND expires_at > $4
 RETURNING `+columns, tenantID, id, version, at.UTC(), linesColumn(d.Suggested), d.Version, d.Inner, []byte(d.Cards), reader.Lang, reader.User, startsColumn(d.Starts)))
 	if errors.Is(err, ErrNotFound) {
 		return D{}, p.why(ctx, tenantID, id, version, at)
