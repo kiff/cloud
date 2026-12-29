@@ -390,7 +390,7 @@ func TestPostgresReadsTheClassFloor(t *testing.T) {
 }
 
 // ForReader leaves out the connection's and the gateway's English for a call
-// never sent, one whose answer was lost and one the connection refused, and
+// never sent, one whose answer was lost and one the connection refused or stopped, and
 // keeps an app's own refusal and everything else.
 func TestForReaderKeepsOnlyAnAppsOwnWords(t *testing.T) {
 	for _, c := range []struct {
@@ -401,11 +401,12 @@ func TestForReaderKeepsOnlyAnAppsOwnWords(t *testing.T) {
 		{tooloutcome.Outcome{Status: tooloutcome.Unknown, Message: "x"}, false},
 		{tooloutcome.Outcome{Status: tooloutcome.HeldForPerson, Code: "held_send", Message: "x"}, false},
 		{tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, RefusedBy: "connection", Code: "app_closed", Message: "x"}, false},
+		{tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, StoppedBy: "connection", Code: "page_changed", Message: "x"}, false},
 		{tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, Message: "x"}, true},
 		{tooloutcome.Outcome{Status: tooloutcome.Done, Message: "x"}, true},
 	} {
 		got := c.o.ForReader()
-		if (got.Message == "x") != c.kept || got.Status != c.o.Status || got.RefusedBy != c.o.RefusedBy || got.Code != c.o.Code {
+		if (got.Message == "x") != c.kept || got.Status != c.o.Status || got.RefusedBy != c.o.RefusedBy || got.StoppedBy != c.o.StoppedBy || got.Code != c.o.Code {
 			t.Errorf("%+v: %+v", c.o, got)
 		}
 	}

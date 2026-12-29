@@ -96,13 +96,13 @@ type Charge struct {
 
 // ForReader is the outcome as a person reads it, on every page and receipt
 // that shows one: for a call never sent, one whose answer was lost, or one
-// the connection refused before sending, the text is planque's or the
+// the connection refused before sending or stopped part of the way, the text is planque's or the
 // gateway's, in English, so it's left out and the reader reads KIFF's words
 // for it, by status and code, in their language. An app's own refusal
 // (RefusedByTool from the vendor) keeps its message. The gateway's record
 // keeps the text.
 func (o Outcome) ForReader() Outcome {
-	if o.Status == NotSent || o.Status == Unknown || o.Status == HeldForPerson || (o.Status == RefusedByTool && o.RefusedBy == "connection") {
+	if o.Status == NotSent || o.Status == Unknown || o.Status == HeldForPerson || (o.Status == RefusedByTool && (o.RefusedBy == "connection" || o.StoppedBy == "connection")) {
 		o.Message = ""
 	}
 	return o

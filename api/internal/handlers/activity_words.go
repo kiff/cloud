@@ -81,7 +81,7 @@ func withoutConnectionText(row *proposals.CallRow) {
 // forReader is a call's outcome as a reader gets it, on every page that shows
 // one (Activity, a control's decisions, answered holds): for a call never
 // sent, one whose answer was lost (Unknown), or one the connection refused
-// before sending, the text is planque's or the gateway's, in English, so it's
+// before sending or stopped part of the way, the text is planque's or the gateway's, in English, so it's
 // left out and the reader reads KIFF's words for it, chosen by its status and
 // code, in their language, never it as written. An app's own refusal
 // (RefusedByTool from the vendor) keeps its message, which the apps quote
@@ -120,6 +120,9 @@ func callExecuted(row *proposals.CallRow, w *words.Words) (kind, detail string) 
 				return "not_done", w.ConnectionRefusedNothingDone(w.ConnectionWhy[o.Code])
 			}
 			return "not_done", w.ConnectionRefused(w.ConnectionWhy[o.Code])
+		}
+		if row.ToolOutcome.StoppedBy == "connection" {
+			return "not_done", w.ConnectionStopped
 		}
 		if o := row.ToolOutcome; o.Counted != nil && !*o.Counted {
 			return "not_done", w.AppRefusedNothingDone(strings.TrimRight(why, ".。।։۔ ")) // a sentence goes on after it

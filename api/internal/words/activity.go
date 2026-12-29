@@ -31,7 +31,10 @@ type Activity struct {
 	// ConnectionRefusedNothingDone is the same refusal once KIFF settled that
 	// nothing was done and the Card gave its room back (Outcome.Counted).
 	ConnectionRefusedNothingDone func(why string) string
-	AppRefusedCounts             func(why string) string
+	// ConnectionStopped is a call that the connection stopped part of the way (Outcome.StoppedBy): what came before may have been
+	// done, and nothing after it.
+	ConnectionStopped string
+	AppRefusedCounts  func(why string) string
 	// AppRefusedNothingDone is an app's refusal once KIFF settled that nothing was done and the Card gave its room back.
 	AppRefusedNothingDone func(why string) string
 	AppRefusedMoney       string
