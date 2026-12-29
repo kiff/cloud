@@ -46,6 +46,11 @@ func TestAPurchasesTermsAreItsLineAndNoneOfItsMoneyFolds(t *testing.T) {
 				kinds[one.Words] = one.Kind
 			}
 			want := map[string]string{w.PerWeekBuys(said(10000)): TermLimit, w.AtShops(w.ShopKinds["book_stores"]): TermShops, w.DeliversOnlyTo(address): TermDelivers}
+			if at := w.BuysOnlyAt(p.Shops); at != "" {
+				want[at] = TermAsks
+			} else if len(p.Shops) > 0 {
+				t.Errorf("%s, %s: its shops aren't said", l, name)
+			}
 			switch p.Mode {
 			case mandate.PurchaseAsksAbove:
 				want[w.BuysAloneUpTo(said(3000))], want[w.PurchasePastAsks], want[w.PurchaseOverRefusedAt(said(9000))] = TermBuys, TermAsks, TermRefused

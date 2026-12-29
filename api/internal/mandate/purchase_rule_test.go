@@ -39,6 +39,19 @@ func TestAPurchaseRuleIsOnlyOneKIFFCanKeep(t *testing.T) {
 		"no category":             buying(func() mandate.PurchaseRule { r := within; r.Categories = nil; return r }()),
 		"another mode":            buying(func() mandate.PurchaseRule { r := within; r.Mode = "always"; return r }()),
 		"a currency name":         buying(func() mandate.PurchaseRule { r := within; r.Currency = "euro"; return r }()),
+		"a shop's shared domain":  buying(func() mandate.PurchaseRule { r := within; r.Shops = []string{"myshopify.com"}; return r }()),
+		"a blank shop":            buying(func() mandate.PurchaseRule { r := within; r.Shops = []string{""}; return r }()),
+		"a shop with a port":      buying(func() mandate.PurchaseRule { r := within; r.Shops = []string{"stationer.example:8443"}; return r }()),
+		"a shop's whole address": buying(func() mandate.PurchaseRule {
+			r := within
+			r.Shops = []string{"https://stationer.example/pens"}
+			return r
+		}()),
+		"a shop twice": buying(func() mandate.PurchaseRule {
+			r := within
+			r.Shops = []string{"stationer.example", "stationer.example"}
+			return r
+		}()),
 		"an empty price rule": buying(func() mandate.PurchaseRule {
 			r := within
 			r.PriceRule = &mandate.PurchasePriceRule{}
@@ -63,6 +76,11 @@ func TestAPurchaseRuleIsOnlyOneKIFFCanKeep(t *testing.T) {
 		if err := mandate.ValidatePurchaseForTest("buy", g); !errors.Is(err, mandate.ErrInvalidMandate) {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+	named := within
+	named.Shops = []string{"stationer.example", "pens.myshopify.com"}
+	if err := mandate.ValidatePurchaseForTest("buy", buying(named)); err != nil {
+		t.Fatalf("its shops: %v", err)
 	}
 	addressed := within
 	addressed.DeliverTo = &mandate.DeliveryAddress{Name: "Acme SAS", Line1: "12 rue des Lilas", PostalCode: "69003", City: "Lyon", Country: "FR"}
