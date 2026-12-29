@@ -63,7 +63,8 @@ var (
 // held call or owner's tap changes. Only the credential that registered the
 // tool may, and only for a tool whose stored URL is on a relay's host. It
 // never lowers a tool's class: an app may be given to a tool kept with none,
-// only one whose reviewed table names the tool, and never changed after;
+// only one whose reviewed table names the tool (any other is left out, and
+// the rest is taken), and never changed after;
 // the destructive_hint may only be set. vendor_args can lower
 // some calls: it says that a call's own arguments are what the vendor gets, so
 // one that sends only what KIFF's reviewed row names harmless is a plain change
@@ -160,8 +161,13 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			if vendor == "" {
 				vendor = conn.UpstreamTool
 			}
+			// An app whose table doesn't name the tool isn't given to it, and the rest of what the relay says is taken all the
+			// same: its vendor's own word that a tool destroys something is never lost with an app.
+			if old.App == "" && !gateway.TableNames(next.App, vendor) {
+				next.App = ""
+			}
 			switch {
-			case next.App != old.App && (old.App != "" || !gateway.TableNames(next.App, vendor)):
+			case next.App != old.App && old.App != "":
 				why = fmt.Sprintf("app %q to %q", old.App, next.App)
 				return errLowers
 			case old.DestructiveHint && !next.DestructiveHint:

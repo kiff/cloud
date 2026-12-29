@@ -91,9 +91,16 @@ func TestARelayPatchesItsOwnToolWithoutLoweringItsClass(t *testing.T) {
 			t.Fatalf("qonto to %q: %d %s", app, status, body)
 		}
 	}
-	// An app whose table doesn't name the tool isn't given to it.
-	if status, body := patch("connector-a", "status", map[string]any{"app": "stripe", "destructive_hint": false, "vendor_pins": []any{}}); status != http.StatusConflict {
+	// An app whose table doesn't name the tool isn't given to it, and what else the relay says of it is taken: its vendor's word
+	// that it destroys something, and its pins.
+	if status, body := patch("connector-a", "status", map[string]any{"app": "stripe", "destructive_hint": true, "vendor_pins": pins}); status != http.StatusNoContent {
 		t.Fatalf("an app whose table doesn't name the tool: %d %s", status, body)
+	}
+	if status, err := r.store.Get(ctx, "tenant-a", "status"); err != nil || status.App != "" || !status.DestructiveHint || len(status.VendorPins) != 1 {
+		t.Fatalf("kept of it: %+v %v", status, err)
+	}
+	if status, body := patch("connector-a", "status", map[string]any{"app": "stripe", "destructive_hint": false, "vendor_pins": pins}); status != http.StatusConflict {
+		t.Fatalf("its hint cleared beside such an app: %d %s", status, body)
 	}
 	// The hint may be set, never cleared; a pin may be removed.
 	if status, body := patch("connector-a", "invoice", map[string]any{"app": "qonto", "destructive_hint": true, "vendor_pins": []any{}}); status != http.StatusNoContent {
