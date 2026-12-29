@@ -660,11 +660,10 @@ func connectionSaid(t Tool, relays []string, tenant string, res json.RawMessage,
 	if json.Unmarshal(res, &r) != nil || r.Structured.RefusedBy != contract.RefusedByConnection || strings.TrimSpace(string(r.Structured.Sent)) != sent {
 		return ""
 	}
-	code := r.Structured.Code
-	if code == "" || len(code) > 40 || strings.Trim(code, "abcdefghijklmnopqrstuvwxyz_") != "" {
+	if !contract.IsConnectionCode(r.Structured.Code) {
 		return ""
 	}
-	return code
+	return r.Structured.Code
 }
 
 // connectionLost is why nobody knows the end of a call, when res is a planque connection's word that it sent it: no answer

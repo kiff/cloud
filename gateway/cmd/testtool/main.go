@@ -602,6 +602,16 @@ func (r *refunds) relayMethods(next http.Handler) http.Handler {
 			switch {
 			case strings.HasSuffix(req.URL.Path, "_signed_out"):
 				answer(map[string]any{"ready": false, "code": contract.CodeSignedOut, "words": "the app ended the sign-in; its owner signs in again"})
+			case strings.HasSuffix(req.URL.Path, "_not_whole"): // it takes only a call that names a record, as it hears of it here
+				var p struct{ Params contract.ReadyCall }
+				var a struct{ ID string }
+				_ = json.Unmarshal(body, &p)
+				_ = json.Unmarshal(p.Params.Arguments, &a)
+				if p.Params.Name == "" || a.ID != "rec-1" {
+					answer(map[string]any{"ready": true})
+					return
+				}
+				answer(map[string]any{"ready": false, "call": true, "code": "may_place_an_order", "words": "say may_place_an_order in the step"})
 			case strings.HasSuffix(req.URL.Path, "_old"):
 				next.ServeHTTP(w, req)
 			default:

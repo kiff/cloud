@@ -5,29 +5,35 @@ import (
 	"testing"
 )
 
-// Invariant: only a connection's plain word that its app is signed out is read as that
-// Category: failure-modes
-// Attack: an answer with no "ready", with a code KIFF doesn't know, ready and signed out at once, or that isn't an answer
-// Refused: each: the call goes on as if nothing had been asked
-func TestOnlyAPlainWordIsSignedOut(t *testing.T) {
-	for answer, want := range map[string]bool{
-		`{"ready":false,"code":"signed_out","words":"sign in again"}`: true,
-		`{"ready":false,"code":"signed_out"}`:                         true,
-		`{"ready":true}`:                                              false,
-		`{"ready":true,"code":"signed_out"}`:                          false,
-		`{"ready":false}`:                                             false,
-		`{"ready":false,"code":"paused"}`:                             false,
-		`{"code":"signed_out"}`:                                       false,
-		`{"ready":"false","code":"signed_out"}`:                       false,
-		`[]`:                                                          false,
-		``:                                                            false,
+// Invariant: a connection turns a call back before anybody is asked in two ways alone, and any other answer leaves it to its person
+// Category: authority
+// Attack: an answer that says ready beside a refusal, a code nobody knows with nothing that says it's about this call, "call" said as a
+// text, a code that isn't one, or no object at all
+// Refused: each is no refusal; and the two that are say the connection's own code and words
+func TestAConnectionTurnsACallBackInTwoWaysAlone(t *testing.T) {
+	for answer, want := range map[string][2]string{
+		`{"ready":false,"code":"signed_out","words":"sign in"}`:                              {"signed_out", "sign in"},
+		`{"ready":false,"call":true,"code":"may_place_an_order","words":"say it in step 6"}`: {"may_place_an_order", "say it in step 6"},
+		`{"ready":false,"call":true,"code":"a_reason_of_any_app"}`:                           {"a_reason_of_any_app", ""},
+		`{"ready":false,"code":"paused","words":"paused"}`:                                   {},
+		`{"ready":false,"call":false,"code":"may_place_an_order"}`:                           {},
+		`{"ready":false,"call":"true","code":"may_place_an_order"}`:                          {},
+		`{"ready":true,"call":true,"code":"may_place_an_order"}`:                             {},
+		`{"call":true,"code":"may_place_an_order"}`:                                          {},
+		`{"ready":false,"call":true}`:                                                        {},
+		`{"ready":false,"call":true,"code":"Not whole!"}`:                                    {},
+		`"signed_out"`:                          {},
+		`{"ready":false,"code":"signed_out"}`:   {"signed_out", ""},
+		`{"ready":true}`:                        {},
+		`{"ready":true,"code":"signed_out"}`:    {},
+		`{"ready":false}`:                       {},
+		`{"code":"signed_out"}`:                 {},
+		`{"ready":"false","code":"signed_out"}`: {},
+		`[]`:                                    {},
+		``:                                      {},
 	} {
-		words, out := ReadySignedOut(json.RawMessage(answer))
-		if out != want || !out && words != "" {
-			t.Errorf("%s: %v %q, want %v", answer, out, words, want)
+		if code, words := ReadyRefusal(json.RawMessage(answer)); code != want[0] || words != want[1] {
+			t.Errorf("%s: %q, %q", answer, code, words)
 		}
-	}
-	if words, _ := ReadySignedOut(json.RawMessage(`{"ready":false,"code":"signed_out","words":"sign in again"}`)); words != "sign in again" {
-		t.Errorf("its words: %q", words)
 	}
 }
