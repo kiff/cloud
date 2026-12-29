@@ -172,11 +172,12 @@ func TestACardAsItsIssuedSaysWhatAsks(t *testing.T) {
 	for name, c := range map[string]struct {
 		card        map[string]any
 		none, reads any
+		past        string // the line that goes ahead and says that past its figure it asks
 	}{
-		"it reads, with no figure":       {map[string]any{"grants": looks, "on_exceed": "owner", "aggregates": []map[string]any{}}, "Nothing asks you first, unless it runs far more than usual in a day.", true},
-		"it reads, up to 20 and no more": {map[string]any{"grants": looks, "on_exceed": "refuse", "aggregates": total}, "Nothing asks you first.", true},
-		"it reads, and past 20 it asks":  {map[string]any{"grants": looks, "on_exceed": "owner", "aggregates": total}, nil, true},
-		"it posts as well":               {map[string]any{"grants": append(looks[:1:1], map[string]any{"action": "post_message"}), "on_exceed": "owner", "aggregates": []map[string]any{}}, "Nothing asks you first, unless it runs far more than usual in a day.", nil},
+		"it reads, with no figure":       {map[string]any{"grants": looks, "on_exceed": "owner", "aggregates": []map[string]any{}}, "Nothing asks you first, unless it runs far more than usual in a day.", true, ""},
+		"it reads, up to 20 and no more": {map[string]any{"grants": looks, "on_exceed": "refuse", "aggregates": total}, "Nothing asks you first.", true, ""},
+		"it reads, and past 20 it asks":  {map[string]any{"grants": looks, "on_exceed": "owner", "aggregates": total}, nil, true, "20 calls a day, UTC, then it asks you"},
+		"it posts as well":               {map[string]any{"grants": append(looks[:1:1], map[string]any{"action": "post_message"}), "on_exceed": "owner", "aggregates": []map[string]any{}}, "Nothing asks you first, unless it runs far more than usual in a day.", nil, ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{
@@ -196,6 +197,15 @@ func TestACardAsItsIssuedSaysWhatAsks(t *testing.T) {
 			_ = json.Unmarshal(do(t, r.mux, admin(), http.MethodGet, "/v1/me/agents/rae/card-lines", nil).Body.Bytes(), &tab)
 			if tab[asksNoneKey] != c.none || (tab[onlyReadsKey] != nil) != (c.reads != nil) {
 				t.Errorf("%v and %v, want %v and %v, over %v", tab[asksNoneKey], tab[onlyReadsKey], c.none, c.reads, tab["category_lines"])
+			}
+			var past []string
+			for _, l := range jsonObjects(tab["category_lines"]) {
+				if l["asks_past"] == true {
+					past = append(past, l["words"].(string))
+				}
+			}
+			if got := strings.Join(past, "; "); got != c.past {
+				t.Errorf("what asks past its figure: %q, want %q, over %v", got, c.past, tab["category_lines"])
 			}
 		})
 	}

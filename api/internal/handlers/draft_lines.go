@@ -345,12 +345,12 @@ func noCards(raw json.RawMessage) bool {
 // each connection its approval makes, and last when its taf works (Starts) and each agent that gets
 // the work (HandsTo); nil when the draft has none or
 // KIFF has no words for one of them.
-func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []map[string]any {
+func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words, now time.Time) []map[string]any {
 	hands := handsToLines(d.HandsTo, w)
 	if len(hands) != len(d.HandsTo) {
 		return nil
 	}
-	starts, said := startsLines(d, w, time.Now())
+	starts, said := startsLines(d, w, now)
 	if !said {
 		return nil
 	}

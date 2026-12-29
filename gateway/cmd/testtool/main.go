@@ -59,6 +59,8 @@ type refunds struct {
 	cards, purchases, pulls atomic.Int64
 	// toBuy counts the calls whose permit says they're a purchase's own step.
 	toBuy atomic.Int64
+	// ready counts how often a connection was asked whether it takes a call (contract.MethodReady).
+	ready atomic.Int64
 	// run names this process in the card ids it makes.
 	run string
 	// transport is the control transport this tool takes (-control-transport):
@@ -595,6 +597,16 @@ func (r *refunds) relayMethods(next http.Handler) http.Handler {
 			log.Printf("card %d made on the relay", n)
 			// Card ids are unique across runs on one database, as Stripe's are.
 			answer(map[string]string{"card_id": fmt.Sprintf("ic_e2e_%s_%d", r.run, n)})
+		case contract.MethodReady: // a grant whose id says so is signed out, and one that says it's old doesn't know the question
+			r.ready.Add(1)
+			switch {
+			case strings.HasSuffix(req.URL.Path, "_signed_out"):
+				answer(map[string]any{"ready": false, "code": contract.CodeSignedOut, "words": "the app ended the sign-in; its owner signs in again"})
+			case strings.HasSuffix(req.URL.Path, "_old"):
+				next.ServeHTTP(w, req)
+			default:
+				answer(map[string]any{"ready": true})
+			}
 		case "planque/purchase_result":
 			r.pulls.Add(1)
 			answer(map[string]string{"outcome": "ordered", "last4": "4242", "order_ref": "E2E-1"})
@@ -659,7 +671,7 @@ func main() {
 	mux.HandleFunc("GET /calls", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]int64{"calls": h.n.Load(), "sent": h.sent.Load(),
-			"cards": h.cards.Load(), "purchases": h.purchases.Load(), "pulls": h.pulls.Load(), "received": h.received.Load(), "to_buy": h.toBuy.Load()})
+			"cards": h.cards.Load(), "purchases": h.purchases.Load(), "pulls": h.pulls.Load(), "received": h.received.Load(), "to_buy": h.toBuy.Load(), "ready": h.ready.Load()})
 	})
 	// GET /sealed is the fills that reached browse_act, each with the
 	// KIFF-Sealed-Release it carried.

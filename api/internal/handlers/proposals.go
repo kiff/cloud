@@ -586,6 +586,12 @@ type proposalRequest struct {
 	Practice string `json:"practice,omitempty"`
 	// NobodyWaits says that nobody waits for this call (withNobodyWaits).
 	NobodyWaits bool `json:"nobody_waits,omitempty"`
+	// ConnectionFirst says that the gateway asks the call's connection whether its app is signed in before the call waits for
+	// anybody: one that would wait is answered so (outcomeConnectionFirst), and makes nothing.
+	ConnectionFirst bool `json:"connection_first,omitempty"`
+	// ConnectionRefused is the connection's code where it said then that it takes no call (contract.CodeSignedOut): the call is
+	// recorded as not sent, and decided no further.
+	ConnectionRefused string `json:"connection_refused,omitempty"`
 
 	// RunGrant is the run grant of the person whose run makes the call,
 	// sent by the gateway from the run's KIFF-Run-Grant. KIFF checks it is
@@ -743,6 +749,10 @@ const (
 	// A reviewed approval without current cumulative room is recoverable,
 	// never a terminal block and never permission to execute.
 	outcomeApprovedNoRoom = outcome("approved_no_room")
+
+	// outcomeConnectionFirst: its owner would be asked, and the gateway said it asks the call's connection first
+	// (connection_first.go). It decides nothing.
+	outcomeConnectionFirst = outcome(contract.OutcomeConnectionFirst)
 
 	// outcomeLimitExceeded is returned when the tenant has
 	// exhausted their monthly proposal budget. The proposal is
@@ -1060,6 +1070,9 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	if req.NobodyWaits {
 		ctx = withNobodyWaits(ctx)
 	}
+	if spec.Domain == gatewayDomain {
+		ctx = withConnectionWord(ctx, req.ConnectionFirst, req.ConnectionRefused)
+	}
 
 	ctx = withTafWords(ctx, string(req.TafAbout), string(req.TafReason))
 
@@ -1359,6 +1372,15 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		opened = o
 		ctx = withPurchaseOpened(ctx, o)
 	}
+	resp := h.evaluate(ctx, id, prop, req.ApprovalID, idempotent, rt, spec)
+	if resp.Outcome == string(outcomeConnectionFirst) {
+		// Nothing was decided: the same call comes again at once, and is counted, recorded and answered then.
+		if releaseLock != nil {
+			releaseLock()
+		}
+		writeJSON(w, http.StatusOK, resp)
+		return
+	}
 	h.incCounter(ctx, id.Tenant, usage.CloudCounterProposalsSubmitted)
 	if overLimit {
 		// Paid tenant past its included allowance. Record the
@@ -1371,7 +1393,6 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			slog.String("tenant", id.Tenant),
 		)
 	}
-	resp := h.evaluate(ctx, id, prop, req.ApprovalID, idempotent, rt, spec)
 	if opened != nil {
 		h.afterPurchase(ctx, id.Tenant, opened, &resp)
 	}
@@ -1386,7 +1407,9 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	h.applyMode(ctx, id.Tenant, mode, &resp)
 	h.recordBillableOperation(ctx, id.Tenant, prop.ID, resp.Outcome)
 	h.recordAskedBy(ctx, id.Tenant, prop.ID)
-	h.maybeAlert(ctx, id, prop, resp)
+	if connectionRefusedFrom(ctx) == "" { // whoever sees the taf hears of a sign-out by its own alert
+		h.maybeAlert(ctx, id, prop, resp)
+	}
 	h.keepBrowserBlock(ctx, id.Tenant, prop, spec, resp, req.BrowserBlock)
 	// Last, so nothing above reads or records it.
 	h.handSealedRelease(ctx, id.Tenant, prop, spec, &resp)
@@ -2284,6 +2307,10 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	// So is an invoice call the gateway refused before deciding it (an
 	// invoice it couldn't read, a recipient not on file).
 	if refusal, refused := h.invoiceRefusal(ctx, id, prop, spec, currentState, invoiceRefused); refused {
+		return refusal
+	}
+	// And one whose connection said that its app is signed out, just before its owner would have been asked.
+	if refusal, refused := h.connectionRefusal(ctx, id, prop); refused {
 		return refusal
 	}
 	// And one whose amount the gateway couldn't read.

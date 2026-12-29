@@ -150,6 +150,20 @@ func checkConnects(t *testing.T, s agentdrafts.Store, tenantID, otherTenant, pre
 	if _, err := s.Mark(ctx, tenantID, d.ID, marked.Version, json.RawMessage(`[]`), nil, nil, agentdrafts.Reader{}, now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("marked twice: %v", err)
 	}
+	// Its chat's language is taken after its marks, once, at the version that was read, and its hour said later leaves it there.
+	french := agentdrafts.Reader{Lang: "fr", User: "ana"}
+	told, err := s.Mark(ctx, tenantID, d.ID, marked.Version, nil, nil, nil, french, now)
+	if err != nil || told.Reader != french || told.Version != marked.Version {
+		t.Fatalf("its language: %+v at %s, want %s: %v", told.Reader, told.Version, marked.Version, err)
+	}
+	if _, err := s.Mark(ctx, tenantID, d.ID, told.Version, nil, nil, nil, agentdrafts.Reader{Lang: "de", User: "bob"}, now); !errors.Is(err, agentdrafts.ErrState) {
+		t.Errorf("a second language: %v", err)
+	}
+	if told, err = s.Mark(ctx, tenantID, d.ID, told.Version, nil, nil, &agentdrafts.Starts{None: true}, agentdrafts.Reader{}, now); err != nil || told.Reader != french || told.Version == marked.Version {
+		t.Fatalf("its hour after it: %+v, %v", told.Reader, err)
+	}
+	marked, inner = told, told.Inner
+
 	d.Version, d.Inner, d.Suggested = marked.Version, marked.Inner, marked.Suggested
 	a := agentdrafts.Approval{DeviceID: "dev_phone", Method: "POST", URI: "/v1/me/agent-drafts/" + d.ID + "/confirm",
 		Body: `{"version":"` + d.Version + `"}`, SignedAt: now.Format(time.RFC3339), Signature: "c2ln"}

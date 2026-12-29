@@ -5,6 +5,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 )
 
 // A person's lines in their language (kiff/tafs#75, and
@@ -113,6 +114,9 @@ func callReasonIn(outcome string, reasons []string, lang string) string {
 	for _, r := range reasons {
 		if line, ok := w.Reasons[r]; ok {
 			return line
+		}
+		if r == reasonConnectionSignedOut { // said as it's said of a call that its connection refused after a yes
+			return w.Activity.ConnectionWhy[contract.CodeSignedOut]
 		}
 		if line := deliveryReasonIn(w, r); line != "" {
 			return line

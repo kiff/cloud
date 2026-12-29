@@ -199,7 +199,10 @@ person was answered in as the draft was made (`fr`, `pt-BR`). They then read the
 draft's lines, and the Card's once it's in force, in that language on any device.
 Anybody else on the account, and any key, reads them by their own
 `Accept-Language`, as everybody does where none is said. It isn't in the
-`version`: what's signed is each line's facts, and never its sentence.
+`version`: what's signed is each line's facts, and never its sentence. It's said
+once: a draft that has one says `chat_lang_kept` `true`. One that needs nothing
+else said, a taf with no app or a change that came with its marks, takes it by
+`/complete` alone, with `suggested` `[]`, at the same `version`.
 
 **What the taf is for** may be said with the draft, in `job`: one plain line of
 at most 140 characters, in the owner's words. It's part of the `version`, so the
@@ -306,7 +309,9 @@ of everything not listed. A tool with no other calls is always named. A line tha
 before a yes has `folded` `true`: only the step KIFF can't tell where it
 isn't done; a line on money, a change, a send, a share or what's closed
 never has it. An app that doesn't know `folded` shows the line, so no line
-is ever hidden by an app that's older than the field. The `closed` line
+is ever hidden by an app that's older than the field. A line that goes ahead
+up to its figure and asks past it ("up to €20.00 each; more asks you first")
+has `asks_past` `true`, so an app that lists what asks can list it too. The `closed` line
 says "anything" only for a new taf whose every line reads or searches and
 that hands nothing on, and "anything else" everywhere else. KIFF draws
 each category the Cards open in the one group they make true, from the

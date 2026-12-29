@@ -90,7 +90,7 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 	ws := wordsIn(replyLanguage(r))
 	titles := h.toolTitles(r, tenantID)
 	v := map[string]any{}
-	lines = categoryLinesView(agentdrafts.D{Lines: stored}, titles, classes, ws)
+	lines = categoryLinesView(agentdrafts.D{Lines: stored}, titles, classes, ws, h.now())
 	if lines == nil {
 		return nil, nil, says, groupsNotWorded
 	}

@@ -552,7 +552,7 @@ func TestATafThatHandsItsWorkOnCantSayItSharesNothing(t *testing.T) {
 	}
 	raw, _ := json.Marshal(lines)
 	closed := func(d agentdrafts.D) string {
-		for _, l := range categoryLinesView(d, nil, nil, words.Of(words.EN)) {
+		for _, l := range categoryLinesView(d, nil, nil, words.Of(words.EN), time.Now()) {
 			if l["category"] == "closed" {
 				return l["words"].(string)
 			}
