@@ -265,6 +265,9 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 // read as its owner's own. One is a limit that asks on a tool whose every call asks already, which no Card needs; said
 // again without it, the rest are taken. Nil where each is held.
 func (h *MandatesHandler) marksUnheld(r *http.Request, tenantID string, d agentdrafts.D) *rulesRefusal {
+	if d.Suggested == nil {
+		return nil // a draft with no rules
+	}
 	var marks []ruleMark
 	if err := json.Unmarshal(d.Suggested, &marks); err != nil {
 		return refuseRules(http.StatusBadRequest, "suggested_unread", err.Error())

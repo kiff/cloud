@@ -146,9 +146,11 @@ func TestADraftWithNoRulesSaysItsHour(t *testing.T) {
 	hours := map[string]any{"cron": "0 7 * * *", "time_zone": "Europe/Paris"}
 	made := func() (r *draftRig, path string, d map[string]any) {
 		r = newDraftRigOn(t, namedGateway{stubDomainSource{yaml: rulesYAML}})
-		code, d := r.submit(admin(), map[string]any{"agent_id": "luz", "label": "Luz", "no_tools": true})
-		if code != http.StatusCreated {
-			t.Fatalf("%d %v", code, d)
+		coach := agentKey(auth.SetupAgentID, "")
+		coach.Roles = append(coach.Roles, auth.RoleSetupReader)
+		rr := do(t, r.mux, coach, http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "luz", "label": "Luz", "no_tools": true})
+		if err := json.Unmarshal(rr.Body.Bytes(), &d); err != nil || rr.Code != http.StatusCreated || d["status"] != "draft" {
+			t.Fatalf("%d %s", rr.Code, rr.Body)
 		}
 		return r, "/v1/me/agent-drafts/" + fmtAny(d["id"]), d
 	}
