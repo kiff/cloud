@@ -1,6 +1,7 @@
 {
 "en": {
 "asks_none": "Nothing asks you first.",
+"asks_none_but_ceiling": "Nothing asks you first, unless it runs far more than usual in a day.",
 "only_reads": "In its apps it only reads: it sends, changes and pays nothing there.",
 "left_day": "{left} of {most} left today",
 "left_hour": "{left} of {most} left, counting the last hour",
@@ -13,6 +14,7 @@
 },
 "de": {
 "asks_none": "Nichts fragt dich zuerst.",
+"asks_none_but_ceiling": "Nichts fragt dich zuerst, außer es läuft an einem Tag weit öfter als sonst.",
 "only_reads": "In seinen Apps liest er nur: Dort sendet, ändert und bezahlt er nichts.",
 "left_day": "{left} von {most} heute übrig",
 "left_hour": "{left} von {most} übrig, gerechnet über die letzte Stunde",
@@ -25,6 +27,7 @@
 },
 "es": {
 "asks_none": "Nada te pregunta primero.",
+"asks_none_but_ceiling": "Nada te pregunta primero, salvo que algún día se ejecute mucho más de lo habitual.",
 "only_reads": "En sus apps solo lee: allí no envía, no cambia ni paga nada.",
 "left_day": "Quedan {left} de {most} hoy",
 "left_hour": "Quedan {left} de {most}, contando la última hora",
@@ -37,6 +40,7 @@
 },
 "fr": {
 "asks_none": "Rien ne vous demande d'abord.",
+"asks_none_but_ceiling": "Rien ne vous demande d'abord, sauf s'il s'exécute un jour bien plus souvent que d'habitude.",
 "only_reads": "Dans ses apps, il ne fait que lire : il n'y envoie rien, n'y modifie rien et n'y paie rien.",
 "left_day": "{left} sur {most} restants aujourd'hui",
 "left_hour": "{left} sur {most} restants, sur la dernière heure",
@@ -49,6 +53,7 @@
 },
 "it": {
 "asks_none": "Niente ti chiede prima.",
+"asks_none_but_ceiling": "Niente ti chiede prima, a meno che un giorno venga eseguito molto più del solito.",
 "only_reads": "Nelle sue app legge soltanto: lì non invia, non modifica e non paga nulla.",
 "left_day": "Restano {left} su {most} oggi",
 "left_hour": "Restano {left} su {most}, contando l'ultima ora",
@@ -61,6 +66,7 @@
 },
 "nl": {
 "asks_none": "Niets vraagt het je eerst.",
+"asks_none_but_ceiling": "Niets vraagt het je eerst, tenzij het op een dag veel vaker draait dan normaal.",
 "only_reads": "In zijn apps leest hij alleen: daar verstuurt, wijzigt en betaalt hij niets.",
 "left_day": "Nog {left} van {most} over vandaag",
 "left_hour": "Nog {left} van {most} over, gerekend over het laatste uur",
@@ -73,6 +79,7 @@
 },
 "pl": {
 "asks_none": "Nic nie pyta Ciebie najpierw.",
+"asks_none_but_ceiling": "Nic nie pyta Ciebie najpierw, chyba że któregoś dnia uruchomi się znacznie częściej niż zwykle.",
 "only_reads": "W swoich aplikacjach tylko czyta: niczego tam nie wysyła, nie zmienia ani nie płaci.",
 "left_day": "Zostało {left} z {most} na dziś",
 "left_hour": "Zostało {left} z {most}, licząc ostatnią godzinę",
@@ -85,6 +92,7 @@
 },
 "pt": {
 "asks_none": "Nada lhe pergunta primeiro.",
+"asks_none_but_ceiling": "Nada lhe pergunta primeiro, a não ser que algum dia corra muitas mais vezes do que o habitual.",
 "only_reads": "Nas suas apps só lê: aí não envia, não altera e não paga nada.",
 "left_day": "Restam {left} de {most} hoje",
 "left_hour": "Restam {left} de {most}, contando a última hora",
@@ -97,6 +105,7 @@
 },
 "pt-BR": {
 "asks_none": "Nada pergunta a você primeiro.",
+"asks_none_but_ceiling": "Nada pergunta a você primeiro, a não ser que algum dia rode muito mais vezes do que o normal.",
 "only_reads": "Nos seus apps só lê: lá não envia, não altera e não paga nada.",
 "left_day": "Restam {left} de {most} hoje",
 "left_hour": "Restam {left} de {most}, contando a última hora",
@@ -109,6 +118,7 @@
 },
 "ar": {
 "asks_none": "لا شيء يسألك أولًا.",
+"asks_none_but_ceiling": "لا شيء يسألك أولًا، إلا إذا شُغِّل يومًا ما أكثر بكثير من المعتاد.",
 "only_reads": "في تطبيقاته يقرأ فقط: لا يرسل فيها شيئًا ولا يغيّر ولا يدفع.",
 "left_day": "تبقّى {left} من {most} اليوم",
 "left_hour": "تبقّى {left} من {most}، باحتساب الساعة الأخيرة",
@@ -121,6 +131,7 @@
 },
 "he": {
 "asks_none": "שום דבר לא שואל אותך קודם.",
+"asks_none_but_ceiling": "שום דבר לא שואל אותך קודם, אלא אם ביום כלשהו הוא רץ הרבה יותר מהרגיל.",
 "only_reads": "באפליקציות שלו הוא רק קורא: הוא לא שולח, לא משנה ולא משלם בהן דבר.",
 "left_day": "נותרו {left} מתוך {most} היום",
 "left_hour": "נותרו {left} מתוך {most}, בספירת השעה האחרונה",
@@ -133,6 +144,7 @@
 },
 "ur": {
 "asks_none": "کوئی چیز پہلے آپ سے نہیں پوچھتی۔",
+"asks_none_but_ceiling": "کوئی چیز پہلے آپ سے نہیں پوچھتی، سوائے اس کے کہ یہ کسی دن معمول سے بہت زیادہ چلے۔",
 "only_reads": "اپنی ایپس میں یہ صرف پڑھتا ہے: وہاں کچھ نہیں بھیجتا، بدلتا یا ادا کرتا۔",
 "left_day": "آج {most} میں سے {left} باقی",
 "left_hour": "{most} میں سے {left} باقی، پچھلا ایک گھنٹہ گن کر",
@@ -145,6 +157,7 @@
 },
 "bg": {
 "asks_none": "Нищо не ви пита първо.",
+"asks_none_but_ceiling": "Нищо не ви пита първо, освен ако някой ден не се изпълни много повече от обичайното.",
 "only_reads": "В приложенията си само чете: там нищо не изпраща, не променя и не плаща.",
 "left_day": "Остават {left} от {most} днес",
 "left_hour": "Остават {left} от {most}, като се брои последният час",
@@ -157,6 +170,7 @@
 },
 "ca": {
 "asks_none": "Res no et pregunta primer.",
+"asks_none_but_ceiling": "Res no et pregunta primer, tret que algun dia s'executi molt més del que és habitual.",
 "only_reads": "A les seves apps només llegeix: allà no envia, no canvia ni paga res.",
 "left_day": "Queden {left} de {most} avui",
 "left_hour": "Queden {left} de {most}, comptant l'última hora",
@@ -169,6 +183,7 @@
 },
 "cs": {
 "asks_none": "Nic se vás nejdřív neptá.",
+"asks_none_but_ceiling": "Nic se vás nejdřív neptá, pokud se během dne nespustí mnohem častěji než obvykle.",
 "only_reads": "Ve svých aplikacích jen čte: nic v nich neposílá, nemění ani neplatí.",
 "left_day": "Zbývá {left} z {most} dnes",
 "left_hour": "Zbývá {left} z {most}, počítáno za poslední hodinu",
@@ -181,6 +196,7 @@
 },
 "el": {
 "asks_none": "Τίποτα δεν σε ρωτά πρώτα.",
+"asks_none_but_ceiling": "Τίποτα δεν σε ρωτά πρώτα, εκτός αν κάποια μέρα εκτελεστεί πολύ περισσότερο από το συνηθισμένο.",
 "only_reads": "Στις εφαρμογές του μόνο διαβάζει: δεν στέλνει, δεν αλλάζει και δεν πληρώνει τίποτα εκεί.",
 "left_day": "Απομένουν {left} από {most} σήμερα",
 "left_hour": "Απομένουν {left} από {most}, με βάση την τελευταία ώρα",
@@ -193,6 +209,7 @@
 },
 "et": {
 "asks_none": "Miski ei küsi kõigepealt sinult.",
+"asks_none_but_ceiling": "Miski ei küsi kõigepealt sinult, välja arvatud siis, kui see mõnel päeval käivitub tavalisest palju sagedamini.",
 "only_reads": "Oma rakendustes see ainult loeb: seal ei saada, ei muuda ega maksa see midagi.",
 "left_day": "Täna jäänud {left} / {most}",
 "left_hour": "Jäänud {left} / {most}, viimase tunni peale",
@@ -205,6 +222,7 @@
 },
 "hr": {
 "asks_none": "Ništa vas najprije ne pita.",
+"asks_none_but_ceiling": "Ništa vas najprije ne pita, osim ako se nekog dana ne pokrene mnogo češće nego inače.",
 "only_reads": "U svojim aplikacijama samo čita: ondje ništa ne šalje, ne mijenja i ne plaća.",
 "left_day": "Preostalo {left} od {most} danas",
 "left_hour": "Preostalo {left} od {most}, računajući zadnji sat",
@@ -217,6 +235,7 @@
 },
 "hu": {
 "asks_none": "Semmi sem kérdez téged előbb.",
+"asks_none_but_ceiling": "Semmi sem kérdez téged előbb, hacsak egy nap nem fut a szokásosnál jóval többször.",
 "only_reads": "Az alkalmazásaiban csak olvas: ott semmit nem küld, nem módosít és nem fizet.",
 "left_day": "Ma még {left} / {most}",
 "left_hour": "Még {left} / {most}, az utolsó órát számolva",
@@ -229,6 +248,7 @@
 },
 "lt": {
 "asks_none": "Niekas pirmiausia neklausia jūsų.",
+"asks_none_but_ceiling": "Niekas pirmiausia neklausia jūsų, nebent kurią dieną jis paleidžiamas daug dažniau nei įprastai.",
 "only_reads": "Savo programose tik skaito: ten nieko nesiunčia, nekeičia ir nemoka.",
 "left_day": "Šiandien liko {left} iš {most}",
 "left_hour": "Liko {left} iš {most}, skaičiuojant paskutinę valandą",
@@ -241,6 +261,7 @@
 },
 "lv": {
 "asks_none": "Nekas vispirms nejautā tev.",
+"asks_none_but_ceiling": "Nekas vispirms nejautā tev, ja vien kādu dienu tas nedarbojas daudz biežāk nekā parasti.",
 "only_reads": "Savās lietotnēs tas tikai lasa: tur neko nesūta, nemaina un nemaksā.",
 "left_day": "Šodien atlicis {left} no {most}",
 "left_hour": "Atlicis {left} no {most}, skaitot pēdējo stundu",
@@ -253,6 +274,7 @@
 },
 "ro": {
 "asks_none": "Nimic nu vă întreabă mai întâi.",
+"asks_none_but_ceiling": "Nimic nu vă întreabă mai întâi, decât dacă într-o zi rulează mult mai des decât de obicei.",
 "only_reads": "În aplicațiile sale doar citește: acolo nu trimite, nu schimbă și nu plătește nimic.",
 "left_day": "Au mai rămas {left} din {most} azi",
 "left_hour": "Au mai rămas {left} din {most}, socotind ultima oră",
@@ -265,6 +287,7 @@
 },
 "sk": {
 "asks_none": "Nič sa vás najprv nepýta.",
+"asks_none_but_ceiling": "Nič sa vás najprv nepýta, pokiaľ sa počas dňa nespustí oveľa častejšie než zvyčajne.",
 "only_reads": "Vo svojich aplikáciách len číta: nič v nich neposiela, nemení ani neplatí.",
 "left_day": "Zostáva {left} z {most} dnes",
 "left_hour": "Zostáva {left} z {most}, počítané za poslednú hodinu",
@@ -277,6 +300,7 @@
 },
 "sl": {
 "asks_none": "Nič vas ne vpraša najprej.",
+"asks_none_but_ceiling": "Nič vas ne vpraša najprej, razen če se kakšen dan zažene veliko pogosteje kot običajno.",
 "only_reads": "V svojih aplikacijah samo bere: tam nič ne pošilja, ne spreminja in ne plačuje.",
 "left_day": "Danes ostaja {left} od {most}",
 "left_hour": "Ostaja {left} od {most}, šteto zadnjo uro",
@@ -289,6 +313,7 @@
 },
 "az": {
 "asks_none": "Heç nə əvvəlcə sizdən soruşmur.",
+"asks_none_but_ceiling": "Bir gün adi haldan çox daha tez-tez işləməsə, heç nə əvvəlcə sizdən soruşmur.",
 "only_reads": "Öz tətbiqlərində yalnız oxuyur: orada heç nə göndərmir, dəyişmir və ödəmir.",
 "left_day": "Bu gün {most}-dən {left} qalıb",
 "left_hour": "Son saat sayılmaqla {most}-dən {left} qalıb",
@@ -301,6 +326,7 @@
 },
 "bn": {
 "asks_none": "কোনো কিছু আগে আপনাকে জিজ্ঞেস করে না।",
+"asks_none_but_ceiling": "কোনো কিছু আগে আপনাকে জিজ্ঞেস করে না, যদি না কোনো দিন এটি স্বাভাবিকের চেয়ে অনেক বেশি চলে।",
 "only_reads": "নিজের অ্যাপগুলোতে এটি শুধু পড়ে: সেখানে কিছু পাঠায় না, বদলায় না বা পরিশোধ করে না।",
 "left_day": "আজ {most}-এর মধ্যে {left} বাকি",
 "left_hour": "শেষ এক ঘণ্টা ধরে {most}-এর মধ্যে {left} বাকি",
@@ -313,6 +339,7 @@
 },
 "hi": {
 "asks_none": "कुछ भी पहले आपसे नहीं पूछता।",
+"asks_none_but_ceiling": "कुछ भी पहले आपसे नहीं पूछता, जब तक कि किसी दिन यह सामान्य से बहुत ज़्यादा न चले।",
 "only_reads": "अपने ऐप्स में यह सिर्फ़ पढ़ता है: वहाँ कुछ नहीं भेजता, बदलता या भुगतान करता।",
 "left_day": "आज {most} में से {left} बाकी",
 "left_hour": "पिछला एक घंटा गिनकर {most} में से {left} बाकी",
@@ -325,6 +352,7 @@
 },
 "hy": {
 "asks_none": "Ոչինչ նախ ձեզ չի հարցնում։",
+"asks_none_but_ceiling": "Ոչինչ նախ ձեզ չի հարցնում, եթե միայն որևէ օր այն սովորականից շատ ավելի հաճախ չաշխատի։",
 "only_reads": "Իր հավելվածներում այն միայն կարդում է՝ այնտեղ ոչինչ չի ուղարկում, չի փոխում և չի վճարում։",
 "left_day": "Այսօր մնացել է {left}՝ {most}-ից",
 "left_hour": "Մնացել է {left}՝ {most}-ից, վերջին ժամը հաշված",
@@ -337,6 +365,7 @@
 },
 "id": {
 "asks_none": "Tidak ada yang bertanya kepada Anda lebih dulu.",
+"asks_none_but_ceiling": "Tidak ada yang bertanya kepada Anda lebih dulu, kecuali suatu hari ia berjalan jauh lebih sering dari biasanya.",
 "only_reads": "Di aplikasinya ia hanya membaca: di sana tidak mengirim, mengubah, atau membayar apa pun.",
 "left_day": "Sisa {left} dari {most} hari ini",
 "left_hour": "Sisa {left} dari {most}, dihitung satu jam terakhir",
@@ -349,6 +378,7 @@
 },
 "ja": {
 "asks_none": "まずあなたに確認することはありません。",
+"asks_none_but_ceiling": "まずあなたに確認することはありません。ただし、ある日いつもよりはるかに多く実行された場合は除きます。",
 "only_reads": "自分のアプリでは読み取るだけです。そこで送信、変更、支払いは一切しません。",
 "left_day": "今日の残り {left}／{most}",
 "left_hour": "直近1時間での残り {left}／{most}",
@@ -361,6 +391,7 @@
 },
 "ka": {
 "asks_none": "ჯერ არაფერი გეკითხებათ.",
+"asks_none_but_ceiling": "ჯერ არაფერი გეკითხებათ, თუ რომელიმე დღეს ის ჩვეულებრივზე ბევრად ხშირად არ გაეშვება.",
 "only_reads": "თავის აპებში მხოლოდ კითხულობს: იქ არაფერს აგზავნის, ცვლის ან იხდის.",
 "left_day": "დღეს დარჩა {left} {most}-დან",
 "left_hour": "დარჩა {left} {most}-დან, ბოლო საათის მიხედვით",
@@ -373,6 +404,7 @@
 },
 "km": {
 "asks_none": "គ្មានអ្វីសួរអ្នកជាមុនទេ។",
+"asks_none_but_ceiling": "គ្មានអ្វីសួរអ្នកជាមុនទេ លុះត្រាតែវាដំណើរការច្រើនដងខ្លាំងក្នុងមួយថ្ងៃ។",
 "only_reads": "នៅក្នុងកម្មវិធីរបស់វា វាគ្រាន់តែអាន៖ មិនផ្ញើ មិនផ្លាស់ប្ដូរ និងមិនបង់អ្វីទាំងអស់នៅទីនោះ។",
 "left_day": "ថ្ងៃនេះនៅសល់ {left} ក្នុងចំណោម {most}",
 "left_hour": "នៅសល់ {left} ក្នុងចំណោម {most} គិតរយៈពេល 1 ម៉ោងចុងក្រោយ",
@@ -385,6 +417,7 @@
 },
 "ko": {
 "asks_none": "먼저 나에게 묻는 일은 없습니다.",
+"asks_none_but_ceiling": "먼저 나에게 묻는 일은 없습니다. 다만 어느 날 평소보다 훨씬 많이 실행되면 예외입니다.",
 "only_reads": "자기 앱에서는 읽기만 합니다. 그곳에서 보내거나 바꾸거나 결제하는 일은 없습니다.",
 "left_day": "오늘 {most} 중 {left} 남음",
 "left_hour": "최근 1시간 기준 {most} 중 {left} 남음",
@@ -397,6 +430,7 @@
 },
 "lo": {
 "asks_none": "ບໍ່ມີຫຍັງຖາມທ່ານກ່ອນ.",
+"asks_none_but_ceiling": "ບໍ່ມີຫຍັງຖາມທ່ານກ່ອນ, ເວັ້ນເສຍແຕ່ມັນເຮັດວຽກຫຼາຍຄັ້ງເກີນໄປໃນມື້ດຽວ.",
 "only_reads": "ໃນແອັບຂອງມັນ ມັນພຽງແຕ່ອ່ານ: ບໍ່ສົ່ງ, ບໍ່ປ່ຽນ ແລະ ບໍ່ຈ່າຍຫຍັງເລີຍຢູ່ບ່ອນນັ້ນ.",
 "left_day": "ມື້ນີ້ເຫຼືອ {left} ຈາກ {most}",
 "left_hour": "ເຫຼືອ {left} ຈາກ {most}, ນັບ 1 ຊົ່ວໂມງຫຼ້າສຸດ",
@@ -409,6 +443,7 @@
 },
 "mk": {
 "asks_none": "Ништо не те прашува прво.",
+"asks_none_but_ceiling": "Ништо не те прашува прво, освен ако некој ден не се изврши многу повеќе од вообичаено.",
 "only_reads": "Во своите апликации само чита: таму ништо не испраќа, не менува и не плаќа.",
 "left_day": "Преостануваат {left} од {most} денес",
 "left_hour": "Преостануваат {left} од {most}, сметано за последниот час",
@@ -421,6 +456,7 @@
 },
 "mn": {
 "asks_none": "Юу ч эхлээд танаас асуухгүй.",
+"asks_none_but_ceiling": "Хэрэв аль нэг өдөр ердийнхөөс хамаагүй олон удаа ажиллахгүй бол юу ч эхлээд танаас асуухгүй.",
 "only_reads": "Өөрийн апп-уудад зөвхөн уншина: тэнд юу ч илгээхгүй, өөрчлөхгүй, төлөхгүй.",
 "left_day": "Өнөөдөр {most}-аас {left} үлдсэн",
 "left_hour": "Сүүлийн 1 цагаар {most}-аас {left} үлдсэн",
@@ -433,6 +469,7 @@
 },
 "ne": {
 "asks_none": "कुनै कुराले पहिले तपाईंलाई सोध्दैन।",
+"asks_none_but_ceiling": "कुनै दिन यो सामान्यभन्दा धेरै पटक नचलेसम्म कुनै कुराले पहिले तपाईंलाई सोध्दैन।",
 "only_reads": "आफ्ना एपहरूमा यसले पढ्छ मात्र: त्यहाँ केही पठाउँदैन, बदल्दैन वा भुक्तानी गर्दैन।",
 "left_day": "आज {most} मध्ये {left} बाँकी",
 "left_hour": "पछिल्लो एक घण्टा गनेर {most} मध्ये {left} बाँकी",
@@ -445,6 +482,7 @@
 },
 "sq": {
 "asks_none": "Asgjë nuk ju pyet më parë.",
+"asks_none_but_ceiling": "Asgjë nuk ju pyet më parë, përveç nëse një ditë ekzekutohet shumë më shpesh se zakonisht.",
 "only_reads": "Në aplikacionet e veta vetëm lexon: atje nuk dërgon, nuk ndryshon dhe nuk paguan asgjë.",
 "left_day": "Kanë mbetur {left} nga {most} sot",
 "left_hour": "Kanë mbetur {left} nga {most}, duke numëruar orën e fundit",
@@ -457,6 +495,7 @@
 },
 "sr": {
 "asks_none": "Ništa vas prvo ne pita.",
+"asks_none_but_ceiling": "Ništa vas prvo ne pita, osim ako se nekog dana ne pokrene mnogo češće nego obično.",
 "only_reads": "U svojim aplikacijama samo čita: tamo ništa ne šalje, ne menja i ne plaća.",
 "left_day": "Preostalo {left} od {most} danas",
 "left_hour": "Preostalo {left} od {most}, računajući poslednji sat",
@@ -469,6 +508,7 @@
 },
 "th": {
 "asks_none": "ไม่มีอะไรถามคุณก่อน",
+"asks_none_but_ceiling": "ไม่มีอะไรถามคุณก่อน เว้นแต่วันใดทำงานบ่อยกว่าปกติมาก",
 "only_reads": "ในแอปของตัวเองจะอ่านอย่างเดียว: ไม่ส่ง ไม่เปลี่ยน และไม่จ่ายอะไรในนั้นเลย",
 "left_day": "วันนี้เหลือ {left} จาก {most}",
 "left_hour": "เหลือ {left} จาก {most} นับ 1 ชั่วโมงล่าสุด",
@@ -481,6 +521,7 @@
 },
 "tk": {
 "asks_none": "Hiç zat ilki sizden soramaýar.",
+"asks_none_but_ceiling": "Bir gün adatdakysyndan has köp işlemese, hiç zat ilki sizden soramaýar.",
 "only_reads": "Öz programmalarynda diňe okaýar: ol ýerde hiç zat ibermeýär, üýtgetmeýär we tölemeýär.",
 "left_day": "Şu gün {most}-dan {left} galdy",
 "left_hour": "Soňky sagat boýunça {most}-dan {left} galdy",
@@ -493,6 +534,7 @@
 },
 "tr": {
 "asks_none": "Hiçbir şey önce size sormaz.",
+"asks_none_but_ceiling": "Bir gün normalden çok daha sık çalışmadıkça hiçbir şey önce size sormaz.",
 "only_reads": "Uygulamalarında yalnızca okur: orada hiçbir şey göndermez, değiştirmez ve ödemez.",
 "left_day": "Bugün {most} içinden {left} kaldı",
 "left_hour": "Son bir saat sayılarak {most} içinden {left} kaldı",
@@ -505,6 +547,7 @@
 },
 "vi": {
 "asks_none": "Không có gì hỏi bạn trước.",
+"asks_none_but_ceiling": "Không có gì hỏi bạn trước, trừ khi có ngày nó chạy nhiều hơn bình thường rất nhiều.",
 "only_reads": "Trong các ứng dụng của nó, nó chỉ đọc: không gửi, không thay đổi và không trả tiền gì ở đó.",
 "left_day": "Còn {left} trên {most} hôm nay",
 "left_hour": "Còn {left} trên {most}, tính trong 1 giờ gần nhất",
@@ -517,6 +560,7 @@
 },
 "zh": {
 "asks_none": "沒有任何事項會先詢問您。",
+"asks_none_but_ceiling": "沒有任何事項會先詢問您，除非某天執行次數遠超平常。",
 "only_reads": "在它的應用程式中只會讀取：不會在其中傳送、變更或付款。",
 "left_day": "今天剩餘 {left}／{most}",
 "left_hour": "以最近 1 小時計，剩餘 {left}／{most}",
@@ -529,6 +573,7 @@
 },
 "dv": {
 "asks_none": "ފުރަތަމަ ތިޔަބައިމީހާގެ ހުއްދަ ނުހޯދޭ.",
+"asks_none_but_ceiling": "އެއް ދުވަހު މިއީ ވަރަށް ގިނަ ފަހަރު ހިނގައިފިނަމަ މެނުވީ، ފުރަތަމަ ތިޔަބައިމީހާގެ ހުއްދަ ނުހޯދޭ.",
 "only_reads": "އޭގެ އެޕްތަކުގައި މިއީ ހަމައެކަނި ކިޔާ އެއްޗެކެވެ: އެތަނުގައި އެއްވެސް އެއްޗެއް ނުފޮނުވޭ، ނުބަދަލުކުރޭ، ފައިސާއެއް ނުދައްކާ.",
 "left_day": "މިއަދު {most} އިން {left} ބާކީ",
 "left_hour": "ފަހު 1 ގަޑިއިރު ގުނާއިރު {most} އިން {left} ބާކީ",
@@ -541,6 +586,7 @@
 },
 "si": {
 "asks_none": "කිසිවක් මුලින්ම ඔබෙන් නොඅසයි.",
+"asks_none_but_ceiling": "එක් දිනක ඉතා විශාල වාර ගණනක් ක්‍රියා නොකළහොත්, කිසිවක් මුලින්ම ඔබෙන් නොඅසයි.",
 "only_reads": "එහි යෙදුම්වල එය කියවයි පමණි: එහි කිසිවක් නොයවයි, වෙනස් නොකරයි, නොගෙවයි.",
 "left_day": "අද {most} න් {left} ඉතිරියි",
 "left_hour": "පසුගිය පැය 1 ගණන් කර {most} න් {left} ඉතිරියි",
@@ -553,6 +599,7 @@
 },
 "dz": {
 "asks_none": "ཧེ་མ་ ཁྱེད་ལུ་ ག་ནི་ཡང་ མི་དྲི།",
+"asks_none_but_ceiling": "ཉིན་གཅིག་ནང་ ཚར་གྲངས་ ལེ་ཤ་ཅིག་ མ་འགྱོ་བ་ཅིན་ ཧེ་མ་ ཁྱེད་ལུ་ ག་ནི་ཡང་ མི་དྲི།",
 "only_reads": "ཁོ་རའི་ཨེབ་ཚུ་ནང་ ལྷག་ནི་རྐྱངམ་ཅིག་ཨིན། དེ་ནང་ ག་ནི་ཡང་ མི་གཏང་། མི་བསྒྱུར། དངུལ་ཡང་ མི་སྤྲོད།",
 "left_day": "ད་རིས་ {most} ལས་ {left} ལྷག་ཡོད།",
 "left_hour": "ཆུ་ཚོད་ ༡ མཇུག་མ་ བརྩིས་ཏེ་ {most} ལས་ {left} ལྷག་ཡོད།",
@@ -565,6 +612,7 @@
 },
 "ta": {
 "asks_none": "எதுவும் முதலில் உங்களிடம் கேட்காது.",
+"asks_none_but_ceiling": "ஒரே நாளில் இது மிக அதிக முறை இயங்கினால் தவிர, எதுவும் முதலில் உங்களிடம் கேட்காது.",
 "only_reads": "தன் ஆப்களில் இது படிக்க மட்டுமே செய்யும்: அங்கே எதையும் அனுப்பாது, மாற்றாது, செலுத்தாது.",
 "left_day": "இன்று {most}-இல் {left} மீதம்",
 "left_hour": "கடைசி 1 மணிநேரத்தைக் கணக்கிட்டு {most}-இல் {left} மீதம்",
@@ -577,6 +625,7 @@
 },
 "tg": {
 "asks_none": "Ҳеҷ чиз аввал аз шумо намепурсад.",
+"asks_none_but_ceiling": "Ҳеҷ чиз аввал аз шумо намепурсад, магар он ки дар як рӯз шумораи хеле зиёд иҷро шавад.",
 "only_reads": "Дар барномаҳои худ танҳо мехонад: дар он ҷо ҳеҷ чизро намефиристад, тағйир намедиҳад ва пардохт намекунад.",
 "left_day": "Имрӯз аз {most} {left} мондааст",
 "left_hour": "Бо ҳисоби 1 соати охир аз {most} {left} мондааст",

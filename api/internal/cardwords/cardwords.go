@@ -379,6 +379,9 @@ type Said struct {
 	Figure, Money bool
 	// Folded is whether it may stand under Details before a yes: KIFF's own stop, where a limit of its owner's stands beside it.
 	Folded bool
+	// Ceiling is whether it's there for KIFF's own stop alone: the stop, and how long a question waits. Neither says by itself that a
+	// rule of the person's asks.
+	Ceiling bool
 	// Terms are the line's own, where it says several (PurchaseTerms): Words is exactly their join.
 	Terms []Term
 }
@@ -591,13 +594,13 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 		if asks {
 			stop = w.KiffStopAsks
 		}
-		out = append(out, Said{Words: stop, Folded: slices.ContainsFunc(c.Aggregates, func(a Aggregate) bool { return a.Origin != string(mandate.OriginGuard) })})
+		out = append(out, Said{Words: stop, Ceiling: true, Folded: slices.ContainsFunc(c.Aggregates, func(a Aggregate) bool { return a.Origin != string(mandate.OriginGuard) })})
 	}
 	// A wait the Card names is said as before; KIFF's default only where a
 	// call can ask (mayAsk), so a Card with nothing to pass says no wait.
 	if asks && (c.HoldFor > 0 || mayAsk(c)) {
 		if line := noAnswer(c.HoldFor, w); line != "" {
-			term(line, "")
+			out = append(out, Said{Words: line, Ceiling: true})
 		}
 	}
 	return out, nil

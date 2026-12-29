@@ -20,8 +20,9 @@ by all its Cards in force: `category_lines`, each with its `group`,
 `group_words` and `words`, and those Cards' `limits`. In the reader's
 language, and only where they're so:
 
-- `asks_none`: nothing it does asks its person first;
-- `only_reads`, beside it: in its apps it only reads;
+- `asks_none`: nothing it does asks its person first. Where KIFF's own stop
+  for an agent that loops would ask, the sentence says so;
+- `only_reads`: in its apps it only reads, whatever asks;
 - `left_words` on a limit: "14 of 20 left today". A limit with none has no one
   rest to show: one for each item, one that couldn't be read, or KIFF's own.
 - `of_words` on a limit: of what it is, the Card's own line for it as it

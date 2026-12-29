@@ -18,8 +18,8 @@ func TestTheBandIsWholeInEachLanguage(t *testing.T) {
 			t.Errorf("%s has %d lines of %d", lang, len(lines), len(band[EN]))
 		}
 		w := Of(lang)
-		if w.AsksNone() == "" || w.OnlyReads() == "" || w.AsksNone() == w.OnlyReads() {
-			t.Errorf("%s: %q, %q", lang, w.AsksNone(), w.OnlyReads())
+		if none, but, reads := w.AsksNone(false), w.AsksNone(true), w.OnlyReads(); none == "" || but == "" || reads == "" || none == but || none == reads || but == reads {
+			t.Errorf("%s: %q, %q, %q", lang, none, but, reads)
 		}
 		seen := map[string]string{}
 		for window := range leftOver {
@@ -33,7 +33,7 @@ func TestTheBandIsWholeInEachLanguage(t *testing.T) {
 	for lang := range band {
 		w, seen := Of(lang), map[string]bool{}
 		for _, why := range []string{"not_read", "not_worded", "not_gateway"} {
-			if said := w.BandUnread(why); said == "" || seen[said] || said == w.AsksNone() {
+			if said := w.BandUnread(why); said == "" || seen[said] || said == w.AsksNone(false) {
 				t.Errorf("%s, %s: %q", lang, why, said)
 			}
 			seen[w.BandUnread(why)] = true

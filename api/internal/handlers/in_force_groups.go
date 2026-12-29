@@ -45,7 +45,7 @@ func (h *MandatesHandler) cardLines(w http.ResponseWriter, r *http.Request) {
 	if len(cards) > 0 {
 		r = h.inAgentsLanguage(r, tenantID, agent)
 		use := r.URL.Query().Get("include") == "use"
-		lines, limits, looks, why := h.inForceGroups(r, tenantID, cards, ms, use)
+		lines, limits, says, why := h.inForceGroups(r, tenantID, cards, ms, use)
 		if why != "" {
 			out["unread"] = why
 			if said := wordsIn(replyLanguage(r)).BandUnread(why); said != "" {
@@ -53,13 +53,7 @@ func (h *MandatesHandler) cardLines(w http.ResponseWriter, r *http.Request) {
 			}
 		} else {
 			out["category_lines"] = lines
-			ws := wordsIn(replyLanguage(r))
-			if asksNothing(lines, cards) {
-				out[asksNoneKey] = ws.AsksNone()
-				if looks {
-					out[onlyReadsKey] = ws.OnlyReads()
-				}
-			}
+			says.into(out, wordsIn(replyLanguage(r)))
 		}
 		if why == "" && use && limits != nil {
 			out["limits"] = limits
@@ -74,31 +68,31 @@ func (h *MandatesHandler) cardLines(w http.ResponseWriter, r *http.Request) {
 // inForceGroups are the lines by category of cards, one agent's Cards in force, read beside all the account's; or why there are none.
 // With use, limits are those Cards' limits too, each with what's used and left of it now and the Card it's on, as GET
 // /v1/me/mandates?include=use has them, and with its rest in words: an app that shows both asks once, and shows no limit of a Card it
-// has no line of. looks is whether all their tools only look (inAppsOnlyLooks).
-func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards, all []mandate.Mandate, use bool) (lines, limits []map[string]any, looks bool, why string) {
+// has no line of. says is what they come to as a whole.
+func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards, all []mandate.Mandate, use bool) (lines, limits []map[string]any, says inForceSays, why string) {
 	drawn, err := h.drawLines(r, tenantID, cards)
 	switch {
 	case errors.Is(err, cardlines.ErrUnclearUnheld):
-		return nil, nil, false, groupsNotWorded
+		return nil, nil, says, groupsNotWorded
 	case err != nil:
-		return nil, nil, false, groupsNotRead
+		return nil, nil, says, groupsNotRead
 	case len(drawn) == 0:
-		return nil, nil, false, groupsNotGateway
+		return nil, nil, says, groupsNotGateway
 	}
 	classes, read := h.toolClassesRead(r, tenantID)
 	if !read {
-		return nil, nil, false, groupsNotRead
+		return nil, nil, says, groupsNotRead
 	}
 	stored, err := json.Marshal(drawn)
 	if err != nil {
-		return nil, nil, false, groupsNotWorded
+		return nil, nil, says, groupsNotWorded
 	}
 	ws := wordsIn(replyLanguage(r))
 	titles := h.toolTitles(r, tenantID)
 	v := map[string]any{}
 	lines = categoryLinesView(agentdrafts.D{Lines: stored}, titles, classes, ws)
 	if lines == nil {
-		return nil, nil, false, groupsNotWorded
+		return nil, nil, says, groupsNotWorded
 	}
 	v["category_lines"] = lines
 	// Each Card's own terms, worded as a draft's are, stand in the group of the calls they bound.
@@ -113,7 +107,7 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 		b, err := json.Marshal(mandateView(withCurrentDomainName(cards[i], names), now))
 		var c map[string]any
 		if err != nil || json.Unmarshal(b, &c) != nil {
-			return nil, nil, false, groupsNotWorded
+			return nil, nil, says, groupsNotWorded
 		}
 		// Each amount in its currency, by the Card's own domain, as an approval has it.
 		sel := cardDomain(cards[i])
@@ -151,19 +145,20 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 	terms := withLines(shown, unproved, false, ws)
 	for _, c := range shown {
 		if _, ok := c["lines"]; !ok { // a term with no words is never left out in silence
-			return nil, nil, false, groupsNotWorded
+			return nil, nil, says, groupsNotWorded
 		}
 	}
 	withOfWords(totals, terms)
+	says = inForceSays{looks: inAppsOnlyLooks(drawn, cards, classes), none: asksNothing(lines, drawn, terms, cards), ceiling: ceilingAsks(cards)}
 	withTerms(v, stored, terms)
 	withDoes(shown, drawn)
 	asLooks(shown)
 	if !withTools(v, drawn, grantedOf(shown, nil), titles, classes, ws) {
-		return nil, nil, false, groupsNotWorded
+		return nil, nil, says, groupsNotWorded
 	}
 	withHeadings(v, ws)
 	lines, _ = v["category_lines"].([]map[string]any)
-	return lines, limits, inAppsOnlyLooks(drawn, cards, classes), ""
+	return lines, limits, says, ""
 }
 
 // doesKey is, on a grant as shown, what its tool does on that Card: the category of KIFF's own line about it. It's beside

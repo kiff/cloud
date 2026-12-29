@@ -20,30 +20,56 @@ const (
 	unreadWordsKey = "unread_words"
 )
 
-// asksNothing is whether no call under cards asks its person first or is handed to them: no line does, and no figure or named thing
-// of theirs asks past itself. KIFF's own ceiling for an agent that loops isn't one of theirs.
-func asksNothing(lines []map[string]any, cards []mandate.Mandate) bool {
-	for _, l := range lines {
-		if g := jsonStr(l["group"]); g != cardlines.GoesAhead && g != cardlines.Cant {
+// inForceSays is what an agent's Cards in force say as a whole.
+type inForceSays struct {
+	looks   bool // in its apps it only looks (inAppsOnlyLooks)
+	none    bool // nothing under them asks its person first, by any rule of theirs (asksNothing)
+	ceiling bool // KIFF's own stop asks, on one of them: a sentence that nothing asks says so in the same breath
+}
+
+// into puts the sentences on out, each only where it's so. That it only reads stands by itself: it's as true of one that asks.
+func (s inForceSays) into(out map[string]any, w *words.Words) {
+	if s.looks {
+		out[onlyReadsKey] = w.OnlyReads()
+	}
+	if s.none {
+		out[asksNoneKey] = w.AsksNone(s.ceiling)
+	}
+}
+
+// asksNothing is whether no call under cards asks its person first or is handed to them: no line of kinds does, no term of theirs
+// stands there (drawn, the lines as KIFF stores them), and no figure or named thing of theirs asks past itself. A purchase always
+// may. KIFF's own stop for an agent that loops, and the wait that comes with it, are no rule of theirs (Said.Ceiling).
+func asksNothing(kinds []map[string]any, drawn []cardlines.Line, terms []cardTerm, cards []mandate.Mandate) bool {
+	asks := func(group string) bool { return group != cardlines.GoesAhead && group != cardlines.Cant }
+	for _, l := range kinds {
+		if asks(jsonStr(l["group"])) {
+			return false
+		}
+	}
+	for _, t := range terms {
+		if !t.Ceiling && asks(t.group(drawn)) {
 			return false
 		}
 	}
 	for _, c := range cards {
-		if !c.ComesHome() {
-			continue
-		}
-		for _, a := range c.Aggregates {
-			if !a.Guard() {
-				return false
-			}
-		}
 		for _, g := range c.Grants {
-			if len(g.PerAction) > 0 || g.Resources != nil {
+			if g.Purchase != nil || c.ComesHome() && (len(g.PerAction) > 0 || g.Resources != nil) {
 				return false
 			}
+		}
+		if c.ComesHome() && slices.ContainsFunc(c.Aggregates, func(a mandate.Aggregate) bool { return !a.Guard() }) {
+			return false
 		}
 	}
-	return len(lines) > 0
+	return len(kinds) > 0
+}
+
+// ceilingAsks is whether KIFF's own stop asks, on one of cards.
+func ceilingAsks(cards []mandate.Mandate) bool {
+	return slices.ContainsFunc(cards, func(c mandate.Mandate) bool {
+		return c.ComesHome() && slices.ContainsFunc(c.Aggregates, mandate.Aggregate.Guard)
+	})
 }
 
 // inAppsOnlyLooks is whether every tool on cards is one that KIFF holds as a read (onlyLooks), by what's known of it and never by its

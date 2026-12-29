@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"encoding/json"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -22,23 +24,29 @@ func TestNothingAsksIsSaidOnlyWhereNothingDoes(t *testing.T) {
 		return []mandate.Mandate{{OnExceed: exceed, Grants: []mandate.Grant{grant}, Aggregates: totals}}
 	}
 	each := mandate.Grant{PerAction: []mandate.PerActionLimit{{}}}
+	whole := func(ceiling bool) []cardTerm {
+		return []cardTerm{{Said: cardwords.Said{Words: "…", Ceiling: ceiling}, asks: true}}
+	}
 	for name, c := range map[string]struct {
 		lines []map[string]any
+		terms []cardTerm
 		cards []mandate.Mandate
 		want  bool
 	}{
-		"all of it goes ahead":              {runs, card(mandate.OnExceedOwner, mandate.Grant{}), true},
-		"a line asks":                       {append(runs[:2:2], line(cardlines.AsksFirst)), card(mandate.OnExceedOwner, mandate.Grant{}), false},
-		"a line hands over":                 {append(runs[:2:2], line(cardlines.HandsToYou)), card(mandate.OnExceedOwner, mandate.Grant{}), false},
-		"a figure asks past itself":         {runs, card(mandate.OnExceedOwner, each), false},
-		"a figure refuses past itself":      {runs, card(mandate.OnExceedRefuse, each), true},
-		"a total asks past itself":          {runs, card(mandate.OnExceedOwner, mandate.Grant{}, mandate.Aggregate{Limit: 20}), false},
-		"a total refuses past itself":       {runs, card(mandate.OnExceedRefuse, mandate.Grant{}, mandate.Aggregate{Limit: 20}), true},
-		"only KIFF's own ceiling asks":      {runs, card(mandate.OnExceedOwner, mandate.Grant{}, mandate.Aggregate{Limit: 10000, Origin: mandate.OriginGuard}), true},
-		"anything but the named thing asks": {runs, card(mandate.OnExceedOwner, mandate.Grant{Resources: &mandate.ResourceScope{}}), false},
-		"no line at all":                    {nil, nil, false},
+		"all of it goes ahead":              {runs, nil, card(mandate.OnExceedOwner, mandate.Grant{}), true},
+		"a line asks":                       {append(runs[:2:2], line(cardlines.AsksFirst)), nil, card(mandate.OnExceedOwner, mandate.Grant{}), false},
+		"a line hands over":                 {append(runs[:2:2], line(cardlines.HandsToYou)), nil, card(mandate.OnExceedOwner, mandate.Grant{}), false},
+		"a figure asks past itself":         {runs, nil, card(mandate.OnExceedOwner, each), false},
+		"a figure refuses past itself":      {runs, nil, card(mandate.OnExceedRefuse, each), true},
+		"a total asks past itself":          {runs, nil, card(mandate.OnExceedOwner, mandate.Grant{}, mandate.Aggregate{Limit: 20}), false},
+		"a total refuses past itself":       {runs, nil, card(mandate.OnExceedRefuse, mandate.Grant{}, mandate.Aggregate{Limit: 20}), true},
+		"only KIFF's own ceiling asks":      {runs, whole(true), card(mandate.OnExceedOwner, mandate.Grant{}, mandate.Aggregate{Limit: 10000, Origin: mandate.OriginGuard}), true},
+		"anything but the named thing asks": {runs, nil, card(mandate.OnExceedOwner, mandate.Grant{Resources: &mandate.ResourceScope{}}), false},
+		"no line at all":                    {nil, nil, nil, false},
+		"a term of the whole Card asks":     {runs, whole(false), card(mandate.OnExceedOwner, mandate.Grant{}), false},
+		"it buys":                           {runs, nil, card(mandate.OnExceedRefuse, mandate.Grant{Purchase: &mandate.PurchaseRule{}}), false},
 	} {
-		if got := asksNothing(c.lines, c.cards); got != c.want {
+		if got := asksNothing(c.lines, nil, c.terms, c.cards); got != c.want {
 			t.Errorf("%s: %v, want %v", name, got, c.want)
 		}
 	}
@@ -151,4 +159,44 @@ func TestEachLimitSaysOfWhatItIs(t *testing.T) {
 		}
 	}
 	withOfWords(map[string][]map[string]any{"c1": mine[:1]}, terms) // fewer limits than totals: none past the end
+}
+
+// Invariant: the two sentences are said of a Card as it's issued, with what KIFF adds to it
+// Category: truth
+// Attack: KIFF's own stop puts "KIFF asks you first" on an ordinary Card: the page of a taf that only reads says nothing at all, or
+// says "Nothing asks you first." over that very line
+// Refused: that it only reads is said whatever asks; that nothing asks says the stop's exception with it, and isn't said where a rule of theirs asks
+func TestACardAsItsIssuedSaysWhatAsks(t *testing.T) {
+	looks := []map[string]any{{"action": "read_charge"}}
+	total := []map[string]any{{"quantity": "count", "limit": 20, "window": "calendar_day"}}
+	for name, c := range map[string]struct {
+		card        map[string]any
+		none, reads any
+	}{
+		"it reads, with no figure":       {map[string]any{"grants": looks, "on_exceed": "owner", "aggregates": []map[string]any{}}, "Nothing asks you first, unless it runs far more than usual in a day.", true},
+		"it reads, up to 20 and no more": {map[string]any{"grants": looks, "on_exceed": "refuse", "aggregates": total}, "Nothing asks you first.", true},
+		"it reads, and past 20 it asks":  {map[string]any{"grants": looks, "on_exceed": "owner", "aggregates": total}, nil, true},
+		"it posts as well":               {map[string]any{"grants": append(looks[:1:1], map[string]any{"action": "post_message"}), "on_exceed": "owner", "aggregates": []map[string]any{}}, "Nothing asks you first, unless it runs far more than usual in a day.", nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{
+				"read_charge":  tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true},
+				"post_message": tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true},
+			}))
+			c.card["id"], c.card["subject"], c.card["domain"] = "rae-card", "rae", "gateway"
+			// As Coach sends it, with no yes on it: what KIFF adds comes with the draft, and its person reads it there.
+			var d map[string]any
+			if rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c.card}}); rr.Code != http.StatusCreated || json.Unmarshal(rr.Body.Bytes(), &d) != nil {
+				t.Fatalf("submit: %d %s", rr.Code, rr.Body.String())
+			}
+			if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]any{"version": d["version"]}); rr.Code != http.StatusOK {
+				t.Fatalf("the yes: %d %s", rr.Code, rr.Body.String())
+			}
+			var tab map[string]any
+			_ = json.Unmarshal(do(t, r.mux, admin(), http.MethodGet, "/v1/me/agents/rae/card-lines", nil).Body.Bytes(), &tab)
+			if tab[asksNoneKey] != c.none || (tab[onlyReadsKey] != nil) != (c.reads != nil) {
+				t.Errorf("%v and %v, want %v and %v, over %v", tab[asksNoneKey], tab[onlyReadsKey], c.none, c.reads, tab["category_lines"])
+			}
+		})
+	}
 }

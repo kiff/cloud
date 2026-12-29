@@ -27,8 +27,13 @@ func (w *Words) bandLine(key string) string {
 	return band[EN][key]
 }
 
-// AsksNone is that nothing the agent does asks its person first.
-func (w *Words) AsksNone() string { return w.bandLine("asks_none") }
+// AsksNone is that nothing the agent does asks its person first; with ceiling, but for KIFF's own stop, said as its line says it.
+func (w *Words) AsksNone(ceiling bool) string {
+	if ceiling {
+		return w.bandLine("asks_none_but_ceiling")
+	}
+	return w.bandLine("asks_none")
+}
 
 // OnlyReads is that the agent reads in its apps and does nothing else there.
 func (w *Words) OnlyReads() string { return w.bandLine("only_reads") }
