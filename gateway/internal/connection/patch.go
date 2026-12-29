@@ -53,6 +53,9 @@ var (
 	errMovedWhile   = errors.New("connection: the tool changed while KIFF checked its fixed arguments")
 	errProbeFailed  = errors.New("connection: KIFF couldn't list the relay's tools")
 	errNotListed    = errors.New("connection: the relay doesn't list the tool")
+	// errSame: the relay said what KIFF holds of the tool already. Nothing is written, the account's contract and its permit
+	// targets included, so a relay that says all of its tools again holds up nobody.
+	errSame = errors.New("connection: the relay's fields are what KIFF holds")
 )
 
 // patchRelay brings a relay's tool up to what the relay registers today
@@ -166,7 +169,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 				return errLowers
 			}
 			if old.App == next.App && old.AppName == next.AppName && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && old.VendorArgs == next.VendorArgs && !fixedChanged {
-				return nil
+				return errSame
 			}
 			after := conn
 			after.App, after.AppName, after.DestructiveHint, after.VendorPins, after.VendorArgs = next.App, next.AppName, next.DestructiveHint, next.VendorPins, next.VendorArgs
@@ -180,6 +183,9 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 		}, h.applier(r.Context(), c))
 	}
 	switch {
+	case errors.Is(err, errSame):
+		w.WriteHeader(http.StatusNoContent)
+		return
 	case errors.Is(err, ErrNotFound):
 		writeErr(w, http.StatusNotFound, "no tool named "+name+" is connected")
 		return

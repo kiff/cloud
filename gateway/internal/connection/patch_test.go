@@ -102,10 +102,24 @@ func TestARelayPatchesItsOwnToolWithoutLoweringItsClass(t *testing.T) {
 	if status, body := patch("connector-a", "invoice", map[string]any{"app": "qonto", "destructive_hint": false, "vendor_pins": []any{}}); status != http.StatusConflict {
 		t.Fatalf("clear the hint: %d %s", status, body)
 	}
-	// The same state again changes nothing and records nothing.
+	// The same state again changes nothing, records nothing, and writes neither the contract nor the permit targets again: with the
+	// API away it's answered all the same, where a change isn't.
+	r.api.mu.Lock()
+	wrote := len(r.api.writeBefore)
+	r.api.fail = true
+	r.api.mu.Unlock()
 	if status, body := patch("connector-a", "invoice", map[string]any{"app": "qonto", "destructive_hint": true, "vendor_pins": []any{}}); status != http.StatusNoContent {
 		t.Fatalf("unchanged: %d %s", status, body)
 	}
+	if status, body := patch("connector-a", "invoice", map[string]any{"app": "qonto", "destructive_hint": true, "vendor_pins": pins}); status == http.StatusNoContent {
+		t.Fatalf("a change that the contract didn't take: %d %s", status, body)
+	}
+	r.api.mu.Lock()
+	r.api.fail = false
+	if again := r.api.writeBefore[wrote:]; len(again) != 1 {
+		t.Fatalf("written for one change and one that says the same: %v", again)
+	}
+	r.api.mu.Unlock()
 	var n int
 	var first string
 	if err := r.store.Pool.QueryRow(ctx, `SELECT count(*) FROM gateway.tool_patches WHERE tenant_id = 'tenant-a' AND name = 'invoice'`).Scan(&n); err != nil || n != 2 {

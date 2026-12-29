@@ -110,8 +110,15 @@ func TestAYesToAToolKnownBetterSinceIsForOneCall(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cards, _, _, why := mandate.Allow(ms, e, false, r.clock); why == "" {
-		t.Errorf("allowed from now on: %+v", cards)
+	// Nor where the call came as one that a count may answer, on a class that one answers, over a figure of the Card's: raised, the
+	// figure would let it go, and the Card doesn't open what it is.
+	over := e
+	over.Request.Class, over.Request.OwnerAskUnlessCounted = mandate.ClassMoney, true
+	over.Breaches = append([]mandate.Breach{{MandateID: "card-a", Outcome: mandate.OutcomePerActionExceeded, Quantity: amountQ, Limit: 50000, Draw: 60000}}, e.Breaches...)
+	for name, h := range map[string]mandate.Exception{"as it's held": e, "over a figure, with a count that may answer": over} {
+		if cards, _, _, why := mandate.Allow(ms, h, false, r.clock); why == "" {
+			t.Errorf("%s: allowed from now on: %+v", name, cards)
+		}
 	}
 	if _, err := r.store.ApproveOnce(context.Background(), tenantID, first.ExceptionID, "owner@x", r.clock); err != nil {
 		t.Fatal(err)

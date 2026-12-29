@@ -68,7 +68,8 @@ func readsAsItIs(value string) bool {
 
 // stepParts are the parts that each kind of step on a page may have, by the part that names it, and what of it is a value that goes
 // to the site: "" for a step that types and picks nothing. A kind that isn't here, such as a box that's ticked or a saved value, or
-// a part that isn't, may send what no sentence of ours names.
+// a part that isn't, may send what no sentence of ours names. "keys" says whether the value beside it is typed one key at a time, and
+// "key" is one of the four that may be pressed: neither is text that somebody wrote.
 var stepParts = map[string]struct {
 	sends string
 	with  []string
