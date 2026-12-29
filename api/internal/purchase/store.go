@@ -128,6 +128,8 @@ type Limits struct {
 	// one its owner is asked; without it, past one a purchase is refused.
 	AloneUpTo  int64    `json:"alone_up_to,omitempty"`
 	Categories []string `json:"categories,omitempty"`
+	// Shops are the shops the rule names: a purchase at any other asks. None names no shop.
+	Shops []string
 	Location   string   `json:"location,omitempty"`
 	// Before are the Cards that ended before this one and bought as it does (mandate.BoughtBefore): what they bought counts here too.
 	Before []string `json:"before,omitempty"`
@@ -343,6 +345,9 @@ func (s *Store) withinLimits(ctx context.Context, tx Querier, c Case, l Limits, 
 	// card; the amounts and counts are checked either way.
 	if len(l.Categories) > 0 && c.Merchant.Category != "" && !oneOf(c.Merchant.Category, l.Categories) {
 		return fmt.Errorf("%w: a category the Card doesn't open", ErrOutsideLimits)
+	}
+	if err := atAShopOf(c, l); err != nil {
+		return err
 	}
 	if err := s.boughtInThisRun(ctx, tx, c, now); err != nil {
 		return err
