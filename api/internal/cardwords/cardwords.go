@@ -1037,7 +1037,6 @@ const (
 	TermAsks     = "asks"      // what asks first
 	TermRefused  = "refused"   // what's refused
 	TermShops    = "shops"     // the kinds of shop
-	TermBuysAt   = "buys_at"   // the shops it names
 	TermDelivers = "delivers"  // where it's delivered
 	TermOrderFor = "order_for" // whom the order and the invoice name
 )
@@ -1158,6 +1157,9 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 		say(TermAsks, w.PurchaseNewShop)
 		say(TermAsks, w.PurchaseOwnStop)
 	}
+	if at := w.BuysOnlyAt(p.Shops); at != "" { // at any other it's their yes, on every Card that names some
+		say(TermAsks, at)
+	}
 	if p.PriceUpTo > 0 {
 		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, w.ListSep, "a price rule's reason")
 		if err != nil {
@@ -1171,9 +1173,6 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 	}
 	if shops != "" {
 		say(TermShops, shops)
-	}
-	if at := w.BuysOnlyAt(p.Shops); at != "" {
-		say(TermBuysAt, at)
 	}
 	if p.DeliverTo != "" {
 		say(TermDelivers, w.DeliversOnlyTo(p.DeliverTo))
