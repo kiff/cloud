@@ -49,8 +49,14 @@ func TestARowAddedIsntADeleteWhereNothingIsOverwritten(t *testing.T) {
 		"narrowed, and a formula goes through": {add(func(t *Tool) {
 			t.InputSchema, t.FixedArgs = json.RawMessage(narrowed), json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"USER_ENTERED"}`)
 		}), ClassDelete},
-		"something else is fixed beside them": {add(func(t *Tool) {
-			t.InputSchema, t.FixedArgs = json.RawMessage(narrowed), json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"RAW","range":"A1"}`)
+		"one sheet is fixed beside them": {add(func(t *Tool) {
+			t.InputSchema, t.FixedArgs = json.RawMessage(narrowed), json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"RAW","spreadsheetId":"s1"}`)
+		}), ClassWrite},
+		"one sheet is fixed, and nothing said of the row's": {add(func(t *Tool) {
+			t.InputSchema, t.FixedArgs = json.RawMessage(narrowed), json.RawMessage(`{"spreadsheetId":"s1"}`)
+		}), ClassDelete},
+		"one of them is fixed twice, by another spelling": {add(func(t *Tool) {
+			t.InputSchema, t.FixedArgs = json.RawMessage(narrowed), json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"RAW","insert_data_option":"OVERWRITE"}`)
 		}), ClassDelete},
 		"what's said to be fixed isn't its text": {add(func(t *Tool) {
 			t.InputSchema, t.FixedArgs = json.RawMessage(narrowed), json.RawMessage(`{"insertDataOption":["INSERT_ROWS"],"valueInputOption":"RAW"}`)
