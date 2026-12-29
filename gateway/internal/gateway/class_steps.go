@@ -319,10 +319,13 @@ func markFields(v any) bool {
 // search only where this call sends them by GET and sends nothing by POST: left in a field, the next call could send them as a
 // message, so they're told like any other text. Paying, placing an order
 // and typing into a password, card or code field are refused at the page whatever a Card says.
-func stepsToBuy(steps any, marks map[string]string) (typed []string, ok bool) {
+//
+// theirs says that one of them sends a form that holds the person's name or address and nothing else of theirs, to the site the page
+// is on: that goes only where the Card names the shop.
+func stepsToBuy(steps any, marks map[string]string, site string) (typed []string, theirs, ok bool) {
 	list, _ := steps.([]any)
 	if len(list) == 0 {
-		return nil, false
+		return nil, false, false
 	}
 	searched := lastSearch(list)
 	for i, raw := range list {
@@ -337,35 +340,52 @@ func stepsToBuy(steps any, marks map[string]string) (typed []string, ok bool) {
 		kinds := 0
 		for k := range st {
 			if !stepKeys[k] {
-				return nil, false
+				return nil, false, false
 			}
 			if slices.Contains(stepKinds, k) {
 				kinds++
 			}
 		}
 		if kinds != 1 || st["sealed"] != nil || st["saved"] != nil || st["keys"] != nil {
-			return nil, false
+			return nil, false, false
 		}
 		switch {
 		case st["fill"] != nil:
 			ref, _ := st["fill"].(string)
 			value, isText := st["value"].(string)
 			if _, says := st["submits"].(bool); ref == "" || !isText || !says || st["form"] != nil {
-				return nil, false
+				return nil, false, false
 			}
 			if st["submits"] == false && quantity(value) {
 				continue
 			}
 			typed = append(typed, value)
 		case st["click"] != nil:
-			if ref, _ := st["click"].(string); ref == "" || st["submits"] != true || !sendsNothingWritten(st["form"]) {
-				return nil, false
+			own := holdsNameAndAddress(st["form"], site)
+			if ref, _ := st["click"].(string); ref == "" || st["submits"] != true || !own && !sendsNothingWritten(st["form"]) {
+				return nil, false, false
 			}
+			theirs = theirs || own
 		default:
-			return nil, false
+			return nil, false, false
 		}
 	}
-	return typed, true
+	return typed, theirs, true
+}
+
+// formHolds is the key of a form's mark that says which kinds of a person's details the form has a field for, beside its host: the
+// browser reads them from the page's structure, and says "other" of any field it can't place.
+const formHolds = "holds"
+
+// holdsNameAndAddress says whether v is a page's mark of a form that goes to site, the page's own, letter for letter, and holds
+// nothing of a person's but their name and address.
+func holdsNameAndAddress(v any, site string) bool {
+	m, _ := v.(map[string]any)
+	holds, _ := m[formHolds].([]any)
+	if len(m) != 2 || site == "" || m[formHost] != "https://"+site || len(holds) == 0 {
+		return false
+	}
+	return !slices.ContainsFunc(holds, func(kind any) bool { return kind != "name" && kind != "address" })
 }
 
 // quantity says whether v is how many of a thing: a whole number of at most three digits.
@@ -426,21 +446,30 @@ const (
 // it is. And its connection has its yes: with no approved profile in force the person hasn't signed where it goes, so the call
 // asks here, whatever planque would do with it. A mark of the person's records that's on none of the fields filled in here is about something KIFF can't place, so
 // the call isn't one a purchase needs.
-func (t Tool) toBuy(args map[string]any) (typed []string, byWords, ok bool) {
+//
+// at is the site it all happens on, where the call types something only the Card can say is the person's own, or sends a form that
+// holds it (stepsToBuy); "" where it does neither, or where KIFF can't name the page: a text typed there then asks.
+func (t Tool) toBuy(args map[string]any) (typed []string, at string, byWords, ok bool) {
 	if t.classedName() != browseAct || !onPlanqueGrant(t) || t.ProfileRevision == nil {
-		return nil, false, false
+		return nil, "", false, false
 	}
 	steps := args[actSteps]
 	for ref, m := range t.marks {
 		if m == MarkRecords && !fills(steps, ref) {
-			return nil, false, false
+			return nil, "", false, false
 		}
 	}
-	if typed, ok = stepsToBuy(steps, t.marks); !ok {
-		return nil, false, false
+	page, _ := args["url"].(string)
+	site, _ := siteOf(page)
+	typed, theirs, ok := stepsToBuy(steps, t.marks, site)
+	if !ok {
+		return nil, "", false, false
 	}
-	bare, asBare := stepsToBuy(steps, nil)
-	return typed, !asBare || !slices.Equal(bare, typed), true
+	if theirs || len(typed) > 0 {
+		at = site
+	}
+	bare, _, asBare := stepsToBuy(steps, nil, site)
+	return typed, at, !asBare || !slices.Equal(bare, typed), true
 }
 
 // pageStep is which step a call of the browser's page tool is, by what it does (contract.ClassArgStep), or "": one that its
@@ -514,7 +543,7 @@ func (t Tool) formSentTo(args map[string]any) (to, from string, ok bool) {
 		at, _ := form[formHost].(string)
 		// A mark is a site and no more: with a path, a query or a name in it, it isn't one the browser wrote.
 		site, isSite := siteOf(at)
-		if len(form) != 1 || !isSite || at != "https://"+site || site == from || to != "" && site != to {
+		if _, holds := form[formHolds]; len(form) != 1 && !(holds && len(form) == 2) || !isSite || at != "https://"+site || site == from || to != "" && site != to {
 			return "", "", false
 		}
 		to = site

@@ -20,7 +20,7 @@ func TestWhatGoesUnderAPurchasesYes(t *testing.T) {
 			Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}, // as every Card with no total of its owner's is kept
 			Grants: []mandate.Grant{
 				{Action: "browse_pay_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassMoney}}, Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, PerWeek: 10000,
-					Categories: []string{"stationery"}, DeliverTo: &mandate.DeliveryAddress{Name: "Test Buyer", Line1: "1 rue de l'Exemple", PostalCode: "75001", City: "Paris", Country: "FR"}}},
+					Categories: []string{"stationery"}, Shops: []string{"shop.example"}, DeliverTo: &mandate.DeliveryAddress{Name: "Test Buyer", Line1: "1 rue de l'Exemple", PostalCode: "75001", City: "Paris", Country: "FR"}}},
 				{Action: "browse_act_k3x9", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}}}
 		if change != nil {
 			change(&m)
@@ -60,11 +60,15 @@ func TestWhatGoesUnderAPurchasesYes(t *testing.T) {
 		})}, nil, false},
 		"a kind of its own": {[]mandate.Mandate{card(func(m *mandate.Mandate) { m.Grants[1].Kind = "read" })}, nil, false},
 	} {
-		if got, _ := mandate.ToBuy(c.cards, call, c.texts, false, now); got != c.want {
+		at := ""
+		if len(c.texts) > 0 {
+			at = "shop.example"
+		}
+		if got, _ := mandate.ToBuy(c.cards, call, c.texts, false, at, now); got != c.want {
 			t.Errorf("%s: %v", name, got)
 		}
 		// These Cards all have a total, so a call that also sends numbers nobody was shown changes nothing.
-		if got, _ := mandate.ToBuy(c.cards, call, c.texts, true, now); got != c.want {
+		if got, _ := mandate.ToBuy(c.cards, call, c.texts, true, at, now); got != c.want {
 			t.Errorf("%s, with a number of the shop's own: %v", name, got)
 		}
 	}
@@ -73,11 +77,36 @@ func TestWhatGoesUnderAPurchasesYes(t *testing.T) {
 		m.Grants[0].Purchase = &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 3000, PerDayCount: 3, Categories: []string{"stationery"}}
 	})
 	for says, want := range map[bool]bool{false: true, true: false} {
-		if goes, held := mandate.ToBuy([]mandate.Mandate{noTotal}, call, nil, says, now); goes != want || !held {
+		if goes, held := mandate.ToBuy([]mandate.Mandate{noTotal}, call, nil, says, "", now); goes != want || !held {
 			t.Errorf("no total, says %v: goes %v, held %v", says, goes, held)
 		}
 	}
-	if goes, _ := mandate.ToBuy([]mandate.Mandate{card(nil), noTotal}, call, nil, true, now); goes {
+	if goes, _ := mandate.ToBuy([]mandate.Mandate{card(nil), noTotal}, call, nil, true, "", now); goes {
 		t.Error("one Card of two has no total, and it went")
+	}
+	// Their address goes to a shop the Card names and to one under it, typed or in its form, and asks anywhere else.
+	shops := func(names ...string) []mandate.Mandate {
+		return []mandate.Mandate{card(func(m *mandate.Mandate) { m.Grants[0].Purchase.Shops = names })}
+	}
+	boundless := card(func(m *mandate.Mandate) {
+		m.Grants[0].Purchase.Mode, m.Grants[0].Purchase.AloneUpTo, m.Grants[0].Purchase.PerWeek = mandate.PurchaseWithinLimits, 0, 0
+		m.Grants[0].Purchase.PerPurchase, m.Grants[0].Purchase.PerDayCount = 3000, 3
+	})
+	for name, c := range map[string]struct {
+		cards []mandate.Mandate
+		at    string
+		want  bool
+	}{
+		"at the shop": {shops("shop.example"), "shop.example", true}, "at its checkout": {shops("shop.example"), "checkout.shop.example", true}, "at the second shop": {shops("pens.example", "shop.example"), "shop.example", true},
+		"another site": {shops("shop.example"), "other.example", false}, "one that ends in its letters": {shops("shop.example"), "myshop.example", false}, "the shop, named under it": {shops("checkout.shop.example"), "shop.example", false},
+		"another port": {shops("shop.example"), "shop.example:8443", false}, "no shop named": {shops(), "shop.example", false}, "no site said": {shops("shop.example"), "", false},
+		"one Card of two names another": {append(shops("shop.example"), shops("pens.example")...), "shop.example", false}, "no total": {[]mandate.Mandate{boundless}, "shop.example", false},
+	} {
+		if goes, held := mandate.ToBuy(c.cards, call, []string{"75001"}, false, c.at, now); goes != c.want || !held {
+			t.Errorf("the address, %s: goes %v, held %v", name, goes, held)
+		}
+		if goes, _ := mandate.ToBuy(c.cards, call, nil, false, c.at, now); goes != (c.want || c.at == "") {
+			t.Errorf("its form with nothing typed, %s: goes %v", name, goes)
+		}
 	}
 }
