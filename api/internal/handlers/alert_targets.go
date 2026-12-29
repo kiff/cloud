@@ -69,6 +69,9 @@ var phoneOutcomes = []string{"owner_required", alert.HoldAnswered, alert.PackReq
 	alert.AskWaiting,
 	// The computer cancelled that ask: the app backend takes its alert away.
 	alert.AskEnded,
+	// An ask went on to another phone: the app backend tells the person's
+	// others.
+	alert.AskPassed,
 	// Somebody came into the account: the app backend stops using what one
 	// person wrote for themselves alone.
 	alert.MemberJoined}
@@ -117,6 +120,9 @@ var knownOutcomes = map[string]bool{
 	alert.AskWaiting: true,
 	// A computer's ask it cancelled; only to targets that list it.
 	alert.AskEnded: true,
+	// A computer's ask that went on to another phone; only to targets that
+	// list it.
+	alert.AskPassed: true,
 	// Somebody came into the account; only to targets that list it.
 	alert.MemberJoined: true,
 }

@@ -50,7 +50,10 @@ var (
 type alikeTools struct{ name, app, account string }
 
 func (e alikeTools) Error() string {
-	both := "two of this agent's tools would both read " + strconv.Quote(e.name) + strings.TrimRight(" of "+e.app, " ")
+	both := "two of this agent's tools would both read " + strconv.Quote(e.name)
+	if e.app != "" { // in quotation marks: it's the account's, and no word of the rule
+		both += " of " + strconv.Quote(e.app)
+	}
 	if e.account != "" {
 		return both + ", and both are for one account, " + strconv.Quote(e.account) + ", so its owner would approve one thing twice. " +
 			"Leave one of them out, or, where they do two things, give each a title that says what it does, then submit again"

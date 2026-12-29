@@ -410,8 +410,30 @@ body says, `400 not_askable`.
   again only if the computer cancels it (`ask_ended`). It reads it with `GET /v1/me/asks?for=me`: the request, its
   `body_sha256` and the computer's name. `GET /v1/me/asks/{id}` gives the
   phone the ask and the computer its status and `phone_name`: `open`,
-  `declined`, `expired`, `done`, `ended` or `cancelled`. No other device, the
-  person's other phones included, finds it.
+  `declined`, `expired`, `done`, `ended` or `cancelled`. No other device finds
+  it, but for one that went on to another phone (below).
+  The computer reads `told` too, once the app's backend said whether a phone
+  took the alert: `false` is that no phone was told. Without it nothing is
+  known, and the computer says nothing of it.
+- **An ask that ran out may go on to another phone, by its person's own pick.**
+  For an hour after it `expired`, `GET /v1/me/asks/{id}` gives the computer
+  `other_phones`: the person's own phones that can approve now, each with its
+  `id`, `name` and `added_at`, and `new: true` for one added in the last 7
+  days. They come by name, and nothing says which is likely: the computer
+  offers them, and sends nothing before its person picks one. It then asks
+  again with the same `method`, `url` and `body` and `"other_phone": {"ask":
+  "<the one that ran out>", "phone": "<id>"}`. An ask goes on once: after that
+  the one it went on as may, once it ran out as well, so an answer there ends it
+  for them all. Another request, an ask that went on already or was
+  declined, or a phone that isn't on the list is `409 cant_go_on`. It doesn't
+  wait as the same ask made again would; a pause holds it.
+  - The person's other phones are told (`ask_passed`). Each reads it with `GET
+    /v1/me/asks/{id}`: `passed: true`, its status, `computer_name`,
+    `phone_name` and `phone_added_at`, and nothing of what's asked. Any of them
+    ends it with `{"reason": "not_me"}`, which signs a computer that no phone
+    paired (`unpaired`) out.
+  - The picked phone's yes makes it the one that computer asks from then on. A
+    `new` phone's yes answers that ask alone.
 - The computer cancels its own ask with `POST /v1/me/asks/{id}/cancel`,
   signed by its device key, no body: `200` with `status: "cancelled"`. It's
   final, and it counts as one miss toward the pause. Another device gets

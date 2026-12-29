@@ -32,17 +32,17 @@ type PostgresStore struct{ pool *pgxpool.Pool }
 // NewPostgresStore wraps pool; the caller applies the schema.
 func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
 
-const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at, unpaired_since, moved`
+const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at, unpaired_since, moved, passed_from, once`
 
 // selected is columns as read: an open ask its phone's answer took
 // (taken_at) reads as answering.
 const selected = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256,
-	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since, moved, COALESCE(came_to, '')`
+	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since, moved, COALESCE(came_to, ''), COALESCE(passed_from, ''), once, told`
 
 func scan(row pgx.Row) (Ask, error) {
 	var a Ask
 	err := row.Scan(&a.ID, &a.Tenant, &a.Subject, &a.Computer, &a.ComputerName, &a.Phone, &a.Service, &a.Method, &a.Host, &a.Path,
-		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince, &a.Moved, &a.CameTo)
+		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince, &a.Moved, &a.CameTo, &a.From, &a.Once, &a.Told)
 	return a, err
 }
 
@@ -146,8 +146,15 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		if open {
 			return ErrOpen
 		}
+		if a.From != "" {
+			if went, err := wentOn(ctx, tx, a.From, a.Tenant, a.Computer); err != nil {
+				return err
+			} else if went {
+				return ErrWentOn
+			}
+		}
 		if a.counted() {
-			if err := unpaired(ctx, tx, a.Tenant, a.Subject, now); err != nil {
+			if err := waited(a, unpaired(ctx, tx, a.Tenant, a.Subject, now)); err != nil {
 				return err
 			}
 		} else if p, err := paused(ctx, tx, a.Tenant, a.Computer); err != nil {
@@ -164,14 +171,14 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 			return ErrStaleCapped
 		}
 		if a.Rests > 0 {
-			if err := rests(ctx, tx, a, now); err != nil {
+			if err := waited(a, rests(ctx, tx, a, now)); err != nil {
 				return err
 			}
 		}
 		_, err := tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL, $15, $16)`,
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL, $15, $16, NULLIF($17, ''), $18)`,
 			a.ID, a.Tenant, a.Subject, a.Computer, a.ComputerName, a.Phone, a.Service, a.Method, a.Host, a.Path, a.Body, a.BodySHA256,
-			a.CreatedAt.UTC(), a.ExpiresAt.UTC(), a.UnpairedSince, a.Moved)
+			a.CreatedAt.UTC(), a.ExpiresAt.UTC(), a.UnpairedSince, a.Moved, a.From, a.Once)
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 			return ErrOpen
@@ -181,6 +188,21 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		}
 		return nil
 	})
+}
+
+// wentOn is WentOn, in Open's own transaction or by itself.
+func wentOn(ctx context.Context, db interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}, id, tenant, computer string) (went bool, err error) {
+	if err := db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.device_asks
+		WHERE tenant_id = $1 AND computer_id = $2 AND passed_from = $3)`, tenant, computer, id).Scan(&went); err != nil {
+		return false, fmt.Errorf("read whether an ask went on: %w", err)
+	}
+	return went, nil
+}
+
+func (s *PostgresStore) WentOn(ctx context.Context, id, tenant, computer string) (bool, error) {
+	return wentOn(ctx, s.pool, id, tenant, computer)
 }
 
 // rests is whether a, an act of one thing at a time, may be asked now, under a lock of that thing: two computers ask for it one
@@ -283,7 +305,7 @@ func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, body
 		a, err = scan(tx.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'done', ended_at = $6, body = NULL
 		WHERE id = $1 AND phone_id = $2 AND status = 'open' AND method = $3 AND path = $4 AND body_sha256 = $5 RETURNING `+selected,
 			id, phone, method, path, bodySHA256, now.UTC()))
-		if err != nil || !a.Moved {
+		if err != nil || !a.keeps() {
 			return err
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.device_ask_phones (tenant_id, computer_id, phone_id, answered_at) VALUES ($1, $2, $3, $4)
@@ -348,16 +370,27 @@ func (s *PostgresStore) AnsweredBy(ctx context.Context, tenant, computer string)
 	return phone, at, nil
 }
 
-func (s *PostgresStore) EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error) {
+func (s *PostgresStore) SetTold(ctx context.Context, id, tenant string, told bool) error {
+	if _, err := s.pool.Exec(ctx, `UPDATE cloud_meta.device_asks SET told = $3 WHERE id = $1 AND tenant_id = $2 AND ($3 OR told IS NULL)`, id, tenant, told); err != nil {
+		return fmt.Errorf("keep whether a phone was told: %w", err)
+	}
+	return nil
+}
+
+func (s *PostgresStore) EndFor(ctx context.Context, tenant, device string, now time.Time) ([]Ask, error) {
 	if err := expire(ctx, s.pool, now, tenant); err != nil {
-		return 0, err
+		return nil, err
 	}
-	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.device_asks SET status = 'ended', ended_at = $3, body = NULL
-		WHERE tenant_id = $1 AND status = 'open' AND (computer_id = $2 OR phone_id = $2)`, tenant, device, now.UTC())
+	rows, err := s.pool.Query(ctx, `UPDATE cloud_meta.device_asks SET status = 'ended', ended_at = $3, body = NULL
+		WHERE tenant_id = $1 AND status = 'open' AND (computer_id = $2 OR phone_id = $2) RETURNING `+selected, tenant, device, now.UTC())
 	if err != nil {
-		return 0, fmt.Errorf("end asks: %w", err)
+		return nil, fmt.Errorf("end asks: %w", err)
 	}
-	return int(tag.RowsAffected()), nil
+	ended, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Ask, error) { return scan(row) })
+	if err != nil {
+		return nil, fmt.Errorf("end asks: %w", err)
+	}
+	return ended, nil
 }
 
 func (s *PostgresStore) Paused(ctx context.Context, tenant, computer string, now time.Time) (bool, error) {

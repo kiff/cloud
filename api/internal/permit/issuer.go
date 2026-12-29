@@ -192,7 +192,7 @@ func (i *Issuer) Mint(ctx context.Context, tenantID, sub, op, card, act, run, ap
 	c := Claims{
 		Iss: i.Iss, Aud: b.Audience, Sub: sub, Iat: now.Unix(), Exp: now.Add(life).Unix(), Jti: NewJTI(),
 		Details: []Detail{{Type: DetailType, Tenant: tenantID, Tool: b.Tool, ArgsSHA256: b.ArgsSHA256,
-			Op: op, Card: card, Decision: op, Approval: approval, DecidedBy: decidedByOf(ctx, approval), Run: run, Hold: HoldOf(ctx), Does: doesOf(ctx), Pins: signedPins(b.Pins, op), SettledPays: SettledPaysOf(ctx)}},
+			Op: op, Card: card, Decision: op, Approval: approval, DecidedBy: decidedByOf(ctx, approval), ToBuy: approval == "" && toBuyOf(ctx), Run: run, Hold: HoldOf(ctx), Does: doesOf(ctx), Pins: signedPins(b.Pins, op), SettledPays: SettledPaysOf(ctx)}},
 	}
 	if act != "" {
 		c.Act = &Actor{Sub: act}
@@ -284,6 +284,18 @@ func decidedByOf(ctx context.Context, approval string) string {
 		return DecidedByCard
 	}
 	return ""
+}
+
+type toBuyKey struct{}
+
+// WithToBuy marks ctx as minting a permit for a step that a Card which buys by itself let go (Detail.ToBuy).
+func WithToBuy(ctx context.Context) context.Context {
+	return context.WithValue(ctx, toBuyKey{}, true)
+}
+
+func toBuyOf(ctx context.Context) bool {
+	to, _ := ctx.Value(toBuyKey{}).(bool)
+	return to
 }
 
 type holdKey struct{}

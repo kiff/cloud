@@ -430,6 +430,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	records := req.OwnerAsk == words.OwnerAskEachCall && c.eachCallWhy == eachCallWhyRecords
 	if br, ok := h.mandates.(buyReader); ok && c.toBuy && !unread && (req.Class == mandate.ClassIrreversible || len(c.texts) > 0) {
 		goes, held, err := br.ToBuy(ctx, tenant, *req, c.texts, c.says)
+		recordToBuy(ctx, err == nil && goes)
 		switch {
 		case err == nil && goes:
 			req.Class, req.ClassFloor = mandate.ClassWrite, mandate.ClassWrite

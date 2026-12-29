@@ -154,6 +154,15 @@ type Ask struct {
 	// another of its person's. That phone didn't pair it, so it has
 	// UnpairedSince; which pause counts it is another matter, the computer's own.
 	Moved bool
+	// From is the ask that ran out and that this one repeats on another
+	// phone, picked by its person on the computer.
+	From string
+	// Once: that phone is new to the account, so its yes answers this ask and
+	// doesn't make it the phone the computer asks.
+	Once bool
+	// Told is whether a phone took the ask's alert, as the app backend said:
+	// nil where it said nothing.
+	Told *bool
 	// Service is the askable list the request matched (ServiceKIFF or
 	// ServiceTafs); Method and Path are the request's (an ask has no query).
 	Service    string
@@ -173,6 +182,12 @@ type Ask struct {
 	// Rests is its act's (signedroutes.AskWord.Rests), for Open alone: not kept.
 	Rests time.Duration
 }
+
+// keeps reports whether a yes to a makes its phone the one the computer asks from then on.
+func (a Ask) keeps() bool { return !a.Once && (a.Moved || a.From != "") }
+
+// Same reports whether b asks for exactly what a did: the same request, to the same host.
+func (a Ask) Same(b Ask) bool { return a.same(b) && a.Host == b.Host }
 
 // same reports whether b asks for what a does: the same request, of the same service on the same account.
 func (a Ask) same(b Ask) bool { return a.sameThing(b) && a.BodySHA256 == b.BodySHA256 }
@@ -206,6 +221,8 @@ var (
 	// ErrStaleCapped is an ask from a computer with StaleCap stale asks
 	// within StaleWindow.
 	ErrStaleCapped = errors.New("asks: this computer's asks went stale too often within an hour")
+	// ErrWentOn is an ask that repeats one (From) which went on already (WentOn).
+	ErrWentOn = errors.New("asks: that ask went on to another phone already")
 	// ErrNotOpen is a decline of an ask that isn't open.
 	ErrNotOpen = errors.New("asks: this ask isn't open")
 )
@@ -220,10 +237,15 @@ type Store interface {
 	// A paired computer's asks are counted by themselves, whichever phone it
 	// asks (Moved). One that Rests is refused while any computer has the same
 	// thing asked (ErrOpenElsewhere), and for that long after this computer's
-	// last ask of the same was missed (WaitError, Same).
+	// last ask of the same was missed (WaitError, Same). One that goes on to
+	// another phone (From) waits for neither, since its person is there and
+	// picked it; a pause holds it as any other. An ask goes on once (ErrWentOn).
 	Open(ctx context.Context, a Ask, now time.Time) error
 	// Get returns an ask by id. ErrNotFound when absent.
 	Get(ctx context.Context, id string, now time.Time) (Ask, error)
+	// WentOn is whether ask id, of computer on tenant, has gone on to another phone, whatever came of it there. So a request is
+	// with one phone after the other, only the newest ask of it may go on, and an answer on that one ends it for them all.
+	WentOn(ctx context.Context, id, tenant, computer string) (bool, error)
 	// OpenFor returns the open asks to phone, oldest first.
 	OpenFor(ctx context.Context, tenant, phone string, now time.Time) ([]Ask, error)
 	// Decline ends an open ask to phone, in tenant, as declined. ErrNotFound
@@ -259,12 +281,16 @@ type Store interface {
 	// on tenant, and only with the slip it was given. Nothing goes back.
 	CameTo(ctx context.Context, id, tenant, service string, slipSum []byte, cameTo string, now time.Time) (bool, error)
 	// AnsweredBy is the phone that last said yes to an ask of computer's
-	// it had moved to (Moved), and when: Close keeps it.
+	// it had moved to (Moved, or From where the phone isn't new), and when:
+	// Close keeps it.
 	// ErrNotFound when none did.
 	AnsweredBy(ctx context.Context, tenant, computer string) (phone string, at time.Time, err error)
+	// SetTold keeps whether a phone took ask id's alert. That one did stands
+	// against a later word that none did: an account may have two backends.
+	SetTold(ctx context.Context, id, tenant string, told bool) error
 	// EndFor ends every open ask from or to device: a removed phone or
-	// computer.
-	EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error)
+	// computer. It answers those it ended.
+	EndFor(ctx context.Context, tenant, device string, now time.Time) ([]Ask, error)
 	// Paused reports whether computer's asks are paused, or, by
 	// UnpairedPause, a person's unpaired computers'.
 	Paused(ctx context.Context, tenant, computer string, now time.Time) (bool, error)
@@ -315,6 +341,14 @@ func unpairedHeld(misses []time.Time, now time.Time) error {
 		return &WaitError{Until: until.UTC()}
 	}
 	return nil
+}
+
+// waited is err, what keeps a from being asked, without the wait after a miss where a goes on to another phone (From).
+func waited(a Ask, err error) error {
+	if wait := (*WaitError)(nil); a.From != "" && errors.As(err, &wait) {
+		return nil
+	}
+	return err
 }
 
 // unpairedSubject is the person an UnpairedPause key names.

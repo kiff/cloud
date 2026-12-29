@@ -148,6 +148,14 @@ const AskWaiting = "ask_waiting"
 // The phone's own answers need no such word.
 const AskEnded = "ask_ended"
 
+// AskPassed is sent when an ask that ran out went on to another of its
+// person's phones, picked on the computer: the app backend tells each of
+// their phones but the one it went to (Ask.Phone), naming the computer and
+// that phone, and offers "This wasn't me", which ends the ask. Like
+// AskWaiting, a target receives it only when it lists it, and it carries
+// nothing of the request.
+const AskPassed = "ask_passed"
+
 // RefundNotice is sent when a refund KIFF sent failed or was cancelled at
 // the processor (its Card's room came back), when a charge KIFF refunded
 // was also refunded outside KIFF, or when a refund the owner said didn't
@@ -177,10 +185,10 @@ type Handoff struct {
 // PhoneOutcomesAdded are the outcomes added since phones first registered
 // their targets: at start, KIFF gives them to targets an earlier app
 // registered at an app backend, since a phone registers its target once.
-var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded, MemberJoined}
+var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded, AskPassed, MemberJoined}
 
 // optIn are the outcomes a target receives only when it lists them.
-var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded, MemberJoined}
+var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded, AskPassed, MemberJoined}
 
 // Connection is the connection an alert is about, on connection_signed_out:
 // planque's grant, the agent it serves, the vendor by its name for people,
@@ -218,6 +226,14 @@ type Ask struct {
 	Subject string `json:"subject"`
 	// ExpiresAt is when the ask runs out (RFC 3339), for the phone's alert to go then; empty on an older event.
 	ExpiresAt string `json:"expires_at,omitempty"`
+	// ComputerName, PhoneName and PhoneAddedAt (RFC 3339) are on an
+	// ask_passed alone: which computer asks, and which phone was picked.
+	ComputerName string `json:"computer_name,omitempty"`
+	PhoneName    string `json:"phone_name,omitempty"`
+	PhoneAddedAt string `json:"phone_added_at,omitempty"`
+	// Passed, on an ask_ended: the ask had gone on to another phone, so the
+	// person's other phones were told of it too.
+	Passed bool `json:"passed,omitempty"`
 }
 
 // Event is the decision essentials an alert carries. No request

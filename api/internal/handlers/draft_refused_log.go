@@ -65,11 +65,14 @@ const (
 
 // ruleSaid is a refusal's sentence as the rule it states, for a log: with "…" for each word and name that the draft sent and for
 // what stands in quotation marks, and "#" for each number. "" where what was sent can't be read whole, since then nobody can say
-// which words are the draft's.
+// which words are the draft's: a body with neither cards nor rules, a restore's or a change's, and one that's too large.
 func ruleSaid(sentence string, sent []byte) string {
 	var draft any
 	if len(sent) > maxDraftKept || json.Unmarshal(sent, &draft) != nil {
 		return ""
+	}
+	if d, ok := draft.(map[string]any); !ok || d["cards"] == nil && d["rules"] == nil {
+		return "" // a restore names a draft that KIFF keeps, and a change the Cards in force: its refusal may say what's in those, and this body doesn't hold that
 	}
 	names, texts := map[string]bool{}, []string{}
 	var walk func(any)
@@ -129,8 +132,9 @@ func ruleSaid(sentence string, sent []byte) string {
 	return cut(strings.Join(strings.Fields(out.String()), " "), 240)
 }
 
-// inQuotes is what a sentence quotes, in either kind of quotation marks.
-var inQuotes = regexp.MustCompile(`"[^"]*"|“[^”]*”|'[^' ]'`)
+// inQuotes is what a sentence quotes, in either kind of quotation marks: whole, with a quotation mark of its own escaped as Go
+// writes one.
+var inQuotes = regexp.MustCompile(`"(?:[^"\\]|\\.)*"|“[^”]*”|'[^' ]'`)
 
 func inAWord(c rune) bool { return unicode.IsLetter(c) || unicode.IsDigit(c) || unicode.IsMark(c) }
 

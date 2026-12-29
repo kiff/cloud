@@ -55,6 +55,10 @@ type Detail struct {
 	// without its owner can take that one case and never a permit that only
 	// lacks one. Absent on every other permit.
 	DecidedBy string `json:"decided_by,omitempty"`
+	// ToBuy is that a Card whose owner lets it buy by itself let this call go, as a step its purchases need on the shop's pages,
+	// with nobody asked. A relay may then say what such a step would send before it's sent. Absent on every other permit, one its
+	// owner approved among them.
+	ToBuy bool `json:"to_buy,omitempty"`
 	// Run is the run that made the call, as the agent's runtime named it
 	// (the gateway's KIFF-Run): a tool can tell which run asked. KIFF
 	// signs what the agent's own key sent and checks only its form; it

@@ -657,6 +657,8 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "titles and classes go with contract"})
 		return
 	}
+	// As the submit has them: two tools of one name are told apart by the account each connection says.
+	r = withConnects(r, body.Connections)
 	var retire retiring
 	if body.Rules != nil || body.Change != nil {
 		agentID, err := agents.NormalizeID(body.AgentID)

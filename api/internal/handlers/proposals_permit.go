@@ -100,6 +100,8 @@ type covering struct {
 	// approval is the held call whose owner's approval this request
 	// redeemed; "" when the Cards' room allowed it.
 	approval string
+	// toBuy: the Card that buys let it go, as what a purchase needs (classInto).
+	toBuy bool
 }
 
 func withCoveringSlot(ctx context.Context) context.Context {
@@ -114,6 +116,13 @@ func recordCovering(ctx context.Context, ids []string, consumed bool, approval s
 	}
 	if slot, ok := ctx.Value(coveringKey{}).(*covering); ok {
 		slot.ids, slot.consumed, slot.approval = ids, consumed, approval
+	}
+}
+
+// recordToBuy notes, for the permit, whether the call was decided as what a purchase needs, under the yes to it.
+func recordToBuy(ctx context.Context, toBuy bool) {
+	if slot, ok := ctx.Value(coveringKey{}).(*covering); ok {
+		slot.toBuy = toBuy
 	}
 }
 
@@ -289,6 +298,9 @@ func (h *ProposalsHandler) mintPermit(ctx context.Context, id auth.Identity, pro
 	card := ""
 	if len(cov.ids) > 0 {
 		card = cov.ids[0]
+	}
+	if cov.toBuy {
+		ctx = permit.WithToBuy(ctx)
 	}
 	// A phone line's claim: its month is held before its permit, which
 	// names the hold; no hold, no permit, so the relay claims nothing.

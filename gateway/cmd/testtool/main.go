@@ -57,6 +57,8 @@ type refunds struct {
 	// cards, purchases and pulls count planque's card made on the relay,
 	// pays that carried a purchase, and pulls of a pay's outcome.
 	cards, purchases, pulls atomic.Int64
+	// toBuy counts the calls whose permit says they're a purchase's own step.
+	toBuy atomic.Int64
 	// run names this process in the card ids it makes.
 	run string
 	// transport is the control transport this tool takes (-control-transport):
@@ -657,7 +659,7 @@ func main() {
 	mux.HandleFunc("GET /calls", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]int64{"calls": h.n.Load(), "sent": h.sent.Load(),
-			"cards": h.cards.Load(), "purchases": h.purchases.Load(), "pulls": h.pulls.Load(), "received": h.received.Load()})
+			"cards": h.cards.Load(), "purchases": h.purchases.Load(), "pulls": h.pulls.Load(), "received": h.received.Load(), "to_buy": h.toBuy.Load()})
 	})
 	// GET /sealed is the fills that reached browse_act, each with the
 	// KIFF-Sealed-Release it carried.
@@ -709,9 +711,27 @@ func main() {
 				log.Printf("refused a caller without the control transport")
 				return nil, errors.New("no control transport")
 			}
+			if saysToBuy(r.Header.Get("KIFF-Permit")) {
+				h.toBuy.Add(1)
+			}
 			return call{refunds: h, describe: r.Header.Get("KIFF-Checkout-Describe"),
 				sealedDescribe: r.Header.Get("KIFF-Sealed-Describe"), sealedRelease: r.Header.Get("KIFF-Sealed-Release")}, nil
 		}}, *token)))
 	log.Printf("testtool listening on %s", *addr)
 	log.Fatal(http.ListenAndServe(*addr, mux))
+}
+
+// saysToBuy reads whether a permit says that its call is a purchase's own step. It checks no signature: a fixture reads what was sent.
+func saysToBuy(permit string) bool {
+	parts := strings.Split(permit, ".")
+	if len(parts) != 3 {
+		return false
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(parts[1])
+	var c struct {
+		Details []struct {
+			ToBuy bool `json:"to_buy"`
+		} `json:"authorization_details"`
+	}
+	return err == nil && json.Unmarshal(raw, &c) == nil && len(c.Details) == 1 && c.Details[0].ToBuy
 }

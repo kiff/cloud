@@ -121,19 +121,22 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	if granted != http.StatusOK || runGrant == "" {
 		t.Fatalf("the owner's run grant: %d %v", granted, run)
 	}
-	reached := func() (n int64) {
+	reached := func() (n, toBuy int64) {
 		t.Helper()
 		for _, addr := range []string{relay, other} {
 			resp, err := http.Get("http://" + addr + "/calls")
 			if err != nil {
 				t.Fatal(err)
 			}
-			var c struct{ Received, Calls int64 }
+			var c struct {
+				Received, Calls int64
+				ToBuy           int64 `json:"to_buy"`
+			}
 			_ = json.NewDecoder(resp.Body).Decode(&c)
 			_ = resp.Body.Close()
-			n += c.Received + c.Calls
+			n, toBuy = n+c.Received+c.Calls, toBuy+c.ToBuy
 		}
-		return n
+		return n, toBuy
 	}
 	cart := map[string]any{"click": "c4", "label": "Add to cart", "submits": true, "form": map[string]any{"method": "post", "action": "https://shop.example/cart/add"}}
 	typed := func(ref, value, label string, submits bool) map[string]any {
@@ -142,7 +145,7 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	marks := map[string]any{"w1": "request"}
 	try := func(name, tool, op string, goes bool, steps ...any) {
 		t.Helper()
-		before := reached()
+		before, said := reached()
 		arguments := map[string]any{"url": "https://shop.example/paper", "planque_op": op}
 		if len(steps) > 0 { // an open has none
 			arguments["steps"] = steps
@@ -168,9 +171,14 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		if goes {
 			want, more, right = "sent", 1, of["state"] != "held" && of["state"] != "refused" && of["sent"] != "no"
 		}
-		if code != http.StatusOK || !right || reached() != before+more {
+		after, says := reached()
+		if code != http.StatusOK || !right || after != before+more {
 			raw, _ := json.Marshal(out)
-			t.Errorf("%s: want %s, with %d calls more, had %d: %d %s", name, want, more, reached()-before, code, raw)
+			t.Errorf("%s: want %s, with %d calls more, had %d: %d %s", name, want, more, after-before, code, raw)
+		}
+		// Its permit says that it's a purchase's own step, on the pages of the connection the Card pays by and nowhere else.
+		if step := goes && tool == "browse_act_k3x9"; (says != said) != step {
+			t.Errorf("%s: %d permits more say it's a purchase's step", name, says-said)
 		}
 	}
 	// Its Card is signed and buys by itself, and the shop's connection still waits for its yes: a click asks.

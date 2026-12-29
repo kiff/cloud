@@ -339,8 +339,8 @@ func TestOnlyTheAskedRequestByItsPhoneClosesTheAsk(t *testing.T) {
 			if err := s.Open(ctx, ask("a2", "dev_mac", t0), t0); err != nil {
 				t.Fatal(err)
 			}
-			if n, err := s.EndFor(ctx, "t1", "dev_phone", t0); err != nil || n != 1 {
-				t.Fatalf("end for the phone: %d %v", n, err)
+			if n, err := s.EndFor(ctx, "t1", "dev_phone", t0); err != nil || len(n) != 1 || n[0].Status != StatusEnded || n[0].Body != nil {
+				t.Fatalf("end for the phone: %v %v", n, err)
 			}
 			if got, _ := s.Get(ctx, "a2", t0); got.Status != StatusEnded || got.Body != nil {
 				t.Fatalf("after the phone's removal: %+v", got)

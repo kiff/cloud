@@ -79,3 +79,12 @@ ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS moved BOOLEAN NOT NU
 ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS came_to TEXT NULL
     CHECK (came_to IN ('acting', 'taken', 'refused', 'unknown'));
 ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS slip_sha256 BYTEA NULL;
+
+-- The ask that ran out and that this one repeats, on another phone its person
+-- picked on the computer; and whether that phone was new to the account, so
+-- its yes answers this ask alone and isn't kept in device_ask_phones.
+ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS passed_from TEXT NULL;
+ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS once BOOLEAN NOT NULL DEFAULT false;
+-- Whether a phone took the ask's alert, as the app backend said. NULL where
+-- it said nothing.
+ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS told BOOLEAN NULL;

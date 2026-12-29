@@ -124,7 +124,13 @@ func TestTheClicksOfAPurchaseGoAndTheRestAsks(t *testing.T) {
 		}
 		h := &ProposalsHandler{mandates: buysBy{cards: []mandate.Mandate{c.card}, at: now, err: c.err}}
 		req := mandate.Request{Subject: "shop", Domain: gatewayDomain, Action: "browse_act_k3x9", OwnerAsk: c.ask}
+		ctx = withCoveringSlot(ctx)
 		h.classInto(withClass(ctx, class), "t1", &req)
+		// The permit says so where the Card that buys let it go, and nowhere it asks but for another ask of the tool's own, whose
+		// approval the permit names in its place. A step that sends and types nothing is nobody's to say.
+		if to := coveringOf(ctx).toBuy; to != (c.toBuy != nil && c.want == goes && c.card.FillsToBuy("browse_act_k3x9")) && c.ask == "" {
+			t.Errorf("%s: a purchase's: %v", name, to)
+		}
 		d, err := mandate.Trial([]mandate.Mandate{c.card}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
 		if err != nil || d.Outcome != c.want {
 			t.Errorf("%s: %s (%s) %v, want %s", name, d.Outcome, d.Reason, err, c.want)

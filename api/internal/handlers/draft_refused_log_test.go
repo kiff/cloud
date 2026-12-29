@@ -23,13 +23,14 @@ func TestARefusedDraftLeavesItsRuleInTheLogAndNothingOfItsOwn(t *testing.T) {
 		"notify_schmidt is held to more than 4210 at 12 rue Haute":                                              "…_… is held to more than # at … … …",
 		"job: " + job + " says too much":                                                                        "job: … says too much",
 		"a draft with no_tools has no Cards":                                                                    "a draft with no_tools has no Cards",
+		`no rule is for "Write to every guest called \"Anna Lindqvist from Berlin\" about the noise"`:           "no rule is for …",
 		"the title Zürich isn't one KIFF reads":                                                                 "the title … isn't one KIFF reads",
 	} {
 		if got := ruleSaid(sentence, []byte(sent)); got != want {
 			t.Errorf("%s:\n got %s\nwant %s", sentence, got, want)
 		}
 	}
-	for name, body := range map[string][]byte{"no JSON": []byte(`{"label":"Anna`), "longer than what's kept": []byte(`{"label":"` + strings.Repeat("a", maxDraftKept) + `"}`)} {
+	for name, body := range map[string][]byte{"no JSON": []byte(`{"label":"Anna`), "a restore, which holds no Card": []byte(`{"draft_id":"drf_1","revision":2}`), "longer than what's kept": []byte(`{"label":"` + strings.Repeat("a", maxDraftKept) + `"}`)} {
 		if got := ruleSaid("the label Anna is taken", body); got != "" {
 			t.Errorf("%s: %q", name, got)
 		}
