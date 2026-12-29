@@ -11,7 +11,7 @@ var fillsInApart = map[*Words]fillsIn{
 	&es: {"para comprar, rellena y hace clic en las páginas de la tienda por sí solo", "si un formulario de la tienda quiere tus datos, te pregunta antes"},
 	&fr: {"pour acheter, il remplit et clique lui-même sur les pages de la boutique", "si un formulaire de la boutique veut vos informations, il vous demande d'abord"},
 	&it: {"per acquistare compila e fa clic da solo sulle pagine del negozio", "se un modulo del negozio vuole i tuoi dati, prima lo chiede a te"},
-	&nl: {"om te kopen vult hij zelf velden in en klikt hij op de pagina's van de winkel", "wil een formulier van de winkel je gegevens, dan vraagt hij het je eerst"},
+	&nl: {"om te kopen vult het zelf velden in en klikt het op de pagina's van de winkel", "wil een formulier van de winkel je gegevens, dan vraagt het je dat eerst"},
 	&pl: {"aby kupić, sam wypełnia i klika na stronach sklepu", "jeśli formularz sklepu chce Twoich danych, najpierw pyta Ciebie"},
 	&pt: {"para comprar, preenche e clica sozinho nas páginas da loja", "se um formulário da loja quiser os seus dados, pergunta-lhe primeiro"},
 }
