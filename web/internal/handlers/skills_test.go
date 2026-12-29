@@ -106,10 +106,14 @@ func TestSkillKiff(t *testing.T) {
 	if !found || !ended || !strings.Contains(all, "](#if-you-run-from-a-computer)") {
 		t.Fatal("no section for an agent that runs from a computer, or no rule names it")
 	}
-	for _, only := range []string{"out of shell history", "Say what KIFF governs and what it does not.", "**MCP tasks**", "Claude Code 2.1.287", "KIFF Cloud's setup agent"} {
+	for _, only := range []string{"out of shell history", "Say what KIFF governs and what it does not.", "**MCP tasks**", "Claude Code 2.1.287"} {
 		if !strings.Contains(theirs, only) || strings.Contains(all+after, only) {
 			t.Errorf("%q isn't in that section alone", only)
 		}
+	}
+	// The setup agent runs on no computer of a person's, so its authority isn't said there.
+	if _, own, ok := strings.Cut(body, "\n## KIFF Cloud's setup agent\n"); !ok || !strings.Contains(own, "cannot issue Cards, add room or approve work") || strings.Contains(theirs, "management authority") {
+		t.Error("the setup agent's authority has no section of its own")
 	}
 	// The skill never reads a credential from the user's machine: no
 	// environment-variable key next to a KIFF URL. The Anthropic

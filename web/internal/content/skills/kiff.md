@@ -312,9 +312,11 @@ outcome once the owner answers or the hold expires.
 In Claude Code 2.1.287 or later, the person also gets a prompt in the chat to
 open the review page when a call is held.
 
-KIFF Cloud's setup agent, when acting with the administrator's
-confirmation, uses that administrator's management authority. Runtime credentials
-stay separate and cannot issue Cards, add room or approve work.
+## KIFF Cloud's setup agent
+
+When it acts with the administrator's confirmation, it uses that
+administrator's management authority. Runtime credentials stay separate
+and cannot issue Cards, add room or approve work.
 
 ## Where things are
 
