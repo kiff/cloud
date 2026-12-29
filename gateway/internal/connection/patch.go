@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/contract"
 
@@ -87,7 +88,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	name := r.PathValue("name")
 	var old, next relayState
 	var why, vendor string
-	var changed bool
+	var changed, unread bool
 	// Fixed arguments given to a tool with none are checked against the
 	// tool as KIFF's own probe of the relay lists it now, not the schema
 	// stored when it was registered (a relay may list the argument it pins
@@ -169,6 +170,10 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 				return errLowers
 			}
 			if old.App == next.App && old.AppName == next.AppName && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && old.VendorArgs == next.VendorArgs && !fixedChanged {
+				// A change kept before whose class was never written again (its caller had gone): it's written now.
+				if unread, err = tx.classUnread(r.Context(), name); err != nil {
+					return err
+				}
 				return errSame
 			}
 			after := conn
@@ -184,6 +189,9 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	}
 	switch {
 	case errors.Is(err, errSame):
+		if unread {
+			h.classAgain(r, c, name)
+		}
 		w.WriteHeader(http.StatusNoContent)
 		return
 	case errors.Is(err, ErrNotFound):
@@ -247,13 +255,32 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	// start opens what the tool is. If this fails the record stays cleared,
 	// which opens nothing, until the next start writes it: fails closed.
 	if changed {
-		if err := h.recordClasses(r.Context(), c.me.TenantID); err != nil && h.Logger != nil {
-			h.Logger.WarnContext(r.Context(), "connections: a relay's change wasn't recorded in the tool's class yet",
-				slog.String("tenant", c.me.TenantID), slog.String("tool", name), slog.String("err", err.Error()))
-		}
+		h.classAgain(r, c, name)
 	}
 	h.log(r, "relay fields updated", c, name)
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// classRecordLimit bounds the writing of an account's classes after a change that's kept.
+const classRecordLimit = 5 * time.Second
+
+// classAgain writes the account's classes after a relay's change, in a time of its own: the change is kept by then, and a relay
+// that has stopped waiting must not leave its tool with none. If it fails the record stays cleared, which opens nothing, until
+// the relay says the same again or the next start.
+func (h *Handler) classAgain(r *http.Request, c caller, name string) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), classRecordLimit)
+	defer cancel()
+	if err := h.recordClasses(ctx, c.me.TenantID); err != nil && h.Logger != nil {
+		h.Logger.WarnContext(ctx, "connections: a relay's change wasn't recorded in the tool's class yet",
+			slog.String("tenant", c.me.TenantID), slog.String("tool", name), slog.String("err", err.Error()))
+	}
+}
+
+// classUnread says name's class was cleared by a change and never written again.
+func (t *Tx) classUnread(ctx context.Context, name string) (bool, error) {
+	var none bool
+	err := t.tx.QueryRow(ctx, `SELECT COALESCE(class, '') = '' FROM gateway.tools WHERE tenant_id = $1 AND name = $2`, t.tenantID, name).Scan(&none)
+	return none, err
 }
 
 // relaySight is a relay's tool as KIFF saw it before it gave it fixed
