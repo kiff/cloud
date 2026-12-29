@@ -2,9 +2,11 @@ package agentdrafts_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -139,6 +141,36 @@ func TestAnAgentIsForWhatItsPersonLastSigned(t *testing.T) {
 		}
 		if d, err := s.Get(ctx, "pg-jobs", "drf_j2"); err != nil || d.Job != "the second" {
 			t.Errorf("%s, read back: %q %v", name, d.Job, err)
+		}
+		// Several say a language at once: one is taken and kept, and each other hears that it wasn't.
+		for i := range 10 {
+			id := fmt.Sprint("drf_l", i)
+			draft(id, "many", "", 0)
+			langs := []string{"fr", "de", "it", "es"}
+			said := make([]error, len(langs))
+			var all sync.WaitGroup
+			for n, lang := range langs {
+				all.Go(func() {
+					_, said[n] = s.Mark(ctx, "pg-jobs", id, id, nil, nil, nil, agentdrafts.Reader{Lang: lang, User: lang}, now)
+				})
+			}
+			all.Wait()
+			var taken []string
+			for n, err := range said {
+				if err == nil {
+					taken = append(taken, langs[n])
+				} else if !errors.Is(err, agentdrafts.ErrState) {
+					t.Errorf("%s: %s said beside others: %v", name, langs[n], err)
+				}
+			}
+			d, err := s.Get(ctx, "pg-jobs", id)
+			if err != nil || len(taken) != 1 || d.Reader != (agentdrafts.Reader{Lang: taken[0], User: taken[0]}) {
+				t.Fatalf("%s: taken %v, kept %+v, %v", name, taken, d.Reader, err)
+			}
+			// Its hours, said with another language, leave the first.
+			if d, err = s.Mark(ctx, "pg-jobs", id, id, nil, nil, &agentdrafts.Starts{None: true}, agentdrafts.Reader{Lang: "nl", User: "nl"}, now); err != nil || d.Reader.Lang != taken[0] {
+				t.Fatalf("%s: its hours after it: %+v, %v", name, d.Reader, err)
+			}
 		}
 	}
 }

@@ -293,11 +293,13 @@ func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, 
 	if err := cmp.Or(err, markable(d, true, version, starts, reader, at)); err != nil {
 		return D{}, err
 	}
-	reader = d.readBy(reader)
+	// The row's own language stands where one was said since d was read. The version doesn't name it, so the row is asked.
+	only := !d.Unmarked() && starts == nil
 	d = d.Marked(suggested, cards, starts)
-	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7, cards = $8, chat_lang = $9, chat_user = $10, starts = $11
-WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND (suggested IS NULL OR starts IS NULL OR coalesce(chat_lang, '') = '') AND expires_at > $4
-RETURNING `+columns, tenantID, id, version, at.UTC(), linesColumn(d.Suggested), d.Version, d.Inner, []byte(d.Cards), reader.Lang, reader.User, startsColumn(d.Starts)))
+	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7, cards = $8, starts = $11,
+    chat_lang = CASE WHEN coalesce(chat_lang, '') = '' THEN $9 ELSE chat_lang END, chat_user = CASE WHEN coalesce(chat_lang, '') = '' THEN $10 ELSE chat_user END
+WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND (NOT $12 OR coalesce(chat_lang, '') = '') AND expires_at > $4
+RETURNING `+columns, tenantID, id, version, at.UTC(), linesColumn(d.Suggested), d.Version, d.Inner, []byte(d.Cards), reader.Lang, reader.User, startsColumn(d.Starts), only))
 	if errors.Is(err, ErrNotFound) {
 		return D{}, p.why(ctx, tenantID, id, version, at)
 	}
