@@ -690,7 +690,6 @@ func TestAConnectionsApprovalIsAskableAsPlanquesGrantApproveAlone(t *testing.T) 
 	for _, bad := range []struct{ method, url string }{
 		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/sites/approve"},
 		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/sign-in"},
-		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/connect-fresh"},
 		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/key"},
 		{http.MethodDelete, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678"},
 		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants"},
@@ -800,7 +799,7 @@ func TestASignedApproveAnswersAGrantAskByItsDigests(t *testing.T) {
 		// An ask that isn't a grant ask's body answers nothing.
 		{[]byte(`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`), `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
 	} {
-		if got := GrantApproveAnswers(c.asked, []byte(c.signed)); got != c.ok {
+		if got := GrantApproveAnswers("/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", c.asked, []byte(c.signed)); got != c.ok {
 			t.Errorf("asked %s, signed %s: %v, want %v", c.asked, c.signed, got, c.ok)
 		}
 	}
@@ -1106,5 +1105,43 @@ func TestACasesAskIsASendByItsHashAlone(t *testing.T) {
 	}
 	if RemoveTafAskable([]byte("{}")) {
 		t.Error("a removal with something beside it is askable")
+	}
+}
+
+// Invariant: a fresh sign-in's ask, and its phone's answer, say the hash of the list of connections that come back with it, and the
+// phone's is of the same list
+// Category: authority
+// Attack: a computer asks with no list, or puts names in it; a phone that drew another list answers; an ordinary approve carries one
+// Refused: the ask isn't taken; the answer closes nothing
+func TestAFreshSignInIsAskedAndAnsweredByItsList(t *testing.T) {
+	const fresh, approve = "/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/connect-fresh", "/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve"
+	d, p, l, o, w := strings.Repeat("ab", 32), strings.Repeat("cd", 32), strings.Repeat("1f", 32), strings.Repeat("2e", 32), strings.Repeat("ef", 32)
+	plain, withProfile := `{"digest":"`+d+`","with_sha256":"`+l+`"}`, `{"digest":"`+d+`","kiff_profile":{"profile_sha256":"`+p+`"},"with_sha256":"`+l+`"}`
+	for name, c := range map[string]struct {
+		path, body string
+		ok         bool
+	}{
+		"its list": {fresh, plain, true}, "its list, with a profile": {fresh, withProfile, true},
+		"no list": {fresh, `{"digest":"` + d + `"}`, false}, "an empty one": {fresh, `{"digest":"` + d + `","with_sha256":""}`, false}, "null": {fresh, `{"digest":"` + d + `","with_sha256":null}`, false},
+		"names": {fresh, `{"digest":"` + d + `","with_sha256":"Refunds"}`, false}, "in capitals": {fresh, `{"digest":"` + d + `","with_sha256":"` + strings.ToUpper(l) + `"}`, false},
+		"the list beside its hash": {fresh, `{"digest":"` + d + `","with":["Refunds"],"with_sha256":"` + l + `"}`, false}, "out of order": {fresh, `{"with_sha256":"` + l + `","digest":"` + d + `"}`, false},
+		"twice": {fresh, `{"digest":"` + d + `","with_sha256":"` + l + `","with_sha256":"` + o + `"}`, false}, "on an ordinary approve": {approve, plain, false}, "another account's": {strings.Replace(fresh, "t_acme", "t_other", 1), plain, false},
+	} {
+		if got := GrantApproveAskable(c.path, "t_acme", []byte(c.body)); got != c.ok {
+			t.Errorf("%s: taken %v", name, got)
+		}
+	}
+	signed := `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"},"with_sha256":"` + l + `"}`
+	for name, c := range map[string]struct {
+		path, asked, signed string
+		ok                  bool
+	}{
+		"the same list": {fresh, plain, plain, true}, "with the words it read": {fresh, withProfile, signed, true},
+		"another list": {fresh, plain, strings.Replace(plain, l, o, 1), false}, "another, with the words": {fresh, withProfile, strings.Replace(signed, l, o, 1), false},
+		"no list": {fresh, plain, `{"digest":"` + d + `"}`, false}, "an ordinary approve's": {approve, `{"digest":"` + d + `"}`, plain, false}, "another connection": {fresh, plain, strings.Replace(plain, d, o, 1), false},
+	} {
+		if got := GrantApproveAnswers(c.path, []byte(c.asked), []byte(c.signed)); got != c.ok {
+			t.Errorf("signed, %s: answers %v", name, got)
+		}
 	}
 }

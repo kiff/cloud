@@ -142,6 +142,12 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 
 // toolGate is gateOfBeside by the tool's class alone.
 func toolGate(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) gateView {
+	// Signed before KIFF could tell this tool's plain calls, on this Card or one read beside it: each call is what it was then
+	// (mandate's askedWhenSigned). A draft is signed by nobody yet, and has no date.
+	if before := func(b mandate.Mandate) bool { return !b.SignedAt.IsZero() && b.SignedAt.Before(tc.PlainSince) }; !tc.PlainSince.IsZero() &&
+		(before(m) || slices.ContainsFunc(mandate.CoveringBeside(m, g, beside, now), before)) {
+		tc.Class, tc.Sheds, tc.PlainSince = mandate.ClassIrreversible, false, time.Time{}
+	}
 	class, provedBy := gateClassOf(tc, g)
 	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc)}
 	// A look at somebody else's record asks until its own opening is signed, and runs then like any look (mandate.Opened).

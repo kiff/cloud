@@ -5,6 +5,9 @@ import (
 	"io/fs"
 	"slices"
 	"testing"
+	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
 const (
@@ -20,6 +23,14 @@ func sheetTool() Tool {
 
 func eventTool() Tool {
 	return Tool{Name: "add_event", App: "googlecalendar", VendorTool: "GOOGLECALENDAR_CREATE_EVENT", VendorArgs: true, InputSchema: json.RawMessage(eventIn), OutputSchema: json.RawMessage(eventOut)}
+}
+
+// bookingTool is an event's as a taf that books has it: its connection fixes whose calendar, and that nobody is told.
+func bookingTool() Tool {
+	x := eventTool()
+	x.InputSchema = json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"summary":{"type":"string"},"start_datetime":{"type":"string"},"calendar_id":{"type":"string"},"send_updates":{"type":"string"}}}`)
+	x.FixedArgs = json.RawMessage(`{"calendar_id":"primary","send_updates":"none"}`)
+	return x
 }
 
 // Invariant: a call is held for the argument that reaches somebody or lets somebody in, on the calls that send it, and wherever KIFF can't tell
@@ -45,6 +56,13 @@ func TestACallIsHeldForWhatItSends(t *testing.T) {
 		"an event with a guest":           {eventTool, map[string]any{"summary": "Piano", "attendees": []any{"ana@example.com"}}, false},
 		"an event in another's calendar":  {eventTool, map[string]any{"summary": "Piano", "calendar_id": "c"}, false},
 		"an event that asks for a call":   {eventTool, map[string]any{"summary": "Piano", "create_meeting_room": true}, false},
+		"in the person's own calendar":    {eventTool, map[string]any{"summary": "Piano", "calendar_id": "primary"}, true},
+		"with nobody told of it":          {eventTool, map[string]any{"summary": "Piano", "send_updates": "none", "create_meeting_room": false}, true},
+		"with everybody told of it":       {eventTool, map[string]any{"summary": "Piano", "send_updates": "all"}, false},
+		"a value close to a harmless one": {eventTool, map[string]any{"summary": "Piano", "calendar_id": []any{"primary"}}, false},
+		"a yes or no as a word":           {eventTool, map[string]any{"summary": "Piano", "create_meeting_room": "false"}, false},
+		"the connection's own calendar":   {bookingTool, map[string]any{"summary": "Piano"}, true},
+		"a calendar it shares":            {func() Tool { x := bookingTool(); x.FixedArgs = json.RawMessage(`{"calendar_id":"team"}`); return x }, map[string]any{"summary": "Piano"}, false},
 		"the connection renames or fixes": {func() Tool { x := sheetTool(); x.VendorArgs = false; return x }, map[string]any{"title": "Quotes"}, false},
 		"the connection's own folder":     {func() Tool { x := sheetTool(); x.FixedArgs = json.RawMessage(`{"folder_id":"f"}`); return x }, map[string]any{"title": "Quotes"}, false},
 		"its relay sets something":        {func() Tool { x := sheetTool(); x.VendorPins = []VendorPin{{Path: "folder_id", Value: "f"}}; return x }, map[string]any{"title": "Quotes"}, false},
@@ -62,7 +80,7 @@ func TestACallIsHeldForWhatItSends(t *testing.T) {
 		if p, err := tool.params(c.args); err != nil || (p[EachCallWhyParam] == EachCallWhyPlain) != c.plain {
 			t.Errorf("%s: sent to KIFF as %v (%v), want plain: %v", name, p[EachCallWhyParam], err, c.plain)
 		}
-		if w := tool.WorstClass(); w.rank() < ClassIrreversible.rank() {
+		if w := tool.WorstClass(); name != "the connection's own calendar" && w.rank() < ClassIrreversible.rank() { // that one takes nothing else
 			t.Errorf("%s: the tool is listed %s", name, w)
 		}
 	}
@@ -78,6 +96,8 @@ func TestAToolSaysWhichOfItsCallsAreHeld(t *testing.T) {
 	renames.VendorArgs = false
 	guestless := eventTool()
 	guestless.InputSchema = json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"summary":{"type":"string"},"start_datetime":{"type":"string"}}}`)
+	shared := bookingTool()
+	shared.FixedArgs = json.RawMessage(`{"calendar_id":"team","send_updates":"none"}`)
 	for name, c := range map[string]struct {
 		tool     Tool
 		class    Class
@@ -90,6 +110,8 @@ func TestAToolSaysWhichOfItsCallsAreHeld(t *testing.T) {
 		"a schema that takes more":        {open, ClassIrreversible, true, HandsOutNone, `[{"fact":"lets_in"}]`},
 		"arguments that aren't its app's": {renames, ClassIrreversible, false, HandsOutNone, `[{"fact":"lets_in"}]`},
 		"an event":                        {eventTool(), ClassIrreversible, true, HandsOutSome, `[{"fact":"outside","by":["attendees"]}]`},
+		"a booking":                       {bookingTool(), ClassWrite, false, HandsOutNone, `[{"fact":"plain"}]`},
+		"a booking in a shared calendar":  {shared, ClassIrreversible, false, HandsOutSome, `[{"fact":"outside"}]`},
 		"an event that takes no guest":    {guestless, ClassWrite, false, HandsOutNone, `[{"fact":"plain"}]`},
 	} {
 		r := c.tool.ClassRecord()
@@ -99,6 +121,21 @@ func TestAToolSaysWhichOfItsCallsAreHeld(t *testing.T) {
 		if got, _ := json.Marshal(c.tool.does()); string(got) != c.does {
 			t.Errorf("%s: listed %s", name, got)
 		}
+	}
+	// Since when KIFF can tell is said with the calls it's true of, and with no other.
+	since := time.Date(2026, 12, 29, 19, 0, 0, 0, time.UTC)
+	told := eventTool()
+	told.PlainSince = since
+	for name, c := range map[string]struct {
+		args map[string]any
+		said bool
+	}{"a plain event": {map[string]any{"summary": "Piano"}, true}, "one with a guest": {map[string]any{"summary": "Piano", "attendees": []any{"a"}}, false}} {
+		if p, err := told.params(c.args); err != nil || (p[contract.ParamPlainSince] == since.Format(time.RFC3339Nano)) != c.said {
+			t.Errorf("%s: since %v, %v", name, p[contract.ParamPlainSince], err)
+		}
+	}
+	if p, _ := eventTool().params(map[string]any{"summary": "Piano"}); p[contract.ParamPlainSince] != nil {
+		t.Errorf("KIFF always could, and says since %v", p[contract.ParamPlainSince])
 	}
 	if d := (Tool{Name: "x", App: "acme"}).does(); d != nil {
 		t.Errorf("no row, and it says %v", d)

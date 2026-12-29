@@ -245,3 +245,49 @@ func TestAHandsEndSettlesItsHeldCall(t *testing.T) {
 		})
 	}
 }
+
+// Invariant: a call the connection stopped part of the way is kept with the connection's reason, and counts as before
+// Category: failure-modes
+// Attack: a form's steps ran, and the connection stopped before the press that may place an order: its person approved it, and reads
+// that the app refused it and gave no reason; or it's kept as refused before anything was sent, and the Card gets its room back
+// Refused: the code is kept as where it stopped, never as a refusal; no evidence of no effect, and nothing released
+func TestACallStoppedPartOfTheWaySaysWhy(t *testing.T) {
+	answer := func(by, sent string) json.RawMessage {
+		return json.RawMessage(`{"content":[{"type":"text","text":"Refused by planque: no."}],"isError":true,"structuredContent":{"refused_by":"` + by + `","code":"may_place_an_order","sent":` + sent + `}}`)
+	}
+	for name, tc := range map[string]struct {
+		answer           json.RawMessage
+		url              string
+		stopped, refusal string
+		release          bool
+	}{
+		"after steps that ran":     {answer("connection", "true"), "https://planque.example/mcp/t1/grt_1", "may_place_an_order", "", false},
+		"before anything":          {answer("connection", "false"), "https://planque.example/mcp/t1/grt_1", "", "may_place_an_order", true},
+		"it doesn't say":           {answer("connection", `"true"`), "https://planque.example/mcp/t1/grt_1", "", "", false},
+		"the app's own word":       {answer("app", "true"), "https://planque.example/mcp/t1/grt_1", "", "", false},
+		"a server that isn't ours": {answer("connection", "true"), "https://vendor.example/mcp/t1/grt_1", "", "", false},
+		"another account's grant":  {answer("connection", "true"), "https://planque.example/mcp/t2/grt_1", "", "", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newRig(t)
+			a := &reconciliationAPI{fakeAPI: r.api}
+			relay := refundTool
+			relay.Mode, relay.UpstreamURL, relay.Audience = gateway.ModeRelay, tc.url, tc.url
+			r.gw.API, r.gw.Catalog, r.gw.Relays = a, catalog{relay}, []string{"https://planque.example"}
+			r.gw.Credentials = creds{"t1/issue_refund": "relay-transport"}
+			r.tool.answer = tc.answer
+			if got := r.call(t, "agent-key", amount(500, "op-stopped")); !got.isError || r.tool.count() != 1 {
+				t.Fatalf("%+v, tool calls = %d", got, r.tool.count())
+			}
+			in := recorded(t, r.store, "op-stopped")
+			if in.State != invocation.StateForwarded || in.ConnectionStopped != tc.stopped || in.ConnectionRefusal != tc.refusal {
+				t.Fatalf("recorded %s, stopped %q, refusal %q; want stopped %q, refusal %q", in.State, in.ConnectionStopped, in.ConnectionRefusal, tc.stopped, tc.refusal)
+			}
+			a.mu.Lock()
+			defer a.mu.Unlock()
+			if released := len(a.releases) > 0; released != tc.release {
+				t.Fatalf("releases %v, want a release: %v", a.releases, tc.release)
+			}
+		})
+	}
+}

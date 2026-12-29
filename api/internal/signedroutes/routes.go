@@ -256,6 +256,9 @@ var All = []Route{
 	// A Coach connection's approval: planque's grant approve alone, its body the grant's and the profile's digests
 	// (asks.GrantApproveAskable). planque checks the phone through KIFF's device verify, so its asks close there.
 	{ServicePlanque, "POST /v1/accounts/{tenant}/grants/{id}/approve", ByHandler, AskYes},
+	// A signed-out connection signed in to afresh: the same approve, and each connection that comes back with it, by the hash of
+	// their list. Only of a phone whose app says that it draws that list.
+	{ServicePlanque, "POST /v1/accounts/{tenant}/grants/{id}/connect-fresh", ByHandler, AskOnceDrawn("connect_fresh")},
 }
 
 // KIFFs are KIFF's own routes signed with one of by, as this policy's muxes take them.

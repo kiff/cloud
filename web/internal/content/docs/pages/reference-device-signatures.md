@@ -395,6 +395,14 @@ body says, `400 not_askable`.
   same way: `says=try_version` for a draft's confirm whose body has `"as":
   "trial"`, and `says=install_try` for `POST /v1/tafs/{taf}/trial/install`. The
   plain confirm of a draft needs nothing said.
+- **A fresh sign-in of a connection that signed out** is planque's, and asked
+  the same way: `says=connect_fresh` for `POST
+  /v1/accounts/{tenant}/grants/{id}/connect-fresh`. Its body is an approve's
+  with one field more, `with_sha256`: the hash of the list of connections that
+  come back with that one sign-in, never their names. The phone draws the list
+  it reads at planque, works the hash out from what it drew, and signs that. A
+  phone that drew another list doesn't answer the ask. An ask with no
+  `with_sha256`, or an ordinary approve with one, is `400 not_askable`.
 - **A new Card, and more room on one,** too: `says=new_card` for `POST
   /v1/me/mandates`, and `says=more_room` for `POST
   /v1/me/mandates/{id}/extra-room`.

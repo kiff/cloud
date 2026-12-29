@@ -46,9 +46,14 @@ func routesWith(word signedroutes.AskWord) []Route {
 	return out
 }
 
-// GrantApprove is the askable route that approves a Coach connection at
-// planque.
-var GrantApprove = []Route{{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/approve"}}
+// GrantApprove are the askable routes that approve a Coach connection at
+// planque: its approve, and a fresh sign-in of one that signed out.
+var GrantApprove = []Route{{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/approve"},
+	{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/connect-fresh"}}
+
+// freshSignIn says whether path is a fresh sign-in's. Its body says, as with_sha256, the hash of the list of connections that come
+// back with it: planque's in the ask, and in the body signed the phone's own, of what it drew. No other approve has one.
+func freshSignIn(path string) bool { return strings.HasSuffix(path, "/connect-fresh") }
 
 // GrantApproveAskable reports whether a grant ask may go to the phone: the
 // grant is one of tenant's, by planque's id shape ("grt_" and 16 base64url
@@ -63,11 +68,11 @@ var GrantApprove = []Route{{ServicePlanque, http.MethodPost, "/v1/accounts/{tena
 // never asked.
 func GrantApproveAskable(path, tenant string, body []byte) bool {
 	parts := strings.Split(path, "/")
-	// "", v1, accounts, {tenant}, grants, {id}, approve
+	// "", v1, accounts, {tenant}, grants, {id}, approve or connect-fresh
 	if len(parts) != 7 || parts[3] != tenant || tenant == "" || !grantID(parts[5]) {
 		return false
 	}
-	_, ok := grantApprove(body, false)
+	_, ok := grantApprove(body, freshSignIn(path), false)
 	return ok
 }
 
@@ -76,13 +81,14 @@ func GrantApproveAskable(path, tenant string, body []byte) bool {
 // same profile when there is one. The phone adds the profile's words in its
 // own language (words_sha256 and words_lang), which a computer can't know;
 // planque applies them only on KIFF's profile approval, which checks those
-// words against the profile, as for an approve with no ask.
-func GrantApproveAnswers(asked, signed []byte) bool {
-	a, ok := grantApprove(asked, false)
+// words against the profile, as for an approve with no ask. A fresh sign-in's
+// has the same list too, so a phone that drew another one answers nothing.
+func GrantApproveAnswers(path string, asked, signed []byte) bool {
+	a, ok := grantApprove(asked, freshSignIn(path), false)
 	if !ok {
 		return false
 	}
-	s, ok := grantApprove(signed, true)
+	s, ok := grantApprove(signed, freshSignIn(path), true)
 	return ok && a == s
 }
 
@@ -94,8 +100,10 @@ func GrantApproveAnswers(asked, signed []byte) bool {
 // (signed false) carries the profile's digest alone; a signed body (signed
 // true) carries the words the phone signed too. Its values are hex and a
 // language tag, so nothing in it is escaped.
-func grantApprove(body []byte, signed bool) (struct{ digest, profile string }, bool) {
-	var out struct{ digest, profile string }
+//
+// fresh is a fresh sign-in's: its list's hash has to be there, and on any other approve it can't be.
+func grantApprove(body []byte, fresh, signed bool) (struct{ digest, profile, with string }, bool) {
+	var out struct{ digest, profile, with string }
 	if !plainKeys(body) {
 		return out, false
 	}
@@ -106,6 +114,7 @@ func grantApprove(body []byte, signed bool) (struct{ digest, profile string }, b
 			WordsSHA256   *string `json:"words_sha256"`
 			WordsLang     *string `json:"words_lang"`
 		} `json:"kiff_profile"`
+		With *string `json:"with_sha256"`
 	}
 	dec := json.NewDecoder(bytes.NewReader(body))
 	dec.DisallowUnknownFields()
@@ -132,6 +141,13 @@ func grantApprove(body []byte, signed bool) (struct{ digest, profile string }, b
 		}
 		canonical += `}`
 		out.profile = p.ProfileSHA256
+	}
+	if fresh != (req.With != nil) || fresh && !hexSHA256(*req.With) {
+		return out, false
+	}
+	if fresh {
+		canonical += `,"with_sha256":"` + *req.With + `"`
+		out.with = *req.With
 	}
 	if string(body) != canonical+"}" {
 		return out, false

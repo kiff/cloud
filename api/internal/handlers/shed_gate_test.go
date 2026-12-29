@@ -6,7 +6,9 @@ import (
 	"reflect"
 	"slices"
 	"testing"
+	"time"
 
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
@@ -48,6 +50,28 @@ func TestAToolHeldForAnArgumentSaysWhichCallsAsk(t *testing.T) {
 		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{card}})
 		if groups, _ := groupsOf(t, out); groups["data_out"] != c.out || groups["change"] != c.changes {
 			t.Errorf("%s: %d %v, want data out %q, changes %q: %v", name, code, groups, c.out, c.changes, out["error"])
+		}
+	}
+}
+
+// Invariant: a Card's page says of a tool's plain calls what KIFF does with them on that Card: they ask where it was signed before KIFF could tell
+// Category: truth
+// Attack: "goes ahead" on a page whose Card holds each booking, or "asks" on one signed since
+// Refused: the page and the decision read the same date
+func TestAPageSaysThatPlainCallsAskWhereItsCardIsOlder(t *testing.T) {
+	told := time.Date(2026, 12, 29, 19, 0, 0, 0, time.UTC)
+	for name, tc := range map[string]tooloutcome.ToolClass{"some of its calls": {Class: "irreversible", Known: true, Sheds: true, HandsOutRead: true}, "all of them": {Class: "write", Known: true, HandsOutRead: true}} {
+		tc.PlainSince = told
+		for when, c := range map[string]struct {
+			signed time.Time
+			asks   bool
+		}{"before": {told.Add(-time.Hour), true}, "since": {told.Add(time.Hour), false}, "not yet": {time.Time{}, false}} {
+			g := mandate.Grant{Action: "add_event", Opens: []mandate.Opening{{Class: "irreversible"}}}
+			m := mandate.Mandate{ID: "c", Subject: "rae", Domain: "gateway", OnExceed: mandate.OnExceedOwner, SignedAt: c.signed, Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}, Grants: []mandate.Grant{g}}
+			v := gateOf(m, g, tc)
+			if all := v.gate == gateAsks && v.why == ""; all != c.asks {
+				t.Errorf("%s, signed %s: %+v", name, when, v)
+			}
 		}
 	}
 }

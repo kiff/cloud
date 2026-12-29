@@ -62,6 +62,9 @@ type Outcome struct {
 	// reason (e.g. "halt_unknown"). That's the connection's own report:
 	// the words change, what counts toward a Card doesn't.
 	RefusedBy string `json:"refused_by,omitempty"`
+	// StoppedBy is "connection" for a RefusedByTool call that the connection stopped itself part of the way, and Code its
+	// reason: what came before ran, and nothing after it. Never beside RefusedBy, which says that nothing was sent.
+	StoppedBy string `json:"stopped_by,omitempty"`
 	Code      string `json:"code,omitempty"`
 	// Found: a Done call whose outcome wasn't known until the profile's
 	// status read found it at the vendor by its operation id
@@ -120,6 +123,8 @@ type Record struct {
 	// ConnectionRefusal is the connection's code for a call it refused
 	// before sending anything; "" otherwise.
 	ConnectionRefusal string
+	// ConnectionStopped is its code for a call it stopped part of the way; "" otherwise.
+	ConnectionStopped string
 	// ConnectionHeld is the connection's code for a call whose send it
 	// handed to the person; "" otherwise.
 	ConnectionHeld string
@@ -152,6 +157,8 @@ func FromRecord(r Record) (Outcome, bool) {
 			return Outcome{Status: HeldForPerson, Message: r.ToolError, Code: r.ConnectionHeld, Ended: r.HeldEnd, At: at}, true
 		case r.ToolOutcome == "error" && r.ConnectionRefusal != "":
 			return Outcome{Status: RefusedByTool, Message: r.ToolError, RefusedBy: "connection", Code: r.ConnectionRefusal, At: at}, true
+		case r.ToolOutcome == "error" && r.ConnectionStopped != "":
+			return Outcome{Status: RefusedByTool, Message: r.ToolError, StoppedBy: "connection", Code: r.ConnectionStopped, At: at}, true
 		case r.ToolOutcome == "error":
 			return Outcome{Status: RefusedByTool, Message: r.ToolError, At: at}, true
 		case r.ToolOutcome == "done":
@@ -178,7 +185,7 @@ type Postgres struct {
 	// hasRefusal is set once connection_refusal is seen, and hasFound once
 	// status_evidence is: a column is never dropped, so it isn't looked up
 	// again.
-	hasRefusal, hasFound, hasHeld, hasEnd atomic.Bool
+	hasRefusal, hasFound, hasHeld, hasEnd, hasStopped atomic.Bool
 	// now is the clock "Did this happen?" reads its marks by; nil is the
 	// wall clock.
 	now func() time.Time
@@ -257,6 +264,15 @@ func (p *Postgres) Outcomes(ctx context.Context, tenantID string, proposalIDs []
 	} else {
 		held += `, '' AS held_end`
 	}
+	hasStopped, err := p.column(ctx, "connection_stopped", &p.hasStopped)
+	if err != nil {
+		return nil, err
+	}
+	if hasStopped {
+		held += `, connection_stopped`
+	} else {
+		held += `, '' AS connection_stopped`
+	}
 	found := `false`
 	if hasFound {
 		found = `status_evidence IS NOT NULL`
@@ -280,7 +296,7 @@ func (p *Postgres) Outcomes(ctx context.Context, tenantID string, proposalIDs []
 	for rows.Next() {
 		var key string
 		var r Record
-		if err := rows.Scan(&key, &r.State, &r.Message, &r.ToolError, &r.ToolOutcome, &r.ConnectionRefusal, &r.ConnectionHeld, &r.HeldEnd, &r.Found, &r.At,
+		if err := rows.Scan(&key, &r.State, &r.Message, &r.ToolError, &r.ToolOutcome, &r.ConnectionRefusal, &r.ConnectionHeld, &r.HeldEnd, &r.ConnectionStopped, &r.Found, &r.At,
 			&r.HasResult, &r.ResultError, &r.ResultText); err != nil {
 			return nil, err
 		}
@@ -491,6 +507,9 @@ type ToolClass struct {
 	// (gateway.tools.class_sheds). false where the gateway hasn't written it:
 	// each call is then said to be of Class.
 	Sheds bool
+	// PlainSince is since when KIFF can tell the tool's plain calls by what they send, where it couldn't always
+	// (gateway.tools.class_plain_since). On a Card signed before, those ask too.
+	PlainSince time.Time
 	// Platform: the tool is the platform's own, on one of its control servers
 	// (gateway.tools.class_platform). nil where the gateway hasn't written it.
 	Platform *bool
@@ -583,7 +602,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''), 
 		CASE WHEN (to_jsonb(t) ->> 'amount_unit_said')::boolean THEN COALESCE(to_jsonb(t) ->> 'amount_unit', '') ELSE '' END,
 		COALESCE((to_jsonb(t) ->> 'class_sheds')::boolean, false), COALESCE(to_jsonb(t) ->> 'app_name', ''),
-		(to_jsonb(t) ->> 'class_platform')::boolean, to_jsonb(t) -> 'class_reaches', COALESCE(to_jsonb(t) ->> 'class_said_of', ''), to_jsonb(t) -> 'class_was'
+		(to_jsonb(t) ->> 'class_platform')::boolean, to_jsonb(t) -> 'class_reaches', COALESCE(to_jsonb(t) ->> 'class_said_of', ''), to_jsonb(t) -> 'class_was', (to_jsonb(t) ->> 'class_plain_since')::timestamptz
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -595,8 +614,12 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var tc ToolClass
 		var opens, reaches, was []byte
 		var handsOut *string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &tc.SaidOf, &was); err != nil {
+		var plainSince *time.Time
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &tc.SaidOf, &was, &plainSince); err != nil {
 			return nil, err
+		}
+		if plainSince != nil {
+			tc.PlainSince = *plainSince
 		}
 		if len(was) > 0 && json.Unmarshal(was, &tc.Was) == nil {
 			tc.Was = contract.ReadClassSpans(tc.Was)

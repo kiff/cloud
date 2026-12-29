@@ -1063,6 +1063,9 @@ type ClassTable struct {
 		// (shed.go). The harmless ones are named, never the ones that carry it:
 		// an argument the vendor adds later keeps the fact until it's read.
 		UnlessOnly []string `json:"unless_only"`
+		// UnlessValue are arguments that don't carry it at one value alone, by name: the person's own calendar, nobody told of the
+		// event. Any other value of one keeps the fact.
+		UnlessValue map[string]json.RawMessage `json:"unless_value"`
 		// LinkIn and LinkSigned say where the link the tool hands out is in its answer: the fields the vendor's reference
 		// puts it in (a dot for one inside another: attachments.url), or a link signed the way a published format says.
 		// A password or a secret that lets its holder in as that link does, and that planque leaves out with it, is named here too.
@@ -1270,6 +1273,8 @@ type tableTool struct {
 	// that don't carry it (shed.go).
 	does       string
 	unlessOnly []string
+	// unlessValue are those that don't carry it at one value alone (UnlessValue).
+	unlessValue map[string]json.RawMessage
 	// looks is how we know which vendor call the tool makes (looks, practice.go),
 	// or "" when nobody read what it does.
 	looks string
@@ -1426,9 +1431,13 @@ func loadTables() {
 				tablesErr = fmt.Errorf("classes/%s: %s says where a link is, and hands none out, names no field or names one twice", e.Name(), tool.Name)
 				return
 			}
-			tt := tableTool{linkSaid: said, linkIn: tool.LinkIn, class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut, does: tool.Does, unlessOnly: tool.UnlessOnly}
+			tt := tableTool{linkSaid: said, linkIn: tool.LinkIn, class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut, does: tool.Does, unlessOnly: tool.UnlessOnly, unlessValue: tool.UnlessValue}
 			if tt.unlessOnly != nil && (!shedHolds(tool.Does, tool.Class, tt.unlessOnly) || tool.HandsOut != "" || tool.Condition != nil || tool.Operation != nil) {
 				tablesErr = fmt.Errorf("classes/%s: %s has an unless_only that isn't one", e.Name(), tool.Name)
+				return
+			}
+			if !unlessValueHolds(tt) {
+				tablesErr = fmt.Errorf("classes/%s: %s has an unless_value that isn't one", e.Name(), tool.Name)
 				return
 			}
 			if !handsOutHolds(tool.HandsOut, tool.Class) {

@@ -38,7 +38,7 @@ func (t Tool) does() []Does {
 		// still be sent where its schema allows that: KIFF holds that call itself.
 		names, _ := topArguments(t.InputSchema)
 		for _, k := range slices.Sorted(slices.Values(names)) {
-			if !t.kiffsOwn(k) && !slices.Contains(tt.unlessOnly, k) {
+			if t.carries(tt, k) {
 				d.By = append(d.By, k)
 			}
 		}
@@ -87,8 +87,8 @@ func (t Tool) onlySends(callArgs map[string]any) bool {
 		return false
 	}
 	for _, args := range []map[string]any{callArgs, fixed} {
-		for k := range args {
-			if !t.kiffsOwn(k) && !slices.Contains(tt.unlessOnly, k) {
+		for k, v := range args {
+			if !t.kiffsOwn(k) && !tt.plainAt(k, v) {
 				return false
 			}
 		}
@@ -116,7 +116,55 @@ func (t Tool) neverCarriesItsFact() bool {
 	}
 	names, closed := topArguments(t.InputSchema)
 	tt, _ := tableEntry(t.App, t.rowName())
-	return closed && !slices.ContainsFunc(names, func(k string) bool { return !t.kiffsOwn(k) && !slices.Contains(tt.unlessOnly, k) })
+	return closed && !slices.ContainsFunc(names, func(k string) bool { return t.carries(tt, k) })
+}
+
+// plainAt says whether the argument k, sent as v, carries none of the row's fact.
+func (tt tableTool) plainAt(k string, v any) bool {
+	if slices.Contains(tt.unlessOnly, k) {
+		return true
+	}
+	want, ok := tt.unlessValue[k]
+	got, err := json.Marshal(v)
+	return ok && err == nil && string(got) == string(want)
+}
+
+// plainByValue says whether t's row names an argument that's harmless at one value alone.
+func (t Tool) plainByValue() bool {
+	tt, _ := tableEntry(t.App, t.rowName())
+	return len(tt.unlessValue) > 0
+}
+
+// carries says whether the argument k, one the tool lists, can carry the row's fact on a call of a tool that has plain ones
+// (onlySends of none): what its connection fixes there is harmless, and can't be sent as anything else.
+func (t Tool) carries(tt tableTool, k string) bool {
+	fixed, err := t.fixedArgs()
+	_, is := fixed[k]
+	return err != nil || !is && !t.kiffsOwn(k) && !slices.Contains(tt.unlessOnly, k)
+}
+
+// unlessValueHolds says whether a row's unless_value can stand: beside an unless_only, each a text or a yes or no, of an argument that
+// isn't harmless whatever it says.
+func unlessValueHolds(tt tableTool) bool {
+	for k, raw := range tt.unlessValue {
+		var v any
+		if tt.unlessOnly == nil || k == "" || k != strings.TrimSpace(k) || slices.Contains(tt.unlessOnly, k) || json.Unmarshal(raw, &v) != nil {
+			return false
+		}
+		switch v := v.(type) {
+		case bool:
+		case string:
+			if v == "" {
+				return false
+			}
+		default:
+			return false
+		}
+		if as, err := json.Marshal(v); err != nil || string(as) != string(raw) {
+			return false
+		}
+	}
+	return true
 }
 
 // runsWith are the arguments t takes that don't carry its row's fact, in the

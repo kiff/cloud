@@ -258,6 +258,10 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS measure jsonb;
 -- Kept when the result is purged.
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_refusal text NOT NULL DEFAULT '';
 
+-- The same of a call the connection stopped part of the way (sent true): what came before ran, and nothing after it. For the
+-- words only, and never as a refusal before anything was sent: a Card gets nothing back for it.
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_stopped text NOT NULL DEFAULT '';
+
 -- Check first (kiff/tafs#498): a money call whose outcome wasn't known (its
 -- answer lost, or an error from the vendor with nothing proving no effect)
 -- that the profile's status read found at the vendor by its operation id.
@@ -363,6 +367,12 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_said_of text NOT NULL D
 -- that comes back as it was is no change, and one that doesn't is kept.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_was jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_last text NOT NULL DEFAULT '';
+
+-- class_plain: KIFF can tell a call of the tool that's a plain change by what it sends (gateway Tool.sheds). NULL: not written yet.
+-- class_plain_since: when it came to, where it couldn't before. A Card signed earlier said that each call asks, and each still does.
+-- A tool from before this column has it from its first record on, where it's told by an argument's value (unless_value).
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_plain boolean;
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_plain_since timestamptz;
 
 -- app_name: the app as its people know it ("Google Calendar"), from the relay's
 -- own catalog (contract.Connection.AppName). For the lines somebody approves,

@@ -25,6 +25,9 @@ const (
 	// ParamClassWas are the classes that the call's tool had before the one it has now, each with when it had it (ClassSpan), so a
 	// Card is read by what KIFF knew of the tool when it was signed.
 	ParamClassWas = "kiff_class_was"
+	// ParamPlainSince is there for a call that KIFF can tell is a plain change by what it sends, where it couldn't always: since when,
+	// as RFC 3339. On a Card signed before, that said each call of the tool asks, it asks.
+	ParamPlainSince = "kiff_plain_since"
 	// ParamCaseRead is true on a refund case's own read.
 	ParamCaseRead = "kiff_case_read"
 	// ParamClassWords is true when the person's own typed words alone
