@@ -996,7 +996,6 @@ func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
 		case OwnerAskRunRecord:
 			req = WithOwnAsk(req, false)
 		}
-		req.OwnerAskUnlessCounted = false // no count answers it, and no change of a figure is offered for it
 	}
 	if req.K4 && !reachBound(ms, req, now) {
 		switch req.OwnerAsk {

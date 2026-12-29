@@ -303,7 +303,9 @@ func baseGate(m mandate.Mandate, g mandate.Grant, class string, provedBy bool, t
 	switch {
 	case !mandate.GatedClass(class):
 		return gateNone
-	case g.AsksOfNewer(class, tc.Was, m.SignedAt) && (class != mandate.ClassMoney || tc.Amount != "" && tc.AmountUnit != ""):
+	case g.AsksOfNewer(class, tc.Was, m.SignedAt) && class == mandate.ClassMoney && (tc.Amount == "" || tc.AmountUnit == ""):
+		return gateUnknown // a call whose figure KIFF reads by a reviewed row asks, and any other is refused: the tool alone doesn't say which
+	case g.AsksOfNewer(class, tc.Was, m.SignedAt):
 		return gateAsks
 	case !g.OpensClass(class):
 		return gateClosed

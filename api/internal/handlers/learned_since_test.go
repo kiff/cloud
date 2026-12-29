@@ -50,7 +50,7 @@ func TestWhatAToolWasIsTheGatewaysWordAlone(t *testing.T) {
 // Invariant: a signed Card's page says of such a tool what KIFF does with its calls, and whoever is asked reads what it does
 // Category: truth
 // Attack: the page says "can't" of a call that asks, or "asks" of one that's closed: on a draft, on a Card signed since, or on a payment
-// whose figure KIFF can't read; or the question says only that each call asks
+// whose figure only its call says; or the question says only that each call asks
 // Refused: the page and the decision agree in each, and the question names the kind KIFF has learned
 func TestTheCardsPageSaysWhatAToolKnownBetterSinceDoes(t *testing.T) {
 	learned := time.Date(2026, 5, 10, 0, 0, 0, 0, time.UTC)
@@ -69,7 +69,7 @@ func TestTheCardsPageSaysWhatAToolKnownBetterSinceDoes(t *testing.T) {
 		"a delete, signed since":            {learned.Add(time.Hour), del, gateClosed},
 		"a draft":                           {time.Time{}, del, gateClosed},
 		"a payment with its figure":         {learned.Add(-time.Hour), figured, gateAsks},
-		"a payment nobody can say a sum of": {learned.Add(-time.Hour), pays, gateClosed},
+		"a payment nobody can say a sum of": {learned.Add(-time.Hour), pays, gateUnknown},
 	} {
 		m := mandate.Mandate{Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, SignedAt: c.signed, Grants: []mandate.Grant{g},
 			Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}}}
