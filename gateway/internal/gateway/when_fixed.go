@@ -45,8 +45,10 @@ var fixing = map[string]map[string]any{}
 // rowName is the name t's reviewed row is under: where its calls go (calledName), its name at the vendor, or that of its row with arguments fixed. That
 // one only where KIFF can fix them and know that the vendor gets them: the connection says that it fixes each at that value
 // itself, or the tool's own schema lists it there, its relay says that what's sent is what the vendor gets (VendorArgs), and
-// nothing the relay sets, no mark of the vendor's and nothing else the connection fixes speaks against the row. So a tool that
-// its person's connection holds to less is never classed as doing more than one left open.
+// nothing the relay sets and no mark of the vendor's speaks against the row. What else the connection fixes, one sheet say, only
+// takes a choice from a call that the row was read with, so it changes nothing, unless it's one of the row's own by another
+// spelling, which a vendor may read either way. So a tool that its person's connection holds to less is never classed as doing
+// more than one left open.
 func (t Tool) rowName() string {
 	if at := t.calledName(); at != "" {
 		return at
@@ -65,8 +67,13 @@ func (t Tool) rowName() string {
 		return name
 	}
 	for k := range told {
-		if _, ok := fixed[k]; !ok {
-			return name // the row was read without it
+		if strings.Contains(k, ".") {
+			return name // a place inside another argument isn't compared with the row's own
+		}
+		for own := range fixed {
+			if k != own && spelled.Replace(argName(k)) == spelled.Replace(argName(own)) {
+				return name
+			}
 		}
 	}
 	for k, v := range fixed {
@@ -76,6 +83,9 @@ func (t Tool) rowName() string {
 	}
 	return name + rowWhenFixed
 }
+
+// spelled takes out what one name is written with and another isn't: insert_data_option is insertDataOption.
+var spelled = strings.NewReplacer("_", "", "-", "")
 
 // listedValues are the values an input schema lists for one text argument at its top level, or none.
 func listedValues(schema json.RawMessage, name string) []string {

@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -26,6 +29,7 @@ type accessWorld struct {
 	h       http.Handler
 	members membership.Store
 	store   *access.MemoryStore
+	agents  *countedAgents
 }
 
 func newAccessWorld(t *testing.T) *accessWorld {
@@ -55,11 +59,12 @@ func newAccessWorld(t *testing.T) *accessWorld {
 	}
 	store := access.NewMemoryStore()
 	mux := http.NewServeMux()
-	ah := handlers.NewAccessHandler(store, members, agentStore, nil)
+	counted := &countedAgents{Store: agentStore}
+	ah := handlers.NewAccessHandler(store, members, counted, nil)
 	ah.Register(mux)
 	// Archiving takes an agent's shares with it (RemoveAgentGrants).
 	handlers.NewAgentsHandler(agentStore, handlers.WithAgentsAccess(store), handlers.WithAgentsUnshare(ah.RemoveAgentGrants)).Register(mux)
-	return &accessWorld{t: t, h: auth.DefaultRoutePolicy().Wrap(mux), members: members, store: store}
+	return &accessWorld{t: t, h: auth.DefaultRoutePolicy().Wrap(mux), members: members, store: store, agents: counted}
 }
 
 func person(subject string, role membership.Role) auth.Identity {
@@ -309,6 +314,61 @@ func TestOnlyWhoManagesATafReadsWhoItIsSharedWith(t *testing.T) {
 		if code, _ := w.do(p, http.MethodGet, "/v1/agents/refunds/grants", nil); code != http.StatusForbidden {
 			t.Errorf("%s, who only uses Refunds, read who it is shared with: %d", p.Subject, code)
 		}
+	}
+}
+
+// Invariant: whom every taf is shared with, asked at once, is each taf's own answer, and nobody reads more by it
+// Category: authority
+// Attack: an editor reads the sharing of a taf somebody else made, or whoever only uses one reads any, or a key does; or the list
+// of all says another thing than the taf's own page; or it reads the account once more for each taf
+// Refused: each answer equals the one for that taf alone, one its person may not share isn't in it, and the tafs are read once
+func TestWhomEveryTafIsSharedWithIsEachTafsOwnAnswer(t *testing.T) {
+	w := newAccessWorld(t)
+	ada, ed := person("ada", membership.RoleAdmin), person("ed", membership.RoleEditor)
+	_, group := w.do(ada, http.MethodPost, "/v1/groups", map[string]string{"name": "Support"})
+	support, _ := group["id"].(string)
+	if code, _ := w.do(ada, http.MethodPut, "/v1/groups/"+support+"/members/ana", map[string]string{"role": "member"}); code >= 300 {
+		t.Fatalf("Ana into Support: %d", code)
+	}
+	for _, share := range []struct {
+		agent string
+		with  map[string]string
+	}{{"refunds", map[string]string{"group": support}}, {"refunds", map[string]string{"subject": "paul"}}, {"bills", map[string]string{"group": support}}} {
+		if code, out := w.do(ada, http.MethodPost, "/v1/agents/"+share.agent+"/grants", share.with); code != http.StatusOK {
+			t.Fatalf("%v: %d %v", share, code, out)
+		}
+	}
+	for _, c := range []struct {
+		who  auth.Identity
+		tafs []string
+	}{{ada, []string{"bills", "refunds", auth.SetupAgentID}}, {ed, []string{"refunds"}}} {
+		code, out := w.do(c.who, http.MethodGet, "/v1/me/shares", nil)
+		all, _ := out["agents"].(map[string]any)
+		if got := slices.Sorted(maps.Keys(all)); code != http.StatusOK || !slices.Equal(got, slices.Sorted(slices.Values(c.tafs))) {
+			t.Fatalf("%s: %d, %v, want %v", c.who.Subject, code, got, c.tafs)
+		}
+		for _, taf := range c.tafs {
+			if _, one := w.do(c.who, http.MethodGet, "/v1/agents/"+taf+"/grants", nil); !reflect.DeepEqual(all[taf], any(one)) {
+				t.Errorf("%s, %s: %v beside the others, %v alone", c.who.Subject, taf, all[taf], one)
+			}
+		}
+	}
+	for _, p := range []auth.Identity{person("ana", membership.RoleApprover), person("paul", membership.RoleViewer),
+		{Subject: "key-1", Tenant: "t1", Method: auth.MethodAPIKey, APIKey: true, AgentID: "refunds", Roles: []string{"gateway_agent"}},
+		{Subject: "ada", Tenant: "t1", Method: auth.MethodAPIKey, APIKey: true, Roles: []string{"tenant_owner"}}} {
+		if code, out := w.do(p, http.MethodGet, "/v1/me/shares", nil); code != http.StatusForbidden {
+			t.Errorf("%s, a key %v, read whom tafs are shared with: %d %v", p.Subject, p.APIKey, code, out)
+		}
+	}
+	w.agents.lists = 0
+	if code, _ := w.do(ada, http.MethodGet, "/v1/me/shares", nil); code != http.StatusOK || w.agents.lists != 1 {
+		t.Errorf("the account's tafs were read %d times: %d", w.agents.lists, code)
+	}
+	if code, _ := w.do(ada, http.MethodPost, "/v1/me/agents/bills/archive", nil); code >= 300 {
+		t.Fatalf("bills archived: %d", code)
+	}
+	if _, out := w.do(ada, http.MethodGet, "/v1/me/shares", nil); out["agents"].(map[string]any)["bills"] != nil {
+		t.Error("an archived taf is listed")
 	}
 }
 
