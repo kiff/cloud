@@ -202,6 +202,22 @@ func TestConnectionRefusal(t *testing.T) {
 			t.Errorf("%s: %q, want %q", name, got, tc.want)
 		}
 	}
+	// Part of the way (sent true) it's where the connection stopped, and never the other: each answer is read as one of the two.
+	for name, tc := range map[string]struct{ sent, stopped, refusal string }{
+		"after steps that ran": {"true", "may_place_an_order", ""},
+		"before anything":      {"false", "", "may_place_an_order"},
+		"not known":            {`"unknown"`, "", ""},
+		"said oddly":           {`"true"`, "", ""},
+		"not said":             {"null", "", ""},
+	} {
+		res := refused(`{"refused_by":"connection","code":"may_place_an_order","sent":` + tc.sent + `}`)
+		if stopped, refusal := connectionStopped(planque, relays, "t1", res), connectionRefusal(planque, relays, "t1", res); stopped != tc.stopped || refusal != tc.refusal {
+			t.Errorf("%s: stopped %q, refusal %q, want %q and %q", name, stopped, refusal, tc.stopped, tc.refusal)
+		}
+		if got := connectionStopped(onPlanque("https://mcp.vendor.example/mcp/t1/grt_1"), relays, "t1", res); got != "" {
+			t.Errorf("%s: %q, want another server's claim ignored", name, got)
+		}
+	}
 	claim := refused(`{"refused_by":"connection","code":"halted","sent":false}`)
 	for _, mode := range []string{ModeSealed, ModeVerify, ""} {
 		if got := connectionRefusal(Tool{Mode: mode, UpstreamURL: planque.UpstreamURL, Audience: planque.Audience}, relays, "t1", claim); got != "" {
