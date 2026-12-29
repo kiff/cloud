@@ -345,6 +345,15 @@ func (s *MemoryStore) Archive(_ context.Context, tenantID, mandateID string, at 
 	return nil
 }
 
+// latest is the number of m's newest revision and when it was issued.
+func (s *MemoryStore) latest(m Mandate) (int64, time.Time) {
+	revs := s.revisions[key(m.TenantID, m.ID)]
+	if len(revs) == 0 {
+		return 0, time.Time{}
+	}
+	return int64(len(revs)), revs[len(revs)-1].At
+}
+
 func (s *MemoryStore) ForSubject(_ context.Context, tenantID, subject string) ([]Mandate, error) {
 	// Every Card the agent holds, shared or not.
 	s.mu.RLock()
@@ -354,7 +363,7 @@ func (s *MemoryStore) ForSubject(_ context.Context, tenantID, subject string) ([
 		if m.TenantID != tenantID || !m.HeldBy(subject) {
 			continue
 		}
-		m.Revision = int64(len(s.revisions[key(m.TenantID, m.ID)]))
+		m.Revision, m.SignedAt = s.latest(m)
 		out = append(out, m)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
@@ -367,7 +376,7 @@ func (s *MemoryStore) List(_ context.Context, tenantID string) ([]Mandate, error
 	var out []Mandate
 	for _, m := range s.mandates {
 		if m.TenantID == tenantID {
-			m.Revision = int64(len(s.revisions[key(m.TenantID, m.ID)]))
+			m.Revision, m.SignedAt = s.latest(m)
 			out = append(out, m)
 		}
 	}

@@ -556,6 +556,9 @@ type Mandate struct {
 	// sends back as expected_revision (IssueChange). Presentation only: no
 	// decision reads it, and issuing ignores it.
 	Revision int64 `json:"-"`
+	// SignedAt is when that revision was issued, as read: a tool's class that KIFF changed since says nothing of what its owner
+	// signed (asksOfNewer). Zero where nobody knows.
+	SignedAt time.Time `json:"-"`
 	// Title is the Card's name for people, such as "Refunds on Stripe".
 	// Like ArchivedAt it is presentation only: no decision reads it, and
 	// changing it is not a revision. Empty on a reissue keeps the

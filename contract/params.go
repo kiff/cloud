@@ -22,6 +22,9 @@ const (
 	// can: the digest of the tool as it is now. A Card that signed that same digest (CardGrant.SaidOf) lets the call go as a change,
 	// or as a look where that's what it signed.
 	ParamSaidOf = "kiff_said_of"
+	// ParamClassWas are the classes that the call's tool had before the one it has now, each with when it had it (ClassSpan), so a
+	// Card is read by what KIFF knew of the tool when it was signed.
+	ParamClassWas = "kiff_class_was"
 	// ParamCaseRead is true on a refund case's own read.
 	ParamCaseRead = "kiff_case_read"
 	// ParamClassWords is true when the person's own typed words alone

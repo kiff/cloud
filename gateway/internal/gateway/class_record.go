@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"slices"
 	"strings"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // ClassRecord is what gateway.tools keeps of a tool's class (K4), for
@@ -181,12 +183,15 @@ func (c PostgresCatalog) recordClasses(ctx context.Context, tenantID string, too
 	n := 0
 	for _, t := range tools {
 		r := t.ClassRecord()
-		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6, class_unproved = $7, class_floor = $8, class_known = $9, class_hands_out = $10, amount_unit_said = $11, class_sheds = $12, class_platform = $13, class_reaches = $14, class_said_of = $15
+		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6, class_unproved = $7, class_floor = $8, class_known = $9, class_hands_out = $10, amount_unit_said = $11, class_sheds = $12, class_platform = $13, class_reaches = $14, class_said_of = $15, class_last = $3::text,
+				class_was = CASE WHEN COALESCE(NULLIF(class_last, ''), class) IN ('', $3::text) THEN class_was
+					ELSE CASE WHEN jsonb_array_length(class_was) >= $16 THEN class_was - 0 ELSE class_was END ||
+						jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('class', COALESCE(NULLIF(class_last, ''), class), 'from', class_was -> -1 -> 'until', 'until', now()))) END
 			WHERE tenant_id = $1 AND name = $2
 			  AND (class IS DISTINCT FROM $3 OR class_opens::text IS DISTINCT FROM $4::jsonb::text OR class_conditioned IS DISTINCT FROM $5 OR class_unknown IS DISTINCT FROM $6
 			       OR class_unproved IS DISTINCT FROM $7 OR class_floor IS DISTINCT FROM $8 OR class_known IS DISTINCT FROM $9
-			       OR class_hands_out IS DISTINCT FROM $10 OR amount_unit_said IS DISTINCT FROM $11 OR class_sheds IS DISTINCT FROM $12 OR class_platform IS DISTINCT FROM $13 OR class_reaches IS DISTINCT FROM $14::jsonb OR class_said_of IS DISTINCT FROM $15)`,
-			tenantID, t.Name, r.Class, r.Opens, r.Conditioned, r.Unknown, r.Unproved, r.Floor, r.Known, r.HandsOut, r.UnitSaid, r.Sheds, r.Platform, r.Reaches, r.SaidOf)
+			       OR class_hands_out IS DISTINCT FROM $10 OR amount_unit_said IS DISTINCT FROM $11 OR class_sheds IS DISTINCT FROM $12 OR class_platform IS DISTINCT FROM $13 OR class_reaches IS DISTINCT FROM $14::jsonb OR class_said_of IS DISTINCT FROM $15 OR class_last IS DISTINCT FROM $3::text)`,
+			tenantID, t.Name, r.Class, r.Opens, r.Conditioned, r.Unknown, r.Unproved, r.Floor, r.Known, r.HandsOut, r.UnitSaid, r.Sheds, r.Platform, r.Reaches, r.SaidOf, contract.ClassSpansMax)
 		if err != nil {
 			return n, err
 		}

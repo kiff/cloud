@@ -1,6 +1,10 @@
 package words
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/kiff/cloud/contract"
+)
 
 // A call that asks every call for what its answer hands out, or for a value
 // it carries out, held with the line that says which: a read whose answer
@@ -118,6 +122,18 @@ func (w *Words) HeldSends(values []string, site string) string {
 	}
 	return fmt.Sprintf(many, values[0], len(values)-1, site)
 }
+
+// learnedSince says what a tool does, by its class, where KIFF has learned it after the Card was signed. A language with no such line
+// keeps EachCallAsks.
+var learnedSince = map[string]map[*Words]string{
+	contract.ClassMoney:        {&en: "This moves money. KIFF has learned that since you signed, so it asks you each time"},
+	contract.ClassDelete:       {&en: "This deletes something. KIFF has learned that since you signed, so it asks you each time"},
+	contract.ClassIrreversible: {&en: "This can't be undone. KIFF has learned that since you signed, so it asks you each time"},
+}
+
+// HeldLearnedSince is w's line for a held call of class, which KIFF took for another when its Card was signed, or "" when w has none
+// yet.
+func (w *Words) HeldLearnedSince(class string) string { return heldLine(learnedSince[class], nil, w) }
 
 // The three lines in a regional variant's own words, and in the languages beyond
 // the eight that have one.

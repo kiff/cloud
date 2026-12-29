@@ -375,6 +375,10 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			if (e.Request.OwnerAsk == words.OwnerAskRunRecord || asksRunRecord(breaches)) && w.HeldRunRecord != "" {
 				return w.HeldRunRecord
 			}
+			// What KIFF has learned of the tool since its Card was signed is what's asked now: the Card said another thing of it.
+			if line := w.HeldLearnedSince(e.Request.Class); e.Request.LearnedSince && line != "" {
+				return line
+			}
 			// A step that sends a page's form to another site names both, whether
 			// it asks for what's in the form or because KIFF can't tell what it
 			// does: where it goes is the one thing known of it. In a language

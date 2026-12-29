@@ -499,6 +499,9 @@ type ToolClass struct {
 	// SaidOf is the digest the owner's own word on the tool is bound to (gateway.tools.class_said_of), "" where no word of theirs
 	// lowers what its calls ask, or the gateway hasn't written it.
 	SaidOf string
+	// Was are the classes the tool had before this one, oldest first (gateway.tools.class_was): none where the gateway hasn't
+	// written them, or they can't be read.
+	Was []contract.ClassSpan
 	// AppName is the app as its people know it (gateway.tools.app_name), "" where
 	// its relay hasn't said. For the lines somebody reads, and nothing else.
 	AppName string
@@ -580,7 +583,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''), 
 		CASE WHEN (to_jsonb(t) ->> 'amount_unit_said')::boolean THEN COALESCE(to_jsonb(t) ->> 'amount_unit', '') ELSE '' END,
 		COALESCE((to_jsonb(t) ->> 'class_sheds')::boolean, false), COALESCE(to_jsonb(t) ->> 'app_name', ''),
-		(to_jsonb(t) ->> 'class_platform')::boolean, to_jsonb(t) -> 'class_reaches', COALESCE(to_jsonb(t) ->> 'class_said_of', '')
+		(to_jsonb(t) ->> 'class_platform')::boolean, to_jsonb(t) -> 'class_reaches', COALESCE(to_jsonb(t) ->> 'class_said_of', ''), to_jsonb(t) -> 'class_was'
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -590,10 +593,15 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 	for rows.Next() {
 		var name string
 		var tc ToolClass
-		var opens, reaches []byte
+		var opens, reaches, was []byte
 		var handsOut *string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &tc.SaidOf); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &tc.SaidOf, &was); err != nil {
 			return nil, err
+		}
+		if len(was) > 0 && json.Unmarshal(was, &tc.Was) == nil {
+			tc.Was = contract.ReadClassSpans(tc.Was)
+		} else {
+			tc.Was = nil
 		}
 		// Any other value (none written, or one this API doesn't know) is
 		// read as not written: "not known", never less asking.
