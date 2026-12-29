@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -120,6 +121,7 @@ func (h *AccessHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /v1/agents/{id}/grants", h.removeGrant)
 	mux.HandleFunc("POST /v1/agents/{id}/access", h.answer)
 	mux.HandleFunc("GET /v1/me/access", h.myAccess)
+	mux.HandleFunc("GET /v1/me/shares", h.myShares)
 	mux.HandleFunc("POST /v1/me/access", h.ownAgentAnswer)
 }
 
@@ -550,10 +552,52 @@ func (h *AccessHandler) listGrants(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	agent := r.PathValue("id")
-	taf := h.agentName(r.Context(), tenantID, agent)
 	// Each person's email is looked up once for the whole read, however many
 	// shares and groups name them: Clerk is rate-limited.
-	ctx := withEmailCache(r.Context())
+	writeJSON(w, http.StatusOK, h.sharedWith(withEmailCache(r.Context()), tenantID, h.agentName(r.Context(), tenantID, agent), grants))
+}
+
+// myShares serves GET /v1/me/shares: whom each taf is shared with, as GET /v1/agents/{id}/grants says it of one, for each that its
+// person may share: what an app's list of every taf asks. One they may not is left out, and so is an archived one. The account's
+// tafs, its shares and its groups are read once, however many tafs there are.
+func (h *AccessHandler) myShares(w http.ResponseWriter, r *http.Request) {
+	id, tenantID, ok := agentsIdentity(w, r)
+	if !ok {
+		return
+	}
+	if !id.IsPerson() || !id.Can(membership.CapCardsManage) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "forbidden", "detail": "who an agent is shared with is for whoever manages it"})
+		return
+	}
+	var list []agents.Agent
+	var err error
+	if h.agents != nil {
+		if list, err = h.agents.List(r.Context(), tenantID); err != nil {
+			h.fail(w, r, "list agents", err)
+			return
+		}
+	}
+	grants, err := h.store.Grants(r.Context(), tenantID, "")
+	if err != nil {
+		h.fail(w, r, "list grants", err)
+		return
+	}
+	byAgent := map[string][]access.Grant{}
+	for _, g := range grants {
+		byAgent[g.Agent] = append(byAgent[g.Agent], g)
+	}
+	ctx := withGroupCache(withEmailCache(r.Context()))
+	out := map[string]any{}
+	for _, a := range list {
+		if a.ArchivedAt == nil && mayChangeTaf(id, a) {
+			out[a.ID] = h.sharedWith(ctx, tenantID, cmp.Or(a.Name, a.ID), byAgent[a.ID])
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"agents": out, "checked_at": h.now().UTC()})
+}
+
+// sharedWith is whom a taf is shared with by grants, in the words that its owner reads.
+func (h *AccessHandler) sharedWith(ctx context.Context, tenantID, taf string, grants []access.Grant) map[string]any {
 	out := make([]grantView, 0, len(grants))
 	names := make([]string, 0, len(grants))
 	for _, g := range grants {
@@ -581,8 +625,8 @@ func (h *AccessHandler) listGrants(w http.ResponseWriter, r *http.Request) {
 	if len(names) > 0 {
 		shared = "Shared with " + joinNames(names)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"grants": out, "shared_with": shared,
-		"own": "Each person gets their own chats and notes. No one else sees them in the app."})
+	return map[string]any{"grants": out, "shared_with": shared,
+		"own": "Each person gets their own chats and notes. No one else sees them in the app."}
 }
 
 // agentName is what people read an agent by: its record's name, else its id.
@@ -629,20 +673,45 @@ func withEmailCache(ctx context.Context) context.Context {
 // groupUses is a group's name and what sharing taf with it means: "Support
 // uses Refunds 4: ana@example.com and ben@example.com."
 func (h *AccessHandler) groupUses(ctx context.Context, tenantID, group, taf string) (name, uses string) {
-	name = group
-	if g, err := h.store.Group(ctx, tenantID, group); err == nil {
-		name = g.Name
-	}
-	people := []string{}
-	if ms, err := h.store.Members(ctx, tenantID, group); err == nil {
-		for _, m := range ms {
-			people = append(people, h.personName(ctx, m.Subject))
-		}
-	}
+	name, people := h.groupOf(ctx, tenantID, group)
 	if len(people) == 0 {
 		return name, name + " uses " + taf + ": no one yet."
 	}
 	return name, name + " uses " + taf + ": " + joinNames(people) + "."
+}
+
+// groupOf is a group's name, else its id, and its people's names.
+func (h *AccessHandler) groupOf(ctx context.Context, tenantID, group string) (string, []string) {
+	cache, _ := ctx.Value(groupCacheKey{}).(map[string]namedGroup)
+	if g, ok := cache[group]; ok {
+		return g.name, g.people
+	}
+	read := namedGroup{name: group}
+	if g, err := h.store.Group(ctx, tenantID, group); err == nil {
+		read.name = g.Name
+	}
+	if ms, err := h.store.Members(ctx, tenantID, group); err == nil {
+		for _, m := range ms {
+			read.people = append(read.people, h.personName(ctx, m.Subject))
+		}
+	}
+	if cache != nil {
+		cache[group] = read
+	}
+	return read.name, read.people
+}
+
+// groupCacheKey keeps a request's groups as read, by id.
+type groupCacheKey struct{}
+
+type namedGroup struct {
+	name   string
+	people []string
+}
+
+// withGroupCache gives ctx a cache for groupOf, for one request.
+func withGroupCache(ctx context.Context) context.Context {
+	return context.WithValue(ctx, groupCacheKey{}, map[string]namedGroup{})
 }
 
 // joinNames lists names as people say them: "A", "A and B", "A, B and C".

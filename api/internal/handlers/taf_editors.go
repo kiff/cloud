@@ -30,9 +30,14 @@ func mayChangeTafs(ctx context.Context, store agents.Store, id auth.Identity, te
 		made[a.ID] = a
 	}
 	for _, agentID := range agentIDs {
-		if a, ok := made[agentID]; ok && a.Kind == agents.KindTaf && a.CreatedBy != id.Subject {
+		if a, ok := made[agentID]; ok && !mayChangeTaf(id, a) {
 			return false, nil
 		}
 	}
 	return true, nil
+}
+
+// mayChangeTaf is mayChangeTafs for one agent as it was read: an editor changes only a taf they made.
+func mayChangeTaf(id auth.Identity, a agents.Agent) bool {
+	return id.MemberRole != membership.RoleEditor || a.Kind != agents.KindTaf || a.CreatedBy == id.Subject
 }
