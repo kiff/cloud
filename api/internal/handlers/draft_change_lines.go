@@ -173,6 +173,29 @@ func grantWhere(cards []mandate.Mandate, action string, is func(mandate.Grant) b
 	return nil
 }
 
+// apart tells the tool at i from the others of grants with its title, as people do: by the sites its connection is for. Where one
+// of them has none, or two have the same, that says nothing, and it's told by its name in words.
+func apart(grants []cardwords.Grant, i int, classes map[string]tooloutcome.ToolClass, w *words.Words) string {
+	sites := func(action string) string {
+		of := classes[action].Sites
+		if of == nil {
+			of = classes[strings.ToLower(action)].Sites
+		}
+		out := make([]string, len(of))
+		for j, site := range of {
+			out[j] = cardwords.Escaped(site)
+		}
+		return strings.Join(out, w.ListSep)
+	}
+	mine := sites(grants[i].Action)
+	for _, g := range grants {
+		if strings.EqualFold(g.Title, grants[i].Title) && !strings.EqualFold(g.Action, grants[i].Action) && (mine == "" || sites(g.Action) == "" || sites(g.Action) == mine) {
+			return cardwords.ToolWords(grants[i].Action)
+		}
+	}
+	return mine
+}
+
 // withWhatChanges puts on v, a change that waits for its yes, what the yes lets the agent do beyond before (widens), first, then what
 // it takes away, and what it leaves alone. drafted are its Cards as they'd be issued, all of them or it isn't said.
 func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, drafted []mandate.Mandate, widens []cardWidening, cards int, domains domainReads, titles map[string]string, classes map[string]tooloutcome.ToolClass, unproved cardTools) {
@@ -230,7 +253,7 @@ func (h *MandatesHandler) withWhatChanges(r *http.Request, tenantID string, d ag
 		if n := grants[i].Title; !alike[strings.ToLower(n)] {
 			return n
 		}
-		return grants[i].Title + " · " + cardwords.ToolWords(grants[i].Action)
+		return grants[i].Title + " · " + apart(grants, i, classes, w)
 	}
 	byKind, _ := h.drawLines(r, tenantID, after)
 	group := func(tools ...string) string {

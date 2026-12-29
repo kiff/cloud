@@ -471,7 +471,8 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		}
 		v = h.withBrowserBlock(r.Context(), tenantID, v, e)
 		v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
-		out = append(out, withHeldWords(v, e, h.appBaseURL, wordsIn(replyLanguage(r))))
+		said := wordsIn(replyLanguage(r))
+		out = append(out, askedAs(v, e, h.appBaseURL, said))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"exceptions": out})
 }
@@ -525,7 +526,8 @@ func (h *MandatesHandler) getException(w http.ResponseWriter, r *http.Request) {
 	}
 	v = h.withBrowserBlock(r.Context(), tenantID, v, e)
 	v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
-	writeJSON(w, http.StatusOK, withHeldWords(v, e, h.appBaseURL, wordsIn(replyLanguage(r))))
+	said := wordsIn(replyLanguage(r))
+	writeJSON(w, http.StatusOK, askedAs(v, e, h.appBaseURL, said))
 }
 
 // nextSteps reads, for each held exception, the next steps its Cards offer

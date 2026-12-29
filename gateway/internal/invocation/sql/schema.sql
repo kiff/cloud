@@ -358,6 +358,12 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_reaches jsonb;
 -- of theirs lowers what its calls ask, or none is written yet. Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_said_of text NOT NULL DEFAULT '';
 
+-- class_was: the classes the tool had before the one it has, oldest first, each with when it had it (contract.ClassSpan): what a Card
+-- says of a tool is what KIFF knew when it was signed. class_last: what class was when a change of the connection cleared it, so one
+-- that comes back as it was is no change, and one that doesn't is kept.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_was jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_last text NOT NULL DEFAULT '';
+
 -- app_name: the app as its people know it ("Google Calendar"), from the relay's
 -- own catalog (contract.Connection.AppName). For the lines somebody approves,
 -- and nothing else. '' for a tool whose relay hasn't said.

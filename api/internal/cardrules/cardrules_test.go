@@ -229,6 +229,7 @@ func TestEveryFieldOfACardIsReadOrRefused(t *testing.T) {
 		"Mandate.Location":        "kept as it's written again, and the account's or the person's place on a new one (cardsFromRules, newCardsZone)",
 		"Mandate.DefaultLocation": "never stored",
 		"Mandate.Revision":        "KIFF's count of its revisions",
+		"Mandate.SignedAt":        "when its newest revision was issued, as the store has it",
 		"Mandate.Title":           "its owner's name for it, kept by the store",
 		"Mandate.FromHold":        "a record of where a revision came from",
 		"Mandate.Reask":           "a record of why it's asked again",

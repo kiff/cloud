@@ -93,7 +93,7 @@ func TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts(t *testing.T) 
 	}
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_records", "roles": []string{"gateway_agent"}})
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
-	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "act_relay", "url": relayURL, "tool": "browse_act",
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "act_relay", "url": relayURL, "tool": "browse_act", "vendor_tool": "browse_act",
 		"mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "op", "app": "browser"}); code != http.StatusCreated {
 		t.Fatalf("connect the relay's browse_act: %d %v", code, out)
 	}
@@ -173,6 +173,10 @@ func TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts(t *testing.T) 
 	fill := []any{map[string]any{"fill": "f1", "value": "INV-2041", "label": "Order number", "submits": false}}
 	records := map[string]any{"f1": "records"}
 
+	// Whoever is asked reads what goes and to which site. Of a server that KIFF can't vouch for, it doesn't know what its arguments
+	// mean, so there it says no more than that a value goes.
+	says := map[string]string{"act_relay": `This sends "INV-2041" to shop.example, so check it`, "act_direct": "This sends a value from your records to a site"}
+
 	// On a relay and on a server the gateway verifies, the same.
 	for _, tool := range []string{"act_relay", "act_direct"} {
 		// The job's own words in the site's box, on a checked run: through the
@@ -198,13 +202,13 @@ func TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts(t *testing.T) 
 				t.Errorf("%s: %s, on a Card that opens it within a count: not held: %s", tool, c.name, raw)
 			}
 			// The agent reads why, never "every call of this tool"; the
-			// owner's hold says a value from their records goes to a site.
+			// owner's hold says which value goes, and to which site.
 			if why, _ := kiff["why"].(string); !strings.Contains(why, "a value from the person's records") {
 				t.Errorf("%s: %s: the agent reads %q", tool, c.name, why)
 			}
 			if id, _ := kiff["exception_id"].(string); id != "" {
 				code, hold := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+id, owner, nil)
-				if r, _ := hold["reason_text"].(string); code != http.StatusOK || !strings.HasPrefix(r, "This sends a value from your records to a site") {
+				if r, _ := hold["reason_text"].(string); code != http.StatusOK || !strings.HasPrefix(r, says[tool]) {
 					t.Errorf("%s: %s: the owner's hold reads %d %q", tool, c.name, code, r)
 				}
 			}

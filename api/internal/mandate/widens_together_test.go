@@ -325,7 +325,7 @@ func TestACardWithATermThatIsntComparedIsNeverCalledTheSame(t *testing.T) {
 	}
 	at := togetherAt
 	free := map[string]bool{"ID": true, "TenantID": true, "Subject": true, "Holders": true, "Domain": true, "DomainID": true, "Environment": true, "ArchivedAt": true, "Location": true, "DefaultLocation": true,
-		"OnExceed": true, "HoldExpiry": true, "Revision": true, "Title": true, "DraftID": true, "Grants": true, "Aggregates": true}
+		"OnExceed": true, "HoldExpiry": true, "Revision": true, "SignedAt": true, "Title": true, "DraftID": true, "Grants": true, "Aggregates": true}
 	unsure := map[string]func(*Mandate){
 		"ValidFrom": func(m *Mandate) { m.ValidFrom = at.Add(-time.Hour) }, "ValidUntil": func(m *Mandate) { m.ValidUntil = at.Add(time.Hour) }, "RevokedAt": func(m *Mandate) { m.RevokedAt = &at },
 		"FromHold": func(m *Mandate) { m.FromHold = "h" }, "Reask": func(m *Mandate) { m.Reask = "r" },

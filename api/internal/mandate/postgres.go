@@ -722,6 +722,8 @@ const mandateColumns = `
 		              WHERE h.tenant_id = mandates.tenant_id AND h.mandate_id = mandates.id
 		              ORDER BY h.position),
 		       (SELECT COALESCE(MAX(r.revision), 0) FROM cloud_meta.mandate_revisions r
+		         WHERE r.tenant_id = mandates.tenant_id AND r.mandate_id = mandates.id),
+		       (SELECT MAX(r.changed_at) FROM cloud_meta.mandate_revisions r
 		         WHERE r.tenant_id = mandates.tenant_id AND r.mandate_id = mandates.id)`
 
 func (s *PostgresStore) ForSubject(ctx context.Context, tenantID, subject string) ([]Mandate, error) {
@@ -924,10 +926,11 @@ func scanMandates(rows pgx.Rows) ([]Mandate, error) {
 			m                                            Mandate
 			grants, aggs                                 []byte
 			validFrom, validUntil, revokedAt, archivedAt *time.Time
+			signedAt                                     *time.Time
 			holdSecs                                     int64
 		)
 		if err := rows.Scan(&m.ID, &m.TenantID, &m.Subject, &m.Domain, &m.Environment,
-			&grants, &aggs, &validFrom, &validUntil, &revokedAt, &archivedAt, &m.Location, &m.DomainID, &m.OnExceed, &holdSecs, &m.Title, &m.DraftID, &m.Holders, &m.Revision); err != nil {
+			&grants, &aggs, &validFrom, &validUntil, &revokedAt, &archivedAt, &m.Location, &m.DomainID, &m.OnExceed, &holdSecs, &m.Title, &m.DraftID, &m.Holders, &m.Revision, &signedAt); err != nil {
 			return nil, fmt.Errorf("scan mandate: %w", err)
 		}
 		if err := json.Unmarshal(grants, &m.Grants); err != nil {
@@ -941,6 +944,9 @@ func scanMandates(rows pgx.Rows) ([]Mandate, error) {
 		}
 		if validUntil != nil {
 			m.ValidUntil = *validUntil
+		}
+		if signedAt != nil {
+			m.SignedAt = *signedAt
 		}
 		m.RevokedAt = revokedAt
 		m.ArchivedAt = archivedAt

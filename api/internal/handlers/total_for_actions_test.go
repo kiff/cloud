@@ -62,10 +62,10 @@ func TestATotalsActionsTravelWithTheCard(t *testing.T) {
 	irreversible := tooloutcome.ToolClass{Class: mandate.ClassIrreversible}
 	m.Aggregates = m.Aggregates[:1]
 	m.Grants[0].Opens, m.Grants[1].Opens = []mandate.Opening{{Class: mandate.ClassIrreversible}}, []mandate.Opening{{Class: mandate.ClassIrreversible}}
-	if got := baseGate(m, m.Grants[0], irreversible.Class, true, ""); got != gateLimits {
+	if got := baseGate(m, m.Grants[0], irreversible.Class, true, irreversible); got != gateLimits {
 		t.Errorf("a refund under its own count: %s", got)
 	}
-	if got := baseGate(m, m.Grants[1], irreversible.Class, true, ""); got != gateAsks {
+	if got := baseGate(m, m.Grants[1], irreversible.Class, true, irreversible); got != gateAsks {
 		t.Errorf("a lookup under a refund count: %s", got)
 	}
 }

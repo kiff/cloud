@@ -56,9 +56,18 @@ func TestARelayPatchesItsOwnToolWithoutLoweringItsClass(t *testing.T) {
 		t.Fatalf("no such tool: %d %s", status, body)
 	}
 
+	// KIFF took them for others until this change: what each was is kept, though the change clears its class before it's read again.
+	if _, err := r.store.Pool.Exec(ctx, `UPDATE gateway.tools SET class = CASE name WHEN 'invoice' THEN 'delete' ELSE class END WHERE tenant_id = 'tenant-a'`); err != nil {
+		t.Fatal(err)
+	}
 	// "" to the app whose table names the tool: kept, with the pins.
 	if status, body := patch("connector-a", "invoice", qonto); status != http.StatusNoContent {
 		t.Fatalf("app and pins: %d %s", status, body)
+	}
+	var was, never string
+	if err := r.store.Pool.QueryRow(ctx, `SELECT (SELECT class_was -> 0 ->> 'class' || ' ' || jsonb_array_length(class_was) FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'invoice'),
+		(SELECT class_was::text FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'status')`).Scan(&was, &never); err != nil || was != "delete 1" || never != "[]" {
+		t.Fatalf("what each was: %q, %q %v", was, never, err)
 	}
 	invoice, err := r.store.Get(ctx, "tenant-a", "invoice")
 	if err != nil || invoice.App != "qonto" || len(invoice.VendorPins) != 1 || invoice.VendorPins[0].Path != "status" {

@@ -143,7 +143,7 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 // toolGate is gateOfBeside by the tool's class alone.
 func toolGate(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) gateView {
 	class, provedBy := gateClassOf(tc, g)
-	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc.Amount)}
+	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc)}
 	// A look at somebody else's record asks until its own opening is signed, and runs then like any look (mandate.Opened).
 	if about := tc.About(); about != "" {
 		v.gate = gateAsks
@@ -294,13 +294,19 @@ func toolGate(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, besi
 // an irreversible call the
 // owner's count can't answer (KIFF's own ceiling never does), limits within
 // a count of all its calls, open
-// for an opened delete nothing on the Card counts. amount is the argument a
+// for an opened delete nothing on the Card counts. One that the Card opened as what KIFF took its tool for when it was signed, and
+// that's known better since, asks (mandate.Grant.AsksOfNewer). tc.Amount is the argument a
 // money call carries its amount under (tooloutcome.ToolClass.Amount): a sum
 // bounds the call only on it.
-func baseGate(m mandate.Mandate, g mandate.Grant, class string, provedBy bool, amount string) string {
+func baseGate(m mandate.Mandate, g mandate.Grant, class string, provedBy bool, tc tooloutcome.ToolClass) string {
+	amount := tc.Amount
 	switch {
 	case !mandate.GatedClass(class):
 		return gateNone
+	case g.AsksOfNewer(class, tc.Was, m.SignedAt) && class == mandate.ClassMoney && (tc.Amount == "" || tc.AmountUnit == ""):
+		return gateUnknown // a call whose figure KIFF reads by a reviewed row asks, and any other is refused: the tool alone doesn't say which
+	case g.AsksOfNewer(class, tc.Was, m.SignedAt):
+		return gateAsks
 	case !g.OpensClass(class):
 		return gateClosed
 	case class == mandate.ClassMoney && !(g.OpensWithin() && g.CapsAmount(amount) && m.OwnerTotalFor(g.Action, amount)):

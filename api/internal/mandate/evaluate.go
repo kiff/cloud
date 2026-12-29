@@ -145,6 +145,12 @@ type Request struct {
 	// asks its owner on a Card that doesn't open the class too: the tool is on their Card, and what's new is what leaves with this
 	// one call. Their yes is to that call alone. Set only from a call the gateway signed.
 	RecordLeaves bool `json:",omitempty"`
+	// ClassWas are the classes the call's tool had before the one it has, each with when (contract.ClassSpan), so a Card is read by
+	// what KIFF knew of the tool when it was signed (asksOfNewer). Set only from a call the gateway signed.
+	ClassWas []contract.ClassSpan `json:",omitempty"`
+	// LearnedSince: the call asks since KIFF has learned what its tool does after a Card for it was signed (asksOfNewer). Set as it's
+	// decided, never by a caller. It words the hold, by Class, and takes no part in the fingerprint.
+	LearnedSince bool `json:",omitempty"`
 	// SaidOf is the digest of the call's tool as the gateway read it now, where its owner's own word may decide the call (Grant.SaidOf),
 	// or "": what the call carries or what's known of the tool decides it then. Set only from a call the gateway signed.
 	SaidOf string `json:",omitempty"`
@@ -251,7 +257,8 @@ type Request struct {
 	// on a call no Card counts by it, and FigureCurrency the currency it's in,
 	// "" where nobody says. FigurePlaces are that currency's decimal places
 	// where the vendor counts it otherwise than ISO 4217. They word the hold
-	// for its owner and take no part in the decision or the fingerprint.
+	// for its owner, and take no part in the fingerprint nor in the decision, but for one thing: a call that KIFF came to know as
+	// money after its Card was signed is asked only with a figure to show (asksOfNewer).
 	FigureArg      string `json:",omitempty"`
 	FigureCurrency string `json:",omitempty"`
 	FigurePlaces   string `json:",omitempty"`
@@ -471,7 +478,7 @@ func Evaluate(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, 
 	// for this action, before anything is counted.
 	if req.K4 && GatedClass(req.Class) {
 		for _, m := range covering {
-			if !Opened(m, req) && !((req.othersRecord() || req.RecordLeaves) && req.OwnerAsk != "") {
+			if !Opened(m, req) && !((req.othersRecord() || req.RecordLeaves || m.asksOfNewer(req)) && req.OwnerAsk != "") {
 				return Decision{Outcome: OutcomeCategoryClosed, MandateID: m.ID,
 					Reason: fmt.Sprintf("this Card doesn't open %s calls for %s", req.Class, req.Action)}, nil
 			}
@@ -943,6 +950,34 @@ func cardsAnswer(ms []Mandate, req Request, now time.Time) bool {
 	return false
 }
 
+// AsksOfNewer says that a grant for a tool that's now of class was signed, on a Card of signedAt, while KIFF took the tool for another
+// one, by the classes it had before (was), and opened that one for its every call. Its owner agreed that such a call may be made, and
+// KIFF has since come to know better what it does. So it's never refused for the newer word, and never runs on it: each call asks them,
+// whatever the Card counts, until they sign it as what it is. Signed when KIFF knew it already, it's as closed as its page said.
+func (g Grant) AsksOfNewer(class string, was []contract.ClassSpan, signedAt time.Time) bool {
+	then := contract.ClassOn(was, signedAt)
+	return GatedClass(class) && GatedClass(then) && then != class && g.OpensEveryCall(then) && !g.OpensClass(class)
+}
+
+// asksOfNewer says that m has such a grant for req and doesn't open it. A payment is asked only with a figure that KIFF can show:
+// with none its owner would be asked they don't know what, so it stays closed.
+func (m Mandate) asksOfNewer(req Request) bool {
+	if len(req.ClassWas) == 0 || Opened(m, req) || req.Class == ClassMoney && !req.figureKnown() {
+		return false
+	}
+	return slices.ContainsFunc(m.grantsFor(req.Action, req.EntityState), func(g Grant) bool { return g.AsksOfNewer(req.Class, req.ClassWas, m.SignedAt) })
+}
+
+// figureKnown says that KIFF read how much req moves, and in which currency.
+func (r Request) figureKnown() bool {
+	return r.AmountArg != "" && r.AmountUnit != "" && carriesAmount(r, r.AmountArg) || r.FigureArg != "" && r.FigureCurrency != ""
+}
+
+// asksOfNewer says that a Card of ms that covers req and is in force does.
+func asksOfNewer(ms []Mandate, req Request, now time.Time) bool {
+	return req.K4 && slices.ContainsFunc(ms, func(m Mandate) bool { return appliesTo(m, req) && m.Active(now) && m.asksOfNewer(req) })
+}
+
 // CardsAnswer is req without its owner ask when the Cards answer it
 // instead (Request.OwnerAskUnlessCounted, cardsAnswer). The Card's limits
 // then decide it as they decide any call: within them it runs, outside them
@@ -953,6 +988,14 @@ func cardsAnswer(ms []Mandate, req Request, now time.Time) bool {
 func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
 	if req.OwnerAskUnlessCounted && cardsAnswer(ms, req, now) {
 		req.OwnerAsk, req.OwnerAskWhy = "", ""
+	}
+	if req.LearnedSince = asksOfNewer(ms, req, now); req.LearnedSince {
+		switch req.OwnerAsk {
+		case "":
+			req.OwnerAsk, req.OwnerAskWhy = contract.OwnerAskEachCall, "KIFF has learned what this tool does since the Card was signed, so each call waits for approval"
+		case OwnerAskRunRecord:
+			req = WithOwnAsk(req, false)
+		}
 	}
 	if req.K4 && !reachBound(ms, req, now) {
 		switch req.OwnerAsk {
