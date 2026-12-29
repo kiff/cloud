@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"reflect"
+	"strconv"
 	"strings"
 	"time"
 
@@ -73,7 +75,10 @@ var (
 // removed (a removal is logged), and every PATCH is recorded beside the
 // tool, old and new values and the class each gives, with no call's
 // contents. Fixed arguments, which narrow the tool, are add-only: given to a
-// tool with none (contract.CheckRelayFixed), never changed or taken away.
+// tool with none (contract.CheckRelayFixed), never changed or taken away. One
+// more is taken beside those it has, each said again as it's kept, only where
+// KIFF's own reviewed row says that it does no harm at that very value
+// (gateway Tool.HarmlessAt).
 func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	var req RelayFields
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
@@ -90,14 +95,14 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	var old, next relayState
 	var why, vendor string
 	var changed, unread bool
-	// Fixed arguments given to a tool with none are checked against the
+	// Fixed arguments that a tool doesn't have yet are checked against the
 	// tool as KIFF's own probe of the relay lists it now, not the schema
 	// stored when it was registered (a relay may list the argument it pins
 	// only since). The probe runs first, outside the account's lock.
 	var seen *relaySight
 	var err error
 	if fixedGiven(req.FixedArgs) {
-		seen, why, err = h.seeRelayTool(r.Context(), c, name)
+		seen, why, err = h.seeRelayTool(r.Context(), c, name, req.FixedArgs)
 	}
 	if err == nil {
 		err = h.Store.Change(r.Context(), c.me.TenantID, func(tx *Tx) error {
@@ -119,22 +124,23 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			fixedChanged := false
 			if req.FixedArgs != nil {
 				have := canonicalFixed(conn.FixedArgs)
-				if have != nil {
-					// Add-only: the same again changes nothing; anything else
-					// (changed, widened, taken away) is refused. They were
+				added, kept := fixedAdded(conn, req.FixedArgs)
+				switch {
+				case !kept:
+					// Add-only: each it has is said again as it's kept, or the
+					// change is refused (changed, widened, taken away). They were
 					// checked when they were kept.
-					if string(canonicalFixed(req.FixedArgs)) != string(have) {
-						return errFixedKept
-					}
+					return errFixedKept
+				case have != nil && added == nil:
 					old.FixedArgs, next.FixedArgs = have, have
-				} else {
-					// Only what the tool's schema lists as a top-level string, at
+				default:
+					// Only what the tool's schema lists as a top-level string or yes or no, at
 					// the one value it lists if it lists one, never where KIFF
 					// reads or sets a governed value. The schema is the probe's,
 					// for the tool as it was probed: the same URL, upstream tool
 					// and credential, still with no fixed arguments.
 					schema := conn.InputSchema
-					if fixedGiven(req.FixedArgs) {
+					if fixedGiven(added) {
 						sealed, err := tx.sealedCredential(r.Context(), name)
 						if err != nil {
 							return err
@@ -144,9 +150,13 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 						}
 						schema = seen.schema
 					}
-					want, msg := contract.CheckRelayFixed(req.FixedArgs, schema,
+					want, msg := contract.CheckRelayFixed(added, schema,
 						conn.IdempotencyArg, conn.AmountArg, conn.ResourceArg, conn.AmountPath, conn.ResourcePath)
 					if msg != "" {
+						why = msg
+						return errFixedBad
+					}
+					if want, msg = fixedWith(have, want); msg != "" {
 						why = msg
 						return errFixedBad
 					}
@@ -155,7 +165,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 						sum := sha256.Sum256(schema)
 						next.SchemaChecked = hex.EncodeToString(sum[:])
 					}
-					old.FixedArgs, next.FixedArgs = nil, want
+					old.FixedArgs, next.FixedArgs = have, want
 				}
 			}
 			vendor = conn.VendorTool
@@ -239,7 +249,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 		writeErr(w, http.StatusConflict, "the tool changed while KIFF checked its fixed arguments, so nothing changed; send them again")
 		return
 	case errors.Is(err, errFixedKept):
-		writeErr(w, http.StatusConflict, "this tool's fixed arguments are kept as they are: they may be given to a tool with none, never changed or taken away")
+		writeErr(w, http.StatusConflict, "this tool's fixed arguments are kept as they are: none is changed or taken away, and one more is taken only where KIFF's own table says that it does no harm at that value")
 		return
 	}
 	var ce contractError
@@ -315,11 +325,11 @@ func fixedGiven(raw json.RawMessage) bool {
 // arguments, before the change takes the account's lock: the tool's stored
 // URL, credential and upstream name, the same tools/list read registration
 // makes. Only the key that registered it, and only a relay's tool, ever
-// sends KIFF's probe. A tool that already has fixed arguments isn't probed:
-// they're compared with what's kept. A probe that fails (502: try again), or
+// sends KIFF's probe. A tool that has each of them already, or that they'd
+// change, isn't probed: they're compared with what's kept. A probe that fails (502: try again), or
 // a listing without the tool (422: final for it as registered), refuses the
 // change; there is no fallback.
-func (h *Handler) seeRelayTool(ctx context.Context, c caller, name string) (*relaySight, string, error) {
+func (h *Handler) seeRelayTool(ctx context.Context, c caller, name string, fixed json.RawMessage) (*relaySight, string, error) {
 	conn, err := h.Store.Get(ctx, c.me.TenantID, name)
 	if err != nil {
 		return nil, "", err
@@ -330,7 +340,7 @@ func (h *Handler) seeRelayTool(ctx context.Context, c caller, name string) (*rel
 	if !h.besideTest(ctx, c, conn.Mode, conn.URL, conn.Audience).onRelay(conn.URL) {
 		return nil, "", errNotRelayTool
 	}
-	if canonicalFixed(conn.FixedArgs) != nil {
+	if added, kept := fixedAdded(conn, fixed); !kept || added == nil {
 		return nil, "", nil
 	}
 	cred, sealed, err := h.Store.openCredential(ctx, c.me.TenantID, name)
@@ -358,6 +368,48 @@ func (h *Handler) seeRelayTool(ctx context.Context, c caller, name string) (*rel
 	}
 	return nil, "KIFF checks fixed_arguments against the tool as its server lists it, and couldn't: the server has no tool named " +
 		conn.UpstreamTool + "; it lists: " + strings.Join(names, ", "), errNotListed
+}
+
+// fixedAdded is what given has beside the fixed arguments that c keeps, nil where nothing; and whether it may be taken: each that's
+// kept is in it just as it's kept, and what's added to them is harmless by KIFF's own row.
+func fixedAdded(c Connection, given json.RawMessage) (added json.RawMessage, kept bool) {
+	have := canonicalFixed(c.FixedArgs)
+	if have == nil {
+		return given, true
+	}
+	var was, now map[string]any
+	if json.Unmarshal(have, &was) != nil || json.Unmarshal(given, &now) != nil {
+		return nil, false
+	}
+	for k, v := range was {
+		at, ok := now[k]
+		if !ok || !reflect.DeepEqual(v, at) {
+			return nil, false
+		}
+		delete(now, k)
+	}
+	if len(now) == 0 {
+		return nil, true
+	}
+	added, _ = json.Marshal(now)
+	return added, classedToolOf(c).HarmlessAt(added)
+}
+
+// fixedWith is a tool's kept fixed arguments with those added, in one canonical form, or why they're too many.
+func fixedWith(have, added json.RawMessage) (json.RawMessage, string) {
+	if have == nil || added == nil {
+		return added, ""
+	}
+	all := map[string]any{}
+	_, _ = json.Unmarshal(have, &all), json.Unmarshal(added, &all)
+	b, _ := json.Marshal(all)
+	switch {
+	case len(all) > contract.MaxFixedArgs:
+		return nil, "fixed_arguments can fix at most " + strconv.Itoa(contract.MaxFixedArgs) + " arguments"
+	case len(b) > contract.MaxFixedArgsBytes:
+		return nil, "fixed_arguments is too long"
+	}
+	return b, ""
 }
 
 // canonicalFixed is a tool's stored fixed arguments with their keys

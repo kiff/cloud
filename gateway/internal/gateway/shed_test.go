@@ -229,3 +229,29 @@ func TestAToolSaysWhatItRunsWithAlone(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: what a relay may fix beside what's kept is what KIFF's own row says does no harm, at that very value
+// Category: authority
+// Attack: a value beside the harmless one, a harmless one of another type, an argument that a row always lets pass, a tool with no row
+// Refused: each
+func TestAFixedValueIsHarmlessOnlyByTheRow(t *testing.T) {
+	event := Tool{App: "googlecalendar", VendorTool: "GOOGLECALENDAR_CREATE_EVENT"}
+	for args, want := range map[string]bool{
+		`{"create_meeting_room":false}`:                                      true,
+		`{"create_meeting_room":false,"send_updates":"none"}`:                true,
+		`{"create_meeting_room":true}`:                                       false,
+		`{"create_meeting_room":"false"}`:                                    false,
+		`{"send_updates":"all"}`:                                             false,
+		`{"create_meeting_room":false,"attendees":["ana@customer.example"]}`: false,
+		`{"summary":"x"}`:                                                    false,
+		`{}`:                                                                 false,
+		`[]`:                                                                 false,
+	} {
+		if got := event.HarmlessAt(json.RawMessage(args)); got != want {
+			t.Errorf("%s: %v, want %v", args, got, want)
+		}
+		if (Tool{App: "acme", VendorTool: "ACME_ADD"}).HarmlessAt(json.RawMessage(args)) {
+			t.Errorf("%s: on a tool with no row", args)
+		}
+	}
+}

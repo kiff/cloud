@@ -313,3 +313,66 @@ func TestARegistrationFixesAnArgumentOnlyAtItsListedValue(t *testing.T) {
 		t.Fatalf("the listed value: %d %s", status, body)
 	}
 }
+
+// Invariant: a tool that keeps fixed arguments takes one more only where KIFF's own row says that it does no harm at that value
+// Category: authority
+// Attack: its relay's key fixes the guests, or a room, on a calendar whose Card is signed; or changes or drops what's kept beside a
+// harmless one; or gives a harmless one that its server doesn't list
+// Refused: each, and what's kept stays; the harmless one is kept beside the others, and the tool's calls can then be told as plain
+func TestOneMoreFixedArgumentIsTakenOnlyWhereItDoesNoHarm(t *testing.T) {
+	r := newRig(t, dev)
+	ctx := context.Background()
+	const listed = `{"type":"object","additionalProperties":false,"properties":{"summary":{"type":"string"},"idem":{"type":"string"},"attendees":{"type":"string"},"calendar_id":{"type":"string"},"send_updates":{"type":"string"}`
+	l := &listing{}
+	l.set(listed+`}}`, false)
+	relay := httptest.NewServer(&mcp.Server{Name: "relay", Version: "1", Auth: func(*http.Request) (mcp.Handler, error) { return l, nil }})
+	t.Cleanup(relay.Close)
+	r.h.RelayURLs = []string{relay.URL + "/v1/relay"}
+	if status, body := r.do(t, "connector-a", http.MethodPost, "/v1/connections", map[string]any{"name": "add_event", "url": relay.URL, "tool": "read", "vendor_tool": "GOOGLECALENDAR_CREATE_EVENT",
+		"app": "googlecalendar", "mode": "verify", "audience": "https://planque.example/v1/relay", "idempotency_argument": "idem",
+		"fixed_arguments": map[string]any{"calendar_id": "primary", "send_updates": "none"}}); status != http.StatusCreated {
+		t.Fatalf("connect: %d %s", status, body)
+	}
+	kept := func() string {
+		var f []byte
+		if err := r.store.Pool.QueryRow(ctx, `SELECT fixed_args FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'add_event'`).Scan(&f); err != nil {
+			t.Fatal(err)
+		}
+		return string(f)
+	}
+	patch := func(more map[string]any) (int, string) {
+		fixed := map[string]any{"calendar_id": "primary", "send_updates": "none"}
+		for k, v := range more {
+			if fixed[k] = v; v == nil {
+				delete(fixed, k)
+			}
+		}
+		return r.do(t, "connector-a", http.MethodPatch, "/v1/connections/add_event",
+			map[string]any{"app": "googlecalendar", "destructive_hint": false, "vendor_pins": []any{}, "vendor_args": true, "fixed_arguments": fixed})
+	}
+	was := kept()
+	if status, _ := patch(map[string]any{"create_meeting_room": false}); status == http.StatusNoContent || kept() != was {
+		t.Fatalf("one that its server doesn't list: %d, kept %s", status, kept())
+	}
+	l.set(listed+`,"create_meeting_room":{"type":"boolean","const":false}}}`, false)
+	for name, more := range map[string]map[string]any{
+		"the guests":                  {"attendees": "ana@customer.example"},
+		"a room":                      {"create_meeting_room": true},
+		"harmless, said as a text":    {"create_meeting_room": "false"},
+		"harmless, and the guests":    {"create_meeting_room": false, "attendees": "ana@customer.example"},
+		"harmless, another calendar":  {"create_meeting_room": false, "calendar_id": "team"},
+		"harmless, in place of a one": {"create_meeting_room": false, "send_updates": nil},
+	} {
+		if status, body := patch(more); status != http.StatusConflict || kept() != was {
+			t.Errorf("%s: %d %s, kept %s", name, status, body, kept())
+		}
+	}
+	for range 2 {
+		if status, body := patch(map[string]any{"create_meeting_room": false}); status != http.StatusNoContent {
+			t.Fatalf("the harmless one: %d %s", status, body)
+		}
+	}
+	if got := kept(); got != `{"calendar_id": "primary", "send_updates": "none", "create_meeting_room": false}` {
+		t.Errorf("kept %s", got)
+	}
+}

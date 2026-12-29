@@ -983,7 +983,8 @@ they share; an event reaches somebody only when it has guests. A call that doesn
   that pins an operation of a broader tool, or whose relay sets a value of its own (`vendor_pins`).
 - **An argument can be harmless at one value alone:** `unless_value` names it with that value, a text or a yes or no: the person's
   own calendar (`"calendar_id": "primary"`), nobody told (`"send_updates": "none"`). Any other value of it keeps the fact. One that
-  the connection fixes at such a value can't be sent as anything else, so the tool can be a `write` with it.
+  the connection fixes at such a value can't be sent as anything else, so the tool can be a `write` with it. A relay may
+  add such a one later beside what it fixes already (`Tool.HarmlessAt`), and no other.
 - **A Card signed before KIFF could tell** said that each call of the tool asks, so on it a plain one still does, and its page says
   so. The gateway keeps since when (`class_plain_since`) and says it with such a call (`kiff_plain_since`); it's empty for a tool of
   which KIFF always could. Where the Card's own count lets the tool's other calls go, a plain one goes with them.

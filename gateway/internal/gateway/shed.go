@@ -135,6 +135,22 @@ func (t Tool) plainByValue() bool {
 	return len(tt.unlessValue) > 0
 }
 
+// HarmlessAt says whether each of args, a JSON object, is an argument that KIFF's reviewed row for t names as carrying nothing at that
+// very value (unless_value). What a relay fixes there only takes something away from what a call can do.
+func (t Tool) HarmlessAt(args json.RawMessage) bool {
+	tt, ok := tableEntry(t.App, t.rowName())
+	var m map[string]any
+	if !ok || json.Unmarshal(args, &m) != nil || len(m) == 0 {
+		return false
+	}
+	for k, v := range m {
+		if _, named := tt.unlessValue[k]; !named || !tt.plainAt(k, v) {
+			return false
+		}
+	}
+	return true
+}
+
 // carries says whether the argument k, one the tool lists, can carry the row's fact on a call of a tool that has plain ones
 // (onlySends of none): what its connection fixes there is harmless, and can't be sent as anything else.
 func (t Tool) carries(tt tableTool, k string) bool {
