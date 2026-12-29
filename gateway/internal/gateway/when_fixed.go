@@ -43,15 +43,20 @@ const rowWhenFixed = " when fixed"
 var fixing = map[string]map[string]any{}
 
 // rowName is the name t's reviewed row is under: where its calls go (calledName), its name at the vendor, or that of its row with arguments fixed. That
-// one only where KIFF can fix them and know that the vendor gets them: the tool's own schema lists each at that value,
-// its relay says that what's sent is what the vendor gets (VendorArgs), and nothing the relay sets, no mark of the
-// vendor's and nothing the connection fixes itself speaks against the row.
+// one only where KIFF can fix them and know that the vendor gets them: the connection says that it fixes each at that value
+// itself, or the tool's own schema lists it there, its relay says that what's sent is what the vendor gets (VendorArgs), and
+// nothing the relay sets, no mark of the vendor's and nothing else the connection fixes speaks against the row. So a tool that
+// its person's connection holds to less is never classed as doing more than one left open.
 func (t Tool) rowName() string {
 	if at := t.calledName(); at != "" {
 		return at
 	}
 	name := t.classedName()
-	if !t.VendorArgs || t.DestructiveHint || t.Money || t.HandOver || len(t.VendorPins) > 0 || len(t.FixedArgs) > 0 && string(t.FixedArgs) != "null" {
+	if !t.VendorArgs || t.DestructiveHint || t.Money || t.HandOver || len(t.VendorPins) > 0 {
+		return name
+	}
+	var told map[string]any
+	if len(t.FixedArgs) > 0 && json.Unmarshal(t.FixedArgs, &told) != nil {
 		return name
 	}
 	tablesOnce.Do(loadTables)
@@ -59,8 +64,13 @@ func (t Tool) rowName() string {
 	if tablesErr != nil || len(fixed) == 0 {
 		return name
 	}
+	for k := range told {
+		if _, ok := fixed[k]; !ok {
+			return name // the row was read without it
+		}
+	}
 	for k, v := range fixed {
-		if !slices.Contains(listedValues(t.InputSchema, k), v.(string)) {
+		if at, ok := told[k]; ok && at != v || !ok && !slices.Contains(listedValues(t.InputSchema, k), v.(string)) {
 			return name
 		}
 	}

@@ -12,7 +12,10 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
+
+	"github.com/kiff/cloud/api/internal/auth"
 )
 
 // Msg is the line's message, for a log filter: { $.msg = "api_request" }.
@@ -37,6 +40,21 @@ const (
 )
 
 func fromTest(r *http.Request) bool { return r.Header.Get(StackHeader) == testStack }
+
+// carried is what kind of credential r came with, by its form alone: "key" for one of KIFF's own (auth.APIKeyPrefix), as our
+// servers and any agent carry, "session" for any other, a person's, as the apps carry, and "" for none, which the line leaves out. It's read before anybody has
+// checked it, so it says what was sent and never who sent it, and the credential itself is never logged. An app sends a trace's
+// parent too, so without this a line can't tell an app that was turned away from a server of ours that was.
+func carried(r *http.Request) string {
+	scheme, token, _ := strings.Cut(strings.TrimSpace(r.Header.Get("Authorization")), " ")
+	switch token = strings.TrimSpace(token); {
+	case !strings.EqualFold(scheme, "bearer") || token == "":
+		return ""
+	case strings.HasPrefix(token, auth.APIKeyPrefix):
+		return "key"
+	}
+	return "session"
+}
 
 type ctxKey struct{}
 
@@ -75,6 +93,9 @@ func Wrap(h http.Handler, logger *slog.Logger) http.Handler {
 		}
 		if held.asked != "" {
 			attrs = append(attrs, slog.String("asked", held.asked))
+		}
+		if c := carried(r); c != "" {
+			attrs = append(attrs, slog.String("carried", c))
 		}
 		if fromTest(r) {
 			attrs = append(attrs, slog.String("from", testStack))

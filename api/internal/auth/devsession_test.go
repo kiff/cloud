@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"crypto/elliptic"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -258,10 +259,31 @@ func TestMiddleware_DeveloperSessionFollowsItsDevice(t *testing.T) {
 	if _, code := serve(noDevices, mine.Plaintext); code != http.StatusUnauthorized {
 		t.Errorf("a device that can't be checked: %d", code)
 	}
+	// A read that fails says nothing of the device: its person tries again, and is never told that they're signed out.
+	for name, c := range map[string]struct {
+		err  error
+		want int
+	}{"the read fails": {errors.New("connection refused"), http.StatusServiceUnavailable}, "it was cut off": {context.Canceled, http.StatusServiceUnavailable}, "there's no such device": {ErrDeviceNotFound, http.StatusUnauthorized}} {
+		unread := NewMiddleware(NewStubProvider(resolver), NewMemoryAPIKeyStore(), resolver, WithClock(fixedClock(now)),
+			WithDeveloperSessions(sessions), WithDevices(unreadDevices{devices, c.err}))
+		if _, code := serve(unread, mine.Plaintext); code != c.want {
+			t.Errorf("%s: %d, want %d", name, code, c.want)
+		}
+	}
 	if err := devices.Revoke(ctx, ipad.ID, now); err != nil {
 		t.Fatal(err)
 	}
 	if _, code := serve(mw, mine.Plaintext); code != http.StatusUnauthorized {
 		t.Errorf("the removed iPad's session still works: %d", code)
 	}
+}
+
+// unreadDevices is a device store whose every read ends in err.
+type unreadDevices struct {
+	DeviceStore
+	err error
+}
+
+func (u unreadDevices) Get(context.Context, string) (ApprovalDevice, error) {
+	return ApprovalDevice{}, u.err
 }

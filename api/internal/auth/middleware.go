@@ -431,6 +431,10 @@ func (m *Middleware) verifyDevSession(ctx context.Context, raw string) (Identity
 			return Identity{}, errors.New("auth: this session's device can't be checked")
 		}
 		d, err := m.devices.Get(ctx, sess.DeviceID)
+		if err != nil && !errors.Is(err, ErrDeviceNotFound) {
+			// Its record couldn't be read, which says nothing of the session: told that it's over, an app signs its person out.
+			return Identity{}, errors.Join(ErrResolverUnavailable, fmt.Errorf("auth: this session's device: %w", err))
+		}
 		if err != nil {
 			return Identity{}, fmt.Errorf("auth: this session's device: %w", err)
 		}

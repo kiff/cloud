@@ -203,3 +203,37 @@ func TestALineSaysThatTheTestStackAsked(t *testing.T) {
 		})
 	}
 }
+
+// Invariant: a line says what kind of credential its request came with, by its form, and never the credential
+// Category: truth of what's said
+// Attack: an app is turned away, and its line reads as one of our own servers'; or a key stands in the log
+// Refused: KIFF's own keys read "key", a person's sessions "session", and one with none says nothing; no line holds any of them
+func TestALineSaysWhatKindOfCredentialItsRequestCarried(t *testing.T) {
+	var buf bytes.Buffer
+	h := requestlog.Wrap(router(), slog.New(slog.NewJSONHandler(&buf, nil)))
+	cases := []struct {
+		header string
+		want   any
+	}{
+		{"Bearer kiff_live_acme_SECRETSECRETSECRETSECRETSECRET22", "key"}, {"bearer  kiff_live_acme_SECRETSECRETSECRETSECRETSECRET22", "key"},
+		{"Bearer kiff_dev_SECRETSECRETSECRETSECRETSECRET22", "session"}, {"Bearer eyJSECRET.SECRET.SECRET", "session"},
+		{"Basic SECRET", nil}, {"Bearer", nil}, {"", nil},
+	}
+	for _, c := range cases {
+		req := httptest.NewRequest(http.MethodPost, "/v1/agents", nil)
+		req.Header.Set("Authorization", c.header)
+		h.ServeHTTP(httptest.NewRecorder(), req)
+	}
+	if strings.Contains(buf.String(), "SECRET") || strings.Contains(buf.String(), "acme") {
+		t.Errorf("a credential is in the log: %s", buf.String())
+	}
+	got := lines(t, &buf)
+	if len(got) != len(cases) {
+		t.Fatalf("%d lines: %v", len(got), got)
+	}
+	for i, c := range cases {
+		if got[i]["carried"] != c.want {
+			t.Errorf("%.12q: %v, want %v", c.header, got[i]["carried"], c.want)
+		}
+	}
+}

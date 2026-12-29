@@ -33,6 +33,27 @@
    "why": "Adds an event. With attendees, Google mails each of them an invitation, and in another calendar than the person's own, whoever that calendar is shared with sees it. With its title, notes, place and times alone, it goes in the person's own calendar, mails nobody, and can be deleted; only somebody they gave that calendar to sees it, as anything they add."
   },
   {
+   "name": "GOOGLECALENDAR_PATCH_EVENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Changes the fields it names of an event that's there, a new time among them. Where the event has guests, Google tells those outside Google Calendar by mail unless the call says not to, and each guest's own calendar shows the change; whether it has any isn't in the call. It can also add guests, or let anybody add themselves."
+  },
+  {
+   "name": "GOOGLECALENDAR_UPDATE_EVENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Changes an event that's there, its time among the rest. Where the event has guests, Google tells those outside Google Calendar by mail unless the call says not to, and each guest's own calendar shows the change; whether it has any isn't in the call. It can also add guests."
+  },
+  {
+   "name": "GOOGLECALENDAR_EVENTS_MOVE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Moves an event to another calendar, whose owner is its organizer from then on. Whoever that calendar is shared with sees it, and its guests may be told."
+  },
+  {
    "name": "GOOGLECALENDAR_EVENTS_LIST",
    "hands_out": "link",
    "link_in": ["hangoutLink", "entryPoints.password"],
