@@ -155,8 +155,12 @@ func init() {
 			}
 			return "" + de.Count(n) + " Käufe in jedem Zeitraum von einer Stunde"
 		},
-		AtShops:         func(list string) string { return "nur diese Geschäftsarten: " + list + "" },
-		DeliversOnlyTo:  func(address string) string { return "liefert nur an: " + address },
+		AtShops:        func(list string) string { return "nur diese Geschäftsarten: " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "liefert nur an: " + address },
+		BuysOnlyAtOne:  func(shop string) string { return "kauft nur bei " + shop + " oder an einer Adresse, die darauf endet" },
+		BuysOnlyAtSeveral: func(list string) string {
+			return "kauft nur bei " + list + " oder an einer Adresse, die auf eine davon endet"
+		},
 		OrdersFor:       func(who string) string { return "bestellt im Namen von: " + who },
 		InvoicesTo:      func(who string) string { return "Rechnungen ausgestellt auf: " + who },
 		TypedNotChecked: "Käufer- und Rechnungsangaben werden an der Kasse eingetragen, aber nicht mit der Seite des Shops abgeglichen",
