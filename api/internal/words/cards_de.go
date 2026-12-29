@@ -157,9 +157,9 @@ func init() {
 		},
 		AtShops:        func(list string) string { return "nur diese Geschäftsarten: " + list + "" },
 		DeliversOnlyTo: func(address string) string { return "liefert nur an: " + address },
-		BuysOnlyAtOne:  func(shop string) string { return "kauft nur bei " + shop + " oder an einer Adresse, die darauf endet" },
+		BuysOnlyAtOne:  func(shop string) string { return "kauft nur bei " + shop + " oder unter einer seiner eigenen Adressen" },
 		BuysOnlyAtSeveral: func(list string) string {
-			return "kauft nur bei " + list + " oder an einer Adresse, die auf eine davon endet"
+			return "kauft nur bei " + list + " oder unter einer ihrer eigenen Adressen"
 		},
 		OrdersFor:       func(who string) string { return "bestellt im Namen von: " + who },
 		InvoicesTo:      func(who string) string { return "Rechnungen ausgestellt auf: " + who },
