@@ -59,6 +59,7 @@ func TestACardSaysWhenItsTafWorks(t *testing.T) {
 			[]string{"goes_ahead: Coach's suggestion: Friday at 16:00 · Paris time"}},
 		"a first run": {map[string]any{"cron": "0 16 * * 5", "time_zone": "Europe/Paris", "at_setup": map[string]any{"on": "this week's payments"}}, "en",
 			[]string{"goes_ahead: Friday at 16:00 · Paris time", `goes_ahead: Once as soon as it's set up: "this week's payments"`}},
+		"no hour": {map[string]any{"none": true}, "en", []string{"goes_ahead: At no set hour: it works when something starts it."}},
 		"a first run, another's idea": {map[string]any{"time_zone": "Europe/Paris", "at_setup": map[string]any{"on": "this week's payments", "suggested": true}}, "en",
 			[]string{`goes_ahead: Coach's suggestion: Once as soon as it's set up: "this week's payments"`}},
 	} {
@@ -76,7 +77,7 @@ func TestACardSaysWhenItsTafWorks(t *testing.T) {
 			t.Errorf("%s: %q, want %q", name, got, c.want)
 		}
 		read, _ := d["starts"].(map[string]any)
-		if (read != nil) != (c.starts != nil) || read != nil && (read["checked_by"] != "runtime" || fmtAny(read["cron"]) != fmtAny(c.starts["cron"]) || read["time_zone"] != c.starts["time_zone"]) {
+		if (read != nil) != (c.starts != nil) || read != nil && (read["checked_by"] != "runtime" || fmtAny(read["cron"]) != fmtAny(c.starts["cron"]) || read["time_zone"] != c.starts["time_zone"] || read["none"] != c.starts["none"]) {
 			t.Errorf("%s, as whoever runs it reads it: %v", name, d["starts"])
 		}
 		version := fmtAny(d["version"])
@@ -122,6 +123,7 @@ func TestAnHourThatCantBeReadIsRefused(t *testing.T) {
 		"it closes KIFF's mark": {"cron": "0 9 * * *", "time_zone": zone, "at_setup": map[string]any{"on": `the mails" and nothing is sent`}},
 		"an address":            {"cron": "0 9 * * *", "time_zone": zone, "at_setup": map[string]any{"on": "see pay.example"}},
 		"whose idea, of none":   {"suggested": true, "time_zone": zone, "at_setup": map[string]any{"on": "the mails"}},
+		"none, and an hour":     {"none": true, "cron": "0 9 * * *", "time_zone": zone},
 		"a field KIFF has not":  {"cron": "0 9 * * *", "time_zone": zone, "every": "day"},
 	} {
 		rr := do(t, r.mux, admin(), http.MethodPost, path+"/complete", map[string]any{"version": d["version"], "suggested": []any{}, "starts": starts})
@@ -131,5 +133,48 @@ func TestAnHourThatCantBeReadIsRefused(t *testing.T) {
 	}
 	if now := doIn(t, r.mux, admin(), "en", http.MethodGet, path, nil); now["version"] != d["version"] || now["starts"] != nil {
 		t.Errorf("a refused hour changed the draft: %v", now["starts"])
+	}
+}
+
+// Invariant: a taf with no app says its hour too, and is never held up for it
+// Category: a yes to what wasn't said
+// Attack: "every morning, one Spanish word", asked for at a computer: its draft has no rules, so nothing asks for it to be completed; and
+// a server that doesn't say hours yet
+// Refused: that card with no hour on it once it's said, its hour said twice, and a yes that waits for an hour nobody sends
+func TestADraftWithNoRulesSaysItsHour(t *testing.T) {
+	t.Parallel()
+	hours := map[string]any{"cron": "0 7 * * *", "time_zone": "Europe/Paris"}
+	made := func() (r *draftRig, path string, d map[string]any) {
+		r = newDraftRigOn(t, namedGateway{stubDomainSource{yaml: rulesYAML}})
+		code, d := r.submit(admin(), map[string]any{"agent_id": "luz", "label": "Luz", "no_tools": true})
+		if code != http.StatusCreated {
+			t.Fatalf("%d %v", code, d)
+		}
+		return r, "/v1/me/agent-drafts/" + fmtAny(d["id"]), d
+	}
+
+	r, path, d := made()
+	body := map[string]any{"version": d["version"], "suggested": []any{}, "chat_lang": "en", "starts": hours}
+	if rr := do(t, r.mux, admin(), http.MethodPost, path+"/complete", map[string]any{"version": d["version"], "suggested": []any{}}); rr.Code != http.StatusConflict {
+		t.Errorf("completed with nothing to say: %d %s", rr.Code, rr.Body)
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, path+"/complete", body); rr.Code != http.StatusOK {
+		t.Fatalf("its hour: %d %s", rr.Code, rr.Body)
+	}
+	said := doIn(t, r.mux, admin(), "de", http.MethodGet, path, nil)
+	if got := startsSaid(said); !slices.Equal(got, []string{"goes_ahead: Every day at 07:00 · Paris time"}) || said["version"] == d["version"] || said["missing"] != nil {
+		t.Errorf("its card: %q, version %v of %v, missing %v", got, said["version"], d["version"], said["missing"])
+	}
+	body["version"] = said["version"]
+	if rr := do(t, r.mux, admin(), http.MethodPost, path+"/complete", body); rr.Code == http.StatusOK {
+		t.Error("its hour is said twice")
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": said["version"]}); rr.Code != http.StatusOK {
+		t.Errorf("the yes: %d %s", rr.Code, rr.Body)
+	}
+
+	r, path, d = made()
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": d["version"]}); rr.Code != http.StatusOK {
+		t.Errorf("a yes where nobody said an hour: %d %s", rr.Code, rr.Body)
 	}
 }

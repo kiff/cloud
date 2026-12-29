@@ -14,6 +14,9 @@ import (
 // When a taf works is signed: a draft's completion may say it (completeDraft's starts), its version holds it, and its person
 // reads it as a line above their yes, wherever they give it. KIFF decides no call by it, and says so in the data (checked_by).
 
+// errStartsUnworded refuses hours beside Cards KIFF has no lines for: its person would sign what they can't read whole.
+const errStartsUnworded = "KIFF can't say yet what these Cards do, so nobody could read what they'd approve with these hours. Submit it again once the account's tools can be read"
+
 // startsRefusal is why s can't stand on a draft, or nil. A timetable with no time to come, or in a zone nobody knows, is
 // refused, and never drawn as less than it is.
 func startsRefusal(s *agentdrafts.Starts, now time.Time) *rulesRefusal {
@@ -26,7 +29,7 @@ func startsRefusal(s *agentdrafts.Starts, now time.Time) *rulesRefusal {
 	if err := agentdrafts.CheckStarts(*s); err != nil {
 		return refuse(err.Error())
 	}
-	if zone, ok := tenant.ParseTimeZone(s.TimeZone); !ok || zone != s.TimeZone {
+	if zone, ok := tenant.ParseTimeZone(s.TimeZone); !s.None && (!ok || zone != s.TimeZone) {
 		return refuse("starts.time_zone is the name of a time zone, as Europe/Paris")
 	}
 	if startsWords(*s, wordsIn("en"), now) == "" {
@@ -38,6 +41,9 @@ func startsRefusal(s *agentdrafts.Starts, now time.Time) *rulesRefusal {
 // startsWords is when a taf works, in w's words: its timetable with its place, then its first run, each a sentence of its own,
 // and each said to be the assistant's idea where it was. "" when one of them can't be said.
 func startsWords(s agentdrafts.Starts, w *words.Words, now time.Time) string {
+	if s.None {
+		return w.NoHours()
+	}
 	var said []string
 	add := func(line string, suggested bool) bool {
 		if line == "" {
@@ -86,7 +92,12 @@ func startsLines(d agentdrafts.D, w *words.Words, now time.Time) ([]map[string]a
 
 // startsView is s as whoever runs the taf reads it before making one: checking it is theirs, and no call of KIFF's rests on it.
 func startsView(s agentdrafts.Starts) map[string]any {
-	v := map[string]any{"time_zone": s.TimeZone, "checked_by": "runtime"}
+	v := map[string]any{"checked_by": "runtime"}
+	if s.None {
+		v["none"] = true
+		return v
+	}
+	v["time_zone"] = s.TimeZone
 	for k, x := range map[string]string{"once": s.Once, "cron": s.Cron} {
 		if x != "" {
 			v[k] = x

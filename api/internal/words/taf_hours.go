@@ -13,7 +13,7 @@ import (
 
 // When a taf works, in the sentences tafs cloud says it in, so the card reads the same wherever it's drawn. taf_hours.json is
 // generated from tafs cloud's words (scripts/taf_hours.mjs); taf_hours_own.json holds what those don't say: the next times of a
-// timetable no sentence says whole, and the languages KIFF alone writes in.
+// timetable no sentence says whole, a taf with no hour, and the languages KIFF alone writes in.
 //
 //go:embed taf_hours.json
 var tafHoursJSON []byte
@@ -51,6 +51,8 @@ type tafHours struct {
 	DateYear []string `json:"date_year"`
 	// Next is the next three times, {1}, {2} and {3}, of a timetable that no sentence above says whole.
 	Next string `json:"next"`
+	// None is that it has no hour.
+	None string `json:"none"`
 }
 
 var allTafHours = sync.OnceValue(func() map[Lang]tafHours {
@@ -82,7 +84,7 @@ var allTafHours = sync.OnceValue(func() map[Lang]tafHours {
 
 // tafHours are w's sentences, English's whole where it has none: a line is never in two languages.
 func (w *Words) tafHours() tafHours {
-	if h, ok := allTafHours()[w.lang]; ok && h.Daily != "" && h.Next != "" {
+	if h, ok := allTafHours()[w.lang]; ok && h.Daily != "" && h.Next != "" && h.None != "" {
 		return h
 	}
 	return allTafHours()[EN]
@@ -265,6 +267,9 @@ func evenly(at []int, whole int) (step int, ok bool) {
 	}
 	return step, true
 }
+
+// NoHours is that a taf works at no hour of its own: something starts it.
+func (w *Words) NoHours() string { return w.tafHours().None }
 
 // AtSetup is that a taf works once as soon as it's set up, and on what. on is somebody else's text, and is quoted; "" where
 // there's nothing to read in it.

@@ -334,6 +334,12 @@ func noticeChanged(lines []cardlines.Line) bool {
 
 const noticeChangedMsg = "what callers must be told changed since this draft was made; draft it again"
 
+// noCards reports whether raw, a draft's Cards, has none.
+func noCards(raw json.RawMessage) bool {
+	var cards []json.RawMessage
+	return json.Unmarshal(raw, &cards) == nil && len(cards) == 0
+}
+
 // categoryLinesView is a draft's stored lines in w's words, each with its
 // group and category, for the apps to head by group, with a line first for
 // each connection its approval makes, and last when its taf works (Starts) and each agent that gets
@@ -349,8 +355,8 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[st
 		return nil
 	}
 	cs, lines := d.Connects, keptLines(d.Lines)
-	if len(d.Lines) == 0 && len(d.Connects) == 0 && len(hands) > 0 {
-		return hands // an agent with no tools of its own, whose work goes on to another
+	if len(d.Lines) == 0 && len(d.Connects) == 0 && len(starts)+len(hands) > 0 && noCards(d.Cards) {
+		return append(starts, hands...) // an agent with no tools of its own
 	}
 	if len(lines) == 0 || noticeChanged(lines) {
 		return nil

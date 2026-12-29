@@ -14,12 +14,14 @@ type Starts struct {
 	// Once is a day and an hour on TimeZone's own clock, "2027-01-14T09:00"; Cron a timetable in five fields. At most one.
 	Once string `json:"once,omitempty"`
 	Cron string `json:"cron,omitempty"`
-	// TimeZone is where those hours are.
-	TimeZone string `json:"time_zone"`
+	// TimeZone is where those hours are; "" with none.
+	TimeZone string `json:"time_zone,omitempty"`
 	// Suggested is that they were the assistant's idea, and not its person's.
 	Suggested bool `json:"suggested,omitempty"`
 	// AtSetup is a first run as soon as the taf is set up.
 	AtSetup *AtSetup `json:"at_setup,omitempty"`
+	// None is that it has no hour at all: a message, an app or its person starts it. A draft with no Starts says nothing either way.
+	None bool `json:"none,omitempty"`
 }
 
 // AtSetup is that first run.
@@ -35,10 +37,14 @@ const MaxCron = 200
 // CheckStarts is why s can't stand on what a person signs, or nil. That its hours can be said is its caller's to check.
 func CheckStarts(s Starts) error {
 	switch {
+	case s.None && s != (Starts{None: true}):
+		return errors.New("starts.none is that the taf has no hour, so nothing stands beside it")
+	case s.None:
+		return nil
 	case s.Once != "" && s.Cron != "":
 		return errors.New("starts has once or cron, not both")
 	case s.Once == "" && s.Cron == "" && s.AtSetup == nil:
-		return errors.New("starts says when the taf works: once, cron or at_setup; leave it out where there's nothing to say")
+		return errors.New("starts says when the taf works: once, cron, at_setup or none; leave it out where nobody knows")
 	case len(s.Cron) > MaxCron || strings.Join(strings.Fields(s.Cron), " ") != s.Cron:
 		return errors.New("starts.cron is five fields with one space between them")
 	case s.Suggested && s.Once == "" && s.Cron == "":
@@ -64,6 +70,12 @@ func VersionStarting(version string, s Starts) string {
 		h.Write([]byte{0})
 	}
 	yes := map[bool]string{true: "suggested"}
+	if s.None {
+		put(version)
+		put("starts.v1")
+		put("none")
+		return hex.EncodeToString(h.Sum(nil))
+	}
 	for _, p := range []string{version, "starts.v1", s.Once, s.Cron, s.TimeZone, yes[s.Suggested]} {
 		put(p)
 	}

@@ -296,10 +296,9 @@ func VersionDelivered(version string, cards json.RawMessage) string {
 }
 
 // Marked is d with suggested said, and when its taf works where starts says it, at the version that names both. Its connections
-// stay the outermost. cards are its Cards with
+// stay the outermost. A draft with no rules has nobody's idea to say, so only its hours are said of it. cards are its Cards with
 // where a purchase is delivered, which only its owner says; nil leaves them as they are.
 func (d D) Marked(suggested, cards json.RawMessage, starts *Starts) D {
-	d.Suggested = suggested
 	version := d.Version
 	if len(d.Connects) > 0 {
 		version = d.Inner
@@ -310,7 +309,10 @@ func (d D) Marked(suggested, cards json.RawMessage, starts *Starts) D {
 	if starts != nil {
 		d.Starts, version = starts, VersionStarting(version, *starts)
 	}
-	d.Version = VersionMarked(version, suggested)
+	if d.RulesDigest != "" {
+		d.Suggested, version = suggested, VersionMarked(version, suggested)
+	}
+	d.Version = version
 	if len(d.Connects) > 0 {
 		d.Connect(d.Connects)
 	}
@@ -570,7 +572,7 @@ func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, sugg
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
-	if err := markable(d, ok, version, at); err != nil {
+	if err := markable(d, ok, version, starts, at); err != nil {
 		return D{}, err
 	}
 	d = d.Marked(suggested, cards, starts)
@@ -579,15 +581,18 @@ func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, sugg
 	return d, nil
 }
 
-// Markable is why d can't be marked at version, or nil.
-func Markable(d D, version string, at time.Time) error { return markable(d, true, version, at) }
+// Markable is why d can't be marked at version, with starts where that's said, or nil.
+func Markable(d D, version string, starts *Starts, at time.Time) error {
+	return markable(d, true, version, starts, at)
+}
 
 // markable is Markable, for a draft that may not have been found.
-func markable(d D, found bool, version string, at time.Time) error {
+func markable(d D, found bool, version string, starts *Starts, at time.Time) error {
+	hours := d.RulesDigest == "" && starts != nil && d.Starts == nil // all that a draft with no rules is told, once
 	switch {
 	case !found:
 		return ErrNotFound
-	case d.Status != Draft || !d.Unmarked():
+	case d.Status != Draft || !d.Unmarked() && !hours:
 		return ErrState
 	case !at.Before(d.ExpiresAt):
 		return ErrExpired

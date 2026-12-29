@@ -149,6 +149,7 @@ func lookSuggested(marks []ruleMark, rules []cardrules.Rule, actions []cardrules
 // completeDraft serves POST /v1/me/agent-drafts/{id}/complete: what a draft of rules can't say from its agent's key, said
 // on its owner's own session. It takes the draft, the version read, suggested, deliver_to where it buys, and time_zone, where
 // its person is, chat_lang (chat_language.go), and starts, when its taf works, and answers the draft at a new version: the one read before is confirmed no more. It confirms nothing.
+// A draft with no rules takes it for its hours alone: it needs nothing said, and may be confirmed without.
 func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
@@ -184,7 +185,7 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	// Its state first: one that's answered, or another version, is said so, and never "try again".
-	if err := agentdrafts.Markable(d, body.Version, h.now()); err != nil {
+	if err := agentdrafts.Markable(d, body.Version, body.Starts, h.now()); err != nil {
 		writeDraftError(w, err)
 		return
 	}
@@ -240,11 +241,16 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 	if delivered == nil {
 		delivered = d.Cards
 	}
-	if counted := countedIn(delivered, zone); counted != nil {
+	if counted := countedIn(delivered, zone); counted != nil && d.RulesDigest != "" {
 		cards = counted
 	}
 	raw, _ := json.Marshal(*body.Suggested)
-	if refusal := h.marksUnheld(r, tenantID, d.Marked(raw, cards, body.Starts)); refusal != nil {
+	marked := d.Marked(raw, cards, body.Starts)
+	if body.Starts != nil && h.draftViewFor(r, tenantID, marked, nil, h.toolTitles(r, tenantID))["category_lines"] == nil {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": errStartsUnworded})
+		return
+	}
+	if refusal := h.marksUnheld(r, tenantID, marked); refusal != nil {
 		writeJSON(w, refusal.status, refusal.body)
 		return
 	}
