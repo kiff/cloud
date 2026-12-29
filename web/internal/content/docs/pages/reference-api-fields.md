@@ -15,6 +15,22 @@ limit, in the current window, has:
 - `quantity` (`"sum(amount_cents)"`) and `quantity_of: {kind, parameter}`;
 - for a summed limit, `unit` and `scale`: `20000`, `EUR`, `2` reads €200.00.
 
+`GET /v1/me/agents/{agent}/card-lines?include=use` says what an agent may do
+by all its Cards in force: `category_lines`, each with its `group`,
+`group_words` and `words`, and those Cards' `limits`. In the reader's
+language, and only where they're so:
+
+- `asks_none`: nothing it does asks its person first. Where KIFF's own stop
+  for an agent that loops would ask, the sentence says so;
+- `only_reads`: in its apps it only reads, whatever asks;
+- `left_words` on a limit: "14 of 20 left today". A limit with none has no one
+  rest to show: one for each item, one that couldn't be read, or KIFF's own.
+- `of_words` on a limit: of what it is, the Card's own line for it as it
+  stands among `category_lines`.
+
+`unread` in place of the lines is why there are none, and never that nothing
+asks; `unread_words` says it in a sentence.
+
 When reissuing with `POST /v1/me/mandates`, send each grant's
 `resources` as it stands: leaving it out removes the limit. `title` is
 the Card's name (60 characters at most); `PUT /v1/me/mandates/{id}/title`

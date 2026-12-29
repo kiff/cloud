@@ -372,11 +372,16 @@ type Said struct {
 	Action string
 	// Counts are the tools whose calls a total counts; none for a line that isn't one.
 	Counts []string
+	// Total is which of the Card's totals the line is of its own, from 1 in their order; 0 for every other line.
+	Total int
 	// Figure is whether it says a cap or a total of its owner's, and Money whether it says, of tools it names, how much
 	// money: neither a count of calls nor another number a call carries.
 	Figure, Money bool
 	// Folded is whether it may stand under Details before a yes: KIFF's own stop, where a limit of its owner's stands beside it.
 	Folded bool
+	// Ceiling is whether it's there for KIFF's own stop alone: the stop, and how long a question waits. Neither says by itself that a
+	// rule of the person's asks.
+	Ceiling bool
 	// Terms are the line's own, where it says several (PurchaseTerms): Words is exactly their join.
 	Terms []Term
 }
@@ -517,7 +522,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			out = append(out, Said{Words: line, Counts: counts})
 		}
 	}
-	for _, a := range c.Aggregates {
+	for i, a := range c.Aggregates {
 		if !KnownWindow(a.Window) {
 			return nil, fmt.Errorf("a total in window %q, which KIFF doesn't have", a.Window)
 		}
@@ -561,7 +566,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			if sideTotal(c, a) {
 				line = Escaped(sumParameter(a.Quantity)) + " " + line
 			}
-			out = append(out, Said{Words: total(line), Counts: counts, Figure: true, Money: !sideTotal(c, a) && (len(a.Actions) > 0 || c.Together)})
+			out = append(out, Said{Words: total(line), Counts: counts, Total: i + 1, Figure: true, Money: !sideTotal(c, a) && (len(a.Actions) > 0 || c.Together)})
 			begins(a, counts)
 			continue
 		}
@@ -577,7 +582,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			byKind(of(said))
 			continue
 		}
-		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + DayIn(a.Window, c.Zone, w) + then), Counts: counts, Figure: true})
+		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + DayIn(a.Window, c.Zone, w) + then), Counts: counts, Total: i + 1, Figure: true})
 		begins(a, counts)
 		if most, unit, scale, ok := moneyMost(c, a); ok {
 			out = append(out, Said{Words: total(w.AtMost(Money(most, unit, scale, w) + " " + w.WindowAmount[a.Window])), Counts: counts})
@@ -589,13 +594,13 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 		if asks {
 			stop = w.KiffStopAsks
 		}
-		out = append(out, Said{Words: stop, Folded: slices.ContainsFunc(c.Aggregates, func(a Aggregate) bool { return a.Origin != string(mandate.OriginGuard) })})
+		out = append(out, Said{Words: stop, Ceiling: true, Folded: slices.ContainsFunc(c.Aggregates, func(a Aggregate) bool { return a.Origin != string(mandate.OriginGuard) })})
 	}
 	// A wait the Card names is said as before; KIFF's default only where a
 	// call can ask (mayAsk), so a Card with nothing to pass says no wait.
 	if asks && (c.HoldFor > 0 || mayAsk(c)) {
 		if line := noAnswer(c.HoldFor, w); line != "" {
-			term(line, "")
+			out = append(out, Said{Words: line, Ceiling: true})
 		}
 	}
 	return out, nil

@@ -1178,6 +1178,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 				h.shapeCard(r, tenantID, body, now, domains, titles)
 				withKindFloorsBeside(now, &cur, classes, nil, h.now())
 				withOwnLines(now, unproved, wordsIn(replyLanguage(r)))
+				asLooks([]map[string]any{now})
 				rt["current"] = now
 			}
 		}
@@ -1285,6 +1286,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	withTools(v, keptLines(drawn), grantedOf(shownCards, d.Connects), titles, classes, wordsIn(replyLanguage(r)))
 	withTermsByCard(v, shownCards, terms)
 	h.withWhatChanges(r, tenantID, d, v, drafted, ws, len(cards), domains, titles, classes, unproved)
+	asLooks(shownCards)
 	withHeadings(v, wordsIn(replyLanguage(r)))
 	if picks != nil {
 		return v, picks.missing(picked)

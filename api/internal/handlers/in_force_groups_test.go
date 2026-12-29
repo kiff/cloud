@@ -77,6 +77,9 @@ func TestCardsInForceReadAsTheirApprovalDid(t *testing.T) {
 		t.Fatalf("too few lines to hold anything: %v", tab)
 	}
 	// What's left of each limit comes with it where it's asked for: the same as the Cards' own list says, each with its Card.
+	if tab[asksNoneKey] != nil || tab[onlyReadsKey] != nil {
+		t.Errorf("a refund past its figure asks: %v, %v", tab[asksNoneKey], tab[onlyReadsKey])
+	}
 	if tab["limits"] != nil {
 		t.Errorf("limits nobody asked for: %v", tab["limits"])
 	}
@@ -84,6 +87,15 @@ func TestCardsInForceReadAsTheirApprovalDid(t *testing.T) {
 	for _, l := range jsonObjects(read("/v1/me/agents/rae/card-lines?include=use")["limits"]) {
 		id := jsonStr(l["card"])
 		delete(l, "card")
+		if want := map[string]string{"rae-refund": "€2,000 of €2,000 left today", "rae-looks": "50 of 50 left today"}[id]; l[leftWordsKey] != want {
+			t.Errorf("%s has %v left, want %q", id, l[leftWordsKey], want)
+		}
+		// Of what, in the very words that the lines have for it.
+		if of := jsonStr(l[ofWordsKey]); of == "" || !slices.ContainsFunc(jsonObjects(tab["category_lines"]), func(o map[string]any) bool { return o["words"] == of }) {
+			t.Errorf("%s says it's of %q, and the lines say %v", id, of, tab["category_lines"])
+		}
+		delete(l, ofWordsKey)
+		delete(l, leftWordsKey) // these two are this read's alone
 		b, _ := json.Marshal(l)
 		left[id] = append(left[id], string(b))
 	}

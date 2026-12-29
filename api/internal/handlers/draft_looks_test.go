@@ -46,7 +46,8 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 	_ = json.Unmarshal(rr.Body.Bytes(), &v)
 	shown := v["cards"].([]any)[0].(map[string]any)
 	g := jsonObjects(shown["grants"])[0]
-	if g["kind"] != "read" || g["kind_from"] != "app" || g["said_of"] != of || g["gate"] != "none" || g["may_say_alone"] != nil || g["kind_floor"] != "irreversible" || g["opens"] != nil {
+	if g["kind"] != "read" || g["kind_from"] != "app" || g["said_of"] != of || g["gate"] != "none" || g["may_say_alone"] != nil || g["opens"] != nil ||
+		g["tool_class"] != "read" || g["kind_floor"] != "read" || g["kind_unknown"] != nil || g["kind_known"] != false || fmt.Sprint(g["kind_choices"]) != "[read irreversible delete]" {
 		t.Fatalf("the look as drafted: %v", g)
 	}
 	lines := fmt.Sprint(shown["lines"])
@@ -73,6 +74,14 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 	if g := m.Grants[0]; g.Kind != mandate.ClassRead || g.KindFrom != "app" || g.SaidOf != of || len(g.Opens) != 0 || !m.StopsEveryTry() {
 		t.Errorf("the issued Card: %+v, stops every try %v", g, m.StopsEveryTry())
 	}
+	inForce := do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil)
+	var signed map[string]any
+	_ = json.Unmarshal(inForce.Body.Bytes(), &signed)
+	if cs := jsonObjects(signed["mandates"]); len(cs) == 0 {
+		t.Error("no Card in force")
+	} else if g := jsonObjects(cs[0]["grants"])[0]; g["tool_class"] != "read" || g["kind_floor"] != "read" || g["gate"] != "none" {
+		t.Errorf("the look on its Card in force: %v", g)
+	}
 	// Once the tool isn't that one, the Card says that it asks; and the next change is read of the tool as it is.
 	tools["list_notebooks"] = changed
 	rr = do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil)
@@ -80,7 +89,7 @@ func TestADraftNamesEachLookByItsAppsMark(t *testing.T) {
 	_ = json.Unmarshal(rr.Body.Bytes(), &all)
 	for _, c := range jsonObjects(all["mandates"]) {
 		g, l := jsonObjects(c["grants"])[0], fmt.Sprint(c["lines"])
-		if g["gate"] != "asks" || !strings.Contains(l, "has changed since you approved it, so it asks you each time.") || strings.Contains(l, "on its own") {
+		if g["gate"] != "asks" || g["tool_class"] != "irreversible" || g["kind_floor"] != "irreversible" || !strings.Contains(l, "has changed since you approved it, so it asks you each time.") || strings.Contains(l, "on its own") {
 			t.Errorf("the Card once its tool changed: %v, %s", g, l)
 		}
 	}
