@@ -3,7 +3,9 @@ package connection_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/gateway/internal/connection"
 	"github.com/kiff/cloud/gateway/internal/gateway"
@@ -69,5 +71,64 @@ func TestAConnectedToolIsStoredWithWhichCallsHandOut(t *testing.T) {
 	// record says.
 	if n, err := (gateway.PostgresCatalog{Pool: pool}).RecordTenantClasses(ctx, "tenant-o"); err != nil || n != 0 {
 		t.Fatalf("recorded again: %d %v", n, err)
+	}
+}
+
+// Invariant: KIFF keeps since when it can tell a tool's plain calls only where it couldn't before, and keeps that date
+// Category: authority
+// Attack: a tool that's connected with nothing to tell by, and told it an hour later, is taken as one KIFF always could, so an older
+// Card that said each call asks lets one go; or each start of the gateway moves the date past a Card signed since
+// Refused: the change writes the date, the next start leaves it, and a tool that could from its first day has none
+func TestSinceWhenAPlainCallCanBeToldIsKept(t *testing.T) {
+	pool := testdb.Pool(t)
+	ctx := context.Background()
+	if err := invocation.ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `TRUNCATE gateway.tools`); err != nil {
+		t.Fatal(err)
+	}
+	event := connection.Connection{URL: "https://mine.example/mcp", UpstreamTool: "add", VendorTool: "GOOGLECALENDAR_CREATE_EVENT", App: "googlecalendar", Mode: gateway.ModeVerify, Audience: "https://mine.example/mcp",
+		InputSchema: json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"summary":{"type":"string"},"attendees":{"type":"array"}}}`)}
+	always, later := event, event
+	always.Name, always.VendorArgs, later.Name = "always", true, "later"
+	store := &connection.Store{Pool: pool, Keys: ring(t, "v1")}
+	if err := store.Change(ctx, "tenant-p", func(tx *connection.Tx) error {
+		return errors.Join(tx.Insert(ctx, always, ""), tx.Insert(ctx, later, ""))
+	}, func([]gateway.Tool) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	since := func(name string) *time.Time {
+		t.Helper()
+		var at *time.Time
+		if err := pool.QueryRow(ctx, `SELECT class_plain_since FROM gateway.tools WHERE tenant_id = 'tenant-p' AND name = $1`, name).Scan(&at); err != nil {
+			t.Fatal(err)
+		}
+		return at
+	}
+	record := func() {
+		t.Helper()
+		if _, err := (gateway.PostgresCatalog{Pool: pool}).RecordTenantClasses(ctx, "tenant-p"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	record()
+	if a, l := since("always"), since("later"); a != nil || l != nil {
+		t.Fatalf("nothing changed, and since %v, %v", a, l)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE gateway.tools SET vendor_args = true WHERE tenant_id = 'tenant-p'`); err != nil {
+		t.Fatal(err)
+	}
+	record()
+	first := since("later")
+	if first == nil || since("always") != nil {
+		t.Fatalf("told later: since %v; always: %v", first, since("always"))
+	}
+	if _, err := pool.Exec(ctx, `UPDATE gateway.tools SET class = '' WHERE tenant_id = 'tenant-p'`); err != nil {
+		t.Fatal(err)
+	}
+	record()
+	if again := since("later"); again == nil || !again.Equal(*first) {
+		t.Errorf("recorded again, and since %v, was %v", again, first)
 	}
 }

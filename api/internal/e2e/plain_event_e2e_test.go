@@ -2,6 +2,7 @@ package e2e
 
 import (
 	"context"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -47,6 +48,22 @@ func TestAPlainEventGoesOnlyOnACardSignedSinceKIFFCanTell(t *testing.T) {
 	}
 	if rig.onGrant() != 0 || rig.onRelay() != 0 {
 		t.Fatalf("a call that asks reached its tool: grant %d, relay %d", rig.onGrant(), rig.onRelay())
+	}
+	// Each Card's page says so of its own tool: that the others go, or that each asks.
+	code, out := call(t, http.MethodGet, rig.api+"/v1/me/mandates", rig.owner, nil)
+	cards, _ := out["mandates"].([]any)
+	pages := map[string]any{}
+	for _, c := range cards {
+		grants, _ := c.(map[string]any)["grants"].([]any)
+		for _, g := range grants {
+			grant, _ := g.(map[string]any)
+			if name, _ := grant["action"].(string); name != "" {
+				pages[name] = grant["gate_else"]
+			}
+		}
+	}
+	if code != http.StatusOK || pages["newer"] != "none" || pages["older"] != nil || len(pages) != 4 {
+		t.Errorf("what the pages say of the calls that aren't held: %d %v", code, pages)
 	}
 	for _, name := range []string{"newer", "newer_verify"} {
 		if sent, answer := rig.call(name, plain); !sent {

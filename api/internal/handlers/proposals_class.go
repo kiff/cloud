@@ -251,8 +251,9 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 		out.texts, out.toBuy = textsOf(toBuySays)
 		out.says = true
 	}
-	if at, ok := plainSince.(string); ok {
+	if okPlain {
 		// A date that can't be read is one nobody signed after: the call asks on every Card.
+		at, _ := plainSince.(string)
 		if out.plainSince, _ = time.Parse(time.RFC3339Nano, at); out.plainSince.IsZero() {
 			out.plainSince = time.Unix(1<<40, 0)
 		}

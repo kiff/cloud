@@ -129,15 +129,12 @@ func (tt tableTool) plainAt(k string, v any) bool {
 	return ok && err == nil && string(got) == string(want)
 }
 
-// carries says whether the argument k, one the tool lists, can carry the row's fact on a call: one that its connection fixes can't be
-// sent as anything else, so it carries what that value does.
+// carries says whether the argument k, one the tool lists, can carry the row's fact on a call of a tool that has plain ones
+// (onlySends of none): what its connection fixes there is harmless, and can't be sent as anything else.
 func (t Tool) carries(tt tableTool, k string) bool {
-	if t.kiffsOwn(k) || slices.Contains(tt.unlessOnly, k) {
-		return false
-	}
 	fixed, err := t.fixedArgs()
-	v, is := fixed[k]
-	return err != nil || !is || !tt.plainAt(k, v)
+	_, is := fixed[k]
+	return err != nil || !is && !t.kiffsOwn(k) && !slices.Contains(tt.unlessOnly, k)
 }
 
 // unlessValueHolds says whether a row's unless_value can stand: beside an unless_only, each a text or a yes or no, of an argument that

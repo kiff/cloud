@@ -47,6 +47,37 @@ func TestWhatAToolWasIsTheGatewaysWordAlone(t *testing.T) {
 	}
 }
 
+// Invariant: since when KIFF can tell a plain call is the gateway's word alone, and reaches the decision
+// Category: authority
+// Attack: an agent, an app or another domain's caller says a date long ago; or one that can't be read counts as none, so an older Card lets the call go
+// Refused: nothing is taken of anybody else, and an unread date is one that no Card was signed after
+func TestSinceWhenACallIsPlainIsTheGatewaysWordAlone(t *testing.T) {
+	told := time.Date(2026, 12, 29, 19, 0, 0, 0, time.UTC)
+	signed := withGatewaySigned(context.Background())
+	for name, c := range map[string]struct {
+		ctx    context.Context
+		domain string
+		since  any
+		want   func(time.Time) bool
+	}{
+		"signed":         {signed, gatewayDomain, told.Format(time.RFC3339Nano), told.Equal},
+		"not signed":     {context.Background(), gatewayDomain, told.Format(time.RFC3339Nano), time.Time.IsZero},
+		"another domain": {signed, "billing", told.Format(time.RFC3339Nano), time.Time.IsZero},
+		"unread":         {signed, gatewayDomain, "long ago", time.Now().AddDate(1000, 0, 0).Before},
+		"not a text":     {signed, gatewayDomain, 7, time.Now().AddDate(1000, 0, 0).Before},
+	} {
+		got, out := takeClass(c.ctx, domain.Spec{Domain: c.domain}, kiffproposal.ActionProposal{Parameters: map[string]any{GatewayPlainSinceParam: c.since, GatewayClassParam: "write", "id": "x"}})
+		req := mandate.Request{Domain: gatewayDomain, Action: "add_event"}
+		(&ProposalsHandler{}).classInto(withClass(c.ctx, got), "t1", &req)
+		if !c.want(req.PlainSince) {
+			t.Errorf("%s: %v", name, req.PlainSince)
+		}
+		if _, left := out.Parameters[GatewayPlainSinceParam]; left || out.Parameters["id"] != "x" {
+			t.Errorf("%s: the call's own parameters: %v", name, out.Parameters)
+		}
+	}
+}
+
 // Invariant: a signed Card's page says of such a tool what KIFF does with its calls, and whoever is asked reads what it does
 // Category: truth
 // Attack: the page says "can't" of a call that asks, or "asks" of one that's closed: on a draft, on a Card signed since, or on a payment
