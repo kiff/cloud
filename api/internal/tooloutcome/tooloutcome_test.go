@@ -24,6 +24,8 @@ func TestFromRecord(t *testing.T) {
 		// Found at the vendor by the gateway's status read (kiff/tafs#498).
 		"found at the vendor": {rec(tooloutcome.Record{State: "forwarded", ToolOutcome: "done", Found: true}), tooloutcome.Outcome{Status: tooloutcome.Done, Found: true, At: at}, true},
 		"recorded refusal":    {rec(tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ToolError: "card declined"}), tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, Message: "card declined", At: at}, true},
+		"stopped by the connection": {rec(tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ToolError: "Refused by planque: no.", ConnectionStopped: "may_place_an_order"}),
+			tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, Message: "Refused by planque: no.", StoppedBy: "connection", Code: "may_place_an_order", At: at}, true},
 		"refused by the connection": {rec(tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ToolError: "Refused by planque: no.", ConnectionRefusal: "halt_unknown"}),
 			tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, Message: "Refused by planque: no.", RefusedBy: "connection", Code: "halt_unknown", At: at}, true},
 		// A send the connection handed to the person: neither refused nor
@@ -134,6 +136,20 @@ func TestPostgresReadsTheGatewayRecord(t *testing.T) {
 	if err != nil || got["tc-conn"].Status != tooloutcome.RefusedByTool || got["tc-conn"].RefusedBy != "connection" || got["tc-conn"].Code != "halt_unknown" ||
 		got["tc-refused"].RefusedBy != "" || got["tc-refused"].Code != "" {
 		t.Errorf("with connection_refusal: %+v %v", got, err)
+	}
+
+	// And with connection_stopped: one it stopped part of the way carries its code, and is never said to have been refused
+	// before anything was sent.
+	if _, err := pool.Exec(ctx, `
+		ALTER TABLE gateway.invocations ADD COLUMN connection_stopped text NOT NULL DEFAULT '';
+		INSERT INTO gateway.invocations (key, tenant_id, state, tool_error, tool_outcome, connection_stopped, result, updated_at) VALUES
+			('tc-stopped', 't1', 'forwarded', 'Refused by planque: no. The steps before it ran.', 'error', 'may_place_an_order', NULL, now())`); err != nil {
+		t.Fatal(err)
+	}
+	got, err = r.Outcomes(ctx, "t1", []string{"tc-stopped", "tc-conn"})
+	if s := got["tc-stopped"]; err != nil || s.Status != tooloutcome.RefusedByTool || s.StoppedBy != "connection" || s.Code != "may_place_an_order" || s.RefusedBy != "" ||
+		got["tc-conn"].StoppedBy != "" || got["tc-conn"].RefusedBy != "connection" {
+		t.Errorf("with connection_stopped: %+v %v", got, err)
 	}
 
 	// And with status_evidence: a call the gateway's status read found at

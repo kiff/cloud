@@ -1801,8 +1801,9 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		// make or not: never a refusal, never proof of no effect, and not
 		// looked for at the vendor (the person may send it later).
 		held, hand := heldHand(t, a.g.Relays, a.me.TenantID, answered)
+		stopped := connectionStopped(t, a.g.Relays, a.me.TenantID, answered)
 		if held != "" {
-			noEffect, refusal = nil, ""
+			noEffect, refusal, stopped = nil, "", ""
 		}
 		// The connection's word that the app's answer was lost, or that the app keeps the call for its owner's approval, is no
 		// answer: looked for at the app first, then kept as not known, as an answer lost between KIFF and the connection is.
@@ -1823,7 +1824,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		verifies := te == "" && t.Verify != nil && !t.ReadOnly
 		out, moved, err := a.finishMoved(ctx, in.Key, forwarding, invocation.StateForwarded,
 			invocation.Update{Result: stored, ToolError: te, ToolOutcome: toolOutcome(te), NoEffectEvidence: noEffect, VerifyPending: verifies,
-				ConnectionRefusal: refusal, ConnectionHeld: held, HeldHand: hand}, nil)
+				ConnectionRefusal: refusal, ConnectionStopped: stopped, ConnectionHeld: held, HeldHand: hand}, nil)
 		// The taf's read of a hand it gave the person: the held call it was
 		// given for ends as planque says, once.
 		if err == nil && moved {

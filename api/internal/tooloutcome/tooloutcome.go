@@ -62,6 +62,9 @@ type Outcome struct {
 	// reason (e.g. "halt_unknown"). That's the connection's own report:
 	// the words change, what counts toward a Card doesn't.
 	RefusedBy string `json:"refused_by,omitempty"`
+	// StoppedBy is "connection" for a RefusedByTool call that the connection stopped itself part of the way, and Code its
+	// reason: what came before ran, and nothing after it. Never beside RefusedBy, which says that nothing was sent.
+	StoppedBy string `json:"stopped_by,omitempty"`
 	Code      string `json:"code,omitempty"`
 	// Found: a Done call whose outcome wasn't known until the profile's
 	// status read found it at the vendor by its operation id
@@ -120,6 +123,8 @@ type Record struct {
 	// ConnectionRefusal is the connection's code for a call it refused
 	// before sending anything; "" otherwise.
 	ConnectionRefusal string
+	// ConnectionStopped is its code for a call it stopped part of the way; "" otherwise.
+	ConnectionStopped string
 	// ConnectionHeld is the connection's code for a call whose send it
 	// handed to the person; "" otherwise.
 	ConnectionHeld string
@@ -152,6 +157,8 @@ func FromRecord(r Record) (Outcome, bool) {
 			return Outcome{Status: HeldForPerson, Message: r.ToolError, Code: r.ConnectionHeld, Ended: r.HeldEnd, At: at}, true
 		case r.ToolOutcome == "error" && r.ConnectionRefusal != "":
 			return Outcome{Status: RefusedByTool, Message: r.ToolError, RefusedBy: "connection", Code: r.ConnectionRefusal, At: at}, true
+		case r.ToolOutcome == "error" && r.ConnectionStopped != "":
+			return Outcome{Status: RefusedByTool, Message: r.ToolError, StoppedBy: "connection", Code: r.ConnectionStopped, At: at}, true
 		case r.ToolOutcome == "error":
 			return Outcome{Status: RefusedByTool, Message: r.ToolError, At: at}, true
 		case r.ToolOutcome == "done":
@@ -178,7 +185,7 @@ type Postgres struct {
 	// hasRefusal is set once connection_refusal is seen, and hasFound once
 	// status_evidence is: a column is never dropped, so it isn't looked up
 	// again.
-	hasRefusal, hasFound, hasHeld, hasEnd atomic.Bool
+	hasRefusal, hasFound, hasHeld, hasEnd, hasStopped atomic.Bool
 	// now is the clock "Did this happen?" reads its marks by; nil is the
 	// wall clock.
 	now func() time.Time
@@ -257,6 +264,15 @@ func (p *Postgres) Outcomes(ctx context.Context, tenantID string, proposalIDs []
 	} else {
 		held += `, '' AS held_end`
 	}
+	hasStopped, err := p.column(ctx, "connection_stopped", &p.hasStopped)
+	if err != nil {
+		return nil, err
+	}
+	if hasStopped {
+		held += `, connection_stopped`
+	} else {
+		held += `, '' AS connection_stopped`
+	}
 	found := `false`
 	if hasFound {
 		found = `status_evidence IS NOT NULL`
@@ -280,7 +296,7 @@ func (p *Postgres) Outcomes(ctx context.Context, tenantID string, proposalIDs []
 	for rows.Next() {
 		var key string
 		var r Record
-		if err := rows.Scan(&key, &r.State, &r.Message, &r.ToolError, &r.ToolOutcome, &r.ConnectionRefusal, &r.ConnectionHeld, &r.HeldEnd, &r.Found, &r.At,
+		if err := rows.Scan(&key, &r.State, &r.Message, &r.ToolError, &r.ToolOutcome, &r.ConnectionRefusal, &r.ConnectionHeld, &r.HeldEnd, &r.ConnectionStopped, &r.Found, &r.At,
 			&r.HasResult, &r.ResultError, &r.ResultText); err != nil {
 			return nil, err
 		}

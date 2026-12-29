@@ -635,6 +635,18 @@ func toolError(res json.RawMessage) string {
 // included. The code is kept only when it reads as one: lower case letters
 // and underscores, at most 40.
 func connectionRefusal(t Tool, relays []string, tenant string, res json.RawMessage) string {
+	return connectionSaid(t, relays, tenant, res, "false")
+}
+
+// connectionStopped is the connection's code when res is an error the connection itself raised part of the way: what came
+// before ran (sent true), and nothing after it. It says why, and is never a refusal before anything was sent, so it gives a
+// Card nothing back. Read as connectionRefusal is, from the same connections.
+func connectionStopped(t Tool, relays []string, tenant string, res json.RawMessage) string {
+	return connectionSaid(t, relays, tenant, res, "true")
+}
+
+// connectionSaid is the code of an error that the connection raised itself, where it says of what was sent just that.
+func connectionSaid(t Tool, relays []string, tenant string, res json.RawMessage, sent string) string {
 	if connectionGrant(t, relays, tenant) == "" || toolError(res) == "" {
 		return ""
 	}
@@ -645,7 +657,7 @@ func connectionRefusal(t Tool, relays []string, tenant string, res json.RawMessa
 			Sent      json.RawMessage `json:"sent"`
 		} `json:"structuredContent"`
 	}
-	if json.Unmarshal(res, &r) != nil || r.Structured.RefusedBy != "connection" || strings.TrimSpace(string(r.Structured.Sent)) != "false" {
+	if json.Unmarshal(res, &r) != nil || r.Structured.RefusedBy != contract.RefusedByConnection || strings.TrimSpace(string(r.Structured.Sent)) != sent {
 		return ""
 	}
 	code := r.Structured.Code

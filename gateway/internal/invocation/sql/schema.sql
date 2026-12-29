@@ -258,6 +258,10 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS measure jsonb;
 -- Kept when the result is purged.
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_refusal text NOT NULL DEFAULT '';
 
+-- The same of a call the connection stopped part of the way (sent true): what came before ran, and nothing after it. For the
+-- words only, and never as a refusal before anything was sent: a Card gets nothing back for it.
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_stopped text NOT NULL DEFAULT '';
+
 -- Check first (kiff/tafs#498): a money call whose outcome wasn't known (its
 -- answer lost, or an error from the vendor with nothing proving no effect)
 -- that the profile's status read found at the vendor by its operation id.

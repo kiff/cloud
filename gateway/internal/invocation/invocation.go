@@ -81,6 +81,8 @@ type Invocation struct {
 	// before sending anything (a relay tool's answer saying so); ""
 	// otherwise.
 	ConnectionRefusal string
+	// ConnectionStopped is its code for a call it stopped part of the way: what came before ran, and nothing after; "" otherwise.
+	ConnectionStopped string
 	// ConnectionHeld is the connection's code for a call whose send it held
 	// and handed to the person, who may still send it (planque's held_send,
 	// handed); "" otherwise. Never also a refusal: nothing is known to have
@@ -214,7 +216,7 @@ func (s *Store) Pool() *pgxpool.Pool { return s.pool }
 func (s *Store) SetClock(now func() time.Time) { s.now = now }
 
 const cols = `key, tenant_id, credential_id, agent_id, tool, operation_id, args_hash, arguments,
-	state, exception_id, review_url, message, reasons, result, created_at, updated_at, hold_expires_at, tool_error, tool_outcome, no_effect_evidence, execution_binding, profile_revision, verify_evidence, connection_refusal, status_evidence, kiff_class, checkout_block, connection_held, held_hand, held_end`
+	state, exception_id, review_url, message, reasons, result, created_at, updated_at, hold_expires_at, tool_error, tool_outcome, no_effect_evidence, execution_binding, profile_revision, verify_evidence, connection_refusal, status_evidence, kiff_class, checkout_block, connection_held, held_hand, held_end, connection_stopped`
 
 func scan(row pgx.Row) (Invocation, error) {
 	var in Invocation
@@ -222,7 +224,7 @@ func scan(row pgx.Row) (Invocation, error) {
 	var pins *string
 	err := row.Scan(&in.Key, &in.TenantID, &in.CredentialID, &in.AgentID, &in.Tool, &in.OperationID,
 		&in.ArgsHash, &args, &in.State, &in.ExceptionID, &in.ReviewURL, &in.Message, &in.Reasons, &result,
-		&in.CreatedAt, &in.UpdatedAt, &in.HoldExpiresAt, &in.ToolError, &in.ToolOutcome, &in.NoEffectEvidence, &in.ExecutionBinding, &in.ProfileRevision, &in.VerifyEvidence, &in.ConnectionRefusal, &in.StatusEvidence, &in.KiffClass, &pins, &in.ConnectionHeld, &in.HeldHand, &in.HeldEnd)
+		&in.CreatedAt, &in.UpdatedAt, &in.HoldExpiresAt, &in.ToolError, &in.ToolOutcome, &in.NoEffectEvidence, &in.ExecutionBinding, &in.ProfileRevision, &in.VerifyEvidence, &in.ConnectionRefusal, &in.StatusEvidence, &in.KiffClass, &pins, &in.ConnectionHeld, &in.HeldHand, &in.HeldEnd, &in.ConnectionStopped)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Invocation{}, ErrNotFound
 	}
@@ -560,6 +562,8 @@ type Update struct {
 	// ConnectionRefusal replaces the recorded one when non-empty: the
 	// connection's code for a call it refused before sending anything.
 	ConnectionRefusal string
+	// ConnectionStopped replaces the recorded one when non-empty: its code for a call it stopped part of the way.
+	ConnectionStopped string
 	// ConnectionHeld replaces the recorded one when non-empty: the
 	// connection's code for a call whose send it handed to the person.
 	ConnectionHeld string
@@ -652,9 +656,10 @@ func (s *Store) Transition(ctx context.Context, key string, from []State, to Sta
 		       connection_refusal = CASE WHEN $17 = '' THEN connection_refusal ELSE $17 END,
 		       status_evidence = COALESCE(status_evidence, $18::jsonb),
 		       connection_held = CASE WHEN $19 = '' THEN connection_held ELSE $19 END,
-		       held_hand = CASE WHEN $20 = '' THEN held_hand ELSE $20 END
+		       held_hand = CASE WHEN $20 = '' THEN held_hand ELSE $20 END,
+		       connection_stopped = CASE WHEN $21 = '' THEN connection_stopped ELSE $21 END
 		 WHERE key = $1 AND state = ANY($2)`,
-		key, fromS, string(to), u.ExceptionID, u.ReviewURL, u.Message, result, s.now().UTC(), u.Reasons, u.HoldExpiresAt, finishedStates, u.ToolError, u.ToolOutcome, nullableJSON(u.NoEffectEvidence), nullableJSON(u.ExecutionBinding), u.VerifyPending, u.ConnectionRefusal, nullableJSON(u.StatusEvidence), u.ConnectionHeld, u.HeldHand)
+		key, fromS, string(to), u.ExceptionID, u.ReviewURL, u.Message, result, s.now().UTC(), u.Reasons, u.HoldExpiresAt, finishedStates, u.ToolError, u.ToolOutcome, nullableJSON(u.NoEffectEvidence), nullableJSON(u.ExecutionBinding), u.VerifyPending, u.ConnectionRefusal, nullableJSON(u.StatusEvidence), u.ConnectionHeld, u.HeldHand, u.ConnectionStopped)
 	if err != nil {
 		return false, err
 	}
