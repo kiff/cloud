@@ -39,6 +39,19 @@ func TestAPurchaseRuleIsOnlyOneKIFFCanKeep(t *testing.T) {
 		"no category":             buying(func() mandate.PurchaseRule { r := within; r.Categories = nil; return r }()),
 		"another mode":            buying(func() mandate.PurchaseRule { r := within; r.Mode = "always"; return r }()),
 		"a currency name":         buying(func() mandate.PurchaseRule { r := within; r.Currency = "euro"; return r }()),
+		"a shop's shared domain":  buying(func() mandate.PurchaseRule { r := within; r.Shops = []string{"myshopify.com"}; return r }()),
+		"a blank shop":            buying(func() mandate.PurchaseRule { r := within; r.Shops = []string{""}; return r }()),
+		"a shop with a port":      buying(func() mandate.PurchaseRule { r := within; r.Shops = []string{"stationer.example:8443"}; return r }()),
+		"a shop's whole address": buying(func() mandate.PurchaseRule {
+			r := within
+			r.Shops = []string{"https://stationer.example/pens"}
+			return r
+		}()),
+		"a shop twice": buying(func() mandate.PurchaseRule {
+			r := within
+			r.Shops = []string{"stationer.example", "stationer.example"}
+			return r
+		}()),
 		"an empty price rule": buying(func() mandate.PurchaseRule {
 			r := within
 			r.PriceRule = &mandate.PurchasePriceRule{}
@@ -63,6 +76,11 @@ func TestAPurchaseRuleIsOnlyOneKIFFCanKeep(t *testing.T) {
 		if err := mandate.ValidatePurchaseForTest("buy", g); !errors.Is(err, mandate.ErrInvalidMandate) {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+	named := within
+	named.Shops = []string{"stationer.example", "pens.myshopify.com"}
+	if err := mandate.ValidatePurchaseForTest("buy", buying(named)); err != nil {
+		t.Fatalf("its shops: %v", err)
 	}
 	addressed := within
 	addressed.DeliverTo = &mandate.DeliveryAddress{Name: "Acme SAS", Line1: "12 rue des Lilas", PostalCode: "69003", City: "Lyon", Country: "FR"}
@@ -218,6 +236,7 @@ func TestChangingTheBuyingProfileIsSigned(t *testing.T) {
 	base := within
 	base.DeliverTo = &lyon
 	base.DeliverAlso = []mandate.DeliveryAddress{paris}
+	base.Shops = []string{"stationer.example", "paper.example"}
 	base.Buyer = &mandate.PurchaseBuyer{Name: "Ana Lind", Email: "orders@example.com"}
 	base.Invoice = &mandate.PurchaseInvoice{Name: "Acme OÜ", Address: tallinn, VATNumber: "EE101234567"}
 	cur := card(base)
@@ -226,6 +245,9 @@ func TestChangingTheBuyingProfileIsSigned(t *testing.T) {
 		word   string
 	}{
 		"an address added":   {func(r *mandate.PurchaseRule) { r.DeliverAlso = []mandate.DeliveryAddress{paris, tallinn} }, "to a new address"},
+		"a shop added":       {func(r *mandate.PurchaseRule) { r.Shops = []string{"stationer.example", "paper.example", "ink.example"} }, "to a new shop: ink.example"},
+		"a shop swapped":     {func(r *mandate.PurchaseRule) { r.Shops = []string{"ink.example"} }, "to a new shop: ink.example"},
+		"a wider shop":       {func(r *mandate.PurchaseRule) { r.Shops = []string{"example.com"} }, "to a new shop: example.com"},
 		"an address swapped": {func(r *mandate.PurchaseRule) { r.DeliverAlso = []mandate.DeliveryAddress{tallinn} }, "to a new address"},
 		"the buyer's email": {func(r *mandate.PurchaseRule) {
 			r.Buyer = &mandate.PurchaseBuyer{Name: "Ana Lind", Email: "me@example.com"}
@@ -248,6 +270,11 @@ func TestChangingTheBuyingProfileIsSigned(t *testing.T) {
 	same.DeliverTo, same.DeliverAlso = &paris, []mandate.DeliveryAddress{lyon}
 	if ws := mandate.Widens(&cur, card(same)); len(ws) != 0 {
 		t.Errorf("the same addresses in another order: %+v", ws)
+	}
+	narrower := base
+	narrower.Shops = []string{"checkout.stationer.example"}
+	if ws := mandate.Widens(&cur, card(narrower)); len(ws) != 0 {
+		t.Errorf("a shop taken off, and one under a shop that's there: %+v", ws)
 	}
 	fewer := base
 	fewer.DeliverAlso = nil

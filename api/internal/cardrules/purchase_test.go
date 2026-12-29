@@ -62,6 +62,35 @@ func TestABuyingRuleIsOneCardThatAsks(t *testing.T) {
 		t.Error("the address they said now isn't on the Card")
 	}
 
+	// The shops they named are on the Card as KIFF keeps them, and are read back from it. The same shop said another way is no change;
+	// one more is, and so is none.
+	at := func(shops ...string) Rule {
+		r := buyRule(all[0])
+		p := *r.Purchase
+		p.Shops = shops
+		r.Purchase = &p
+		return r
+	}
+	named, problems := write(buyingFrom(), at("https://www.Stationer.example/pens", "paper.example"))
+	if shops := named.Cards[0].Grants[0].Purchase.Shops; len(problems) != 0 || !slices.Equal(shops, []string{"stationer.example", "paper.example"}) {
+		t.Fatalf("the shops on the Card: %q %+v", shops, problems)
+	}
+	inForce.Grants[0].Purchase.Shops = []string{"stationer.example", "paper.example"}
+	if read, ok := HeldBy(inForce); !ok || !slices.Equal(read[0].Buys.Shops, inForce.Grants[0].Purchase.Shops) {
+		t.Errorf("a Card with shops read back: %+v %v", read, ok)
+	}
+	kept := at("stationer.example", "paper.example")
+	for name, c := range map[string]struct {
+		now  Rule
+		same bool
+	}{
+		"said another way": {at("paper.example", "https://stationer.example"), true}, "one more": {at("paper.example", "stationer.example", "ink.example"), false}, "none": {at(), false},
+	} {
+		if got := sameButLimits(kept, c.now); got != c.same {
+			t.Errorf("the shops, %s: the same is %v", name, got)
+		}
+	}
+
 	with := func(change func(*Rule)) Rule {
 		r := buyRule(all[0])
 		r.Limits = slices.Clone(r.Limits)
@@ -75,6 +104,9 @@ func TestABuyingRuleIsOneCardThatAsks(t *testing.T) {
 		field string
 		can   string
 	}{
+		"a shop that many share":   {at("myshopify.com"), "purchase.shops", ""},
+		"a shop said twice":        {at("stationer.example", "www.stationer.example"), "purchase.shops", ""},
+		"a shop that's no address": {at("the pen shop"), "purchase.shops", ""},
 		"nothing said of what":     {with(func(r *Rule) { r.Purchase = nil }), "purchase", ""},
 		"a tool that pays nothing": {with(func(r *Rule) { r.Tool = "post" }), "purchase", ""},
 		"no way to pay":            {with(func(r *Rule) { r.Purchase.Ways = nil }), "purchase.ways", "card_on_page"},

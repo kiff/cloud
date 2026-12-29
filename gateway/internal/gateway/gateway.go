@@ -1286,11 +1286,14 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	if t.goesToSigned(args) {
 		params[contract.ParamReachesOnly] = slices.Clone(t.SignedOnly)
 	}
-	if typed, byWords, ok := t.toBuy(args); ok {
+	if typed, at, byWords, ok := t.toBuy(args); ok {
 		if saysNumbers(args[actSteps]) {
 			params[contract.ParamToBuySays] = append([]string{}, typed...)
 		} else {
 			params[contract.ParamToBuy] = append([]string{}, typed...)
+		}
+		if at != "" {
+			params[contract.ParamToBuyAt] = at
 		}
 		if byWords {
 			params[ClassWordsParam] = true

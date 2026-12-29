@@ -122,7 +122,7 @@ func sameButLimits(was, now Rule) bool {
 		return false
 	}
 	return was.Purchase == nil || strings.EqualFold(was.Purchase.Currency, now.Purchase.Currency) &&
-		sameSet(was.Purchase.Ways, now.Purchase.Ways) && sameSet(was.Purchase.Categories, now.Purchase.Categories)
+		sameSet(was.Purchase.Ways, now.Purchase.Ways) && sameSet(was.Purchase.Categories, now.Purchase.Categories) && sameSet(was.Purchase.shops(), now.Purchase.shops())
 }
 
 // sameSet says whether a and b hold the same, in whichever order.
@@ -438,6 +438,9 @@ func (c *changing) apply(ch Change) (ends []string) {
 			}
 			if p.Purchase.Categories != nil {
 				b.Categories = p.Purchase.Categories
+			}
+			if p.Purchase.Shops != nil { // none of them, where they buy anywhere again
+				b.Shops = p.Purchase.Shops
 			}
 			r.Purchase = &b
 		}

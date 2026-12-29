@@ -20,6 +20,17 @@ type Purchase struct {
 	Currency   string   `json:"currency"`
 	Ways       []string `json:"ways,omitempty"`
 	Categories []string `json:"categories"`
+	// Shops are the only shops it buys at, where they named some, each as they said it (mandate.ShopNamed).
+	Shops []string `json:"shops,omitempty"`
+}
+
+// shops are p's as a Card keeps them, "" for one that names no one shop.
+func (p *Purchase) shops() []string {
+	var kept []string
+	for _, s := range p.Shops {
+		kept = append(kept, mandate.ShopNamed(s))
+	}
+	return kept
 }
 
 // Buys is what the Card an agent buys by holds.
@@ -145,7 +156,7 @@ func buysAsking(f From, r Rule) *AsksAnyway {
 // fills is the rule of the page tool that goes under its yes, or nil.
 func buyingCard(f From, r Rule, id string, wait time.Duration, deliverTo *contract.CardAddress, fills *Rule) contract.Card {
 	p := &contract.CardPurchase{Mode: mandate.PurchaseAskEachTime, Currency: r.Purchase.Currency, Ways: slices.Clone(r.Purchase.Ways),
-		Categories: slices.Clone(r.Purchase.Categories), DeliverTo: deliverTo}
+		Categories: slices.Clone(r.Purchase.Categories), Shops: r.Purchase.shops(), DeliverTo: deliverTo}
 	if p.AloneUpTo = aloneUpTo(f, r); p.AloneUpTo > 0 {
 		p.Mode = mandate.PurchaseAsksAbove
 	}
@@ -186,7 +197,7 @@ func buysOf(m mandate.Mandate, totals int) (Held, bool) {
 	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" || (p.Mode != mandate.PurchaseAskEachTime && p.Mode != mandate.PurchaseAsksAbove) || (p.Mode == mandate.PurchaseAsksAbove) != (p.AloneUpTo > 0) {
 		return Held{}, false
 	}
-	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo, Alone: p.AloneUpTo > 0, FillsIn: fills}
+	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories, Shops: p.Shops}, DeliverTo: p.DeliverTo, Alone: p.AloneUpTo > 0, FillsIn: fills}
 	past := PastRefused
 	add := func(of, window, currency string, most int64) {
 		if most > 0 {
@@ -222,6 +233,9 @@ func checkPurchase(r Rule, say func(field, why string, can ...string)) {
 			say("purchase.categories", "each kind of shop is one KIFF has, once: where they named none, every kind that sells the thing", contract.ShopKindCodes()...)
 			break
 		}
+	}
+	if why := mandate.ShopsProblem(p.shops()); why != "" {
+		say("purchase.shops", why)
 	}
 	if len(p.Ways) == 0 {
 		say("purchase.ways", "how it's paid is said, in the order they prefer", mandate.PurchaseWays...)

@@ -125,7 +125,7 @@ func TestAPurchasesChangeIsHeldAgainstAllItsHolderMayDo(t *testing.T) {
 		"AloneUpTo": func(p *PurchaseRule) { p.AloneUpTo = 600 }, "Categories": func(p *PurchaseRule) { p.Categories = append(p.Categories, "florists") },
 		"PriceRule": func(p *PurchaseRule) { p.PriceRule = &PurchasePriceRule{UpTo: 5, For: []string{"shipping"}} }, "DeliverTo": func(p *PurchaseRule) { p.DeliverTo = address },
 		"DeliverAlso": func(p *PurchaseRule) { p.DeliverTo, p.DeliverAlso = address, []DeliveryAddress{*address} }, "Buyer": func(p *PurchaseRule) { p.Buyer = &PurchaseBuyer{Name: "Bo"} },
-		"Invoice": func(p *PurchaseRule) { p.Invoice = &PurchaseInvoice{Name: "Bo"} }, "As": func(p *PurchaseRule) { p.As = BuysAsBusiness }, "Ways": func(p *PurchaseRule) { p.Ways = append(p.Ways, WayShopPage) },
+		"Invoice": func(p *PurchaseRule) { p.Invoice = &PurchaseInvoice{Name: "Bo"} }, "As": func(p *PurchaseRule) { p.As = BuysAsBusiness }, "Ways": func(p *PurchaseRule) { p.Ways = append(p.Ways, WayShopPage) }, "Shops": func(p *PurchaseRule) { p.Shops = []string{"stationer.example"} },
 	}
 	limits := map[string]func(*PurchaseRule){"PerPurchase": func(p *PurchaseRule) { p.PerPurchase = 2000 }, "PerHour": func(p *PurchaseRule) { p.PerHour = 1 }, "PerDayCount": func(p *PurchaseRule) { p.PerDayCount = 1 }, "PerMonth": func(p *PurchaseRule) { p.PerMonth = 30000 }}
 	for i := range reflect.TypeFor[PurchaseRule]().NumField() {

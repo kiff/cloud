@@ -45,6 +45,7 @@ func Digest(rules []Rule) (string, error) {
 			p.Currency = strings.ToUpper(p.Currency)
 			// Which kinds of shop is a set. The ways to pay are in their owner's order, and stay in it.
 			p.Categories = slices.Sorted(slices.Values(p.Categories))
+			p.Shops = slices.Sorted(slices.Values(p.shops()))
 			r.Purchase = &p
 		}
 		in[i] = r

@@ -144,6 +144,8 @@ type Purchase struct {
 	// DeliverTo is the rule's delivery address, one line as the owner gave
 	// it (AddressLine); empty when the rule has none.
 	DeliverTo string
+	// Shops are the hosts of the shops the rule names (mandate.PurchaseRule.Shops); none when it names none.
+	Shops []string
 	// Buyer is who the rule's orders are in the name of and Invoice what its
 	// invoices say, each one line as typed (BuyerLine, InvoiceLine); empty
 	// when the rule has none.
@@ -1154,6 +1156,9 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 	if p.Mode != mandate.PurchaseAskEachTime {
 		say(TermAsks, w.PurchaseNewShop)
 		say(TermAsks, w.PurchaseOwnStop)
+	}
+	if at := w.BuysOnlyAt(p.Shops); at != "" { // at any other it's their yes, on every Card that names some
+		say(TermAsks, at)
 	}
 	if p.PriceUpTo > 0 {
 		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, w.ListSep, "a price rule's reason")

@@ -240,6 +240,7 @@ func shownPurchase(v any) *cardwords.Purchase {
 	}
 	out.Categories = jsonStrings(p["categories"])
 	out.Ways = jsonStrings(p["ways"])
+	out.Shops = jsonStrings(p["shops"])
 	if r, ok := p["price_rule"].(map[string]any); ok {
 		out.PriceUpTo, out.PriceFor = jsonInt(r["up_to"]), jsonStrings(r["for"])
 	}

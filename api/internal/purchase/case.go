@@ -291,5 +291,5 @@ func oneOf(s string, list []string) bool {
 // LimitsFrom is a Card's purchase rule as a decision checks it.
 func LimitsFrom(r mandate.PurchaseRule) Limits {
 	return Limits{PerPurchase: r.PerPurchase, PerDay: r.PerDay, PerWeek: r.PerWeek, PerMonth: r.PerMonth, PerHourCount: r.PerHour, PerDayCount: r.PerDayCount,
-		AloneUpTo: r.AloneUpTo, Categories: r.Categories}
+		AloneUpTo: r.AloneUpTo, Categories: r.Categories, Shops: r.Shops}
 }

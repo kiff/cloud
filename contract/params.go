@@ -89,6 +89,10 @@ const (
 	// types, and its form's mark says. Only a Card whose owner signed a total for its purchases lets one go. An api that doesn't
 	// know this name sets it aside, and the call asks.
 	ParamToBuySays = "kiff_to_buy_says"
+	// ParamToBuyAt is beside either of them where the call types something that only the Card can say is its person's own, or sends a
+	// form that holds their name or address: the site it all happens on, the page's own and the form's. Only a Card that names that
+	// shop lets one go. Without it such a call asks.
+	ParamToBuyAt = "kiff_to_buy_at"
 	// ParamFormTo and ParamFormFrom are there together, for a step on a page that sends a form to another site than the page's
 	// own: the site the form goes to, and the page's. They word the hold and take no part in the decision.
 	ParamFormTo   = "kiff_form_to"

@@ -61,7 +61,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "يترك %s يفعل ما لا يقوله تطبيقه: قد يفرض عليك رسومًا أو يرسل أو يحذف أو يشارك، وربما إلى الأبد",
    "Lets %s go by itself, where past %s it asked you first": "يترك %[1]s يعمل وحده، حيث كان يسألك أولًا بعد تجاوز %[2]s",
    "Lets %s go by itself, where some of its calls asked you first": "يترك %s يعمل وحده، حيث كانت بعض استدعاءاته تسألك أولًا",
-   "Lets %s go by itself": "يترك %s يعمل وحده"
+   "Lets %s go by itself": "يترك %s يعمل وحده",
+   "Sends %s's delivery address to a new shop: %s": "يرسل عنوان التسليم الخاص بـ %s إلى متجر جديد: %s"
   },
   "windows": {
    "rolling_1h": "في الساعة",
@@ -133,7 +134,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Bunun tətbiqinin demədiyi işləri görməsinə icazə verir: sizdən ödəniş ala, göndərə, silə və ya paylaşa bilər, bəlkə həmişəlik: %s",
    "Lets %s go by itself, where past %s it asked you first": "%[2]s həddini keçəndə əvvəl sizdən soruşduğu yerdə %[1]s özü işləyir",
    "Lets %s go by itself, where some of its calls asked you first": "Bəzi çağırışlarının əvvəl sizdən soruşduğu yerdə %s özü işləyir",
-   "Lets %s go by itself": "%s özü işləyir"
+   "Lets %s go by itself": "%s özü işləyir",
+   "Sends %s's delivery address to a new shop: %s": "%s çatdırılma ünvanını yeni mağazaya göndərir: %s"
   },
   "windows": {
    "rolling_1h": "saatda",
@@ -205,7 +207,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Оставя %s да прави това, което приложението му не казва: може да ви таксува, да изпрати, изтрие или сподели, може би завинаги",
    "Lets %s go by itself, where past %s it asked you first": "Оставя %[1]s да върви само, където над %[2]s ви питаше първо",
    "Lets %s go by itself, where some of its calls asked you first": "Оставя %s да върви само, където някои от извикванията му ви питаха първо",
-   "Lets %s go by itself": "Оставя %s да върви само"
+   "Lets %s go by itself": "Оставя %s да върви само",
+   "Sends %s's delivery address to a new shop: %s": "Изпраща адреса за доставка на %s до нов магазин: %s"
   },
   "windows": {
    "rolling_1h": "на час",
@@ -277,7 +280,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "%s কে এমন কাজ করতে দেয় যা তার অ্যাপ বলে না: এটি আপনার থেকে টাকা নিতে, পাঠাতে, মুছতে বা শেয়ার করতে পারে, হয়তো চিরতরে",
    "Lets %s go by itself, where past %s it asked you first": "%[1]s কে নিজে নিজে চলতে দেয়, যেখানে %[2]s ছাড়ালে এটি আগে আপনাকে জিজ্ঞেস করত",
    "Lets %s go by itself, where some of its calls asked you first": "%s কে নিজে নিজে চলতে দেয়, যেখানে এর কিছু কল আগে আপনাকে জিজ্ঞেস করত",
-   "Lets %s go by itself": "%s কে নিজে নিজে চলতে দেয়"
+   "Lets %s go by itself": "%s কে নিজে নিজে চলতে দেয়",
+   "Sends %s's delivery address to a new shop: %s": "%s-এর ডেলিভারির ঠিকানা একটি নতুন দোকানে পাঠায়: %s"
   },
   "windows": {
    "rolling_1h": "প্রতি ঘণ্টায়",
@@ -349,7 +353,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Deixa que %s faci el que la seva app no diu: et podria cobrar, enviar, esborrar o compartir, potser per sempre",
    "Lets %s go by itself, where past %s it asked you first": "Deixa que %[1]s vagi sol, on per sobre de %[2]s et preguntava abans",
    "Lets %s go by itself, where some of its calls asked you first": "Deixa que %s vagi sol, on algunes de les seves crides et preguntaven abans",
-   "Lets %s go by itself": "Deixa que %s vagi sol"
+   "Lets %s go by itself": "Deixa que %s vagi sol",
+   "Sends %s's delivery address to a new shop: %s": "Envia l'adreça de lliurament de %s a una botiga nova: %s"
   },
   "windows": {
    "rolling_1h": "per hora",
@@ -421,7 +426,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Nechá %s dělat, co jeho aplikace neříká: mohl by vám něco naúčtovat, poslat, smazat nebo sdílet, možná natrvalo",
    "Lets %s go by itself, where past %s it asked you first": "Nechá %[1]s běžet samo, kde se vás předtím nad %[2]s ptalo",
    "Lets %s go by itself, where some of its calls asked you first": "Nechá %s běžet samo, kde se vás předtím ptala některá jeho volání",
-   "Lets %s go by itself": "Nechá %s běžet samo"
+   "Lets %s go by itself": "Nechá %s běžet samo",
+   "Sends %s's delivery address to a new shop: %s": "Odešle doručovací adresu nástroje %s do nového obchodu: %s"
   },
   "windows": {
    "rolling_1h": "za hodinu",
@@ -493,7 +499,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "%s އަށް އޭގެ އެޕް ނުބުނާ ކަންތައް ކުރަން ދެއެވެ: ތިޔަބައިމީހާގެ ފައިސާ ނެގުން، ފޮނުވުން، ފޮހެލުން ނުވަތަ ހިއްސާކުރުން ވެދާނެ، ދާއިމީކޮށް ވެސް",
    "Lets %s go by itself, where past %s it asked you first": "%[2]s ފަހަނަޅައިގެން ކުރިން ތިޔަބައިމީހާއާ ސުވާލުކުރި ތަނުގައި %[1]s އަމިއްލައަށް ހިނގަން ދެއެވެ",
    "Lets %s go by itself, where some of its calls asked you first": "އޭގެ ބައެއް ކޯލުން ކުރިން ތިޔަބައިމީހާއާ ސުވާލުކުރި ތަނުގައި %s އަމިއްލައަށް ހިނގަން ދެއެވެ",
-   "Lets %s go by itself": "%s އަމިއްލައަށް ހިނގަން ދެއެވެ"
+   "Lets %s go by itself": "%s އަމިއްލައަށް ހިނގަން ދެއެވެ",
+   "Sends %s's delivery address to a new shop: %s": "%s ގެ ޑެލިވަރީ އެޑްރެސް އައު ފިހާރައަކަށް ފޮނުވޭ: %s"
   },
   "windows": {
    "rolling_1h": "ގަޑިއިރަކަށް",
@@ -565,7 +572,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "%s ལུ་ ཁོ་གི་ གློག་རིམ་གྱིས་ མ་བཤད་མི་ ལཱ་ འབད་བཅུགཔ་ཨིན། ཁྱོད་ལས་ དངུལ་ལེན་ནི་ གཏང་ནི་ བཏོན་གཏང་ནི་ ཡང་ན་ བགོ་བཤའ་རྐྱབ་ནི་ འོང་ཚུགས་ ཕྱིར་ལོག་མེད་པར་ཡང་།",
    "Lets %s go by itself, where past %s it asked you first": "%[2]s ལས་ལྷག་པ་ཅིན་ ཧེ་མ་ ཁྱོད་ལུ་དྲིཝ་ས་ལུ་ %[1]s རང་བཞིན་གྱིས་ འགྱོ་བཅུགཔ་ཨིན།",
    "Lets %s go by itself, where some of its calls asked you first": "འབོད་བརྡ་ལ་ལོ་གིས་ ཧེ་མ་ ཁྱོད་ལུ་དྲིཝ་ས་ལུ་ %s རང་བཞིན་གྱིས་ འགྱོ་བཅུགཔ་ཨིན།",
-   "Lets %s go by itself": "%s རང་བཞིན་གྱིས་ འགྱོ་བཅུགཔ་ཨིན།"
+   "Lets %s go by itself": "%s རང་བཞིན་གྱིས་ འགྱོ་བཅུགཔ་ཨིན།",
+   "Sends %s's delivery address to a new shop: %s": "%s གི་ སྐྱེལ་སྤྲོད་ཁ་བྱང་ ཚོང་ཁང་གསརཔ་ཅིག་ལུ་གཏང་འོང་། %s"
   },
   "windows": {
    "rolling_1h": "ཆུ་ཚོད་རེ་ལུ་",
@@ -637,7 +645,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Αφήνει το %s να κάνει ό,τι δεν λέει η εφαρμογή του: θα μπορούσε να σε χρεώσει, να στείλει, να διαγράψει ή να κοινοποιήσει, ίσως οριστικά",
    "Lets %s go by itself, where past %s it asked you first": "Αφήνει το %[1]s να γίνεται μόνο του, εκεί όπου πάνω από %[2]s σε ρωτούσε πρώτα",
    "Lets %s go by itself, where some of its calls asked you first": "Αφήνει το %s να γίνεται μόνο του, εκεί όπου κάποιες κλήσεις του σε ρωτούσαν πρώτα",
-   "Lets %s go by itself": "Αφήνει το %s να γίνεται μόνο του"
+   "Lets %s go by itself": "Αφήνει το %s να γίνεται μόνο του",
+   "Sends %s's delivery address to a new shop: %s": "Στέλνει τη διεύθυνση παράδοσης του %s σε νέο κατάστημα: %s"
   },
   "windows": {
    "rolling_1h": "ανά ώρα",
@@ -709,7 +718,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Laseb %s teha seda, mida tema rakendus ei ütle: võib sinult raha võtta, saata, kustutada või jagada, võib-olla jäädavalt",
    "Lets %s go by itself, where past %s it asked you first": "Laseb %[1]s ise käia, kus see üle %[2]s küsis enne sinult",
    "Lets %s go by itself, where some of its calls asked you first": "Laseb %s ise käia, kus mõni selle kutse küsis enne sinult",
-   "Lets %s go by itself": "Laseb %s ise käia"
+   "Lets %s go by itself": "Laseb %s ise käia",
+   "Sends %s's delivery address to a new shop: %s": "Saadab tööriista %s tarneaadressi uude poodi: %s"
   },
   "windows": {
    "rolling_1h": "tunnis",
@@ -781,7 +791,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "מאפשר ל־%s לעשות מה שהאפליקציה שלו לא אומרת: הוא עלול לחייב אתכם, לשלוח, למחוק או לשתף, אולי לתמיד",
    "Lets %s go by itself, where past %s it asked you first": "מאפשר ל־%[1]s לפעול לבד, במקום שבו מעל %[2]s הוא שאל אתכם קודם",
    "Lets %s go by itself, where some of its calls asked you first": "מאפשר ל־%s לפעול לבד, במקום שבו חלק מהקריאות שלו שאלו אתכם קודם",
-   "Lets %s go by itself": "מאפשר ל־%s לפעול לבד"
+   "Lets %s go by itself": "מאפשר ל־%s לפעול לבד",
+   "Sends %s's delivery address to a new shop: %s": "שולח את כתובת המשלוח של %s לחנות חדשה: %s"
   },
   "windows": {
    "rolling_1h": "לשעה",
@@ -853,7 +864,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "%s को वह करने देता है जो उसका ऐप नहीं बताता: वह आपसे पैसे ले सकता है, भेज सकता है, मिटा सकता है या साझा कर सकता है, शायद हमेशा के लिए",
    "Lets %s go by itself, where past %s it asked you first": "%[1]s को अपने आप चलने देता है, जहाँ %[2]s से ऊपर यह पहले आपसे पूछता था",
    "Lets %s go by itself, where some of its calls asked you first": "%s को अपने आप चलने देता है, जहाँ इसकी कुछ कॉल पहले आपसे पूछती थीं",
-   "Lets %s go by itself": "%s को अपने आप चलने देता है"
+   "Lets %s go by itself": "%s को अपने आप चलने देता है",
+   "Sends %s's delivery address to a new shop: %s": "%s का डिलीवरी पता एक नई दुकान को भेजता है: %s"
   },
   "windows": {
    "rolling_1h": "प्रति घंटा",
@@ -925,7 +937,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Pušta %s da radi ono što njegova aplikacija ne kaže: mogao bi vam nešto naplatiti, poslati, izbrisati ili podijeliti, možda zauvijek",
    "Lets %s go by itself, where past %s it asked you first": "Pušta da %[1]s ide samo, gdje vas je prije iznad %[2]s pitao",
    "Lets %s go by itself, where some of its calls asked you first": "Pušta da %s ide samo, gdje su vas prije pitali neki njegovi pozivi",
-   "Lets %s go by itself": "Pušta da %s ide samo"
+   "Lets %s go by itself": "Pušta da %s ide samo",
+   "Sends %s's delivery address to a new shop: %s": "Šalje adresu dostave alata %s novoj trgovini: %s"
   },
   "windows": {
    "rolling_1h": "na sat",
@@ -997,7 +1010,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Hagyja, hogy %s olyat tegyen, amit az alkalmazása nem mond: terhelhet, küldhet, törölhet vagy megoszthat, talán végleg",
    "Lets %s go by itself, where past %s it asked you first": "Hagyja, hogy %[1]s magától fusson, ahol eddig %[2]s felett téged kérdezett",
    "Lets %s go by itself, where some of its calls asked you first": "Hagyja, hogy %s magától fusson, ahol eddig egyes hívásai téged kérdeztek",
-   "Lets %s go by itself": "Hagyja, hogy %s magától fusson"
+   "Lets %s go by itself": "Hagyja, hogy %s magától fusson",
+   "Sends %s's delivery address to a new shop: %s": "Elküldi a(z) %s szállítási címét egy új boltnak: %s"
   },
   "windows": {
    "rolling_1h": "óránként",
@@ -1069,7 +1083,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Թույլ է տալիս %s-ին անել այն, ինչ իր հավելվածը չի ասում՝ կարող է գումար գանձել ձեզնից, ուղարկել, ջնջել կամ կիսվել, գուցե ընդմիշտ",
    "Lets %s go by itself, where past %s it asked you first": "Թույլ է տալիս, որ %[1]s-ն ինքնուրույն աշխատի, որտեղ %[2]s-ից բարձր այն նախկինում հարցնում էր ձեզ",
    "Lets %s go by itself, where some of its calls asked you first": "Թույլ է տալիս, որ %s-ն ինքնուրույն աշխատի, որտեղ նրա որոշ կանչեր նախկինում հարցնում էին ձեզ",
-   "Lets %s go by itself": "Թույլ է տալիս, որ %s-ն ինքնուրույն աշխատի"
+   "Lets %s go by itself": "Թույլ է տալիս, որ %s-ն ինքնուրույն աշխատի",
+   "Sends %s's delivery address to a new shop: %s": "%s-ի առաքման հասցեն ուղարկում է նոր խանութի՝ %s"
   },
   "windows": {
    "rolling_1h": "ժամում",
@@ -1141,7 +1156,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Membiarkan %s melakukan yang tidak disebut aplikasinya: bisa menagih Anda, mengirim, menghapus, atau membagikan, mungkin selamanya",
    "Lets %s go by itself, where past %s it asked you first": "Membiarkan %[1]s berjalan sendiri, di mana di atas %[2]s dulu ia bertanya kepada Anda",
    "Lets %s go by itself, where some of its calls asked you first": "Membiarkan %s berjalan sendiri, di mana sebagian panggilannya dulu bertanya kepada Anda",
-   "Lets %s go by itself": "Membiarkan %s berjalan sendiri"
+   "Lets %s go by itself": "Membiarkan %s berjalan sendiri",
+   "Sends %s's delivery address to a new shop: %s": "Mengirim alamat pengiriman %s ke toko baru: %s"
   },
   "windows": {
    "rolling_1h": "per jam",
@@ -1213,7 +1229,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "%s に、そのアプリが示していないことを認めます：あなたへの請求、送信、削除、共有が、元に戻せない形で起こるおそれがあります",
    "Lets %s go by itself, where past %s it asked you first": "%[2]s を超えると確認していたところで、%[1]s を自動で進めます",
    "Lets %s go by itself, where some of its calls asked you first": "一部の呼び出しで確認していたところで、%s を自動で進めます",
-   "Lets %s go by itself": "%s を自動で進めます"
+   "Lets %s go by itself": "%s を自動で進めます",
+   "Sends %s's delivery address to a new shop: %s": "%sの配送先住所を新しいショップに送信します：%s"
   },
   "windows": {
    "rolling_1h": "1 時間あたり",
@@ -1285,7 +1302,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "აძლევს %s-ს საშუალებას, გააკეთოს ის, რასაც მისი აპი არ ამბობს: შეიძლება ფული ჩამოგაჭრათ, გაგზავნოს, წაშალოს ან გააზიაროს, შესაძლოა სამუდამოდ",
    "Lets %s go by itself, where past %s it asked you first": "აძლევს %[1]s-ს საშუალებას, თავად იმუშაოს, სადაც %[2]s-ის ზემოთ ადრე გეკითხებოდათ",
    "Lets %s go by itself, where some of its calls asked you first": "აძლევს %s-ს საშუალებას, თავად იმუშაოს, სადაც მისი ზოგიერთი გამოძახება ადრე გეკითხებოდათ",
-   "Lets %s go by itself": "აძლევს %s-ს საშუალებას, თავად იმუშაოს"
+   "Lets %s go by itself": "აძლევს %s-ს საშუალებას, თავად იმუშაოს",
+   "Sends %s's delivery address to a new shop: %s": "%s-ის მიწოდების მისამართს უგზავნის ახალ მაღაზიას: %s"
   },
   "windows": {
    "rolling_1h": "საათში",
@@ -1357,7 +1375,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "ឱ្យ %s ធ្វើអ្វីដែលកម្មវិធីរបស់វាមិនបានប្រាប់៖ វាអាចគិតប្រាក់អ្នក ផ្ញើ លុប ឬចែករំលែក ហើយប្រហែលមិនអាចត្រឡប់វិញបាន",
    "Lets %s go by itself, where past %s it asked you first": "ឱ្យ %[1]s ដំណើរការដោយខ្លួនឯង នៅកន្លែងដែលលើសពី %[2]s វាធ្លាប់សួរអ្នកមុន",
    "Lets %s go by itself, where some of its calls asked you first": "ឱ្យ %s ដំណើរការដោយខ្លួនឯង នៅកន្លែងដែលការហៅខ្លះរបស់វាធ្លាប់សួរអ្នកមុន",
-   "Lets %s go by itself": "ឱ្យ %s ដំណើរការដោយខ្លួនឯង"
+   "Lets %s go by itself": "ឱ្យ %s ដំណើរការដោយខ្លួនឯង",
+   "Sends %s's delivery address to a new shop: %s": "ផ្ញើអាសយដ្ឋានដឹកជញ្ជូនរបស់ %s ទៅហាងថ្មី៖ %s"
   },
   "windows": {
    "rolling_1h": "ក្នុងមួយម៉ោង",
@@ -1429,7 +1448,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "%s이(가) 해당 앱이 알려 주지 않는 일을 할 수 있게 합니다: 요금 청구, 전송, 삭제 또는 공유가 될 수 있으며 되돌릴 수 없을 수도 있습니다",
    "Lets %s go by itself, where past %s it asked you first": "%[2]s을(를) 넘으면 먼저 묻던 곳에서 %[1]s이(가) 스스로 진행합니다",
    "Lets %s go by itself, where some of its calls asked you first": "일부 호출이 먼저 묻던 곳에서 %s이(가) 스스로 진행합니다",
-   "Lets %s go by itself": "%s이(가) 스스로 진행합니다"
+   "Lets %s go by itself": "%s이(가) 스스로 진행합니다",
+   "Sends %s's delivery address to a new shop: %s": "%s의 배송지 주소를 새 상점으로 보냅니다: %s"
   },
   "windows": {
    "rolling_1h": "시간당",
@@ -1501,7 +1521,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "ໃຫ້ %s ເຮັດສິ່ງທີ່ແອັບຂອງມັນບໍ່ໄດ້ບອກ: ອາດເກັບເງິນທ່ານ, ສົ່ງ, ລຶບ ຫຼື ແບ່ງປັນ, ແລະ ອາດກັບຄືນບໍ່ໄດ້",
    "Lets %s go by itself, where past %s it asked you first": "ໃຫ້ %[1]s ເຮັດວຽກເອງ ໃນບ່ອນທີ່ເກີນ %[2]s ມັນເຄີຍຖາມທ່ານກ່ອນ",
    "Lets %s go by itself, where some of its calls asked you first": "ໃຫ້ %s ເຮັດວຽກເອງ ໃນບ່ອນທີ່ການເອີ້ນບາງອັນຂອງມັນເຄີຍຖາມທ່ານກ່ອນ",
-   "Lets %s go by itself": "ໃຫ້ %s ເຮັດວຽກເອງ"
+   "Lets %s go by itself": "ໃຫ້ %s ເຮັດວຽກເອງ",
+   "Sends %s's delivery address to a new shop: %s": "ສົ່ງທີ່ຢູ່ຈັດສົ່ງຂອງ %s ໄປຫາຮ້ານໃໝ່: %s"
   },
   "windows": {
    "rolling_1h": "ຕໍ່ຊົ່ວໂມງ",
@@ -1573,7 +1594,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Leidžia %s daryti tai, ko jo programa nesako: jis galėtų jus apmokestinti, siųsti, trinti ar bendrinti, galbūt visam laikui",
    "Lets %s go by itself, where past %s it asked you first": "Leidžia %[1]s veikti savaime, kur anksčiau virš %[2]s klausdavo jūsų",
    "Lets %s go by itself, where some of its calls asked you first": "Leidžia %s veikti savaime, kur anksčiau kai kurie jo iškvietimai klausdavo jūsų",
-   "Lets %s go by itself": "Leidžia %s veikti savaime"
+   "Lets %s go by itself": "Leidžia %s veikti savaime",
+   "Sends %s's delivery address to a new shop: %s": "Siunčia įrankio %s pristatymo adresą naujai parduotuvei: %s"
   },
   "windows": {
    "rolling_1h": "per valandą",
@@ -1645,7 +1667,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Ļauj %s darīt to, ko tā lietotne nesaka: tas varētu iekasēt no tevis naudu, nosūtīt, dzēst vai kopīgot, varbūt uz visiem laikiem",
    "Lets %s go by itself, where past %s it asked you first": "Ļauj %[1]s darboties pašam, kur iepriekš virs %[2]s tas jautāja tev",
    "Lets %s go by itself, where some of its calls asked you first": "Ļauj %s darboties pašam, kur iepriekš daži tā izsaukumi jautāja tev",
-   "Lets %s go by itself": "Ļauj %s darboties pašam"
+   "Lets %s go by itself": "Ļauj %s darboties pašam",
+   "Sends %s's delivery address to a new shop: %s": "Nosūta rīka %s piegādes adresi jaunam veikalam: %s"
   },
   "windows": {
    "rolling_1h": "stundā",
@@ -1717,7 +1740,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Дозволува %s да прави она што апликацијата не го кажува: би можел да ти наплати, испрати, избрише или сподели, можеби засекогаш",
    "Lets %s go by itself, where past %s it asked you first": "Дозволува %[1]s да оди само, каде што над %[2]s претходно те прашуваше",
    "Lets %s go by itself, where some of its calls asked you first": "Дозволува %s да оди само, каде што некои негови повици претходно те прашуваа",
-   "Lets %s go by itself": "Дозволува %s да оди само"
+   "Lets %s go by itself": "Дозволува %s да оди само",
+   "Sends %s's delivery address to a new shop: %s": "Ја испраќа адресата за испорака на %s до нова продавница: %s"
   },
   "windows": {
    "rolling_1h": "на час",
@@ -1789,7 +1813,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Үүнд апп-ынх нь хэлдэггүй зүйлийг хийхийг зөвшөөрнө: танаас төлбөр авах, илгээх, устгах эсвэл хуваалцах, магадгүй бүрмөсөн: %s",
    "Lets %s go by itself, where past %s it asked you first": "%[2]s-аас хэтрэхэд өмнө нь танаас асуудаг байсан газар %[1]s өөрөө явна",
    "Lets %s go by itself, where some of its calls asked you first": "Зарим дуудлага нь өмнө нь танаас асуудаг байсан газар %s өөрөө явна",
-   "Lets %s go by itself": "%s өөрөө явна"
+   "Lets %s go by itself": "%s өөрөө явна",
+   "Sends %s's delivery address to a new shop: %s": "%s-ийн хүргэлтийн хаягийг шинэ дэлгүүр рүү илгээнэ: %s"
   },
   "windows": {
    "rolling_1h": "цагт",
@@ -1861,7 +1886,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "%s लाई उसको एपले नभनेको काम गर्न दिन्छ: यसले तपाईंबाट पैसा लिन, पठाउन, मेटाउन वा साझा गर्न सक्छ, सायद सधैँका लागि",
    "Lets %s go by itself, where past %s it asked you first": "%[1]s लाई आफैँ चल्न दिन्छ, जहाँ %[2]s भन्दा माथि यसले पहिले तपाईंलाई सोध्थ्यो",
    "Lets %s go by itself, where some of its calls asked you first": "%s लाई आफैँ चल्न दिन्छ, जहाँ यसका केही कलले पहिले तपाईंलाई सोध्थे",
-   "Lets %s go by itself": "%s लाई आफैँ चल्न दिन्छ"
+   "Lets %s go by itself": "%s लाई आफैँ चल्न दिन्छ",
+   "Sends %s's delivery address to a new shop: %s": "%s को डेलिभरी ठेगाना नयाँ पसलमा पठाउँछ: %s"
   },
   "windows": {
    "rolling_1h": "प्रति घण्टा",
@@ -1933,7 +1959,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Lasă %s să facă ce aplicația sa nu spune: v-ar putea taxa, trimite, șterge sau partaja, poate definitiv",
    "Lets %s go by itself, where past %s it asked you first": "Lasă %[1]s să meargă singur, unde peste %[2]s vă întreba înainte",
    "Lets %s go by itself, where some of its calls asked you first": "Lasă %s să meargă singur, unde unele dintre apelurile sale vă întrebau înainte",
-   "Lets %s go by itself": "Lasă %s să meargă singur"
+   "Lets %s go by itself": "Lasă %s să meargă singur",
+   "Sends %s's delivery address to a new shop: %s": "Trimite adresa de livrare a %s către un magazin nou: %s"
   },
   "windows": {
    "rolling_1h": "pe oră",
@@ -2005,7 +2032,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "එහි යෙදුම නොකියන දේ කිරීමට %s ට ඉඩ දෙයි: එයට ඔබෙන් මුදල් අය කිරීමට, යැවීමට, මැකීමට හෝ බෙදා ගැනීමට හැකිය, සමහර විට සදහටම",
    "Lets %s go by itself, where past %s it asked you first": "%[2]s ඉක්මවූ විට පෙර ඔබෙන් ඇසූ තැන, %[1]s තනිව ක්‍රියා කිරීමට ඉඩ දෙයි",
    "Lets %s go by itself, where some of its calls asked you first": "එහි සමහර ඇමතුම් පෙර ඔබෙන් ඇසූ තැන, %s තනිව ක්‍රියා කිරීමට ඉඩ දෙයි",
-   "Lets %s go by itself": "%s තනිව ක්‍රියා කිරීමට ඉඩ දෙයි"
+   "Lets %s go by itself": "%s තනිව ක්‍රියා කිරීමට ඉඩ දෙයි",
+   "Sends %s's delivery address to a new shop: %s": "%s හි බෙදාහැරීමේ ලිපිනය නව සාප්පුවකට යවයි: %s"
   },
   "windows": {
    "rolling_1h": "පැයකට",
@@ -2077,7 +2105,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Nechá %s robiť, čo jeho aplikácia nehovorí: mohol by vám niečo naúčtovať, poslať, zmazať alebo zdieľať, možno natrvalo",
    "Lets %s go by itself, where past %s it asked you first": "Nechá %[1]s bežať samo, kde sa vás predtým nad %[2]s pýtalo",
    "Lets %s go by itself, where some of its calls asked you first": "Nechá %s bežať samo, kde sa vás predtým pýtali niektoré jeho volania",
-   "Lets %s go by itself": "Nechá %s bežať samo"
+   "Lets %s go by itself": "Nechá %s bežať samo",
+   "Sends %s's delivery address to a new shop: %s": "Odošle doručovaciu adresu nástroja %s do nového obchodu: %s"
   },
   "windows": {
    "rolling_1h": "za hodinu",
@@ -2149,7 +2178,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Pusti %s delati, česar njegova aplikacija ne pove: lahko bi vam kaj zaračunal, poslal, izbrisal ali delil, morda za vedno",
    "Lets %s go by itself, where past %s it asked you first": "Pusti, da %[1]s teče samo, kjer vas je prej nad %[2]s vprašal",
    "Lets %s go by itself, where some of its calls asked you first": "Pusti, da %s teče samo, kjer so vas prej vprašali nekateri njegovi klici",
-   "Lets %s go by itself": "Pusti, da %s teče samo"
+   "Lets %s go by itself": "Pusti, da %s teče samo",
+   "Sends %s's delivery address to a new shop: %s": "Pošlje naslov za dostavo orodja %s novi trgovini: %s"
   },
   "windows": {
    "rolling_1h": "na uro",
@@ -2221,7 +2251,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Lë %s të bëjë atë që aplikacioni i tij nuk e thotë: mund t'ju tarifojë, dërgojë, fshijë ose ndajë, ndoshta përgjithmonë",
    "Lets %s go by itself, where past %s it asked you first": "Lë %[1]s të shkojë vetë, ku mbi %[2]s ju pyeste më parë",
    "Lets %s go by itself, where some of its calls asked you first": "Lë %s të shkojë vetë, ku disa nga thirrjet e tij ju pyesnin më parë",
-   "Lets %s go by itself": "Lë %s të shkojë vetë"
+   "Lets %s go by itself": "Lë %s të shkojë vetë",
+   "Sends %s's delivery address to a new shop: %s": "Dërgon adresën e dorëzimit të %s te një dyqan i ri: %s"
   },
   "windows": {
    "rolling_1h": "në orë",
@@ -2293,7 +2324,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Pušta %s da radi ono što njegova aplikacija ne kaže: mogao bi vam nešto naplatiti, poslati, izbrisati ili podeliti, možda zauvek",
    "Lets %s go by itself, where past %s it asked you first": "Pušta da %[1]s ide samo, gde vas je ranije iznad %[2]s pitao",
    "Lets %s go by itself, where some of its calls asked you first": "Pušta da %s ide samo, gde su vas ranije pitali neki njegovi pozivi",
-   "Lets %s go by itself": "Pušta da %s ide samo"
+   "Lets %s go by itself": "Pušta da %s ide samo",
+   "Sends %s's delivery address to a new shop: %s": "Šalje adresu za dostavu alata %s novoj prodavnici: %s"
   },
   "windows": {
    "rolling_1h": "na sat",
@@ -2365,7 +2397,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "%s-ஐ அதன் செயலி சொல்லாததைச் செய்ய விடுகிறது: அது உங்களிடம் கட்டணம் வசூலிக்கலாம், அனுப்பலாம், நீக்கலாம் அல்லது பகிரலாம், ஒருவேளை நிரந்தரமாக",
    "Lets %s go by itself, where past %s it asked you first": "%[2]s-ஐத் தாண்டியதும் முன்பு உங்களிடம் கேட்ட இடத்தில், %[1]s தானாக இயங்க விடுகிறது",
    "Lets %s go by itself, where some of its calls asked you first": "அதன் சில அழைப்புகள் முன்பு உங்களிடம் கேட்ட இடத்தில், %s தானாக இயங்க விடுகிறது",
-   "Lets %s go by itself": "%s தானாக இயங்க விடுகிறது"
+   "Lets %s go by itself": "%s தானாக இயங்க விடுகிறது",
+   "Sends %s's delivery address to a new shop: %s": "%s இன் டெலிவரி முகவரியைப் புதிய கடைக்கு அனுப்புகிறது: %s"
   },
   "windows": {
    "rolling_1h": "மணிக்கு",
@@ -2437,7 +2470,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Мегузорад, ки %s он чиро кунад, ки барномааш намегӯяд: метавонад аз шумо пул гирад, фиристад, нест кунад ё мубодила кунад, шояд барои ҳамеша",
    "Lets %s go by itself, where past %s it asked you first": "Мегузорад, ки %[1]s худаш равад, дар ҷое ки аз %[2]s боло пештар аз шумо мепурсид",
    "Lets %s go by itself, where some of its calls asked you first": "Мегузорад, ки %s худаш равад, дар ҷое ки баъзе зангҳояш пештар аз шумо мепурсиданд",
-   "Lets %s go by itself": "Мегузорад, ки %s худаш равад"
+   "Lets %s go by itself": "Мегузорад, ки %s худаш равад",
+   "Sends %s's delivery address to a new shop: %s": "Суроғаи расонидани %s-ро ба мағозаи нав мефиристад: %s"
   },
   "windows": {
    "rolling_1h": "дар як соат",
@@ -2509,7 +2543,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "ให้ %s ทำสิ่งที่แอปของมันไม่ได้บอก: อาจเรียกเก็บเงินจากคุณ ส่ง ลบ หรือแชร์ และอาจย้อนกลับไม่ได้",
    "Lets %s go by itself, where past %s it asked you first": "ให้ %[1]s ทำงานเอง ในส่วนที่เมื่อเกิน %[2]s เคยถามคุณก่อน",
    "Lets %s go by itself, where some of its calls asked you first": "ให้ %s ทำงานเอง ในส่วนที่การเรียกบางครั้งเคยถามคุณก่อน",
-   "Lets %s go by itself": "ให้ %s ทำงานเอง"
+   "Lets %s go by itself": "ให้ %s ทำงานเอง",
+   "Sends %s's delivery address to a new shop: %s": "ส่งที่อยู่จัดส่งของ %s ไปยังร้านใหม่: %s"
   },
   "windows": {
    "rolling_1h": "ต่อชั่วโมง",
@@ -2581,7 +2616,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Muňa programmasynyň aýtmaýan zatlaryny etmäge rugsat berýär: sizden töleg alyp, iberip, pozup ýa-da paýlaşyp biler, belki hemişelik: %s",
    "Lets %s go by itself, where past %s it asked you first": "%[2]s-dan geçende öňünden sizden soraýan ýerinde %[1]s özbaşdak işleýär",
    "Lets %s go by itself, where some of its calls asked you first": "Käbir çagyryşlarynyň öňünden sizden soraýan ýerinde %s özbaşdak işleýär",
-   "Lets %s go by itself": "%s özbaşdak işleýär"
+   "Lets %s go by itself": "%s özbaşdak işleýär",
+   "Sends %s's delivery address to a new shop: %s": "%s eltip bermek salgysyny täze dükana iberýär: %s"
   },
   "windows": {
    "rolling_1h": "sagatda",
@@ -2653,7 +2689,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Şunun uygulamasının söylemediği şeyleri yapmasına izin verir: sizden ücret alabilir, gönderebilir, silebilir veya paylaşabilir, belki kalıcı olarak: %s",
    "Lets %s go by itself, where past %s it asked you first": "%[2]s aşılınca önce size sorduğu yerde %[1]s kendi başına çalışır",
    "Lets %s go by itself, where some of its calls asked you first": "Bazı çağrılarının önce size sorduğu yerde %s kendi başına çalışır",
-   "Lets %s go by itself": "%s kendi başına çalışır"
+   "Lets %s go by itself": "%s kendi başına çalışır",
+   "Sends %s's delivery address to a new shop: %s": "%s teslimat adresini yeni bir mağazaya gönderir: %s"
   },
   "windows": {
    "rolling_1h": "saatte",
@@ -2725,7 +2762,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "%s کو وہ کرنے دیتا ہے جو اس کی ایپ نہیں بتاتی: یہ آپ سے رقم لے سکتا ہے، بھیج سکتا ہے، حذف کر سکتا ہے یا شیئر کر سکتا ہے، شاید ہمیشہ کے لیے",
    "Lets %s go by itself, where past %s it asked you first": "%[1]s کو خود چلنے دیتا ہے، جہاں %[2]s سے اوپر یہ پہلے آپ سے پوچھتا تھا",
    "Lets %s go by itself, where some of its calls asked you first": "%s کو خود چلنے دیتا ہے، جہاں اس کی کچھ کالیں پہلے آپ سے پوچھتی تھیں",
-   "Lets %s go by itself": "%s کو خود چلنے دیتا ہے"
+   "Lets %s go by itself": "%s کو خود چلنے دیتا ہے",
+   "Sends %s's delivery address to a new shop: %s": "%s کا ڈیلیوری پتا ایک نئی دکان کو بھیجتا ہے: %s"
   },
   "windows": {
    "rolling_1h": "فی گھنٹہ",
@@ -2797,7 +2835,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Để %s làm điều ứng dụng của nó không nói: nó có thể thu tiền bạn, gửi, xóa hoặc chia sẻ, có thể là vĩnh viễn",
    "Lets %s go by itself, where past %s it asked you first": "Để %[1]s tự chạy, ở chỗ trước đây hễ vượt quá %[2]s là nó hỏi bạn trước",
    "Lets %s go by itself, where some of its calls asked you first": "Để %s tự chạy, ở chỗ một số lệnh gọi của nó trước đây hỏi bạn",
-   "Lets %s go by itself": "Để %s tự chạy"
+   "Lets %s go by itself": "Để %s tự chạy",
+   "Sends %s's delivery address to a new shop: %s": "Gửi địa chỉ giao hàng của %s đến một cửa hàng mới: %s"
   },
   "windows": {
    "rolling_1h": "mỗi giờ",
@@ -2869,7 +2908,8 @@
    "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "讓 %s 做其應用程式未說明的事：可能向您收費、傳送、刪除或分享，且可能無法復原",
    "Lets %s go by itself, where past %s it asked you first": "讓 %[1]s 自行進行，原本超過 %[2]s 就會先問您",
    "Lets %s go by itself, where some of its calls asked you first": "讓 %s 自行進行，原本其中部分呼叫會先問您",
-   "Lets %s go by itself": "讓 %s 自行進行"
+   "Lets %s go by itself": "讓 %s 自行進行",
+   "Sends %s's delivery address to a new shop: %s": "將 %s 的送貨地址傳送到新商店：%s"
   },
   "windows": {
    "rolling_1h": "每小時",

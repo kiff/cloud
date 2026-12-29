@@ -379,6 +379,12 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			if line := w.HeldLearnedSince(e.Request.Class); e.Request.LearnedSince && line != "" {
 				return line
 			}
+			// A step that sends the Card's own delivery address to a site that's no shop on it says where, and that this is why.
+			if to := e.Request.AddressTo; to != "" {
+				if line := w.HeldAddressGoes(to, e.Request.AddressNamed); line != "" {
+					return line
+				}
+			}
 			// A step that sends a page's form to another site names both, whether
 			// it asks for what's in the form or because KIFF can't tell what it
 			// does: where it goes is the one thing known of it. In a language

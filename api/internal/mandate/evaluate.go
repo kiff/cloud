@@ -251,8 +251,12 @@ type Request struct {
 	// FormTo and FormFrom are the site a page's form is sent to and the
 	// page's own, where the browser read that they differ. They word the hold
 	// for its owner and take no part in the decision or the fingerprint.
-	FormTo   string `json:",omitempty"`
-	FormFrom string `json:",omitempty"`
+	FormTo string `json:",omitempty"`
+	// AddressTo is the site that this step sends its Card's own delivery address to, where that's all it asks for: it's no shop on
+	// the Card. AddressNamed says that the Card names shops. They word the hold and take no part in the decision or the fingerprint.
+	AddressTo    string `json:",omitempty"`
+	AddressNamed bool   `json:",omitempty"`
+	FormFrom     string `json:",omitempty"`
 	// ReachesOnly are the addresses that this mail goes to alone, as its connection fixes them and its owner approved them, where
 	// the call itself names nobody. A held mail names them, and the owner's yes holds for them alone (askValuesDiffer). They take no part
 	// in the decision or the fingerprint.

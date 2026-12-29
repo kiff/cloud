@@ -97,7 +97,7 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	}
 	open := []map[string]any{{"class": "irreversible"}}
 	buys := map[string]any{"id": "card-buys", "subject": "agt_shop", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{
-		{"action": "browse_pay_k3x9", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "within_limits", "currency": "EUR", "per_purchase": 3000, "per_day": 10000,
+		{"action": "browse_pay_k3x9", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "within_limits", "currency": "EUR", "per_purchase": 3000, "per_day": 10000, "shops": []string{"shop.example"},
 			"deliver_to": map[string]any{"name": "Test Buyer", "line1": "1 rue de l'Exemple", "postal_code": "75001", "city": "Paris", "country": "FR"},
 			"categories": []string{"stationery_stores_office_and_school_supply_stores"}, "ways": []string{"card_on_page"}}},
 		{"action": "browse_act_k3x9", "opens": open}},
@@ -143,10 +143,11 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		return map[string]any{"fill": ref, "value": value, "label": label, "submits": submits}
 	}
 	marks := map[string]any{"w1": "request"}
+	page := "https://shop.example/paper"
 	try := func(name, tool, op string, goes bool, steps ...any) {
 		t.Helper()
 		before, said := reached()
-		arguments := map[string]any{"url": "https://shop.example/paper", "planque_op": op}
+		arguments := map[string]any{"url": page, "planque_op": op}
 		if len(steps) > 0 { // an open has none
 			arguments["steps"] = steps
 		}
@@ -228,6 +229,24 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 	try("twenty by the button, on another connection's pages", "browse_act_q1q1", "op-says-other", false, twenty)
 	try("twenty by the button, on a server that isn't a relay", "act_direct", "op-says-direct", false, twenty)
 	try("the address on the Card", "browse_act_k3x9", "op-address", true, typed("f5", "1 rue de l'Exemple", "Street", true), typed("f6", "75001", "Postal code", true))
+	// Its form goes with it where the page says that it holds their name and address alone, and goes to the page's own site. At a
+	// site that's no shop on the Card the same address asks, typed or sent, and so does a form that holds more.
+	street := typed("f5", "1 rue de l'Exemple", "Street", true)
+	order := func(site string, holds ...string) map[string]any {
+		return map[string]any{"click": "c8", "label": "Continue to payment", "submits": true, "form": map[string]any{"host": site, "holds": holds}}
+	}
+	try("the address, and the form it's in", "browse_act_k3x9", "op-order", true, typed("f2", "2", "How many", false), street, order("https://shop.example", "name", "address"))
+	try("a form with a mail address in it", "browse_act_k3x9", "op-order-mail", false, street, order("https://shop.example", "address", "email"))
+	try("a form with a field nobody could place", "browse_act_k3x9", "op-order-field", false, street, order("https://shop.example", "address", "other"))
+	try("their form on another connection", "browse_act_q1q1", "op-order-conn", false, street, order("https://shop.example", "address"))
+	try("their form on a server that isn't a relay", "act_direct", "op-order-direct", false, street, order("https://shop.example", "address"))
+	page = "https://checkout.shop.example/pay"
+	try("the shop's own checkout", "browse_act_k3x9", "op-checkout", true, street, order("https://checkout.shop.example", "address"))
+	page = "https://ink.example/order"
+	try("in the cart at a shop that isn't on the Card", "browse_act_k3x9", "op-ink-cart", true, cart)
+	try("the address there", "browse_act_k3x9", "op-ink-street", false, street)
+	try("the form there", "browse_act_k3x9", "op-ink-form", false, order("https://ink.example", "address"))
+	page = "https://shop.example/paper"
 	try("a newsletter", "browse_act_k3x9", "op-news", false, typed("f7", "a@b.example", "Your email", false), cart)
 	try("a message to the shop", "browse_act_k3x9", "op-message", false, typed("f8", "Where is my order?", "Message", false), cart)
 	// The job's own words, as the runtime marks them: a search by GET, and never what the next form sends.
@@ -316,13 +335,23 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		t.Fatal(err)
 	}
 	var named []string
+	elsewhere := 0
 	for _, e := range held.Exceptions {
+		if strings.Contains(e.ReasonText, "ink.example") {
+			elsewhere++
+			if e.Action != "browse_act_k3x9" || !strings.HasPrefix(e.ReasonText, "This sends your delivery address to ") || !strings.Contains(e.ReasonText, "which isn't on the Card") {
+				t.Errorf("the address at another shop, %s: %q", e.Action, e.ReasonText)
+			}
+		}
 		if strings.Contains(e.ReasonText, "pay.example") {
 			named = append(named, e.Action)
 			if want := "This step sends what's in the form to \u2068pay.example\u2069, and not to \u2068shop.example\u2069, so check it before you approve it"; e.ReasonText != want {
 				t.Errorf("%s: %q, want %q", e.Action, e.ReasonText, want)
 			}
 		}
+	}
+	if elsewhere != 2 {
+		t.Errorf("%d held for the address at another shop, want the two there, of %d", elsewhere, len(held.Exceptions))
 	}
 	slices.Sort(named)
 	if want := []string{"browse_act_k3x9", "browse_act_q1q1"}; !slices.Equal(named, want) {
