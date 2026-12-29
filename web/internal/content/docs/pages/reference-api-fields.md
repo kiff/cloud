@@ -24,8 +24,11 @@ language, and only where they're so:
 - `only_reads`, beside it: in its apps it only reads;
 - `left_words` on a limit: "14 of 20 left today". A limit with none has no one
   rest to show: one for each item, one that couldn't be read, or KIFF's own.
+- `of_words` on a limit: of what it is, the Card's own line for it as it
+  stands among `category_lines`.
 
-`unread` in place of the lines is why there are none, and never that nothing asks.
+`unread` in place of the lines is why there are none, and never that nothing
+asks; `unread_words` says it in a sentence.
 
 When reissuing with `POST /v1/me/mandates`, send each grant's
 `resources` as it stands: leaving it out removes the limit. `title` is

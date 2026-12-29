@@ -13,9 +13,11 @@ import (
 // What an agent's Cards in force say in a sentence, beside their lines. Each is said by KIFF alone, where it has read that it's so:
 // an app that works it out from an empty list would say of one that sends by itself that it sends nothing.
 const (
-	asksNoneKey  = "asks_none"
-	onlyReadsKey = "only_reads"
-	leftWordsKey = "left_words"
+	asksNoneKey    = "asks_none"
+	onlyReadsKey   = "only_reads"
+	leftWordsKey   = "left_words"
+	ofWordsKey     = "of_words"
+	unreadWordsKey = "unread_words"
 )
 
 // asksNothing is whether no call under cards asks its person first or is handed to them: no line does, and no figure or named thing
@@ -55,13 +57,24 @@ func inAppsOnlyLooks(drawn []cardlines.Line, cards []mandate.Mandate, classes ma
 	})
 }
 
+// withOfWords puts on each limit the Card's own line for it, the very words it has among the lines by category, so an app with two
+// limits says of what each is and works out nothing. totals are each Card's limits in the order of its totals. One that the Card
+// says no figure of has none: KIFF's own ceiling, and a limit of 0, whose line says that each call asks.
+func withOfWords(totals map[string][]map[string]any, terms []cardTerm) {
+	for _, t := range terms {
+		if of := totals[t.card]; t.Total > 0 && t.Total <= len(of) {
+			of[t.Total-1][ofWordsKey] = t.Words
+		}
+	}
+}
+
 // withLeftWords puts on each limit what's left of it in words: none where it has no one rest (a limit for each item, or one that
-// couldn't be read), on a sum in no currency, and on KIFF's own ceiling.
+// couldn't be read), on a sum in no currency, on a limit of 0, which leaves nothing to count, and on KIFF's own ceiling.
 func withLeftWords(limits []map[string]any, w *words.Words) {
 	for _, l := range limits {
 		most, ok := l["limit"].(int64)
 		left, has := l["remaining"].(int64)
-		if !ok || !has || l["status"] != "ok" || l["origin"] != nil {
+		if !ok || !has || l["status"] != "ok" || l["origin"] != nil || most <= 0 {
 			continue
 		}
 		write := w.Cards.Count

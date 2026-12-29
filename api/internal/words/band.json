@@ -6,7 +6,10 @@
 "left_hour": "{left} of {most} left, counting the last hour",
 "left_24h": "{left} of {most} left, counting the last 24 hours",
 "left_rolling": "{left} of {most} left, counting the last 7 days",
-"left_ever": "{left} of {most} left"
+"left_ever": "{left} of {most} left",
+"unread_not_read": "What it may do can't be read just now. Try again in a moment.",
+"unread_not_worded": "KIFF can't yet say in plain words what one of its tools does. What it may do stands on its signed Cards.",
+"unread_not_gateway": "Its Cards give it no tool in any app, so there's nothing to list here."
 },
 "de": {
 "asks_none": "Nichts fragt dich zuerst.",

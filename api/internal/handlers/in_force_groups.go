@@ -48,6 +48,9 @@ func (h *MandatesHandler) cardLines(w http.ResponseWriter, r *http.Request) {
 		lines, limits, looks, why := h.inForceGroups(r, tenantID, cards, ms, use)
 		if why != "" {
 			out["unread"] = why
+			if said := wordsIn(replyLanguage(r)).BandUnread(why); said != "" {
+				out[unreadWordsKey] = said
+			}
 		} else {
 			out["category_lines"] = lines
 			ws := wordsIn(replyLanguage(r))
@@ -105,6 +108,7 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 	names := h.currentDomainNames(r, tenantID)
 	unitsOf := map[string][]domain.ActionSpec{}
 	shown := make([]map[string]any, 0, len(cards))
+	totals := map[string][]map[string]any{}
 	for i := range cards {
 		b, err := json.Marshal(mandateView(withCurrentDomainName(cards[i], names), now))
 		var c map[string]any
@@ -139,6 +143,9 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 			l["card"] = cards[i].ID
 		}
 		withLeftWords(left, ws)
+		if len(left) == len(cards[i].Aggregates) { // each total's own, in the Card's order
+			totals[cards[i].ID] = left
+		}
 		limits = append(limits, left...)
 	}
 	terms := withLines(shown, unproved, false, ws)
@@ -147,6 +154,7 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 			return nil, nil, false, groupsNotWorded
 		}
 	}
+	withOfWords(totals, terms)
 	withTerms(v, stored, terms)
 	withDoes(shown, drawn)
 	asLooks(shown)

@@ -90,7 +90,12 @@ func TestCardsInForceReadAsTheirApprovalDid(t *testing.T) {
 		if want := map[string]string{"rae-refund": "€2,000 of €2,000 left today", "rae-looks": "50 of 50 left today"}[id]; l[leftWordsKey] != want {
 			t.Errorf("%s has %v left, want %q", id, l[leftWordsKey], want)
 		}
-		delete(l, leftWordsKey) // this read's alone
+		// Of what, in the very words that the lines have for it.
+		if of := jsonStr(l[ofWordsKey]); of == "" || !slices.ContainsFunc(jsonObjects(tab["category_lines"]), func(o map[string]any) bool { return o["words"] == of }) {
+			t.Errorf("%s says it's of %q, and the lines say %v", id, of, tab["category_lines"])
+		}
+		delete(l, ofWordsKey)
+		delete(l, leftWordsKey) // these two are this read's alone
 		b, _ := json.Marshal(l)
 		left[id] = append(left[id], string(b))
 	}

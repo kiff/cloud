@@ -30,6 +30,18 @@ func TestTheBandIsWholeInEachLanguage(t *testing.T) {
 			seen[said] = window
 		}
 	}
+	for lang := range band {
+		w, seen := Of(lang), map[string]bool{}
+		for _, why := range []string{"not_read", "not_worded", "not_gateway"} {
+			if said := w.BandUnread(why); said == "" || seen[said] || said == w.AsksNone() {
+				t.Errorf("%s, %s: %q", lang, why, said)
+			}
+			seen[w.BandUnread(why)] = true
+		}
+	}
+	if said := Of(EN).BandUnread("a_reason_of_tomorrow"); said != "" {
+		t.Errorf("a reason KIFF has no words for reads %q", said)
+	}
 	if said := Of(EN).LeftOf("31", "93", "a_window_of_tomorrow"); said != "" {
 		t.Errorf("a window KIFF has no words for reads %q", said)
 	}

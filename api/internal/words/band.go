@@ -33,6 +33,10 @@ func (w *Words) AsksNone() string { return w.bandLine("asks_none") }
 // OnlyReads is that the agent reads in its apps and does nothing else there.
 func (w *Words) OnlyReads() string { return w.bandLine("only_reads") }
 
+// BandUnread is why there are no lines to read, by KIFF's own name for the reason; "" for one it has no words for. None of them says
+// that nothing asks, and only the one that asking again helps with says to try again.
+func (w *Words) BandUnread(why string) string { return w.bandLine("unread_" + why) }
+
 // leftOver is each window's own line (mandate.Window): the time that a rest is counted over is part of what it says.
 var leftOver = map[string]string{"calendar_day": "left_day", "rolling_1h": "left_hour", "rolling_24h": "left_24h", "rolling_7d": "left_rolling", "lifetime": "left_ever"}
 

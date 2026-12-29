@@ -1,9 +1,11 @@
 package handlers
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/cardlines"
+	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -99,6 +101,7 @@ func TestALimitsRestIsSaidAsWhatItCounts(t *testing.T) {
 		{limit("sum", "calendar_day", eur), "€14.50 of €20 left today"},
 		{limit("sum", "lifetime", eur), "€14.50 of €20 left"},
 		{limit("sum", "calendar_day", nil), nil},
+		{limit("count", "calendar_day", map[string]any{"limit": int64(0), "remaining": int64(0)}), nil},
 		{limit("count", "a_window_of_tomorrow", nil), nil},
 		{limit("count", "calendar_day", map[string]any{"status": "unavailable"}), nil},
 		{limit("count", "calendar_day", map[string]any{"origin": "guard"}), nil},
@@ -115,4 +118,36 @@ func TestALimitsRestIsSaidAsWhatItCounts(t *testing.T) {
 			t.Errorf("no words for what's left over %s", w)
 		}
 	}
+}
+
+// Invariant: each limit says of what it is in its own Card's words for that very total, and one with no figure says none
+// Category: truth
+// Attack: two totals on a Card and KIFF's own ceiling between them: a line moves by one, and "refunds" stands over what's left of the mails
+// Refused: a total's line is on that total alone, on that Card alone
+func TestEachLimitSaysOfWhatItIs(t *testing.T) {
+	w := wordsIn(langEN)
+	card := cardwords.Card{OnExceed: mandate.OnExceedOwner, Together: true, Grants: []cardwords.Grant{{Action: "send_mail", Title: "Send a mail"}, {Action: "add_row", Title: "Add a row"}},
+		Aggregates: []cardwords.Aggregate{
+			{Quantity: "count", Limit: 20, Window: "calendar_day", Actions: []string{"send_mail"}},
+			{Quantity: "count", Limit: mandate.GuardLimit, Window: "calendar_day", Origin: "guard"},
+			{Quantity: "count", Limit: 0, Window: "calendar_day", Actions: []string{"send_mail"}},
+			{Quantity: "count", Limit: 5, Window: "rolling_7d", Actions: []string{"add_row"}},
+		}}
+	said, err := cardwords.Say(card, nil, w)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var terms []cardTerm
+	for _, s := range said {
+		terms = append(terms, cardTerm{Said: s, card: "c1"})
+	}
+	mine, other := []map[string]any{{}, {}, {}, {}}, []map[string]any{{}, {}, {}, {}}
+	withOfWords(map[string][]map[string]any{"c1": mine, "c2": other}, terms)
+	for i, want := range []string{"Send a mail", "", "", "Add a row"} {
+		of := jsonStr(mine[i][ofWordsKey])
+		if (want == "") != (of == "") || !strings.Contains(of, want) || len(other[i]) != 0 {
+			t.Errorf("limit %d is of %q, want %q; the other Card's has %v", i+1, of, want, other[i])
+		}
+	}
+	withOfWords(map[string][]map[string]any{"c1": mine[:1]}, terms) // fewer limits than totals: none past the end
 }
