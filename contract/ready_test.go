@@ -22,8 +22,15 @@ func TestAConnectionTurnsACallBackInTwoWaysAlone(t *testing.T) {
 		`{"call":true,"code":"may_place_an_order"}`:                                          {},
 		`{"ready":false,"call":true}`:                                                        {},
 		`{"ready":false,"call":true,"code":"Not whole!"}`:                                    {},
-		`"signed_out"`: {},
-		``:             {},
+		`"signed_out"`:                          {},
+		`{"ready":false,"code":"signed_out"}`:   {"signed_out", ""},
+		`{"ready":true}`:                        {},
+		`{"ready":true,"code":"signed_out"}`:    {},
+		`{"ready":false}`:                       {},
+		`{"code":"signed_out"}`:                 {},
+		`{"ready":"false","code":"signed_out"}`: {},
+		`[]`:                                    {},
+		``:                                      {},
 	} {
 		if code, words := ReadyRefusal(json.RawMessage(answer)); code != want[0] || words != want[1] {
 			t.Errorf("%s: %q, %q", answer, code, words)
