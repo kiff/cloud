@@ -502,7 +502,7 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		// So is a shop their address may go to. One that a shop they signed covers is no other shop.
 		for _, shop := range n.Shops {
 			if !contract.OnSites(shop, w.Shops) {
-				out = append(out, phrase{"Sends the delivery address of %s to a new shop: %s", []any{g.Action, shop}})
+				out = append(out, phrase{"Sends %s's delivery address to a new shop: %s", []any{g.Action, shop}})
 			}
 		}
 		// Who orders are for and what invoices say are the owner's to sign,
