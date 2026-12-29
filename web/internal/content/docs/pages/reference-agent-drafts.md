@@ -224,6 +224,26 @@ address, and reads
 "the address you saved" in its place, in a draft and in another agent's Card. A
 Card's `buyer` and `invoice` read "the details you saved" there.
 
+**When its taf works is said there too,** in `starts`, and it's part of the
+`version`: the owner signs it. It's one of `once`, a day and an hour on the
+zone's own clock (`2027-01-14T09:00`), `cron`, five fields, both with
+`time_zone`; or `none`, `true`, for one that something else starts. Beside `cron`,
+or alone, `at_setup: {on}` says that it works as soon as it's set up, and on
+what, in one plain line held to what a `job` may hold. `suggested`, `true`, on the
+hours or on `at_setup`, marks the assistant's idea. The draft's `category_lines`
+then say it, last under `goes_ahead` with the `category` `starts`: "Weekdays at
+09:00 · Paris time". A timetable that no sentence says whole says its next three
+times. KIFF keeps no timetable, starts nothing and judges no call by it: `starts`
+is read back with `checked_by: "runtime"`, and whoever runs the taf makes none
+with other hours than the signed ones. An hour that never comes, or that can't be
+read, is refused, `400 starts_unread`. Nobody has to say it: a draft without it is
+confirmed as before, and its card says nothing of hours. A draft with no rules
+takes `/complete` for `starts` alone, once, with `suggested` empty.
+
+**A phone is asked only for a complete draft.** An ask for the confirm of one
+that still has something `missing` answers `400 not_askable`, with the `code`
+`draft_incomplete` and `words` to show whoever asked.
+
 **So is where the person is.** `/complete` takes `time_zone`, an IANA name such
 as `Europe/Paris`, and so does a body with `rules` on their own session. A new
 Card counts its day there. Left out, it's the account's time zone, and UTC where
@@ -272,7 +292,8 @@ A draft's read carries `category_lines`: what its owner reads, by
 category, drawn by KIFF from the draft's Cards in the reader's language
 (`Accept-Language`). Each line has a `group` (`goes_ahead`, `asks_first`,
 `hands_to_you` or `cant`), a `category` (`read`, `search`, `change`,
-`send`, `identity`, `data_out`, `money`, `limit`, `closed` or `unclear`), its
+`send`, `identity`, `data_out`, `money`, `limit`, `closed`, `unclear`,
+`starts` or `hands_to`), its
 `words`, and for a replying door's line, the `door` it's for. Its `words`
 name the apps it's about, listed in `apps`, where KIFF knows the name of
 each. A change that takes something away is a line of its own, with `act`

@@ -343,10 +343,18 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 			"detail": "an approve-once ask names a held call of this account that can still be approved once, and carries no body"})
 		return
 	}
-	if asks.Matches(confirmDraft, got.Service, got.Method, got.Path) && !h.draftAskable(r.Context(), id, got.Path, req.Body, now) {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
-			"detail": "a confirm asked names a draft of this account that still waits, at its version, and that you may approve"})
-		return
+	if asks.Matches(confirmDraft, got.Service, got.Method, got.Path) {
+		askable, complete := h.draftAskable(r.Context(), id, got.Path, req.Body, now)
+		if !askable {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
+				"detail": "a confirm asked names a draft of this account that still waits, at its version, and that you may approve"})
+			return
+		}
+		if !complete {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable", "code": "draft_incomplete",
+				"detail": errUnmarked, "words": wordsIn(replyLanguage(r)).CardNotReady()})
+			return
+		}
 	}
 	// A Coach connection's approval: one of this account's grants, its body the
 	// grant's digest and its profile's, hashes only.
@@ -730,30 +738,31 @@ var confirmDraft = []asks.Route{{Service: asks.ServiceKIFF, Method: http.MethodP
 // path names is this account's, still waits, is at the version the body
 // names, and is this person's to confirm by the rules the confirm itself is
 // held to (cards.manage; an editor, only a taf they made). One that can't be
-// read isn't askable. The phone's confirm is held to all of it again.
-func (h *AsksHandler) draftAskable(ctx context.Context, id auth.Identity, path, body string, now time.Time) bool {
+// read isn't askable. complete is that it lacks nothing its person's own session says first (Unmarked): the phone would draw
+// it short, and its yes be refused. When its taf works is never among that: a draft may say nothing of it. The phone's confirm is held to all of it again.
+func (h *AsksHandler) draftAskable(ctx context.Context, id auth.Identity, path, body string, now time.Time) (askable, complete bool) {
 	parts := strings.Split(strings.Trim(path, "/"), "/")
 	var named struct {
 		Version string `json:"version"`
 	}
 	if h.drafts == nil || len(parts) != 5 || json.Unmarshal([]byte(body), &named) != nil || named.Version == "" || !can(id, membership.CapCardsManage) {
-		return false
+		return false, false
 	}
 	d, err := h.drafts.Get(ctx, id.Tenant, parts[3])
 	if err != nil {
 		if !errors.Is(err, agentdrafts.ErrNotFound) {
 			h.logger.WarnContext(ctx, "asks: reading a draft failed", slog.String("err", err.Error()))
 		}
-		return false
+		return false, false
 	}
 	if d.TenantID != id.Tenant || d.Version != named.Version || !now.Before(d.ExpiresAt) || d.Status != agentdrafts.Draft && d.Status != agentdrafts.Trying {
-		return false
+		return false, false
 	}
 	ok, err := mayChangeTafs(ctx, h.tafs, id, id.Tenant, d.AgentID)
 	if err != nil {
 		h.logger.WarnContext(ctx, "asks: reading who made a taf failed", slog.String("err", err.Error()))
 	}
-	return ok && err == nil
+	return ok && err == nil, !d.Unmarked()
 }
 
 // holdAskable says whether an approve-once ask may be taken: it carries no

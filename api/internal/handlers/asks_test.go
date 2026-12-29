@@ -278,6 +278,40 @@ func TestAnAskForAnythingElseIsNotAskable(t *testing.T) {
 	}
 }
 
+// Invariant: a phone is asked for a card only once it's whole
+// Category: a yes to what wasn't said
+// Attack: a computer asks for a draft before it's told whose idea its rules were, and when its taf works; and one that has nothing to be
+// told, from a server that says no hours
+// Refused: the first, with its reason in words, and no phone told; never the second
+func TestADraftIsAskedForOnceItsWhole(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	if err := r.drafts.Create(context.Background(), agentdrafts.D{ID: "drf_rules", TenantID: askTenant, AgentID: "agt_digest", Cards: json.RawMessage(`[]`),
+		Rules: json.RawMessage(`[]`), RulesDigest: "d", Version: "v1", Status: agentdrafts.Draft, CreatedAt: r.now, ExpiresAt: r.now.Add(agentdrafts.DefaultTTL)}); err != nil {
+		t.Fatal(err)
+	}
+	ask := func(version string) (int, map[string]any) {
+		return r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+			"url": "https://api.kiff.test/v1/me/agent-drafts/drf_rules/confirm", "body": `{"version":"` + version + `"}`})
+	}
+	if st, out := ask("v1"); st != http.StatusBadRequest || out["error"] != "not_askable" || out["code"] != "draft_incomplete" || !strings.Contains(fmtAny(out["words"]), "isn't ready yet") || len(r.notes.got) != 0 {
+		t.Errorf("before it's whole: %d %v, told %v", st, out, r.notes.got)
+	}
+	d, err := r.drafts.Mark(context.Background(), askTenant, "drf_rules", "v1", json.RawMessage(`[]`), nil, nil, agentdrafts.Reader{}, r.now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st, out := ask("v1"); st != http.StatusBadRequest || out["code"] != nil {
+		t.Errorf("at the version before: %d %v", st, out)
+	}
+	if st, out := ask(d.Version); st != http.StatusCreated {
+		t.Errorf("whole, with no hour said: %d %v", st, out)
+	}
+	if st, out := newAskRig(t).do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusCreated {
+		t.Errorf("one with no rules and no hour: %d %v", st, out)
+	}
+}
+
 // Another phone of the person, a computer of another person, and the computer
 // that asked find no ask to read in full or to decline.
 func TestOnlyItsPhoneReadsAndDeclinesAnAsk(t *testing.T) {

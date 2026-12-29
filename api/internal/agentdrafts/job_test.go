@@ -3,6 +3,7 @@ package agentdrafts_test
 import (
 	"context"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -115,7 +116,11 @@ func TestAnAgentIsForWhatItsPersonLastSigned(t *testing.T) {
 			if err := s.Create(ctx, d); err != nil {
 				t.Fatal(name, err)
 			}
-			m, err := s.Mark(ctx, "pg-jobs", id, id, []byte(`[]`), nil, r, at)
+			hours := &agentdrafts.Starts{Cron: "0 9 * * 1-5", TimeZone: "Europe/Paris", AtSetup: &agentdrafts.AtSetup{On: "the mails"}}
+			m, err := s.Mark(ctx, "pg-jobs", id, id, []byte(`[]`), nil, hours, r, at)
+			if kept, kerr := s.Get(ctx, "pg-jobs", id); kerr != nil || !reflect.DeepEqual(kept.Starts, hours) || kept.Version != m.Version {
+				t.Errorf("%s: its hours are kept as %+v %v", name, kept.Starts, kerr)
+			}
 			if err != nil || m.Reader != r {
 				t.Fatalf("%s: %+v %v", name, m.Reader, err)
 			}

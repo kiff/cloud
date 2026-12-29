@@ -971,7 +971,7 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		d.Rules, d.RulesDigest, d.RuleActions = ruled.raw, ruled.digest, ruled.actions
 		d.Version = agentdrafts.VersionRuled(d.Version, ruled.digest, ruled.actions)
 		if ruled.suggested != nil {
-			d = d.Marked(ruled.suggested, nil)
+			d = d.Marked(ruled.suggested, nil, nil)
 		}
 	}
 	if cs := connectsFrom(r); len(cs) > 0 {
@@ -1034,6 +1034,9 @@ func draftView(d agentdrafts.D, titles map[string]string, classes map[string]too
 	}
 	if len(d.HandsTo) > 0 {
 		v["hands_to"] = handsToView(d.HandsTo) // who gets its work, as signed
+	}
+	if d.Starts != nil {
+		v["starts"] = startsView(*d.Starts) // when its taf works, as signed
 	}
 	if d.WaitsForStart {
 		v["waits_for_start"] = true // nothing it calls is sent until its person starts it (starts.go)

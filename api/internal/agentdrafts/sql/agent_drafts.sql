@@ -136,3 +136,7 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS chat_lang TEXT NOT 
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS chat_user TEXT NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS agent_drafts_chat_lang_idx ON cloud_meta.agent_drafts (tenant_id, agent_id, confirmed_at)
     WHERE chat_lang <> '';
+
+-- When the draft's taf works, as its person signs it (starts.go); NULL for a draft that says nothing of it, and for every one
+-- made before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS starts JSONB NULL;
