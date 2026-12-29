@@ -352,6 +352,7 @@ func withInForceLines(v map[string]any, self *mandate.Mandate, unproved cardTool
 	withKindFloorsBeside(shown, self, classes, beside, now)
 	withOwnLines(shown, unproved, w)
 	dropHomeBeside(shown)
+	asLooks([]map[string]any{shown})
 	if lines, ok := shown["lines"]; ok {
 		v["lines"] = lines
 	}

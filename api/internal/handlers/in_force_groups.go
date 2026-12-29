@@ -149,6 +149,7 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 	}
 	withTerms(v, stored, terms)
 	withDoes(shown, drawn)
+	asLooks(shown)
 	if !withTools(v, drawn, grantedOf(shown, nil), titles, classes, ws) {
 		return nil, nil, false, groupsNotWorded
 	}
@@ -161,6 +162,22 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 // tool_class, which is what KIFF holds the call to and may be stricter (a page that's opened is held as a change, since opening
 // an address can act). An app heads its list by this one and decides nothing by it.
 const doesKey = "does"
+
+// asLooks shows a grant that names its tool as a look by its app's own mark, while that tool stands as it was read, as a read is
+// shown: its class, its floor and what may be picked. Its line says that the tool only looks and runs by itself, and an app that
+// draws a tool by those fields said under it that the call can't be undone, or that KIFF guessed. It's for reading alone, once the
+// lines are written: what a call is held to is the stored class, which nothing here changes, and a tool that has changed since is
+// shown as before. An app that heads a tool by doesKey doesn't need it.
+func asLooks(cards []map[string]any) {
+	for _, c := range cards {
+		for _, g := range jsonObjects(c["grants"]) {
+			if (mandate.Grant{Kind: strings.TrimSpace(jsonStr(g["kind"])), SaidOf: jsonStr(g["said_of"])}).LooksByMark() && g["said_stands"] == true && jsonStr(g["tool_class"]) == mandate.ClassIrreversible {
+				g["tool_class"], g["kind_floor"] = mandate.ClassRead, mandate.ClassRead
+				withKindChoices(g)
+			}
+		}
+	}
+}
 
 // withDoes puts what each tool does on cards' grants, from the lines as drawn, so a heading never stands against a line. Where two
 // lines speak for a tool, the one of its own kind counts, and not the one about the calls that would let something out. A tool on
