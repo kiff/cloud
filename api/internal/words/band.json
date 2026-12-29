@@ -18,7 +18,10 @@
 "left_hour": "{left} von {most} übrig, gerechnet über die letzte Stunde",
 "left_24h": "{left} von {most} übrig, gerechnet über die letzten 24 Stunden",
 "left_rolling": "{left} von {most} übrig, gerechnet über die letzten 7 Tage",
-"left_ever": "{left} von {most} übrig"
+"left_ever": "{left} von {most} übrig",
+"unread_not_read": "Was er darf, lässt sich gerade nicht lesen. Versuch es gleich noch einmal.",
+"unread_not_worded": "KIFF kann noch nicht in einfachen Worten sagen, was eines seiner Werkzeuge tut. Was er darf, steht auf seinen unterschriebenen Karten.",
+"unread_not_gateway": "Seine Karten geben ihm kein Werkzeug in einer App, darum gibt es hier nichts aufzulisten."
 },
 "es": {
 "asks_none": "Nada te pregunta primero.",
@@ -27,7 +30,10 @@
 "left_hour": "Quedan {left} de {most}, contando la última hora",
 "left_24h": "Quedan {left} de {most}, contando las últimas 24 horas",
 "left_rolling": "Quedan {left} de {most}, contando los últimos 7 días",
-"left_ever": "Quedan {left} de {most}"
+"left_ever": "Quedan {left} de {most}",
+"unread_not_read": "Ahora mismo no se puede leer lo que puede hacer. Vuelve a intentarlo en un momento.",
+"unread_not_worded": "KIFF aún no sabe decir con palabras sencillas qué hace una de sus herramientas. Lo que puede hacer está en sus tarjetas firmadas.",
+"unread_not_gateway": "Sus tarjetas no le dan ninguna herramienta en ninguna app, así que aquí no hay nada que listar."
 },
 "fr": {
 "asks_none": "Rien ne vous demande d'abord.",
@@ -36,7 +42,10 @@
 "left_hour": "{left} sur {most} restants, sur la dernière heure",
 "left_24h": "{left} sur {most} restants, sur les 24 dernières heures",
 "left_rolling": "{left} sur {most} restants, sur les 7 derniers jours",
-"left_ever": "{left} sur {most} restants"
+"left_ever": "{left} sur {most} restants",
+"unread_not_read": "Ce qu'il peut faire ne peut pas être lu pour l'instant. Réessayez dans un moment.",
+"unread_not_worded": "KIFF ne sait pas encore dire simplement ce que fait l'un de ses outils. Ce qu'il peut faire figure sur ses cartes signées.",
+"unread_not_gateway": "Ses cartes ne lui donnent aucun outil dans une app : il n'y a donc rien à lister ici."
 },
 "it": {
 "asks_none": "Niente ti chiede prima.",
@@ -45,7 +54,10 @@
 "left_hour": "Restano {left} su {most}, contando l'ultima ora",
 "left_24h": "Restano {left} su {most}, contando le ultime 24 ore",
 "left_rolling": "Restano {left} su {most}, contando gli ultimi 7 giorni",
-"left_ever": "Restano {left} su {most}"
+"left_ever": "Restano {left} su {most}",
+"unread_not_read": "Al momento non si riesce a leggere cosa può fare. Riprova tra poco.",
+"unread_not_worded": "KIFF non sa ancora dire in parole semplici cosa fa uno dei suoi strumenti. Cosa può fare è scritto sulle sue carte firmate.",
+"unread_not_gateway": "Le sue carte non gli danno nessuno strumento in nessuna app, quindi qui non c'è niente da elencare."
 },
 "nl": {
 "asks_none": "Niets vraagt het je eerst.",
@@ -54,7 +66,10 @@
 "left_hour": "Nog {left} van {most} over, gerekend over het laatste uur",
 "left_24h": "Nog {left} van {most} over, gerekend over de laatste 24 uur",
 "left_rolling": "Nog {left} van {most} over, gerekend over de laatste 7 dagen",
-"left_ever": "Nog {left} van {most} over"
+"left_ever": "Nog {left} van {most} over",
+"unread_not_read": "Wat hij mag, is nu even niet te lezen. Probeer het zo opnieuw.",
+"unread_not_worded": "KIFF kan nog niet in gewone woorden zeggen wat een van zijn tools doet. Wat hij mag, staat op zijn ondertekende kaarten.",
+"unread_not_gateway": "Zijn kaarten geven hem geen tool in een app, dus hier valt niets op te sommen."
 },
 "pl": {
 "asks_none": "Nic nie pyta Ciebie najpierw.",
@@ -63,7 +78,10 @@
 "left_hour": "Zostało {left} z {most}, licząc ostatnią godzinę",
 "left_24h": "Zostało {left} z {most}, licząc ostatnie 24 godziny",
 "left_rolling": "Zostało {left} z {most}, licząc ostatnie 7 dni",
-"left_ever": "Zostało {left} z {most}"
+"left_ever": "Zostało {left} z {most}",
+"unread_not_read": "Nie da się teraz odczytać, co może robić. Spróbuj ponownie za chwilę.",
+"unread_not_worded": "KIFF nie potrafi jeszcze powiedzieć prostymi słowami, co robi jedno z jego narzędzi. To, co może robić, jest na jego podpisanych kartach.",
+"unread_not_gateway": "Jego karty nie dają mu żadnego narzędzia w żadnej aplikacji, więc nie ma tu czego wymieniać."
 },
 "pt": {
 "asks_none": "Nada lhe pergunta primeiro.",
@@ -72,7 +90,10 @@
 "left_hour": "Restam {left} de {most}, contando a última hora",
 "left_24h": "Restam {left} de {most}, contando as últimas 24 horas",
 "left_rolling": "Restam {left} de {most}, contando os últimos 7 dias",
-"left_ever": "Restam {left} de {most}"
+"left_ever": "Restam {left} de {most}",
+"unread_not_read": "Neste momento não é possível ler o que pode fazer. Tente de novo daqui a pouco.",
+"unread_not_worded": "O KIFF ainda não consegue dizer em palavras simples o que faz uma das suas ferramentas. O que pode fazer está nos seus cartões assinados.",
+"unread_not_gateway": "Os seus cartões não lhe dão nenhuma ferramenta em nenhuma app, por isso não há nada a listar aqui."
 },
 "pt-BR": {
 "asks_none": "Nada pergunta a você primeiro.",
@@ -81,7 +102,10 @@
 "left_hour": "Restam {left} de {most}, contando a última hora",
 "left_24h": "Restam {left} de {most}, contando as últimas 24 horas",
 "left_rolling": "Restam {left} de {most}, contando os últimos 7 dias",
-"left_ever": "Restam {left} de {most}"
+"left_ever": "Restam {left} de {most}",
+"unread_not_read": "No momento não é possível ler o que ele pode fazer. Tente de novo daqui a pouco.",
+"unread_not_worded": "O KIFF ainda não consegue dizer em palavras simples o que uma das ferramentas dele faz. O que ele pode fazer está nos cartões assinados.",
+"unread_not_gateway": "Os cartões dele não dão nenhuma ferramenta em nenhum app, então não há nada para listar aqui."
 },
 "ar": {
 "asks_none": "لا شيء يسألك أولًا.",
@@ -90,7 +114,10 @@
 "left_hour": "تبقّى {left} من {most}، باحتساب الساعة الأخيرة",
 "left_24h": "تبقّى {left} من {most}، باحتساب آخر 24 ساعة",
 "left_rolling": "تبقّى {left} من {most}، باحتساب آخر 7 أيام",
-"left_ever": "تبقّى {left} من {most}"
+"left_ever": "تبقّى {left} من {most}",
+"unread_not_read": "لا يمكن قراءة ما يُسمح له به الآن. حاول مرة أخرى بعد لحظة.",
+"unread_not_worded": "لا يستطيع KIFF بعدُ أن يقول بكلمات بسيطة ما تفعله إحدى أدواته. ما يُسمح له به مكتوب على بطاقاته الموقَّعة.",
+"unread_not_gateway": "لا تمنحه بطاقاته أي أداة في أي تطبيق، لذا لا يوجد ما يُعرض هنا."
 },
 "he": {
 "asks_none": "שום דבר לא שואל אותך קודם.",
@@ -99,7 +126,10 @@
 "left_hour": "נותרו {left} מתוך {most}, בספירת השעה האחרונה",
 "left_24h": "נותרו {left} מתוך {most}, בספירת 24 השעות האחרונות",
 "left_rolling": "נותרו {left} מתוך {most}, בספירת 7 הימים האחרונים",
-"left_ever": "נותרו {left} מתוך {most}"
+"left_ever": "נותרו {left} מתוך {most}",
+"unread_not_read": "כרגע אי אפשר לקרוא מה מותר לו. נסו שוב בעוד רגע.",
+"unread_not_worded": "KIFF עדיין לא יודע לומר במילים פשוטות מה עושה אחד הכלים שלו. מה שמותר לו כתוב בכרטיסים החתומים שלו.",
+"unread_not_gateway": "הכרטיסים שלו לא נותנים לו שום כלי באף אפליקציה, כך שאין כאן מה להציג."
 },
 "ur": {
 "asks_none": "کوئی چیز پہلے آپ سے نہیں پوچھتی۔",
@@ -108,7 +138,10 @@
 "left_hour": "{most} میں سے {left} باقی، پچھلا ایک گھنٹہ گن کر",
 "left_24h": "{most} میں سے {left} باقی، پچھلے 24 گھنٹے گن کر",
 "left_rolling": "{most} میں سے {left} باقی، پچھلے 7 دن گن کر",
-"left_ever": "{most} میں سے {left} باقی"
+"left_ever": "{most} میں سے {left} باقی",
+"unread_not_read": "ابھی یہ نہیں پڑھا جا سکتا کہ اسے کیا کرنے کی اجازت ہے۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
+"unread_not_worded": "KIFF ابھی سادہ الفاظ میں نہیں بتا سکتا کہ اس کا ایک ٹول کیا کرتا ہے۔ اسے جو کرنے کی اجازت ہے وہ اس کے دستخط شدہ کارڈز پر ہے۔",
+"unread_not_gateway": "اس کے کارڈز اسے کسی ایپ میں کوئی ٹول نہیں دیتے، اس لیے یہاں دکھانے کو کچھ نہیں۔"
 },
 "bg": {
 "asks_none": "Нищо не ви пита първо.",
@@ -117,7 +150,10 @@
 "left_hour": "Остават {left} от {most}, като се брои последният час",
 "left_24h": "Остават {left} от {most}, като се броят последните 24 часа",
 "left_rolling": "Остават {left} от {most}, като се броят последните 7 дни",
-"left_ever": "Остават {left} от {most}"
+"left_ever": "Остават {left} от {most}",
+"unread_not_read": "В момента не може да се прочете какво може да прави. Опитайте отново след малко.",
+"unread_not_worded": "KIFF все още не може да каже с прости думи какво прави един от инструментите му. Какво може да прави, пише в подписаните му карти.",
+"unread_not_gateway": "Картите му не му дават инструмент в никое приложение, затова тук няма какво да се изброи."
 },
 "ca": {
 "asks_none": "Res no et pregunta primer.",
@@ -126,7 +162,10 @@
 "left_hour": "Queden {left} de {most}, comptant l'última hora",
 "left_24h": "Queden {left} de {most}, comptant les últimes 24 hores",
 "left_rolling": "Queden {left} de {most}, comptant els últims 7 dies",
-"left_ever": "Queden {left} de {most}"
+"left_ever": "Queden {left} de {most}",
+"unread_not_read": "Ara mateix no es pot llegir què pot fer. Torna-ho a provar d'aquí a un moment.",
+"unread_not_worded": "KIFF encara no sap dir amb paraules senzilles què fa una de les seves eines. El que pot fer és a les seves targetes signades.",
+"unread_not_gateway": "Les seves targetes no li donen cap eina en cap app, així que aquí no hi ha res a llistar."
 },
 "cs": {
 "asks_none": "Nic se vás nejdřív neptá.",
@@ -135,7 +174,10 @@
 "left_hour": "Zbývá {left} z {most}, počítáno za poslední hodinu",
 "left_24h": "Zbývá {left} z {most}, počítáno za posledních 24 hodin",
 "left_rolling": "Zbývá {left} z {most}, počítáno za posledních 7 dní",
-"left_ever": "Zbývá {left} z {most}"
+"left_ever": "Zbývá {left} z {most}",
+"unread_not_read": "Co smí dělat, teď nejde přečíst. Zkuste to za chvíli znovu.",
+"unread_not_worded": "KIFF zatím neumí jednoduše říct, co dělá jeden z jeho nástrojů. Co smí dělat, stojí na jeho podepsaných kartách.",
+"unread_not_gateway": "Jeho karty mu nedávají žádný nástroj v žádné aplikaci, takže tu není co vypsat."
 },
 "el": {
 "asks_none": "Τίποτα δεν σε ρωτά πρώτα.",
@@ -144,7 +186,10 @@
 "left_hour": "Απομένουν {left} από {most}, με βάση την τελευταία ώρα",
 "left_24h": "Απομένουν {left} από {most}, με βάση τις τελευταίες 24 ώρες",
 "left_rolling": "Απομένουν {left} από {most}, με βάση τις τελευταίες 7 ημέρες",
-"left_ever": "Απομένουν {left} από {most}"
+"left_ever": "Απομένουν {left} από {most}",
+"unread_not_read": "Αυτή τη στιγμή δεν διαβάζεται τι επιτρέπεται να κάνει. Δοκίμασε ξανά σε λίγο.",
+"unread_not_worded": "Το KIFF δεν μπορεί ακόμη να πει με απλά λόγια τι κάνει ένα από τα εργαλεία του. Τι επιτρέπεται να κάνει γράφεται στις υπογεγραμμένες κάρτες του.",
+"unread_not_gateway": "Οι κάρτες του δεν του δίνουν κανένα εργαλείο σε καμία εφαρμογή, άρα εδώ δεν υπάρχει κάτι να αναφερθεί."
 },
 "et": {
 "asks_none": "Miski ei küsi kõigepealt sinult.",
@@ -153,7 +198,10 @@
 "left_hour": "Jäänud {left} / {most}, viimase tunni peale",
 "left_24h": "Jäänud {left} / {most}, viimase 24 tunni peale",
 "left_rolling": "Jäänud {left} / {most}, viimase 7 päeva peale",
-"left_ever": "Jäänud {left} / {most}"
+"left_ever": "Jäänud {left} / {most}",
+"unread_not_read": "Mida see teha tohib, ei saa praegu lugeda. Proovi hetke pärast uuesti.",
+"unread_not_worded": "KIFF ei oska veel lihtsate sõnadega öelda, mida üks selle tööriistadest teeb. Mida see teha tohib, on kirjas selle allkirjastatud kaartidel.",
+"unread_not_gateway": "Selle kaardid ei anna sellele ühtki tööriista üheski rakenduses, seega pole siin midagi loetleda."
 },
 "hr": {
 "asks_none": "Ništa vas najprije ne pita.",
@@ -162,7 +210,10 @@
 "left_hour": "Preostalo {left} od {most}, računajući zadnji sat",
 "left_24h": "Preostalo {left} od {most}, računajući zadnja 24 sata",
 "left_rolling": "Preostalo {left} od {most}, računajući zadnjih 7 dana",
-"left_ever": "Preostalo {left} od {most}"
+"left_ever": "Preostalo {left} od {most}",
+"unread_not_read": "Što smije raditi, trenutačno se ne može pročitati. Pokušajte ponovno za trenutak.",
+"unread_not_worded": "KIFF još ne zna jednostavnim riječima reći što radi jedan od njegovih alata. Što smije raditi, piše na njegovim potpisanim karticama.",
+"unread_not_gateway": "Njegove kartice ne daju mu nijedan alat ni u jednoj aplikaciji, pa ovdje nema što nabrojiti."
 },
 "hu": {
 "asks_none": "Semmi sem kérdez téged előbb.",
@@ -171,7 +222,10 @@
 "left_hour": "Még {left} / {most}, az utolsó órát számolva",
 "left_24h": "Még {left} / {most}, az utolsó 24 órát számolva",
 "left_rolling": "Még {left} / {most}, az utolsó 7 napot számolva",
-"left_ever": "Még {left} / {most}"
+"left_ever": "Még {left} / {most}",
+"unread_not_read": "Most nem olvasható, mit tehet. Próbáld újra egy pillanat múlva.",
+"unread_not_worded": "A KIFF még nem tudja egyszerű szavakkal elmondani, mit csinál az egyik eszköze. Hogy mit tehet, az aláírt kártyáin áll.",
+"unread_not_gateway": "A kártyái egyik alkalmazásban sem adnak neki eszközt, így itt nincs mit felsorolni."
 },
 "lt": {
 "asks_none": "Niekas pirmiausia neklausia jūsų.",
@@ -180,7 +234,10 @@
 "left_hour": "Liko {left} iš {most}, skaičiuojant paskutinę valandą",
 "left_24h": "Liko {left} iš {most}, skaičiuojant paskutines 24 valandas",
 "left_rolling": "Liko {left} iš {most}, skaičiuojant paskutines 7 dienas",
-"left_ever": "Liko {left} iš {most}"
+"left_ever": "Liko {left} iš {most}",
+"unread_not_read": "Šiuo metu negalima perskaityti, ką jis gali daryti. Bandykite dar kartą po akimirkos.",
+"unread_not_worded": "KIFF dar negali paprastais žodžiais pasakyti, ką daro vienas iš jo įrankių. Ką jis gali daryti, parašyta jo pasirašytose kortelėse.",
+"unread_not_gateway": "Jo kortelės nesuteikia jam jokio įrankio jokioje programoje, todėl čia nėra ką išvardyti."
 },
 "lv": {
 "asks_none": "Nekas vispirms nejautā tev.",
@@ -189,7 +246,10 @@
 "left_hour": "Atlicis {left} no {most}, skaitot pēdējo stundu",
 "left_24h": "Atlicis {left} no {most}, skaitot pēdējās 24 stundas",
 "left_rolling": "Atlicis {left} no {most}, skaitot pēdējās 7 dienas",
-"left_ever": "Atlicis {left} no {most}"
+"left_ever": "Atlicis {left} no {most}",
+"unread_not_read": "Pašlaik nevar nolasīt, ko tas drīkst darīt. Mēģini vēlreiz pēc brīža.",
+"unread_not_worded": "KIFF vēl nevar vienkāršiem vārdiem pateikt, ko dara viens no tā rīkiem. Ko tas drīkst darīt, rakstīts tā parakstītajās kartēs.",
+"unread_not_gateway": "Tā kartes nedod tam nevienu rīku nevienā lietotnē, tāpēc šeit nav ko uzskaitīt."
 },
 "ro": {
 "asks_none": "Nimic nu vă întreabă mai întâi.",
@@ -198,7 +258,10 @@
 "left_hour": "Au mai rămas {left} din {most}, socotind ultima oră",
 "left_24h": "Au mai rămas {left} din {most}, socotind ultimele 24 de ore",
 "left_rolling": "Au mai rămas {left} din {most}, socotind ultimele 7 zile",
-"left_ever": "Au mai rămas {left} din {most}"
+"left_ever": "Au mai rămas {left} din {most}",
+"unread_not_read": "Momentan nu se poate citi ce are voie să facă. Încercați din nou peste câteva clipe.",
+"unread_not_worded": "KIFF nu poate spune încă în cuvinte simple ce face unul dintre instrumentele sale. Ce are voie să facă scrie pe cardurile sale semnate.",
+"unread_not_gateway": "Cardurile sale nu îi dau niciun instrument în nicio aplicație, așa că aici nu e nimic de enumerat."
 },
 "sk": {
 "asks_none": "Nič sa vás najprv nepýta.",
@@ -207,7 +270,10 @@
 "left_hour": "Zostáva {left} z {most}, počítané za poslednú hodinu",
 "left_24h": "Zostáva {left} z {most}, počítané za posledných 24 hodín",
 "left_rolling": "Zostáva {left} z {most}, počítané za posledných 7 dní",
-"left_ever": "Zostáva {left} z {most}"
+"left_ever": "Zostáva {left} z {most}",
+"unread_not_read": "Čo smie robiť, sa teraz nedá prečítať. Skúste to o chvíľu znova.",
+"unread_not_worded": "KIFF zatiaľ nevie jednoducho povedať, čo robí jeden z jeho nástrojov. Čo smie robiť, stojí na jeho podpísaných kartách.",
+"unread_not_gateway": "Jeho karty mu nedávajú žiadny nástroj v žiadnej aplikácii, takže tu nie je čo vypísať."
 },
 "sl": {
 "asks_none": "Nič vas ne vpraša najprej.",
@@ -216,7 +282,10 @@
 "left_hour": "Ostaja {left} od {most}, šteto zadnjo uro",
 "left_24h": "Ostaja {left} od {most}, šteto zadnjih 24 ur",
 "left_rolling": "Ostaja {left} od {most}, šteto zadnjih 7 dni",
-"left_ever": "Ostaja {left} od {most}"
+"left_ever": "Ostaja {left} od {most}",
+"unread_not_read": "Kaj sme početi, se trenutno ne da prebrati. Poskusite znova čez trenutek.",
+"unread_not_worded": "KIFF še ne zna s preprostimi besedami povedati, kaj počne eno od njegovih orodij. Kaj sme početi, piše na njegovih podpisanih karticah.",
+"unread_not_gateway": "Njegove kartice mu ne dajo nobenega orodja v nobeni aplikaciji, zato tu ni česa našteti."
 },
 "az": {
 "asks_none": "Heç nə əvvəlcə sizdən soruşmur.",
@@ -225,7 +294,10 @@
 "left_hour": "Son saat sayılmaqla {most}-dən {left} qalıb",
 "left_24h": "Son 24 saat sayılmaqla {most}-dən {left} qalıb",
 "left_rolling": "Son 7 gün sayılmaqla {most}-dən {left} qalıb",
-"left_ever": "{most}-dən {left} qalıb"
+"left_ever": "{most}-dən {left} qalıb",
+"unread_not_read": "Nə edə biləcəyini hazırda oxumaq olmur. Bir azdan yenidən cəhd edin.",
+"unread_not_worded": "KIFF hələ alətlərindən birinin nə etdiyini sadə sözlərlə deyə bilmir. Nə edə biləcəyi imzalanmış kartlarında yazılıb.",
+"unread_not_gateway": "Kartları ona heç bir tətbiqdə alət vermir, ona görə burada sadalanacaq heç nə yoxdur."
 },
 "bn": {
 "asks_none": "কোনো কিছু আগে আপনাকে জিজ্ঞেস করে না।",
@@ -234,7 +306,10 @@
 "left_hour": "শেষ এক ঘণ্টা ধরে {most}-এর মধ্যে {left} বাকি",
 "left_24h": "শেষ ২৪ ঘণ্টা ধরে {most}-এর মধ্যে {left} বাকি",
 "left_rolling": "শেষ ৭ দিন ধরে {most}-এর মধ্যে {left} বাকি",
-"left_ever": "{most}-এর মধ্যে {left} বাকি"
+"left_ever": "{most}-এর মধ্যে {left} বাকি",
+"unread_not_read": "এটি কী করতে পারে তা এখন পড়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+"unread_not_worded": "KIFF এখনো সহজ কথায় বলতে পারে না এর একটি টুল কী করে। এটি কী করতে পারে তা এর স্বাক্ষরিত কার্ডগুলোতে আছে।",
+"unread_not_gateway": "এর কার্ডগুলো একে কোনো অ্যাপে কোনো টুল দেয় না, তাই এখানে দেখানোর কিছু নেই।"
 },
 "hi": {
 "asks_none": "कुछ भी पहले आपसे नहीं पूछता।",
@@ -243,7 +318,10 @@
 "left_hour": "पिछला एक घंटा गिनकर {most} में से {left} बाकी",
 "left_24h": "पिछले 24 घंटे गिनकर {most} में से {left} बाकी",
 "left_rolling": "पिछले 7 दिन गिनकर {most} में से {left} बाकी",
-"left_ever": "{most} में से {left} बाकी"
+"left_ever": "{most} में से {left} बाकी",
+"unread_not_read": "अभी यह नहीं पढ़ा जा सकता कि यह क्या कर सकता है। थोड़ी देर में फिर कोशिश करें।",
+"unread_not_worded": "KIFF अभी आसान शब्दों में नहीं बता सकता कि इसका एक टूल क्या करता है। यह क्या कर सकता है, यह इसके हस्ताक्षरित कार्ड पर लिखा है।",
+"unread_not_gateway": "इसके कार्ड इसे किसी ऐप में कोई टूल नहीं देते, इसलिए यहाँ दिखाने को कुछ नहीं है।"
 },
 "hy": {
 "asks_none": "Ոչինչ նախ ձեզ չի հարցնում։",
@@ -252,7 +330,10 @@
 "left_hour": "Մնացել է {left}՝ {most}-ից, վերջին ժամը հաշված",
 "left_24h": "Մնացել է {left}՝ {most}-ից, վերջին 24 ժամը հաշված",
 "left_rolling": "Մնացել է {left}՝ {most}-ից, վերջին 7 օրը հաշված",
-"left_ever": "Մնացել է {left}՝ {most}-ից"
+"left_ever": "Մնացել է {left}՝ {most}-ից",
+"unread_not_read": "Այժմ հնարավոր չէ կարդալ, թե ինչ կարող է անել։ Փորձեք կրկին մի պահից։",
+"unread_not_worded": "KIFF-ը դեռ չի կարող պարզ բառերով ասել, թե ինչ է անում իր գործիքներից մեկը։ Թե ինչ կարող է անել, գրված է իր ստորագրված քարտերում։",
+"unread_not_gateway": "Իր քարտերը նրան ոչ մի հավելվածում գործիք չեն տալիս, ուստի այստեղ թվարկելու բան չկա։"
 },
 "id": {
 "asks_none": "Tidak ada yang bertanya kepada Anda lebih dulu.",
@@ -261,7 +342,10 @@
 "left_hour": "Sisa {left} dari {most}, dihitung satu jam terakhir",
 "left_24h": "Sisa {left} dari {most}, dihitung 24 jam terakhir",
 "left_rolling": "Sisa {left} dari {most}, dihitung 7 hari terakhir",
-"left_ever": "Sisa {left} dari {most}"
+"left_ever": "Sisa {left} dari {most}",
+"unread_not_read": "Apa yang boleh dilakukannya belum bisa dibaca saat ini. Coba lagi sebentar lagi.",
+"unread_not_worded": "KIFF belum bisa mengatakan dengan kata-kata sederhana apa yang dilakukan salah satu alatnya. Apa yang boleh dilakukannya tertulis di Kartu yang sudah ditandatangani.",
+"unread_not_gateway": "Kartunya tidak memberinya alat di aplikasi mana pun, jadi tidak ada yang perlu dicantumkan di sini."
 },
 "ja": {
 "asks_none": "まずあなたに確認することはありません。",
@@ -270,7 +354,10 @@
 "left_hour": "直近1時間での残り {left}／{most}",
 "left_24h": "直近24時間での残り {left}／{most}",
 "left_rolling": "直近7日間での残り {left}／{most}",
-"left_ever": "残り {left}／{most}"
+"left_ever": "残り {left}／{most}",
+"unread_not_read": "できることを今は読み取れません。少ししてからもう一度お試しください。",
+"unread_not_worded": "KIFFは、ツールの1つが何をするかをまだ分かりやすい言葉で言えません。できることは署名済みのカードに記載されています。",
+"unread_not_gateway": "カードはどのアプリのツールも与えていないため、ここに表示するものはありません。"
 },
 "ka": {
 "asks_none": "ჯერ არაფერი გეკითხებათ.",
@@ -279,7 +366,10 @@
 "left_hour": "დარჩა {left} {most}-დან, ბოლო საათის მიხედვით",
 "left_24h": "დარჩა {left} {most}-დან, ბოლო 24 საათის მიხედვით",
 "left_rolling": "დარჩა {left} {most}-დან, ბოლო 7 დღის მიხედვით",
-"left_ever": "დარჩა {left} {most}-დან"
+"left_ever": "დარჩა {left} {most}-დან",
+"unread_not_read": "ახლა ვერ იკითხება, რისი გაკეთება შეუძლია. ცოტა ხანში სცადეთ ხელახლა.",
+"unread_not_worded": "KIFF-ს ჯერ არ შეუძლია მარტივი სიტყვებით თქვას, რას აკეთებს მისი ერთ-ერთი ხელსაწყო. რისი გაკეთება შეუძლია, მის ხელმოწერილ ბარათებზე წერია.",
+"unread_not_gateway": "მისი ბარათები მას არცერთ აპში ხელსაწყოს არ აძლევს, ამიტომ აქ ჩამოსათვლელი არაფერია."
 },
 "km": {
 "asks_none": "គ្មានអ្វីសួរអ្នកជាមុនទេ។",
@@ -288,7 +378,10 @@
 "left_hour": "នៅសល់ {left} ក្នុងចំណោម {most} គិតរយៈពេល 1 ម៉ោងចុងក្រោយ",
 "left_24h": "នៅសល់ {left} ក្នុងចំណោម {most} គិតរយៈពេល 24 ម៉ោងចុងក្រោយ",
 "left_rolling": "នៅសល់ {left} ក្នុងចំណោម {most} គិតរយៈពេល 7 ថ្ងៃចុងក្រោយ",
-"left_ever": "នៅសល់ {left} ក្នុងចំណោម {most}"
+"left_ever": "នៅសល់ {left} ក្នុងចំណោម {most}",
+"unread_not_read": "ឥឡូវនេះមិនអាចអានថាវាអាចធ្វើអ្វីបានទេ។ សូមសាកម្តងទៀតបន្តិចទៀត។",
+"unread_not_worded": "KIFF មិនទាន់អាចប្រាប់ជាពាក្យសាមញ្ញថាឧបករណ៍មួយរបស់វាធ្វើអ្វីទេ។ អ្វីដែលវាអាចធ្វើបាន មាននៅលើកាតដែលបានចុះហត្ថលេខា។",
+"unread_not_gateway": "កាតរបស់វាមិនផ្តល់ឧបករណ៍ក្នុងកម្មវិធីណាមួយឲ្យវាទេ ដូច្នេះគ្មានអ្វីត្រូវរាយនៅទីនេះទេ។"
 },
 "ko": {
 "asks_none": "먼저 나에게 묻는 일은 없습니다.",
@@ -297,7 +390,10 @@
 "left_hour": "최근 1시간 기준 {most} 중 {left} 남음",
 "left_24h": "최근 24시간 기준 {most} 중 {left} 남음",
 "left_rolling": "최근 7일 기준 {most} 중 {left} 남음",
-"left_ever": "{most} 중 {left} 남음"
+"left_ever": "{most} 중 {left} 남음",
+"unread_not_read": "지금은 할 수 있는 일을 읽을 수 없습니다. 잠시 후 다시 시도하세요.",
+"unread_not_worded": "KIFF가 아직 도구 하나가 무엇을 하는지 쉬운 말로 설명할 수 없습니다. 할 수 있는 일은 서명된 카드에 있습니다.",
+"unread_not_gateway": "카드가 어떤 앱의 도구도 주지 않으므로 여기에 표시할 것이 없습니다."
 },
 "lo": {
 "asks_none": "ບໍ່ມີຫຍັງຖາມທ່ານກ່ອນ.",
@@ -306,7 +402,10 @@
 "left_hour": "ເຫຼືອ {left} ຈາກ {most}, ນັບ 1 ຊົ່ວໂມງຫຼ້າສຸດ",
 "left_24h": "ເຫຼືອ {left} ຈາກ {most}, ນັບ 24 ຊົ່ວໂມງຫຼ້າສຸດ",
 "left_rolling": "ເຫຼືອ {left} ຈາກ {most}, ນັບ 7 ມື້ຫຼ້າສຸດ",
-"left_ever": "ເຫຼືອ {left} ຈາກ {most}"
+"left_ever": "ເຫຼືອ {left} ຈາກ {most}",
+"unread_not_read": "ຕອນນີ້ບໍ່ສາມາດອ່ານໄດ້ວ່າມັນເຮັດຫຍັງໄດ້. ລອງໃໝ່ອີກຄັ້ງໃນອີກບໍ່ດົນ.",
+"unread_not_worded": "KIFF ຍັງບໍ່ສາມາດບອກເປັນຄຳເວົ້າງ່າຍໆວ່າເຄື່ອງມືໜຶ່ງຂອງມັນເຮັດຫຍັງ. ສິ່ງທີ່ມັນເຮັດໄດ້ຢູ່ໃນບັດທີ່ລົງນາມແລ້ວ.",
+"unread_not_gateway": "ບັດຂອງມັນບໍ່ໄດ້ໃຫ້ເຄື່ອງມືໃນແອັບໃດເລີຍ, ສະນັ້ນບໍ່ມີຫຍັງຈະລາຍການຢູ່ນີ້."
 },
 "mk": {
 "asks_none": "Ништо не те прашува прво.",
@@ -315,7 +414,10 @@
 "left_hour": "Преостануваат {left} од {most}, сметано за последниот час",
 "left_24h": "Преостануваат {left} од {most}, сметано за последните 24 часа",
 "left_rolling": "Преостануваат {left} од {most}, сметано за последните 7 дена",
-"left_ever": "Преостануваат {left} од {most}"
+"left_ever": "Преостануваат {left} од {most}",
+"unread_not_read": "Што смее да прави, во моментов не може да се прочита. Обиди се повторно за малку.",
+"unread_not_worded": "KIFF сè уште не може со едноставни зборови да каже што прави една од неговите алатки. Што смее да прави, пишува на неговите потпишани картички.",
+"unread_not_gateway": "Неговите картички не му даваат алатка во ниедна апликација, па тука нема што да се наведе."
 },
 "mn": {
 "asks_none": "Юу ч эхлээд танаас асуухгүй.",
@@ -324,7 +426,10 @@
 "left_hour": "Сүүлийн 1 цагаар {most}-аас {left} үлдсэн",
 "left_24h": "Сүүлийн 24 цагаар {most}-аас {left} үлдсэн",
 "left_rolling": "Сүүлийн 7 хоногоор {most}-аас {left} үлдсэн",
-"left_ever": "{most}-аас {left} үлдсэн"
+"left_ever": "{most}-аас {left} үлдсэн",
+"unread_not_read": "Юу хийж болохыг одоогоор унших боломжгүй. Хэсэг хүлээгээд дахин оролдоно уу.",
+"unread_not_worded": "KIFF түүний нэг хэрэгсэл юу хийдгийг энгийн үгээр хэлж чадахгүй байна. Юу хийж болох нь гарын үсэг зурсан картууд дээр нь бий.",
+"unread_not_gateway": "Картууд нь түүнд ямар ч апп-д хэрэгсэл өгдөггүй тул энд жагсаах зүйл алга."
 },
 "ne": {
 "asks_none": "कुनै कुराले पहिले तपाईंलाई सोध्दैन।",
@@ -333,7 +438,10 @@
 "left_hour": "पछिल्लो एक घण्टा गनेर {most} मध्ये {left} बाँकी",
 "left_24h": "पछिल्ला २४ घण्टा गनेर {most} मध्ये {left} बाँकी",
 "left_rolling": "पछिल्ला ७ दिन गनेर {most} मध्ये {left} बाँकी",
-"left_ever": "{most} मध्ये {left} बाँकी"
+"left_ever": "{most} मध्ये {left} बाँकी",
+"unread_not_read": "यसले के गर्न पाउँछ भन्ने अहिले पढ्न सकिँदैन। एकछिनमा फेरि प्रयास गर्नुहोस्।",
+"unread_not_worded": "KIFF ले यसको एउटा टुलले के गर्छ भनेर अझै सरल शब्दमा भन्न सक्दैन। यसले के गर्न पाउँछ भन्ने यसका हस्ताक्षर गरिएका कार्डहरूमा छ।",
+"unread_not_gateway": "यसका कार्डहरूले यसलाई कुनै एपमा कुनै टुल दिँदैनन्, त्यसैले यहाँ देखाउने केही छैन।"
 },
 "sq": {
 "asks_none": "Asgjë nuk ju pyet më parë.",
@@ -342,7 +450,10 @@
 "left_hour": "Kanë mbetur {left} nga {most}, duke numëruar orën e fundit",
 "left_24h": "Kanë mbetur {left} nga {most}, duke numëruar 24 orët e fundit",
 "left_rolling": "Kanë mbetur {left} nga {most}, duke numëruar 7 ditët e fundit",
-"left_ever": "Kanë mbetur {left} nga {most}"
+"left_ever": "Kanë mbetur {left} nga {most}",
+"unread_not_read": "Tani për tani nuk mund të lexohet se çfarë mund të bëjë. Provoni përsëri pas pak.",
+"unread_not_worded": "KIFF ende nuk mund të thotë me fjalë të thjeshta çfarë bën një nga mjetet e tij. Çfarë mund të bëjë qëndron në kartat e tij të nënshkruara.",
+"unread_not_gateway": "Kartat e tij nuk i japin asnjë mjet në asnjë aplikacion, ndaj këtu s'ka asgjë për të renditur."
 },
 "sr": {
 "asks_none": "Ništa vas prvo ne pita.",
@@ -351,7 +462,10 @@
 "left_hour": "Preostalo {left} od {most}, računajući poslednji sat",
 "left_24h": "Preostalo {left} od {most}, računajući poslednja 24 sata",
 "left_rolling": "Preostalo {left} od {most}, računajući poslednjih 7 dana",
-"left_ever": "Preostalo {left} od {most}"
+"left_ever": "Preostalo {left} od {most}",
+"unread_not_read": "Šta sme da radi, trenutno ne može da se pročita. Pokušajte ponovo za trenutak.",
+"unread_not_worded": "KIFF još ne ume jednostavnim rečima da kaže šta radi jedan od njegovih alata. Šta sme da radi, piše na njegovim potpisanim karticama.",
+"unread_not_gateway": "Njegove kartice mu ne daju nijedan alat ni u jednoj aplikaciji, pa ovde nema šta da se navede."
 },
 "th": {
 "asks_none": "ไม่มีอะไรถามคุณก่อน",
@@ -360,7 +474,10 @@
 "left_hour": "เหลือ {left} จาก {most} นับ 1 ชั่วโมงล่าสุด",
 "left_24h": "เหลือ {left} จาก {most} นับ 24 ชั่วโมงล่าสุด",
 "left_rolling": "เหลือ {left} จาก {most} นับ 7 วันล่าสุด",
-"left_ever": "เหลือ {left} จาก {most}"
+"left_ever": "เหลือ {left} จาก {most}",
+"unread_not_read": "ตอนนี้ยังอ่านไม่ได้ว่าทำอะไรได้บ้าง ลองใหม่อีกครั้งในอีกสักครู่",
+"unread_not_worded": "KIFF ยังบอกเป็นคำง่าย ๆ ไม่ได้ว่าเครื่องมือหนึ่งของมันทำอะไร สิ่งที่ทำได้อยู่ในการ์ดที่ลงนามแล้ว",
+"unread_not_gateway": "การ์ดของมันไม่ได้ให้เครื่องมือในแอปใดเลย จึงไม่มีอะไรจะแสดงที่นี่"
 },
 "tk": {
 "asks_none": "Hiç zat ilki sizden soramaýar.",
@@ -369,7 +486,10 @@
 "left_hour": "Soňky sagat boýunça {most}-dan {left} galdy",
 "left_24h": "Soňky 24 sagat boýunça {most}-dan {left} galdy",
 "left_rolling": "Soňky 7 gün boýunça {most}-dan {left} galdy",
-"left_ever": "{most}-dan {left} galdy"
+"left_ever": "{most}-dan {left} galdy",
+"unread_not_read": "Onuň näme edip biljekdigini häzir okap bolmaýar. Biraz wagtdan täzeden synanyşyň.",
+"unread_not_worded": "KIFF entek onuň gurallarynyň biriniň näme edýändigini ýönekeý sözler bilen aýdyp bilmeýär. Onuň näme edip biljekdigi gol çekilen kartlarynda ýazylan.",
+"unread_not_gateway": "Onuň kartlary oňa hiç bir programmada gural bermeýär, şonuň üçin bu ýerde sanalyp geçiljek zat ýok."
 },
 "tr": {
 "asks_none": "Hiçbir şey önce size sormaz.",
@@ -378,7 +498,10 @@
 "left_hour": "Son bir saat sayılarak {most} içinden {left} kaldı",
 "left_24h": "Son 24 saat sayılarak {most} içinden {left} kaldı",
 "left_rolling": "Son 7 gün sayılarak {most} içinden {left} kaldı",
-"left_ever": "{most} içinden {left} kaldı"
+"left_ever": "{most} içinden {left} kaldı",
+"unread_not_read": "Ne yapabileceği şu anda okunamıyor. Birazdan yeniden deneyin.",
+"unread_not_worded": "KIFF, araçlarından birinin ne yaptığını henüz sade sözlerle söyleyemiyor. Ne yapabileceği imzalı Kartlarında yazıyor.",
+"unread_not_gateway": "Kartları ona hiçbir uygulamada araç vermiyor; bu yüzden burada listelenecek bir şey yok."
 },
 "vi": {
 "asks_none": "Không có gì hỏi bạn trước.",
@@ -387,7 +510,10 @@
 "left_hour": "Còn {left} trên {most}, tính trong 1 giờ gần nhất",
 "left_24h": "Còn {left} trên {most}, tính trong 24 giờ gần nhất",
 "left_rolling": "Còn {left} trên {most}, tính trong 7 ngày gần nhất",
-"left_ever": "Còn {left} trên {most}"
+"left_ever": "Còn {left} trên {most}",
+"unread_not_read": "Hiện chưa đọc được nó được phép làm gì. Hãy thử lại sau giây lát.",
+"unread_not_worded": "KIFF chưa thể nói bằng lời đơn giản một công cụ của nó làm gì. Những gì nó được phép làm có trên các Thẻ đã ký.",
+"unread_not_gateway": "Các Thẻ không cho nó công cụ nào trong ứng dụng nào, nên ở đây không có gì để liệt kê."
 },
 "zh": {
 "asks_none": "沒有任何事項會先詢問您。",
@@ -396,7 +522,10 @@
 "left_hour": "以最近 1 小時計，剩餘 {left}／{most}",
 "left_24h": "以最近 24 小時計，剩餘 {left}／{most}",
 "left_rolling": "以最近 7 天計，剩餘 {left}／{most}",
-"left_ever": "剩餘 {left}／{most}"
+"left_ever": "剩餘 {left}／{most}",
+"unread_not_read": "目前無法讀取它可以做什麼。請稍後再試。",
+"unread_not_worded": "KIFF 還無法用淺白的話說明它的其中一項工具做什麼。它可以做什麼，以已簽署的卡片為準。",
+"unread_not_gateway": "它的卡片沒有給它任何應用程式中的工具，所以這裡沒有可列出的項目。"
 },
 "dv": {
 "asks_none": "ފުރަތަމަ ތިޔަބައިމީހާގެ ހުއްދަ ނުހޯދޭ.",
@@ -405,7 +534,10 @@
 "left_hour": "ފަހު 1 ގަޑިއިރު ގުނާއިރު {most} އިން {left} ބާކީ",
 "left_24h": "ފަހު 24 ގަޑިއިރު ގުނާއިރު {most} އިން {left} ބާކީ",
 "left_rolling": "ފަހު 7 ދުވަސް ގުނާއިރު {most} އިން {left} ބާކީ",
-"left_ever": "{most} އިން {left} ބާކީ"
+"left_ever": "{most} އިން {left} ބާކީ",
+"unread_not_read": "މިހާރު އޭގެ ހުއްދަ ހުރި ކަންތައްތައް ކިޔައެއް ނުލެވޭ. ކުޑަ ވަގުތަކުން އަލުން މަސައްކަތްކުރައްވާ.",
+"unread_not_worded": "އޭގެ އެއް ޓޫލެއް ކުރާ ކަމެއް KIFF އަށް އަދި ފަސޭހަ ބަހުން ބުނެއެއް ނުދެވޭ. ހުއްދަ ހުރި ކަންތައްތައް އޮތީ ސޮއިކުރެވިފައިވާ ކާޑުތަކުގައި.",
+"unread_not_gateway": "އޭގެ ކާޑުތަކުން އެއްވެސް އެޕެއްގައި ޓޫލެއް ނުދޭ، އެހެންކަމުން މިތާ ދައްކާނެ އެއްޗެއް ނެތް."
 },
 "si": {
 "asks_none": "කිසිවක් මුලින්ම ඔබෙන් නොඅසයි.",
@@ -414,7 +546,10 @@
 "left_hour": "පසුගිය පැය 1 ගණන් කර {most} න් {left} ඉතිරියි",
 "left_24h": "පසුගිය පැය 24 ගණන් කර {most} න් {left} ඉතිරියි",
 "left_rolling": "පසුගිය දින 7 ගණන් කර {most} න් {left} ඉතිරියි",
-"left_ever": "{most} න් {left} ඉතිරියි"
+"left_ever": "{most} න් {left} ඉතිරියි",
+"unread_not_read": "එයට කළ හැකි දේ දැන් කියවිය නොහැක. මොහොතකින් නැවත උත්සාහ කරන්න.",
+"unread_not_worded": "එහි මෙවලම් එකක් කරන්නේ කුමක්දැයි KIFF හට තවම සරල වචනවලින් කිව නොහැක. එයට කළ හැකි දේ අත්සන් කළ කාඩ්පත්වල ඇත.",
+"unread_not_gateway": "එහි කාඩ්පත් එයට කිසිදු යෙදුමක මෙවලමක් නොදෙයි, එබැවින් මෙහි පෙන්වීමට කිසිවක් නැත."
 },
 "dz": {
 "asks_none": "ཧེ་མ་ ཁྱེད་ལུ་ ག་ནི་ཡང་ མི་དྲི།",
@@ -423,7 +558,10 @@
 "left_hour": "ཆུ་ཚོད་ ༡ མཇུག་མ་ བརྩིས་ཏེ་ {most} ལས་ {left} ལྷག་ཡོད།",
 "left_24h": "ཆུ་ཚོད་ ༢༤ མཇུག་མ་ བརྩིས་ཏེ་ {most} ལས་ {left} ལྷག་ཡོད།",
 "left_rolling": "ཉིན་གྲངས་ ༧ མཇུག་མ་ བརྩིས་ཏེ་ {most} ལས་ {left} ལྷག་ཡོད།",
-"left_ever": "{most} ལས་ {left} ལྷག་ཡོད།"
+"left_ever": "{most} ལས་ {left} ལྷག་ཡོད།",
+"unread_not_read": "ད་ལྟོ་ འདི་གིས་ ག་ཅི་འབད་ཆོགཔ་ཨིན་ན་ ལྷག་མ་ཚུགས། ཡུད་ཙམ་ཅིག་ལས་ ལོག་སྟེ་ འབད་རྩོལ་བསྐྱེད།",
+"unread_not_worded": "KIFF གིས་ འདིའི་ལག་ཆ་ཅིག་གིས་ ག་ཅི་འབདཝ་ཨིན་ན་ ད་ལྟོ་ཡང་ ཚིག་འཇམ་ཏོག་ཏོ་ལས་ བཤད་མ་ཚུགས། འདི་གིས་ ག་ཅི་འབད་ཆོག་ག་ མིང་རྟགས་བཀོད་ཡོད་པའི་ ཤོག་བྱང་ཚུ་ནང་ ཡོད།",
+"unread_not_gateway": "འདིའི་ཤོག་བྱང་ཚུ་གིས་ ཨེབ་ག་ཅི་ནང་ཡང་ ལག་ཆ་མི་སྤྲོད་ནི་དེ་འབདཝ་ལས་ ནཱ་ལུ་ ཐོ་བཀོད་ནི་ ག་ནི་ཡང་མེད།"
 },
 "ta": {
 "asks_none": "எதுவும் முதலில் உங்களிடம் கேட்காது.",
@@ -432,7 +570,10 @@
 "left_hour": "கடைசி 1 மணிநேரத்தைக் கணக்கிட்டு {most}-இல் {left} மீதம்",
 "left_24h": "கடைசி 24 மணிநேரத்தைக் கணக்கிட்டு {most}-இல் {left} மீதம்",
 "left_rolling": "கடைசி 7 நாட்களைக் கணக்கிட்டு {most}-இல் {left} மீதம்",
-"left_ever": "{most}-இல் {left} மீதம்"
+"left_ever": "{most}-இல் {left} மீதம்",
+"unread_not_read": "இது என்ன செய்யலாம் என்பதை இப்போது படிக்க முடியவில்லை. சிறிது நேரத்தில் மீண்டும் முயலுங்கள்.",
+"unread_not_worded": "இதன் கருவிகளில் ஒன்று என்ன செய்கிறது என்பதை KIFF-ஆல் இன்னும் எளிய சொற்களில் சொல்ல முடியவில்லை. இது என்ன செய்யலாம் என்பது இதன் கையொப்பமிட்ட கார்டுகளில் உள்ளது.",
+"unread_not_gateway": "இதன் கார்டுகள் இதற்கு எந்த ஆப்பிலும் கருவி தரவில்லை, அதனால் இங்கே காட்ட எதுவும் இல்லை."
 },
 "tg": {
 "asks_none": "Ҳеҷ чиз аввал аз шумо намепурсад.",
@@ -441,6 +582,9 @@
 "left_hour": "Бо ҳисоби 1 соати охир аз {most} {left} мондааст",
 "left_24h": "Бо ҳисоби 24 соати охир аз {most} {left} мондааст",
 "left_rolling": "Бо ҳисоби 7 рӯзи охир аз {most} {left} мондааст",
-"left_ever": "Аз {most} {left} мондааст"
+"left_ever": "Аз {most} {left} мондааст",
+"unread_not_read": "Ҳоло хондан ғайриимкон аст, ки он чӣ кор карда метавонад. Каме баъд боз кӯшиш кунед.",
+"unread_not_worded": "KIFF ҳанӯз наметавонад бо суханони сода гӯяд, ки яке аз абзорҳои он чӣ мекунад. Он чӣ кор карда метавонад, дар Кортҳои имзошудааш навишта шудааст.",
+"unread_not_gateway": "Кортҳояш ба он дар ягон барнома абзор намедиҳанд, бинобар ин дар ин ҷо чизе барои номбар кардан нест."
 }
 }

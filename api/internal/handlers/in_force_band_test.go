@@ -141,11 +141,12 @@ func TestEachLimitSaysOfWhatItIs(t *testing.T) {
 	for _, s := range said {
 		terms = append(terms, cardTerm{Said: s, card: "c1"})
 	}
+	terms = append(terms, cardTerm{Said: cardwords.Said{Words: "Refunds: 3 a day", Total: 2}, card: "c2"})
 	mine, other := []map[string]any{{}, {}, {}, {}}, []map[string]any{{}, {}, {}, {}}
 	withOfWords(map[string][]map[string]any{"c1": mine, "c2": other}, terms)
 	for i, want := range []string{"Send a mail", "", "", "Add a row"} {
 		of := jsonStr(mine[i][ofWordsKey])
-		if (want == "") != (of == "") || !strings.Contains(of, want) || len(other[i]) != 0 {
+		if (want == "") != (of == "") || !strings.Contains(of, want) || (jsonStr(other[i][ofWordsKey]) == "Refunds: 3 a day") != (i == 1) {
 			t.Errorf("limit %d is of %q, want %q; the other Card's has %v", i+1, of, want, other[i])
 		}
 	}
