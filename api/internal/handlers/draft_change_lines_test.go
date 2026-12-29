@@ -144,7 +144,7 @@ func TestAChangesCardSaysWhatGoesAndWhatStays(t *testing.T) {
 // Each limit a purchase had and has no more is said in its own words, one that changed by both its figures, and none that stayed.
 func TestAPurchasesLimitThatGoesIsSaid(t *testing.T) {
 	was := cardwords.Purchase{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerPurchase: 3000, PerDay: 5000, PerWeek: 10000, PerMonth: 20000,
-		PerDayCount: 3, PerHour: 2, Categories: []string{"book_stores"}}
+		PerDayCount: 3, PerHour: 2, Categories: []string{"book_stores"}, Shops: []string{"stationer.example", "paper.example"}}
 	w := wordsIn("en")
 	if got, moved, err := purchaseGone(&was, &was, w); err != nil || len(got)+len(moved) != 0 {
 		t.Errorf("nothing goes: %q, %q, %v", got, moved, err)
@@ -154,8 +154,17 @@ func TestAPurchasesLimitThatGoesIsSaid(t *testing.T) {
 	if got, moved, err := purchaseGone(&was, &more, w); err != nil || len(got) != 1 || !strings.Contains(got[0], "€50") || len(moved) != 1 || !strings.Contains(moved[0], "€100") || !strings.Contains(moved[0], " → ") || !strings.Contains(moved[0], "€900") {
 		t.Errorf("the day's goes and the week's changes: %q, %q, %v", got, moved, err)
 	}
-	if got, moved, err := purchaseGone(&was, &cardwords.Purchase{}, w); err != nil || len(got) != 7 || len(moved) != 0 {
-		t.Errorf("all seven go: %q, %q, %v", got, moved, err)
+	other := was
+	other.Shops = []string{"stationer.example", "ink.example"}
+	if got, moved, err := purchaseGone(&was, &other, w); err != nil || len(got) != 0 || len(moved) != 1 || !strings.Contains(moved[0], "paper.example") || !strings.Contains(moved[0], "ink.example") {
+		t.Errorf("one shop for another: %q, %q, %v", got, moved, err)
+	}
+	other.Shops = nil
+	if got, moved, err := purchaseGone(&was, &other, w); err != nil || len(got) != 1 || !strings.Contains(got[0], "stationer.example") || len(moved) != 0 {
+		t.Errorf("its shops go: %q, %q, %v", got, moved, err)
+	}
+	if got, moved, err := purchaseGone(&was, &cardwords.Purchase{}, w); err != nil || len(got) != 8 || len(moved) != 0 {
+		t.Errorf("all eight go: %q, %q, %v", got, moved, err)
 	}
 }
 

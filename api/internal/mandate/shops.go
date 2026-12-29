@@ -44,8 +44,8 @@ func ShopNamed(said string) string {
 	return host
 }
 
-// shopsProblem is why shops can't stand on a rule, or "": at most MaxShops, each once and as ShopNamed keeps it.
-func shopsProblem(shops []string) string {
+// ShopsProblem is why shops can't stand on a rule, or "": at most MaxShops, each once and as ShopNamed keeps it.
+func ShopsProblem(shops []string) string {
 	if len(shops) > MaxShops {
 		return "at most 20 shops"
 	}

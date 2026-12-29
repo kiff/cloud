@@ -550,6 +550,7 @@ func purchaseGone(was, is *cardwords.Purchase, w *words.Words) (gone, moved []st
 		{func(p *cardwords.Purchase) any { return p.PerHour }, func(p *cardwords.Purchase) { p.PerHour = 0 }},
 		{func(p *cardwords.Purchase) any { return p.PriceUpTo }, func(p *cardwords.Purchase) { p.PriceUpTo = 0 }},
 		{func(p *cardwords.Purchase) any { return len(p.Categories) }, func(p *cardwords.Purchase) { p.Categories = nil }},
+		{func(p *cardwords.Purchase) any { return strings.Join(p.Shops, " ") }, func(p *cardwords.Purchase) { p.Shops = nil }},
 	} {
 		without := *was
 		l.none(&without)

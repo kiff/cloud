@@ -191,7 +191,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			old.Class = classOf(conn).Class
 			next.Class = classOf(after).Class
 			// Nor does any of that rest make the tool less than it was.
-			if noApp && contract.ClassRank(next.Class) < contract.ClassRank(old.Class) {
+			if noApp && lessThan(next.Class, old.Class) {
 				why = fmt.Sprintf("class %q to %q, beside an app its table doesn't give it", old.Class, next.Class)
 				return errLowers
 			}
@@ -440,3 +440,6 @@ func (h *Handler) recordClasses(ctx context.Context, tenantID string) error {
 	_, err := gateway.PostgresCatalog{Pool: h.Store.Pool}.RecordTenantClasses(ctx, tenantID)
 	return err
 }
+
+// lessThan says whether a tool of the class is lets by a call that one of the class was didn't.
+func lessThan(is, was string) bool { return contract.ClassRank(is) < contract.ClassRank(was) }

@@ -365,7 +365,7 @@ func validatePurchase(action string, g Grant) error {
 			seen = append(seen, a)
 		}
 	}
-	if why := shopsProblem(p.Shops); why != "" {
+	if why := ShopsProblem(p.Shops); why != "" {
 		return bad(why)
 	}
 	if b := p.Buyer; b != nil {
@@ -444,7 +444,9 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 			out = append(out, phrase{"Lets %s buy within its limits without asking you", []any{g.Action}})
 		}
 		// Inside a total alone, before and after, a purchase goes as far as the total does: that one's line says it.
-		if w.Mode == PurchaseAsksAbove && (n.AloneUpTo > w.AloneUpTo && (w.AloneInTotal() == nil || n.AloneInTotal() == nil) || n.Mode == PurchaseWithinLimits) {
+		// Held to its shops no more, it buys by itself at others too.
+		anywhere := w.Mode != PurchaseAskEachTime && n.Mode != PurchaseAskEachTime && len(w.Shops) > 0 && len(n.Shops) == 0
+		if anywhere || w.Mode == PurchaseAsksAbove && (n.AloneUpTo > w.AloneUpTo && (w.AloneInTotal() == nil || n.AloneInTotal() == nil) || n.Mode == PurchaseWithinLimits) {
 			out = append(out, phrase{"Raises what %s buys without asking you", []any{g.Action}})
 		}
 		// A total or a count that refused, and now asks, is no longer a ceiling.
