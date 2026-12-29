@@ -491,6 +491,9 @@ type ToolClass struct {
 	// (gateway.tools.class_sheds). false where the gateway hasn't written it:
 	// each call is then said to be of Class.
 	Sheds bool
+	// PlainSince is since when KIFF can tell the tool's plain calls by what they send, where it couldn't always
+	// (gateway.tools.class_plain_since). On a Card signed before, those ask too.
+	PlainSince time.Time
 	// Platform: the tool is the platform's own, on one of its control servers
 	// (gateway.tools.class_platform). nil where the gateway hasn't written it.
 	Platform *bool
@@ -583,7 +586,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''), 
 		CASE WHEN (to_jsonb(t) ->> 'amount_unit_said')::boolean THEN COALESCE(to_jsonb(t) ->> 'amount_unit', '') ELSE '' END,
 		COALESCE((to_jsonb(t) ->> 'class_sheds')::boolean, false), COALESCE(to_jsonb(t) ->> 'app_name', ''),
-		(to_jsonb(t) ->> 'class_platform')::boolean, to_jsonb(t) -> 'class_reaches', COALESCE(to_jsonb(t) ->> 'class_said_of', ''), to_jsonb(t) -> 'class_was'
+		(to_jsonb(t) ->> 'class_platform')::boolean, to_jsonb(t) -> 'class_reaches', COALESCE(to_jsonb(t) ->> 'class_said_of', ''), to_jsonb(t) -> 'class_was', (to_jsonb(t) ->> 'class_plain_since')::timestamptz
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -595,8 +598,12 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var tc ToolClass
 		var opens, reaches, was []byte
 		var handsOut *string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &tc.SaidOf, &was); err != nil {
+		var plainSince *time.Time
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &tc.SaidOf, &was, &plainSince); err != nil {
 			return nil, err
+		}
+		if plainSince != nil {
+			tc.PlainSince = *plainSince
 		}
 		if len(was) > 0 && json.Unmarshal(was, &tc.Was) == nil {
 			tc.Was = contract.ReadClassSpans(tc.Was)

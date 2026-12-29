@@ -177,7 +177,7 @@
   {
    "file": "googlecalendar.json",
    "sha256":
-    "17aaed6556fc4834a1ad2939852f8bf73dea16c17e1ab49671a0debafc850da2"
+    "ec0adb3a71e175a3bacd039dd2440b8c8aaab2d86c284a8f4f10df213a4a08c5"
   },
   {
    "file": "googledocs.json",
@@ -207,7 +207,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "6cff6eddd79b9ddf9cec65367b2efea0898d5d28f0816956b7d955cdd880c733"
+    "4d061649570a8f01da4a3343795b255a0299258bd0f55ca8ec9118503c450ef2"
   },
   {
    "file": "gorgias.json",

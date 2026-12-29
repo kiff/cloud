@@ -148,6 +148,10 @@ type Request struct {
 	// ClassWas are the classes the call's tool had before the one it has, each with when (contract.ClassSpan), so a Card is read by
 	// what KIFF knew of the tool when it was signed (asksOfNewer). Set only from a call the gateway signed.
 	ClassWas []contract.ClassSpan `json:",omitempty"`
+	// PlainSince is since when KIFF can tell that a call such as this is a plain change, where it couldn't always
+	// (contract.ParamPlainSince). A Card signed before told its owner that each call asks, so on that one it does (askedWhenSigned).
+	// Set only from a call the gateway signed.
+	PlainSince time.Time `json:",omitzero"`
 	// LearnedSince: the call asks since KIFF has learned what its tool does after a Card for it was signed (asksOfNewer). Set as it's
 	// decided, never by a caller. It words the hold, by Class, and takes no part in the fingerprint.
 	LearnedSince bool `json:",omitempty"`
@@ -978,6 +982,17 @@ func asksOfNewer(ms []Mandate, req Request, now time.Time) bool {
 	return req.K4 && slices.ContainsFunc(ms, func(m Mandate) bool { return appliesTo(m, req) && m.Active(now) && m.asksOfNewer(req) })
 }
 
+// askedWhenSigned says that req, a plain change, asks since a Card of ms that covers it was signed before KIFF could tell so: its owner
+// read of each call of the tool what's read of one that can't be undone. Where their Cards let those go within a count of theirs, so
+// does this one. A Card whose signature has no date is taken as signed before.
+func askedWhenSigned(ms []Mandate, req Request, now time.Time) bool {
+	if !req.K4 || req.PlainSince.IsZero() || !slices.ContainsFunc(ms, func(m Mandate) bool { return appliesTo(m, req) && m.Active(now) && m.SignedAt.Before(req.PlainSince) }) {
+		return false
+	}
+	req.Class = ClassIrreversible
+	return !CountedOpening(ms, req, now)
+}
+
 // CardsAnswer is req without its owner ask when the Cards answer it
 // instead (Request.OwnerAskUnlessCounted, cardsAnswer). The Card's limits
 // then decide it as they decide any call: within them it runs, outside them
@@ -993,6 +1008,14 @@ func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
 		switch req.OwnerAsk {
 		case "":
 			req.OwnerAsk, req.OwnerAskWhy = contract.OwnerAskEachCall, "KIFF has learned what this tool does since the Card was signed, so each call waits for approval"
+		case OwnerAskRunRecord:
+			req = WithOwnAsk(req, false)
+		}
+	}
+	if askedWhenSigned(ms, req, now) {
+		switch req.OwnerAsk {
+		case "":
+			req.OwnerAsk, req.OwnerAskWhy = contract.OwnerAskEachCall, "the Card was signed when each call of this tool asked, so each still waits for approval"
 		case OwnerAskRunRecord:
 			req = WithOwnAsk(req, false)
 		}

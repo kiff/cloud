@@ -364,6 +364,11 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_said_of text NOT NULL D
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_was jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_last text NOT NULL DEFAULT '';
 
+-- class_plain: KIFF can tell a call of the tool that's a plain change by what it sends (gateway Tool.sheds). NULL: not written yet.
+-- class_plain_since: when it came to, where it couldn't before. A Card signed earlier said that each call asks, and each still does.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_plain boolean;
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_plain_since timestamptz;
+
 -- app_name: the app as its people know it ("Google Calendar"), from the relay's
 -- own catalog (contract.Connection.AppName). For the lines somebody approves,
 -- and nothing else. '' for a tool whose relay hasn't said.

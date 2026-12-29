@@ -112,6 +112,9 @@ type Tool struct {
 	VendorArgs bool
 	// ClassWas are the classes KIFF gave it before the one it has, oldest first (gateway.tools.class_was).
 	ClassWas []contract.ClassSpan
+	// PlainSince is since when KIFF can tell the tool's plain calls by what they send, where it couldn't before
+	// (gateway.tools.class_plain_since); zero where it always could, or can't.
+	PlainSince time.Time
 	// ReachesOnly are the addresses its relay says each call reaches alone, and SignedOnly the ones its person's approval names
 	// (contract.Registration.ReachesOnly, the profile's resource.only): only where the two agree is a send held to them.
 	ReachesOnly, SignedOnly []string
@@ -1258,6 +1261,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	if len(t.ClassWas) > 0 && class != ClassRead && class != ClassWrite { // only a call that a Card has to open is read by what was known when it was signed
 		params[contract.ParamClassWas] = t.ClassWas
 	}
+	if !t.PlainSince.IsZero() && t.onlySends(args) {
+		params[contract.ParamPlainSince] = t.PlainSince.UTC().Format(time.RFC3339Nano)
+	}
 	params[ClassFloorParam] = string(t.ClassFloor(class, by))
 	if of := t.callSaidOf(class, by, args); of != "" {
 		params[SaidOfParam] = of
@@ -2167,7 +2173,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			   AND i.updated_at > COALESCE(t.resumed_at, '-infinity'::timestamptz)
 			   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 			 ORDER BY i.updated_at DESC LIMIT 1), ''),
-		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over, t.calls, t.reaches_only, t.class_was
+		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over, t.calls, t.reaches_only, t.class_was, t.class_plain_since
 		FROM gateway.tools t WHERE tenant_id = $1 ORDER BY name`, tenantID)
 	if err != nil {
 		return nil, err
@@ -2177,10 +2183,14 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 	for rows.Next() {
 		var t Tool
 		var schema, fixed, unit, amount, profile, pins, draft, output, recipient, calls, reaches, was []byte
+		var plainSince *time.Time
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
 			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &t.VendorArgs, &output,
-			&t.Paused, &profile, &recipient, &t.HandOver, &calls, &reaches, &was); err != nil {
+			&t.Paused, &profile, &recipient, &t.HandOver, &calls, &reaches, &was, &plainSince); err != nil {
 			return nil, err
+		}
+		if plainSince != nil {
+			t.PlainSince = *plainSince
 		}
 		if t.VendorPins, err = DecodeVendorPins(pins); err != nil {
 			return nil, fmt.Errorf("gateway: vendor pins of %s: %w", t.Name, err)

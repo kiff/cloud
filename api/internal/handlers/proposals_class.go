@@ -81,6 +81,8 @@ const (
 	GatewaySaidOfParam = contract.ParamSaidOf
 	// GatewayClassWasParam are the classes the call's tool had before (contract.ClassSpan).
 	GatewayClassWasParam = contract.ParamClassWas
+	// GatewayPlainSinceParam is since when KIFF can tell the call is a plain change (contract.ParamPlainSince).
+	GatewayPlainSinceParam = contract.ParamPlainSince
 	// GatewayReachesOnlyParam is who a mail goes to where its connection fixes it (mandate.Request.ReachesOnly).
 	GatewayReachesOnlyParam = contract.ParamReachesOnly
 	// GatewayOwnListParam marks a call on the calling taf's own list, which
@@ -144,6 +146,8 @@ type callClass struct {
 	saidOf string
 	// was: the classes its tool had before (GatewayClassWasParam), or none.
 	was []contract.ClassSpan
+	// plainSince: since when KIFF can tell the call is a plain change (GatewayPlainSinceParam); zero where it always could.
+	plainSince time.Time
 	// reachesOnly: the addresses the call reaches alone (GatewayReachesOnlyParam), or none.
 	reachesOnly []string
 	// amountUnit is the currency the call's amount is in
@@ -193,6 +197,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	reachesBy, okBy2 := prop.Parameters[GatewayReachesByParam]
 	saidOf, okSaid := prop.Parameters[GatewaySaidOfParam]
 	was, okWas := prop.Parameters[GatewayClassWasParam]
+	plainSince, okPlain := prop.Parameters[GatewayPlainSinceParam]
 	reachesOnly, okOnly := prop.Parameters[GatewayReachesOnlyParam]
 	ownList, okOwn := prop.Parameters[GatewayOwnListParam]
 	toBuy, okBuy := prop.Parameters[GatewayToBuyParam]
@@ -202,14 +207,14 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	figureArg, okFigure := prop.Parameters[GatewayFigureArgParam]
 	figureCurrency, okFigureIn := prop.Parameters[GatewayFigureCurrencyParam]
 	figurePlaces, okPlaces := prop.Parameters[GatewayFigurePlacesParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOnly && !okSaid && !okWas && !okOwn && !okUnit && !okBuy && !okSays && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces && !newer(ctx, spec, prop.Parameters) {
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOnly && !okSaid && !okWas && !okPlain && !okOwn && !okUnit && !okBuy && !okSays && !okTo && !okFrom && !okFigure && !okFigureIn && !okPlaces && !newer(ctx, spec, prop.Parameters) {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
 			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayReachesOnlyParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayToBuyParam && k != GatewayToBuySaysParam &&
-			k != GatewaySaidOfParam && k != GatewayClassWasParam && k != GatewayFormToParam && k != GatewayFormFromParam && k != GatewayFigureArgParam && k != GatewayFigureCurrencyParam && k != GatewayFigurePlacesParam {
+			k != GatewaySaidOfParam && k != GatewayClassWasParam && k != GatewayPlainSinceParam && k != GatewayFormToParam && k != GatewayFormFromParam && k != GatewayFigureArgParam && k != GatewayFigureCurrencyParam && k != GatewayFigurePlacesParam {
 			params[k] = p
 		}
 	}
@@ -239,6 +244,12 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	if out.texts, out.toBuy = textsOf(toBuy); okSays {
 		out.texts, out.toBuy = textsOf(toBuySays)
 		out.says = true
+	}
+	if at, ok := plainSince.(string); ok {
+		// A date that can't be read is one nobody signed after: the call asks on every Card.
+		if out.plainSince, _ = time.Parse(time.RFC3339Nano, at); out.plainSince.IsZero() {
+			out.plainSince = time.Unix(1<<40, 0)
+		}
 	}
 	out.formTo, _ = formTo.(string)
 	out.formFrom, _ = formFrom.(string)
@@ -397,7 +408,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	req.K4, req.Class, req.ClassArgs, req.AmountArg, req.AmountUnit = true, c.class, c.args, c.amountArg, c.amountUnit
 	req.RecipientChecked, req.RecipientWroteAt = c.recipientChecked, c.recipientWroteAt
 	req.ReachesUnbound, req.ReachesBy = c.reachesUnbound, c.reachesBy
-	req.ClassWas = c.was
+	req.ClassWas, req.PlainSince = c.was, c.plainSince
 	if req.Class == "" {
 		req.Class = "write"
 	}

@@ -11,7 +11,7 @@ func TestTheContractsNamesAreReservedAndDistinct(t *testing.T) {
 	// list: a moved name that changed would be a different parameter.
 	for got, want := range map[string]string{ParamClass: "kiff_class", ParamClassArgs: "kiff_class_args", ParamClassBy: "kiff_class_by",
 		ParamClassReviewed: "kiff_class_reviewed", ParamClassFloor: "kiff_class_floor", ParamCaseRead: "kiff_case_read",
-		ParamClassWas: "kiff_class_was", ParamClassWords: "kiff_class_words", ParamEachCallWhy: "kiff_each_call_why", ParamOwnerAsk: "kiff_owner_ask",
+		ParamClassWas: "kiff_class_was", ParamPlainSince: "kiff_plain_since", ParamClassWords: "kiff_class_words", ParamEachCallWhy: "kiff_each_call_why", ParamOwnerAsk: "kiff_owner_ask",
 		ParamOwnerAskTool: "kiff_owner_ask_tool", ParamOwnerAskValues: "kiff_owner_ask_values", ParamInvoiceRefused: "kiff_invoice_refused",
 		ParamAmountUnit: "kiff_amount_unit", ParamAmountUnverified: "kiff_amount_unverified", ParamAmountArg: "kiff_amount_arg",
 		ParamRecipientChecked: "kiff_recipient_checked", ParamRecipientWroteAt: "kiff_recipient_wrote_at", ParamReachesUnbound: "kiff_reaches_unbound", ParamReachesBy: "kiff_reaches_by", ParamReachesOnly: "kiff_reaches_only",
