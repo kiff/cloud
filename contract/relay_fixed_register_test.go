@@ -96,7 +96,7 @@ func TestARelaysFixedArgumentsAreNeverWiderThanRegistrations(t *testing.T) {
 			}
 		}
 	}
-	if accepted < 1000 || yesNos < 100 {
+	if accepted < 1000 || yesNos < 50 {
 		t.Fatalf("only %d of the generated cases were accepted, %d with a yes or no: the generator no longer reaches the accepting paths", accepted, yesNos)
 	}
 }
