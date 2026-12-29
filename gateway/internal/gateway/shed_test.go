@@ -237,15 +237,15 @@ func TestAToolSaysWhatItRunsWithAlone(t *testing.T) {
 func TestAFixedValueIsHarmlessOnlyByTheRow(t *testing.T) {
 	event := Tool{App: "googlecalendar", VendorTool: "GOOGLECALENDAR_CREATE_EVENT"}
 	for args, want := range map[string]bool{
-		`{"create_meeting_room":false}`:                          true,
-		`{"create_meeting_room":false,"send_updates":"none"}`:    true,
-		`{"create_meeting_room":true}`:                           false,
-		`{"create_meeting_room":"false"}`:                        false,
-		`{"send_updates":"all"}`:                                 false,
-		`{"create_meeting_room":false,"attendees":["a@b.test"]}`: false,
-		`{"summary":"x"}`:                                        false,
-		`{}`:                                                     false,
-		`[]`:                                                     false,
+		`{"create_meeting_room":false}`:                                      true,
+		`{"create_meeting_room":false,"send_updates":"none"}`:                true,
+		`{"create_meeting_room":true}`:                                       false,
+		`{"create_meeting_room":"false"}`:                                    false,
+		`{"send_updates":"all"}`:                                             false,
+		`{"create_meeting_room":false,"attendees":["ana@customer.example"]}`: false,
+		`{"summary":"x"}`:                                                    false,
+		`{}`:                                                                 false,
+		`[]`:                                                                 false,
 	} {
 		if got := event.HarmlessAt(json.RawMessage(args)); got != want {
 			t.Errorf("%s: %v, want %v", args, got, want)
