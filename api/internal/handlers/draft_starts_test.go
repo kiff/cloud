@@ -208,7 +208,7 @@ func TestADraftMadeAgainKeepsItsHour(t *testing.T) {
 		t.Errorf("other marks beside its hour: %v", out["suggested"])
 	}
 	code, said := complete(path, map[string]any{"version": marked["version"], "suggested": []any{}, "starts": hours})
-	if code != http.StatusOK || !slices.Equal(startsSaid(said), []string{friday}) || said["version"] == marked["version"] || fmtAny(said["cards"]) != fmtAny(marked["cards"]) {
+	if code != http.StatusOK || !slices.Equal(startsSaid(said), []string{friday}) || said["version"] == marked["version"] || mustJSON(t, said["cards"]) != mustJSON(t, marked["cards"]) {
 		t.Fatalf("its hour after its marks: %d %q", code, startsSaid(said))
 	}
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": said["version"]}); rr.Code != http.StatusOK {
@@ -220,4 +220,51 @@ func TestADraftMadeAgainKeepsItsHour(t *testing.T) {
 	if first.Starts == nil || first.Unmarked() || first.Version == (agentdrafts.D{RulesDigest: "d", Version: "v"}).Marked(kept.suggested, nil, nil).Version {
 		t.Errorf("made again without its hour: %+v", first.Starts)
 	}
+}
+
+// Invariant: a draft that needs nothing said, or came with its marks, takes its chat's language once, and nothing else of it moves
+// Category: words
+// Attack: a taf with no app, or a change that came whole, whose chat is in French on a phone set to English; told its hour after it;
+// told another language, or by its agent's key
+// Refused: it's read in French from then on, at the version that was read; a second language, and a key's, are taken by nobody
+func TestADraftThatNeedsNothingSaidTakesItsLanguage(t *testing.T) {
+	t.Parallel()
+	hours := map[string]any{"cron": "0 16 * * 5", "time_zone": "Europe/Paris"}
+	r, path, d := startsRig(t)
+	complete := func(body map[string]any) (int, map[string]any) {
+		var out map[string]any
+		rr := do(t, r.mux, admin(), http.MethodPost, path+"/complete", body)
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return rr.Code, out
+	}
+	_, marked := complete(map[string]any{"version": d["version"], "suggested": []any{}})
+	if marked["chat_lang_kept"] != nil {
+		t.Errorf("no language was told: %v", marked["chat_lang_kept"])
+	}
+	version, english := marked["version"], doIn(t, r.mux, admin(), "en", http.MethodGet, path, nil)
+	if code, out := complete(map[string]any{"version": version, "suggested": []any{}, "chat_lang": "tlh"}); code != http.StatusConflict {
+		t.Errorf("one KIFF has no lines in: %d %v", code, out)
+	}
+	code, said := complete(map[string]any{"version": version, "suggested": []any{}, "chat_lang": "fr"})
+	if code != http.StatusOK || said["version"] != version {
+		t.Fatalf("its language: %d, version %v, want %v", code, said["version"], version)
+	}
+	if said["chat_lang_kept"] != true {
+		t.Errorf("whoever finishes it can't tell that its language is kept: %v", said["chat_lang_kept"])
+	}
+	french := func(where string) {
+		t.Helper()
+		got := doIn(t, r.mux, admin(), "en", http.MethodGet, path, nil)
+		if want := doIn(t, r.mux, admin(), "fr", http.MethodGet, path, nil); mustJSON(t, got["category_lines"]) != mustJSON(t, want["category_lines"]) || mustJSON(t, got["category_lines"]) == mustJSON(t, english["category_lines"]) {
+			t.Errorf("%s: read in %v\nwant %v", where, got["category_lines"], want["category_lines"])
+		}
+	}
+	french("told")
+	if code, _ := complete(map[string]any{"version": version, "suggested": []any{}, "chat_lang": "de"}); code != http.StatusConflict {
+		t.Errorf("a second language: %d", code)
+	}
+	if code, out := complete(map[string]any{"version": version, "suggested": []any{}, "starts": hours}); code != http.StatusOK {
+		t.Fatalf("its hour after it: %d %v", code, out)
+	}
+	french("and told its hour")
 }

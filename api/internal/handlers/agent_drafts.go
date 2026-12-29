@@ -1084,6 +1084,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	if t := trialSummary(d, h.now()); t != nil {
 		v["trial"] = t // its latest trial (kiff/tafs#173)
 	}
+	if d.Reader.Lang != "" {
+		v["chat_lang_kept"] = true // its chat's language was said, and isn't taken again (completeDraft)
+	}
 	cards, _ := v["cards"].([]json.RawMessage)
 	if domains == nil {
 		domains = domainReads{}

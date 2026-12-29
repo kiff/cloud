@@ -199,7 +199,10 @@ person was answered in as the draft was made (`fr`, `pt-BR`). They then read the
 draft's lines, and the Card's once it's in force, in that language on any device.
 Anybody else on the account, and any key, reads them by their own
 `Accept-Language`, as everybody does where none is said. It isn't in the
-`version`: what's signed is each line's facts, and never its sentence.
+`version`: what's signed is each line's facts, and never its sentence. It's said
+once: a draft that has one says `chat_lang_kept` `true`. One that needs nothing
+else said, a taf with no app or a change that came with its marks, takes it by
+`/complete` alone, with `suggested` `[]`, at the same `version`.
 
 **What the taf is for** may be said with the draft, in `job`: one plain line of
 at most 140 characters, in the owner's words. It's part of the `version`, so the

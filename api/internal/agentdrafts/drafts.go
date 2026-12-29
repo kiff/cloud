@@ -572,27 +572,36 @@ func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, sugg
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
-	if err := markable(d, ok, version, starts, at); err != nil {
+	if err := markable(d, ok, version, starts, reader, at); err != nil {
 		return D{}, err
 	}
 	d = d.Marked(suggested, cards, starts)
-	d.Reader = reader
+	d.Reader = d.readBy(reader)
 	m.drafts[id] = d
 	return d, nil
 }
 
-// Markable is why d can't be marked at version, with starts where that's said, or nil.
-func Markable(d D, version string, starts *Starts, at time.Time) error {
-	return markable(d, true, version, starts, at)
+// Markable is why d can't be marked at version, with starts and reader where they're said, or nil.
+func Markable(d D, version string, starts *Starts, reader Reader, at time.Time) error {
+	return markable(d, true, version, starts, reader, at)
+}
+
+// readBy is who reads d once reader is said: whoever was kept, and reader where nobody was.
+func (d D) readBy(reader Reader) Reader {
+	if d.Reader.Lang != "" {
+		return d.Reader
+	}
+	return reader
 }
 
 // markable is Markable, for a draft that may not have been found.
-func markable(d D, found bool, version string, starts *Starts, at time.Time) error {
-	hours := !d.Unmarked() && starts != nil && d.Starts == nil // all that a draft with no rules is told, or one marked before, once
+func markable(d D, found bool, version string, starts *Starts, reader Reader, at time.Time) error {
+	// All that a draft with no rules is told, or one marked before, each once: when its taf works, and the language of its chat.
+	more := starts != nil && d.Starts == nil || starts == nil && reader.Lang != "" && d.Reader.Lang == ""
 	switch {
 	case !found:
 		return ErrNotFound
-	case d.Status != Draft || !d.Unmarked() && !hours:
+	case d.Status != Draft || !d.Unmarked() && !more:
 		return ErrState
 	case !at.Before(d.ExpiresAt):
 		return ErrExpired

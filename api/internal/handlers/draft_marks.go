@@ -150,8 +150,8 @@ func lookSuggested(marks []ruleMark, rules []cardrules.Rule, actions []cardrules
 // completeDraft serves POST /v1/me/agent-drafts/{id}/complete: what a draft of rules can't say from its agent's key, said
 // on its owner's own session. It takes the draft, the version read, suggested, deliver_to where it buys, and time_zone, where
 // its person is, chat_lang (chat_language.go), and starts, when its taf works, and answers the draft at a new version: the one read before is confirmed no more. It confirms nothing.
-// A draft with no rules, or one made again with its marks, takes it for its hours alone: it needs nothing said, and may be
-// confirmed without.
+// A draft with no rules, or one made again with its marks, takes it for its hours and its chat's language alone, each once: it
+// needs nothing said, and may be confirmed without.
 func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
@@ -187,7 +187,8 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	// Its state first: one that's answered, or another version, is said so, and never "try again".
-	if err := agentdrafts.Markable(d, body.Version, body.Starts, h.now()); err != nil {
+	reader := readerSaid(id, body.ChatLang)
+	if err := agentdrafts.Markable(d, body.Version, body.Starts, reader, h.now()); err != nil {
 		writeDraftError(w, err)
 		return
 	}
@@ -248,7 +249,7 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 	}
 	raw, _ := json.Marshal(*body.Suggested)
 	if !d.Unmarked() {
-		// Its marks, its address and its days were said before, and stand: this says its hours alone.
+		// Its marks, its address and its days were said before, and stand: this says its hours alone, or the language of its chat.
 		var before []ruleMark
 		_ = json.Unmarshal(d.Suggested, &before)
 		if len(*body.Suggested) > 0 && !reflect.DeepEqual(*body.Suggested, before) {
@@ -266,7 +267,7 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, refusal.status, refusal.body)
 		return
 	}
-	if d, err = h.drafts.Mark(r.Context(), tenantID, d.ID, body.Version, raw, cards, body.Starts, readerSaid(id, body.ChatLang), h.now()); err != nil {
+	if d, err = h.drafts.Mark(r.Context(), tenantID, d.ID, body.Version, raw, cards, body.Starts, reader, h.now()); err != nil {
 		writeDraftError(w, err)
 		return
 	}
