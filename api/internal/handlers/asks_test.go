@@ -913,6 +913,38 @@ func TestAConnectionsApprovalIsAskedForTheAccountsOwnGrantWithItsShownHashes(t *
 	}
 }
 
+// Invariant: a fresh sign-in is asked only of a phone whose own app says that it draws the list of what comes back with it
+// Category: authority
+// Attack: a computer says for its phone that it draws one, in the ask's address or its body; the phone was put back to an older app
+// Refused: not_askable, and the computer is told that it isn't there yet
+func TestAFreshSignInIsAskedOfAPhoneThatDrawsIt(t *testing.T) {
+	r := newAskRig(t)
+	m, p := mac(), phone()
+	d := strings.Repeat("0a", 32)
+	ask := func(from, more string) (int, map[string]any) {
+		return r.do(&m, auth.KeyDevice, "POST", from, map[string]any{"method": "POST", "url": "https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/connect-fresh",
+			"body": `{"digest":"` + d + `"` + more + `}`})
+	}
+	list := `,"with_sha256":"` + d + `"`
+	for name, c := range map[string]struct{ from, more string }{"as any ask": {"/v1/me/asks", list}, "saying it for the phone": {"/v1/me/asks?says=connect_fresh", list}, "in its body": {"/v1/me/asks", `,"says":"connect_fresh"` + list}} {
+		if st, out := ask(c.from, c.more); st != http.StatusBadRequest || out["error"] != "not_askable" || out["go_on"] != auth.GoOnNotYet {
+			t.Errorf("of a phone that doesn't draw it, %s: %d %v", name, st, out)
+		}
+	}
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=who_asks&says=connect_fresh", nil)
+	if st, out := ask("/v1/me/asks", ""); st != http.StatusBadRequest || out["error"] != "not_askable" {
+		t.Errorf("with no list: %d %v", st, out)
+	}
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=who_asks", nil)
+	if st, out := ask("/v1/me/asks", list); st != http.StatusBadRequest || out["go_on"] != auth.GoOnNotYet {
+		t.Errorf("of a phone put back to an older app: %d %v", st, out)
+	}
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=connect_fresh", nil)
+	if st, out := ask("/v1/me/asks", list); st != http.StatusCreated {
+		t.Errorf("of a phone that draws it: %d %v", st, out)
+	}
+}
+
 // Invariant: the phone ends a Coach connection's ask stale when its own read
 // of the grant isn't what the computer showed: the computer reads "stale",
 // and it's no miss. Only a planque ask can end stale, and only by its phone.
@@ -1018,7 +1050,7 @@ func TestAGrantAskWithAProfileCarriesTheWordsRoutesOwnHashes(t *testing.T) {
 			t.Errorf("%s %q, the profile's digest alone: %d %v", c.version, c.lang, st, out)
 		}
 		// The phone's approve, with the words it drew, answers that ask.
-		if !asks.GrantApproveAnswers([]byte(asked), []byte(withWords)) {
+		if !asks.GrantApproveAnswers("/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", []byte(asked), []byte(withWords)) {
 			t.Errorf("%s %q: the phone's approve doesn't answer the ask", c.version, c.lang)
 		}
 	}

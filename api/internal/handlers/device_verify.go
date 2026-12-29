@@ -483,7 +483,7 @@ func (h *DeviceVerifyHandler) askedMessage(r *http.Request, tenant, askID, messa
 	case message != "" || window != "":
 		return asks.Ask{}, nil, http.StatusBadRequest, "a request answering an ask carries its fields, never a message or a window"
 	case method != http.MethodPost || !plainPath(uri) || !asks.Matches(asks.GrantApprove, asks.ServicePlanque, method, uri):
-		return asks.Ask{}, nil, http.StatusBadRequest, "an ask is answered here only by planque's grant approve, a plain path"
+		return asks.Ask{}, nil, http.StatusBadRequest, "an ask is answered here only by planque's grant approve or a fresh sign-in, a plain path"
 	case !lowerHex64(bodySHA):
 		return asks.Ask{}, nil, http.StatusBadRequest, "body_sha256 is the lowercase hex sha256 of the body signed"
 	}
@@ -506,7 +506,7 @@ func (h *DeviceVerifyHandler) askedMessage(r *http.Request, tenant, askID, messa
 	// body whose digests are the ask's (body), on the ask's own path. Anything
 	// else fails here, so the signature is never checked for a request the ask
 	// didn't name.
-	if body != nil && !asks.GrantApproveAnswers(a.Body, body) || body == nil && bodySHA != a.BodySHA256 || uri != a.Path {
+	if body != nil && !asks.GrantApproveAnswers(a.Path, a.Body, body) || body == nil && bodySHA != a.BodySHA256 || uri != a.Path {
 		return asks.Ask{}, nil, 0, "ask_not_this_request"
 	}
 	msg := strings.Join([]string{"planque.request.v1", "https://" + a.Host, tenant, method, uri, bodySHA, signedAt}, "\n")
