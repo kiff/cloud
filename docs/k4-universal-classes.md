@@ -972,6 +972,12 @@ they share; an event reaches somebody only when it has guests. A call that doesn
   the tool: it renames none, nests none and sets none but the `fixed_arguments` it sends KIFF, which are read as sent.
   Without that word, every call has the fact. Nor is a tool lowered that its vendor marks destructive, that moves money,
   that pins an operation of a broader tool, or whose relay sets a value of its own (`vendor_pins`).
+- **An argument can be harmless at one value alone:** `unless_value` names it with that value, a text or a yes or no: the person's
+  own calendar (`"calendar_id": "primary"`), nobody told (`"send_updates": "none"`). Any other value of it keeps the fact. One that
+  the connection fixes at such a value can't be sent as anything else, so the tool can be a `write` with it.
+- **A Card signed before KIFF could tell** said that each call of the tool asks, so on it a plain one still does, and its page says
+  so. The gateway keeps since when (`class_plain_since`) and says it with such a call (`kiff_plain_since`); it's empty for a tool of
+  which KIFF always could. Where the Card's own count lets the tool's other calls go, a plain one goes with them.
 - **Its answer:** such a call doesn't ask for a link or a password that its answer's schema declares, because none reaches
   the taf: its permit says `plain` (`contract.DoesPlain`), and the relay leaves any way in out of the answer, as out of a
   look's. A relay that says `vendor_args` does. The calls that send another argument ask, as before.
@@ -980,8 +986,9 @@ they share; an event reaches somebody only when it has guests. A call that doesn
   reviewed row, as `[{"fact": "lets_in", "by": ["folder_id"]}]`: `by` is every argument the tool lists but the harmless ones. A
   call has the fact when it sends one of them; with no `by`, every call has it. No row, no key: the class then decides.
 
-Held by `TestACallIsHeldForWhatItSends`, `TestAToolSaysWhichOfItsCallsAreHeld`, `TestEveryRowThatShedsIsOneThatWasRead` and
-`TestAToolHeldForAnArgumentSaysWhichCallsAsk`.
+Held by `TestACallIsHeldForWhatItSends`, `TestAToolSaysWhichOfItsCallsAreHeld`, `TestEveryRowThatShedsIsOneThatWasRead`,
+`TestAToolHeldForAnArgumentSaysWhichCallsAsk`, `TestAPlainCallAsksOnTheCardsSignedBeforeKIFFCouldTell`,
+`TestAPageSaysThatPlainCallsAskWhereItsCardIsOlder` and, end to end, `TestAPlainEventGoesOnlyOnACardSignedSinceKIFFCanTell`.
 
 ## A tool with an argument held
 
