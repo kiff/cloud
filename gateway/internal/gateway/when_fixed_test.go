@@ -55,6 +55,9 @@ func TestARowAddedIsntADeleteWhereNothingIsOverwritten(t *testing.T) {
 		"one sheet is fixed, and nothing said of the row's": {add(func(t *Tool) {
 			t.InputSchema, t.FixedArgs = json.RawMessage(narrowed), json.RawMessage(`{"spreadsheetId":"s1"}`)
 		}), ClassDelete},
+		"one of them is fixed again, inside another argument": {add(func(t *Tool) {
+			t.InputSchema, t.FixedArgs = json.RawMessage(narrowed), json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"RAW","params.insertDataOption":"OVERWRITE"}`)
+		}), ClassDelete},
 		"one of them is fixed twice, by another spelling": {add(func(t *Tool) {
 			t.InputSchema, t.FixedArgs = json.RawMessage(narrowed), json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"RAW","insert_data_option":"OVERWRITE"}`)
 		}), ClassDelete},

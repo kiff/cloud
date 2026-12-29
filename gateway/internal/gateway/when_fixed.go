@@ -67,6 +67,9 @@ func (t Tool) rowName() string {
 		return name
 	}
 	for k := range told {
+		if strings.Contains(k, ".") {
+			return name // a place inside another argument isn't compared with the row's own
+		}
 		for own := range fixed {
 			if k != own && spelled.Replace(argName(k)) == spelled.Replace(argName(own)) {
 				return name
