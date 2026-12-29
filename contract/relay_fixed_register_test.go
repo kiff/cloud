@@ -11,7 +11,7 @@ import (
 // (checkFixed): over generated schemas, governed arguments and fixed
 // arguments, anything the relay accepts, registration accepts, with the same
 // names and the same values. The relay is narrower on purpose: string
-// arguments with string values only, and an amount or a resource named after
+// arguments with string values and yes-or-no ones with true or false only, and an amount or a resource named after
 // its path stays reserved.
 //
 // Fails when the relay stops refusing the operation id (kept), a reserved
@@ -21,7 +21,7 @@ func TestARelaysFixedArgumentsAreNeverWiderThanRegistrations(t *testing.T) {
 	names := []string{"order", "amount", "ref", "params", "note", "currency", OperationArg, "customer", "total"}
 	types := []string{"string", "integer", "object", "boolean", ""}
 	values := []string{`"x"`, `""`, `1`, `null`, `{"a":1}`, `true`, `"é"`}
-	accepted := 0
+	accepted, yesNos := 0, 0
 	for i := 0; i < 20000; i++ {
 		props := map[string]any{}
 		for _, n := range names {
@@ -75,7 +75,7 @@ func TestARelaysFixedArgumentsAreNeverWiderThanRegistrations(t *testing.T) {
 			t.Fatalf("a relay fixed what registration refuses (%s): schema %s, governed %+v, fixed %s", regMsg, schema, r, raw)
 		}
 		accepted++
-		var kept map[string]string
+		var kept map[string]json.RawMessage
 		if got != nil {
 			if err := json.Unmarshal(got, &kept); err != nil {
 				t.Fatal(err)
@@ -85,13 +85,18 @@ func TestARelaysFixedArgumentsAreNeverWiderThanRegistrations(t *testing.T) {
 			t.Fatalf("%s kept as %s", raw, got)
 		}
 		for k, v := range fixed {
-			var s string
-			if json.Unmarshal(v, &s) != nil || kept[k] != s {
-				t.Fatalf("%s: %s kept as %q", raw, k, kept[k])
+			var text string
+			var yes bool
+			isText, isYesNo := json.Unmarshal(v, &text) == nil && string(v) != "null", json.Unmarshal(v, &yes) == nil && string(v) != "null"
+			if !isText && !isYesNo || !sameJSON(kept[k], v) {
+				t.Fatalf("%s: %s kept as %s", raw, k, kept[k])
+			}
+			if isYesNo {
+				yesNos++
 			}
 		}
 	}
-	if accepted < 1000 {
-		t.Fatalf("only %d of the generated cases were accepted: the generator no longer reaches the accepting paths", accepted)
+	if accepted < 1000 || yesNos < 50 {
+		t.Fatalf("only %d of the generated cases were accepted, %d with a yes or no: the generator no longer reaches the accepting paths", accepted, yesNos)
 	}
 }

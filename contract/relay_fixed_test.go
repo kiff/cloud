@@ -25,6 +25,16 @@ func TestCheckRelayFixedCanonicalForm(t *testing.T) {
 			t.Errorf("%s accepted: %s", raw, got)
 		}
 	}
+	// A yes or no is one, where the schema lists it as that and nothing else.
+	yesNo := json.RawMessage(`{"type":"object","properties":{"room":{"type":"boolean"},"maybe":{"type":["boolean","null"]},"either":{"type":["boolean","integer"]},"text":{"type":["string","boolean"]},"on":{"type":"boolean","const":true}}}`)
+	if got, msg := CheckRelayFixed(json.RawMessage(`{"room":false,"maybe":true,"text":"no"}`), yesNo); msg != "" || string(got) != `{"maybe":true,"room":false,"text":"no"}` {
+		t.Errorf("a yes or no: %s %q", got, msg)
+	}
+	for _, raw := range []string{`{"room":"false"}`, `{"room":0}`, `{"room":null}`, `{"room":[false]}`, `{"either":false}`, `{"text":false}`, `{"on":false}`} {
+		if got, msg := CheckRelayFixed(json.RawMessage(raw), yesNo); msg == "" {
+			t.Errorf("%s accepted: %s", raw, got)
+		}
+	}
 	// The operation id is never fixed, even when the tool's schema lists it
 	// as a string (above, the schema doesn't, so another rule refuses it).
 	withOp := json.RawMessage(`{"type":"object","properties":{"kiff_operation_id":{"type":"string"},"b":{"type":"string"}}}`)

@@ -165,8 +165,8 @@ func CheckRelayUpdate(u RelayUpdate) (int, string) {
 
 // CheckRelayFixed reads a relay's fixed_arguments (RelayUpdate.FixedArgs)
 // against the tool's input schema: a JSON object of at most MaxFixedArgs
-// arguments, each a top-level property the schema lists as a string, given
-// a string, and none of reserved (where KIFF reads or sets a governed
+// arguments, each a top-level property the schema lists as a string or as a
+// boolean and nothing else, given one, and none of reserved (where KIFF reads or sets a governed
 // value: the idempotency, amount and resource arguments) or OperationArg.
 // It returns the arguments in a canonical form (keys sorted), nil for null
 // or {}, and "" or why they're refused. Whether they may be kept (the tool
@@ -181,7 +181,7 @@ func CheckRelayFixed(raw, schema json.RawMessage, reserved ...string) (json.RawM
 	}
 	var fixed map[string]json.RawMessage
 	if json.Unmarshal([]byte(trimmed), &fixed) != nil {
-		return nil, "fixed_arguments must be a JSON object of argument names and string values"
+		return nil, "fixed_arguments must be a JSON object of argument names, each with a string, or true or false"
 	}
 	if len(fixed) == 0 {
 		return nil, ""
@@ -196,22 +196,29 @@ func CheckRelayFixed(raw, schema json.RawMessage, reserved ...string) (json.RawM
 		}
 	}
 	props := SchemaProps(schema)
-	out := make(map[string]string, len(fixed))
+	out := make(map[string]any, len(fixed))
 	for k, v := range fixed {
-		if !slices.Contains(props[k], "string") {
-			return nil, "fixed_arguments: " + k + " is not a top-level string argument of the tool"
+		text, yesNo := slices.Contains(props[k], "string"), onlyBoolean(props[k])
+		if !text && !yesNo {
+			return nil, "fixed_arguments: " + k + " is not a top-level string argument of the tool, nor a yes or no"
 		}
 		if kept[k] {
 			return nil, "fixed_arguments: " + k + " is where KIFF reads or sets a governed value; it cannot be fixed"
 		}
 		var s *string // null decodes to no string, without an error
-		if json.Unmarshal(v, &s) != nil || s == nil {
+		var b *bool
+		switch {
+		case text && (json.Unmarshal(v, &s) != nil || s == nil):
 			return nil, "fixed_arguments: " + k + " must be given a string"
+		case yesNo && (json.Unmarshal(v, &b) != nil || b == nil):
+			return nil, "fixed_arguments: " + k + " must be given true or false"
 		}
 		if msg := fixedValueRefusal(schema, k, v); msg != "" {
 			return nil, msg
 		}
-		out[k] = *s
+		if out[k] = any(b); text {
+			out[k] = *s
+		}
 	}
 	b, _ := json.Marshal(out)
 	return b, ""
@@ -369,6 +376,11 @@ func SchemaProps(schema json.RawMessage) map[string][]string {
 		}
 	}
 	return out
+}
+
+// onlyBoolean says whether an argument of these types is a yes or no, null beside it or not.
+func onlyBoolean(types []string) bool {
+	return slices.Contains(types, "boolean") && !slices.ContainsFunc(types, func(t string) bool { return t != "boolean" && t != "null" })
 }
 
 // fixedValueRefusal says why value can't be fixed for the schema's
