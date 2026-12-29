@@ -384,6 +384,9 @@ var PhoneSessionRules = []string{
 	// a removed taf's leftover connections to clear from it. Read only:
 	// adding an agent (POST) stays a signed setup call.
 	"GET /v1/me/agents",
+	// What one of them may do by its Cards in force, in KIFF's own lines: a taf's Card tab. Read only, of the Cards that its
+	// handler shows this person (GET /v1/me/mandates has the same).
+	"GET /v1/me/agents/{agent}/card-lines",
 	// Reading another person's work, from the app: recorded by KIFF before
 	// it grants the read, unsigned as it grants nothing to act. The person
 	// whose work it is reads who read it; an admin, the account's reads.
