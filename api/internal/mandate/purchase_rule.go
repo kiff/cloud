@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // PurchaseRule is how a purchase under a grant is decided (Thune): every
@@ -49,6 +51,9 @@ type PurchaseRule struct {
 	// DeliverTo is: a checkout may ship to any one of them, and the case
 	// carries the one it matched. Only beside a DeliverTo, each once.
 	DeliverAlso []DeliveryAddress `json:",omitempty"`
+	// Shops are the shops the rule's purchases are for, each as ShopNamed keeps it, signed with the Card: where the delivery address
+	// may go with nobody asked. None is no shop named, and never any: the address then asks wherever it's sent.
+	Shops []string `json:",omitempty"`
 	// Buyer is who the rule's orders are in the name of and the email the
 	// shop writes to, from the owner's buying profile, signed with the Card.
 	Buyer *PurchaseBuyer `json:",omitempty"`
@@ -360,6 +365,9 @@ func validatePurchase(action string, g Grant) error {
 			seen = append(seen, a)
 		}
 	}
+	if why := shopsProblem(p.Shops); why != "" {
+		return bad(why)
+	}
 	if b := p.Buyer; b != nil {
 		if strings.TrimSpace(b.Name) == "" || !plainField(b.Name) {
 			return bad(fmt.Sprintf("its buyer's name is one line of 1 to %d characters", MaxAddressField))
@@ -489,6 +497,12 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 			if !slices.Contains(w.Addresses(), a) {
 				out = append(out, phrase{"Delivers %s's purchases to a new address", []any{g.Action}})
 				break
+			}
+		}
+		// So is a shop their address may go to. One that a shop they signed covers is no other shop.
+		for _, shop := range n.Shops {
+			if !contract.OnSites(shop, w.Shops) {
+				out = append(out, phrase{"Sends the delivery address of %s to a new shop: %s", []any{g.Action, shop}})
 			}
 		}
 		// Who orders are for and what invoices say are the owner's to sign,

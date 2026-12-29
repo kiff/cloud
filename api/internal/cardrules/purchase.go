@@ -183,7 +183,7 @@ func buysOf(m mandate.Mandate, totals int) (Held, bool) {
 		fills = ""
 	}
 	p := g.Purchase
-	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" || (p.Mode != mandate.PurchaseAskEachTime && p.Mode != mandate.PurchaseAsksAbove) || (p.Mode == mandate.PurchaseAsksAbove) != (p.AloneUpTo > 0) {
+	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || len(p.Shops) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" || (p.Mode != mandate.PurchaseAskEachTime && p.Mode != mandate.PurchaseAsksAbove) || (p.Mode == mandate.PurchaseAsksAbove) != (p.AloneUpTo > 0) {
 		return Held{}, false
 	}
 	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo, Alone: p.AloneUpTo > 0, FillsIn: fills}

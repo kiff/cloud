@@ -218,6 +218,7 @@ func TestChangingTheBuyingProfileIsSigned(t *testing.T) {
 	base := within
 	base.DeliverTo = &lyon
 	base.DeliverAlso = []mandate.DeliveryAddress{paris}
+	base.Shops = []string{"stationer.example", "paper.example"}
 	base.Buyer = &mandate.PurchaseBuyer{Name: "Ana Lind", Email: "orders@example.com"}
 	base.Invoice = &mandate.PurchaseInvoice{Name: "Acme OÜ", Address: tallinn, VATNumber: "EE101234567"}
 	cur := card(base)
@@ -226,6 +227,9 @@ func TestChangingTheBuyingProfileIsSigned(t *testing.T) {
 		word   string
 	}{
 		"an address added":   {func(r *mandate.PurchaseRule) { r.DeliverAlso = []mandate.DeliveryAddress{paris, tallinn} }, "to a new address"},
+		"a shop added":       {func(r *mandate.PurchaseRule) { r.Shops = []string{"stationer.example", "paper.example", "ink.example"} }, "to a new shop: ink.example"},
+		"a shop swapped":     {func(r *mandate.PurchaseRule) { r.Shops = []string{"ink.example"} }, "to a new shop: ink.example"},
+		"a wider shop":       {func(r *mandate.PurchaseRule) { r.Shops = []string{"example.com"} }, "to a new shop: example.com"},
 		"an address swapped": {func(r *mandate.PurchaseRule) { r.DeliverAlso = []mandate.DeliveryAddress{tallinn} }, "to a new address"},
 		"the buyer's email": {func(r *mandate.PurchaseRule) {
 			r.Buyer = &mandate.PurchaseBuyer{Name: "Ana Lind", Email: "me@example.com"}
@@ -248,6 +252,11 @@ func TestChangingTheBuyingProfileIsSigned(t *testing.T) {
 	same.DeliverTo, same.DeliverAlso = &paris, []mandate.DeliveryAddress{lyon}
 	if ws := mandate.Widens(&cur, card(same)); len(ws) != 0 {
 		t.Errorf("the same addresses in another order: %+v", ws)
+	}
+	narrower := base
+	narrower.Shops = []string{"checkout.stationer.example"}
+	if ws := mandate.Widens(&cur, card(narrower)); len(ws) != 0 {
+		t.Errorf("a shop taken off, and one under a shop that's there: %+v", ws)
 	}
 	fewer := base
 	fewer.DeliverAlso = nil
