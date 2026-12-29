@@ -67,7 +67,18 @@ func TestATimetableIsSaidWhole(t *testing.T) {
 // Attack: a language written in part, or a sentence that lost the place of its hour
 // Refused: a card that leaves out the day, the hour, or what the first run works on
 func TestEachLanguageSaysATimetableWhole(t *testing.T) {
-	for lang, h := range allTafHours() {
+	english := Of(EN)
+	for lang := range zoneCities() { // every language KIFF writes in
+		w := Of(lang)
+		h := w.tafHours()
+		if lang != EN && (h.None == english.NoHours() || w.CardNotReady() == english.CardNotReady()) {
+			t.Errorf("%s says a taf's hours, or that a card isn't ready, in English", lang)
+		}
+		for _, place := range []string{"{1}", "{2}", "{3}"} {
+			if strings.Count(h.Next, place) != 1 {
+				t.Errorf("%s: %q has no one %s", lang, h.Next, place)
+			}
+		}
 		for what, c := range map[string]struct {
 			said  string
 			holds []string
