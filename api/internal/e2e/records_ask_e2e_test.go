@@ -198,13 +198,13 @@ func TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts(t *testing.T) 
 				t.Errorf("%s: %s, on a Card that opens it within a count: not held: %s", tool, c.name, raw)
 			}
 			// The agent reads why, never "every call of this tool"; the
-			// owner's hold says a value from their records goes to a site.
+			// owner's hold says which value goes, and to which site.
 			if why, _ := kiff["why"].(string); !strings.Contains(why, "a value from the person's records") {
 				t.Errorf("%s: %s: the agent reads %q", tool, c.name, why)
 			}
 			if id, _ := kiff["exception_id"].(string); id != "" {
 				code, hold := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+id, owner, nil)
-				if r, _ := hold["reason_text"].(string); code != http.StatusOK || !strings.HasPrefix(r, "This sends a value from your records to a site") {
+				if r, _ := hold["reason_text"].(string); code != http.StatusOK || !strings.HasPrefix(r, `This sends "INV-2041" to shop.example, so check it`) {
 					t.Errorf("%s: %s: the owner's hold reads %d %q", tool, c.name, code, r)
 				}
 			}

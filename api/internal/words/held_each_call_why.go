@@ -1,5 +1,7 @@
 package words
 
+import "fmt"
+
 // A call that asks every call for what its answer hands out, or for a value
 // it carries out, held with the line that says which: a read whose answer
 // holds a link or a key that opens without signing in (a charge read's
@@ -59,6 +61,62 @@ func (w *Words) HeldHandOver() string {
 // owner's records to a site, or "" when w has none yet.
 func (w *Words) HeldRecordsOut() string {
 	return heldLine(recordsOut, recordsOutVariant, w)
+}
+
+// recordsOut naming what's sent and the site: one value, two, or the first and how many others, which is 2 or more. Each is a
+// sentence of its own, since no language's "and 1 more" is right in all. A language has the three or none, and one without them
+// keeps recordsOut.
+var (
+	recordsOutOne = map[*Words]string{
+		&en: "This sends \"%s\" to %s, so check it before you approve it",
+		&de: "Damit wird „%s“ an %s gesendet; prüfe es also, bevor du es genehmigst",
+		&es: "Esto envía «%s» a %s, así que compruébalo antes de aprobarlo",
+		&fr: "Ceci envoie « %s » à %s, alors vérifiez-le avant de l'approuver",
+		&it: "Questo invia «%s» a %s, quindi controllalo prima di approvarlo",
+		&nl: "Dit stuurt “%s” naar %s, dus controleer het voordat je het goedkeurt",
+		&pl: "To wysyła „%s” do %s, więc sprawdź to, zanim to zatwierdzisz",
+		&pt: "Isto envia «%s» para %s, por isso verifique-o antes de o aprovar",
+	}
+	recordsOutTwo = map[*Words]string{
+		&en: "This sends \"%s\" and \"%s\" to %s, so check them before you approve it",
+		&de: "Damit werden „%s“ und „%s“ an %s gesendet; prüfe sie also, bevor du es genehmigst",
+		&es: "Esto envía «%s» y «%s» a %s, así que compruébalos antes de aprobarlo",
+		&fr: "Ceci envoie « %s » et « %s » à %s, alors vérifiez-les avant de l'approuver",
+		&it: "Questo invia «%s» e «%s» a %s, quindi controllali prima di approvarlo",
+		&nl: "Dit stuurt “%s” en “%s” naar %s, dus controleer ze voordat je het goedkeurt",
+		&pl: "To wysyła „%s” i „%s” do %s, więc sprawdź je, zanim to zatwierdzisz",
+		&pt: "Isto envia «%s» e «%s» para %s, por isso verifique-os antes de o aprovar",
+	}
+	recordsOutMany = map[*Words]string{
+		&en: "This sends \"%s\" and %d more to %s, so check them before you approve it",
+		&de: "Damit werden „%s“ und %d weitere an %s gesendet; prüfe sie also, bevor du es genehmigst",
+		&es: "Esto envía «%s» y %d más a %s, así que compruébalos antes de aprobarlo",
+		&fr: "Ceci envoie « %s » et %d autres à %s, alors vérifiez-les avant de l'approuver",
+		&it: "Questo invia «%s» e altri %d a %s, quindi controllali prima di approvarlo",
+		&nl: "Dit stuurt “%s” en nog %d naar %s, dus controleer ze voordat je het goedkeurt",
+		&pl: "To wysyła „%s” i jeszcze %d do %s, więc sprawdź je, zanim to zatwierdzisz",
+		&pt: "Isto envia «%s» e mais %d para %s, por isso verifique-os antes de o aprovar",
+	}
+	recordsOutOneVariant  = map[Lang]string{"pt-BR": "Isso envia \"%s\" para %s, então confira antes de aprovar"}
+	recordsOutTwoVariant  = map[Lang]string{"pt-BR": "Isso envia \"%s\" e \"%s\" para %s, então confira antes de aprovar"}
+	recordsOutManyVariant = map[Lang]string{"pt-BR": "Isso envia \"%s\" e mais %d para %s, então confira antes de aprovar"}
+)
+
+// HeldSends is w's line for a held call that sends values, each as it's shown, to site, or "" when w has none yet.
+func (w *Words) HeldSends(values []string, site string) string {
+	one, two, many := heldLine(recordsOutOne, recordsOutOneVariant, w), heldLine(recordsOutTwo, recordsOutTwoVariant, w), heldLine(recordsOutMany, recordsOutManyVariant, w)
+	if one == "" || two == "" || many == "" {
+		return ""
+	}
+	switch len(values) {
+	case 0:
+		return ""
+	case 1:
+		return fmt.Sprintf(one, values[0], site)
+	case 2:
+		return fmt.Sprintf(two, values[0], values[1], site)
+	}
+	return fmt.Sprintf(many, values[0], len(values)-1, site)
 }
 
 // The three lines in a regional variant's own words, and in the languages beyond
