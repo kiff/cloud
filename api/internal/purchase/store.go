@@ -129,8 +129,8 @@ type Limits struct {
 	AloneUpTo  int64    `json:"alone_up_to,omitempty"`
 	Categories []string `json:"categories,omitempty"`
 	// Shops are the shops the rule names: a purchase at any other asks. None names no shop.
-	Shops []string
-	Location   string   `json:"location,omitempty"`
+	Shops    []string
+	Location string `json:"location,omitempty"`
 	// Before are the Cards that ended before this one and bought as it does (mandate.BoughtBefore): what they bought counts here too.
 	Before []string `json:"before,omitempty"`
 }
