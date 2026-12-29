@@ -55,12 +55,11 @@ type fakeAPI struct {
 	// holdTools holds every call of these tools until approved names it,
 	// as a Card that opens them with "each call asks you first" does.
 	holdTools map[string]bool
-	// holdsExpired, as apps/api does once a hold's time passed with no
-	// answer: a proposal it held is refused for good when it's decided
-	// again (mandate_owner_expired); a new attempt is a new proposal.
-	holdsExpired bool
-	heldTools    map[string]bool
-	drawn        map[string]int64
+	// holdsEnded is why a call that was held is refused from then on, as apps/api
+	// says it: its person said no, or nobody answered in time. "" while it waits.
+	holdsEnded string
+	heldTools  map[string]bool
+	drawn      map[string]int64
 	// refuse answers a call for this amount with this decision.
 	refuse map[int64]kiffapi.Decision
 	// why is, by amount, the limits a hold of that amount went over.
@@ -327,16 +326,13 @@ func (f *fakeAPI) decide(p kiffapi.Proposal) (kiffapi.Decision, error) {
 		return kiffapi.Decision{Outcome: "owner_required", Exception: &kiffapi.Exception{ID: "exc-" + p.ID[:8], ReviewURL: f.reviewBase + "/needs-you/exc-" + p.ID[:8],
 			ExpiresAt: f.holdExpiry}}, nil
 	}
-	if f.holdsExpired && f.heldTools[p.ID] {
-		return kiffapi.Decision{Outcome: "refused", Reasons: []string{"mandate_owner_expired"}}, nil
+	if f.holdsEnded != "" && f.heldTools[p.ID] {
+		return kiffapi.Decision{Outcome: "refused", Reasons: []string{f.holdsEnded}}, nil
 	}
 	// As apps/api decides: a refund case's own read is never held for the
 	// owner (mandate.Request.CaseRead), and says so.
 	if f.holdTools[p.ActionName] && !f.approved[p.ID] && p.Parameters[gateway.CaseReadParam] == true {
 		return kiffapi.Decision{Outcome: "allowed", Reasons: []string{gateway.ReasonCaseReadUnasked}}, nil
-	}
-	if f.holdsExpired && f.heldTools[p.ID] {
-		return kiffapi.Decision{Outcome: "refused", Reasons: []string{"mandate_owner_expired"}}, nil
 	}
 	if f.holdTools[p.ActionName] && !f.approved[p.ID] {
 		if f.heldTools == nil {

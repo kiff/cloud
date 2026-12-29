@@ -652,6 +652,10 @@ func TestLinesSayKIFFsSafetyStopInWords(t *testing.T) {
 		if w.KiffStopAsks == w.KiffStopRefused {
 			t.Errorf("%s: the stop reads the same whether it asks or refuses: %q", lang, w.KiffStopAsks)
 		}
+		// It's KIFF that asks there, once for the day, and never each call after.
+		if !strings.Contains(w.KiffStopAsks, "KIFF") {
+			t.Errorf("%s: the stop doesn't say that KIFF asks: %q", lang, w.KiffStopAsks)
+		}
 	}
 }
 
