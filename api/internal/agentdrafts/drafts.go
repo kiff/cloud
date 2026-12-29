@@ -161,6 +161,8 @@ type D struct {
 	ToldAt *time.Time
 	// HandsTo is who gets its agent's work, in its version (VersionHandingTo); nil for one that hands it to nobody.
 	HandsTo []HandsTo
+	// Starts is when its taf works, in its version (VersionStarting); nil for a draft that says nothing of it.
+	Starts *Starts
 	// ToolNames are its tools by the names on its lines, in its version (VersionNaming); nil for a draft with no lines.
 	ToolNames []ToolName
 	// Reader is whose chat it was made in, and in which language: beside its version, and never in it.
@@ -293,9 +295,10 @@ func VersionDelivered(version string, cards json.RawMessage) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// Marked is d with suggested said, at the version that names it. Its connections stay the outermost. cards are its Cards with
+// Marked is d with suggested said, and when its taf works where starts says it, at the version that names both. Its connections
+// stay the outermost. cards are its Cards with
 // where a purchase is delivered, which only its owner says; nil leaves them as they are.
-func (d D) Marked(suggested, cards json.RawMessage) D {
+func (d D) Marked(suggested, cards json.RawMessage, starts *Starts) D {
 	d.Suggested = suggested
 	version := d.Version
 	if len(d.Connects) > 0 {
@@ -303,6 +306,9 @@ func (d D) Marked(suggested, cards json.RawMessage) D {
 	}
 	if cards != nil {
 		d.Cards, version = cards, VersionDelivered(version, cards)
+	}
+	if starts != nil {
+		d.Starts, version = starts, VersionStarting(version, *starts)
 	}
 	d.Version = VersionMarked(version, suggested)
 	if len(d.Connects) > 0 {
@@ -371,10 +377,10 @@ type Store interface {
 	// SignedJobs is what each of an account's agents is for, by the newest confirmed draft that says it. One that says nothing
 	// of it leaves it as it was.
 	SignedJobs(ctx context.Context, tenantID string) (map[string]string, error)
-	// Mark says what of a waiting draft of rules was the assistant's idea, at the version it was read at, and answers it at
+	// Mark says what of a waiting draft of rules was the assistant's idea, and when its taf works (starts, or nil), at the version it was read at, and answers it at
 	// its new one (Marked): the version read before is confirmed no more. Said once.
 	// reader is kept with it, where it's said.
-	Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, reader Reader, at time.Time) (D, error)
+	Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, starts *Starts, reader Reader, at time.Time) (D, error)
 	// SignedReaders is, for each of an account's agents, whose chat its newest confirmed draft that says one was made in.
 	SignedReaders(ctx context.Context, tenantID string) (map[string]Reader, error)
 	// Sign keeps the approval of a waiting draft that names connections, at the version it's over, before its confirm.
@@ -560,14 +566,14 @@ func (m *MemoryStore) Get(_ context.Context, tenantID, id string) (D, error) {
 	return D{}, ErrNotFound
 }
 
-func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, suggested, cards json.RawMessage, reader Reader, at time.Time) (D, error) {
+func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, suggested, cards json.RawMessage, starts *Starts, reader Reader, at time.Time) (D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
 	if err := markable(d, ok, version, at); err != nil {
 		return D{}, err
 	}
-	d = d.Marked(suggested, cards)
+	d = d.Marked(suggested, cards, starts)
 	d.Reader = reader
 	m.drafts[id] = d
 	return d, nil

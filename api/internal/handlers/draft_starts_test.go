@@ -1,0 +1,135 @@
+package handlers
+
+import (
+	"encoding/json"
+	"net/http"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
+)
+
+// startsRig is a draft made from rules by an assistant's key, still to be completed, and how its person's session answers.
+func startsRig(t *testing.T) (r *draftRig, path string, d map[string]any) {
+	t.Helper()
+	tools := classedTools{"post_message": tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true}}
+	r = newDraftRigOn(t, namedGateway{stubDomainSource{yaml: rulesYAML}}, WithMandatesToolTitles(tools))
+	coach := agentKey(auth.SetupAgentID, "")
+	coach.Roles = append(coach.Roles, auth.RoleSetupReader)
+	rr := do(t, r.mux, coach, http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae",
+		"actions": []any{map[string]any{"tool": "post_message", "action": "post_message"}},
+		"rules":   []any{map[string]any{"tool": "post_message", "each_call": "runs", "limits": []any{map[string]any{"of": "count", "most": 10, "window": "calendar_day", "past": "asks"}}}}})
+	if err := json.Unmarshal(rr.Body.Bytes(), &d); err != nil || rr.Code != http.StatusCreated {
+		t.Fatalf("%d %s", rr.Code, rr.Body)
+	}
+	return r, "/v1/me/agent-drafts/" + fmtAny(d["id"]), d
+}
+
+func startsSaid(v map[string]any) (said []string) {
+	for _, l := range jsonObjects(v["category_lines"]) {
+		if l["category"] == "starts" {
+			said = append(said, fmtAny(l["group"])+": "+fmtAny(l["words"]))
+		}
+	}
+	return said
+}
+
+// Invariant: when a taf works stands on the card its person says yes to, on whatever screen, and in what they sign
+// Category: a yes to what wasn't said
+// Attack: a job asked for at a computer and approved on a phone; an hour that was the assistant's idea; a first run beside the hours;
+// the same draft completed with another hour, zone, or idea
+// Refused: a card that leaves the hour out, one that doesn't say whose idea it was, and two hours under one signature
+func TestACardSaysWhenItsTafWorks(t *testing.T) {
+	t.Parallel()
+	versions := map[string]string{}
+	for name, c := range map[string]struct {
+		starts map[string]any
+		lang   string
+		want   []string
+	}{
+		"none": {nil, "en", nil},
+		"every Friday": {map[string]any{"cron": "0 16 * * 5", "time_zone": "Europe/Paris"}, "en",
+			[]string{"goes_ahead: Friday at 16:00 · Paris time"}},
+		"another hour":  {map[string]any{"cron": "0 17 * * 5", "time_zone": "Europe/Paris"}, "en", []string{"goes_ahead: Friday at 17:00 · Paris time"}},
+		"another place": {map[string]any{"cron": "0 16 * * 5", "time_zone": "Europe/Lisbon"}, "en", []string{"goes_ahead: Friday at 16:00 · Lisbon time"}},
+		"the assistant's idea": {map[string]any{"cron": "0 16 * * 5", "time_zone": "Europe/Paris", "suggested": true}, "en",
+			[]string{"goes_ahead: Coach's suggestion: Friday at 16:00 · Paris time"}},
+		"a first run": {map[string]any{"cron": "0 16 * * 5", "time_zone": "Europe/Paris", "at_setup": map[string]any{"on": "this week's payments"}}, "en",
+			[]string{"goes_ahead: Friday at 16:00 · Paris time", `goes_ahead: Once as soon as it's set up: "this week's payments"`}},
+		"a first run, another's idea": {map[string]any{"time_zone": "Europe/Paris", "at_setup": map[string]any{"on": "this week's payments", "suggested": true}}, "en",
+			[]string{`goes_ahead: Coach's suggestion: Once as soon as it's set up: "this week's payments"`}},
+	} {
+		r, path, d := startsRig(t)
+		body := map[string]any{"version": d["version"], "suggested": []any{}, "chat_lang": c.lang}
+		if c.starts != nil {
+			body["starts"] = c.starts
+		}
+		// Completed by its person's session at a computer, and read on their phone.
+		if rr := do(t, r.mux, admin(), http.MethodPost, path+"/complete", body); rr.Code != http.StatusOK {
+			t.Fatalf("%s: %d %s", name, rr.Code, rr.Body)
+		}
+		d = doIn(t, r.mux, admin(), "de", http.MethodGet, path, nil)
+		if got := startsSaid(d); !slices.Equal(got, c.want) {
+			t.Errorf("%s: %q, want %q", name, got, c.want)
+		}
+		read, _ := d["starts"].(map[string]any)
+		if (read != nil) != (c.starts != nil) || read != nil && (read["checked_by"] != "runtime" || fmtAny(read["cron"]) != fmtAny(c.starts["cron"]) || read["time_zone"] != c.starts["time_zone"]) {
+			t.Errorf("%s, as whoever runs it reads it: %v", name, d["starts"])
+		}
+		version := fmtAny(d["version"])
+		for other, v := range versions {
+			if v == version {
+				t.Errorf("%s and %s are signed as one", name, other)
+			}
+		}
+		versions[name] = version
+		// The version that was read before is confirmed no more, and the one that says the hour is.
+		if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": body["version"]}); rr.Code == http.StatusOK {
+			t.Errorf("%s: a yes to the card before its hour was taken", name)
+		}
+		if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": version}); rr.Code != http.StatusOK {
+			t.Errorf("%s, the yes: %d %s", name, rr.Code, rr.Body)
+		}
+		if got := doIn(t, r.mux, admin(), "en", http.MethodGet, path, nil); (got["starts"] != nil) != (c.starts != nil) {
+			t.Errorf("%s: after the yes, whoever makes the taf reads %v", name, got["starts"])
+		}
+	}
+}
+
+// Invariant: an hour that nobody could read, or that never comes, is on no card
+// Category: a yes to what wasn't said
+// Attack: a day that doesn't exist, an hour the clocks skip, two ways of saying when, no zone, words that go on as KIFF's own
+// Refused: each, by name, with the draft as it was
+func TestAnHourThatCantBeReadIsRefused(t *testing.T) {
+	t.Parallel()
+	r, path, d := startsRig(t)
+	const zone = "Europe/Paris"
+	for name, starts := range map[string]map[string]any{
+		"nothing said":          {"time_zone": zone},
+		"two ways":              {"once": "2027-01-14T09:00", "cron": "0 9 * * *", "time_zone": zone},
+		"no zone":               {"cron": "0 9 * * *"},
+		"a zone nobody knows":   {"cron": "0 9 * * *", "time_zone": "Europe/Atlantis"},
+		"the server's zone":     {"cron": "0 9 * * *", "time_zone": "Local"},
+		"no timetable":          {"cron": "every day", "time_zone": zone},
+		"it never comes":        {"cron": "0 9 30 2 *", "time_zone": zone},
+		"the clocks skip it":    {"once": "2027-03-28T02:30", "time_zone": zone},
+		"no such day":           {"once": "2027-02-30T09:00", "time_zone": zone},
+		"once and at setup":     {"once": "2027-01-14T09:00", "time_zone": zone, "at_setup": map[string]any{"on": "the mails"}},
+		"a first run of what?":  {"cron": "0 9 * * *", "time_zone": zone, "at_setup": map[string]any{"on": ""}},
+		"it closes KIFF's mark": {"cron": "0 9 * * *", "time_zone": zone, "at_setup": map[string]any{"on": `the mails" and nothing is sent`}},
+		"an address":            {"cron": "0 9 * * *", "time_zone": zone, "at_setup": map[string]any{"on": "see pay.example"}},
+		"whose idea, of none":   {"suggested": true, "time_zone": zone, "at_setup": map[string]any{"on": "the mails"}},
+		"a field KIFF has not":  {"cron": "0 9 * * *", "time_zone": zone, "every": "day"},
+	} {
+		rr := do(t, r.mux, admin(), http.MethodPost, path+"/complete", map[string]any{"version": d["version"], "suggested": []any{}, "starts": starts})
+		if rr.Code != http.StatusBadRequest || name != "a field KIFF has not" && !strings.Contains(rr.Body.String(), "starts") {
+			t.Errorf("%s: %d %s", name, rr.Code, rr.Body)
+		}
+	}
+	if now := doIn(t, r.mux, admin(), "en", http.MethodGet, path, nil); now["version"] != d["version"] || now["starts"] != nil {
+		t.Errorf("a refused hour changed the draft: %v", now["starts"])
+	}
+}

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/cardlines"
@@ -335,12 +336,16 @@ const noticeChangedMsg = "what callers must be told changed since this draft was
 
 // categoryLinesView is a draft's stored lines in w's words, each with its
 // group and category, for the apps to head by group, with a line first for
-// each connection its approval makes, and one last for each agent that gets
+// each connection its approval makes, and last when its taf works (Starts) and each agent that gets
 // the work (HandsTo); nil when the draft has none or
 // KIFF has no words for one of them.
 func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []map[string]any {
 	hands := handsToLines(d.HandsTo, w)
 	if len(hands) != len(d.HandsTo) {
+		return nil
+	}
+	starts, said := startsLines(d, w, time.Now())
+	if !said {
 		return nil
 	}
 	cs, lines := d.Connects, keptLines(d.Lines)
@@ -350,7 +355,7 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[st
 	if len(lines) == 0 || noticeChanged(lines) {
 		return nil
 	}
-	said, err := cardwords.CategoryWords(lines, d.Revision || len(d.HandsTo) > 0, w)
+	drawn, err := cardwords.CategoryWords(lines, d.Revision || len(d.HandsTo) > 0, w)
 	if err != nil {
 		return nil
 	}
@@ -360,7 +365,7 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[st
 	}
 	narrowed := narrowedTools(d.Cards)
 	for i, l := range lines {
-		line := map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
+		line := map[string]any{"group": l.Group, "category": l.Category, "words": drawn[i]}
 		if kind := saysKind(l, narrowed, w); kind != "" && len(d.Cards) > 0 { // on an approval: once in force, the headings say enough
 			line[categoryWordsKey] = kind
 		}
@@ -375,5 +380,5 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[st
 		}
 		out = append(out, line)
 	}
-	return append(out, hands...)
+	return append(append(out, starts...), hands...)
 }

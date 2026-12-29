@@ -115,7 +115,7 @@ func TestAnAgentIsForWhatItsPersonLastSigned(t *testing.T) {
 			if err := s.Create(ctx, d); err != nil {
 				t.Fatal(name, err)
 			}
-			m, err := s.Mark(ctx, "pg-jobs", id, id, []byte(`[]`), nil, r, at)
+			m, err := s.Mark(ctx, "pg-jobs", id, id, []byte(`[]`), nil, nil, r, at)
 			if err != nil || m.Reader != r {
 				t.Fatalf("%s: %+v %v", name, m.Reader, err)
 			}

@@ -35,15 +35,15 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
-waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at, job, approval_told_at, chat_lang, chat_user`
+waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at, job, approval_told_at, chat_lang, chat_user, starts`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
 	var status string
-	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo, toolNames, coachGiven []byte
+	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo, toolNames, coachGiven, starts []byte
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
 		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
-		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames, &coachGiven, &d.CoachDoneAt, &d.Job, &d.ToldAt, &d.Reader.Lang, &d.Reader.User)
+		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames, &coachGiven, &d.CoachDoneAt, &d.Job, &d.ToldAt, &d.Reader.Lang, &d.Reader.User, &starts)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -89,6 +89,11 @@ func scan(row pgx.Row) (D, error) {
 	if len(handsTo) > 0 {
 		if err := json.Unmarshal(handsTo, &d.HandsTo); err != nil {
 			return D{}, fmt.Errorf("agent draft hands_to: %w", err)
+		}
+	}
+	if len(starts) > 0 {
+		if err := json.Unmarshal(starts, &d.Starts); err != nil {
+			return D{}, fmt.Errorf("agent draft starts: %w", err)
 		}
 	}
 	if len(toolNames) > 0 {
@@ -283,15 +288,15 @@ WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL
 }
 
 // Mark implements Store.
-func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, reader Reader, at time.Time) (D, error) {
+func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, starts *Starts, reader Reader, at time.Time) (D, error) {
 	d, err := p.Get(ctx, tenantID, id)
 	if err := cmp.Or(err, markable(d, true, version, at)); err != nil {
 		return D{}, err
 	}
-	d = d.Marked(suggested, cards)
-	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7, cards = $8, chat_lang = $9, chat_user = $10
+	d = d.Marked(suggested, cards, starts)
+	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7, cards = $8, chat_lang = $9, chat_user = $10, starts = $11
 WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND suggested IS NULL AND expires_at > $4
-RETURNING `+columns, tenantID, id, version, at.UTC(), []byte(suggested), d.Version, d.Inner, []byte(d.Cards), reader.Lang, reader.User))
+RETURNING `+columns, tenantID, id, version, at.UTC(), []byte(suggested), d.Version, d.Inner, []byte(d.Cards), reader.Lang, reader.User, startsColumn(d.Starts)))
 	if errors.Is(err, ErrNotFound) {
 		return D{}, p.why(ctx, tenantID, id, version, at)
 	}
@@ -519,6 +524,15 @@ func handsToColumn(hs []HandsTo) []byte {
 		return nil
 	}
 	b, _ := json.Marshal(hs)
+	return b
+}
+
+// startsColumn is s as its column keeps it: NULL for none.
+func startsColumn(s *Starts) []byte {
+	if s == nil {
+		return nil
+	}
+	b, _ := json.Marshal(s)
 	return b
 }
 
