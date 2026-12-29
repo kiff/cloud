@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"slices"
 	"strings"
+	"time"
 )
 
 // A fact can sit in one argument: making a sheet lets others in only when it
@@ -133,6 +134,15 @@ func (tt tableTool) plainAt(k string, v any) bool {
 func (t Tool) plainByValue() bool {
 	tt, _ := tableEntry(t.App, t.rowName())
 	return len(tt.unlessValue) > 0
+}
+
+// plainSince is since when KIFF can tell t's plain calls, zero where it always could: as its record has it, or now where the record
+// hasn't caught up with what t is (PlainUndated).
+func (t Tool) plainSince(now time.Time) time.Time {
+	if t.PlainUndated {
+		return now
+	}
+	return t.PlainSince
 }
 
 // HarmlessAt says whether each of args, a JSON object, is an argument that KIFF's reviewed row for t names as carrying nothing at that

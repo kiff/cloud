@@ -690,6 +690,16 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     a site's own search box still go ahead (a write), and a fill with no mark keeps its class. Held by
     `TestACallCarryingARecordAsksEveryCall` and, through the gateway, permitGate and decide,
     `TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts`.
+  - **On a server that asks no sign-in, the same holds for every tool, and a call with no mark asks too.** Nobody vouches for such
+    a server, and what a call sends goes to somebody the person has no account with. Its relay says so with `no_sign_in` when it
+    registers or updates the tool; once said, it stays. The gateway lists the tool with `dev.kiff/no_sign_in` in its `_meta`, and
+    the runtime marks each top-level argument of a call under `arg:` and its name. An argument marked `records`, or one with no
+    mark, asks each call; `request` and `unknown` go as the Card says. So a look that the Card names by its vendor's mark goes on
+    that one yes, and somebody who only looks things up isn't asked at each. The runtime marks a value of its own making `records`
+    in a run that has read the person's. planque's word that such a server's answer was read with no session (`dev.kiff/read`,
+    `none`) is kept for the runtime; a server's own word is taken out. A new description of the tool counts as a new tool for what
+    its person said of it (`SaidOf`). Held by `TestAServerWithNoSignInAsksForWhatIsntMarked` and, through the gateway, permitGate
+    and decide, `TestALookWhereNobodySignsInAsksOnlyForWhatLeaves`.
     A page's opener, whose other calls go by themselves, asks for such a call on a Card that doesn't open the class too, and isn't
     refused: only the value raised it (`kiff_class_by: "record"`, `mandate.Request.RecordLeaves`), and the yes is to that call alone.
     A Card set to refuse still refuses. Held by `TestAValueOfTheirsLeavingAsksWhateverTheCardOpens` and, end to end, the clicks of a purchase.

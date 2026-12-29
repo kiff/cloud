@@ -31,6 +31,10 @@ func (t Tool) SaidOf(c Class, by string) string {
 	}
 	sum := sha256.New()
 	parts := [][]byte{[]byte(t.App), []byte(t.classedName()), shape}
+	if t.NoSignIn {
+		// Nobody vouches for the server, so a word its person gave stands for what the tool said of itself then, too.
+		parts = append(parts, []byte(t.Description))
+	}
 	if look {
 		parts = append(parts, []byte("a look, by its vendor's mark"))
 	}
@@ -45,7 +49,7 @@ func (t Tool) SaidOf(c Class, by string) string {
 // said of the tool. And "" where this call is held for more than its tool is: one that asks for a link or a key, or
 // that carries a value from the person's records.
 func (t Tool) callSaidOf(c Class, by string, args map[string]any) string {
-	if tc, tby := t.ClassBy(); namesMoney(args) || tc != c || tby != by || t.handsOutOnCall(args) || t.carriesARecord(t.marks) {
+	if tc, tby := t.ClassBy(); namesMoney(args) || tc != c || tby != by || t.handsOutOnCall(args) || t.carriesARecord(t.marks) || t.sendsUnmarked(args) {
 		return ""
 	}
 	return t.SaidOf(c, by)
@@ -53,7 +57,7 @@ func (t Tool) callSaidOf(c Class, by string, args map[string]any) string {
 
 // schemaShape is what a tool takes, as one text that's the same for the same schema however it's written: each field, its type, its
 // allowed values and which are required. The words beside a field are left out, so a vendor who rewrites a sentence asks nobody anew,
-// and one that adds, takes away or changes a field does. nil for a schema that can't be read, or for none.
+// and one that adds, takes away or changes a field does (on a server that asks no sign-in, its description counts: SaidOf). nil for a schema that can't be read, or for none.
 func schemaShape(raw json.RawMessage) []byte {
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.UseNumber()

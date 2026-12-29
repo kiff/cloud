@@ -79,6 +79,7 @@ func stepsSubmitNothing(steps any) bool {
 const (
 	MarkRequest = "request"
 	MarkRecords = "records"
+	MarkUnknown = "unknown"
 )
 
 // maxTypedSearch is the longest value a fill may type and still submit

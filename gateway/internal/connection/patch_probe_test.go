@@ -13,6 +13,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/kiff/cloud/gateway/internal/gateway"
 	"github.com/kiff/cloud/gateway/internal/mcp"
 )
 
@@ -367,10 +368,28 @@ func TestOneMoreFixedArgumentIsTakenOnlyWhereItDoesNoHarm(t *testing.T) {
 			t.Errorf("%s: %d %s, kept %s", name, status, body, kept())
 		}
 	}
-	for range 2 {
-		if status, body := patch(map[string]any{"create_meeting_room": false}); status != http.StatusNoContent {
-			t.Fatalf("the harmless one: %d %s", status, body)
+	// Its class record fails to be written after the change: the tool can be told as plain, with no date in its record, so it's told as
+	// of now, until the record is written.
+	undated := func() bool {
+		tools, err := gateway.PostgresCatalog{Pool: r.store.Pool}.Tools(ctx, "tenant-a")
+		if err != nil || len(tools) != 1 {
+			t.Fatalf("%d tools: %v", len(tools), err)
 		}
+		return tools[0].PlainUndated
+	}
+	r.h.RecordClasses = func(context.Context, string) error { return errors.New("the record isn't written") }
+	if status, body := patch(map[string]any{"create_meeting_room": false}); status != http.StatusNoContent {
+		t.Fatalf("the harmless one: %d %s", status, body)
+	}
+	if !undated() {
+		t.Error("a plain tool whose record wasn't written has no date, and nothing says so")
+	}
+	r.h.RecordClasses = nil
+	if status, body := patch(map[string]any{"create_meeting_room": false}); status != http.StatusNoContent {
+		t.Fatalf("the harmless one again: %d %s", status, body)
+	}
+	if undated() {
+		t.Error("its record is written, and it's still told as of now")
 	}
 	if got := kept(); got != `{"calendar_id": "primary", "send_updates": "none", "create_meeting_room": false}` {
 		t.Errorf("kept %s", got)
