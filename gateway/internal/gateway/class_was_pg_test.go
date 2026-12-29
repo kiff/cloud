@@ -46,12 +46,12 @@ func TestEachClassAToolHadIsKept(t *testing.T) {
 	if again, _ := read(); len(again) != 1 {
 		t.Errorf("read again: %v", again)
 	}
-	exec(`UPDATE gateway.tools SET class = '' WHERE tenant_id = 'tenant-w'`) // as a change of the connection leaves it
+	exec(`UPDATE gateway.tools SET class_last = COALESCE(NULLIF(class, ''), class_last), class = '' WHERE tenant_id = 'tenant-w'`) // as a change of the connection leaves it
 	if back, none := read(); len(back) != 1 || len(none) != 0 {
 		t.Errorf("back as it was: %v %v", back, none)
 	}
 	for range contract.ClassSpansMax + 3 {
-		exec(`UPDATE gateway.tools SET class = 'irreversible', class_last = 'irreversible' WHERE tenant_id = 'tenant-w' AND name = 'gone'`)
+		exec(`UPDATE gateway.tools SET class = 'irreversible' WHERE tenant_id = 'tenant-w' AND name = 'gone'`)
 		read()
 	}
 	many, _ := read()

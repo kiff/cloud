@@ -359,8 +359,8 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_reaches jsonb;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_said_of text NOT NULL DEFAULT '';
 
 -- class_was: the classes the tool had before the one it has, oldest first, each with when it had it (contract.ClassSpan): what a Card
--- says of a tool is what KIFF knew when it was signed. class_last: the last class written, kept while a change of the connection has
--- class cleared, so a class that comes back as it was is no change.
+-- says of a tool is what KIFF knew when it was signed. class_last: what class was when a change of the connection cleared it, so one
+-- that comes back as it was is no change, and one that doesn't is kept.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_was jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_last text NOT NULL DEFAULT '';
 
