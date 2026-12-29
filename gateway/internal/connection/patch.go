@@ -121,6 +121,8 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			if !h.onRelay(conn.URL) {
 				return errNotRelayTool
 			}
+			// A server that asks no sign-in stays one, whatever the relay says or leaves out later (contract.RelayUpdate.NoSignIn): here, in
+			// one place, under the account's lock, so its class and its row are written from the same word.
 			old = relayState{App: conn.App, AppName: conn.AppName, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins, VendorArgs: conn.VendorArgs, NoSignIn: conn.NoSignIn}
 			next = relayState{App: appSlug(*req.App), AppName: cmp.Or(h.relayAppName(conn.URL, req.AppName), conn.AppName), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins, VendorArgs: req.VendorArgs, NoSignIn: conn.NoSignIn || req.NoSignIn}
 			fixedChanged := false
@@ -466,7 +468,7 @@ func (t *Tx) SetRelay(ctx context.Context, name string, next, old relayState, ke
 	// conditioned, which gets no opening).
 	// Fixed arguments are written only when the relay sent them; COALESCE
 	// keeps the tool's own otherwise (the handler never sends a removal).
-	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), vendor_args = $7, app_name = $8, no_sign_in = no_sign_in OR $9, updated_at = now(),
+	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), vendor_args = $7, app_name = $8, no_sign_in = $9, updated_at = now(),
 			class_last = COALESCE(NULLIF(class, ''), class_last), class = '', class_opens = NULL, class_conditioned = false, class_unknown = false, class_unproved = false, class_floor = '', class_known = false, class_hands_out = NULL, amount_unit_said = false, class_sheds = false, class_reaches = NULL, class_said_of = ''
 		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs), next.VendorArgs, next.AppName, next.NoSignIn)
 	if err != nil {

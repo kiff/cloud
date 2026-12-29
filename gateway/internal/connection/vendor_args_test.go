@@ -3,6 +3,8 @@ package connection_test
 import (
 	"net/http"
 	"testing"
+
+	"github.com/kiff/cloud/gateway/internal/gateway"
 )
 
 // Invariant: a tool's calls are held for what they send only on its relay's own word that they send the vendor's arguments, given when it's connected or after, and taken back the same way
@@ -134,6 +136,16 @@ func TestOnlyARelaySaysThatNobodySignsIn(t *testing.T) {
 		if kept != said || calls != handsOut {
 			t.Errorf("%s: no sign-in %v, %s of its calls ask; want %v, %s", name, kept, calls, said, handsOut)
 		}
+		// And the tool a call is decided on says it, so an argument with no mark asks (gateway Tool.sendsUnmarked).
+		tools, err := gateway.PostgresCatalog{Pool: r.store.Pool}.Tools(t.Context(), "tenant-a")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, tool := range tools {
+			if tool.Name == name && tool.NoSignIn != said {
+				t.Errorf("%s: a call is decided on a tool that says no sign-in %v, want %v", name, tool.NoSignIn, said)
+			}
+		}
 	}
 	holds("open", true, "some")
 	holds("later", false, "none")
@@ -148,7 +160,7 @@ func TestOnlyARelaySaysThatNobodySignsIn(t *testing.T) {
 			t.Fatalf("patch %s: %d %s", name, status, answer)
 		}
 	}
-	patch("open", map[string]any{"vendor_args": true})
+	patch("open", map[string]any{"vendor_args": true}) // left out
 	holds("open", true, "some")
 	patch("open", map[string]any{"no_sign_in": false})
 	holds("open", true, "some")
