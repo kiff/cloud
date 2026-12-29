@@ -20,14 +20,15 @@ type askedConnection struct {
 	say    func(context.Context) (json.RawMessage, error)
 	asked  int
 	bearer string
+	params any
 }
 
-func (c *askedConnection) CallMethod(ctx context.Context, _, bearer, method string, _ any) (json.RawMessage, error) {
+func (c *askedConnection) CallMethod(ctx context.Context, _, bearer, method string, params any) (json.RawMessage, error) {
 	if method != contract.MethodReady {
 		return nil, &mcp.RPCError{Code: -32601, Message: "method not found"}
 	}
 	c.asked++
-	c.bearer = bearer
+	c.bearer, c.params = bearer, params
 	return c.say(ctx)
 }
 
@@ -69,7 +70,43 @@ func TestNobodyIsAskedAboutACallOnASignedOutApp(t *testing.T) {
 	}
 }
 
-// Invariant: a connection's answer allows nothing: with any but a plain "signed out" the call waits for its person as ever
+// Invariant: a call that its connection can't take as it's written is turned back before anybody is asked, and its agent hears all of why
+// Category: truth
+// Attack: a press that may place an order and doesn't say so waits for its person, and only their yes brings the refusal; or the words
+// come cut, empty, or with the credential in them
+// Refused: no question and nothing sent; the connection's own code and words; the call written anew is asked about as any other
+func TestACallTheConnectionCantTakeIsTurnedBackUnasked(t *testing.T) {
+	const lacking = `{"ready":false,"call":true,"code":"may_place_an_order","words":"step 6: say may_place_an_order (relay-transport)"}`
+	r, c := connectionRig(t, lacking)
+	got := r.call(t, "agent-key", amount(5000, "op-press"))
+	if !got.isError || !strings.Contains(got.text, "step 6: say may_place_an_order") || strings.Contains(got.text, "relay-transport") || got.call["exception_id"] != nil || r.tool.count() != 0 {
+		t.Fatalf("its agent reads %+v, %d calls", got, r.tool.count())
+	}
+	// The connection is asked about this call, as it would be sent.
+	call, _ := c.params.(contract.ReadyCall)
+	if call.Name != refundTool.UpstreamTool || !strings.Contains(string(call.Arguments), "5000") || !strings.Contains(string(call.Arguments), "op-press") {
+		t.Errorf("asked about %q with %s", call.Name, call.Arguments)
+	}
+	in := recorded(t, r.store, "op-press")
+	if in.State != invocation.StateForwarded || in.ConnectionRefusal != "may_place_an_order" || in.ExceptionID != "" {
+		t.Errorf("recorded %s, refusal %q, hold %q", in.State, in.ConnectionRefusal, in.ExceptionID)
+	}
+	if n := len(r.api.proposed); n != 2 || r.api.proposed[1].ConnectionRefused != "may_place_an_order" {
+		t.Errorf("KIFF was asked %+v", r.api.proposed)
+	}
+	c.say = func(context.Context) (json.RawMessage, error) {
+		return json.RawMessage(`{"ready":false,"call":true,"code":"may_place_an_order"}`), nil
+	}
+	if got := r.call(t, "agent-key", amount(5000, "op-mute")); !strings.Contains(got.text, "may_place_an_order") || strings.Contains(got.text, "signed out") {
+		t.Errorf("with no words: %q", got.text)
+	}
+	c.say = func(context.Context) (json.RawMessage, error) { return json.RawMessage(`{"ready":true}`), nil }
+	if got := r.call(t, "agent-key", amount(5000, "op-said")); got.call["state"] != "held" || got.call["exception_id"] == nil {
+		t.Errorf("written anew: %+v", got)
+	}
+}
+
+// Invariant: a connection's answer allows nothing: with any but one of the two it can turn a call back with, the call waits for its person as ever
 // Category: authority
 // Attack: the connection says that it's ready, says something KIFF doesn't know, knows no such question, fails, or never answers
 // Refused: each: the call is held, and nothing is sent
@@ -78,6 +115,15 @@ func TestAnyOtherAnswerLeavesTheCallToItsPerson(t *testing.T) {
 		"ready": func(context.Context) (json.RawMessage, error) { return json.RawMessage(`{"ready":true}`), nil },
 		"a code not known": func(context.Context) (json.RawMessage, error) {
 			return json.RawMessage(`{"ready":false,"code":"paused"}`), nil
+		},
+		"this call, and a code that isn't one": func(context.Context) (json.RawMessage, error) {
+			return json.RawMessage(`{"ready":false,"call":true,"code":"Not Whole!"}`), nil
+		},
+		"this call, said oddly": func(context.Context) (json.RawMessage, error) {
+			return json.RawMessage(`{"ready":false,"call":"true","code":"may_place_an_order"}`), nil
+		},
+		"ready, and a code beside it": func(context.Context) (json.RawMessage, error) {
+			return json.RawMessage(`{"ready":true,"call":true,"code":"may_place_an_order"}`), nil
 		},
 		"no such question": func(context.Context) (json.RawMessage, error) {
 			return nil, &mcp.RPCError{Code: -32601, Message: "method not found"}

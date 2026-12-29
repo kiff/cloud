@@ -17,6 +17,7 @@ import (
 // A call that its Card holds, through gateway → permitGate → decide, for a relay's tool and for one on another server:
 //   - where the relay says that its app is signed out, nobody is asked, nothing is sent, and the record says why;
 //   - where it says that it's ready, or doesn't know the question, its person is asked as ever, and a yes sends it once;
+//   - where it can't take the call as it's written, nobody is asked either, and its agent hears what to write;
 //   - the other server is never asked, and its call waits as ever;
 //   - what goes ahead by itself asks the relay nothing.
 func TestAPersonIsAskedOnlyWhereTheAppIsSignedIn(t *testing.T) {
@@ -63,7 +64,7 @@ func TestAPersonIsAskedOnlyWhereTheAppIsSignedIn(t *testing.T) {
 	const agent = "agt_labels"
 	taf := key(map[string]any{"label": agent, "agent_id": agent, "roles": []string{"gateway_agent"}})
 	// asks_… waits for its person at each call, and runs_… goes ahead.
-	for _, c := range []string{"in", "signed_out", "old"} {
+	for _, c := range []string{"in", "signed_out", "old", "not_whole"} {
 		url := "http://" + relay + "/mcp/" + tenantID + "/grt_" + c
 		for _, name := range []string{"asks_" + c, "runs_" + c} {
 			if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": name, "url": url, "tool": label, "vendor_tool": label,
@@ -79,7 +80,7 @@ func TestAPersonIsAskedOnlyWhereTheAppIsSignedIn(t *testing.T) {
 	for id, c := range map[string]struct {
 		limit int
 		tools []string
-	}{"card-asks": {0, []string{"asks_in", "asks_signed_out", "asks_old", "asks_other"}}, "card-runs": {100, []string{"runs_signed_out"}}} {
+	}{"card-asks": {0, []string{"asks_in", "asks_signed_out", "asks_old", "asks_other", "asks_not_whole"}}, "card-runs": {100, []string{"runs_signed_out"}}} {
 		var grants []map[string]any
 		for _, name := range c.tools {
 			grants = append(grants, map[string]any{"action": name, "kind": "write", "kind_from": "person"})
@@ -141,10 +142,17 @@ func TestAPersonIsAskedOnlyWhereTheAppIsSignedIn(t *testing.T) {
 		t.Errorf("the record: %d %s", code, b)
 	}
 
+	// Not as it's written: the relay hears the call itself, nobody is asked, and nothing reaches the app.
+	received, ready := counts(relay)
+	state, hold, text := ask("asks_not_whole")
+	if r, asked := counts(relay); hold != "" || state == "held" || !strings.Contains(text, `"may_place_an_order"`) || !strings.Contains(text, "say may_place_an_order in the step") || r != received || asked != ready+1 || waiting() != 0 {
+		t.Fatalf("a call its relay can't take: %s, hold %q, %d received, asked %d times, %d wait: %s", state, hold, r, asked-ready, waiting(), text)
+	}
+
 	// Ready, and a relay that doesn't know the question: the person is asked, and a yes sends it once.
 	for i, tool := range []string{"asks_in", "asks_old"} {
 		state, hold, text := ask(tool)
-		if received, ready := counts(relay); state != "held" || hold == "" || received != int64(i) || ready != int64(i+2) || waiting() != 1 {
+		if received, ready := counts(relay); state != "held" || hold == "" || received != int64(i) || ready != int64(i+3) || waiting() != 1 {
 			t.Fatalf("%s: %s, %d received, asked %d times, %d wait: %s", tool, state, received, ready, waiting(), text)
 		}
 		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+hold+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
@@ -152,7 +160,7 @@ func TestAPersonIsAskedOnlyWhereTheAppIsSignedIn(t *testing.T) {
 		}
 		for range 2 {
 			state, _, text = ask(tool)
-			if received, ready := counts(relay); state != "forwarded" || received != int64(i+1) || ready != int64(i+2) {
+			if received, ready := counts(relay); state != "forwarded" || received != int64(i+1) || ready != int64(i+3) {
 				t.Fatalf("%s, with its yes: %s, %d received, asked %d times: %s", tool, state, received, ready, text)
 			}
 		}
