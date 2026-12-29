@@ -31,7 +31,7 @@ func (s *readStore) List(ctx context.Context, tenantID string) ([]mandate.Mandat
 // Category: performance, correctness
 // Attack: an account with two thousand Cards has them read again at step after step, a second and more for each draft; or a list that's
 // shared is cut by one step, and the next draws the draft beside fewer Cards; or a yes is given on what was read before it
-// Refused: a preview, and a submit that waits, read the Cards once, and no step changes the list it was given; a submit that's its own yes
+// Refused: a preview, a submit that waits, and what completes it, read the Cards once, and no step changes the list it was given; a submit that's its own yes
 // reads them again after the draft is stored
 func TestADraftReadsTheAccountsCardsOnce(t *testing.T) {
 	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{
@@ -86,8 +86,15 @@ func TestADraftReadsTheAccountsCardsOnce(t *testing.T) {
 		if len(s.gave) != 1 {
 			t.Errorf("a preview read the account's Cards %d times", len(s.gave))
 		}
-		if d := step("a submit that waits", coach, "/v1/me/agent-drafts", drafted, http.StatusCreated); d["status"] != "draft" || len(s.gave) != 1 {
-			t.Errorf("a submit that waits (%v) read the account's Cards %d times", d["status"], len(s.gave))
+		waits := step("a submit that waits", coach, "/v1/me/agent-drafts", drafted, http.StatusCreated)
+		if waits["status"] != "draft" || len(s.gave) != 1 {
+			t.Errorf("a submit that waits (%v) read the account's Cards %d times", waits["status"], len(s.gave))
+		}
+		// Completed with a mark, which is held against what its Cards hold, and with its hours, which are worded.
+		whole := step("what completes it", admin(), fmt.Sprintf("/v1/me/agent-drafts/%v/complete", waits["id"]), map[string]any{"version": waits["version"],
+			"suggested": []any{map[string]any{"tool": "read_charge"}}, "time_zone": "Europe/Paris"}, http.StatusOK)
+		if whole["status"] != "draft" || whole["missing"] != nil || len(s.gave) != 1 {
+			t.Errorf("completing a draft (%v, missing %v) read the account's Cards %d times", whole["status"], whole["missing"], len(s.gave))
 		}
 		shown := step("the person's preview", admin(), "/v1/me/agent-drafts/preview", drafted, http.StatusOK)
 		drafted["openings_digest"], drafted["suggested"] = shown["openings_digest"], []any{}

@@ -186,6 +186,8 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		writeDraftError(w, err)
 		return
 	}
+	// It allows nothing, so what it checks and what it answers are drawn from one reading of the account, as a preview's are.
+	r = withAccountRead(r)
 	// Its state first: one that's answered, or another version, is said so, and never "try again".
 	reader := readerSaid(id, body.ChatLang)
 	if err := agentdrafts.Markable(d, body.Version, body.Starts, reader, h.now()); err != nil {

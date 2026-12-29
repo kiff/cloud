@@ -380,6 +380,8 @@ var PhoneSessionRules = []string{
 	"GET /v1/groups",
 	"GET /v1/agents/{id}/grants",
 	"GET /v1/me/access",
+	// The same of each taf at once, for an app's list of them all.
+	"GET /v1/me/shares",
 	// The account's agents, each with when it was archived: the apps list
 	// a removed taf's leftover connections to clear from it. Read only:
 	// adding an agent (POST) stays a signed setup call.
