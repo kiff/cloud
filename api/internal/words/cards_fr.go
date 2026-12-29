@@ -159,8 +159,14 @@ func init() {
 			}
 			return "" + fr.Count(n) + " achats sur une heure glissante"
 		},
-		AtShops:         func(list string) string { return "uniquement ces types de commerce : " + list + "" },
-		DeliversOnlyTo:  func(address string) string { return "livre uniquement à : " + address },
+		AtShops:        func(list string) string { return "uniquement ces types de commerce : " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "livre uniquement à : " + address },
+		BuysOnlyAtOne: func(shop string) string {
+			return "achète seulement sur " + shop + ", ou à une adresse qui s'y termine"
+		},
+		BuysOnlyAtSeveral: func(list string) string {
+			return "achète seulement sur " + list + ", ou à une adresse qui se termine par l'une d'elles"
+		},
 		OrdersFor:       func(who string) string { return "commande au nom de : " + who },
 		InvoicesTo:      func(who string) string { return "factures établies au nom de : " + who },
 		TypedNotChecked: "les informations d'acheteur et de facture sont saisies au paiement, sans vérification sur la page du marchand",

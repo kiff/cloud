@@ -151,8 +151,12 @@ func init() {
 			}
 			return "" + it.Count(n) + " acquisti in qualsiasi arco di un'ora"
 		},
-		AtShops:         func(list string) string { return "solo questi tipi di negozio: " + list + "" },
-		DeliversOnlyTo:  func(address string) string { return "consegna solo a: " + address },
+		AtShops:        func(list string) string { return "solo questi tipi di negozio: " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "consegna solo a: " + address },
+		BuysOnlyAtOne:  func(shop string) string { return "acquista solo su " + shop + " o a un indirizzo che finisce con esso" },
+		BuysOnlyAtSeveral: func(list string) string {
+			return "acquista solo su " + list + " o a un indirizzo che finisce con uno di essi"
+		},
 		OrdersFor:       func(who string) string { return "ordina a nome di: " + who },
 		InvoicesTo:      func(who string) string { return "fatture intestate a: " + who },
 		TypedNotChecked: "i dati dell'acquirente e della fattura sono inseriti al pagamento, senza verifica sulla pagina del negozio",
