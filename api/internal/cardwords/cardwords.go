@@ -144,6 +144,8 @@ type Purchase struct {
 	// DeliverTo is the rule's delivery address, one line as the owner gave
 	// it (AddressLine); empty when the rule has none.
 	DeliverTo string
+	// Shops are the hosts of the shops the rule names (mandate.PurchaseRule.Shops); none when it names none.
+	Shops []string
 	// Buyer is who the rule's orders are in the name of and Invoice what its
 	// invoices say, each one line as typed (BuyerLine, InvoiceLine); empty
 	// when the rule has none.
@@ -1035,6 +1037,7 @@ const (
 	TermAsks     = "asks"      // what asks first
 	TermRefused  = "refused"   // what's refused
 	TermShops    = "shops"     // the kinds of shop
+	TermBuysAt   = "buys_at"   // the shops it names
 	TermDelivers = "delivers"  // where it's delivered
 	TermOrderFor = "order_for" // whom the order and the invoice name
 )
@@ -1168,6 +1171,9 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 	}
 	if shops != "" {
 		say(TermShops, shops)
+	}
+	if at := w.BuysOnlyAt(p.Shops); at != "" {
+		say(TermBuysAt, at)
 	}
 	if p.DeliverTo != "" {
 		say(TermDelivers, w.DeliversOnlyTo(p.DeliverTo))

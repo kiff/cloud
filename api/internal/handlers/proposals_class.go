@@ -318,6 +318,11 @@ type buyReader interface {
 	ToBuy(ctx context.Context, tenantID string, req mandate.Request, texts []string, says bool, at string) (goes, held bool, err error)
 }
 
+// elsewhereReader reads whether a call asks for the address alone (mandate.Authorizer.AddressElsewhere).
+type elsewhereReader interface {
+	AddressElsewhere(ctx context.Context, tenantID string, req mandate.Request, texts []string, at string) (elsewhere, named bool)
+}
+
 // stepReader reads whether a step on a page goes, or asks, on a Card that opens the search alone (mandate.Authorizer.PageStep).
 type stepReader interface {
 	PageStep(ctx context.Context, tenantID string, req mandate.Request) (goes, held bool, err error)
@@ -466,6 +471,11 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 				req.OwnerAsk, req.OwnerAskWhy = "", ""
 			}
 		case err != nil || held:
+			if er, ok := h.mandates.(elsewhereReader); ok && err == nil && c.buyAt != "" {
+				if elsewhere, named := er.AddressElsewhere(ctx, tenant, *req, c.texts, c.buyAt); elsewhere {
+					req.AddressTo, req.AddressNamed = c.buyAt, named
+				}
+			}
 			req.Class, req.ClassFloor = mandate.ClassIrreversible, mandate.ClassIrreversible
 			c.by, c.reviewed, byKind = mandate.ClassByUnknown, false, false // no count answers it
 		}

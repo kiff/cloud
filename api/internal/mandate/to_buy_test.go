@@ -105,6 +105,13 @@ func TestWhatGoesUnderAPurchasesYes(t *testing.T) {
 		if goes, held := mandate.ToBuy(c.cards, call, []string{"75001"}, false, c.at, now); goes != c.want || !held {
 			t.Errorf("the address, %s: goes %v, held %v", name, goes, held)
 		}
+		elsewhere, named := mandate.AddressElsewhere(c.cards, call, []string{"75001"}, c.at, now)
+		if alone := !c.want && c.at != "" && name != "no total"; elsewhere != alone || named != (alone && name != "no shop named") {
+			t.Errorf("the address, %s: elsewhere %v, a shop named %v", name, elsewhere, named)
+		}
+		if also, _ := mandate.AddressElsewhere(c.cards, call, []string{"75001", "call me"}, c.at, now); also {
+			t.Errorf("the address and a message, %s: said to be the address alone", name)
+		}
 		if goes, _ := mandate.ToBuy(c.cards, call, nil, false, c.at, now); goes != (c.want || c.at == "") {
 			t.Errorf("its form with nothing typed, %s: goes %v", name, goes)
 		}

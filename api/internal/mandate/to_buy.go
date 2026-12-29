@@ -66,6 +66,32 @@ func ToBuy(ms []Mandate, req Request, texts []string, says bool, at string, now 
 	return goes && held, held
 }
 
+// AddressElsewhere says whether req asks for one thing alone: it types or sends the address its Cards' owner signed, at a site that
+// is no shop on them. named says whether any of them names a shop.
+func AddressElsewhere(ms []Mandate, req Request, texts []string, at string, now time.Time) (elsewhere, named bool) {
+	if goes, _ := ToBuy(ms, req, texts, true, at, now); at == "" || goes {
+		return false, false
+	}
+	there := slices.Clone(ms)
+	for i, m := range there {
+		if !appliesTo(m, req) || !m.Active(now) {
+			continue
+		}
+		there[i].Grants = slices.Clone(m.Grants)
+		for j, g := range m.Grants {
+			if g.FillsIn() == "" {
+				continue
+			}
+			named = named || g.FillsIn() == req.Action && len(g.Purchase.Shops) > 0
+			p := *g.Purchase
+			p.Shops = []string{at}
+			there[i].Grants[j].Purchase = &p
+		}
+	}
+	goes, _ := ToBuy(there, req, texts, true, at, now)
+	return goes, goes && named
+}
+
 // buysInATotal says whether every purchase that action's calls go under is held to a total m's owner signed.
 func (m Mandate) buysInATotal(action string) bool {
 	return !slices.ContainsFunc(m.Grants, func(g Grant) bool { return g.FillsIn() == action && len(g.Purchase.Totals()) == 0 })
@@ -97,6 +123,18 @@ func (m Mandate) deliversTo(text string) bool {
 		}
 	}
 	return false
+}
+
+// AddressElsewhere is AddressElsewhere over the Cards of req's subject. It words a hold and decides nothing.
+func (a *Authorizer) AddressElsewhere(ctx context.Context, tenantID string, req Request, texts []string, at string) (elsewhere, named bool) {
+	if a == nil {
+		return false, false
+	}
+	ms, err := a.store.ForSubject(ctx, tenantID, req.Subject)
+	if err != nil {
+		return false, false
+	}
+	return AddressElsewhere(ms, req, texts, at, a.now())
 }
 
 // ToBuy is ToBuy over the Cards of req's subject. An error is never a yes.
