@@ -157,6 +157,25 @@ func TestARelayPatchesItsOwnToolWithoutLoweringItsClass(t *testing.T) {
 	if err := r.store.Pool.QueryRow(ctx, `SELECT amount_unit_said FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'invoice'`).Scan(&said); err != nil || said {
 		t.Fatalf("amount_unit_said after a failed re-record: %v %v", said, err)
 	}
+	// The class is written in a time of its own, so a relay that has stopped waiting leaves no tool without one; and one left so is
+	// written when the relay says the same again, once.
+	records := 0
+	r.h.RecordClasses = func(ctx context.Context, tenant string) error {
+		records++
+		if _, bounded := ctx.Deadline(); !bounded {
+			t.Error("the class is written with no bound of its own")
+		}
+		_, err := (gateway.PostgresCatalog{Pool: r.store.Pool}).RecordTenantClasses(ctx, tenant)
+		return err
+	}
+	for range 2 {
+		if status, body := patch("connector-a", "invoice", map[string]any{"app": "qonto", "destructive_hint": true, "vendor_pins": pins}); status != http.StatusNoContent {
+			t.Fatalf("the same again: %d %s", status, body)
+		}
+	}
+	if err := r.store.Pool.QueryRow(ctx, `SELECT class FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'invoice'`).Scan(&class); err != nil || class == "" || records != 1 {
+		t.Fatalf("its class once the same was said again: %q, written %d times, %v", class, records, err)
+	}
 	r.h.RecordClasses = nil
 }
 
