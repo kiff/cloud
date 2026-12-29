@@ -63,7 +63,6 @@ func TestAPersonIsAskedOnlyWhereTheAppIsSignedIn(t *testing.T) {
 	const agent = "agt_labels"
 	taf := key(map[string]any{"label": agent, "agent_id": agent, "roles": []string{"gateway_agent"}})
 	// asks_… waits for its person at each call, and runs_… goes ahead.
-	var grants, totals []map[string]any
 	for _, c := range []string{"in", "signed_out", "old"} {
 		url := "http://" + relay + "/mcp/" + tenantID + "/grt_" + c
 		for _, name := range []string{"asks_" + c, "runs_" + c} {
@@ -77,18 +76,20 @@ func TestAPersonIsAskedOnlyWhereTheAppIsSignedIn(t *testing.T) {
 		"mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "op", "app": "othercrm"}); code != http.StatusCreated {
 		t.Fatalf("connect the other's: %d %v", code, out)
 	}
-	for _, name := range []string{"asks_in", "asks_signed_out", "asks_old", "asks_other", "runs_signed_out"} {
-		grants = append(grants, map[string]any{"action": name, "kind": "write", "kind_from": "person"})
-		limit := 0
-		if strings.HasPrefix(name, "runs_") {
-			limit = 100
+	for id, c := range map[string]struct {
+		limit int
+		tools []string
+	}{"card-asks": {0, []string{"asks_in", "asks_signed_out", "asks_old", "asks_other"}}, "card-runs": {100, []string{"runs_signed_out"}}} {
+		var grants []map[string]any
+		for _, name := range c.tools {
+			grants = append(grants, map[string]any{"action": name, "kind": "write", "kind_from": "person"})
 		}
-		totals = append(totals, map[string]any{"quantity": "count", "limit": limit, "window": "calendar_day", "actions": []string{name}})
-	}
-	card := map[string]any{"id": "card-labels", "subject": agent, "domain": "gateway", "on_exceed": "owner", "grants": grants, "aggregates": totals}
-	card["kinds_said"] = kindsSaidOf(t, ctx, pool, tenantID, "card-labels", card)
-	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
-		t.Fatalf("issue the Card: %d %v", code, out)
+		card := map[string]any{"id": id, "subject": agent, "domain": "gateway", "on_exceed": "owner", "grants": grants,
+			"aggregates": []map[string]any{{"quantity": "count", "limit": c.limit, "window": "calendar_day"}}}
+		card["kinds_said"] = kindsSaidOf(t, ctx, pool, tenantID, id, card)
+		if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("issue %s: %d %v", id, code, out)
+		}
 	}
 
 	counts := func(addr string) (received, ready int64) {
