@@ -1410,7 +1410,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	// decided, held or stored (schema_check.go).
 	if schemaChecked(t, a.g.Relays, a.me.TenantID) {
 		var why misfit
-		if t, why = a.g.misfitNow(ctx, a.me.TenantID, t, args); why != (misfit{}) && !a.begun(ctx, name, op) {
+		if t, why = a.g.misfitNow(ctx, a.me.TenantID, t, args); why != (misfit{}) && (a.nobodyWaits || !a.begun(ctx, name, op)) {
 			if a.g.Logger != nil {
 				a.g.Logger.InfoContext(ctx, "gateway: a call that doesn't fit its tool's schema was refused",
 					slog.String("event", "gateway_schema_refused"), slog.String("tool", t.Name), slog.String("why", why.logs))

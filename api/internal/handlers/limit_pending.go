@@ -33,15 +33,20 @@ func (h *MandatesHandler) pendingDraws(ctx context.Context, tenantID string, m m
 	if err != nil {
 		return nil
 	}
-	released := map[string]bool{}
+	var releases []mandate.EffectRelease
 	if s, ok := h.store.(mandate.EffectReleaseStore); ok {
-		rs, err := s.EffectReleases(ctx, tenantID, m.ID)
-		if err != nil {
+		if releases, err = s.EffectReleases(ctx, tenantID, m.ID); err != nil {
 			return nil
 		}
-		for _, r := range rs {
-			released[r.ProposalID+"|"+r.QuantityKey] = true
-		}
+	}
+	return pendingAmong(draws, outcomes, releases)
+}
+
+// pendingAmong are those of draws whose call the tool refused, by its outcome, and that no release gave back.
+func pendingAmong(draws []mandate.Draw, outcomes map[string]tooloutcome.Outcome, releases []mandate.EffectRelease) []mandate.Draw {
+	released := map[string]bool{}
+	for _, r := range releases {
+		released[r.ProposalID+"|"+r.QuantityKey] = true
 	}
 	var out []mandate.Draw
 	for _, d := range draws {

@@ -37,4 +37,10 @@ func TestAHeldCallIsntJudgedByLaterWords(t *testing.T) {
 	if e, _ := out["error"].(map[string]any); e == nil || !strings.Contains(e["message"].(string), "has note, which it doesn't take") {
 		t.Errorf("a new one: %v", out)
 	}
+	// Where nobody waits a call gets an id of its own, whatever it names: naming the one that waits lets nothing by.
+	r.headers = map[string]string{gateway.NobodyWaitsHeader: "check"}
+	_, out = r.rpc(t, "agent-key", "tools/call", map[string]any{"name": tool.Name, "arguments": with("op-waits")})
+	if e, _ := out["error"].(map[string]any); e == nil || !strings.Contains(e["message"].(string), "has note, which it doesn't take") {
+		t.Errorf("one nobody waits for, naming the one that waits: %v", out)
+	}
 }
