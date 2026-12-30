@@ -1,6 +1,7 @@
 package gateway_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"testing"
 
@@ -10,6 +11,15 @@ import (
 // markedRigCall sends one browser call with the given marks in its _meta
 // and the given grant, and gives the class KIFF was asked to decide it on.
 func markedRigCall(t *testing.T, i int, tool gateway.Tool, args map[string]any, marks any, grant string) (string, bool) {
+	t.Helper()
+	p := markedRigParams(t, i, tool, args, marks, grant)
+	c, _ := p[gateway.ClassParam].(string)
+	words, _ := p[gateway.ClassWordsParam].(bool)
+	return c, words
+}
+
+// markedRigParams is what KIFF was asked to decide that call on.
+func markedRigParams(t *testing.T, i int, tool gateway.Tool, args map[string]any, marks any, grant string) map[string]any {
 	t.Helper()
 	r := newRig(t)
 	r.gw.Catalog = catalog{tool}
@@ -26,11 +36,30 @@ func markedRigCall(t *testing.T, i int, tool gateway.Tool, args map[string]any, 
 		t.Fatalf("case %d: decided %d calls, want 1", i, len(r.api.params))
 	}
 	for _, p := range r.api.params {
-		c, _ := p[gateway.ClassParam].(string)
-		words, _ := p[gateway.ClassWordsParam].(bool)
-		return c, words
+		return p
 	}
-	return "", false
+	return nil
+}
+
+// Invariant: on a server that asks no sign-in, a mark lets a call go only on a person's run, by the grant KIFF signed for it
+// Category: authority
+// Attack: a caller on nobody's run marks each argument as the person's own words, and sends a value of their records with no ask
+// Refused: its marks count as none, so the call asks; one that says records asks whoever sends it
+func TestAServerWithNoSignInTakesAPersonsRunsMarksAlone(t *testing.T) {
+	open := gateway.Tool{Name: "ask_question", UpstreamTool: "ask_question", VendorTool: "ask_question", App: "opendocs", ReadOnly: true, NoSignIn: true,
+		InputSchema: json.RawMessage(`{"type":"object","properties":{"question":{"type":"string","description":"What to ask"}},"additionalProperties":false}`)}
+	for i, c := range []struct {
+		mark, grant string
+		asks        bool
+	}{
+		{"request", "krg_ana", false}, {"unknown", "krg_ana", false}, {"records", "krg_ana", true},
+		{"request", "", true}, {"unknown", "", true}, {"records", "", true}, {"request", " ", true},
+	} {
+		p := markedRigParams(t, i, open, map[string]any{"question": "how do I install it"}, map[string]any{"arg:question": c.mark}, c.grant)
+		if asks := p[gateway.OwnerAskParam] == gateway.OwnerAskEachCall; asks != c.asks {
+			t.Errorf("marked %s, with the grant %q: asks %v, want %v", c.mark, c.grant, asks, c.asks)
+		}
+	}
 }
 
 func markedBoxSearch() map[string]any {

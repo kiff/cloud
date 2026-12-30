@@ -479,7 +479,7 @@ func withCall(raw json.RawMessage, c Call) json.RawMessage {
 }
 
 // ReadMetaKey is the one dev.kiff/ key a planque connection may write on
-// its own browser results: whether the page was read with the person's
+// its own results: whether a page its browser read, or a server's answer, was read with the person's
 // session ({"session": "person"|"none"}). The agents runtime reads it to tell
 // the person's records from a site's public words.
 const ReadMetaKey = "dev.kiff/read"
@@ -487,16 +487,19 @@ const ReadMetaKey = "dev.kiff/read"
 // forwardedResult is a tool's answer as KIFF keeps and hands it on: every
 // dev.kiff/ key removed (withoutKIFFMeta), then ReadMetaKey put back only for
 // a planque connection's browser tool for this account (connectionGrant, its
-// upstream tool named browse_...) and only in its one exact shape. Any other
+// upstream tool named browse_...) and only in its one exact shape, or for its
+// tool on a server that asks no sign-in (Tool.NoSignIn), whose answers are read
+// with no session of the person's: "none" alone. Any other
 // server's or tool's ReadMetaKey, any other value or extra key, and every
 // other dev.kiff/ key stay removed.
 func forwardedResult(t Tool, relays []string, tenant string, raw json.RawMessage) json.RawMessage {
 	out := withoutKIFFMeta(raw)
-	if connectionGrant(t, relays, tenant) == "" || !strings.HasPrefix(t.UpstreamTool, "browse_") {
+	browser := strings.HasPrefix(t.UpstreamTool, "browse_")
+	if connectionGrant(t, relays, tenant) == "" || !browser && !t.NoSignIn {
 		return out
 	}
 	session := readSession(raw)
-	if session == "" {
+	if session == "" || !browser && session != "none" {
 		return out
 	}
 	var m map[string]json.RawMessage

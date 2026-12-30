@@ -87,6 +87,10 @@ type Registration struct {
 	// that reads it lower that call (gateway Tool.sheds). Kept only for a relay's
 	// tool, as App is.
 	VendorArgs bool `json:"vendor_args,omitempty"`
+	// NoSignIn says the tool is on a server that asks no sign-in, given by its address: nobody vouches for it, and what a call sends
+	// goes to somebody the person has no account with. A call that carries a value from the person's records asks them each time,
+	// and so does one whose values the caller doesn't mark (ArgMark). Kept only for a relay's tool, as App is.
+	NoSignIn bool `json:"no_sign_in,omitempty"`
 	// ReachesOnly are the addresses that every message of the tool goes to, where the connection fixes them and leaves nothing that
 	// names somebody to the agent (MailReaches). It's the relay's word before its person's approval says the same: KIFF draws the
 	// Card by it, and lets a call go by it only once that approval is given and names the very same.
@@ -130,6 +134,9 @@ type RelayUpdate struct {
 	// VendorArgs is the tool's as registering it says it (Connection.VendorArgs).
 	// Left out, it's false: the tool's arguments then say nothing of what's sent.
 	VendorArgs bool `json:"vendor_args,omitempty"`
+	// NoSignIn is the tool's as registering it says it (Connection.NoSignIn). Once said it stays: left out or false, the tool's is
+	// kept, since taking it away would let its calls ask less.
+	NoSignIn bool `json:"no_sign_in,omitempty"`
 }
 
 // Custody modes.

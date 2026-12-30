@@ -57,7 +57,8 @@ func init() {
 		PayUnknown: func(allowed string) string {
 			return allowed + ", et envoyé pour paiement, mais son issue est inconnue : la carte a peut-être été débitée, vérifiez la commande auprès de la boutique et la carte avant de payer à nouveau"
 		},
-		NotBought: "Pas acheté : la boutique n'a pas confirmé la commande.",
+		ConnectionStopped: "La connexion l'a arrêté en cours de route. Ce qui précède a peut-être été fait, et rien de ce qui suivait.",
+		NotBought:         "Pas acheté : la boutique n'a pas confirmé la commande.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", et envoyé, mais la réponse de l'outil a été perdue : vérifiez les enregistrements de l'outil lui-même"
 		},

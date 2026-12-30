@@ -57,7 +57,8 @@ func init() {
 		PayUnknown: func(allowed string) string {
 			return allowed + ", en verzonden voor betaling, maar de uitkomst is onbekend: de kaart is misschien belast, dus controleer de bestelling bij de winkel en de kaart voordat je opnieuw betaalt"
 		},
-		NotBought: "Niet gekocht: de winkel heeft de bestelling niet bevestigd.",
+		ConnectionStopped: "De koppeling heeft het onderweg gestopt. Wat ervoor kwam, is misschien gedaan, en niets van wat erna kwam.",
+		NotBought:         "Niet gekocht: de winkel heeft de bestelling niet bevestigd.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", en verzonden, maar het antwoord van de tool ging verloren: kijk in de eigen gegevens van de tool"
 		},

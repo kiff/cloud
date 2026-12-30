@@ -35,6 +35,13 @@ import (
 //
 // Any other mark, or none, is unknown: today's careful rule.
 
+// A server that asks no sign-in (Tool.NoSignIn) is told apart by one thing
+// more: the runtime marks each top-level argument of a call to it, under
+// contract.ArgMark and its name, and a call that sends one with no mark asks
+// its owner every call too (sendsUnmarked). A mark there takes an ask away, so
+// it counts as every other one does, on a person's run alone: on a call with no
+// grant each argument is unmarked, and asks.
+
 // MetaProvenance is the call's _meta key for the runtime's marks.
 const MetaProvenance = "dev.kiff/provenance"
 
@@ -86,8 +93,29 @@ func (t Tool) opensARecord(marks map[string]string) bool {
 // opens an address, a read, a look or a search of a page among them. KIFF's served gate reads it as a tool that may hand out
 // (HandsOutCalls "some"), so a Card that opens it is served "asks" for those
 // calls, as a hand-out's are. It's what a Card shows; a call is decided by its marks (carriesARecord).
+// So can a call of any tool on a server that asks no sign-in (NoSignIn).
 func (t Tool) mayCarryARecord() bool {
-	return t.classedName() == browseAct || contract.OpensPages(t.classedName())
+	return t.NoSignIn || t.classedName() == browseAct || contract.OpensPages(t.classedName())
+}
+
+// sendsUnmarked says the call goes to a server that asks no sign-in (NoSignIn) with an argument whose value nobody says the source
+// of: a runtime that marks none, or not that one, or a caller whose marks KIFF doesn't take (provenance). It may be from the person's
+// records, so it asks, as one that's marked so does.
+// What KIFF or the connection sets itself isn't the taf's to mark.
+func (t Tool) sendsUnmarked(args map[string]any) bool {
+	if !t.NoSignIn {
+		return false
+	}
+	fixed, err := t.fixedArgs()
+	for k := range args {
+		if _, set := fixed[k]; set || k == t.IdempotencyArg && k != "" {
+			continue
+		}
+		if m := t.marks[contract.ArgMark+k]; m != MarkRequest && m != MarkRecords && m != MarkUnknown {
+			return true
+		}
+	}
+	return err != nil
 }
 
 // carriesARecord says the call carries a value from the person's records,

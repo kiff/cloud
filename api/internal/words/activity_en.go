@@ -54,7 +54,8 @@ func init() {
 		PayUnknown: func(allowed string) string {
 			return allowed + ", and sent for payment, but its outcome isn't known: the card may have been charged, so check the shop's order and the card before paying again"
 		},
-		NotBought: "Not bought: the shop didn't confirm the order.",
+		ConnectionStopped: "The connection stopped it part of the way. What came before may have been done, and nothing after it.",
+		NotBought:         "Not bought: the shop didn't confirm the order.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", and sent, but the tool's answer was lost: check the tool's own records"
 		},

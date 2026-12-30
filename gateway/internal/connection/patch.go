@@ -38,6 +38,8 @@ type relayState struct {
 	// VendorArgs is the relay's word that what a call sends is what the vendor
 	// gets (contract.Connection.VendorArgs).
 	VendorArgs bool `json:"vendor_args,omitempty"`
+	// NoSignIn is the relay's word that the tool's server asks no sign-in (contract.Connection.NoSignIn). Once said, it stays.
+	NoSignIn bool `json:"no_sign_in,omitempty"`
 	// SchemaChecked is the SHA-256 of the input schema KIFF's own probe of
 	// the relay listed when it gave the tool fixed arguments, kept on the
 	// change's new side only. The stored schema isn't replaced by it.
@@ -84,7 +86,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil {
-		writeErr(w, http.StatusBadRequest, "send {\"app\", \"destructive_hint\", \"vendor_pins\"}, all three, fixed_arguments or not, app_name or not, vendor_args or not, and nothing else")
+		writeErr(w, http.StatusBadRequest, "send {\"app\", \"destructive_hint\", \"vendor_pins\"}, all three, fixed_arguments or not, app_name or not, vendor_args or not, no_sign_in or not, and nothing else")
 		return
 	}
 	if status, msg := contract.CheckRelayUpdate(req); status != 0 {
@@ -119,8 +121,10 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			if !h.onRelay(conn.URL) {
 				return errNotRelayTool
 			}
-			old = relayState{App: conn.App, AppName: conn.AppName, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins, VendorArgs: conn.VendorArgs}
-			next = relayState{App: appSlug(*req.App), AppName: cmp.Or(h.relayAppName(conn.URL, req.AppName), conn.AppName), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins, VendorArgs: req.VendorArgs}
+			// A server that asks no sign-in stays one, whatever the relay says or leaves out later (contract.RelayUpdate.NoSignIn): here, in
+			// one place, under the account's lock, so its class and its row are written from the same word.
+			old = relayState{App: conn.App, AppName: conn.AppName, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins, VendorArgs: conn.VendorArgs, NoSignIn: conn.NoSignIn}
+			next = relayState{App: appSlug(*req.App), AppName: cmp.Or(h.relayAppName(conn.URL, req.AppName), conn.AppName), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins, VendorArgs: req.VendorArgs, NoSignIn: conn.NoSignIn || req.NoSignIn}
 			fixedChanged := false
 			if req.FixedArgs != nil {
 				have := canonicalFixed(conn.FixedArgs)
@@ -186,7 +190,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 				why = "destructive_hint true to false"
 				return errLowers
 			}
-			if old.App == next.App && old.AppName == next.AppName && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && old.VendorArgs == next.VendorArgs && !fixedChanged {
+			if old.App == next.App && old.AppName == next.AppName && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && old.VendorArgs == next.VendorArgs && old.NoSignIn == next.NoSignIn && !fixedChanged {
 				// A change kept before whose class was never written again (its caller had gone): it's written now.
 				if unread, err = tx.classUnread(r.Context(), name); err != nil {
 					return err
@@ -194,7 +198,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 				return errSame
 			}
 			after := conn
-			after.App, after.AppName, after.DestructiveHint, after.VendorPins, after.VendorArgs = next.App, next.AppName, next.DestructiveHint, next.VendorPins, next.VendorArgs
+			after.App, after.AppName, after.DestructiveHint, after.VendorPins, after.VendorArgs, after.NoSignIn = next.App, next.AppName, next.DestructiveHint, next.VendorPins, next.VendorArgs, next.NoSignIn
 			if fixedChanged {
 				after.FixedArgs = next.FixedArgs
 			}
@@ -464,9 +468,9 @@ func (t *Tx) SetRelay(ctx context.Context, name string, next, old relayState, ke
 	// conditioned, which gets no opening).
 	// Fixed arguments are written only when the relay sent them; COALESCE
 	// keeps the tool's own otherwise (the handler never sends a removal).
-	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), vendor_args = $7, app_name = $8, updated_at = now(),
+	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), vendor_args = $7, app_name = $8, no_sign_in = $9, updated_at = now(),
 			class_last = COALESCE(NULLIF(class, ''), class_last), class = '', class_opens = NULL, class_conditioned = false, class_unknown = false, class_unproved = false, class_floor = '', class_known = false, class_hands_out = NULL, amount_unit_said = false, class_sheds = false, class_reaches = NULL, class_said_of = ''
-		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs), next.VendorArgs, next.AppName)
+		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs), next.VendorArgs, next.AppName, next.NoSignIn)
 	if err != nil {
 		return err
 	}

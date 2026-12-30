@@ -63,6 +63,9 @@ const (
 	// mailbox received a message its provider vouched for (RFC 3339), or
 	// empty when it never did or the read failed.
 	ParamRecipientWroteAt = "kiff_recipient_wrote_at"
+	// ArgMark begins the key of the mark of where one top-level argument's value came from ("arg:question"), in a call's marks
+	// (dev.kiff/provenance), on a tool that asks no sign-in (Connection.NoSignIn): "request", "records" or "unknown".
+	ArgMark = "arg:"
 	// ParamReachesUnbound is true for an irreversible call on a tool that can
 	// reach someone (an address argument, or a send verb) with nothing that
 	// binds who: no recipient lookup and no recipients on file. It asks its

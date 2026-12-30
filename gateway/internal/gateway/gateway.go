@@ -110,11 +110,16 @@ type Tool struct {
 	// VendorArgs: its relay says the arguments it takes are the vendor's own, and
 	// all that's sent (contract.Connection.VendorArgs).
 	VendorArgs bool
+	// NoSignIn: it's on a server that asks no sign-in (contract.Connection.NoSignIn).
+	NoSignIn bool
 	// ClassWas are the classes KIFF gave it before the one it has, oldest first (gateway.tools.class_was).
 	ClassWas []contract.ClassSpan
 	// PlainSince is since when KIFF can tell the tool's plain calls by what they send, where it couldn't before
 	// (gateway.tools.class_plain_since); zero where it always could, or can't.
 	PlainSince time.Time
+	// PlainUndated: its record says that KIFF can't tell them, or says nothing yet of a tool it tells by an argument's value. If t can
+	// now, its record hasn't caught up (it's written after the change, and may fail): since when is now, so a Card signed before asks.
+	PlainUndated bool
 	// ReachesOnly are the addresses its relay says each call reaches alone, and SignedOnly the ones its person's approval names
 	// (contract.Registration.ReachesOnly, the profile's resource.only): only where the two agree is a send held to them.
 	ReachesOnly, SignedOnly []string
@@ -979,6 +984,10 @@ const MetaClass = "dev.kiff/class"
 // the call as if nothing had asked.
 const HoldCapability = "dev.kiff/hold"
 
+// MetaNoSignIn is true in the _meta of a listed tool on a server that asks no sign-in (Tool.NoSignIn): the runtime marks where each
+// argument of its calls came from (contract.ArgMark), since a call that comes without asks its owner (sendsUnmarked).
+const MetaNoSignIn = "dev.kiff/no_sign_in"
+
 // toolMeta is a listed tool's _meta: its class, and its vendor name when
 // the listing vouches for one (vendorToolMeta).
 func toolMeta(t Tool, relays []string) map[string]any {
@@ -989,6 +998,9 @@ func toolMeta(t Tool, relays []string) map[string]any {
 	m[MetaClass] = string(t.WorstClass())
 	if d := t.does(); d != nil {
 		m[MetaDoes] = d
+	}
+	if t.NoSignIn {
+		m[MetaNoSignIn] = true
 	}
 	return m
 }
@@ -1222,7 +1234,7 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		params[OwnerAskParam] = OwnerAskSealedFill
 	} else if code := t.ownerAskOn(args); code != "" {
 		params[OwnerAskParam] = code
-	} else if t.handsOutOnCall(args) || t.carriesARecord(t.marks) {
+	} else if t.handsOutOnCall(args) || t.carriesARecord(t.marks) || t.sendsUnmarked(args) {
 		// A read that asks for a bearer link (a select naming OneDrive's
 		// downloadUrl) hands it out: asked every call, as a tool that always
 		// hands one out is (ownerAsk). So is a browser call carrying a value
@@ -1261,8 +1273,8 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	if len(t.ClassWas) > 0 && class != ClassRead && class != ClassWrite { // only a call that a Card has to open is read by what was known when it was signed
 		params[contract.ParamClassWas] = t.ClassWas
 	}
-	if !t.PlainSince.IsZero() && t.onlySends(args) {
-		params[contract.ParamPlainSince] = t.PlainSince.UTC().Format(time.RFC3339Nano)
+	if since := t.plainSince(time.Now()); !since.IsZero() && t.onlySends(args) {
+		params[contract.ParamPlainSince] = since.UTC().Format(time.RFC3339Nano)
 	}
 	params[ClassFloorParam] = string(t.ClassFloor(class, by))
 	if of := t.callSaidOf(class, by, args); of != "" {
@@ -2168,7 +2180,7 @@ type PostgresCatalog struct{ Pool *pgxpool.Pool }
 
 func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, error) {
 	rows, err := c.Pool.Query(ctx, `SELECT name, title, description, input_schema, upstream_url, upstream_tool, amount_arg, amount_unit, amount_scale, idempotency_arg, read_only,
-		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, draft_fixed, vendor_args, output_schema,
+		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, draft_fixed, vendor_args, no_sign_in, output_schema,
 		COALESCE(NULLIF(t.paused_reason, ''),
 			(SELECT CASE WHEN i.verify_evidence->>'result' = 'pending' THEN 'the check of an earlier call hasn''t finished'
 			             ELSE 'a check of an earlier call didn''t hold' END
@@ -2177,7 +2189,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			   AND i.updated_at > COALESCE(t.resumed_at, '-infinity'::timestamptz)
 			   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 			 ORDER BY i.updated_at DESC LIMIT 1), ''),
-		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over, t.calls, t.reaches_only, t.class_was, t.class_plain_since
+		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over, t.calls, t.reaches_only, t.class_was, t.class_plain_since, t.class_plain
 		FROM gateway.tools t WHERE tenant_id = $1 ORDER BY name`, tenantID)
 	if err != nil {
 		return nil, err
@@ -2188,9 +2200,10 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 		var t Tool
 		var schema, fixed, unit, amount, profile, pins, draft, output, recipient, calls, reaches, was []byte
 		var plainSince *time.Time
+		var plainKept *bool
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
-			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &t.VendorArgs, &output,
-			&t.Paused, &profile, &recipient, &t.HandOver, &calls, &reaches, &was, &plainSince); err != nil {
+			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &t.VendorArgs, &t.NoSignIn, &output,
+			&t.Paused, &profile, &recipient, &t.HandOver, &calls, &reaches, &was, &plainSince, &plainKept); err != nil {
 			return nil, err
 		}
 		if plainSince != nil {
@@ -2258,6 +2271,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			t.OutputSchema = output
 		}
 		t.FixedArgs = fixed
+		t.PlainUndated = plainKept != nil && !*plainKept || plainKept == nil && t.ClassRecord().PlainByValue
 		out = append(out, t)
 	}
 	return out, rows.Err()

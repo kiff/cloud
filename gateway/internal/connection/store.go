@@ -53,6 +53,8 @@ type Connection struct {
 	// VendorArgs: the relay says the arguments the tool takes are the vendor's
 	// own, and all that's sent (contract.Connection.VendorArgs).
 	VendorArgs bool `json:"vendor_args,omitempty"`
+	// NoSignIn: the relay says that the tool's server asks no sign-in (contract.Connection.NoSignIn).
+	NoSignIn bool `json:"no_sign_in,omitempty"`
 	// ReachesOnly are the addresses its relay says each call goes to alone (contract.Registration.ReachesOnly).
 	ReachesOnly []string `json:"reaches_only,omitempty"`
 	// Calls is where its calls go, on a person's own key (contract.Registration.Calls).
@@ -143,7 +145,7 @@ type querier interface {
 
 const cols = `name, description, upstream_url, upstream_tool, amount_arg, amount_unit, amount_scale, idempotency_arg, read_only,
 	mode, audience, credential IS NOT NULL, input_schema, created_at, updated_at, outcome_contract, outcome_lookup_tool, resource_arg,
-	amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, profile_revision, amount_format, app, app_name, destructive_hint, vendor_pins, draft_fixed, vendor_args, output_schema,
+	amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, profile_revision, amount_format, app, app_name, destructive_hint, vendor_pins, draft_fixed, vendor_args, no_sign_in, output_schema,
 	COALESCE(NULLIF(gateway.tools.paused_reason, ''),
 		(SELECT CASE WHEN i.verify_evidence->>'result' = 'pending' THEN 'the check of an earlier call hasn''t finished'
 		             ELSE 'a check of an earlier call didn''t hold' END
@@ -159,7 +161,7 @@ func scanConn(row pgx.Row) (Connection, error) {
 	var schema, fixed, unit, amount, pins, draft, output, recipient, calls, reaches []byte
 	err := row.Scan(&c.Name, &c.Description, &c.URL, &c.UpstreamTool, &c.AmountArg, &c.AmountUnit, &c.AmountScale, &c.IdempotencyArg, &c.ReadOnly,
 		&c.Mode, &c.Audience, &c.HasCredential, &schema, &c.CreatedAt, &c.UpdatedAt, &c.OutcomeContract, &c.OutcomeLookupTool, &c.ResourceArg,
-		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.AppName, &c.DestructiveHint, &pins, &draft, &c.VendorArgs, &output, &c.Paused,
+		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.AppName, &c.DestructiveHint, &pins, &draft, &c.VendorArgs, &c.NoSignIn, &output, &c.Paused,
 		&c.Class, &c.ClassFloor, &c.ClassUnknown, &recipient, &c.HandOver, &calls, &reaches)
 	c.InputSchema = schema
 	if len(output) > 0 {
@@ -333,12 +335,12 @@ func (t *Tx) Insert(ctx context.Context, c Connection, credential string) error 
 		INSERT INTO gateway.tools (tenant_id, name, description, input_schema, upstream_url, upstream_tool,
 		                           amount_arg, idempotency_arg, credential_key_id, credential, read_only,
 		                           amount_unit, amount_scale, mode, audience, outcome_contract, outcome_lookup_tool, resource_arg,
-		                           amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, amount_format, app, destructive_hint, vendor_pins, class, class_opens, class_conditioned, class_unknown, class_unproved, class_floor, class_known, output_schema, class_hands_out, draft_fixed, amount_unit_said, class_sheds, vendor_args, hand_over, app_name, class_platform, calls, reaches_only, class_reaches, class_said_of, class_plain)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37, $38, $39, $40, $41, $42, $43, $44, $45, $46, $47, $48, $49, $50, $51, $52)
+		                           amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, amount_format, app, destructive_hint, vendor_pins, class, class_opens, class_conditioned, class_unknown, class_unproved, class_floor, class_known, output_schema, class_hands_out, draft_fixed, amount_unit_said, class_sheds, vendor_args, hand_over, app_name, class_platform, calls, reaches_only, class_reaches, class_said_of, class_plain, no_sign_in)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37, $38, $39, $40, $41, $42, $43, $44, $45, $46, $47, $48, $49, $50, $51, $52, $53)
 		ON CONFLICT (tenant_id, name) DO NOTHING`,
 		t.tenantID, c.Name, c.Description, []byte(c.InputSchema), c.URL, c.UpstreamTool,
 		c.AmountArg, c.IdempotencyArg, keyID, sealed, c.ReadOnly, c.AmountUnit, c.AmountScale, modeOrSealed(c.Mode), c.Audience, c.OutcomeContract, c.OutcomeLookupTool, c.ResourceArg,
-		c.AmountPath, c.ResourcePath, nullJSON(c.FixedArgs), c.CreatedBy, c.Title, unitJSON(c.UnitLookup), c.Control, c.VendorTool, unitJSON(c.AmountLookup), c.AmountFormat, c.App, c.DestructiveHint, pinsJSON(c.VendorPins), rec.Class, rec.Opens, rec.Conditioned, rec.Unknown, rec.Unproved, rec.Floor, rec.Known, nullJSON(c.OutputSchema), rec.HandsOut, draftJSON(c.DraftFixed), rec.UnitSaid, rec.Sheds, c.VendorArgs, c.HandOver, c.AppName, rec.Platform, callsJSON(c.Calls), listJSON(c.ReachesOnly), rec.Reaches, rec.SaidOf, rec.Plain)
+		c.AmountPath, c.ResourcePath, nullJSON(c.FixedArgs), c.CreatedBy, c.Title, unitJSON(c.UnitLookup), c.Control, c.VendorTool, unitJSON(c.AmountLookup), c.AmountFormat, c.App, c.DestructiveHint, pinsJSON(c.VendorPins), rec.Class, rec.Opens, rec.Conditioned, rec.Unknown, rec.Unproved, rec.Floor, rec.Known, nullJSON(c.OutputSchema), rec.HandsOut, draftJSON(c.DraftFixed), rec.UnitSaid, rec.Sheds, c.VendorArgs, c.HandOver, c.AppName, rec.Platform, callsJSON(c.Calls), listJSON(c.ReachesOnly), rec.Reaches, rec.SaidOf, rec.Plain, c.NoSignIn)
 	if err != nil {
 		return err
 	}
@@ -612,6 +614,7 @@ func classOf(c Connection) gateway.ClassRecord {
 func classedToolOf(c Connection) gateway.Tool {
 	ct := toolOf(c)
 	ct.VendorTool, ct.App, ct.DestructiveHint, ct.FixedArgs, ct.DraftFixed = c.VendorTool, c.App, c.DestructiveHint, c.FixedArgs, c.DraftFixed
+	ct.NoSignIn = c.NoSignIn
 	ct.VendorArgs, ct.VendorPins, ct.Calls, ct.ReachesOnly, ct.IdempotencyArg = c.VendorArgs, c.VendorPins, c.Calls, c.ReachesOnly, c.IdempotencyArg
 	ct.UpstreamURL, ct.InputSchema, ct.Description = c.URL, c.InputSchema, c.Description
 	return ct

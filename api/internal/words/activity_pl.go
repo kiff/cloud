@@ -55,7 +55,8 @@ func init() {
 		PayUnknown: func(allowed string) string {
 			return allowed + ", i wysłane do płatności, ale wynik nie jest znany: karta mogła zostać obciążona, więc sprawdź zamówienie w sklepie i kartę, zanim zapłacisz ponownie"
 		},
-		NotBought: "Nie kupiono: sklep nie potwierdził zamówienia.",
+		ConnectionStopped: "Połączenie zatrzymało to w trakcie. To, co było wcześniej, mogło zostać wykonane, a nic z tego, co miało nastąpić później.",
+		NotBought:         "Nie kupiono: sklep nie potwierdził zamówienia.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", i wysłane, ale odpowiedź narzędzia zaginęła: sprawdź zapisy samego narzędzia"
 		},

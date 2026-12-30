@@ -383,6 +383,9 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS app_name text NOT NULL DEFAUL
 -- vendor's own, and all that's sent (contract.Connection.VendorArgs).
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS vendor_args boolean NOT NULL DEFAULT false;
 
+-- no_sign_in: the tool is on a server that asks no sign-in (contract.Connection.NoSignIn). Once true, it stays.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS no_sign_in boolean NOT NULL DEFAULT false;
+
 -- calls: where the tool's calls go at its vendor, {method, address}, for one
 -- on a person's own key; NULL for none (contract.Registration.Calls). Written
 -- when the tool is made, and never after.
