@@ -1,0 +1,142 @@
+# /etc/caddy/Caddyfile on the test stack's KIFF box, installed by deploy.sh in
+# place of scripts/caddy/Caddyfile when KIFF_CADDYFILE=teststack
+# (deploy/kiff-test/aws.sh sets it). It has no host of production's and asks
+# no certificate: the box has no public address and no public port, and
+# CloudFront reaches it through a VPC origin on port 80, so TLS ends at
+# CloudFront, which holds AWS's own certificate for each of its three names.
+#
+# The three names are each distribution's own <id>.cloudfront.net, filled in
+# by deploy.sh from KIFF_TEST_API_HOST, KIFF_TEST_MCP_HOST and
+# KIFF_TEST_APP_HOST; none is under kiff.dev, which the test stack refuses.
+#
+#   __KIFF_TEST_API_HOST__ → kiff-api     :8080 / :8090
+#   __KIFF_TEST_MCP_HOST__ → kiff-gateway :8282 / :8292
+#   __KIFF_TEST_APP_HOST__ → kiff-web     :8081 / :8091 (sign-in, devices, dashboard)
+#   127.0.0.1:9080 / :9282 → the API and the gateway, for the other services
+#
+# The visitor's address: KIFF reads the last X-Forwarded-For entry as the
+# caller's (api/internal/region/addr.go, the web's the same). In production
+# Caddy adds it; here the last hop is CloudFront, so each site sets
+# X-Forwarded-For to the viewer address CloudFront names in its
+# CloudFront-Viewer-Address header (ip:port, the port taken off), as the only
+# entry, and drops whatever X-Forwarded-For the visitor sent. With no public
+# port nothing but CloudFront reaches this Caddy, so no one else can set that
+# header. A request without it is refused: it didn't come through CloudFront.
+{
+	auto_https off
+	storage file_system /var/lib/caddy
+	log default {
+		output stderr
+		exclude http.handlers.reverse_proxy.health_checker.active
+	}
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 30s
+			idle 2m
+		}
+	}
+}
+
+(slots) {
+	lb_policy first
+	lb_try_duration 30s
+	lb_try_interval 20ms
+	health_uri /healthz
+	health_interval 1s
+	health_timeout 1s
+	health_passes 1
+	health_fails 2
+	fail_duration 2s
+	max_fails 1
+}
+
+# The viewer's address from CloudFront's header, without its port: an IPv4
+# "203.0.113.7:51234" or an IPv6 "2001:db8::1:51234" (CloudFront writes IPv6
+# with no brackets), so the port is what follows the last colon.
+(viewer) {
+	@nocdn not header CloudFront-Viewer-Address *
+	respond @nocdn 421
+	map {http.request.header.CloudFront-Viewer-Address} {viewer_ip} {
+		~^(.+):[0-9]+$ "${1}"
+		default ""
+	}
+	request_header -X-Forwarded-For
+}
+
+(to_viewer) {
+	header_up X-Forwarded-For {viewer_ip}
+	header_up -CloudFront-Viewer-Address
+}
+
+http://__KIFF_TEST_API_HOST__ {
+	import viewer
+	encode zstd gzip
+	request_body {
+		max_size 8MiB
+	}
+	log {
+		output file /var/lib/caddy/logs/caddy-api.log {
+			roll_size 50mb
+			roll_keep 5
+			roll_keep_for 720h
+		}
+		format json
+	}
+	reverse_proxy 127.0.0.1:8080 127.0.0.1:8090 {
+		import slots
+		import to_viewer
+	}
+}
+
+http://__KIFF_TEST_MCP_HOST__ {
+	import viewer
+	log {
+		output file /var/lib/caddy/logs/caddy-mcp.log {
+			roll_size 50mb
+			roll_keep 5
+			roll_keep_for 720h
+		}
+		format json
+	}
+	reverse_proxy 127.0.0.1:8282 127.0.0.1:8292 {
+		import slots
+		import to_viewer
+	}
+}
+
+http://__KIFF_TEST_APP_HOST__ {
+	import viewer
+	encode zstd gzip
+	log {
+		output file /var/lib/caddy/logs/caddy-app.log {
+			roll_size 50mb
+			roll_keep 5
+			roll_keep_for 720h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp ^/account/restore/[^?#]* /account/restore/redacted
+			}
+		}
+	}
+	reverse_proxy 127.0.0.1:8081 127.0.0.1:8091 {
+		import slots
+		import to_viewer
+	}
+}
+
+http://:9080 {
+	bind 127.0.0.1
+	reverse_proxy 127.0.0.1:8080 127.0.0.1:8090 {
+		import slots
+	}
+}
+
+http://:9282 {
+	bind 127.0.0.1
+	reverse_proxy 127.0.0.1:8282 127.0.0.1:8292 {
+		import slots
+	}
+}

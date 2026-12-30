@@ -231,6 +231,44 @@ KIFF_COOKIE_DOMAIN="${KIFF_COOKIE_DOMAIN:-.kiff.dev}"
 # Empty disables canonicalization (correct for local single-host dev).
 KIFF_APP_HOST="${KIFF_APP_HOST:-app.kiff.dev}"
 
+# Which KIFF this deploy is: production, the one people use (the default,
+# unchanged), or teststack, the test stack's own KIFF that a try runs on
+# (deploy/kiff-test/aws.sh). The programs read the same name (contract's
+# KIFF_ENV): a teststack KIFF won't start without addresses of its own.
+# Here it chooses the box's Caddyfile and its three hosts, the public watch,
+# and the cookie domain; nothing else in this script differs between them.
+KIFF_ENV="${KIFF_ENV:-production}"
+case "$KIFF_ENV" in
+production)
+	KIFF_CADDYFILE="$REPO_ROOT/scripts/caddy/Caddyfile"
+	watch_hosts=(mcp.kiff.dev api.kiff.dev app.kiff.dev)
+	;;
+teststack)
+	# Each of the three is a CloudFront name of the test account's own:
+	# a bare lowercase host, and none under kiff.dev or an IP literal, as
+	# the test stack's guard has it, so no slip reaches production.
+	for v in KIFF_TEST_API_HOST KIFF_TEST_MCP_HOST KIFF_TEST_APP_HOST; do
+		h="${!v:-}"
+		[[ "$h" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] \
+			|| fail "$v must be a bare lowercase host of the test stack's own; refusing to deploy" 2
+		[[ "$h" == kiff.dev || "$h" == *.kiff.dev ]] && fail "$v=$h is under kiff.dev, which the test stack never takes; refusing to deploy" 2
+		[[ "$h" =~ ^[0-9.]+$ ]] && fail "$v=$h is an address, not a name; refusing to deploy" 2
+	done
+	KIFF_CADDYFILE="$REPO_ROOT/scripts/caddy/Caddyfile.teststack"
+	watch_hosts=("$KIFF_TEST_MCP_HOST" "$KIFF_TEST_API_HOST" "$KIFF_TEST_APP_HOST")
+	# Its sign-in pages are on the web's own CloudFront name; a cookie for a
+	# parent domain would be for cloudfront.net, which is everybody's.
+	KIFF_APP_HOST="$KIFF_TEST_APP_HOST"
+	KIFF_COOKIE_DOMAIN=""
+	# No certificate is asked on the box: TLS ends at CloudFront, so the
+	# Caddyfile has no contact address to fill in.
+	KIFF_ACME_EMAIL=""
+	;;
+*)
+	fail "KIFF_ENV=$KIFF_ENV: this script deploys production or teststack; refusing to deploy" 2
+	;;
+esac
+
 # Receipt anchoring defaults. KIFF_RECEIPT_MODE=anchor flips on
 # the on-chain anchoring loop in api; the wallet private
 # key is resolved from Secrets Manager server-side. The contract
@@ -487,7 +525,9 @@ KIFF_APP_SIGNIN_TENANTS="${KIFF_APP_SIGNIN_TENANTS:-}"
 # webhook, the operator console, the pruning of test accounts, the permit
 # keys and Google Play's service account.
 if [ "$KIFF_SECRET_ARN" = "-" ]; then KIFF_SECRET_ARN=""; fi
-for v in INSTANCE_ID STAGING_BUCKET DB_HOST KIFF_ACME_EMAIL DB_SECRET_ARN; do
+required=(INSTANCE_ID STAGING_BUCKET DB_HOST DB_SECRET_ARN)
+[[ "$KIFF_ENV" == production ]] && required+=(KIFF_ACME_EMAIL)
+for v in "${required[@]}"; do
 	[[ -n "${!v}" && "${!v}" != "-" ]] || fail "$v is not set (no .env.deploy at $REPO_ROOT or the main checkout?)" 2
 done
 for v in KIFF_OPS_SUBJECTS KIFF_PRUNE_TENANTS; do
@@ -595,10 +635,15 @@ aws --region "$AWS_REGION" s3 cp "$build_dir/kiff-gateway" "$s3_prefix/kiff-gate
 	|| fail "s3 cp kiff-gateway failed" 4
 aws --region "$AWS_REGION" s3 cp "$REPO_ROOT/scripts/systemd/kiff-gateway@.service" "$s3_prefix/kiff-gateway@.service" --only-show-errors \
 	|| fail "s3 cp kiff-gateway@.service failed" 4
-# The Caddyfile with its contact address filled in: the box compares it with
-# the one it runs and reloads Caddy only when they differ.
-sed "s|__KIFF_ACME_EMAIL__|${KIFF_ACME_EMAIL}|" "$REPO_ROOT/scripts/caddy/Caddyfile" > "$build_dir/Caddyfile"
-grep -q __KIFF_ACME_EMAIL__ "$build_dir/Caddyfile" && fail "the Caddyfile's contact address wasn't filled in" 4
+# The Caddyfile with its blanks filled in (production's contact address, or
+# the test stack's three hosts): the box compares it with the one it runs and
+# reloads Caddy only when they differ.
+sed -e "s|__KIFF_ACME_EMAIL__|${KIFF_ACME_EMAIL}|" \
+	-e "s|__KIFF_TEST_API_HOST__|${KIFF_TEST_API_HOST:-}|" \
+	-e "s|__KIFF_TEST_MCP_HOST__|${KIFF_TEST_MCP_HOST:-}|" \
+	-e "s|__KIFF_TEST_APP_HOST__|${KIFF_TEST_APP_HOST:-}|" \
+	"$KIFF_CADDYFILE" > "$build_dir/Caddyfile"
+grep -qE '__KIFF_[A-Z_]+__' "$build_dir/Caddyfile" && fail "the Caddyfile has a blank that wasn't filled in" 4
 aws --region "$AWS_REGION" s3 cp "$build_dir/Caddyfile" "$s3_prefix/Caddyfile" --only-show-errors \
 	|| fail "s3 cp Caddyfile failed" 4
 aws --region "$AWS_REGION" s3 cp "$REPO_ROOT/scripts/cloudwatch-agent.json" "$s3_prefix/cloudwatch-agent.json" --only-show-errors \
@@ -663,6 +708,7 @@ KIFF_LOG_FORMAT="${KIFF_LOG_FORMAT}"
 KIFF_CLERK_FRONTEND_API="${KIFF_CLERK_FRONTEND_API}"
 KIFF_COOKIE_DOMAIN="${KIFF_COOKIE_DOMAIN}"
 KIFF_APP_HOST="${KIFF_APP_HOST}"
+KIFF_ENV="${KIFF_ENV}"
 KIFF_RECEIPT_MODE="${KIFF_RECEIPT_MODE}"
 KIFF_ANCHOR_RPC_URL="${KIFF_ANCHOR_RPC_URL}"
 KIFF_ANCHOR_CONTRACT="${KIFF_ANCHOR_CONTRACT}"
@@ -999,7 +1045,7 @@ ls -1 /opt/kiff/geo/country-*.csv.gz | sort | head -n -3 | xargs -r rm -f
 # 5. Write env files. Mode 0640 root-only.
 umask 0137
 cat > /etc/kiff/api.env <<API_ENV
-KIFF_ENV=production
+KIFF_ENV=\${KIFF_ENV}
 KIFF_DATABASE_URL=postgresql://kiff_admin:\${db_password_uri}@\${DB_HOST}:5432/\${DB_NAME}?\${db_tls}
 KIFF_AUTH_PROVIDER=\${KIFF_AUTH_PROVIDER}
 CLERK_SECRET_KEY=\${clerk_secret}
@@ -1094,7 +1140,7 @@ chmod 0640 /etc/kiff/db-refresh.env
 chown root:root /etc/kiff/db-refresh.env
 
 cat > /etc/kiff/web.env <<WEB_ENV
-KIFF_ENV=production
+KIFF_ENV=\${KIFF_ENV}
 KIFF_API_BASE_URL=http://127.0.0.1:9080
 KIFF_GATEWAY_BASE_URL=http://127.0.0.1:9282
 KIFF_DEMO_API_KEY=\${web_demo_key}
@@ -1137,6 +1183,7 @@ KIFF_ADMIN_DATABASE_URL="postgresql://kiff_admin:\${db_password_uri}@\${DB_HOST}
 # unit drops to its dynamic user.
 umask 0177
 cat > /etc/kiff/gateway.env <<GATEWAY_ENV
+KIFF_ENV=\${KIFF_ENV}
 KIFF_DATABASE_URL=postgresql://kiff_gateway:\${gateway_db_password}@\${DB_HOST}:5432/\${DB_NAME}?\${db_tls}
 KIFF_GATEWAY_CREDENTIAL_KEYS=\${gateway_keys}
 KIFF_GATEWAY_SIGNING_KEY=\${gateway_call_key}
@@ -1282,7 +1329,7 @@ fi
 # 200. Caddy holds a request for up to 30s while its upstream restarts,
 # so curl waits longer than that before it counts a request as failed.
 watch_log="$build_dir/healthz-watch.log"
-watch_hosts=(mcp.kiff.dev api.kiff.dev app.kiff.dev)
+# watch_hosts: this stack's three public hosts, set with KIFF_ENV above.
 watch_pid=""
 if [[ $skip_smoke -eq 0 ]]; then
 	: > "$watch_log"
