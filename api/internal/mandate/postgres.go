@@ -895,7 +895,7 @@ func readDraws(ctx context.Context, q querier, tenantID, mandateID string, since
 		       action, entity_id, subject, measure, accounting_version, charged_window, window_start, charged_limits
 		  FROM cloud_meta.mandate_draws
 		 WHERE tenant_id = $1 AND mandate_id = $2 AND drawn_at >= $3
-		 ORDER BY drawn_at, proposal_id`
+		 ORDER BY drawn_at, proposal_id, quantity_key`
 	rows, err := q.Query(ctx, stmt, tenantID, mandateID, since.UTC())
 	if err != nil {
 		return nil, fmt.Errorf("load draws: %w", err)

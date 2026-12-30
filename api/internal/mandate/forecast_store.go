@@ -56,7 +56,7 @@ func readWarningHistory(ctx context.Context, q querier, tenant, id string, since
 	h := WarningHistory{}
 	rows, err := q.Query(ctx, `SELECT tenant_id,mandate_id,proposal_id,quantity_key,amount,drawn_at,charged_limits
 	 FROM cloud_meta.mandate_draws WHERE tenant_id=$1 AND mandate_id=$2 AND drawn_at>=$3 AND drawn_at<=$4
-	 ORDER BY drawn_at,proposal_id LIMIT 10001`, tenant, id, since, until)
+	 ORDER BY drawn_at,proposal_id,quantity_key LIMIT 10001`, tenant, id, since, until)
 	if err != nil {
 		return h, err
 	}

@@ -42,9 +42,15 @@ func AtPeoples(getenv func(string) string, names ...string) []string {
 	for _, name := range names {
 		for _, one := range strings.Split(getenv(name), ",") {
 			host := strings.TrimSpace(one)
-			if u, err := url.Parse(host); err == nil && u.Host != "" {
-				host = u.Hostname()
-			} else if h, _, err := net.SplitHostPort(host); err == nil {
+			if _, rest, ok := strings.Cut(host, "://"); ok {
+				host = rest
+			}
+			// The host alone, whatever is written after it.
+			if i := strings.IndexAny(host, "/?#"); i >= 0 {
+				host = host[:i]
+			}
+			host = host[strings.LastIndex(host, "@")+1:]
+			if h, _, err := net.SplitHostPort(host); err == nil {
 				host = h
 			}
 			if peoples(host) {
