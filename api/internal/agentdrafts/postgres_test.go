@@ -175,6 +175,28 @@ func TestPostgresDraftLifecycle(t *testing.T) {
 	if err := s.Settle(ctx, "pg-drafts", "drf_pg_5"); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("settle a confirming draft: %v", err)
 	}
+
+	// Taken back by the agent whose key submitted it, which is kept, and by no other; a yes to it is then refused.
+	b := d
+	b.ID, b.ByAgent = "drf_pg_back", "setup-agent"
+	if err := s.Create(ctx, b); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.TakeBack(ctx, "pg-drafts", b.ID, "rae", "key_r", now); !errors.Is(err, agentdrafts.ErrNotFound) {
+		t.Errorf("another agent takes it back: %v", err)
+	}
+	if err := s.TakeBack(ctx, "pg-drafts", b.ID, "setup-agent", "key_s", now); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.Get(ctx, "pg-drafts", b.ID); err != nil || got.Status != agentdrafts.Discarded || got.ByAgent != "setup-agent" || got.WithdrawnBy != "key_s" || got.WithdrawnAt == nil {
+		t.Errorf("taken back: %+v %v", got, err)
+	}
+	if _, err := s.Confirm(ctx, "pg-drafts", b.ID, b.Version, "alice", "admin", nil, nil, now); !errors.Is(err, agentdrafts.ErrState) {
+		t.Errorf("a yes after it: %v", err)
+	}
+	if err := s.TakeBack(ctx, "pg-drafts", d.ID, "", "key_s", now); !errors.Is(err, agentdrafts.ErrNotFound) {
+		t.Errorf("one that no agent submitted: %v", err)
+	}
 }
 
 // A revision draft (kiff/tafs#107) keeps what it revises, and never gives a

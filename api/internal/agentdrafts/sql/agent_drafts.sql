@@ -140,3 +140,7 @@ CREATE INDEX IF NOT EXISTS agent_drafts_chat_lang_idx ON cloud_meta.agent_drafts
 -- When the draft's taf works, as its person signs it (starts.go); NULL for a draft that says nothing of it, and for every one
 -- made before this.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS starts JSONB NULL;
+
+-- The agent whose own key submitted the draft: the one that may take it back while nobody has said yes to it (D.TakenBackBy).
+-- '' for one that a person or an account's key submitted, and for every one made before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS by_agent TEXT NOT NULL DEFAULT '';

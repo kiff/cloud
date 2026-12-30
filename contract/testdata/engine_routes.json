@@ -2,6 +2,7 @@
  {"route": "GET /v1/me", "keys": ["setup", "agent"]},
  {"route": "POST /v1/me/agent-drafts", "keys": ["setup"]},
  {"route": "POST /v1/me/agent-drafts/preview", "keys": ["setup"]},
+ {"route": "DELETE /v1/me/agent-drafts/{id}", "keys": ["setup"]},
  {"route": "GET /v1/me/agent-drafts/{id}/trial", "keys": ["agent"]},
  {"route": "DELETE /v1/me/agent-drafts/{id}/trial", "keys": ["agent"]},
  {"route": "POST /v1/me/access", "keys": ["setup", "agent"]},
