@@ -7,6 +7,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
 // cardTerm is one of a Card's terms in words, and whether past it the Card asks its owner.
@@ -29,13 +30,14 @@ type cardTerm struct {
 //
 // That money goes ahead isn't said by kind where each of the line's tools has a term there with its figure of that
 // money: the term says it, and how far. What the draft keeps is as it was (cardlines.Says).
-func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
+func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm, classes map[string]tooloutcome.ToolClass) {
 	lines, _ := v["category_lines"].([]map[string]any)
 	if len(lines) == 0 || len(terms) == 0 {
 		return
 	}
 	var byKind []cardlines.Line
 	_ = json.Unmarshal(drawn, &byKind)
+	alone := allLeaveAlone(byKind, classes)
 	said := make([]map[string]any, 0, len(terms))
 	seen := map[[2]string]bool{}
 	var bounded []cardTerm // the terms that say how much money goes ahead
@@ -45,8 +47,12 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 			bounded = append(bounded, t)
 		}
 		if one := [2]string{group, t.Words}; seen[one] {
+			had := said[slices.IndexFunc(said, func(l map[string]any) bool { return l["group"] == group && l["words"] == t.Words })]
 			if !t.Folded { // the only limit of another Card
-				delete(said[slices.IndexFunc(said, func(l map[string]any) bool { return l["group"] == group && l["words"] == t.Words })], "folded")
+				delete(had, "folded")
+			}
+			if t.inSight(group, alone) { // said of another tool too
+				had[inSightKey] = true
 			}
 		} else {
 			seen[one] = true
@@ -60,13 +66,17 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 			if t.Folded {
 				line["folded"] = true
 			}
+			if t.inSight(group, alone) {
+				line[inSightKey] = true
+			}
 			if len(t.Terms) > 0 {
-				line["terms"] = termsView(t.Terms)
+				line["terms"] = termsView(t.Terms, t.inSight(group, alone))
 			}
 			said = append(said, line)
 		}
 	}
 	lines = withoutMoneySaid(lines, byKind, bounded)
+	purchasesSayIt(lines, byKind, terms, alone)
 	at := slices.IndexFunc(lines, func(l map[string]any) bool { return l["category"] == "unclear" || l["category"] == "closed" })
 	if at < 0 {
 		at = len(lines)
@@ -75,13 +85,17 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 }
 
 // termsView is a line's own terms beside it, for the apps to lay out: the line is exactly their words joined by " · ", and stays
-// what's signed. An app that doesn't know them draws the line whole.
-func termsView(terms []cardwords.Term) []map[string]any {
+// what's signed. An app that doesn't know them draws the line whole. inSight is whether the line stays in sight: each term that
+// has to is then marked.
+func termsView(terms []cardwords.Term, inSight bool) []map[string]any {
 	out := make([]map[string]any, len(terms))
 	for i, t := range terms {
 		out[i] = map[string]any{"kind": t.Kind, "words": t.Words}
 		if t.Folded {
 			out[i]["folded"] = true
+		}
+		if inSight && t.InSight {
+			out[i][inSightKey] = true
 		}
 	}
 	return out

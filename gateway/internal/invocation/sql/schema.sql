@@ -353,7 +353,7 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_sheds boolean NOT NULL 
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_platform boolean;
 
 -- reaches_only: the addresses its relay says each call of the tool goes to alone (contract.Registration.ReachesOnly). NULL: it says none.
--- class_reaches: who the tool's calls can reach (gateway Reaches), so a Card's line says what they do. '{}': none is held for that.
+-- class_reaches: whether the tool sends, and who its calls can reach (gateway Reaches), so a Card's line says what they do. '{}': none is held for that.
 -- NULL until written: KIFF then says of the tool what it did before. Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS reaches_only jsonb;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_reaches jsonb;

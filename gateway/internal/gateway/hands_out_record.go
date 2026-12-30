@@ -45,7 +45,9 @@ const (
 // hands out has no other calls, so KIFF serves no gate for them.
 func (t Tool) HandsOutCalls() string {
 	switch {
-	case t.neverCarriesItsFact():
+	case t.neverCarriesItsFact(), t.onlyReaches() != nil && !t.handsOut():
+		// A mail whose every call goes to the addresses its person signed takes nothing that lets anybody in, and a call that sends
+		// more asks for that.
 		return HandsOutNone
 	case t.handsOut() && t.sheds():
 		return HandsOutSome

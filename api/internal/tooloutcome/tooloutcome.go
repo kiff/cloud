@@ -538,6 +538,8 @@ type ToolClass struct {
 
 // Reaches is who a tool's calls can reach, as the gateway decides it for each call (its recipient.go).
 type Reaches struct {
+	// Sends: what the tool does is send somebody something, whatever its class.
+	Sends bool `json:"sends,omitempty"`
 	// Anyone: nothing binds who, so each call asks its owner whatever a Card counts, but on Cards that list the addresses of By.
 	Anyone bool   `json:"anyone,omitempty"`
 	By     string `json:"by,omitempty"`

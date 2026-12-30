@@ -94,7 +94,7 @@ func TestTheOnlyLimitOfACardIsNeverFolded(t *testing.T) {
 		want  any
 	}{"beside a figure": {[]cardTerm{beside}, true}, "alone": {[]cardTerm{alone}, nil}, "both": {[]cardTerm{beside, alone}, nil}, "both, the other way": {[]cardTerm{alone, beside}, nil}} {
 		v := map[string]any{"category_lines": []map[string]any{{"category": "read", "group": cardlines.GoesAhead, "words": "Look"}}}
-		withTerms(v, drawn, c.terms)
+		withTerms(v, drawn, c.terms, nil)
 		var said []map[string]any
 		for _, l := range v["category_lines"].([]map[string]any) {
 			if l["words"] == stop {

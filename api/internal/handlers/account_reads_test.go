@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -101,5 +102,77 @@ func TestADraftReadsTheAccountsCardsOnce(t *testing.T) {
 		if d := step("a submit that's its own yes", admin(), "/v1/me/agent-drafts", drafted, http.StatusCreated); d["status"] != "confirmed" || len(s.gave) < 3 {
 			t.Errorf("a submit that's its own yes (%v) read the account's Cards %d times: the yes rests on what was read before it", d["status"], len(s.gave))
 		}
+	}
+}
+
+// readSource counts how often the account's tools are read from its contract, which is parsed whole each time.
+type readSource struct {
+	stubDomainSource
+	loads *int
+}
+
+func (s readSource) LoadByDomain(ctx context.Context, tenantID, domainID string) (domain.TenantDomain, error) {
+	*s.loads++
+	return s.stubDomainSource.LoadByDomain(ctx, tenantID, domainID)
+}
+
+// Invariant: a yes reads the account once for each of its steps, and what it issues is never answered from what was read before it
+// Category: performance, correctness
+// Attack: on an account with hundreds of tools a yes reads and parses all of them at step after step, seconds for one tap; or the
+// answer to it is drawn beside the Cards as they were before it
+// Refused: a yes reads them once for what it's held against and once for its answer, and once more where it connects an app; its answer
+// is drawn after a reading that holds the Card it issued
+func TestAYesReadsTheAccountOnceForEachStep(t *testing.T) {
+	loads := 0
+	r := newDraftRigOn(t, readSource{stubDomainSource{yaml: rulesYAML}, &loads}, WithMandatesToolTitles(classedTools{
+		"refund_charge": tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"},
+		"read_charge":   tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true},
+	}))
+	s := &readStore{MemoryStore: r.store}
+	r.h.store = s
+	for _, most := range []int{2000, 5000} { // a new agent, and a change of it
+		_, d := func() (int, map[string]any) {
+			rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae",
+				"rules": []any{map[string]any{"tool": "read_charge", "each_call": "runs"}, map[string]any{"tool": "refund_charge", "each_call": "runs",
+					"limits": []any{map[string]any{"of": "sum(amount)", "most": most, "currency": "EUR", "window": "calendar_day", "past": "asks"}}}},
+				"actions": []any{map[string]any{"tool": "read_charge", "action": "read_charge"}, map[string]any{"tool": "refund_charge", "action": "refund_charge"}}})
+			var out map[string]any
+			_ = json.Unmarshal(rr.Body.Bytes(), &out)
+			return rr.Code, out
+		}()
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, fmt.Sprintf("/v1/me/agent-drafts/%v/complete", d["id"]), map[string]any{"version": d["version"], "suggested": []any{}, "time_zone": "Europe/Paris"})
+		_ = json.Unmarshal(rr.Body.Bytes(), &d)
+		s.gave, s.held, loads = nil, nil, 0
+		if rr = doApproved(t, r.mux, admin(), http.MethodPost, fmt.Sprintf("/v1/me/agent-drafts/%v/confirm", d["id"]), map[string]any{"version": d["version"]}); rr.Code != http.StatusOK {
+			t.Fatalf("a yes: %d %s", rr.Code, rr.Body)
+		}
+		if len(s.gave) != 2 || loads != 2 {
+			t.Errorf("a yes read the account's Cards %d times and its tools %d times, not once before and once after", len(s.gave), loads)
+		}
+		if after := s.gave[len(s.gave)-1]; len(after) == 0 || after[0].Aggregates[0].Limit != int64(most) {
+			t.Errorf("a yes's answer is drawn beside the Cards as they were before it: %+v", after)
+		}
+		for i, ms := range s.gave {
+			if now, _ := json.Marshal(ms); string(now) != s.held[i] {
+				t.Error("a step of the yes changed the list it was given")
+			}
+		}
+	}
+}
+
+// The same yes where it connects an app too: once more, for the words of what it connects, and no more than that.
+func TestAYesThatConnectsAnAppReadsTheAccountOnceMore(t *testing.T) {
+	loads := 0
+	r := newConnectRigOn(t, newDraftRigOn(t, readSource{stubDomainSource{yaml: refundCentsYAML}, &loads}))
+	s := &readStore{MemoryStore: r.store}
+	r.h.store = s
+	_, d := r.draft(nil)
+	path, body := fmt.Sprintf("/v1/me/agent-drafts/%v/confirm", d["id"]), fmt.Sprintf(`{"version":"%v"}`, d["version"])
+	s.gave, loads = nil, 0
+	if code, out := r.call(r.phone, http.MethodPost, path, body, r.signed(r.approvalKey, path, body, "")); code != http.StatusOK {
+		t.Fatalf("a yes that connects: %d %v", code, out)
+	}
+	if len(s.gave) > 3 || loads != 3 {
+		t.Errorf("a yes that connects an app read the account's Cards %d times and its tools %d times", len(s.gave), loads)
 	}
 }
