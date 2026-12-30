@@ -134,7 +134,8 @@ func (g *Gateway) misfitNow(ctx context.Context, tenantID string, t Tool, args m
 }
 
 // begun says op names a call of this agent's that KIFF took already: it fitted then, its person may have been asked about it as it
-// was, and it goes on as it was, whatever its tool takes now. A record that can't be read names none.
+// was, and it goes on as it was, whatever its tool takes now. A record that can't be read names none. Not for a call that nobody
+// waits for: it gets an id of its own, whatever it names, so nothing would hold it to the call it named.
 func (a *agent) begun(ctx context.Context, tool, op string) bool {
 	if op == "" {
 		return false
