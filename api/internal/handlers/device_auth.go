@@ -1308,10 +1308,17 @@ func (h *DeviceAuthHandler) logout(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
+		over, lerr := h.sessions.ListActiveForSubject(r.Context(), id.Subject, h.clock())
+		if lerr != nil {
+			h.logger.WarnContext(r.Context(), "device logout: the paired computers not read", slog.String("err", lerr.Error()))
+		}
 		if _, err := h.sessions.RevokeAllForSubject(r.Context(), id.Subject, h.clock()); err != nil {
 			h.logger.WarnContext(r.Context(), "device logout: revoke-all failed", slog.String("err", err.Error()))
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not revoke sessions"})
 			return
+		}
+		for _, s := range over {
+			h.endPaired(r, s.DeviceID)
 		}
 		h.closeWindows(r, auth.WindowMatch{Subject: id.Subject}, auth.WindowClosedBySignOut)
 		w.WriteHeader(http.StatusNoContent)
@@ -1334,8 +1341,31 @@ func (h *DeviceAuthHandler) logout(w http.ResponseWriter, r *http.Request) {
 	// The session's approval windows end with it (kiff/tafs#494).
 	if id, err := auth.IdentityFrom(r.Context()); err == nil && id.DeviceSessionID != "" {
 		h.closeWindows(r, auth.WindowMatch{Session: id.DeviceSessionID}, auth.WindowClosedBySignOut)
+		if !id.IsVoice() { // a voice call's session signs out only itself
+			h.endPaired(r, id.DeviceID)
+		}
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// endPaired removes a computer that a phone added, at its sign-out: its key came with the pairing and goes with it, so whoever
+// has that computer next is added anew, and its person is told. A device that signed in by itself stays the same one at its
+// next sign-in, as a phone does. Best effort: the sign-out already holds, and with no session the key can do nothing.
+func (h *DeviceAuthHandler) endPaired(r *http.Request, deviceID string) {
+	if deviceID == "" || h.devices == nil || h.pairings == nil {
+		return
+	}
+	d, err := h.devices.Get(r.Context(), deviceID)
+	if err != nil || d.IsRevoked() {
+		return
+	}
+	switch p, err := h.pairings.LatestClaimed(r.Context(), d.Tenant, d.PublicKey); {
+	case errors.Is(err, auth.ErrPairingNotFound):
+	case err != nil:
+		h.logger.WarnContext(r.Context(), "device logout: whether it was paired not read", slog.String("device", d.ID), slog.String("err", err.Error()))
+	case p.Subject == d.Subject && p.DeviceKind == "" && p.ClaimedAt != nil && !d.CreatedAt.After(*p.ClaimedAt):
+		h.revokeDevice(r, d.ID, h.clock())
+	}
 }
 
 // closeWindows ends the approval windows match names, for why. Best effort:
