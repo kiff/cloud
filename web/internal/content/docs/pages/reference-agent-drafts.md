@@ -18,7 +18,7 @@ Submit the draft, have a person confirm it, then claim the agent's key; nothing 
 
 A draft expires after 24 hours. `DELETE /v1/me/agent-drafts/{id}`
 discards one not yet claimed and revokes any Cards it issued.
-An agent's own key can take back a draft it submitted, for as long as
+Setup's own key can take back a draft it submitted, for as long as
 nobody has confirmed it: `204`, and `404` for any draft it didn't submit.
 Once a confirmation has started, or its approval is signed and on its
 way, it's `409`: a yes wins.

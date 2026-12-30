@@ -657,8 +657,9 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// An agent reads its own agent's drafts, to see one confirmed
 	// (kiff/tafs#107); the handler refuses anyone else's.
 	"GET /v1/me/agent-drafts/{id}": AgentKeyOnly,
-	// And takes back its own while nobody has said yes to it, which only takes away. The handler refuses any other.
-	"DELETE /v1/me/agent-drafts/{id}": AgentKeyOnly,
+	// Setup (Coach) takes back a draft its own key submitted, while nobody has said yes to it: it only takes away. The handler
+	// refuses any other draft. No taf submits one, so no taf's key comes here.
+	"DELETE /v1/me/agent-drafts/{id}": SetupKeyOnly,
 	// A trial of its own draft (kiff/tafs#173): the agent's runtime reads
 	// it, and ends it when idle, which only takes authority away. The
 	// handler refuses another agent's draft.

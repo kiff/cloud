@@ -10,15 +10,16 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 )
 
-// Invariant: an agent takes back the draft its own key submitted, while nobody has said yes to it, and nothing else; a yes wins
+// Invariant: Coach takes back the draft its own key submitted, while nobody has said yes to it, and nothing else; a yes wins, and no other agent takes any
 // Category: authority
-// Attack: an agent takes away a card that a person or another agent asked for; or it undoes a yes, and Cards in force with it; or a yes
+// Attack: Coach takes away a card that a person or another agent asked for; or it undoes a yes, and Cards in force with it; or a yes
 // lands on what was taken back
-// Refused: any draft but its own reads as none; one confirmed, or whose approval is signed and on its way, stays; and a yes to one taken back is refused
-func TestAnAgentTakesBackOnlyItsOwnUnansweredDraft(t *testing.T) {
+// Refused: a taf's key at the door; any draft but its own reads as none; one confirmed, or whose approval is signed and on its way, stays; and a yes to one taken back is refused
+func TestCoachTakesBackOnlyItsOwnUnansweredDraft(t *testing.T) {
 	t.Parallel()
 	r := newDraftRig(t)
 	coach := agentKey(auth.SetupAgentID, "")
+	coach.Roles = []string{auth.RoleSetupReader} // the role its key is given
 	send := func(id auth.Identity, method, path string) int {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest(method, path, nil)
@@ -37,7 +38,7 @@ func TestAnAgentTakesBackOnlyItsOwnUnansweredDraft(t *testing.T) {
 
 	mine, version := made(coach, "rae-one")
 	for name, other := range map[string]auth.Identity{"the agent it's for": agentKey("rae", ""), "another agent": agentKey("bo", "")} {
-		if code := send(other, http.MethodDelete, path(mine)); code != http.StatusNotFound || r.status(mine) != agentdrafts.Draft {
+		if code := send(other, http.MethodDelete, path(mine)); code != http.StatusForbidden || r.status(mine) != agentdrafts.Draft {
 			t.Errorf("%s: %d, %s", name, code, r.status(mine))
 		}
 	}
@@ -50,15 +51,17 @@ func TestAnAgentTakesBackOnlyItsOwnUnansweredDraft(t *testing.T) {
 		t.Errorf("a yes to one taken back: %d, in force %v", rr.Code, r.anyCardActive())
 	}
 
-	// One that nobody's agent submitted, kept as every draft from before is.
+	// One that a person submitted, or another agent, and every one from before this was kept.
 	theirs, _ := made(coach, "rae-two")
 	d, _ := r.drafts.Get(t.Context(), "t1", theirs)
-	d.ID, d.ByAgent = "drf_a_persons", ""
-	if err := r.drafts.Create(t.Context(), d); err != nil {
-		t.Fatal(err)
-	}
-	if code := send(coach, http.MethodDelete, path(d.ID)); code != http.StatusNotFound || r.status(d.ID) != agentdrafts.Draft {
-		t.Errorf("a person's: %d, %s", code, r.status(d.ID))
+	for by, id := range map[string]string{"": "drf_a_persons", "bo": "drf_another_agents"} {
+		d.ID, d.ByAgent = id, by
+		if err := r.drafts.Create(t.Context(), d); err != nil {
+			t.Fatal(err)
+		}
+		if code := send(coach, http.MethodDelete, path(id)); code != http.StatusNotFound || r.status(id) != agentdrafts.Draft {
+			t.Errorf("%s: %d, %s", id, code, r.status(id))
+		}
 	}
 
 	// Confirmed: its Card stands.
