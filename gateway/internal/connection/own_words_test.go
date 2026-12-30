@@ -1,8 +1,10 @@
 package connection_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -135,5 +137,54 @@ func TestOnlyARelaysOwnToolTakesItsNewWords(t *testing.T) {
 	defer l.mu.Unlock()
 	if slices.ContainsFunc(l.keys, func(k string) bool { return k != "Bearer transport-a" }) {
 		t.Errorf("read with another credential: %d", len(l.keys))
+	}
+}
+
+// Invariant: a relay's new words never make a tool less than it was
+// Category: authority
+// Attack: a relay lists its tool as taking less than it does, so that what waited for its owner, as money, goes as a look
+// Refused: the row stays as it was, whole, with nothing recorded, and the log says so
+func TestNewWordsNeverMakeAToolLess(t *testing.T) {
+	r := newRig(t, dev)
+	ctx := context.Background()
+	var log bytes.Buffer
+	r.h.Logger = slog.New(slog.NewTextHandler(&log, nil))
+	takes := func(more string) string {
+		return `{"type": "object", "properties": {"limit": {"type": "integer"}` + more + `, "stripe_api_operation_id": {"type": "string"}}, "additionalProperties": false}`
+	}
+	was := takes(`, "expand": {"type": "array", "items": {"type": "string"}}`)
+	l := &ownList{tools: []mcp.Tool{{Name: "read_refunds", Description: "List refunds, in short", InputSchema: json.RawMessage(takes("")), Meta: map[string]any{contract.MetaOwnTool: true}}}}
+	relay := httptest.NewServer(&mcp.Server{Name: "relay", Version: "1", Auth: func(*http.Request) (mcp.Handler, error) { return l, nil }})
+	t.Cleanup(relay.Close)
+	if _, err := r.store.Pool.Exec(ctx, `INSERT INTO gateway.tools (tenant_id, name, description, input_schema, upstream_url, upstream_tool, vendor_tool, app, mode, audience, read_only, fixed_args)
+		VALUES ('tenant-a', 'read_refunds', 'List refunds', $1, $2, 'read_refunds', 'stripe_api_read', 'stripe', 'relay', $2, true, '{"stripe_api_operation_id": "GetRefunds"}')`, was, relay.URL); err != nil {
+		t.Fatal(err)
+	}
+	have := func() gateway.Tool {
+		all, err := gateway.PostgresCatalog{Pool: r.store.Pool}.Tools(ctx, "tenant-a")
+		if err != nil || len(all) != 1 {
+			t.Fatal(all, err)
+		}
+		return all[0]
+	}
+	before := have()
+	less := before
+	less.InputSchema = json.RawMessage(takes(""))
+	if a, b := contract.ClassRank(less.ClassRecord().Class), contract.ClassRank(before.ClassRecord().Class); a >= b {
+		t.Fatalf("the new words don't make it less (%d, %d): this test holds nothing", a, b)
+	}
+	got, err := r.h.OwnWords(ctx, "tenant-a", relay.URL, []gateway.Tool{before})
+	if err != nil || len(got) != 0 {
+		t.Fatalf("taken: %v %v", got, err)
+	}
+	var records int
+	if err := r.store.Pool.QueryRow(ctx, `SELECT count(*) FROM gateway.tool_patches WHERE tenant_id = 'tenant-a' AND name = 'read_refunds'`).Scan(&records); err != nil {
+		t.Fatal(err)
+	}
+	if now := have(); now.Description != before.Description || string(now.InputSchema) != string(before.InputSchema) || records != 0 {
+		t.Errorf("the row moved: %+v, %d records", now, records)
+	}
+	if !strings.Contains(log.String(), "its class would be less") {
+		t.Errorf("the log says nothing of it: %s", log.String())
 	}
 }

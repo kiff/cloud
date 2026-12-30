@@ -18,7 +18,7 @@ func TestAHeldCallIsntJudgedByLaterWords(t *testing.T) {
 	tool := refundTool
 	tool.Mode, tool.UpstreamURL = gateway.ModeRelay, "https://planque.example/mcp/t1/grt_1"
 	tool.Audience = tool.UpstreamURL
-	tool.InputSchema = json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"amount_eur":{"type":"integer"},"note":{"type":"string"},"idempotency_key":{"type":"string"}}}`)
+	tool.InputSchema = json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"amount_eur":{"type":"integer"},"order":{"type":"string"},"note":{"type":"string"},"idempotency_key":{"type":"string"}}}`)
 	r.gw.Catalog = catalog{tool}
 	with := func(op string) map[string]any {
 		args := amount(4000, op)
@@ -28,7 +28,7 @@ func TestAHeldCallIsntJudgedByLaterWords(t *testing.T) {
 	if got := r.call(t, "agent-key", with("op-waits")); got.call["state"] != "held" {
 		t.Fatalf("not held: %+v", got)
 	}
-	tool.InputSchema = json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"amount_eur":{"type":"integer"},"idempotency_key":{"type":"string"}}}`)
+	tool.InputSchema = json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"amount_eur":{"type":"integer"},"order":{"type":"string"},"idempotency_key":{"type":"string"}}}`)
 	r.gw.Catalog = catalog{tool}
 	if got := r.call(t, "agent-key", with("op-waits")); got.call["state"] != "held" {
 		t.Errorf("the one that waits: %+v", got)
