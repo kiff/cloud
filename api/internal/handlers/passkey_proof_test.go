@@ -59,7 +59,7 @@ func TestAPasskeysRegistrationProvesItsKey(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rp := auth.PasskeyRelyingParty(apps)
+	rp := auth.PasskeyRelyingParty(auth.KiffRelyingParty, apps)
 	r := newPairRig(t, handlers.WithDevicePasskeys(passkeys), handlers.WithDevicePasskeyRP(rp))
 	r.authed = auth.DefaultRoutePolicy().WithClock(func() time.Time { return r.now }).WithSignedRequests(auth.NewMemorySignedRequests()).
 		WithPasskeys(passkeys, rp).Wrap(r.inner)

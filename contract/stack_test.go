@@ -1,0 +1,21 @@
+package contract
+
+import "testing"
+
+func TestAnAddressOfTheTestStacksIsNoneOfPeoples(t *testing.T) {
+	for raw, want := range map[string][2]bool{ // an address, an origin
+		"https://api.test.example":      {true, true},
+		"https://api.test.example:8443": {true, true},
+		"https://mcp.test.example/mcp":  {true, false},
+		"https://test.example/":         {true, false},
+		"https://TEST.example":          {true, false},
+		"":                              {}, "test.example": {}, "http://test.example": {}, "https://": {}, "https://a@test.example": {},
+		"https://test.example?x=1": {}, "https://test.example#x": {}, "https://kiff.dev": {}, "https://API.kiff.dev": {}, "https://api.kiff.dev.": {},
+		"https://mcp.kiff.dev:8443/mcp": {}, "https://www.kiff.dev": {}, "https://cloud.tafs.kiff.dev": {}, "https://127.0.0.1": {}, "https://[::1]:8443": {},
+		"https://notkiff.dev": {true, true}, "https://kiff.dev.test.example": {true, true},
+	} {
+		if got := [2]bool{TestStackAddress(raw), TestStackOrigin(raw)}; got != want {
+			t.Errorf("%q: %v, not %v", raw, got, want)
+		}
+	}
+}
