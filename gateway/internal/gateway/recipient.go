@@ -114,13 +114,8 @@ func (t Tool) reachesUnbound() bool {
 	if tt, ok := tableEntry(t.App, t.rowName()); ok && tt.invoiceAsk != nil {
 		return false
 	}
-	// Its words as the rules read them (ruleName: sendEmail is send_email),
-	// the verb first or after an app's prefix (GMAIL_SEND_EMAIL).
-	name := ruleName(t.classedName())
-	for _, v := range sendVerbs {
-		if strings.HasPrefix(name, v) || strings.Contains(name, "_"+v) {
-			return true
-		}
+	if t.sendsByName() {
+		return true
 	}
 	var s struct {
 		Properties map[string]json.RawMessage `json:"properties"`
@@ -136,6 +131,8 @@ func (t Tool) reachesUnbound() bool {
 
 // Reaches is who a tool's calls can reach, as its record says it (gateway.tools.class_reaches) and a Card's lines read it.
 type Reaches struct {
+	// Sends: what the tool does is send somebody something, whatever its class: that says how hard it is to undo, and not what it does.
+	Sends bool `json:"sends,omitempty"`
 	// Anyone: nothing binds who, so each call that isn't a plain change asks its owner whatever a Card counts, but on a Card that
 	// lists the addresses of By, the tool's one address argument.
 	Anyone bool   `json:"anyone,omitempty"`
@@ -144,16 +141,29 @@ type Reaches struct {
 	Only []string `json:"only,omitempty"`
 }
 
-// reaches is t's Reaches, or nil where no call of it is marked (ReachesUnboundParam).
-func (t Tool) reaches(class Class, by string) *Reaches {
-	if class != ClassIrreversible || t.PersonMaySayRead(class, by) || !t.reachesUnbound() ||
-		replyVerb(ruleName(t.classedName())) && t.ResourceArg != "" && t.ResourcePath == "" && !t.addressArgs() {
-		return nil
+// reaches is t's Reaches, with nobody on it where no call of t is marked (ReachesUnboundParam).
+func (t Tool) reaches(class Class, by string) Reaches {
+	if class != ClassIrreversible || t.PersonMaySayRead(class, by) {
+		return Reaches{}
+	}
+	mail, reviewed := contract.MailToolNamed(t.classedName())
+	r := Reaches{Sends: reviewed && !mail.Draft || t.sendsByName()}
+	if !t.reachesUnbound() || replyVerb(ruleName(t.classedName())) && t.ResourceArg != "" && t.ResourcePath == "" && !t.addressArgs() {
+		return r
 	}
 	if only := t.onlyReaches(); only != nil {
-		return &Reaches{Only: only}
+		r.Only = only
+		return r
 	}
-	return &Reaches{Anyone: true, By: t.oneAddressArg()}
+	r.Anyone, r.By = true, t.oneAddressArg()
+	return r
+}
+
+// sendsByName says that the class rule reads t's name as one that reaches somebody: its words as the rules read them (ruleName:
+// sendEmail is send_email), the verb first or after an app's prefix (GMAIL_SEND_EMAIL).
+func (t Tool) sendsByName() bool {
+	name := ruleName(t.classedName())
+	return slices.ContainsFunc(sendVerbs, func(v string) bool { return strings.HasPrefix(name, v) || strings.Contains(name, "_"+v) })
 }
 
 // oneAddressArg is t's address resource where it takes no other argument that may carry an address, or "".

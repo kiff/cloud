@@ -1026,6 +1026,9 @@ type Term struct {
 	// Folded is that it may stand under Details before a yes. Only a term that limits nothing its person decides by: never a
 	// figure, a total, a count, an address, a way to pay, the shops, or anything that asks or is refused.
 	Folded bool
+	// InSight is that, of a purchase that goes by itself, no yes may be asked for without having it in sight: how much, how it's
+	// paid, where, and that past those it asks. The others may open on a tap, before the yes.
+	InSight bool
 }
 
 // The kinds of a purchase's terms.
@@ -1066,7 +1069,10 @@ func (p Purchase) leastTotal() (window string, most int64) {
 // PurchaseTerms is PurchaseLine term by term.
 func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 	var parts []Term
-	say := func(kind, line string) { parts = append(parts, Term{Kind: kind, Words: line}) }
+	say := func(kind, line string) {
+		parts = append(parts, Term{Kind: kind, Words: line, InSight: kind == TermBuys || kind == TermLimit || kind == TermWays || kind == TermShops})
+	}
+	sayInSight := func(kind, line string) { parts = append(parts, Term{Kind: kind, Words: line, InSight: true}) }
 	scale, ok := currency.Exponent(p.Currency)
 	if !ok {
 		return nil, fmt.Errorf("a purchase in %q, which isn't a currency KIFF knows", p.Currency)
@@ -1146,19 +1152,19 @@ func PurchaseTerms(p Purchase, w *words.Words) ([]Term, error) {
 	// the rule asks above one: there past any it asks, and only over a ceiling
 	// its owner set is it refused. The line says which after the last.
 	if asksPast {
-		say(TermAsks, w.PurchasePastAsks)
+		sayInSight(TermAsks, w.PurchasePastAsks)
 		if p.PerPurchase > 0 {
-			say(TermRefused, w.PurchaseOverRefusedAt(money(p.PerPurchase)))
+			sayInSight(TermRefused, w.PurchaseOverRefusedAt(money(p.PerPurchase)))
 		}
 	} else if p.PerPurchase > 0 || p.PerDay > 0 || p.PerWeek > 0 || p.PerMonth > 0 || p.PerDayCount > 0 || p.PerHour > 0 {
-		say(TermRefused, w.PurchaseOverRefused)
+		sayInSight(TermRefused, w.PurchaseOverRefused)
 	}
 	if p.Mode != mandate.PurchaseAskEachTime {
 		say(TermAsks, w.PurchaseNewShop)
 		say(TermAsks, w.PurchaseOwnStop)
 	}
 	if at := w.BuysOnlyAt(p.Shops); at != "" { // at any other it's their yes, on every Card that names some
-		say(TermAsks, at)
+		sayInSight(TermAsks, at)
 	}
 	if p.PriceUpTo > 0 {
 		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, w.ListSep, "a price rule's reason")

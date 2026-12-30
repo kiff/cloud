@@ -765,7 +765,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
 	}
-	for _, k := range []string{"job", "no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "stays", "suggested", "missing", "left_out", "asks_anyway", "on_no_card", "holds", "not_connected", "hands_to"} {
+	for _, k := range []string{"job", "no_tools", "revision", "retires", "category_lines", saysInSightKey, "terms", "rules", "rules_digest", "actions", "stays", "suggested", "missing", "left_out", "asks_anyway", "on_no_card", "holds", "not_connected", "hands_to"} {
 		if x, ok := full[k]; ok {
 			v[k] = x
 		}
@@ -1287,7 +1287,10 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	if picks != nil {
 		drawn = h.pickedLines(r, tenantID, d, v, picks)
 	}
-	withTerms(v, drawn, terms)
+	withTerms(v, drawn, terms, classes)
+	if v["category_lines"] != nil && !d.Revision {
+		v[saysInSightKey] = true
+	}
 	withDoes(shownCards, keptLines(drawn))
 	withTools(v, keptLines(drawn), grantedOf(shownCards, d.Connects), titles, classes, wordsIn(replyLanguage(r)))
 	withTermsByCard(v, shownCards, terms)
@@ -1653,7 +1656,8 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	// The Cards as issued: with the person's picks, if any.
-	v, _ := h.draftViewPicked(r, tenantID, d, nil, h.toolTitles(r, tenantID), picks)
+	after := withAccountRead(withoutAccountRead(r)) // what's in force changed
+	v, _ := h.draftViewPicked(after, tenantID, d, nil, h.toolTitles(after, tenantID), picks)
 	// The draft is confirmed whatever comes of the hold: the app answers a
 	// hold this didn't take the usual way.
 	if body.Hold != nil {
@@ -1697,7 +1701,10 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	if cur.Unmarked() {
 		return agentdrafts.D{}, http.StatusConflict, errUnmarked
 	}
-	plan, status, msg := h.storedDraft(r, tenantID, cur)
+	// What it's held against before anything is issued is one reading of the account, begun here: never what was read before the
+	// yes, and never what's read once its Cards are issued. The Cards it revises are held again under their locks.
+	look := withAccountRead(withoutAccountRead(r))
+	plan, status, msg := h.storedDraft(look, tenantID, cur)
 	if status != 0 {
 		return agentdrafts.D{}, status, "the draft could not be confirmed: " + msg
 	}
@@ -1712,11 +1719,11 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 		return agentdrafts.D{}, status, msg
 	}
 	cards := plan.cards
-	classes, _ := h.toolClassesRead(r, tenantID)
+	classes, _ := h.toolClassesRead(look, tenantID)
 	if msg := picks.applyTo(cards, classes); msg != "" {
 		return agentdrafts.D{}, http.StatusBadRequest, msg
 	}
-	lowers, status, msg := h.pickedRefusal(r, tenantID, cards, picks)
+	lowers, status, msg := h.pickedRefusal(look, tenantID, cards, picks)
 	if status != 0 {
 		return agentdrafts.D{}, status, msg
 	}
@@ -1768,7 +1775,7 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	// Confirmed, its Cards answer the currency asks they cover, in the same
 	// transaction; a draft not yet confirmed closes nothing.
 	issue := h.store.IssueAll
-	if covers := h.unitCovers(r, tenantID, cards); len(covers) > 0 {
+	if covers := h.unitCovers(look, tenantID, cards); len(covers) > 0 {
 		issue = func(ctx context.Context, ms []mandate.Mandate, by string, expect map[string]int64, retire []string, at time.Time) error {
 			return h.store.IssueAllCovering(ctx, ms, by, expect, retire, at, covers)
 		}

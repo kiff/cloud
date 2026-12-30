@@ -150,7 +150,7 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 	}
 	withOfWords(totals, terms)
 	says = inForceSays{looks: inAppsOnlyLooks(drawn, cards, classes), none: asksNothing(lines, drawn, terms, cards), ceiling: ceilingAsks(cards)}
-	withTerms(v, stored, terms)
+	withTerms(v, stored, terms, classes)
 	withDoes(shown, drawn)
 	asLooks(shown)
 	if !withTools(v, drawn, grantedOf(shown, nil), titles, classes, ws) {

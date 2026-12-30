@@ -58,7 +58,7 @@ type ClassRecord struct {
 	UnitSaid bool
 	// Platform: the tool is the platform's own, on one of its control servers.
 	Platform bool
-	// Reaches is who its calls can reach, as JSON, "{}" where none is held for that. KIFF's served gate reads it, so a Card's line
+	// Reaches is whether it sends and who its calls can reach, as JSON, "{}" where neither is so. KIFF's served gate reads it, so a Card's line
 	// says of a send what its calls do.
 	Reaches []byte
 	// SaidOf is the digest a person's own word on the tool is bound to, "" where none of theirs lowers it (Tool.SaidOf).
@@ -77,10 +77,7 @@ func (t Tool) ClassRecord() ClassRecord {
 	// access) wasn't given by review, so it isn't known: only a reviewed
 	// irreversible row says so itself (classReviewed).
 	shaped := t.answerHandsOut() && !t.classReviewed(c)
-	reaches := []byte("{}")
-	if who := t.reaches(c, by); who != nil {
-		reaches, _ = json.Marshal(who)
-	}
+	reaches, _ := json.Marshal(t.reaches(c, by))
 	// A look by its vendor's mark may be signed as one, and is one to whoever connects it. Each call still sends its own floor, so no
 	// kind lowers it but on a Card that names this very tool (SaidOf).
 	floor, said := t.ClassFloor(c, by), t.SaidOf(c, by)

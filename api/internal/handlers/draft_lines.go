@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -151,17 +152,18 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			if gv.gate == gateUnknown || gv.otherwise == gateUnknown {
 				return nil, errLinesUnread
 			}
-			c := cardlines.CategoryOf(g.Action, "", false, false)
+			sends := tc.Reaches != nil && tc.Reaches.Sends
+			c := cardlines.CategoryOf(g.Action, "", false, false, false)
 			if ok {
-				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
+				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action], sends)
 				if g.Kind != "" && g.KindFrom == "person" || g.LooksByMark() && saidAlone(tc, g) {
 					// What the person said it does is what its line is about, or what its app's mark says on a Card that names it.
-					c = cardlines.CategoryOf(g.Action, g.Kind, false, false)
+					c = cardlines.CategoryOf(g.Action, g.Kind, false, false, sends && g.Kind != string(mandate.ClassDelete))
 					deletes[strings.ToLower(g.Action)] = g.Kind == string(mandate.ClassDelete)
 				}
 			}
 			if tc.About() != "" {
-				c = cardlines.CategoryOf(g.Action, mandate.ClassRead, false, true) // a look: whose record it is, its opening's line says
+				c = cardlines.CategoryOf(g.Action, mandate.ClassRead, false, true, false) // a look: whose record it is, its opening's line says
 			}
 			if g.SearchesAlone() && gv.gate == gateAsks {
 				searches[strings.ToLower(g.Action)] = tc.Sites
@@ -170,7 +172,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				asksAll[strings.ToLower(g.Action)] = true
 			}
 			if gv.gate == gateLimits && m.FillsToBuy(g.Action) {
-				c = cardlines.CategoryOf(g.Action, "", false, false) // known by what it's for: the purchase's own line says it
+				c = cardlines.CategoryOf(g.Action, "", false, false, false) // known by what it's for: the purchase's own line says it
 				fills[strings.ToLower(g.Action)] = true
 			}
 			// One its Card may decide hands no checkout to its person.
@@ -200,7 +202,11 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				// Calls that hand out access open data leaving, gated as KIFF
 				// gates them (accessGate). Where only some calls hand out, the
 				// others open the tool's own category too.
-				put(cardlines.DataOut, "access", accessGate(g, gv.class))
+				access := accessGate(g, gv.class)
+				// One act is one line: where every call of a send gets what those get, its own line says that it leaves.
+				if c != cardlines.Send || tc.HandsOutEvery || cmp.Or(gv.otherwise, gv.gate) != access {
+					put(cardlines.DataOut, "access", access)
+				}
 				if tc.HandsOutEvery {
 					continue
 				}
@@ -383,6 +389,9 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[st
 		}
 		if cardwords.Folded(l) {
 			line["folded"] = true
+		}
+		if len(leavesAlone(l, lines, classes)) > 0 {
+			line[inSightKey] = true
 		}
 		out = append(out, line)
 	}

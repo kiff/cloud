@@ -261,7 +261,8 @@ func (h *MandatesHandler) signConnects(r *http.Request, id auth.Identity, draftI
 	if as != "" {
 		return http.StatusBadRequest, draftError("a draft that connects an app is confirmed, never tried: a trial connects nothing")
 	}
-	if v, _ := h.draftViewPicked(r, id.Tenant, d, nil, h.toolTitles(r, id.Tenant), picks); h.connectsUnread(d, v) {
+	look := withAccountRead(withoutAccountRead(r)) // drawn from one reading of the account; the confirm begins its own
+	if v, _ := h.draftViewPicked(look, id.Tenant, d, nil, h.toolTitles(look, id.Tenant), picks); h.connectsUnread(d, v) {
 		return http.StatusConflict, draftError(errConnectsUnworded)
 	}
 	with, _ := auth.SignedWithFrom(r.Context())
