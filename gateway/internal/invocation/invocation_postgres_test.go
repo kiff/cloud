@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -619,5 +620,81 @@ func TestAHeldCallsHandEndsOnce(t *testing.T) {
 	}
 	if _, err := s.HeldByHand(ctx, "t1", "hh_once1"); err == nil {
 		t.Fatal("an ended hand is still found")
+	}
+}
+
+// Invariant: a handed send with no end is asked about soon, then less and less often, and not for ever
+// Category: failure-modes
+// Attack: one whose end nobody can tell is asked about each minute for good; two gateways ask about the same one; or one that ended,
+// or was never handed to anybody, is asked about
+// Refused: a minute after it was handed, then each time as long again has passed; none of it after a week, nor once it ended
+func TestAnOpenHandIsAskedAboutLessAndLess(t *testing.T) {
+	s, now := newStore(t)
+	ctx := context.Background()
+	mine := map[string]bool{}
+	made := func(op, hand string) string {
+		t.Helper()
+		in, _, err := s.Begin(ctx, call("cred-asked", op, `{}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.Transition(ctx, in.Key, []invocation.State{invocation.StateDeciding}, invocation.StateForwarding, invocation.Update{})
+		up := invocation.Update{ToolOutcome: "error"}
+		if hand != "" {
+			up.ConnectionHeld, up.HeldHand = "held_send", hand
+		}
+		if ok, err := s.Transition(ctx, in.Key, []invocation.State{invocation.StateForwarding}, invocation.StateForwarded, up); !ok || err != nil {
+			t.Fatal(ok, err)
+		}
+		mine[in.Key] = true
+		return in.Key
+	}
+	open, over := made("op-open", "hh_open1"), made("op-over", "hh_over1")
+	made("op-nobodys", "")
+	due := func() (keys []string) {
+		t.Helper()
+		got, err := s.OpenHands(ctx, 1000)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, in := range got {
+			if mine[in.Key] { // the table is every test's
+				keys = append(keys, in.Key)
+			}
+		}
+		slices.Sort(keys)
+		return keys
+	}
+	if got := due(); len(got) != 0 {
+		t.Fatalf("asked at once: %v", got)
+	}
+	*now = now.Add(time.Minute)
+	both := []string{open, over}
+	slices.Sort(both)
+	if got := due(); !slices.Equal(got, both) {
+		t.Fatalf("a minute on: %v, want %v", got, both)
+	}
+	if got := due(); len(got) != 0 {
+		t.Fatalf("the same minute again: %v", got)
+	}
+	if won, err := s.EndHeld(ctx, over, "expired"); err != nil || !won {
+		t.Fatal(won, err)
+	}
+	var asked []int
+	for m := 2; m <= 8*24*60; m++ {
+		*now = now.Add(time.Minute)
+		if m > 200 && m%64 != 0 { // each minute at first, then each hour or so
+			continue
+		}
+		switch got := due(); {
+		case len(got) == 0:
+		case slices.Equal(got, []string{open}):
+			asked = append(asked, m)
+		default:
+			t.Fatalf("minute %d: %v", m, got)
+		}
+	}
+	if want := []int{2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192}; !slices.Equal(asked, want) {
+		t.Errorf("asked at minutes %v, want %v", asked, want)
 	}
 }

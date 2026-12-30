@@ -374,6 +374,7 @@ func run(args []string) error {
 			}
 		}
 	}()
+	go g.RunHands(ctx, time.Minute)
 	ln, err := net.Listen("tcp", *addr)
 	if err != nil {
 		return err
