@@ -517,6 +517,8 @@ type Forwarder interface {
 
 // Store is the invocation store.
 type Store interface {
+	// Begun says a call's operation id names one already begun, whatever its state.
+	Begun(ctx context.Context, c invocation.Call) (bool, error)
 	Begin(ctx context.Context, c invocation.Call) (invocation.Invocation, bool, error)
 	Get(ctx context.Context, key string) (invocation.Invocation, error)
 	Waiting(ctx context.Context, c invocation.Call) ([]invocation.Invocation, error)
@@ -540,6 +542,10 @@ type Gateway struct {
 	// relay tool on <relay>/mcp/<tenant>/<grant> is that grant's, the only
 	// tool a run waits on for a vendor's event.
 	Relays []string
+	// OwnWords reads what a planque lists now of its own browser's tools (own_words.go). Unset, a connection's stay as they were
+	// when it was made.
+	OwnWords  OwnWords
+	wordsRead wordsRead
 	// SignPins are the tenants whose permits carry their relay tools'
 	// vendor pins (KIFF_SIGN_PINS). Off the list, a permit has none.
 	SignPins map[string]bool
@@ -908,6 +914,7 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 		}
 		tools = covered
 	}
+	tools = a.g.withOwnWords(ctx, a.me.TenantID, tools, ownWordsEvery)
 	out := make([]mcp.Tool, 0, len(tools)+1)
 	for _, t := range tools {
 		if ReservedToolName(t.Name) {
@@ -1402,7 +1409,8 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	// A call that doesn't fit its tool's schema is refused before anything is
 	// decided, held or stored (schema_check.go).
 	if schemaChecked(t, a.g.Relays, a.me.TenantID) {
-		if why := toolSchemaRefusal(t, args); why != (misfit{}) {
+		var why misfit
+		if t, why = a.g.misfitNow(ctx, a.me.TenantID, t, args); why != (misfit{}) && !a.begun(ctx, name, op) {
 			if a.g.Logger != nil {
 				a.g.Logger.InfoContext(ctx, "gateway: a call that doesn't fit its tool's schema was refused",
 					slog.String("event", "gateway_schema_refused"), slog.String("tool", t.Name), slog.String("why", why.logs))
