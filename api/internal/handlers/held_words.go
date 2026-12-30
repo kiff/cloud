@@ -115,6 +115,11 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		// reads it before they answer, on the app they have.
 		v["reason_text"] = v["reason_text"].(string) + " · " + line
 	}
+	// There too: an app that writes the arguments out itself draws the values
+	// its connection fixes, and not who set them, nor that some can't be shown.
+	for _, line := range fixed.inReason(w) {
+		v["reason_text"] = v["reason_text"].(string) + " · " + line
+	}
 	for _, b := range breaches {
 		b["outcome_text"] = outcomeWords(b, w)
 	}

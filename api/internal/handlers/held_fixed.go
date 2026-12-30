@@ -93,6 +93,24 @@ func (f fixedShown) without(args json.RawMessage) json.RawMessage {
 	return b
 }
 
+// inReason is what a held call's reason says of them, so that it reaches whoever
+// is asked on every app: which of the values shown were set when the app was
+// connected, by the names they're shown under; and that some can't be shown.
+func (f fixedShown) inReason(w *words.Words) []string {
+	var out []string
+	if len(f.names) > 0 {
+		names := make([]string, len(f.names))
+		for i, name := range f.names {
+			names[i] = visible(name)
+		}
+		out = append(out, w.FixedByConnection()+" "+strings.Join(names, ", "))
+	}
+	if f.unsaid {
+		out = append(out, w.FixedUnsaid())
+	}
+	return out
+}
+
 // fixedDetails are the lines under a held call's own: who set the values, then
 // each as it's sent; and, where the connection fixes some that the call was
 // asked without, that they can't be shown.

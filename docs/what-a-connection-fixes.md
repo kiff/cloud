@@ -15,7 +15,8 @@ shows it to whoever is asked about a call, and signs it.
 - **A held call shows the fixed ones**, as they were bound to it when it was asked: among its `arguments`, each by the last
   name of its path, or by the whole path where that name is taken, so every app draws them; and last in KIFF's own `details`,
   under who set them (`api/internal/handlers/held_fixed.go`). A call that was asked without them says that there are some it
-  can't show. Where they can't be read, neither can the call's arguments.
+  can't show. **`reason_text` says both too**, which of the values were set then and that some can't be shown: an app that
+  writes the arguments out itself shows the reason, and not `details`. Where they can't be read, neither can the call's arguments.
 - **A yes is for what was shown.** If a fixed value is changed, added or taken away before the call is sent, that yes sends
   nothing, and the call is asked anew (`permit.Binding.Same`).
 - **A call can't set one itself:** it's refused, with the path (`Tool.setsPinned`).
