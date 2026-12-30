@@ -323,11 +323,12 @@ keys() {
 	printf '%s' "$cur" > "$TMP/cur.json"; chmod 600 "$TMP/cur.json"
 	rand() { od -An -tx1 -N32 /dev/urandom | tr -d ' \n'; }
 	b64() { head -c 32 /dev/urandom | base64 | tr -d '\n'; }
+	b64url() { head -c 32 /dev/urandom | base64 | tr -d '\n=' | tr '+/' '-_'; }
 	# The gateway's call key pair, as production's is made: "kiff-gateway new-call-key" prints both halves.
 	(cd "$REPO_ROOT/gateway" && go run ./cmd/gateway new-call-key -id=test1) > "$TMP/callkey" 2>/dev/null \
 		|| die "couldn't make the gateway's call key"
 	chmod 600 "$TMP/callkey"
-	SESSION=$(rand) ANCHOR=$(rand) DEMO=$(rand) SIGNIN=$(rand) GWKEYS="k1:$(b64)" \
+	SESSION=$(rand) ANCHOR=$(rand) DEMO=$(rand) SIGNIN=$(rand) GWKEYS="k1:$(b64)" PERMIT="test1:$(b64url)" \
 	python3 - "$TMP/cur.json" "$TMP/callkey" "$TMP/new.json" <<'PY'
 import json, os, sys
 cur = json.load(open(sys.argv[1]))
@@ -338,6 +339,8 @@ made = {
     "anchor_private_key": os.environ["ANCHOR"],
     "web_demo_key": os.environ["DEMO"],
     "signin_code_key": os.environ["SIGNIN"],
+    # The permit key, kid:base64url(32-byte seed): what a try's yes is signed with.
+    "permit_key": os.environ["PERMIT"],
     "gateway_keys": os.environ["GWKEYS"],
     "gateway_call_key": kv.get("KIFF_GATEWAY_SIGNING_KEY", ""),
     "gateway_call_verify": kv.get("KIFF_GATEWAY_VERIFY_KEYS", ""),
@@ -369,8 +372,9 @@ deploy() {
 	local api mcp app
 	api=$(dist_host api); mcp=$(dist_host mcp); app=$(dist_host app)
 	for v in api mcp app; do none "${!v}" && die "no CloudFront name for $v yet: run up until it has three"; done
-	: "${KIFF_TEST_CLERK_PUBLISHABLE_KEY:?the Clerk development instance's publishable key (pk_test_…), public}"
-	: "${KIFF_TEST_CLERK_FRONTEND_API:?the Clerk development instance's frontend host}"
+	: "${KIFF_TEST_CLERK_PUBLISHABLE_KEY:?the publishable key of the Clerk development instance (pk_test_…), public}"
+	: "${KIFF_TEST_CLERK_FRONTEND_API:?the frontend host of the Clerk development instance}"
+	: "${KIFF_TEST_SIGN_INS_URL:?the account page of the Clerk development instance (https://…/user), where a person sees their devices}"
 	(
 		cd "$REPO_ROOT"
 		export KIFF_ENV=teststack AWS_REGION="$REGION" INSTANCE_ID="$box" STAGING_BUCKET="$BUCKET" \
@@ -378,6 +382,8 @@ deploy() {
 			KIFF_TEST_API_HOST="$api" KIFF_TEST_MCP_HOST="$mcp" KIFF_TEST_APP_HOST="$app" \
 			KIFF_AUTH_PROVIDER=clerk KIFF_CLERK_PUBLISHABLE_KEY="$KIFF_TEST_CLERK_PUBLISHABLE_KEY" \
 			KIFF_CLERK_FRONTEND_API="$KIFF_TEST_CLERK_FRONTEND_API" \
+			KIFF_TEST_SIGN_INS_URL="$KIFF_TEST_SIGN_INS_URL" \
+			KIFF_TEST_TAFS_WEB_ORIGIN="${KIFF_TEST_TAFS_WEB_ORIGIN:-https://tafs-web.invalid}" \
 			KIFF_OPS_SUBJECTS=- KIFF_PRUNE_TENANTS=- \
 			PLANQUE_EVENT_SECRET_ARN=- PROOF_STATE_TOKENS_ARN=- CLERK_WEBHOOK_SECRET_ARN=- \
 			PERMIT_KEY_SECRET=- PERMIT_PUBLISHED_SECRET=- GOOGLE_PLAY_SERVICE_ACCOUNT_SECRET=-
