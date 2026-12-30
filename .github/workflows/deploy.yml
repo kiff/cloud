@@ -77,6 +77,69 @@ jobs:
           grep -q '^KIFF_STORE_STATE=\${KIFF_STORE_STATE}$' "$RUNNER_TEMP/command.txt"
           KIFF_STORE_STATE=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/store-state.txt"
           grep -q '^KIFF_STORE_STATE="on"$' "$RUNNER_TEMP/store-state.txt"
+          # Which KIFF: production by default, its Caddyfile and cookie domain as they were.
+          grep -q '^KIFF_ENV="production"$' "$RUNNER_TEMP/command.txt"
+          grep -q '^KIFF_COOKIE_DOMAIN=".kiff.dev"$' "$RUNNER_TEMP/command.txt"
+          grep -q '^api.kiff.dev {$' ".deploy-staging/$sha/Caddyfile"
+          ! grep -qE '__KIFF_[A-Z_]+__' ".deploy-staging/$sha/Caddyfile"
+          # Production writes the test stack's own names empty: people's stand in the code.
+          for n in KIFF_OAUTH_ISSUER KIFF_PERMIT_ISSUER KIFF_SITE_ORIGIN KIFF_TAFS_WEB_ORIGIN KIFF_SIGN_INS_URL; do
+            grep -q "^$n=\"\"$" "$RUNNER_TEMP/command.txt"
+          done
+          # The test stack's own: three names of its own, none under kiff.dev, no cookie domain, and
+          # Caddy setting X-Forwarded-For from CloudFront's viewer address alone.
+          t_api=d111111abcdef8.cloudfront.net t_mcp=d222222abcdef8.cloudfront.net t_app=d333333abcdef8.cloudfront.net
+          export KIFF_TEST_SIGN_INS_URL=https://example-test.accounts.dev/user KIFF_TEST_TAFS_WEB_ORIGIN=https://tafs-web.invalid
+          KIFF_ENV=teststack KIFF_TEST_API_HOST=$t_api KIFF_TEST_MCP_HOST=$t_mcp KIFF_TEST_APP_HOST=$t_app KIFF_ACME_EMAIL= \
+            bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/teststack.txt"
+          # What its KIFF needs at its start, from its own names, as its start check wants them.
+          grep -q "^KIFF_OAUTH_ISSUER=\"https://$t_api\"$" "$RUNNER_TEMP/teststack.txt"
+          grep -q "^KIFF_PERMIT_ISSUER=\"https://$t_api\"$" "$RUNNER_TEMP/teststack.txt"
+          grep -q "^KIFF_OAUTH_RESOURCE=\"https://$t_mcp/mcp\"$" "$RUNNER_TEMP/teststack.txt"
+          grep -q "^KIFF_GATEWAY_RESOURCE=\"https://$t_mcp/mcp\"$" "$RUNNER_TEMP/teststack.txt"
+          grep -q "^KIFF_SITE_ORIGIN=\"https://$t_app\"$" "$RUNNER_TEMP/teststack.txt"
+          grep -q '^KIFF_SIGN_INS_URL="https://example-test.accounts.dev/user"$' "$RUNNER_TEMP/teststack.txt"
+          grep -q '^KIFF_TAFS_WEB_ORIGIN="https://tafs-web.invalid"$' "$RUNNER_TEMP/teststack.txt"
+          # Nobody of people's to tell, and no contract of people's: its own tafs cloud and planque only from TEST_<name>.
+          grep -q '^KIFF_PHONE_ALERT_URLS=""$' "$RUNNER_TEMP/teststack.txt"
+          grep -q '^KIFF_PLANQUE_URLS=""$' "$RUNNER_TEMP/teststack.txt"
+          grep -q '^KIFF_ANCHOR_CONTRACT=""$' "$RUNNER_TEMP/teststack.txt"
+          grep -q '^KIFF_RECEIPT_MODE="local"$' "$RUNNER_TEMP/teststack.txt"
+          grep -q '^KIFF_RECEIPT_MODE="anchor"$' "$RUNNER_TEMP/command.txt"
+          grep -q 'permit_key is.*refusing to deploy' "$RUNNER_TEMP/teststack.txt"
+          for n in KIFF_OAUTH_ISSUER KIFF_PERMIT_ISSUER KIFF_SITE_ORIGIN KIFF_TAFS_WEB_ORIGIN KIFF_SIGN_INS_URL; do
+            grep -q "^$n=\\\${$n}$" "$RUNNER_TEMP/teststack.txt"
+          done
+          # Refused: a setting of the settings list that's people's, and one that's missing.
+          if TEST_KIFF_PLANQUE_URLS=https://planque.kiff.dev KIFF_ENV=teststack KIFF_TEST_API_HOST=$t_api KIFF_TEST_MCP_HOST=$t_mcp \
+            KIFF_TEST_APP_HOST=$t_app bash scripts/deploy.sh --dry-run --git-sha=$sha > /dev/null 2>&1; then
+            echo "people's planque was taken by the test stack"; exit 1
+          fi
+          if KIFF_TEST_SIGN_INS_URL= KIFF_ENV=teststack KIFF_TEST_API_HOST=$t_api KIFF_TEST_MCP_HOST=$t_mcp \
+            KIFF_TEST_APP_HOST=$t_app bash scripts/deploy.sh --dry-run --git-sha=$sha > /dev/null 2>&1; then
+            echo "a test stack with no devices page was taken"; exit 1
+          fi
+          grep -q '^KIFF_ENV="teststack"$' "$RUNNER_TEMP/teststack.txt"
+          grep -q '^KIFF_COOKIE_DOMAIN=""$' "$RUNNER_TEMP/teststack.txt"
+          grep -q "^KIFF_APP_HOST=\"$t_app\"$" "$RUNNER_TEMP/teststack.txt"
+          for h in $t_api $t_mcp $t_app; do grep -q "^http://$h {$" ".deploy-staging/$sha/Caddyfile"; done
+          ! grep -qE 'kiff\.dev|__KIFF_[A-Z_]+__' ".deploy-staging/$sha/Caddyfile"
+          grep -q 'header_up X-Forwarded-For {viewer_ip}' ".deploy-staging/$sha/Caddyfile"
+          grep -q 'request_header -X-Forwarded-For' ".deploy-staging/$sha/Caddyfile"
+          grep -q 'respond @badviewer 421' ".deploy-staging/$sha/Caddyfile"
+          # Refused: a name under kiff.dev, an address, a missing name, and a KIFF this script doesn't know.
+          for bad in api.kiff.dev kiff.dev 10.42.1.7 ''; do
+            if KIFF_ENV=teststack KIFF_TEST_API_HOST="$bad" KIFF_TEST_MCP_HOST=$t_mcp KIFF_TEST_APP_HOST=$t_app \
+              bash scripts/deploy.sh --dry-run --git-sha=$sha > /dev/null 2>&1; then
+              echo "a test stack host of '$bad' was taken"; exit 1
+            fi
+          done
+          if KIFF_ENV=staging bash scripts/deploy.sh --dry-run --git-sha=$sha > /dev/null 2>&1; then
+            echo "KIFF_ENV=staging was taken"; exit 1
+          fi
+          unset KIFF_TEST_SIGN_INS_URL KIFF_TEST_TAFS_WEB_ORIGIN
+          # Production's Caddyfile again, for the steps below.
+          bash scripts/deploy.sh --dry-run --git-sha=$sha > /dev/null
           # The API's picture-host switch reaches api.env the same way.
           grep -q '^KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}$' "$RUNNER_TEMP/command.txt"
           KIFF_PICTURE_HOSTS=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/picture-hosts.txt"
