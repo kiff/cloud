@@ -1285,6 +1285,10 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]map[string]any, 0, len(ms))
 	beside := mandate.InForceByHolder(ms, now)
+	var limits map[string]*cardLimits
+	if withUse {
+		limits = h.limitsOf(r.Context(), tenantID, slices.DeleteFunc(slices.Clone(ms), func(m mandate.Mandate) bool { return !visibleTo(id, m) }), now)
+	}
 	for _, m := range ms {
 		if !visibleTo(id, m) {
 			continue
@@ -1318,7 +1322,7 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 		withInForceLines(v, &m, unproved, classes, wordsIn(replyLanguage(r)), beside(m), now)
 		v["counted"] = h.counted(r, tenantID, profiles, v["grants"].([]map[string]any))
 		if withUse {
-			lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)))
+			lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)), limits[m.ID])
 			withUnits(lines, units, wordsIn(replyLanguage(r)))
 			if sel := cardDomain(m); sel != "" {
 				withUnitGaps(lines, actionsByDomain[sel], m, titles)
@@ -1340,27 +1344,26 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 // limitLines are a Card's limits with what is used and left in each
 // current window, and the earliest window start. The statement and the
 // agent's own Card read (GET /v1/me/card) share it, so both show the same
-// numbers.
-func (h *MandatesHandler) limitLines(ctx context.Context, tenantID string, m mandate.Mandate, now time.Time, w *words.Words) ([]map[string]any, time.Time) {
+// numbers. got is what they read of m, where a list read it with its other Cards' (limitsOf); nil reads it here.
+func (h *MandatesHandler) limitLines(ctx context.Context, tenantID string, m mandate.Mandate, now time.Time, w *words.Words, got *cardLimits) ([]map[string]any, time.Time) {
 	lines := make([]map[string]any, 0, len(m.Aggregates))
 	earliest := now
 	var history mandate.WarningHistory
 	historyErr := mandate.ErrWarningHistory
-	if hs, ok := h.store.(mandate.WarningHistoryStore); ok && len(m.Aggregates) > 0 {
+	if got != nil {
+		history, historyErr = got.read.History, got.read.HistoryErr
+	} else if hs, ok := h.store.(mandate.WarningHistoryStore); ok && len(m.Aggregates) > 0 {
 		history, historyErr = hs.WarningHistory(ctx, tenantID, m.ID, now.Add(-historyReach(m)), now)
 	}
 	// Refused calls still counted, from the earliest window on: each line
 	// takes its own (withPending).
-	first := now
-	for _, agg := range m.Aggregates {
-		if since, err := agg.Window.Start(now, m.Loc()); err == nil && since.Before(first) {
-			first = since
-		}
-	}
 	var pending []mandate.Draw
-	if len(m.Aggregates) > 0 {
-		pending = h.pendingDraws(ctx, tenantID, m, first)
+	if got != nil {
+		pending = got.pending()
+	} else if len(m.Aggregates) > 0 {
+		pending = h.pendingDraws(ctx, tenantID, m, earliestWindow(m, now))
 	}
+	summed := 0 // the totals so far that have a balance, as limitsAsk names them
 	for _, agg := range m.Aggregates {
 		since, err := agg.Window.Start(now, m.Loc())
 		if err != nil {
@@ -1380,7 +1383,13 @@ func (h *MandatesHandler) limitLines(ctx context.Context, tenantID string, m man
 		if since.Before(earliest) {
 			earliest = since
 		}
-		balance, err := mandate.ReadLimitBalance(ctx, h.store, tenantID, m, agg, now, "")
+		var balance mandate.LimitBalance
+		if got != nil {
+			balance, err = got.read.Balances[summed], got.read.BalanceErrs[summed]
+			summed++
+		} else {
+			balance, err = mandate.ReadLimitBalance(ctx, h.store, tenantID, m, agg, now, "")
+		}
 		usedAmt := balance.Net
 		ceiling := agg.Ceiling(m, now)
 		if err != nil {
@@ -1704,7 +1713,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		if other == "" && m.Environment != "" && !strings.EqualFold(m.Environment, id.Environment) {
 			continue
 		}
-		lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)))
+		lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)), nil)
 		withUnits(lines, cardUnits(actions, m), wordsIn(replyLanguage(r)))
 		if titles == nil {
 			titles = h.toolTitles(r, tenantID)
@@ -1799,7 +1808,7 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := h.now()
-	lines, earliest := h.limitLines(r.Context(), tenantID, *m, now, wordsIn(replyLanguage(r)))
+	lines, earliest := h.limitLines(r.Context(), tenantID, *m, now, wordsIn(replyLanguage(r)), nil)
 	// What each summed amount means (unit, decimal places), from the
 	// Card's own domain, as the agent's read says it. Best effort:
 	// without the domain the numbers stay bare.
