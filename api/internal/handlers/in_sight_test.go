@@ -46,14 +46,18 @@ func TestWhatGoesByItselfForGoodStaysInSight(t *testing.T) {
 		"mail to one address":      {tooloutcome.ToolClass{Class: "irreversible", HandsOutRead: true, Reaches: &tooloutcome.Reaches{Sends: true, Only: []string{"ana@customer.example"}}}, 20, []string{"Send with Diary: goes ahead", "update note · only to: ana@customer.example", twenty}},
 		"mail to anybody":          {tooloutcome.ToolClass{Class: "irreversible", HandsOutRead: true, Reaches: &tooloutcome.Reaches{Sends: true, Anyone: true}}, 20, nil},
 		"a delete that asks":       {tooloutcome.ToolClass{Class: "delete", HandsOutRead: true}, 0, nil},
+		"no class found":           {tooloutcome.ToolClass{}, 20, nil}, // nothing of it goes ahead
 	} {
 		c.class.Known, c.class.AppName = true, "Diary"
 		grant := map[string]any{"action": "update_note"}
-		if c.class.Class != "write" { // a Card opens what's more than that
+		if c.class.Class != "write" && c.class.Class != "" { // a Card opens what's more than that
 			grant["opens"] = []map[string]any{{"class": c.class.Class}}
 		}
-		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"update_note": c.class,
-			"mystery_tool": {Class: "read", Known: true, HandsOutRead: true, AppName: "Outlook"}}))
+		classes := classedTools{"mystery_tool": {Class: "read", Known: true, HandsOutRead: true, AppName: "Outlook"}}
+		if c.class.Class != "" { // with none, KIFF has nothing on the tool at all
+			classes["update_note"] = c.class
+		}
+		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classes))
 		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{
 			map[string]any{"id": "rae-dates", "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{grant},
 				"aggregates": []map[string]any{{"quantity": "count", "limit": c.count, "window": "calendar_day"}}}, look}})
@@ -119,5 +123,43 @@ func TestWhatGoesByItselfForGoodStaysInSight(t *testing.T) {
 		if !slices.Equal(face, want) {
 			t.Errorf("a budget, each purchase %s: on the face %q, want %q", each, face, want)
 		}
+	}
+}
+
+// Invariant: a tool whose class KIFF can't find any more counts as one that can't be undone, on a card drawn while it had one
+// Category: truth of what's signed
+// Attack: a card says that a plain change goes ahead; the tool's class goes before its yes, and an app folds the line away as one that can be undone
+// Refused: that line and its figure are marked to stay in sight, where they weren't while the class was there; on a card drawn without one, nothing of it goes ahead
+func TestALineStaysInSightOnceItsToolsClassIsGone(t *testing.T) {
+	t.Parallel()
+	read := tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true, AppName: "Outlook"}
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"mystery_tool": read,
+		"update_note": {Class: "write", Known: true, HandsOutRead: true, AppName: "Diary"}}))
+	count := []map[string]any{{"quantity": "count", "limit": 20, "window": "calendar_day"}}
+	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{
+		map[string]any{"id": "rae-dates", "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{{"action": "update_note"}}, "aggregates": count},
+		map[string]any{"id": "rae-mail", "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{{"action": "mystery_tool"}}, "aggregates": count}}})
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, d)
+	}
+	marked := func() (in []string) {
+		rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/agent-drafts/"+d["id"].(string), nil)
+		var out map[string]any
+		if _ = json.Unmarshal(rr.Body.Bytes(), &out); rr.Code != http.StatusOK || out[saysInSightKey] != true {
+			t.Fatalf("%d %v", rr.Code, out)
+		}
+		for _, l := range out["category_lines"].([]any) {
+			if l := l.(map[string]any); l[inSightKey] == true {
+				in = append(in, l["words"].(string))
+			}
+		}
+		return in
+	}
+	if in := marked(); len(in) > 0 {
+		t.Errorf("a plain change: in sight %q", in)
+	}
+	r.h.titles = classedTools{"mystery_tool": read}
+	if in := marked(); len(in) != 2 || !strings.HasPrefix(in[0], "Add or change something") || !strings.HasPrefix(in[1], "update note: 20 calls a day") {
+		t.Errorf("its class gone: in sight %q", in)
 	}
 }

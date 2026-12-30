@@ -129,6 +129,11 @@ func TestAMailsRecordSaysThatItSends(t *testing.T) {
 	mail := func(app, vendor string, schema json.RawMessage, only ...string) Tool {
 		return Tool{Name: "mail", UpstreamTool: "mail", App: app, VendorTool: vendor, Mode: ModeRelay, InputSchema: schema, ReachesOnly: only}
 	}
+	// To one address as well, and its answer carries what lets somebody in: that stays on the record, whoever the mail goes to.
+	letsIn := mail("outlook", "OUTLOOK_SEND_EMAIL", words, "me@shop.example")
+	letsIn.OutputSchema = json.RawMessage(`{"type":"object","properties":{"access_token":{"type":"string"}}}`)
+	// One more argument than a mail's own words, which a rule says can hand out: it's no mail that says words alone.
+	takesMore := json.RawMessage(`{"type":"object","properties":{"subject":{"type":"string"},"body":{"type":"string"},"select":{"type":"string"}}}`)
 	for name, c := range map[string]struct {
 		tool     Tool
 		sends    bool
@@ -136,6 +141,8 @@ func TestAMailsRecordSaysThatItSends(t *testing.T) {
 		handsOut string
 	}{
 		"a mail to one address":  {mail("outlook", "OUTLOOK_SEND_EMAIL", words, "me@shop.example"), true, 1, HandsOutNone},
+		"one that lets in":       {letsIn, true, 1, HandsOutEvery},
+		"one that takes more":    {mail("outlook", "OUTLOOK_SEND_EMAIL", takesMore, "me@shop.example"), true, 0, HandsOutSome},
 		"a mail to anybody":      {mail("outlook", "OUTLOOK_SEND_EMAIL", to), true, 0, HandsOutSome},
 		"a reply":                {mail("gmail", "GMAIL_REPLY_TO_THREAD", to), true, 0, ""},
 		"a message in a channel": {mail("slack", "SLACK_SEND_MESSAGE", words), true, 0, ""},
@@ -151,5 +158,34 @@ func TestAMailsRecordSaysThatItSends(t *testing.T) {
 		if who.Sends != c.sends || len(who.Only) != c.only || c.handsOut != "" && r.HandsOut != c.handsOut {
 			t.Errorf("%s: %s, %s; want sends %v, %d addresses, %s", name, r.Reaches, r.HandsOut, c.sends, c.only, c.handsOut)
 		}
+	}
+}
+
+// Invariant: a mail that takes its own words alone, to the addresses its person signed, hands out nothing by any of them, so its card says so; a call that sends
+// more asks all the same
+// Category: truth of what's signed
+// Attack: a rule comes to name an argument of a mail's as one that hands out access, and the card goes on saying nothing of it; or a call sends an argument that the
+// tool doesn't list
+// Refused: no rule of any app names one; and the gateway marks that call, whatever the record says
+func TestNoWordOfAMailsOwnHandsOut(t *testing.T) {
+	tablesOnce.Do(loadTables)
+	if tablesErr != nil || len(handsOutRules) == 0 {
+		t.Fatalf("no rules read: %v", tablesErr)
+	}
+	for _, tool := range []string{"GMAIL_SEND_EMAIL", "GMAIL_REPLY_TO_THREAD", "OUTLOOK_SEND_EMAIL"} {
+		for app, rules := range handsOutRules {
+			for _, r := range rules {
+				for _, a := range r.Arguments {
+					if contract.MailSaysOnly(tool, []string{a}) {
+						t.Errorf("%s's rule names %s, which %s takes as its own words: its record can't say none", app, a, tool)
+					}
+				}
+			}
+		}
+	}
+	m := Tool{Name: "mail", UpstreamTool: "mail", App: "outlook", VendorTool: "OUTLOOK_SEND_EMAIL", Mode: ModeRelay, ReachesOnly: []string{"me@shop.example"},
+		InputSchema: json.RawMessage(`{"type":"object","properties":{"subject":{"type":"string"},"body":{"type":"string"}}}`)}
+	if m.HandsOutCalls() != HandsOutNone || !m.handsOutOnCall(map[string]any{"body": "x", "select": "downloadUrl"}) || m.handsOutOnCall(map[string]any{"body": "x"}) {
+		t.Errorf("a mail to one address: record %s", m.HandsOutCalls())
 	}
 }
