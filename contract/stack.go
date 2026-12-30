@@ -25,8 +25,35 @@ func TestStackAddress(raw string) bool {
 	if err != nil || u.Scheme != "https" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 		return false
 	}
-	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
-	return host != "" && net.ParseIP(host) == nil && host != "kiff.dev" && !strings.HasSuffix(host, ".kiff.dev")
+	host := u.Hostname()
+	return host != "" && net.ParseIP(host) == nil && !peoples(host)
+}
+
+// peoples says host is kiff.dev or under it.
+func peoples(host string) bool {
+	host = strings.TrimSuffix(strings.ToLower(host), ".")
+	return host == "kiff.dev" || strings.HasSuffix(host, ".kiff.dev")
+}
+
+// AtPeoples are the settings among names that hold an address of people's, one of several with commas between them included: a URL,
+// or a bare host. A test stack's KIFF starts with none, so that no yes, alert or call of a try reaches somebody.
+func AtPeoples(getenv func(string) string, names ...string) []string {
+	var at []string
+	for _, name := range names {
+		for _, one := range strings.Split(getenv(name), ",") {
+			host := strings.TrimSpace(one)
+			if u, err := url.Parse(host); err == nil && u.Host != "" {
+				host = u.Hostname()
+			} else if h, _, err := net.SplitHostPort(host); err == nil {
+				host = h
+			}
+			if peoples(host) {
+				at = append(at, name)
+				break
+			}
+		}
+	}
+	return at
 }
 
 // TestStackOrigin is TestStackAddress for an origin alone, written as a browser writes it, with no last slash: an issuer is held to it

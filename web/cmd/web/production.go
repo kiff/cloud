@@ -39,6 +39,9 @@ func checkProductionPosture(getenv func(string) string) error {
 		if s, p := strings.TrimSpace(getenv(envClerkSecretKey)), strings.TrimSpace(getenv(envClerkPublishableKey)); s != "" && !strings.HasPrefix(s, "sk_test_") || p != "" && !strings.HasPrefix(p, "pk_test_") {
 			return fmt.Errorf("%s=%s takes Clerk's test keys alone", envDeployEnv, contract.TestStack)
 		}
+		if at := contract.AtPeoples(getenv, "KIFF_API_BASE_URL", "KIFF_GATEWAY_BASE_URL", envAppHost, envCookieDomain, envClerkFrontendAPI, envPlanqueURL, envPublicAPIURL, envPublicGatewayURL); len(at) > 0 {
+			return fmt.Errorf("%s=%s has production's address in %s", envDeployEnv, contract.TestStack, strings.Join(at, ", "))
+		}
 	}
 	return nil
 }

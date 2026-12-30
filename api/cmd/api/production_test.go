@@ -78,7 +78,11 @@ func TestTheTestStacksKIFFStartsAsPeoplesDoesAndWithNothingOfIts(t *testing.T) {
 		envAuthProv: {"", "stub"}, envDatabaseURL: {""}, envReceiptMode: {"disabled"}, envAnchorPrivateKey: {""}, envRegionTable: {""},
 		envClerkSecret: {"sk_live_abc", "x"}, envStripeSecretKey: {"sk_live_abc", "rk_live_"}, envPurchasesLive: {"on", "yes"},
 		envOAuthIssuer: {"", "https://api.kiff.dev", "https://api.test.example/"}, envOAuthResource: {"", "https://mcp.kiff.dev/mcp"}, envPermitIssuer: {"", "https://API.kiff.dev", "https://api.test.example/"},
-		envAppBaseURL: {"", "https://app.kiff.dev", "http://app.test.example"},
+		envAppBaseURL:     {"", "https://app.kiff.dev", "http://app.test.example"},
+		envPhoneAlertURLs: {"https://cloud.tafs.kiff.dev/v1/kiff/alerts"}, envYesTafsURL: {"https://cloud.tafs.kiff.dev/v1/kiff-yes"}, envResumeTafsURL: {"https://cloud.tafs.kiff.dev"},
+		envDeletionTafsURL: {"https://cloud.tafs.kiff.dev"}, envDeletionPlanqueURL: {"https://planque.kiff.dev"}, envCoachURL: {"https://cloud.tafs.kiff.dev/mcp"},
+		"KIFF_CONTROL_HOSTS": {"https://own.test.example,https://cloud.tafs.kiff.dev"}, envPlanqueURLs: {"https://planque.kiff.dev"},
+		envAskHostKIFF: {"api.kiff.dev"}, envAskHostGateway: {"mcp.kiff.dev"}, envAskHostTafs: {"cloud.tafs.kiff.dev"}, envAskHostPlanque: {"planque.kiff.dev"},
 	} {
 		for _, value := range bad {
 			if err := said(name, value); err == nil || !strings.Contains(err.Error(), name) {

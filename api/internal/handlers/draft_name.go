@@ -16,9 +16,12 @@ import (
 // maxAgentName is the longest name an agent is read by, a draft's label included.
 const maxAgentName = 100
 
+// errNoTafName: the card its person is to approve would name no taf.
+const errNoTafName = "label: this agent is new here, so its draft names it, as its person reads it at the head of the card they approve"
+
 // readAs is the name a draft for agentID is headed by: the one KIFF keeps for that agent, whoever sends the draft and
 // whatever they call it, so a card never names an agent by its sender's word. The one sent stands only where KIFF keeps
-// none, as for a new taf. Whether it keeps one can't always be read, and that isn't none: then there's no draft.
+// none, as for a new taf, which is told apart by it alone: a draft of one with no name is refused. Whether it keeps one can't always be read, and that isn't none: then there's no draft.
 func (h *MandatesHandler) readAs(ctx context.Context, tenantID, agentID, sent string) (string, int, string) {
 	if h.agents == nil {
 		return sent, 0, ""
@@ -26,6 +29,9 @@ func (h *MandatesHandler) readAs(ctx context.Context, tenantID, agentID, sent st
 	a, err := h.agents.Get(ctx, tenantID, agentID)
 	switch {
 	case errors.Is(err, agents.ErrNotFound):
+		if words.Named(sent, maxAgentName) == "" {
+			return "", http.StatusBadRequest, errNoTafName
+		}
 		return sent, 0, ""
 	case err != nil:
 		return "", http.StatusServiceUnavailable, errAgentsUnread

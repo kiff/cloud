@@ -24,5 +24,8 @@ func checkTestStack(getenv func(string) string) error {
 	if on := strings.TrimSpace(getenv("KIFF_PURCHASES_LIVE")); on != "" && !strings.EqualFold(on, "off") {
 		errs = append(errs, fmt.Errorf("%s=%s buys with test money: leave KIFF_PURCHASES_LIVE out", contract.EnvName, contract.TestStack))
 	}
+	for _, name := range contract.AtPeoples(getenv, "KIFF_API_URL", "KIFF_APP_BASE_URL", "KIFF_COACH_URL", "KIFF_CONTROL_HOSTS", "KIFF_CONTROL_TRANSPORT_ORIGINS", "KIFF_PLANQUE_URLS") {
+		errs = append(errs, fmt.Errorf("%s=%s has production's address in %s", contract.EnvName, contract.TestStack, name))
+	}
 	return errors.Join(errs...)
 }

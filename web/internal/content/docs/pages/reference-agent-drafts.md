@@ -9,6 +9,9 @@ Submit the draft, have a person confirm it, then claim the agent's key; nothing 
 1. **Submit.** `POST /v1/me/agent-drafts` with `{"agent_id", "label",
    "cards": [...]}`. Any credential on the account can submit. The
    answer carries the draft's `version` and a `claim_secret`, shown once.
+   `label` is the agent's name as its person reads it, at the head of the card
+   they approve. A new agent's draft needs one; where KIFF keeps a name for
+   the agent already, that one stands.
 2. **Confirm.** A person who may issue Cards and mint keys confirms the
    version they saw: `POST /v1/me/agent-drafts/{id}/confirm` with
    `{"version"}`. This issues the Cards.

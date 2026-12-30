@@ -74,6 +74,11 @@ func testStackPosture(getenv func(string) string) []error {
 			errs = append(errs, fmt.Errorf("%s=%s needs %s: an https address of its own, and none of production's", envDeployEnv, contract.TestStack, s.name))
 		}
 	}
+	// Whom it tells, asks and calls: its own stack's, or nobody.
+	for _, name := range contract.AtPeoples(getenv, envPhoneAlertURLs, envYesTafsURL, envResumeTafsURL, envDeletionTafsURL, envDeletionPlanqueURL, envCoachURL, "KIFF_CONTROL_HOSTS",
+		envPlanqueURLs, envAskHostKIFF, envAskHostGateway, envAskHostTafs, envAskHostPlanque) {
+		errs = append(errs, fmt.Errorf("%s=%s has production's address in %s", envDeployEnv, contract.TestStack, name))
+	}
 	return errs
 }
 
