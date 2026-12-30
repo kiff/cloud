@@ -74,7 +74,9 @@ func testMoneyOps(t *testing.T) *opsKey {
 }
 
 // option is the money gate for this operator.
-func (o *opsKey) option() OpsOption { return WithOpsMoney([]string{o.subject}, o.store, o.used) }
+func (o *opsKey) option() OpsOption {
+	return WithOpsMoney([]string{o.subject}, o.store, o.used, auth.OpsRelyingParty)
+}
 
 // header approves method uri with body, signed at at, on origin.
 func (o *opsKey) header(t *testing.T, method, uri string, body []byte, at time.Time, origin string) string {
