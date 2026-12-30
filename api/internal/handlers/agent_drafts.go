@@ -765,7 +765,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
 	}
-	for _, k := range []string{"job", "no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "stays", "suggested", "missing", "left_out", "asks_anyway", "on_no_card", "holds", "not_connected", "hands_to"} {
+	for _, k := range []string{"job", "no_tools", "revision", "retires", "category_lines", saysInSightKey, "terms", "rules", "rules_digest", "actions", "stays", "suggested", "missing", "left_out", "asks_anyway", "on_no_card", "holds", "not_connected", "hands_to"} {
 		if x, ok := full[k]; ok {
 			v[k] = x
 		}
