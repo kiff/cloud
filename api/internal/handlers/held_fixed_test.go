@@ -72,13 +72,13 @@ func TestAHeldCallShowsWhatItsConnectionFixes(t *testing.T) {
 	if b, _ := json.Marshal(args); string(b) != `{"duration":"repeating","expand":["data.a"],"name":"Spring","op":"PostCoupons","percent_off":50}` {
 		t.Errorf("arguments: %s", b)
 	}
-	want := []string{"name: Spring", "op: PostCoupons", "Set when the app was connected, and sent as it is:",
+	want := []string{"name: Spring", "op: PostCoupons", "Values set when the app was connected, sent as they are:",
 		"  percent_off: 50", "  duration: repeating", "  expand:", "    1: data.a"}
 	if got := detailsOf(v); !slices.Equal(got, want) {
 		t.Errorf("details: %q", got)
 	}
 	// An app that writes the arguments out itself says whose they are by the reason, which every app shows.
-	if why, _ := v["reason_text"].(string); !strings.HasSuffix(why, " · Set when the app was connected, and sent as it is: percent_off, duration, expand") {
+	if why, _ := v["reason_text"].(string); !strings.HasSuffix(why, " · Values set when the app was connected, sent as they are: percent_off, duration, expand") {
 		t.Errorf("reason: %q", why)
 	}
 }
