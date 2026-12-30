@@ -14,6 +14,10 @@ import (
 // app reads the mark, so none works it out by itself; one that doesn't know it draws every line, as before.
 const inSightKey = "in_sight"
 
+// saysInSightKey says, on a new agent's draft, that its lines carry that mark wherever it's due: with it and no line marked, there's
+// nothing that has to stay in sight; without it nobody said, and an app draws the whole card. A change's card isn't one of these.
+const saysInSightKey = "says_in_sight"
+
 // leavesAlone are the tools, by their actions in lower case, that by l go ahead by themselves with calls that move money, send,
 // delete or can't be undone: l is about what goes ahead, and KIFF's class for the tool says the rest, never its name. all are the
 // lines l stands among: of a tool whose plain calls KIFF tells from those that reach somebody (tooloutcome.ToolClass.Sheds), l is

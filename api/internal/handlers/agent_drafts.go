@@ -1288,6 +1288,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		drawn = h.pickedLines(r, tenantID, d, v, picks)
 	}
 	withTerms(v, drawn, terms, classes)
+	if v["category_lines"] != nil && !d.Revision {
+		v[saysInSightKey] = true
+	}
 	withDoes(shownCards, keptLines(drawn))
 	withTools(v, keptLines(drawn), grantedOf(shownCards, d.Connects), titles, classes, wordsIn(replyLanguage(r)))
 	withTermsByCard(v, shownCards, terms)

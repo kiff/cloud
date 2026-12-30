@@ -59,6 +59,9 @@ func TestWhatGoesByItselfForGoodStaysInSight(t *testing.T) {
 		if _ = json.Unmarshal(rr.Body.Bytes(), &out); rr.Code != http.StatusOK || out["category_lines"] == nil {
 			t.Fatalf("%s: %d %v", name, rr.Code, out)
 		}
+		if out[saysInSightKey] != true {
+			t.Errorf("%s: a new agent's draft doesn't say that its lines are marked", name)
+		}
 		in, rest := inSight(out["category_lines"])
 		if !slices.Equal(in, c.want) {
 			t.Errorf("%s: in sight %q, want %q; the rest %q", name, in, c.want, rest)
