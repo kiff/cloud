@@ -35,6 +35,16 @@ import (
 
 type callFactsKey struct{}
 
+type fixedHashKey struct{}
+
+// withFixedHash threads to recordOutcome the hash of the values that the call's
+// connection fixes (permit.FixedMAC), as fixed_hash: the permit signs them and
+// the vendor gets them, so the decision's receipt says which they were, and
+// never the values, since a receipt outlives them.
+func withFixedHash(ctx context.Context, sum string) context.Context {
+	return context.WithValue(ctx, fixedHashKey{}, sum)
+}
+
 // withCallFacts threads the call's facts to recordOutcome, the way
 // withDecisionState threads its state. observed is the call's unit as the
 // gateway read it, "" when it didn't: the amount is recorded in it.

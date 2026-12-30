@@ -1230,6 +1230,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		binding = b
+		ctx = withFixedHash(ctx, permit.FixedMAC(b))
 		ctx = withCoveringSlot(ctx)
 		if b.Tool == PhoneClaimTool {
 			ctx = withPhoneClaim(ctx, req.Permit.Arguments)
@@ -2576,6 +2577,9 @@ func (h *ProposalsHandler) recordOutcome(ctx context.Context, id auth.Identity, 
 		}
 		for k, v := range callFactsFrom(ctx) {
 			data[k] = v
+		}
+		if sum, _ := ctx.Value(fixedHashKey{}).(string); sum != "" {
+			data["fixed_hash"] = "hmac-sha256:" + sum
 		}
 		// What the call is about, in the taf's words (taf_words.go): a
 		// business reference, kept for every decided call so the owner's

@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -11,15 +12,15 @@ func TestOnlyPinsAPermitCanSignAreKept(t *testing.T) {
 		t.Fatal(msg)
 	}
 	for name, pins := range map[string][]VendorPin{
-		"a number":            {{Path: "amount", Value: json.Number("5")}},
 		"no value":            {{Path: "status"}},
 		"a marker with value": {{Path: "m", Marker: true, Value: "x"}},
 		"twice":               {{Path: "status", Value: "draft"}, {Path: "status", Value: "x"}},
 		"an index":            {{Path: "lines.0.status", Value: "draft"}},
+		"a number, unfixed":   {{Path: "amount", Value: json.Number("5")}},
 		"upper case":          {{Path: "Status", Value: "draft"}},
 		"a hyphen":            {{Path: "a-b", Value: "draft"}},
 		"too deep":            {{Path: "a.b.c.d.e", Value: "x"}},
-		"nine":                make([]VendorPin, 9),
+		"more than the most":  make([]VendorPin, MaxVendorPins+1),
 	} {
 		if VendorPinsRefusal(pins) == "" {
 			t.Errorf("%s: kept", name)
@@ -51,5 +52,45 @@ func TestASignedDraftPinMakesTheInvoiceAWrite(t *testing.T) {
 	other.VendorPins = []VendorPin{{Path: "status", Value: "unpaid"}}
 	if c, _ := other.CallClass(map[string]any{"status": "draft"}); c != ClassIrreversible {
 		t.Errorf("a pin of unpaid: %s", c)
+	}
+}
+
+// A value the connection fixes lowers no call, whoever's relay holds its pins:
+// the call is read by what it says itself, and one that says otherwise than
+// what's sent is never lowered by it.
+func TestAFixedValueLowersNoCall(t *testing.T) {
+	tool := Tool{Name: "create_client_invoice_q1", UpstreamTool: "create_client_invoice", App: "qonto", PinsSigned: true,
+		VendorPins: []VendorPin{{Path: "status", Value: "draft", Fixed: true}}}
+	if c, _ := tool.CallClass(map[string]any{}); c != ClassIrreversible {
+		t.Errorf("fixed at draft, the call says nothing: %s", c)
+	}
+	tool.VendorPins[0].Value = "unpaid"
+	if c, _ := tool.CallClass(map[string]any{"status": "draft"}); c != ClassIrreversible {
+		t.Errorf("fixed at unpaid, the call says draft: %s", c)
+	}
+	tool.VendorPins = nil
+	if c, _ := tool.CallClass(map[string]any{"status": "draft"}); c != ClassWrite {
+		t.Errorf("nothing fixed, the call says draft: %s", c)
+	}
+}
+
+// A call that sets a value its connection fixes is refused, naming where, so
+// nobody is asked about one value while another is sent. One that doesn't goes
+// on with its own arguments, and the fixed value isn't among them.
+func TestACallThatSetsAFixedValueIsRefused(t *testing.T) {
+	tool := Tool{Name: "coupon", VendorPins: []VendorPin{{Path: "parameters.percent_off", Value: json.Number("50"), Fixed: true},
+		{Path: "account", Value: "acct_1"}}}
+	for name, args := range map[string]map[string]any{
+		"another value": {"parameters": map[string]any{"percent_off": json.Number("90")}},
+		"the same one":  {"parameters": map[string]any{"percent_off": json.Number("50")}},
+		"none":          {"parameters": map[string]any{"percent_off": nil}},
+	} {
+		if _, err := tool.withFixed(args); err == nil || !strings.Contains(err.Error(), "parameters.percent_off is fixed") {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	args, err := tool.withFixed(map[string]any{"name": "Spring", "parameters": map[string]any{"name": "Spring"}, "account": "acct_1"})
+	if err != nil || len(args) != 3 {
+		t.Errorf("a call that sets none: %v %v", args, err)
 	}
 }

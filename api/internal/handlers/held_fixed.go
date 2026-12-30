@@ -1,0 +1,111 @@
+package handlers
+
+import (
+	"encoding/json"
+	"strings"
+
+	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
+)
+
+// heldCall is what a held gateway call goes with: the arguments the gateway
+// keeps, and what its connection fixes beside them.
+type heldCall struct {
+	args  json.RawMessage
+	fixed tooloutcome.Fixed
+}
+
+// fixedKey is where a held call's view carries what its connection fixes to
+// withHeldWords, which writes it and takes it out.
+const fixedKey = "\x00fixed"
+
+// fixedShown is a held call's fixed values as its view names them.
+type fixedShown struct {
+	names  []string
+	values map[string]json.RawMessage
+	unsaid bool
+}
+
+// withFixed adds a held call's arguments to its view, and among them each value
+// its connection fixes, so every app draws it where it draws the rest. A value
+// goes by the last name of its path ("percent_off"), or by the whole path where
+// the call has that name already: an app that leaves out the amount's own
+// argument, since it's said above, never leaves out a fixed value with it.
+func withFixed(v map[string]any, c heldCall, e mandate.Exception) {
+	v["arguments"] = c.args
+	shown := fixedShown{values: map[string]json.RawMessage{}, unsaid: c.fixed.Unsaid}
+	var all map[string]json.RawMessage
+	if len(c.fixed.Pins) > 0 && json.Unmarshal(c.args, &all) == nil {
+		if all == nil {
+			all = map[string]json.RawMessage{}
+		}
+		taken := map[string]int{strings.ToLower(contract.OperationArg): 1, "kiff_reason": 1, "kiff_about": 1, strings.ToLower(e.Request.FigureArg): 1}
+		for k := range all {
+			taken[strings.ToLower(k)]++
+		}
+		for k := range e.Request.Parameters {
+			taken[strings.ToLower(k)]++
+		}
+		for _, p := range c.fixed.Pins {
+			taken[strings.ToLower(lastName(p.Path))]++
+		}
+		for _, p := range c.fixed.Pins {
+			value, err := json.Marshal(p.Value)
+			if err != nil {
+				shown.unsaid = true
+				continue
+			}
+			name := lastName(p.Path)
+			if taken[strings.ToLower(name)] > 1 {
+				name = p.Path
+			}
+			all[name] = value
+			shown.names, shown.values[name] = append(shown.names, name), value
+		}
+		if b, err := json.Marshal(all); err == nil {
+			v["arguments"] = json.RawMessage(b)
+		}
+	} else if len(c.fixed.Pins) > 0 {
+		shown.unsaid = true
+	}
+	if len(shown.names) > 0 || shown.unsaid {
+		v[fixedKey] = shown
+	}
+}
+
+func lastName(path string) string { return path[strings.LastIndexByte(path, '.')+1:] }
+
+// without is args with no fixed value among them.
+func (f fixedShown) without(args json.RawMessage) json.RawMessage {
+	var m map[string]json.RawMessage
+	if len(f.names) == 0 || json.Unmarshal(args, &m) != nil {
+		return args
+	}
+	for _, name := range f.names {
+		delete(m, name)
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return args
+	}
+	return b
+}
+
+// fixedDetails are the lines under a held call's own: who set the values, then
+// each as it's sent; and, where the connection fixes some that the call was
+// asked without, that they can't be shown.
+func (f fixedShown) fixedDetails(w *words.Words) []string {
+	var out []string
+	if len(f.names) > 0 {
+		out = append(out, w.FixedByConnection())
+		for _, name := range f.names {
+			out = append(out, argumentLines(visible(name), f.values[name], 1)...)
+		}
+	}
+	if f.unsaid {
+		out = append(out, w.FixedUnsaid())
+	}
+	return out
+}

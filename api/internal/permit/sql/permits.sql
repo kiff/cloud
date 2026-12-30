@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS cloud_meta.permit_bindings (
 );
 
 ALTER TABLE cloud_meta.permit_bindings ADD COLUMN IF NOT EXISTS pins TEXT NOT NULL DEFAULT '';
+-- The key of what a decision's record, and its receipt, keep of the values
+-- among pins that the tool's connection fixes: erased with them.
+ALTER TABLE cloud_meta.permit_bindings ADD COLUMN IF NOT EXISTS pins_key TEXT NOT NULL DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS permit_bindings_created ON cloud_meta.permit_bindings (created_at);
 

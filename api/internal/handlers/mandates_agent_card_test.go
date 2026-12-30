@@ -556,6 +556,13 @@ type outcomeAndArgs struct {
 	outcomeMap
 	args map[string]json.RawMessage
 	err  error
+	// fixed is what each call's connection fixes, and fixedErr why it can't be read.
+	fixed    map[string]tooloutcome.Fixed
+	fixedErr error
+}
+
+func (f *outcomeAndArgs) Fixed(context.Context, string, []string) (map[string]tooloutcome.Fixed, error) {
+	return f.fixed, f.fixedErr
 }
 
 func (f *outcomeAndArgs) Arguments(_ context.Context, _ string, ids []string) (map[string]json.RawMessage, error) {

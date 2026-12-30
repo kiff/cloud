@@ -2057,6 +2057,8 @@ func (t Tool) callClassBy(callArgs map[string]any, marks map[string]string) (Cla
 		// only when no pin is signed there.
 		if pin, signed := t.signedPin(cond.Argument); signed {
 			v, ok = pin.(string)
+		} else if t.fixedOtherwise(cond.Argument, v) {
+			ok = false
 		}
 		if ok && v == cond.Equals {
 			c = worse(cond.Then, minimumOf(ClassedTool{ReadOnly: t.ReadOnly, Money: t.Money}))

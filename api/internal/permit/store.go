@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/pgschema"
+	"github.com/kiff/cloud/contract"
 )
 
 //go:embed sql/permits.sql
@@ -29,15 +30,22 @@ type Binding struct {
 	Audience   string
 	// Pins are the request's pins as signed (canonicalPins): "" for none.
 	Pins string
+	// PinsKey is the key of what the call's record keeps of the values its
+	// connection fixes (FixedMAC), made when it's bound: "" where it fixes none.
+	PinsKey string
 	// JTI and MintedAt are set once the operation's one permit has been
 	// minted.
 	JTI      string
 	MintedAt time.Time
 }
 
-// Same reports whether b names the same call as o.
+// Same reports whether b, as recorded, names the same call as o. One recorded
+// before its account's permits signed pins says none: it's still the same call
+// beside its relay's own, and goes with none signed, as it did. Beside a value
+// its connection fixes it isn't: whoever was asked was never shown that.
 func (b Binding) Same(o Binding) bool {
-	return b.Tool == o.Tool && b.ArgsSHA256 == o.ArgsSHA256 && b.Audience == o.Audience && b.Pins == o.Pins
+	return b.Tool == o.Tool && b.ArgsSHA256 == o.ArgsSHA256 && b.Audience == o.Audience &&
+		(b.Pins == o.Pins || b.Pins == "" && !contract.AnyFixed(StoredPins(o.Pins)))
 }
 
 // Store keeps bindings.
@@ -60,9 +68,9 @@ type PostgresStore struct{ Pool *pgxpool.Pool }
 
 func (s PostgresStore) Bind(ctx context.Context, tenantID, op string, b Binding, at time.Time) (Binding, bool, error) {
 	tag, err := s.Pool.Exec(ctx, `
-		INSERT INTO cloud_meta.permit_bindings (tenant_id, op, tool, args_sha256, audience, pins, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)
-		ON CONFLICT (tenant_id, op) DO NOTHING`, tenantID, op, b.Tool, b.ArgsSHA256, b.Audience, b.Pins, at.UTC())
+		INSERT INTO cloud_meta.permit_bindings (tenant_id, op, tool, args_sha256, audience, pins, created_at, pins_key)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		ON CONFLICT (tenant_id, op) DO NOTHING`, tenantID, op, b.Tool, b.ArgsSHA256, b.Audience, b.Pins, at.UTC(), b.PinsKey)
 	if err != nil {
 		return Binding{}, false, err
 	}
@@ -70,8 +78,8 @@ func (s PostgresStore) Bind(ctx context.Context, tenantID, op string, b Binding,
 	var got Binding
 	var jti *string
 	var minted *time.Time
-	err = s.Pool.QueryRow(ctx, `SELECT tool, args_sha256, audience, pins, permit_jti, minted_at FROM cloud_meta.permit_bindings
-		WHERE tenant_id = $1 AND op = $2`, tenantID, op).Scan(&got.Tool, &got.ArgsSHA256, &got.Audience, &got.Pins, &jti, &minted)
+	err = s.Pool.QueryRow(ctx, `SELECT tool, args_sha256, audience, pins, pins_key, permit_jti, minted_at FROM cloud_meta.permit_bindings
+		WHERE tenant_id = $1 AND op = $2`, tenantID, op).Scan(&got.Tool, &got.ArgsSHA256, &got.Audience, &got.Pins, &got.PinsKey, &jti, &minted)
 	if jti != nil {
 		got.JTI = *jti
 	}
@@ -94,8 +102,8 @@ func (s PostgresStore) Get(ctx context.Context, tenantID, op string) (Binding, b
 	var got Binding
 	var jti *string
 	var minted *time.Time
-	err := s.Pool.QueryRow(ctx, `SELECT tool, args_sha256, audience, pins, permit_jti, minted_at FROM cloud_meta.permit_bindings
-		WHERE tenant_id = $1 AND op = $2`, tenantID, op).Scan(&got.Tool, &got.ArgsSHA256, &got.Audience, &got.Pins, &jti, &minted)
+	err := s.Pool.QueryRow(ctx, `SELECT tool, args_sha256, audience, pins, pins_key, permit_jti, minted_at FROM cloud_meta.permit_bindings
+		WHERE tenant_id = $1 AND op = $2`, tenantID, op).Scan(&got.Tool, &got.ArgsSHA256, &got.Audience, &got.Pins, &got.PinsKey, &jti, &minted)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Binding{}, false, nil
 	}

@@ -45,7 +45,8 @@ import (
 //   - details: every argument written out in full, as tafs'
 //     contracts/held-arguments.json says (a plain value on its line, a list's
 //     items and an object's fields below it, indented), but the amount and
-//     the gateway's own (kiff_operation_id, kiff_reason, kiff_about);
+//     the gateway's own (kiff_operation_id, kiff_reason, kiff_about). What
+//     its connection fixes stands last, under who set it (held_fixed.go);
 //   - answer_url: the hold's own page, where a person answers it (item 23);
 //   - install {taf, n}: for Coach's held version_install, the version it
 //     installs (item 22);
@@ -69,6 +70,8 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		name = heldName(e.Action, title, vendor)
 	}
 	args, _ := v["arguments"].(json.RawMessage)
+	fixed, _ := v[fixedKey].(fixedShown)
+	delete(v, fixedKey)
 	order := "" // that this step may place an order, and of what total
 	if len(args) > 0 {
 		args, order = mayOrderSaid(e.Action, args, w)
@@ -123,7 +126,7 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 			scoped[strings.ToLower(r)] = true
 		}
 	}
-	v["details"] = heldDetails(args, e.Request.Parameters, units, scoped)
+	v["details"] = append(heldDetails(fixed.without(args), e.Request.Parameters, units, scoped), fixed.fixedDetails(w)...)
 	tool := vendor
 	if tool == "" {
 		tool = e.Action

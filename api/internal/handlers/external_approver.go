@@ -161,16 +161,21 @@ func (h *MandatesHandler) reviewExternal(r *http.Request, g mandate.ApproverGran
 	}
 	// Gateway arguments are immutable for this bound operation. Never ask
 	// a decision model to guess them from numeric Card parameters.
-	if heldGatewayCall(e) && len(args[e.ProposalID]) == 0 {
+	if heldGatewayCall(e) && len(args[e.ProposalID].args) == 0 {
 		return approverView{}, errors.New("original arguments unavailable")
 	}
 	v := h.amountUnits(r, g.TenantID).annotate(withArguments(projectedExceptionView(p, h.now()), args, ok, e), e)
+	if fixed, _ := v[fixedKey].(fixedShown); fixed.unsaid {
+		return approverView{}, errors.New("the call's connection fixes values it was asked without")
+	}
+	delete(v, fixedKey)
+	shown, _ := v["arguments"].(json.RawMessage) // its connection's fixed values among them
 	v["external_answer"] = e.ExternalAnswer
 	state, cardState := mandate.ReviewState(e), mandate.ReviewCard(m)
 	raw, err := json.Marshal(struct {
 		State, Card, Grant string
 		Arguments          json.RawMessage
-	}{state, cardState, g.ID, args[e.ProposalID]})
+	}{state, cardState, g.ID, shown})
 	if err != nil {
 		return approverView{}, err
 	}

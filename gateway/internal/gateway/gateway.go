@@ -101,7 +101,7 @@ type Tool struct {
 	// raises the tool's class (Classify).
 	DestructiveHint bool
 	// VendorPins are what its relay sets in the vendor's body after the
-	// permit, signed into the permit for a tenant on SignPins.
+	// permit, signed into the permit.
 	VendorPins []VendorPin
 	// DraftFixed is its relay's evidence that the tool creates a draft and
 	// leaves nothing to send it: KIFF lowers such a create on its own terms
@@ -127,8 +127,8 @@ type Tool struct {
 	SignedSites []string
 	// Calls is where its calls go, on a person's own key, or nil (contract.Registration.Calls).
 	Calls *VendorCall
-	// PinsSigned: the tenant is on SignPins, so the permit signs
-	// VendorPins (Gateway.tools sets it).
+	// PinsSigned: the tenant is on SignPins, so what its relay pins can say
+	// what a call does (Gateway.tools sets it).
 	PinsSigned bool
 	// Control: the account's own control server's tool (kiff/tafs#206),
 	// granted to SetupReaderRole too, read-only or not.
@@ -546,8 +546,9 @@ type Gateway struct {
 	// when it was made.
 	OwnWords  OwnWords
 	wordsRead wordsRead
-	// SignPins are the tenants whose permits carry their relay tools'
-	// vendor pins (KIFF_SIGN_PINS). Off the list, a permit has none.
+	// SignPins are the tenants whose relay refuses any pin that differs from
+	// the signed one, so a pin can lower a call's class (KIFF_SIGN_PINS).
+	// Every tenant's permits carry its tools' pins.
 	SignPins map[string]bool
 	// Purchases: a relay's pay is described first, so KIFF opens its
 	// purchase's case from planque's signed checkout (KIFF_PURCHASES=on).
@@ -1529,9 +1530,7 @@ func (a *agent) proposal(ctx context.Context, t Tool, in invocation.Invocation, 
 		TafAbout: words.About, TafReason: words.Reason, BrowserBlock: browserBlockFrom(ctx)}
 	if t.needsPermit() {
 		p.Permit = &kiffapi.PermitRequest{Audience: t.Audience, Tool: t.UpstreamTool, Arguments: body}
-		if t.PinsSigned {
-			p.Permit.Pins = t.VendorPins
-		}
+		p.Permit.Pins = t.VendorPins
 		// A pay described by a v2 checkout block carries its amount in its
 		// permit, signed with it (pay_describe.go): the relay pays only that.
 		// From the block kept on the call, so each retry asks with the same.

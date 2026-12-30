@@ -1,9 +1,16 @@
 package contract
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"math"
+	"math/big"
+	"slices"
+	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Registration is the body of POST /v1/connections: one tool on a remote MCP
@@ -282,27 +289,51 @@ type Pin struct {
 	Path   string `json:"path"`
 	Value  any    `json:"value,omitempty"`
 	Marker bool   `json:"marker,omitempty"`
+	// Fixed says that the connection holds the tool to this value, as its person
+	// connected it (a discount of 50): a call never sets it, and whoever is asked
+	// about a call reads it. It can be any JSON value but null. The account a call
+	// acts in is the relay's own, and isn't one.
+	Fixed bool `json:"fixed,omitempty"`
 }
 
-// The bounds on a tool's pins.
+// UnmarshalJSON reads a pin with its numbers as they're written, never as a
+// float, and nothing it doesn't know.
+func (p *Pin) UnmarshalJSON(b []byte) error {
+	type plain Pin
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.UseNumber()
+	dec.DisallowUnknownFields()
+	var v plain
+	if err := dec.Decode(&v); err != nil {
+		return err
+	}
+	*p = Pin(v)
+	return nil
+}
+
+// The bounds on a tool's pins. All of them are signed into a permit, which
+// travels in a header: MaxPinsBytes is what they take there together.
 const (
-	MaxVendorPins   = 8
+	MaxVendorPins   = 32
+	MaxPinsBytes    = 4 << 10
 	MaxPinDepth     = 4
 	MaxPinPath      = 128
 	MaxPinValueSize = 64
+	maxFixedPart    = 64
 )
 
-// VendorPinsRefusal says why pins can't be kept, or "": each a dotted vendor
-// path of object keys ([a-z0-9_]{1,64}, no array index), no deeper than
-// MaxPinDepth and given once, with a string or boolean value, or a marker with
-// no value.
+// VendorPinsRefusal says why pins can't be kept, or "": each at a path given
+// once, no deeper than MaxPinDepth. A marker has no value. A fixed value is
+// whatever JSON its connection fixed, with no number that JSON can't carry
+// exactly; any other is a string or a boolean at a path of plain names
+// ([a-z0-9_]{1,64}, no array index).
 func VendorPinsRefusal(pins []Pin) string {
 	if len(pins) > MaxVendorPins {
 		return fmt.Sprintf("vendor_pins: at most %d", MaxVendorPins)
 	}
-	seen := map[string]bool{}
+	seen, size := map[string]bool{}, 0
 	for _, p := range pins {
-		if !pinPath(p.Path) {
+		if p.Fixed && !fixedPath(p.Path) || !p.Fixed && !pinPath(p.Path) {
 			return fmt.Sprintf("vendor_pins: %q isn't a dotted path of names, at most %d deep", p.Path, MaxPinDepth)
 		}
 		if seen[p.Path] {
@@ -310,8 +341,24 @@ func VendorPinsRefusal(pins []Pin) string {
 		}
 		seen[p.Path] = true
 		if p.Marker {
-			if p.Value != nil {
+			if p.Value != nil || p.Fixed {
 				return fmt.Sprintf("vendor_pins: %s is a marker, which takes no value", p.Path)
+			}
+			continue
+		}
+		if p.Fixed {
+			if p.Value == nil {
+				return fmt.Sprintf("vendor_pins: %s is fixed at no value", p.Path)
+			}
+			if n, exact := exactNumbers(p.Value); !exact {
+				return fmt.Sprintf("vendor_pins: %s's value holds a number that JSON can't carry exactly (%s): give it as text", p.Path, n)
+			}
+			b, err := json.Marshal(p)
+			if err != nil {
+				return fmt.Sprintf("vendor_pins: %s's value isn't JSON", p.Path)
+			}
+			if size += len(b); size > MaxPinsBytes {
+				return fmt.Sprintf("vendor_pins: with %s they take more than %d bytes together", p.Path, MaxPinsBytes)
 			}
 			continue
 		}
@@ -322,12 +369,75 @@ func VendorPinsRefusal(pins []Pin) string {
 			}
 		case bool:
 		default:
-			// A number is never pinned: a permit signs only what it can
-			// compare exactly, and no pin today is one.
-			return fmt.Sprintf("vendor_pins: %s's value must be a string or a boolean", p.Path)
+			return fmt.Sprintf("vendor_pins: %s's value must be a string or a boolean, unless the connection fixes it", p.Path)
 		}
 	}
 	return ""
+}
+
+// AnyFixed says whether one of pins is a value its connection fixes.
+func AnyFixed(pins []Pin) bool {
+	return slices.ContainsFunc(pins, func(p Pin) bool { return p.Fixed })
+}
+
+// exactNumber says whether n, a JSON number, is the very number that every
+// reader gets, one that keeps it as a double too: 50 and 0.1 are, a whole
+// number past 2^53 - 1 or a decimal with more digits than a double holds isn't.
+func exactNumber(n string) bool {
+	if len(n) > 40 {
+		return false
+	}
+	f, err := strconv.ParseFloat(n, 64)
+	if err != nil || math.Abs(f) > 1<<53-1 {
+		return false
+	}
+	if f == 0 {
+		mantissa, _, _ := strings.Cut(strings.ToLower(n), "e")
+		return strings.Trim(mantissa, "-0.") == ""
+	}
+	sent, ok := new(big.Rat).SetString(n)
+	kept, _ := new(big.Rat).SetString(strconv.FormatFloat(f, 'g', -1, 64))
+	return ok && sent.Cmp(kept) == 0
+}
+
+// exactNumbers says whether every number in v, a decoded JSON value, is one
+// that each reader reads alike, and the first that isn't. A float can no longer
+// say how it was written, so it isn't one.
+func exactNumbers(v any) (string, bool) {
+	switch x := v.(type) {
+	case json.Number:
+		return string(x), exactNumber(string(x))
+	case float64:
+		return strconv.FormatFloat(x, 'g', -1, 64), false
+	case []any:
+		for _, e := range x {
+			if n, exact := exactNumbers(e); !exact {
+				return n, false
+			}
+		}
+	case map[string]any:
+		for _, e := range x {
+			if n, exact := exactNumbers(e); !exact {
+				return n, false
+			}
+		}
+	}
+	return "", true
+}
+
+// fixedPath says whether path is one that a connection can fix a value at: the
+// vendor's own names joined by dots, whatever their letters.
+func fixedPath(path string) bool {
+	parts := strings.Split(path, ".")
+	if len(parts) > MaxPinDepth || !utf8.ValidString(path) {
+		return false
+	}
+	for _, part := range parts {
+		if part == "" || len(part) > maxFixedPart || strings.ContainsFunc(part, func(r rune) bool { return unicode.IsSpace(r) || !unicode.IsPrint(r) }) {
+			return false
+		}
+	}
+	return true
 }
 
 func pinPath(path string) bool {

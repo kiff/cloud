@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/testdb"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -231,6 +232,62 @@ func TestPostgresReadsAHeldCallsArguments(t *testing.T) {
 	}
 	if string(held["account"]) != "9007199254740993" || string(held["order_id"]) != `"70349"` || string(held["nested"]) != `{"n": 1.10}` {
 		t.Errorf("held arguments: %q", held)
+	}
+}
+
+// What a held call's connection fixes is read as KIFF bound it when it was
+// asked, for this tenant only, with its numbers as written. A call asked
+// without a value that its tool fixes now says so; one of a tool that fixes
+// none, or that has no binding, says nothing.
+func TestPostgresReadsWhatAHeldCallsConnectionFixes(t *testing.T) {
+	ctx := context.Background()
+	pool, err := pgxpool.New(ctx, postgresURL(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	withoutGatewaySchema(t, pool)
+	if err := permit.ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	clear := func() {
+		if _, err := pool.Exec(context.Background(), `DELETE FROM cloud_meta.permit_bindings WHERE op LIKE 'tc-fix-%'`); err != nil {
+			t.Error(err)
+		}
+	}
+	clear()
+	t.Cleanup(clear)
+	r := tooloutcome.NewPostgres(pool)
+	if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.permit_bindings (tenant_id, op, tool, args_sha256, audience, pins, created_at) VALUES
+		('t1', 'tc-fix-held', 'coupon', 'a', 'x', '[{"path":"account","value":"acct_1"},{"path":"p.percent_off","value":0.50,"fixed":true}]', now()),
+		('t1', 'tc-fix-late', 'coupon', 'a', 'x', '', now()),
+		('t1', 'tc-fix-none', 'plain', 'a', 'x', '[{"path":"account","value":"acct_1"}]', now()),
+		('t2', 'tc-fix-other', 'coupon', 'a', 'x', '[{"path":"p.percent_off","value":50,"fixed":true}]', now())`); err != nil {
+		t.Fatal(err)
+	}
+	ids := []string{"tc-fix-held", "tc-fix-late", "tc-fix-none", "tc-fix-other", "tc-fix-unbound"}
+	if got, err := r.Fixed(ctx, "t1", ids); err != nil || len(got) != 1 {
+		t.Fatalf("without the gateway's tables: %v %v", got, err)
+	}
+	if _, err := pool.Exec(ctx, `
+		CREATE SCHEMA gateway;
+		CREATE TABLE gateway.invocations (key text PRIMARY KEY, tenant_id text NOT NULL, tool text NOT NULL);
+		CREATE TABLE gateway.tools (tenant_id text NOT NULL, name text NOT NULL, vendor_pins jsonb);
+		INSERT INTO gateway.invocations VALUES ('tc-fix-held', 't1', 'coupon'), ('tc-fix-late', 't1', 'coupon'), ('tc-fix-none', 't1', 'plain');
+		INSERT INTO gateway.tools VALUES ('t1', 'coupon', '[{"path":"account","value":"acct_1"},{"path":"p.percent_off","value":50,"fixed":true}]'),
+			('t1', 'plain', '[{"path":"account","value":"acct_1"}]')`); err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.Fixed(ctx, "t1", ids)
+	if err != nil {
+		t.Fatal(err)
+	}
+	held := got["tc-fix-held"]
+	if len(got) != 2 || len(held.Pins) != 1 || held.Unsaid || held.Pins[0].Path != "p.percent_off" || held.Pins[0].Value != json.Number("0.50") {
+		t.Errorf("held: %+v", got)
+	}
+	if late := got["tc-fix-late"]; len(late.Pins) != 0 || !late.Unsaid {
+		t.Errorf("asked without: %+v", late)
 	}
 }
 

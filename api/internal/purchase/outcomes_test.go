@@ -31,6 +31,10 @@ func (f fakeArgs) Arguments(context.Context, string, []string) (map[string]json.
 	return f.args, f.err
 }
 
+func (f fakeArgs) Fixed(context.Context, string, []string) (map[string]tooloutcome.Fixed, error) {
+	return nil, f.err
+}
+
 type fakeStates struct {
 	states map[string]string
 	pays   map[string]bool
