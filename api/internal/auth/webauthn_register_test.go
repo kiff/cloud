@@ -268,7 +268,7 @@ func TestAnAndroidAppsOriginIsOnTheListWhenConfigured(t *testing.T) {
 	if apps[0].Origin() != origin {
 		t.Fatalf("origin %s", apps[0].Origin())
 	}
-	rp := PasskeyRelyingParty(apps)
+	rp := PasskeyRelyingParty(KiffRelyingParty, apps)
 	c := newCreation(t, now)
 	c.origin = origin
 	if _, err := c.verify(rp, now); err != nil {

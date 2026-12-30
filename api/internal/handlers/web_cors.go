@@ -15,7 +15,7 @@ import (
 // The sign-in page and /oauth/authorize are never on the list: the page goes
 // there as a navigation, not a request it reads.
 
-// WebOrigin is tafs on the web's origin, the only one WebCORS answers.
+// WebOrigin is tafs on the web's origin, the only one that people's KIFF answers (WebCORS).
 const WebOrigin = "https://tafs.kiff.dev"
 
 // webRoutes are the routes tafs on the web calls, by method and path, and
@@ -97,11 +97,11 @@ func webRouteHeaders(key string) string {
 	return ""
 }
 
-// WebCORS answers tafs on the web's preflights itself (before any auth: a
+// WebCORS answers the preflights of tafs on the web, at the origin tafsWeb, itself (before any auth: a
 // browser sends them with no bearer) and lets the page read the answers of
 // its routes. Any other origin, route or method gets nothing from it: next
 // answers as it always has.
-func WebCORS(next http.Handler) http.Handler {
+func WebCORS(tafsWeb string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Origin") == "" {
 			next.ServeHTTP(w, r)
@@ -109,11 +109,11 @@ func WebCORS(next http.Handler) http.Handler {
 		}
 		w.Header().Add("Vary", "Origin")
 		key, ok := webRoute(r)
-		if !ok || r.Header.Get("Origin") != WebOrigin {
+		if !ok || r.Header.Get("Origin") != tafsWeb {
 			next.ServeHTTP(w, r)
 			return
 		}
-		w.Header().Set("Access-Control-Allow-Origin", WebOrigin)
+		w.Header().Set("Access-Control-Allow-Origin", tafsWeb)
 		if r.Method == http.MethodOptions {
 			if headers := webRouteHeaders(key); headers != "" {
 				w.Header().Set("Access-Control-Allow-Headers", headers)

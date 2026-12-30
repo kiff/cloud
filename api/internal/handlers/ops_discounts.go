@@ -38,9 +38,9 @@ type opsMoney struct {
 // WithOpsMoney names the operators who may make money writes in /ops, and
 // where their passkeys and the approvals already spent are kept. Without
 // it, or with no subject named, every money write is refused.
-func WithOpsMoney(subjects []string, passkeys auth.PasskeyStore, used auth.SignedRequests) OpsOption {
+func WithOpsMoney(subjects []string, passkeys auth.PasskeyStore, used auth.SignedRequests, rp auth.RelyingParty) OpsOption {
 	return func(h *OpsHandler) {
-		m := &opsMoney{subjects: map[string]bool{}, passkeys: passkeys, used: used, rp: auth.OpsRelyingParty}
+		m := &opsMoney{subjects: map[string]bool{}, passkeys: passkeys, used: used, rp: rp}
 		for _, s := range subjects {
 			if s = strings.TrimSpace(s); s != "" {
 				m.subjects[s] = true

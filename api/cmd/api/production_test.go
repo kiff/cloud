@@ -52,3 +52,45 @@ func TestCheckProductionPosture(t *testing.T) {
 		})
 	}
 }
+
+// Invariant: the test stack's KIFF is held to what people's is, and holds no key and no name of people's
+// Category: sign-in and money
+// Attack: tries run on a KIFF that takes any typed subject, charges real money, or signs as people's KIFF does
+// Refused: it doesn't start, and says which setting
+func TestTheTestStacksKIFFStartsAsPeoplesDoesAndWithNothingOfIts(t *testing.T) {
+	whole := map[string]string{
+		envDeployEnv: "teststack", envAuthProv: "clerk", envDatabaseURL: "postgresql://x", envAnchorPrivateKey: "0xabc", envRegionTable: "/opt/kiff/geo/country.csv.gz",
+		envClerkSecret: "sk_test_x", envStripeSecretKey: "rk_test_x", envOAuthIssuer: "https://api.test.example", envOAuthResource: "https://mcp.test.example/mcp",
+		envPermitIssuer: "https://api.test.example", envAppBaseURL: "https://app.test.example",
+	}
+	said := func(name, value string) error {
+		return checkProductionPosture(func(k string) string {
+			if k == name {
+				return value
+			}
+			return whole[k]
+		})
+	}
+	if err := said("", ""); err != nil {
+		t.Fatalf("whole: %v", err)
+	}
+	for name, bad := range map[string][]string{
+		envAuthProv: {"", "stub"}, envDatabaseURL: {""}, envReceiptMode: {"disabled"}, envAnchorPrivateKey: {""}, envRegionTable: {""},
+		envClerkSecret: {"sk_live_x", "x"}, envStripeSecretKey: {"sk_live_x", "rk_live_x"}, envPurchasesLive: {"on", "yes"},
+		envOAuthIssuer: {"", "https://api.kiff.dev"}, envOAuthResource: {"", "https://mcp.kiff.dev/mcp"}, envPermitIssuer: {"", "https://API.kiff.dev"},
+		envAppBaseURL: {"", "https://app.kiff.dev", "http://app.test.example"},
+	} {
+		for _, value := range bad {
+			if err := said(name, value); err == nil || !strings.Contains(err.Error(), name) {
+				t.Errorf("%s=%q: %v", name, value, err)
+			}
+		}
+	}
+	// People's has its live keys, as it did.
+	if err := checkProductionPosture(func(k string) string {
+		return map[string]string{envDeployEnv: "production", envAuthProv: "clerk", envDatabaseURL: "x", envAnchorPrivateKey: "0xabc", envRegionTable: "x",
+			envClerkSecret: "sk_live_x", envStripeSecretKey: "sk_live_x", envPurchasesLive: "on"}[k]
+	}); err != nil {
+		t.Errorf("people's: %v", err)
+	}
+}

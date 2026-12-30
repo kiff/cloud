@@ -10,6 +10,9 @@ import (
 // stub sign-in, which lets anyone sign in as anyone.
 const envDeployEnv = "KIFF_ENV"
 
+// envTestStack is KIFF_ENV in the test stack, a KIFF that tries run on: held here to what production is.
+const envTestStack = "teststack"
+
 // checkProductionPosture returns an error when KIFF_ENV=production and
 // KIFF_AUTH_PROVIDER is anything but clerk, KIFF_REGION_TABLE is unset, or
 // KIFF_COOKIE_SECURE turns the session cookie's Secure flag off. Outside production it only
@@ -18,18 +21,25 @@ func checkProductionPosture(getenv func(string) string) error {
 	switch strings.ToLower(strings.TrimSpace(getenv(envDeployEnv))) {
 	case "", "development", "test":
 		return nil
-	case "production":
+	case "production", envTestStack:
 	default:
-		return fmt.Errorf("unknown %s value %q (expected production, development, or test)", envDeployEnv, getenv(envDeployEnv))
+		return fmt.Errorf("unknown %s value %q (expected production, teststack, development, or test)", envDeployEnv, getenv(envDeployEnv))
 	}
+	kind := strings.ToLower(strings.TrimSpace(getenv(envDeployEnv)))
 	if p := strings.TrimSpace(getenv(envAuthProvider)); p != "clerk" {
-		return fmt.Errorf("%s=production requires %s=clerk (got %q); stub sign-in accepts any typed subject", envDeployEnv, envAuthProvider, p)
+		return fmt.Errorf("%s=%s requires %s=clerk (got %q); stub sign-in accepts any typed subject", envDeployEnv, kind, envAuthProvider, p)
 	}
 	if strings.TrimSpace(getenv(envRegionTable)) == "" {
-		return fmt.Errorf("%s=production requires %s; without it the sign-in pages don't check the caller's country", envDeployEnv, envRegionTable)
+		return fmt.Errorf("%s=%s requires %s; without it the sign-in pages don't check the caller's country", envDeployEnv, kind, envRegionTable)
 	}
 	if !parseBoolEnv(getenv(envCookieSecure), true) {
-		return fmt.Errorf("%s=production requires the session cookie to be Secure (got %s=%q)", envDeployEnv, envCookieSecure, getenv(envCookieSecure))
+		return fmt.Errorf("%s=%s requires the session cookie to be Secure (got %s=%q)", envDeployEnv, kind, envCookieSecure, getenv(envCookieSecure))
+	}
+	if kind == envTestStack {
+		// People sign in at its own Clerk alone.
+		if s, p := strings.TrimSpace(getenv(envClerkSecretKey)), strings.TrimSpace(getenv(envClerkPublishableKey)); s != "" && !strings.HasPrefix(s, "sk_test_") || p != "" && !strings.HasPrefix(p, "pk_test_") {
+			return fmt.Errorf("%s=%s takes Clerk's test keys alone", envDeployEnv, envTestStack)
+		}
 	}
 	return nil
 }

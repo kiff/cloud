@@ -297,12 +297,12 @@ func androidPackage(s string) bool {
 	return true
 }
 
-// PasskeyRelyingParty is KiffRelyingParty with the Android apps' origins
+// PasskeyRelyingParty is kiff, a KIFF's own (KiffRelyingParty), with the Android apps' origins
 // added: the fixed list of origins a registration or an assertion may come
 // from (https://kiff.dev for the web, Windows, and Apple's apps through their
 // associated domain; each Android app's apk-key-hash).
-func PasskeyRelyingParty(apps []AndroidApp) RelyingParty {
-	rp := RelyingParty{ID: KiffRelyingParty.ID, Origins: slices.Clone(KiffRelyingParty.Origins)}
+func PasskeyRelyingParty(kiff RelyingParty, apps []AndroidApp) RelyingParty {
+	rp := RelyingParty{ID: kiff.ID, Origins: slices.Clone(kiff.Origins)}
 	for _, a := range apps {
 		if o := a.Origin(); !slices.Contains(rp.Origins, o) {
 			rp.Origins = append(rp.Origins, o)
