@@ -25,7 +25,7 @@ func TestCategoryOfReadsStructureOnly(t *testing.T) {
 		{"acme_thing", "write", true, false, "unclear"},
 		{"acme_other", "", false, false, "unclear"},
 	} {
-		if got := CategoryOf(c.action, c.class, c.unknown, c.readOnly); got != c.want {
+		if got := CategoryOf(c.action, c.class, c.unknown, c.readOnly, false); got != c.want {
 			t.Errorf("%s (%s): got %s, want %s", c.action, c.class, got, c.want)
 		}
 	}

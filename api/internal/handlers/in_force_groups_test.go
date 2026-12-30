@@ -135,11 +135,11 @@ func byGroup(lines any) map[string][]string {
 // Refused: opening a page is a read there, though it's held as a change; what a draft brings as its own is taken off
 func TestAToolIsHeadedByWhatItDoesOnItsCard(t *testing.T) {
 	lines, err := cardlines.Draw([]cardlines.Tool{
-		{Category: cardlines.CategoryOf("browse_open_ab12", mandate.ClassWrite, false, false), Action: "browse_open_ab12"},
+		{Category: cardlines.CategoryOf("browse_open_ab12", mandate.ClassWrite, false, false, false), Action: "browse_open_ab12"},
 		{Category: cardlines.DataOut, Action: "add_event", Shut: true},
-		{Category: cardlines.CategoryOf("add_event", mandate.ClassWrite, false, false), Action: "add_event"},
+		{Category: cardlines.CategoryOf("add_event", mandate.ClassWrite, false, false, false), Action: "add_event"},
 		{Category: cardlines.DataOut, Action: "pay_out", Held: true},
-		{Category: cardlines.CategoryOf("pay_out", mandate.ClassMoney, false, false), Action: "pay_out", Held: true},
+		{Category: cardlines.CategoryOf("pay_out", mandate.ClassMoney, false, false, false), Action: "pay_out", Held: true},
 	})
 	if err != nil {
 		t.Fatal(err)

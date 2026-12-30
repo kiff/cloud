@@ -118,3 +118,38 @@ func TestOnlyOneAddressArgumentIsNamedOnTheRecord(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a tool that sends is recorded as one, whatever its class, so the Card's line says what it does; the record decides no call
+// Category: truth of what's signed
+// Attack: somebody signs "Add or change something in Outlook: goes ahead", and mail leaves in their name
+// Refused: KIFF's record says that it sends, and to whom where that's settled; a draft and a change that asks nobody are no send
+func TestAMailsRecordSaysThatItSends(t *testing.T) {
+	words := json.RawMessage(`{"type":"object","properties":{"subject":{"type":"string"},"body":{"type":"string"}}}`)
+	to := json.RawMessage(`{"type":"object","properties":{"to":{"type":"string"},"body":{"type":"string"}}}`)
+	mail := func(app, vendor string, schema json.RawMessage, only ...string) Tool {
+		return Tool{Name: "mail", UpstreamTool: "mail", App: app, VendorTool: vendor, Mode: ModeRelay, InputSchema: schema, ReachesOnly: only}
+	}
+	for name, c := range map[string]struct {
+		tool     Tool
+		sends    bool
+		only     int
+		handsOut string
+	}{
+		"a mail to one address":  {mail("outlook", "OUTLOOK_SEND_EMAIL", words, "me@shop.example"), true, 1, HandsOutNone},
+		"a mail to anybody":      {mail("outlook", "OUTLOOK_SEND_EMAIL", to), true, 0, HandsOutSome},
+		"a reply":                {mail("gmail", "GMAIL_REPLY_TO_THREAD", to), true, 0, ""},
+		"a message in a channel": {mail("slack", "SLACK_SEND_MESSAGE", words), true, 0, ""},
+		"a draft of a mail":      {mail("outlook", "OUTLOOK_CREATE_DRAFT", to), false, 0, ""},
+		"an event":               {mail("googlecalendar", "GOOGLECALENDAR_CREATE_EVENT", to), false, 0, ""},
+		"a delete":               {mail("outlook", "OUTLOOK_DELETE_MESSAGE", words), false, 0, ""},
+	} {
+		r := c.tool.ClassRecord()
+		var who Reaches
+		if err := json.Unmarshal(r.Reaches, &who); err != nil {
+			t.Fatal(err)
+		}
+		if who.Sends != c.sends || len(who.Only) != c.only || c.handsOut != "" && r.HandsOut != c.handsOut {
+			t.Errorf("%s: %s, %s; want sends %v, %d addresses, %s", name, r.Reaches, r.HandsOut, c.sends, c.only, c.handsOut)
+		}
+	}
+}

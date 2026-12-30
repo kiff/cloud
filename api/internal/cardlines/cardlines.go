@@ -75,6 +75,9 @@ const (
 // Identity is the category of the person's own sign-in, card or code.
 const Identity = "identity"
 
+// Send is the category of a call that sends somebody something.
+const Send = "send"
+
 // DataOut is the category of a call that hands out access or lets data leave.
 const DataOut = "data_out"
 
@@ -169,8 +172,9 @@ func lineOf(tools []Tool) Line {
 // CategoryOf is the category a grant opens, from structure: a browser
 // tool's own (its name without its grant's suffix), else KIFF's class for
 // the tool, and unclear for a tool no rule knows. readOnly: its app marks it
-// read-only, so a money lookup is a read.
-func CategoryOf(action, class string, unknown, readOnly bool) string {
+// read-only, so a money lookup is a read. sends: what it does is send, and
+// its class says only how hard that is to undo.
+func CategoryOf(action, class string, unknown, readOnly, sends bool) string {
 	if unknown {
 		return "unclear"
 	}
@@ -192,9 +196,12 @@ func CategoryOf(action, class string, unknown, readOnly bool) string {
 			return "read"
 		}
 		return "money"
-	case "send":
-		return "send"
+	case Send:
+		return Send
 	case "write", "delete", "irreversible":
+		if sends {
+			return Send
+		}
 		return "change"
 	}
 	return "unclear"

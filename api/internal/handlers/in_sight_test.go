@@ -43,6 +43,8 @@ func TestWhatGoesByItselfForGoodStaysInSight(t *testing.T) {
 		"a plain change":           {tooloutcome.ToolClass{Class: "write", HandsOutRead: true}, 20, nil},
 		"can't be undone":          {tooloutcome.ToolClass{Class: "irreversible", HandsOutRead: true}, 20, []string{"Add or change something in Diary: goes ahead", twenty}},
 		"a delete":                 {tooloutcome.ToolClass{Class: "delete", HandsOutRead: true}, 20, []string{"Delete something in Diary: goes ahead", twenty}},
+		"mail to one address":      {tooloutcome.ToolClass{Class: "irreversible", HandsOutRead: true, Reaches: &tooloutcome.Reaches{Sends: true, Only: []string{"ana@customer.example"}}}, 20, []string{"Send with Diary: goes ahead", "update note · only to: ana@customer.example", twenty}},
+		"mail to anybody":          {tooloutcome.ToolClass{Class: "irreversible", HandsOutRead: true, Reaches: &tooloutcome.Reaches{Sends: true, Anyone: true}}, 20, nil},
 		"a delete that asks":       {tooloutcome.ToolClass{Class: "delete", HandsOutRead: true}, 0, nil},
 	} {
 		c.class.Known, c.class.AppName = true, "Diary"
@@ -66,6 +68,18 @@ func TestWhatGoesByItselfForGoodStaysInSight(t *testing.T) {
 		if !slices.Equal(in, c.want) {
 			t.Errorf("%s: in sight %q, want %q; the rest %q", name, in, c.want, rest)
 		}
+	}
+
+	// A mail that asks is said once, as a mail: not under what's shared beside it.
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"mystery_tool": {Class: "read", Known: true, HandsOutRead: true, AppName: "Outlook"},
+		"update_note": {Class: "irreversible", Known: true, HandsOut: true, HandsOutRead: true, AppName: "Outlook", Reaches: &tooloutcome.Reaches{Sends: true, Anyone: true}}}))
+	var mail map[string]any
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{look,
+		map[string]any{"id": "rae-dates", "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{{"action": "update_note", "opens": []map[string]any{{"class": "irreversible"}}}},
+			"aggregates": []map[string]any{{"quantity": "count", "limit": 20, "window": "calendar_day"}}}}})
+	_ = json.Unmarshal(rr.Body.Bytes(), &mail)
+	if in, rest := inSight(mail["category_lines"]); len(in) > 0 || !slices.Contains(rest, "Send with Outlook: asks you first") || slices.ContainsFunc(rest, func(l string) bool { return strings.HasPrefix(l, "Share something") }) {
+		t.Errorf("a mail to anybody: in sight %q, the rest %q", in, rest)
 	}
 
 	// A budget the agent spends by itself.
