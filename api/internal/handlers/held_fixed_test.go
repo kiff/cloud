@@ -78,7 +78,7 @@ func TestAHeldCallShowsWhatItsConnectionFixes(t *testing.T) {
 		t.Errorf("details: %q", got)
 	}
 	// An app that writes the arguments out itself says whose they are by the reason, which every app shows.
-	if why, _ := v["reason_text"].(string); !strings.HasSuffix(why, " · Set when the app was connected, and sent as it is: percent_off, duration, expand") {
+	if why, _ := v["reason_text"].(string); !strings.HasSuffix(why, " · Values set when the app was connected, sent as they are: percent_off, duration, expand") {
 		t.Errorf("reason: %q", why)
 	}
 }
