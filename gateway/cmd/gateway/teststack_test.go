@@ -22,7 +22,7 @@ func TestTheTestStacksGatewayStartsWithNothingOfPeoples(t *testing.T) {
 	if err := said("", ""); err != nil {
 		t.Fatalf("whole: %v", err)
 	}
-	for name, bad := range map[string][]string{"KIFF_GATEWAY_RESOURCE": {"", "https://mcp.kiff.dev/mcp"}, "KIFF_OAUTH_ISSUER": {"", "https://api.kiff.dev"}, "KIFF_PURCHASES_LIVE": {"on"}} {
+	for name, bad := range map[string][]string{"KIFF_GATEWAY_RESOURCE": {"", "https://mcp.kiff.dev/mcp"}, "KIFF_OAUTH_ISSUER": {"", "https://api.kiff.dev", "https://api.test.example/"}, "KIFF_PURCHASES_LIVE": {"on"}} {
 		for _, value := range bad {
 			if err := said(name, value); err == nil || !strings.Contains(err.Error(), name) {
 				t.Errorf("%s=%q: %v", name, value, err)

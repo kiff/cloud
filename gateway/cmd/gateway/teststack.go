@@ -16,8 +16,8 @@ func checkTestStack(getenv func(string) string) error {
 		return nil
 	}
 	var errs []error
-	for _, name := range []string{"KIFF_GATEWAY_RESOURCE", "KIFF_OAUTH_ISSUER"} {
-		if !contract.TestStackAddress(getenv(name)) {
+	for name, own := range map[string]func(string) bool{"KIFF_GATEWAY_RESOURCE": contract.TestStackAddress, "KIFF_OAUTH_ISSUER": contract.TestStackOrigin} {
+		if !own(getenv(name)) {
 			errs = append(errs, fmt.Errorf("%s=%s needs %s: an https address of its own, and none of production's", contract.EnvName, contract.TestStack, name))
 		}
 	}

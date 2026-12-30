@@ -29,7 +29,8 @@ func TestStackAddress(raw string) bool {
 	return host != "" && net.ParseIP(host) == nil && host != "kiff.dev" && !strings.HasSuffix(host, ".kiff.dev")
 }
 
-// TestStackOrigin is TestStackAddress for an origin alone, written as a browser writes it.
+// TestStackOrigin is TestStackAddress for an origin alone, written as a browser writes it, with no last slash: an issuer is held to it
+// letter for letter by whoever checks what KIFF signed.
 func TestStackOrigin(raw string) bool {
 	u, err := url.Parse(raw)
 	return TestStackAddress(raw) && err == nil && raw == "https://"+strings.ToLower(u.Host)

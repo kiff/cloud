@@ -66,9 +66,12 @@ func testStackPosture(getenv func(string) string) []error {
 	if on := strings.TrimSpace(getenv(envPurchasesLive)); on != "" && !strings.EqualFold(on, "off") {
 		errs = append(errs, fmt.Errorf("%s=%s buys with test money: leave %s out", envDeployEnv, contract.TestStack, envPurchasesLive))
 	}
-	for _, name := range []string{envOAuthIssuer, envOAuthResource, envPermitIssuer, envAppBaseURL} {
-		if !contract.TestStackAddress(getenv(name)) {
-			errs = append(errs, fmt.Errorf("%s=%s needs %s: an https address of its own, and none of production's", envDeployEnv, contract.TestStack, name))
+	for _, s := range []struct {
+		name string
+		own  func(string) bool
+	}{{envOAuthIssuer, contract.TestStackOrigin}, {envOAuthResource, contract.TestStackAddress}, {envPermitIssuer, contract.TestStackOrigin}, {envAppBaseURL, contract.TestStackAddress}} {
+		if !s.own(getenv(s.name)) {
+			errs = append(errs, fmt.Errorf("%s=%s needs %s: an https address of its own, and none of production's", envDeployEnv, contract.TestStack, s.name))
 		}
 	}
 	return errs

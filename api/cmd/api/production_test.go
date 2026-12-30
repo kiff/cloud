@@ -76,8 +76,8 @@ func TestTheTestStacksKIFFStartsAsPeoplesDoesAndWithNothingOfIts(t *testing.T) {
 	}
 	for name, bad := range map[string][]string{
 		envAuthProv: {"", "stub"}, envDatabaseURL: {""}, envReceiptMode: {"disabled"}, envAnchorPrivateKey: {""}, envRegionTable: {""},
-		envClerkSecret: {"sk_live_x", "x"}, envStripeSecretKey: {"sk_live_x", "rk_live_x"}, envPurchasesLive: {"on", "yes"},
-		envOAuthIssuer: {"", "https://api.kiff.dev"}, envOAuthResource: {"", "https://mcp.kiff.dev/mcp"}, envPermitIssuer: {"", "https://API.kiff.dev"},
+		envClerkSecret: {"sk_live_abc", "x"}, envStripeSecretKey: {"sk_live_abc", "rk_live_"}, envPurchasesLive: {"on", "yes"},
+		envOAuthIssuer: {"", "https://api.kiff.dev", "https://api.test.example/"}, envOAuthResource: {"", "https://mcp.kiff.dev/mcp"}, envPermitIssuer: {"", "https://API.kiff.dev", "https://api.test.example/"},
 		envAppBaseURL: {"", "https://app.kiff.dev", "http://app.test.example"},
 	} {
 		for _, value := range bad {
@@ -89,7 +89,7 @@ func TestTheTestStacksKIFFStartsAsPeoplesDoesAndWithNothingOfIts(t *testing.T) {
 	// People's has its live keys, as it did.
 	if err := checkProductionPosture(func(k string) string {
 		return map[string]string{envDeployEnv: "production", envAuthProv: "clerk", envDatabaseURL: "x", envAnchorPrivateKey: "0xabc", envRegionTable: "x",
-			envClerkSecret: "sk_live_x", envStripeSecretKey: "sk_live_x", envPurchasesLive: "on"}[k]
+			envClerkSecret: "sk_live_abc", envStripeSecretKey: "sk_live_abc", envPurchasesLive: "on"}[k]
 	}); err != nil {
 		t.Errorf("people's: %v", err)
 	}
