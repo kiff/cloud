@@ -10,7 +10,8 @@ import (
 // A draft is drawn against the whole account: every Card it has, its domains, its tools' classes and titles. Within one look at
 // what waits, one preview, one completing of a draft, and one submit up to where the draft is stored, they're read once (withAccountRead), however often
 // they're asked for, so all of it is drawn from the same account too. It lasts as long as the request at most and is never kept
-// for the next. A yes reads anew at each step (withoutAccountRead), as it has to, a submit that's its own yes too.
+// for the next. A yes begins its own (withoutAccountRead), as it has to, a submit that's its own yes too: one for what it's held
+// against before anything is issued, and another for what's drawn of it after.
 type accountRead struct{ kept map[string]any }
 
 type accountReadKey struct{}
