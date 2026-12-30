@@ -886,13 +886,17 @@ func writeDraws(ctx context.Context, q querier, draws []Draw) error {
 }
 
 func (s *PostgresStore) Draws(ctx context.Context, tenantID, mandateID string, since time.Time) ([]Draw, error) {
+	return readDraws(ctx, s.pool, tenantID, mandateID, since)
+}
+
+func readDraws(ctx context.Context, q querier, tenantID, mandateID string, since time.Time) ([]Draw, error) {
 	const stmt = `
 		SELECT tenant_id, mandate_id, proposal_id, quantity_key, amount, drawn_at,
 		       action, entity_id, subject, measure, accounting_version, charged_window, window_start, charged_limits
 		  FROM cloud_meta.mandate_draws
 		 WHERE tenant_id = $1 AND mandate_id = $2 AND drawn_at >= $3
 		 ORDER BY drawn_at, proposal_id`
-	rows, err := s.pool.Query(ctx, stmt, tenantID, mandateID, since.UTC())
+	rows, err := q.Query(ctx, stmt, tenantID, mandateID, since.UTC())
 	if err != nil {
 		return nil, fmt.Errorf("load draws: %w", err)
 	}

@@ -92,7 +92,11 @@ func (s *PostgresStore) ReleaseEffectsChecked(ctx context.Context, e NoEffectEvi
 }
 
 func (s *PostgresStore) EffectReleases(ctx context.Context, tenant, id string) ([]EffectRelease, error) {
-	rows, err := s.pool.Query(ctx, `SELECT proposal_id,quantity_key,amount,recorded_at,source,evidence_id,reason,charged_limits
+	return readEffectReleases(ctx, s.pool, tenant, id)
+}
+
+func readEffectReleases(ctx context.Context, q querier, tenant, id string) ([]EffectRelease, error) {
+	rows, err := q.Query(ctx, `SELECT proposal_id,quantity_key,amount,recorded_at,source,evidence_id,reason,charged_limits
 	FROM cloud_meta.mandate_effect_releases WHERE tenant_id=$1 AND mandate_id=$2 ORDER BY recorded_at`, tenant, id)
 	if err != nil {
 		return nil, err

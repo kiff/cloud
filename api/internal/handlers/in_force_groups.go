@@ -104,6 +104,10 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 	shown := make([]map[string]any, 0, len(cards))
 	totals := map[string][]map[string]any{}
 	beside := mandate.InForceByHolder(all, now)
+	var together map[string]*cardLimits
+	if use {
+		together = h.limitsOf(r.Context(), tenantID, cards, now)
+	}
 	for i := range cards {
 		b, err := json.Marshal(mandateView(withCurrentDomainName(cards[i], names), now))
 		var c map[string]any
@@ -129,7 +133,7 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 		if !use {
 			continue
 		}
-		left, _ := h.limitLines(r.Context(), tenantID, cards[i], now, ws)
+		left, _ := h.limitLines(r.Context(), tenantID, cards[i], now, ws, together[cards[i].ID])
 		withUnits(left, of, ws)
 		if sel != "" {
 			withUnitGaps(left, units, cards[i], titles)
