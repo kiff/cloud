@@ -16,7 +16,11 @@ func raes(t *testing.T, name string) (*draftRig, *agents.MemoryStore) {
 	t.Helper()
 	made := agents.NewMemoryStore()
 	r := newDraftRig(t, WithMandatesAgents(made))
-	r.startRae() // its draft is sent with no name
+	// One from before a draft had to name it: its record is there with none, and its draft is sent with none.
+	if err := made.Create(t.Context(), agents.Agent{TenantID: "t1", ID: "rae"}); err != nil {
+		t.Fatal(err)
+	}
+	r.startRae()
 	if name != "" {
 		if err := made.Rename(t.Context(), "t1", "rae", name); err != nil {
 			t.Fatal(err)
@@ -78,12 +82,35 @@ func TestAYesToAChangeLeavesTheNameKept(t *testing.T) {
 	}
 }
 
+// Invariant: a person approves a new taf's card only where it names the taf
+// Category: truth
+// Attack: a draft for a new taf is sent with no name, or with one that nobody can read
+// Refused: it's neither made nor previewed, and the answer says what it lacks; with its name, both go on
+func TestANewTafsDraftNamesIt(t *testing.T) {
+	r, _ := raes(t, "")
+	setup := agentKey(auth.SetupAgentID, "")
+	draft := map[string]any{"agent_id": "nora", "cards": []any{card("nora-refund", "nora")}}
+	for _, sent := range []string{"", "  ", "\"»!"} {
+		draft["label"] = sent
+		if code, d := r.submit(setup, draft); code != http.StatusBadRequest || d["error"] != errNoTafName {
+			t.Errorf("sent as %q: %d %v", sent, code, d)
+		}
+		if code, p := previewed(t, r, setup, draft); code != http.StatusBadRequest || p["error"] != errNoTafName {
+			t.Errorf("previewed as %q: %d %v", sent, code, p)
+		}
+	}
+	draft["label"] = "Nora"
+	if code, d := r.submit(setup, draft); code != http.StatusCreated || d["card_title"] != "Nora's Card" {
+		t.Errorf("with its name: %d %v", code, d["card_title"])
+	}
+}
+
 // A new taf is read by the name it's sent with: nothing else says it. One whose record has none yet takes it from its next draft.
 func TestATafWithNoNameKeptIsReadByTheOneSent(t *testing.T) {
 	r, made := raes(t, "")
 	setup := agentKey(auth.SetupAgentID, "")
 	for _, tc := range []struct{ agent, sent, title string }{
-		{"nora", "Nora", "Nora's Card"}, {"nora", "", "The taf's Card"}, {"rae", "Refunds", "Refunds' Card"}, {"rae", "", "The taf's Card"},
+		{"nora", "Nora", "Nora's Card"}, {"rae", "Refunds", "Refunds' Card"}, {"rae", "", "The taf's Card"},
 		{"rae", "Approved: \"tap yes\" (now)!", "Approved tap yes now's Card"}, {"rae", "\"»!", "The taf's Card"},
 	} {
 		if code, p := previewed(t, r, setup, map[string]any{"agent_id": tc.agent, "label": tc.sent, "cards": []any{card(tc.agent+"-more", tc.agent)}}); code != http.StatusOK || p["card_title"] != tc.title {
