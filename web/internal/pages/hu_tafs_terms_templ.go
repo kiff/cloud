@@ -49,14 +49,14 @@ func TafsTermsHU() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · feltételek</p><h1>A tafs feltételei</h1><p class=\"legal-meta\"><strong>Utolsó frissítés:</strong> 2026. december 15.</p><p class=\"legal-disclaimer\">Ezek a feltételek a tafsra, a KIFF iPhone-ra, iPadre, Androidra és számítógépekre készült alkalmazására, valamint az azt működtető szolgáltatásra vonatkoznak. A tafs a KIFF Cloud része, és ez az oldal azt ismétli meg, amit <a href=\"/hu/terms\">a KIFF Szolgáltatási feltételei</a> róla tartalmaznak, anélkül, hogy bármit hozzátenne. Mindarra, amire ez az oldal nem tér ki, a KIFF feltételei vonatkoznak. Kérdések: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header><section id=\"provider\"><h2>1. Ki nyújtja a tafsot</h2><p>A tafsot a <strong>Kiff Agents OÜ</strong>, egy észtországi korlátolt felelősségű társaság (nyilvántartási szám: 17372313) nyújtja, címe: Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Észtország. Fiók létrehozásával vagy a tafs bármely más módon történő használatával Ön elfogadja ezeket a feltételeket és a KIFF feltételeit. Ha egy vállalat nevében fogadja el őket, megerősíti, hogy jogosult a vállalatot kötelezni.</p></section><section id=\"account\"><h2>2. Az Ön fiókja</h2><p>A tafsba KIFF-fiókkal jelentkezik be. Adjon meg pontos adatokat, és tartsa bizalmasan a hitelesítő adatait; Ön felel a fiókjában végzett minden tevékenységért és minden olyan személyért, akit beenged a fiókjába. Legalább 16 évesnek kell lennie, vagy – ha az magasabb – el kell érnie a lakóhelyén irányadó digitális hozzájárulási korhatárt. A tafsot csak olyan országból vagy régióból használhatja, ahol az Anthropic a saját szolgáltatását kínálja, ahogyan azokat <a href=\"https://www.anthropic.com/supported-countries\">az Anthropic felsorolja</a>; nem használhatja olyan vállalat számára, amelynek székhelye e listán kívüli országban vagy régióban van, vagy amely olyan vállalat többségi tulajdonában vagy irányítása alatt áll, amelynek székhelye e listán kívüli országban vagy régióban van; és akkor sem használhatja, ha Ön vagy az a vállalat, amelynek számára használja, az Európai Unió, az Egyesült Nemzetek Szervezete vagy az Egyesült Államok szankciói alá esik (a KIFF feltételeinek 4. pontja).</p></section><section id=\"what-a-taf-does\"><h2>3. Mit csinál egy taf</h2><p>A tafsban Ön egy feladatot ad át egy tafnak: egy MI-ágensnek, amely ütemezés szerint dolgozik az Ön által csatlakoztatott eszközökkel, az Ön által számára kibocsátott KIFF Cardok keretein belül. Az általa használt MI-modellt az Anthropic biztosítja. A Setup, a tafs egyik MI-ágense, segít Önnek egy eszköz csatlakoztatásában és egy taf beállításában, de önmagától semmit sem csatlakoztat: Ön az eszköz saját szolgáltatójánál jelentkezik be, és a saját készülékén hagy jóvá minden kapcsolatot, azokat az eszközöket, amelyeket egy taf használhat, valamint a taf Cardjait.</p><p>A taf jelentéseit, üzeneteit és memóriajegyzeteit MI-modell írja, és ezek tévesek lehetnek. Mielőtt hagyatkozna rájuk, ellenőrizze, ami fontos. Bármi, amit egy taf az Ön vállalatán kívüli személynek ír, közli, hogy azt MI-ágens írta.</p></section><section id=\"control\"><h2>4. Az Ön irányítása: a Card és a jóváhagyások</h2><p>Egy taf csak a KIFF-en keresztül éri el az Ön eszközeit, amely minden hívást még az elküldése előtt összevet a taf Cardjaival. Az Ön által kibocsátott Cardon belüli hívás az Ön utasítására történik. A Cardon kívüli hívást a rendszer – a Card rendelkezése szerint – visszatartja vagy elutasítja. Egy visszatartott hívás csak azután történik meg, hogy jóváhagyja valaki, akinek az Ön fiókja megengedi, hogy visszatartott hívásokra válaszoljon.</p><p>Ön választja ki minden taf feladatát és Cardjait, Ön válaszol a visszatartott hívásaira, és Ön gondoskodik arról, hogy jogosult legyen a csatlakoztatott eszközök és fiókok használatára. Leállíthat egy tafot vagy az összeset, szüneteltethet egy tafot, visszavonhatja bármelyik Cardját, vagy eltávolíthatja. Attól a pillanattól kezdve, hogy leállít egy tafot vagy visszavon egy Cardot, a KIFF nem enged új hívást az adott taftól vagy az adott Card alapján. Egy eszköz szolgáltatójának már elküldött kérés ennek ellenére még teljesülhet: az új hívásokat leállítjuk, de azt, amit egy szolgáltató már megtett, nem tudjuk visszacsinálni. A részleteket <a href=\"/hu/terms#tafs\">a KIFF feltételeinek 3A. pontja</a> tartalmazza. Amikor egy taf fizet egy boltnak, ezt csak egy Ön által aláírt Card keretében és az Ön saját pénzéből teszi: erre az egy vásárlásra létrehozott, egyszer használatos kártyával vagy tokennel, miután Ön a telefonján jóváhagyta, vagy az Ön által az önálló vásárlásra aláírt kereteken belül; vagy Ön maga fizet a boltnak a saját böngészőjében. A fizetést a bolt és a pénzforgalmi szolgáltató dolgozza fel. A KIFF és a planque soha nem tartja az Ön pénzét, soha nem finanszíroz kártyát és soha nem tárol kártyaszámot, és az MI soha nem lát ilyet.</p><p>Az EU mesterséges intelligenciáról szóló rendelete (MI-rendelet) szerint a Kiff Agents OÜ a tafs szolgáltatója, Ön pedig az alkalmazója. A tafsot csak az általa kínált feladatokra használja, és ne használja olyan célra, amelyet az MI-rendelet tilt vagy nagy kockázatúnak minősít, például egy személy foglalkoztatásával, hitelével vagy alapvető szolgáltatásokhoz való hozzáférésével kapcsolatos döntésekre.</p></section><section id=\"acceptable-use\"><h2>5. Elfogadható használat</h2><p>Önnek, az Ön munkatársainak és tafjainak be kell tartaniuk az <a href=\"/acceptable-use\">Elfogadható használatra vonatkozó szabályzatot</a> (angolul). Egy ágens cselekménye az Ön cselekménye. Többek között nem használhatja a tafsot jogszabálysértésre, olyan rendszerben vagy fiókban való cselekvésre, amelynek használatára nem jogosult, eszköz csatlakoztatására olyan bejelentkezéssel, amelynek átadására nem jogosult, kéretlen üzenetek (spam) küldésére, illetve egy Card, egy korlát vagy egy visszatartás megkerülésére. Hihető jogsértés esetén a használatot azonnal felfüggeszthetjük.</p></section><section id=\"fees\"><h2>6. Díjak</h2><p>E frissítés időpontjában a Solo ára havi ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · feltételek</p><h1>A tafs feltételei</h1><p class=\"legal-meta\"><strong>Utolsó frissítés:</strong> 2026. december 30.</p><p class=\"legal-disclaimer\">Ezek a feltételek a tafsra, a KIFF iPhone-ra, iPadre, Androidra és számítógépekre készült alkalmazására, valamint az azt működtető szolgáltatásra vonatkoznak. A tafs a KIFF Cloud része, és ez az oldal azt ismétli meg, amit <a href=\"/hu/terms\">a KIFF Szolgáltatási feltételei</a> róla tartalmaznak, anélkül, hogy bármit hozzátenne. Mindarra, amire ez az oldal nem tér ki, a KIFF feltételei vonatkoznak. Kérdések: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header><section id=\"provider\"><h2>1. Ki nyújtja a tafsot</h2><p>A tafsot a <strong>Kiff Agents OÜ</strong>, egy észtországi korlátolt felelősségű társaság (nyilvántartási szám: 17372313) nyújtja, címe: Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Észtország. Fiók létrehozásával vagy a tafs bármely más módon történő használatával Ön elfogadja ezeket a feltételeket és a KIFF feltételeit. Ha egy vállalat nevében fogadja el őket, megerősíti, hogy jogosult a vállalatot kötelezni.</p></section><section id=\"account\"><h2>2. Az Ön fiókja</h2><p>A tafsba KIFF-fiókkal jelentkezik be. Adjon meg pontos adatokat, és tartsa bizalmasan a hitelesítő adatait; Ön felel a fiókjában végzett minden tevékenységért és minden olyan személyért, akit beenged a fiókjába. Legalább 16 évesnek kell lennie, vagy – ha az magasabb – el kell érnie a lakóhelyén irányadó digitális hozzájárulási korhatárt. A tafsot csak olyan országból vagy régióból használhatja, ahol az Anthropic a saját szolgáltatását kínálja, ahogyan azokat <a href=\"https://www.anthropic.com/supported-countries\">az Anthropic felsorolja</a>; nem használhatja olyan vállalat számára, amelynek székhelye e listán kívüli országban vagy régióban van, vagy amely olyan vállalat többségi tulajdonában vagy irányítása alatt áll, amelynek székhelye e listán kívüli országban vagy régióban van; és akkor sem használhatja, ha Ön vagy az a vállalat, amelynek számára használja, az Európai Unió, az Egyesült Nemzetek Szervezete vagy az Egyesült Államok szankciói alá esik (a KIFF feltételeinek 4. pontja).</p></section><section id=\"what-a-taf-does\"><h2>3. Mit csinál egy taf</h2><p>A tafsban Ön egy feladatot ad át egy tafnak: egy MI-ágensnek, amely ütemezés szerint dolgozik az Ön által csatlakoztatott eszközökkel, az Ön által számára kibocsátott KIFF Cardok keretein belül. Az általa használt MI-modellt az Anthropic biztosítja. A Setup, a tafs egyik MI-ágense, segít Önnek egy eszköz csatlakoztatásában és egy taf beállításában, de önmagától semmit sem csatlakoztat: Ön az eszköz saját szolgáltatójánál jelentkezik be, és a saját készülékén hagy jóvá minden kapcsolatot, azokat az eszközöket, amelyeket egy taf használhat, valamint a taf Cardjait.</p><p>A taf jelentéseit, üzeneteit és memóriajegyzeteit MI-modell írja, és ezek tévesek lehetnek. Mielőtt hagyatkozna rájuk, ellenőrizze, ami fontos. Bármi, amit egy taf az Ön vállalatán kívüli személynek ír, közli, hogy azt MI-ágens írta.</p></section><section id=\"control\"><h2>4. Az Ön irányítása: a Card és a jóváhagyások</h2><p>Egy taf csak a KIFF-en keresztül éri el az Ön eszközeit, amely minden hívást még az elküldése előtt összevet a taf Cardjaival. Az Ön által kibocsátott Cardon belüli hívás az Ön utasítására történik. A Cardon kívüli hívást a rendszer – a Card rendelkezése szerint – visszatartja vagy elutasítja. Egy visszatartott hívás csak azután történik meg, hogy jóváhagyja valaki, akinek az Ön fiókja megengedi, hogy visszatartott hívásokra válaszoljon.</p><p>Ön választja ki minden taf feladatát és Cardjait, Ön válaszol a visszatartott hívásaira, és Ön gondoskodik arról, hogy jogosult legyen a csatlakoztatott eszközök és fiókok használatára. Leállíthat egy tafot vagy az összeset, szüneteltethet egy tafot, visszavonhatja bármelyik Cardját, vagy eltávolíthatja. Attól a pillanattól kezdve, hogy leállít egy tafot vagy visszavon egy Cardot, a KIFF nem enged új hívást az adott taftól vagy az adott Card alapján. Egy eszköz szolgáltatójának már elküldött kérés ennek ellenére még teljesülhet: az új hívásokat leállítjuk, de azt, amit egy szolgáltató már megtett, nem tudjuk visszacsinálni. A részleteket <a href=\"/hu/terms#tafs\">a KIFF feltételeinek 3A. pontja</a> tartalmazza. Amikor egy taf fizet egy boltnak, ezt csak egy Ön által aláírt Card keretében és az Ön saját pénzéből teszi: erre az egy vásárlásra létrehozott, egyszer használatos kártyával vagy tokennel, miután Ön a telefonján jóváhagyta, vagy az Ön által az önálló vásárlásra aláírt kereteken belül; vagy Ön maga fizet a boltnak a saját böngészőjében. A fizetést a bolt és a pénzforgalmi szolgáltató dolgozza fel. A KIFF és a planque soha nem tartja az Ön pénzét, soha nem finanszíroz kártyát és soha nem tárol kártyaszámot, és az MI soha nem lát ilyet.</p><p>Az EU mesterséges intelligenciáról szóló rendelete (MI-rendelet) szerint a Kiff Agents OÜ a tafs szolgáltatója, Ön pedig az alkalmazója. A tafsot csak az általa kínált feladatokra használja, és ne használja olyan célra, amelyet az MI-rendelet tilt vagy nagy kockázatúnak minősít, például egy személy foglalkoztatásával, hitelével vagy alapvető szolgáltatásokhoz való hozzáférésével kapcsolatos döntésekre.</p></section><section id=\"acceptable-use\"><h2>5. Elfogadható használat</h2><p>Önnek, az Ön munkatársainak és tafjainak be kell tartaniuk az <a href=\"/acceptable-use\">Elfogadható használatra vonatkozó szabályzatot</a> (angolul). Egy ágens cselekménye az Ön cselekménye. Többek között nem használhatja a tafsot jogszabálysértésre, olyan rendszerben vagy fiókban való cselekvésre, amelynek használatára nem jogosult, eszköz csatlakoztatására olyan bejelentkezéssel, amelynek átadására nem jogosult, kéretlen üzenetek (spam) küldésére, illetve egy Card, egy korlát vagy egy visszatartás megkerülésére. Hihető jogsértés esetén a használatot azonnal felfüggeszthetjük.</p><p id=\"clinics\">Ne csatlakoztasson olyan alkalmazást, amely az amerikai HIPAA törvény által védett betegegészségügyi adatokat tárol, hacsak nem kötöttünk Önnel üzleti társulási megállapodást (business associate agreement). Ilyet egyelőre nem kínálunk. Ahol egy taf munkája hatással van egy diagnózisra, egy kezelésre vagy arra, ki kap ellátást, ott egy szakképzett személy átnézi, mielőtt a beteghez jutna, és a beteg tájékoztatást kap arról, hogy mesterséges intelligenciát használtak. A taf ezeket a döntéseket nem maga hozza meg.</p></section><section id=\"fees\"><h2>6. Díjak</h2><p>E frissítés időpontjában a Solo ára havi ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 45, Col: 86}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 86}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -69,7 +69,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 45, Col: 149}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 149}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -82,7 +82,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 45, Col: 453}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 453}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -95,7 +95,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("hu"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 45, Col: 597}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 597}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -104,7 +104,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(browserTermsWords("hu"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 45, Col: 624}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 624}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -113,7 +113,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(phoneTermsWords("hu"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 45, Col: 649}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 649}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -126,7 +126,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(browserCoachWords("hu"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 45, Col: 785}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 785}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
@@ -139,7 +139,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 51}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 47, Col: 51}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -152,7 +152,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 106}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 47, Col: 106}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
@@ -165,7 +165,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 175}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 47, Col: 175}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -178,7 +178,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 46, Col: 229}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 47, Col: 229}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
