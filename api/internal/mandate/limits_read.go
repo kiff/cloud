@@ -3,6 +3,7 @@ package mandate
 import (
 	"context"
 	"errors"
+	"reflect"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -178,24 +179,25 @@ func (a *answering) begin() error {
 	return nil
 }
 
-// is says the next answer is to sql, and takes it.
-func (a *answering) is(sql string) bool {
-	if a.at >= len(a.asked) || a.asked[a.at].SQL != sql {
+// is says the next answer is to sql with args, and takes it. A read whose arguments came from an earlier answer would have been
+// sent with none of it: its own rows were never asked for.
+func (a *answering) is(sql string, args []any) bool {
+	if a.at >= len(a.asked) || a.asked[a.at].SQL != sql || !reflect.DeepEqual(a.asked[a.at].Arguments, args) {
 		return false
 	}
 	a.at++
 	return true
 }
 
-func (a *answering) Query(_ context.Context, sql string, _ ...any) (pgx.Rows, error) {
-	if !a.is(sql) {
+func (a *answering) Query(_ context.Context, sql string, args ...any) (pgx.Rows, error) {
+	if !a.is(sql, args) {
 		return nil, errNotAsked
 	}
 	return a.sent.Query()
 }
 
-func (a *answering) QueryRow(_ context.Context, sql string, _ ...any) pgx.Row {
-	if !a.is(sql) {
+func (a *answering) QueryRow(_ context.Context, sql string, args ...any) pgx.Row {
+	if !a.is(sql, args) {
 		return refusedRow{}
 	}
 	return a.sent.QueryRow()
