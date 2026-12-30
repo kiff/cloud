@@ -77,6 +77,10 @@ func TestAHeldCallShowsWhatItsConnectionFixes(t *testing.T) {
 	if got := detailsOf(v); !slices.Equal(got, want) {
 		t.Errorf("details: %q", got)
 	}
+	// An app that writes the arguments out itself says whose they are by the reason, which every app shows.
+	if why, _ := v["reason_text"].(string); !strings.HasSuffix(why, " · Set when the app was connected, and sent as it is: percent_off, duration, expand") {
+		t.Errorf("reason: %q", why)
+	}
 }
 
 // A fixed value never hides one the call says, nor is hidden with the amount an
@@ -104,6 +108,9 @@ func TestAHeldCallSaysWhenItsFixedValuesCantBeShown(t *testing.T) {
 	if got := detailsOf(v); !slices.Equal(got, []string{"name: Spring", "Its connection also sets values that can't be shown here."}) {
 		t.Errorf("asked without them: %q", got)
 	}
+	if why, _ := v["reason_text"].(string); !strings.HasSuffix(why, " · Its connection also sets values that can't be shown here.") || strings.Contains(why, "Set when") {
+		t.Errorf("asked without them, the reason: %q", why)
+	}
 	v = heldView(t, `{"name":"Spring"}`, mandate.Request{}, tooloutcome.Fixed{}, errors.New("db down"))
 	if v["arguments"] != nil || v["arguments_unavailable"] != true {
 		t.Errorf("unread: %v", v)
@@ -111,5 +118,8 @@ func TestAHeldCallSaysWhenItsFixedValuesCantBeShown(t *testing.T) {
 	v = heldView(t, `{"name":"Spring"}`, mandate.Request{}, tooloutcome.Fixed{}, nil)
 	if got := detailsOf(v); !slices.Equal(got, []string{"name: Spring"}) {
 		t.Errorf("none fixed: %q", got)
+	}
+	if why, _ := v["reason_text"].(string); strings.Contains(why, "connect") {
+		t.Errorf("none fixed, the reason: %q", why)
 	}
 }

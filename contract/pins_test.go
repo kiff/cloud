@@ -2,6 +2,7 @@ package contract
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -59,6 +60,15 @@ func TestWhatNoPermitCanSignIsNotFixed(t *testing.T) {
 		if VendorPinsRefusal(pinsOf(t, raw)) == "" {
 			t.Errorf("%s: kept", name)
 		}
+	}
+	// The bound is for all of a tool's pins, its relay's own among them.
+	part := strings.Repeat("a", 60)
+	var own []Pin
+	for i := range MaxVendorPins {
+		own = append(own, Pin{Path: strings.Join([]string{part, part, strconv.Itoa(i) + "x"}, "."), Value: part})
+	}
+	if why := VendorPinsRefusal(own); !strings.Contains(why, "bytes together") {
+		t.Errorf("%d of a relay's own, past the bound together: %q", len(own), why)
 	}
 	// One read as a float can't say how it was written.
 	if VendorPinsRefusal([]Pin{{Path: "a", Value: 0.5, Fixed: true}}) == "" {
