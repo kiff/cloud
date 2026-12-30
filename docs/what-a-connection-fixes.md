@@ -7,7 +7,7 @@ shows it to whoever is asked about a call, and signs it.
 - **The relay says each value** when it registers or updates the tool, in `vendor_pins`:
   `{"path": "parameters.percent_off", "value": 50, "fixed": true}`. `path` is the vendor's own, its names joined by dots, at
   most four deep. `value` is any JSON but null: a number stays as it's written, and one that JSON can't carry exactly goes as
-  text. At most 32 pins a tool, and 4 KB for its fixed ones together, since a permit travels in a header
+  text. At most 32 pins a tool, and 4 KB for all of them together, since a permit travels in a header
   (`contract.VendorPinsRefusal`). What KIFF has among the tool's `fixed_arguments` isn't said again here.
 - **A pin without `fixed`** is the relay's own (the account a call acts in, a mark that takes the operation's id): signed, and
   shown to nobody.
@@ -15,7 +15,8 @@ shows it to whoever is asked about a call, and signs it.
 - **A held call shows the fixed ones**, as they were bound to it when it was asked: among its `arguments`, each by the last
   name of its path, or by the whole path where that name is taken, so every app draws them; and last in KIFF's own `details`,
   under who set them (`api/internal/handlers/held_fixed.go`). A call that was asked without them says that there are some it
-  can't show. Where they can't be read, neither can the call's arguments.
+  can't show. **`reason_text` says both too**, which of the values were set then and that some can't be shown: an app that
+  writes the arguments out itself shows the reason, and not `details`. Where they can't be read, neither can the call's arguments.
 - **A yes is for what was shown.** If a fixed value is changed, added or taken away before the call is sent, that yes sends
   nothing, and the call is asked anew (`permit.Binding.Same`).
 - **A call can't set one itself:** it's refused, with the path (`Tool.setsPinned`).
