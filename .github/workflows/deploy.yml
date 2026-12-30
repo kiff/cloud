@@ -104,6 +104,8 @@ jobs:
           grep -q '^KIFF_PHONE_ALERT_URLS=""$' "$RUNNER_TEMP/teststack.txt"
           grep -q '^KIFF_PLANQUE_URLS=""$' "$RUNNER_TEMP/teststack.txt"
           grep -q '^KIFF_ANCHOR_CONTRACT=""$' "$RUNNER_TEMP/teststack.txt"
+          grep -q '^KIFF_RECEIPT_MODE="local"$' "$RUNNER_TEMP/teststack.txt"
+          grep -q '^KIFF_RECEIPT_MODE="anchor"$' "$RUNNER_TEMP/command.txt"
           grep -q 'permit_key is.*refusing to deploy' "$RUNNER_TEMP/teststack.txt"
           for n in KIFF_OAUTH_ISSUER KIFF_PERMIT_ISSUER KIFF_SITE_ORIGIN KIFF_TAFS_WEB_ORIGIN KIFF_SIGN_INS_URL; do
             grep -q "^$n=\\\${$n}$" "$RUNNER_TEMP/teststack.txt"

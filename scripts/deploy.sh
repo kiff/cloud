@@ -546,7 +546,10 @@ KIFF_APP_SIGNIN_TENANTS="${KIFF_APP_SIGNIN_TENANTS:-}"
 # empty; and every address row is set, none of them people's. Its keys, database, Clerk and Stripe
 # come from its own secret on the box, where its permit key is checked.
 if [[ "$KIFF_ENV" == teststack ]]; then
+	# Receipts are signed with its own anchor key and kept, and none goes to a contract: "anchor" with no
+	# contract stops KIFF at its start, and "local" is what its start check takes.
 	KIFF_ANCHOR_CONTRACT=""
+	KIFF_RECEIPT_MODE=local
 	settings_list="$REPO_ROOT/deploy/settings.tsv"
 	while IFS=$'\t' read -r n kind why; do
 		[[ "$kind" == each && "$why" == "its own stack's tafs cloud and planque" ]] || continue

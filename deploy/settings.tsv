@@ -124,7 +124,7 @@ KIFF_PURCHASE_CARD_FILL	same
 KIFF_PURCHASE_RECEIPT_KEY	each	its own keys, and none that both know
 KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS	each	its own keys, and none that both know
 KIFF_PURCHASE_TERMS	same
-KIFF_RECEIPT_MODE	same
+KIFF_RECEIPT_MODE	own	receipts are anchored from one KIFF
 KIFF_REGION_TABLE	same
 KIFF_RESUME_TAFS_URL	each	its own stack's tafs cloud and planque
 KIFF_SESSION_SECRET	each	its own keys, and none that both know
