@@ -3,6 +3,8 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -87,6 +89,37 @@ func TestASchemaTheCheckCantReadIsNotChecked(t *testing.T) {
 	// The same arguments against a schema it reads: refused.
 	if why := toolSchemaRefusal(Tool{InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string","description":"https"}}}`)}, bad).says; why == "" {
 		t.Error("a schema the check reads didn't refuse a number for a string")
+	}
+}
+
+// planque's step tool as planque serves it today (testdata, from its code at a37d6bf8): the check knows every word in it, takes the
+// form of a shop's own button said whole, and refuses one that isn't a form it lists.
+func TestPlanquesOwnStepToolIsCheckedWhole(t *testing.T) {
+	schema, err := os.ReadFile("testdata/planque-browse-act.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if words := UnreadWords(schema); len(words) != 0 {
+		t.Errorf("the check doesn't know %v", words)
+	}
+	for form, refused := range map[string]bool{
+		`{"method":"post","action":"https://shop.example/cart","enctype":"application/x-www-form-urlencoded","fields":{"qty":1}}`: false,
+		`{"method":"post","action":"https://shop.example/cart"}`:                                                                  false,
+		`{"host":"pay.example","holds":["card","email"]}`:                                                                         false,
+		`{"host":"pay.example","holds":["card","card"]}`:                                                                          true,
+		`{"method":"post","action":"https://shop.example/cart","enctype":"application/x-www-form-urlencoded"}`:                    true,
+	} {
+		args := argsOf(t, `{"url":"https://shop.example/pens","read":"r1","steps":[{"click":"c1","label":"Add to cart","submits":true,"form":`+form+`}]}`)
+		if why := toolSchemaRefusal(Tool{InputSchema: schema}, args).says; (why != "") != refused {
+			t.Errorf("%s: %q, want refused %v", form, why, refused)
+		}
+	}
+}
+
+// The words the check doesn't know are named, wherever they stand, and never an argument that's called like one.
+func TestTheWordsTheCheckDoesntKnowAreNamed(t *testing.T) {
+	if got := UnreadWords(json.RawMessage(`{"type":"object","properties":{"a":{"pattern":"x","uniqueItems":true},"pattern":{"type":"string"}},"items":{"contains":{}}}`)); !slices.Equal(got, []string{"contains", "pattern"}) {
+		t.Errorf("%v", got)
 	}
 }
 

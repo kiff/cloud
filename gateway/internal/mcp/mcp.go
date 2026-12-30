@@ -940,6 +940,8 @@ type RemoteTool struct {
 	// access is no read).
 	OutputSchema json.RawMessage  `json:"outputSchema,omitempty"`
 	Annotations  *ToolAnnotations `json:"annotations,omitempty"`
+	// Meta is what the server says of the tool beside the protocol's own fields.
+	Meta map[string]any `json:"_meta,omitempty"`
 }
 
 // maxListPages bounds how many pages of tools are read from one server.

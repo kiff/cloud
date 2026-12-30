@@ -139,6 +139,11 @@ type RelayUpdate struct {
 	NoSignIn bool `json:"no_sign_in,omitempty"`
 }
 
+// MetaOwnTool is the _meta key, true, by which a relay's list says a tool is the relay's own: what it takes and the words about it
+// come from the relay's code, and change when that does. The relay says it from its own record of the grant, and never passes on
+// what a vendor's list says under it. KIFF takes new words for a tool it has already only where the list says so.
+const MetaOwnTool = "dev.kiff/own_tool"
+
 // Custody modes.
 const (
 	ModeSealed = "sealed"

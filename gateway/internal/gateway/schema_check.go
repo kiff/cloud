@@ -3,6 +3,8 @@ package gateway
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -18,8 +20,8 @@ import (
 //
 // The check reads a small, exact subset of JSON Schema: type, required,
 // properties, additionalProperties (false, or left out), items, enum, oneOf
-// (of object schemas), and the bounds maxItems, minItems, maxLength, minimum
-// and maximum; description, title, default, examples and format are words for
+// (of object schemas), uniqueItems, and the bounds maxItems, minItems, maxLength,
+// minimum and maximum; description, title, default, examples and format are words for
 // the agent. A schema that uses anything else anywhere is not checked at all:
 // the check refuses only what it can read for certain, never on a keyword it
 // doesn't know.
@@ -121,7 +123,7 @@ func loggedName(name string) string {
 }
 
 var (
-	checkedKeywords    = []string{"type", "required", "properties", "additionalProperties", "items", "enum", "oneOf", "maxItems", "minItems", "maxLength", "minimum", "maximum"}
+	checkedKeywords    = []string{"type", "required", "properties", "additionalProperties", "items", "enum", "oneOf", "maxItems", "minItems", "uniqueItems", "maxLength", "minimum", "maximum"}
 	annotationKeywords = []string{"description", "title", "default", "examples", "format"}
 )
 
@@ -163,6 +165,10 @@ func readable(s map[string]any) bool {
 		case k == "additionalProperties":
 			if b, ok := v.(bool); !ok || b {
 				return false // true is the default, said; a schema here isn't read
+			}
+		case k == "uniqueItems":
+			if _, ok := v.(bool); !ok {
+				return false
 			}
 		case k == "required":
 			if _, ok := v.([]any); !ok {
@@ -241,6 +247,13 @@ func fits(s map[string]any, v any, path string) misfit {
 		}
 		if m, ok := s["minItems"].(float64); ok && float64(len(x)) < m {
 			return plainMisfit(fmt.Sprintf("%s has %d items, fewer than %d", path, len(x), int(m)))
+		}
+		if s["uniqueItems"] == true {
+			for i := range x {
+				if slices.ContainsFunc(x[:i], func(before any) bool { return reflect.DeepEqual(before, x[i]) }) {
+					return plainMisfit(path + "." + strconv.Itoa(i+1) + " is there twice")
+				}
+			}
 		}
 		if is, ok := s["items"].(map[string]any); ok {
 			for i, item := range x {
@@ -329,6 +342,45 @@ func article(t string) string {
 		return "an"
 	}
 	return "a"
+}
+
+// UnreadWords are the keywords in a tool's schema that this check doesn't know, each once: with any, its calls aren't checked.
+func UnreadWords(schema json.RawMessage) []string {
+	var s map[string]any
+	if json.Unmarshal(schema, &s) != nil {
+		return nil
+	}
+	found := map[string]bool{}
+	var walk func(s map[string]any)
+	walk = func(s map[string]any) {
+		for k, v := range s {
+			if !slices.Contains(checkedKeywords, k) && !slices.Contains(annotationKeywords, k) {
+				found[k] = true
+			}
+			switch x := v.(type) {
+			case map[string]any:
+				if k == "properties" {
+					for _, p := range x {
+						if ps, ok := p.(map[string]any); ok {
+							walk(ps)
+						}
+					}
+				} else if k == "items" {
+					walk(x)
+				}
+			case []any:
+				if k == "oneOf" {
+					for _, a := range x {
+						if as, ok := a.(map[string]any); ok {
+							walk(as)
+						}
+					}
+				}
+			}
+		}
+	}
+	walk(s)
+	return slices.Sorted(maps.Keys(found))
 }
 
 // same says an enum's value e (as the schema's JSON reads it) is v (as the

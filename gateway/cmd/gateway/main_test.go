@@ -48,13 +48,17 @@ func TestTheConnectionHandlerIsGivenTheControlTransport(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(src)
-	i := strings.Index(s, "(&connection.Handler{")
+	i := strings.Index(s, "connections := &connection.Handler{")
 	if i < 0 {
 		t.Fatal("main.go makes no connection.Handler")
 	}
-	end := strings.Index(s[i:], "}).Register(mux)")
+	end := strings.Index(s[i:], "}\n	connections.Register(mux)")
 	if end < 0 || !strings.Contains(s[i:i+end], "ControlTransport: controlTransport") {
 		t.Fatalf("the connection handler isn't given the control transport: %s", s[i:i+max(end, 0)])
+	}
+	// And the gateway asks it for a relay's own tools: without this each stays as it was when it was connected.
+	if !strings.Contains(s[i:], "\n	g.OwnWords = connections.OwnWords") {
+		t.Error("the gateway isn't given what reads a relay's own tools again")
 	}
 }
 

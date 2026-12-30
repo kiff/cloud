@@ -283,6 +283,17 @@ func (s *Store) Get(ctx context.Context, key string) (Invocation, error) {
 	return scan(s.pool.QueryRow(ctx, `SELECT `+cols+` FROM gateway.invocations WHERE key = $1`, key))
 }
 
+// Begun says c's operation id names a call already begun, as Begin would find it: its own, one that joined a waiting question,
+// or the key of this credential's call made without one. Whether its arguments are the same is Begin's to say.
+func (s *Store) Begun(ctx context.Context, c Call) (bool, error) {
+	var is bool
+	err := s.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM gateway.invocations WHERE key = $1)
+		OR EXISTS (SELECT 1 FROM gateway.joined_operations WHERE key = $1)
+		OR EXISTS (SELECT 1 FROM gateway.invocations WHERE key = $2 AND credential_id = $3 AND tool = $4 AND operation_id = '')`,
+		operationKey(c), c.OperationID, c.CredentialID, c.Tool).Scan(&is)
+	return is, err
+}
+
 // Begin returns the invocation for c: a new one in StateDeciding
 // (created true), or the existing one this call is a retry of (created
 // false), whatever its state. Concurrent identical calls get one
