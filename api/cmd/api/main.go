@@ -1525,6 +1525,7 @@ func run() error {
 			refundWatch.Reinstates = r
 		}
 		go refundWatch.Run(ctx, time.Minute)
+		go (&tooloutcome.HandWatch{Outcomes: tooloutcome.NewPostgres(pool), Releases: releaser, Logger: logger}).Run(ctx, time.Minute)
 	}
 
 	// The v1 offer sells tasks and actions, with the

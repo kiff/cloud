@@ -868,6 +868,39 @@ func (s *Store) HeldByHand(ctx context.Context, tenant, hand string) (Invocation
 		ORDER BY updated_at DESC LIMIT 1`, tenant, hand, string(StateForwarded)))
 }
 
+// How often an open hand is asked about: first after handAskedFrom, then each time as long again has passed since it was handed (a
+// minute, two, four …), so one that ends is heard of soon and one that nobody can tell the end of is asked a dozen times, and not
+// once handAskedUntil has passed.
+const (
+	handAskedFrom  = time.Minute
+	handAskedUntil = 7 * 24 * time.Hour
+)
+
+// OpenHands are at most limit handed sends, of any account, that have no end yet and are due to be asked about, the oldest first.
+// Each is marked as asked now before it's returned, so that two gateways side by side don't ask about the same one.
+func (s *Store) OpenHands(ctx context.Context, limit int) ([]Invocation, error) {
+	now := s.now().UTC()
+	rows, err := s.pool.Query(ctx, `UPDATE gateway.invocations SET held_asked_at = $1 WHERE key IN (
+		SELECT key FROM gateway.invocations
+		 WHERE held_hand <> '' AND held_end = '' AND connection_held <> '' AND state = $2 AND updated_at <= $3 AND updated_at > $4
+		   AND (held_asked_at IS NULL OR held_asked_at < updated_at OR $1 - held_asked_at >= held_asked_at - updated_at)
+		 ORDER BY updated_at LIMIT $5 FOR UPDATE SKIP LOCKED)
+		RETURNING `+cols, now, string(StateForwarded), now.Add(-handAskedFrom), now.Add(-handAskedUntil), limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Invocation
+	for rows.Next() {
+		in, err := scan(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, in)
+	}
+	return out, rows.Err()
+}
+
 // EndHeld records how key's handed send ended, once, and reports whether
 // this caller recorded it. A call that isn't held for the person, or whose
 // end is recorded already, is left as it is.

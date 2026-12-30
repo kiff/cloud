@@ -449,6 +449,12 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_hand text NOT NULL
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_end text NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS invocations_held_hand ON gateway.invocations (tenant_id, held_hand) WHERE held_hand <> '';
 
+-- When KIFF last asked the connection itself how a handed send ended (OpenHands); NULL for one it never asked about.
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_asked_at timestamptz NULL;
+CREATE INDEX IF NOT EXISTS invocations_open_hands ON gateway.invocations (updated_at) WHERE held_hand <> '' AND held_end = '';
+-- Those that weren't sent, whose Card's room apps/api gives back (tooloutcome.HandWatch).
+CREATE INDEX IF NOT EXISTS invocations_unsent_hands ON gateway.invocations (updated_at) WHERE held_end IN ('declined', 'expired');
+
 -- A read's second form, whose answer comes with the links and codes that let
 -- somebody in (contract.Registration's hand_over): KIFF asks about each of its
 -- calls. false for every tool connected before it.
