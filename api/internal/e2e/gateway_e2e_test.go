@@ -440,8 +440,10 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 	if err := pool.QueryRow(ctx, `SELECT count(*) FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND pins_key <> ''`, tenantID).Scan(&recorded); err != nil || recorded != 1 {
 		t.Fatalf("%d bindings have a key, want the one that fixes a value: %v", recorded, err)
 	}
-	if ok, text := callTool("refund_fresh", map[string]any{"order": "o-9", "amount_eur": 5, "idempotency_key": "op-e2e-sets", "parameters": map[string]any{"percent_off": 90}}); ok || strings.HasPrefix(text, "HELD:") {
-		t.Fatalf("a call that sets what its connection fixes: %v %s", ok, text)
+	_, sets := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": "refund_fresh",
+		"arguments": map[string]any{"order": "o-9", "amount_eur": 5, "idempotency_key": "op-e2e-sets", "parameters": map[string]any{"percent_off": 90}}}})
+	if refused, _ := sets["error"].(map[string]any); refused == nil || !strings.Contains(fmt.Sprint(refused["message"]), "parameters.percent_off is fixed") {
+		t.Fatalf("a call that sets what its connection fixes: %v", sets)
 	}
 	if ok, text := callTool("refund_fresh", map[string]any{"order": "o-10", "amount_eur": 5, "idempotency_key": "op-e2e-moved"}); ok || !strings.HasPrefix(text, "HELD:") {
 		t.Fatalf("held at 50: %v %s", ok, text)
