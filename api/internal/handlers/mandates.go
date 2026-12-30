@@ -1284,6 +1284,7 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	out := make([]map[string]any, 0, len(ms))
+	beside := mandate.InForceByHolder(ms, now)
 	for _, m := range ms {
 		if !visibleTo(id, m) {
 			continue
@@ -1312,9 +1313,9 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 		// for approval: its tools, what it opens, its purchase rule and its
 		// totals. The apps and Coach read the Card the owner signed from these,
 		// never from the raw terms alone.
-		// Read beside the account's other Cards in force, as a call is decided.
+		// Read beside its holder's other Cards in force, as a call is decided.
 		unproved.unpaid = h.unpaidFor(tenantID)
-		withInForceLines(v, &m, unproved, classes, wordsIn(replyLanguage(r)), ms, now)
+		withInForceLines(v, &m, unproved, classes, wordsIn(replyLanguage(r)), beside(m), now)
 		v["counted"] = h.counted(r, tenantID, profiles, v["grants"].([]map[string]any))
 		if withUse {
 			lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)))
