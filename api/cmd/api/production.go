@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/kiff/cloud/api/internal/stack"
+	"github.com/kiff/cloud/contract"
 )
 
 // envDeployEnv names the environment the binary runs in. The deploy script writes
@@ -25,7 +25,7 @@ func checkProductionPosture(getenv func(string) string) error {
 	switch strings.ToLower(strings.TrimSpace(getenv(envDeployEnv))) {
 	case "", "development", "test":
 		return nil
-	case "production", stack.TestStack:
+	case "production", contract.TestStack:
 	default:
 		return fmt.Errorf("unknown %s value %q (expected production, teststack, development, or test)", envDeployEnv, getenv(envDeployEnv))
 	}
@@ -47,7 +47,7 @@ func checkProductionPosture(getenv func(string) string) error {
 	if strings.TrimSpace(getenv(envRegionTable)) == "" {
 		errs = append(errs, fmt.Errorf("%s=%s requires %s; without it no session-starting route checks the caller's country", envDeployEnv, kind, envRegionTable))
 	}
-	if kind == stack.TestStack {
+	if kind == contract.TestStack {
 		errs = append(errs, testStackPosture(getenv)...)
 	}
 	return errors.Join(errs...)
@@ -60,15 +60,15 @@ func testStackPosture(getenv func(string) string) []error {
 	var errs []error
 	for _, name := range []string{envClerkSecret, envStripeSecretKey} {
 		if key := strings.TrimSpace(getenv(name)); key != "" && !testKey(key) {
-			errs = append(errs, fmt.Errorf("%s=%s takes a test key alone in %s", envDeployEnv, stack.TestStack, name))
+			errs = append(errs, fmt.Errorf("%s=%s takes a test key alone in %s", envDeployEnv, contract.TestStack, name))
 		}
 	}
 	if on := strings.TrimSpace(getenv(envPurchasesLive)); on != "" && !strings.EqualFold(on, "off") {
-		errs = append(errs, fmt.Errorf("%s=%s buys with test money: leave %s out", envDeployEnv, stack.TestStack, envPurchasesLive))
+		errs = append(errs, fmt.Errorf("%s=%s buys with test money: leave %s out", envDeployEnv, contract.TestStack, envPurchasesLive))
 	}
 	for _, name := range []string{envOAuthIssuer, envOAuthResource, envPermitIssuer, envAppBaseURL} {
-		if !stack.Own(getenv(name)) {
-			errs = append(errs, fmt.Errorf("%s=%s needs %s: an https address of its own, and none of production's", envDeployEnv, stack.TestStack, name))
+		if !contract.TestStackAddress(getenv(name)) {
+			errs = append(errs, fmt.Errorf("%s=%s needs %s: an https address of its own, and none of production's", envDeployEnv, contract.TestStack, name))
 		}
 	}
 	return errs

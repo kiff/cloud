@@ -3,15 +3,14 @@ package main
 import (
 	"fmt"
 	"strings"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // envDeployEnv names the environment the binary runs in; the deploy script writes
 // KIFF_ENV=production on the production box. A production run refuses
 // stub sign-in, which lets anyone sign in as anyone.
 const envDeployEnv = "KIFF_ENV"
-
-// envTestStack is KIFF_ENV in the test stack, a KIFF that tries run on: held here to what production is.
-const envTestStack = "teststack"
 
 // checkProductionPosture returns an error when KIFF_ENV=production and
 // KIFF_AUTH_PROVIDER is anything but clerk, KIFF_REGION_TABLE is unset, or
@@ -21,7 +20,7 @@ func checkProductionPosture(getenv func(string) string) error {
 	switch strings.ToLower(strings.TrimSpace(getenv(envDeployEnv))) {
 	case "", "development", "test":
 		return nil
-	case "production", envTestStack:
+	case "production", contract.TestStack:
 	default:
 		return fmt.Errorf("unknown %s value %q (expected production, teststack, development, or test)", envDeployEnv, getenv(envDeployEnv))
 	}
@@ -35,10 +34,10 @@ func checkProductionPosture(getenv func(string) string) error {
 	if !parseBoolEnv(getenv(envCookieSecure), true) {
 		return fmt.Errorf("%s=%s requires the session cookie to be Secure (got %s=%q)", envDeployEnv, kind, envCookieSecure, getenv(envCookieSecure))
 	}
-	if kind == envTestStack {
+	if kind == contract.TestStack {
 		// People sign in at its own Clerk alone.
 		if s, p := strings.TrimSpace(getenv(envClerkSecretKey)), strings.TrimSpace(getenv(envClerkPublishableKey)); s != "" && !strings.HasPrefix(s, "sk_test_") || p != "" && !strings.HasPrefix(p, "pk_test_") {
-			return fmt.Errorf("%s=%s takes Clerk's test keys alone", envDeployEnv, envTestStack)
+			return fmt.Errorf("%s=%s takes Clerk's test keys alone", envDeployEnv, contract.TestStack)
 		}
 	}
 	return nil

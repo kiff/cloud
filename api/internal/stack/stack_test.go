@@ -7,6 +7,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/stack"
+	"github.com/kiff/cloud/contract"
 )
 
 func env(kv ...string) func(string) string {
@@ -18,7 +19,7 @@ func env(kv ...string) func(string) string {
 }
 
 func own(kv ...string) func(string) string {
-	return env(append([]string{stack.Env, stack.TestStack, stack.EnvTafsWeb, "https://web.test.example", stack.EnvSite, "https://test.example", stack.EnvSignIns, "https://accounts.test.example/user"}, kv...)...)
+	return env(append([]string{contract.EnvName, contract.TestStack, stack.EnvTafsWeb, "https://web.test.example", stack.EnvSite, "https://test.example", stack.EnvSignIns, "https://accounts.test.example/user"}, kv...)...)
 }
 
 // Invariant: the KIFF that people use answers its own addresses' pages alone, and no setting moves them
@@ -27,12 +28,12 @@ func own(kv ...string) func(string) string {
 // Refused: production, and any KIFF that isn't the test stack's, doesn't start with one set
 func TestOnlyTheTestStackHasAddressesOfItsOwn(t *testing.T) {
 	for _, kind := range []string{"production", "", "development", "test", "Production"} {
-		a, err := stack.Read(env(stack.Env, kind))
+		a, err := stack.Read(env(contract.EnvName, kind))
 		if err != nil || a != stack.Production {
 			t.Errorf("%q: %+v %v", kind, a, err)
 		}
 		for _, name := range []string{stack.EnvTafsWeb, stack.EnvSite, stack.EnvSignIns} {
-			if a, err := stack.Read(env(stack.Env, kind, name, "https://web.test.example")); err == nil || a != stack.Production {
+			if a, err := stack.Read(env(contract.EnvName, kind, name, "https://web.test.example")); err == nil || a != stack.Production {
 				t.Errorf("%q with %s: %+v %v", kind, name, a, err)
 			}
 		}

@@ -27,7 +27,7 @@ func TestEverySettingSaysWhetherBothServersHaveIt(t *testing.T) {
 	}
 	read := map[string]string{}
 	name := regexp.MustCompile(`"((?:KIFF|CLERK|RESEND|STRIPE)_[A-Z0-9_]+)"`)
-	for _, dir := range []string{".", "../../internal/stack", "../../../gateway/cmd/gateway", "../../../web/cmd/web"} {
+	for _, dir := range []string{".", "../../internal/stack", "../../../contract", "../../../gateway/cmd/gateway", "../../../web/cmd/web"} {
 		files, err := filepath.Glob(filepath.Join(dir, "*.go"))
 		if err != nil || len(files) == 0 {
 			t.Fatalf("%s: %d files, %v", dir, len(files), err)
