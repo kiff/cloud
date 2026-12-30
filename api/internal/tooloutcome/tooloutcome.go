@@ -580,6 +580,18 @@ type ToolOpening struct {
 	Category string `json:"category,omitempty"`
 }
 
+// classesQuery makes each tool's row JSON once and reads every field from that. The row holds the tool's whole schema, so making it
+// again for each field took most of the time of whatever words a Card: OFFSET 0 keeps the planner from writing it back in at each.
+const classesQuery = `SELECT name, class, class_opens, class_conditioned, class_unknown,
+		COALESCE((r.j ->> 'class_unproved')::boolean, false),
+		COALESCE(NULLIF(r.j ->> 'class_floor', ''), class),
+		COALESCE((r.j ->> 'class_known')::boolean, false), COALESCE(r.j ->> 'app', ''),
+		r.j ->> 'class_hands_out', COALESCE(r.j ->> 'amount_arg', ''), 
+		CASE WHEN (r.j ->> 'amount_unit_said')::boolean THEN COALESCE(r.j ->> 'amount_unit', '') ELSE '' END,
+		COALESCE((r.j ->> 'class_sheds')::boolean, false), COALESCE(r.j ->> 'app_name', ''),
+		(r.j ->> 'class_platform')::boolean, r.j -> 'class_reaches', COALESCE(r.j ->> 'class_said_of', ''), r.j -> 'class_was', (r.j ->> 'class_plain_since')::timestamptz
+		FROM gateway.tools t CROSS JOIN LATERAL (SELECT to_jsonb(t) AS j OFFSET 0) r WHERE tenant_id = $1 AND class <> ''`
+
 // ToolClasses reads the class the gateway recorded for each of tenantID's
 // gateway tools (gateway.tools.class, class_opens), by the name a Card
 // grants it under. Tools without one are left out.
@@ -597,15 +609,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 	// (HandsOutRead false) where there's no column or no value yet. amount_arg
 	// the same way: none, so no sum bounds the gate. amount_unit only once
 	// amount_unit_said is written.
-	rows, err := p.pool.Query(ctx, `SELECT name, class, class_opens, class_conditioned, class_unknown,
-		COALESCE((to_jsonb(t) ->> 'class_unproved')::boolean, false),
-		COALESCE(NULLIF(to_jsonb(t) ->> 'class_floor', ''), class),
-		COALESCE((to_jsonb(t) ->> 'class_known')::boolean, false), COALESCE(to_jsonb(t) ->> 'app', ''),
-		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''), 
-		CASE WHEN (to_jsonb(t) ->> 'amount_unit_said')::boolean THEN COALESCE(to_jsonb(t) ->> 'amount_unit', '') ELSE '' END,
-		COALESCE((to_jsonb(t) ->> 'class_sheds')::boolean, false), COALESCE(to_jsonb(t) ->> 'app_name', ''),
-		(to_jsonb(t) ->> 'class_platform')::boolean, to_jsonb(t) -> 'class_reaches', COALESCE(to_jsonb(t) ->> 'class_said_of', ''), to_jsonb(t) -> 'class_was', (to_jsonb(t) ->> 'class_plain_since')::timestamptz
-		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
+	rows, err := p.pool.Query(ctx, classesQuery, tenantID)
 	if err != nil {
 		return nil, err
 	}
