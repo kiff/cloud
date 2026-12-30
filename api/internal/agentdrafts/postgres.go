@@ -35,7 +35,7 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
-waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at, job, approval_told_at, chat_lang, chat_user, starts`
+waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at, job, approval_told_at, chat_lang, chat_user, starts, by_agent`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
@@ -136,11 +136,11 @@ func (p *PostgresStore) Create(ctx context.Context, d D) error {
 	defer func() { _ = tx.Rollback(ctx) }()
 	_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts
     (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold, lines,
-     waits_for_start, connects, inner_version, rules, rules_digest, rule_actions, suggested, hands_to, tool_names, job)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27)`,
+     waits_for_start, connects, inner_version, rules, rules_digest, rule_actions, suggested, hands_to, tool_names, job, by_agent)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28)`,
 		d.ID, d.TenantID, d.AgentID, d.Label, []byte(d.Cards), d.Version, string(d.Status), d.CreatedBy, d.CreatedAt.UTC(), d.ExpiresAt.UTC(), d.ClaimHash,
 		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines),
-		d.WaitsForStart, connectsColumn(d.Connects), d.Inner, linesColumn(d.Rules), d.RulesDigest, linesColumn(d.RuleActions), linesColumn(d.Suggested), handsToColumn(d.HandsTo), toolNamesColumn(d.ToolNames), d.Job)
+		d.WaitsForStart, connectsColumn(d.Connects), d.Inner, linesColumn(d.Rules), d.RulesDigest, linesColumn(d.RuleActions), linesColumn(d.Suggested), handsToColumn(d.HandsTo), toolNamesColumn(d.ToolNames), d.Job, d.ByAgent)
 	if err != nil {
 		return fmt.Errorf("create agent draft: %w", err)
 	}
@@ -486,6 +486,26 @@ WHERE tenant_id = $1 AND id = $2 AND status = 'claimed' AND key_id = ''`, tenant
 		return ErrState
 	}
 	return err
+}
+
+func (p *PostgresStore) TakeBack(ctx context.Context, tenantID, id, agent, by string, at time.Time) error {
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	d, err := scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts WHERE tenant_id = $1 AND id = $2 FOR UPDATE`, tenantID, id))
+	if err != nil {
+		return err
+	}
+	if err := d.TakenBackBy(agent, at); err != nil || d.Status == Discarded {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET status = $3, withdrawn_by = $4, withdrawn_at = $5
+WHERE tenant_id = $1 AND id = $2`, tenantID, id, string(Discarded), by, at.UTC()); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 
 func (p *PostgresStore) Discard(ctx context.Context, tenantID, id, by string, at time.Time) (D, error) {

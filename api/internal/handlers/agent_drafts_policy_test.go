@@ -10,7 +10,8 @@ import (
 )
 
 // Who reaches the draft routes: an agent's key may submit a draft
-// but never confirm or discard one; a phone submits and confirms only
+// and take back its own (the handler refuses any other, TestAnAgentTakesBackOnlyItsOwnUnansweredDraft),
+// but never confirm one; a key bound to no agent does neither; a phone submits and confirms only
 // with its signature.
 func TestAgentDraftRoutesByCaller(t *testing.T) {
 	t.Parallel()
@@ -28,9 +29,17 @@ func TestAgentDraftRoutesByCaller(t *testing.T) {
 	if rec := call(agent, http.MethodPost, "/v1/me/agent-drafts"); rec.Code != http.StatusTeapot {
 		t.Errorf("agent submit: %d %s", rec.Code, rec.Body.String())
 	}
+	if rec := call(agent, http.MethodDelete, "/v1/me/agent-drafts/d1"); rec.Code != http.StatusTeapot {
+		t.Errorf("agent takes back: %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := call(agent, http.MethodPost, "/v1/me/agent-drafts/d1/confirm"); rec.Code != http.StatusForbidden {
+		t.Errorf("agent confirms: %d", rec.Code)
+	}
+	unbound := agent
+	unbound.AgentID = ""
 	for _, c := range [][2]string{{http.MethodPost, "/v1/me/agent-drafts/d1/confirm"}, {http.MethodDelete, "/v1/me/agent-drafts/d1"}} {
-		if rec := call(agent, c[0], c[1]); rec.Code != http.StatusForbidden {
-			t.Errorf("agent %s %s: %d", c[0], c[1], rec.Code)
+		if rec := call(unbound, c[0], c[1]); rec.Code != http.StatusForbidden {
+			t.Errorf("a key of no agent's %s %s: %d", c[0], c[1], rec.Code)
 		}
 	}
 	phone := auth.Identity{Subject: "alice", Tenant: "t1", Method: auth.MethodDeveloper, Roles: []string{"tenant_owner"}, DeviceKey: []byte{0x30}, DeviceSessionID: "s"}

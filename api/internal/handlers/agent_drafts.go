@@ -950,7 +950,7 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	}
 	d := agentdrafts.D{ID: "drf_" + ulid.MustNew(ulid.Timestamp(now), ulid.DefaultEntropy()).String(), TenantID: tenantID,
 		AgentID: agentID, Label: label, Cards: cards, Lines: lines, Version: agentdrafts.VersionWithLines(agentID, label, cards, lines, retiring...), Status: agentdrafts.Draft,
-		CreatedBy: issuerOf(id), CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: hash,
+		CreatedBy: issuerOf(id), ByAgent: agentOfKey(id), CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: hash,
 		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires, RetireRest: retire.rest, FromHold: fromHold}
 	if len(lines) > 0 && len(names) > 0 {
 		d.ToolNames, d.Version = names, agentdrafts.VersionNaming(d.Version, names)
@@ -1836,9 +1836,26 @@ func (h *MandatesHandler) rollBackDraft(r *http.Request, d agentdrafts.D, reason
 	return agentdrafts.D{}, http.StatusInternalServerError, "the draft could not be confirmed, and nothing it would grant was left in force: " + reason
 }
 
+// agentOfKey is the agent whose own key id is, or "" for a person and any other key.
+func agentOfKey(id auth.Identity) string {
+	if !id.APIKey {
+		return ""
+	}
+	return id.AgentID
+}
+
 func (h *MandatesHandler) discardDraft(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
+		return
+	}
+	// An agent takes back its own, while nobody has said yes to it, and nothing else: it asked, and asks no more.
+	if agent := agentOfKey(id); agent != "" {
+		if err := h.drafts.TakeBack(r.Context(), tenantID, r.PathValue("id"), agent, id.ActorID(), h.now()); err != nil {
+			writeDraftError(w, err)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	if !isMandateManagement(id) {

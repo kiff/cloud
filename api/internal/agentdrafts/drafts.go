@@ -84,9 +84,12 @@ type D struct {
 	// on confirmation.
 	Cards json.RawMessage
 	// Version names exactly what was submitted; confirmation names it.
-	Version     string
-	Status      Status
-	CreatedBy   string
+	Version   string
+	Status    Status
+	CreatedBy string
+	// ByAgent is the agent whose own key submitted it, the one that may take it back (TakenBackBy); "" for one a person or an
+	// account's key submitted, and for one from before this was kept.
+	ByAgent     string
 	CreatedAt   time.Time
 	ExpiresAt   time.Time
 	ConfirmedBy string
@@ -414,6 +417,9 @@ type Store interface {
 	// draft already discarding returns it again, so a retry can finish it.
 	// The draft keeps who did it, by, and when.
 	Discard(ctx context.Context, tenantID, id, by string, at time.Time) (D, error)
+	// TakeBack discards a draft for the agent that submitted it, while nobody has said yes to it (TakenBackBy). One that's
+	// discarded already stays so.
+	TakeBack(ctx context.Context, tenantID, id, agent, by string, at time.Time) error
 }
 
 // Cards is what undoing a draft needs of the Card store.
@@ -966,6 +972,51 @@ func (m *MemoryStore) Unclaim(_ context.Context, tenantID, id string) error {
 		return ErrState
 	}
 	d.Status, d.ClaimedAt = Confirmed, nil
+	m.drafts[id] = d
+	return nil
+}
+
+// TakenBackBy says whether agent may take d back at `at`: its own, not confirmed by anybody, and no yes to it on its way. Any other
+// agent's, or a person's, is none it knows of (ErrNotFound); one past that is ErrState, since a yes wins. It only takes away: a
+// draft grants nothing.
+func (d D) TakenBackBy(agent string, at time.Time) error {
+	switch {
+	case agent == "" || d.ByAgent != agent:
+		return ErrNotFound
+	case d.Status == Discarded:
+		return nil
+	case d.Status != Draft || d.yesOnItsWay(at):
+		return ErrState
+	}
+	return nil
+}
+
+// yesOnItsWay says that d's one approval is kept as signed (Sign) and its confirmation may still follow: it's kept first, and
+// confirmed right after. One whose time can't be read counts as on its way.
+func (d D) yesOnItsWay(at time.Time) bool {
+	if d.Approval == nil {
+		return false
+	}
+	signed, err := time.Parse(time.RFC3339, d.Approval.SignedAt)
+	return err != nil || at.Before(signed.Add(approvalFollows))
+}
+
+// approvalFollows is how long after an approval was signed its confirmation may still be on its way: a signed request is taken for
+// minutes, and its confirmation is bounded (ConfirmTimeout).
+const approvalFollows = 10 * time.Minute
+
+func (m *MemoryStore) TakeBack(_ context.Context, tenantID, id, agent, by string, at time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	d, ok := m.get(tenantID, id)
+	if !ok {
+		return ErrNotFound
+	}
+	if err := d.TakenBackBy(agent, at); err != nil || d.Status == Discarded {
+		return err
+	}
+	when := at.UTC()
+	d.Status, d.WithdrawnBy, d.WithdrawnAt = Discarded, by, &when
 	m.drafts[id] = d
 	return nil
 }
