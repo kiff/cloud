@@ -1,6 +1,198 @@
 {
-"en": {
-"heading": "Set when the app was connected, and sent as it is:",
-"unsaid": "Its connection also sets values that can't be shown here."
-}
+ "en": {
+  "heading": "Set when the app was connected, and sent as it is:",
+  "unsaid": "Its connection also sets values that can't be shown here."
+ },
+ "ar": {
+  "heading": "حُدِّد عند ربط التطبيق ويُرسَل كما هو:",
+  "unsaid": "يحدّد الربط أيضًا قيمًا لا يمكن عرضها هنا."
+ },
+ "az": {
+  "heading": "Tətbiq qoşulanda təyin edilib və olduğu kimi göndərilir:",
+  "unsaid": "Bağlantı burada göstərilə bilməyən dəyərləri də təyin edir."
+ },
+ "bg": {
+  "heading": "Зададено при свързването на приложението и изпратено без промяна:",
+  "unsaid": "Връзката задава и стойности, които не могат да бъдат показани тук."
+ },
+ "bn": {
+  "heading": "অ্যাপ সংযোগের সময় ঠিক করা, এবং যেমন আছে তেমনই পাঠানো হয়:",
+  "unsaid": "সংযোগটি এমন মানও ঠিক করে যা এখানে দেখানো যায় না।"
+ },
+ "ca": {
+  "heading": "Fixat en connectar l'app i enviat tal com és:",
+  "unsaid": "La connexió també fixa valors que no es poden mostrar aquí."
+ },
+ "cs": {
+  "heading": "Nastaveno při připojení aplikace a odesláno beze změny:",
+  "unsaid": "Připojení nastavuje i hodnoty, které tu nelze zobrazit."
+ },
+ "de": {
+  "heading": "Beim Verbinden der App festgelegt und so gesendet:",
+  "unsaid": "Die Verbindung legt außerdem Werte fest, die hier nicht angezeigt werden können."
+ },
+ "dv": {
+  "heading": "އެޕް ގުޅުވިއިރު ކަނޑައަޅާފައި، އޮތް ގޮތަށް ފޮނުވޭ:",
+  "unsaid": "ގުޅުމުން މިތަނުގައި ދައްކައިނުލެވޭ އަގުތަކެއްވެސް ކަނޑައަޅައެވެ."
+ },
+ "dz": {
+  "heading": "ཨེབ་མཐུད་པའི་སྐབས་ གཏན་འཁེལ་འབད་ཡི་ ཡོད་ཚད་བཞིན་ གཏང་ཡི:",
+  "unsaid": "མཐུད་ལམ་གྱིས་ ནཱ་ལུ་ སྟོན་མ་ཚུགས་པའི་ གནས་གོང་ཚུ་ཡང་ གཏན་འཁེལ་འབདཝ་ཨིན།"
+ },
+ "el": {
+  "heading": "Ορίστηκε κατά τη σύνδεση της εφαρμογής και στέλνεται ως έχει:",
+  "unsaid": "Η σύνδεση ορίζει επίσης τιμές που δεν μπορούν να εμφανιστούν εδώ."
+ },
+ "es": {
+  "heading": "Fijado al conectar la app y enviado tal cual:",
+  "unsaid": "La conexión también fija valores que no se pueden mostrar aquí."
+ },
+ "et": {
+  "heading": "Määratud rakenduse ühendamisel ja saadetakse muutmata:",
+  "unsaid": "Ühendus määrab ka väärtusi, mida siin näidata ei saa."
+ },
+ "fr": {
+  "heading": "Fixé à la connexion de l'app et envoyé tel quel :",
+  "unsaid": "La connexion fixe aussi des valeurs qui ne peuvent pas être affichées ici."
+ },
+ "he": {
+  "heading": "נקבע בעת חיבור האפליקציה ונשלח כפי שהוא:",
+  "unsaid": "החיבור קובע גם ערכים שלא ניתן להציג כאן."
+ },
+ "hi": {
+  "heading": "ऐप जोड़ते समय तय किया गया, और जैसा है वैसा ही भेजा जाता है:",
+  "unsaid": "कनेक्शन ऐसे मान भी तय करता है जो यहाँ दिखाए नहीं जा सकते।"
+ },
+ "hr": {
+  "heading": "Postavljeno pri povezivanju aplikacije i poslano bez izmjena:",
+  "unsaid": "Veza postavlja i vrijednosti koje se ovdje ne mogu prikazati."
+ },
+ "hu": {
+  "heading": "Az alkalmazás csatlakoztatásakor rögzítve, és változatlanul elküldve:",
+  "unsaid": "A kapcsolat olyan értékeket is rögzít, amelyek itt nem jeleníthetők meg."
+ },
+ "hy": {
+  "heading": "Սահմանվել է հավելվածը միացնելիս և ուղարկվում է անփոփոխ:",
+  "unsaid": "Կապը սահմանում է նաև արժեքներ, որոնք այստեղ չեն կարող ցուցադրվել։"
+ },
+ "id": {
+  "heading": "Ditetapkan saat aplikasi dihubungkan, dan dikirim apa adanya:",
+  "unsaid": "Koneksi ini juga menetapkan nilai yang tidak bisa ditampilkan di sini."
+ },
+ "it": {
+  "heading": "Fissato al collegamento dell'app e inviato così com'è:",
+  "unsaid": "Il collegamento fissa anche valori che qui non si possono mostrare."
+ },
+ "ja": {
+  "heading": "アプリの接続時に設定され、そのまま送信されます：",
+  "unsaid": "この接続では、ここに表示できない値も設定されます。"
+ },
+ "ka": {
+  "heading": "დაყენდა აპის დაკავშირებისას და იგზავნება უცვლელად:",
+  "unsaid": "კავშირი ასევე აყენებს მნიშვნელობებს, რომელთა ჩვენება აქ შეუძლებელია."
+ },
+ "km": {
+  "heading": "បានកំណត់ពេលភ្ជាប់កម្មវិធី ហើយផ្ញើដូចដែលវាមាន៖",
+  "unsaid": "ការភ្ជាប់ក៏កំណត់តម្លៃដែលមិនអាចបង្ហាញនៅទីនេះបានដែរ។"
+ },
+ "ko": {
+  "heading": "앱을 연결할 때 정해졌으며 그대로 전송됩니다:",
+  "unsaid": "이 연결은 여기에 표시할 수 없는 값도 정합니다."
+ },
+ "lo": {
+  "heading": "ກຳນົດໄວ້ຕອນເຊື່ອມຕໍ່ແອັບ ແລະ ສົ່ງໄປຕາມນັ້ນ:",
+  "unsaid": "ການເຊື່ອມຕໍ່ຍັງກຳນົດຄ່າທີ່ບໍ່ສາມາດສະແດງຢູ່ນີ້ໄດ້ນຳ."
+ },
+ "lt": {
+  "heading": "Nustatyta jungiant programėlę ir siunčiama nepakeista:",
+  "unsaid": "Ryšys taip pat nustato reikšmes, kurių čia parodyti negalima."
+ },
+ "lv": {
+  "heading": "Iestatīts, pievienojot lietotni, un nosūtīts nemainīts:",
+  "unsaid": "Savienojums iestata arī vērtības, ko šeit nevar parādīt."
+ },
+ "mk": {
+  "heading": "Поставено при поврзувањето на апликацијата и испратено непроменето:",
+  "unsaid": "Врската поставува и вредности што не може да се прикажат тука."
+ },
+ "mn": {
+  "heading": "Аппыг холбох үед тогтоосон бөгөөд байгаагаар нь илгээнэ:",
+  "unsaid": "Холболт энд харуулах боломжгүй утгуудыг бас тогтоодог."
+ },
+ "ne": {
+  "heading": "एप जोड्दा तोकिएको, र जस्ताको तस्तै पठाइन्छ:",
+  "unsaid": "जडानले यहाँ देखाउन नसकिने मानहरू पनि तोक्छ।"
+ },
+ "nl": {
+  "heading": "Vastgelegd bij het koppelen van de app en zo verzonden:",
+  "unsaid": "De koppeling legt ook waarden vast die hier niet getoond kunnen worden."
+ },
+ "pl": {
+  "heading": "Ustalone przy łączeniu aplikacji i wysyłane bez zmian:",
+  "unsaid": "Połączenie ustala też wartości, których nie można tu pokazać."
+ },
+ "pt": {
+  "heading": "Fixado ao ligar a app e enviado tal como está:",
+  "unsaid": "A ligação também fixa valores que não podem ser mostrados aqui."
+ },
+ "pt-BR": {
+  "heading": "Definido ao conectar o app e enviado como está:",
+  "unsaid": "A conexão também define valores que não podem ser mostrados aqui."
+ },
+ "ro": {
+  "heading": "Stabilit la conectarea aplicației și trimis neschimbat:",
+  "unsaid": "Conexiunea stabilește și valori care nu pot fi afișate aici."
+ },
+ "si": {
+  "heading": "යෙදුම සම්බන්ධ කළ විට සකසා, එලෙසම යවනු ලැබේ:",
+  "unsaid": "සම්බන්ධතාව මෙහි පෙන්විය නොහැකි අගයන් ද සකසයි."
+ },
+ "sk": {
+  "heading": "Nastavené pri pripojení aplikácie a odoslané bez zmeny:",
+  "unsaid": "Pripojenie nastavuje aj hodnoty, ktoré sa tu nedajú zobraziť."
+ },
+ "sl": {
+  "heading": "Nastavljeno ob povezavi aplikacije in poslano nespremenjeno:",
+  "unsaid": "Povezava nastavi tudi vrednosti, ki jih tu ni mogoče prikazati."
+ },
+ "sq": {
+  "heading": "Caktuar kur u lidh aplikacioni dhe dërguar ashtu siç është:",
+  "unsaid": "Lidhja cakton edhe vlera që nuk mund të shfaqen këtu."
+ },
+ "sr": {
+  "heading": "Postavljeno pri povezivanju aplikacije i poslato bez izmena:",
+  "unsaid": "Veza postavlja i vrednosti koje se ovde ne mogu prikazati."
+ },
+ "ta": {
+  "heading": "ஆப்பை இணைத்தபோது அமைக்கப்பட்டது, அப்படியே அனுப்பப்படும்:",
+  "unsaid": "இந்த இணைப்பு இங்கே காட்ட முடியாத மதிப்புகளையும் அமைக்கிறது."
+ },
+ "tg": {
+  "heading": "Ҳангоми пайваст кардани барнома муқаррар шуда, ҳамон тавр фиристода мешавад:",
+  "unsaid": "Пайвастшавӣ инчунин қиматҳоеро муқаррар мекунад, ки дар ин ҷо нишон дода намешаванд."
+ },
+ "th": {
+  "heading": "กำหนดไว้ตอนเชื่อมต่อแอป และส่งไปตามนั้น:",
+  "unsaid": "การเชื่อมต่อนี้ยังกำหนดค่าที่แสดงที่นี่ไม่ได้ด้วย"
+ },
+ "tk": {
+  "heading": "Programma birikdirilende bellenildi we şol durşuna iberilýär:",
+  "unsaid": "Birikme bu ýerde görkezip bolmaýan bahalary hem belleýär."
+ },
+ "tr": {
+  "heading": "Uygulama bağlanırken belirlendi ve olduğu gibi gönderilir:",
+  "unsaid": "Bağlantı burada gösterilemeyen değerleri de belirler."
+ },
+ "ur": {
+  "heading": "ایپ جوڑتے وقت طے کیا گیا، اور جیسا ہے ویسا ہی بھیجا جاتا ہے:",
+  "unsaid": "یہ کنکشن ایسی قدریں بھی طے کرتا ہے جو یہاں دکھائی نہیں جا سکتیں۔"
+ },
+ "vi": {
+  "heading": "Được đặt khi kết nối ứng dụng và gửi đi nguyên như vậy:",
+  "unsaid": "Kết nối này cũng đặt những giá trị không thể hiển thị ở đây."
+ },
+ "zh": {
+  "heading": "連接應用程式時設定，並按原樣傳送：",
+  "unsaid": "此連接還設定了無法在此顯示的值。"
+ }
 }
