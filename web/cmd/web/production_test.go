@@ -26,6 +26,8 @@ func TestCheckProductionPosture(t *testing.T) {
 		{map[string]string{envDeployEnv: "teststack", envAuthProvider: "clerk"}, "requires KIFF_REGION_TABLE"},
 		{map[string]string{envDeployEnv: "teststack", envAuthProvider: "clerk", envRegionTable: "x", envClerkSecretKey: "sk_live_abc"}, "test keys alone"},
 		{map[string]string{envDeployEnv: "teststack", envAuthProvider: "clerk", envRegionTable: "x", envClerkPublishableKey: "pk_live_xyz"}, "test keys alone"},
+		{map[string]string{envDeployEnv: "teststack", envAuthProvider: "clerk", envRegionTable: "x", envAppHost: "app.kiff.dev"}, envAppHost},
+		{map[string]string{envDeployEnv: "teststack", envAuthProvider: "clerk", envRegionTable: "x", envCookieDomain: ".kiff.dev"}, envCookieDomain},
 	}
 	for _, tc := range cases {
 		err := checkProductionPosture(func(k string) string { return tc.env[k] })
