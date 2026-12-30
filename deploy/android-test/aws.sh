@@ -203,10 +203,10 @@ access() {
 POLICY
 	if ! aws iam get-role --role-name "$TESTER" >/dev/null 2>&1; then
 		do_ aws iam create-role --role-name "$TESTER" --tags "Key=$TAG_KEY,Value=$NAME" \
-			--assume-role-policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::${ACCOUNT}:root\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"StringEquals\":{\"aws:PrincipalTag/android-tester\":\"yes\"}}}]}" >/dev/null
+			--assume-role-policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::${ACCOUNT}:root\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"StringEquals\":{\"aws:PrincipalTag/android-tester\":\"true\"}}}]}" >/dev/null
 	fi
 	do_ aws iam put-role-policy --role-name "$TESTER" --policy-name "$TESTER" --policy-document "file://$TMP/tester.json"
-	log "a tester's key (made by a person, tagged android-tester=yes) takes $TESTER; its one session document $ADB_DOC forwards port $ADB_PORT alone"
+	log "a tester's key (made by a person, tagged android-tester=true) takes $TESTER; its one session document $ADB_DOC forwards port $ADB_PORT alone"
 }
 
 forward() {
@@ -249,5 +249,5 @@ start) start ;;
 stop) stop ;;
 status) status ;;
 down) down ;;
-*) die "usage: $0 plan|up|start|stop|forward|status|access|down" ;;
+*) die "usage: $0 <plan, up, start, stop, forward, status, access or down>" ;;
 esac
