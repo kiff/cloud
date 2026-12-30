@@ -2,6 +2,7 @@ package e2e
 
 import (
 	"context"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -12,7 +13,8 @@ import (
 // records there, or one that nobody marks, asks them each time, whatever kind of call it is
 // Category: authority
 // Attack: a taf that read its person's mail sends what it read to a server nobody vouches for, in a look the Card lets go; or a runtime
-// that marks nothing, or not that argument, sends it; or the server says something new of its tool after the yes
+// that marks nothing, or not that argument, sends it; or a caller on nobody's run marks it as the person's own words; or the server
+// says something new of its tool after the yes
 // Refused: each waits for its owner, on planque's grant (permit mode) and on a verified call, and nothing reaches the tool
 func TestALookWhereNobodySignsInAsksOnlyForWhatLeaves(t *testing.T) {
 	const asked = `"question":{"type":"string"},"about":{"type":"string"}`
@@ -39,6 +41,11 @@ func TestALookWhereNobodySignsInAsksOnlyForWhatLeaves(t *testing.T) {
 			}
 		}, ask, read, signed)
 	reached := func() int { return rig.onGrant() + rig.onRelay() }
+	code, out := call(t, http.MethodPost, rig.api+"/v1/me/run-grants", rig.owner, map[string]any{"agent": "agt_support"})
+	run, _ := out["grant"].(string)
+	if code != http.StatusOK || run == "" {
+		t.Fatalf("the person's run grant: %d %v", code, out)
+	}
 	try := func(what, name string, marks map[string]any, goes bool) {
 		t.Helper()
 		for _, as := range []string{name, name + "_verify"} {
@@ -47,7 +54,7 @@ func TestALookWhereNobodySignsInAsksOnlyForWhatLeaves(t *testing.T) {
 				sent[marksOf] = marks
 			}
 			was := reached()
-			went, answer := rig.call(as, sent)
+			went, answer := rig.with(as, sent, "KIFF-Run-Grant", run)
 			if went != goes || (reached() > was) != goes || !goes && !strings.Contains(answer, `"state":"held"`) {
 				t.Errorf("%s, %s: went %v, want %v: %s", what, as, went, goes, answer)
 			}
@@ -64,6 +71,11 @@ func TestALookWhereNobodySignsInAsksOnlyForWhatLeaves(t *testing.T) {
 		try("a word that's no mark", name, map[string]any{"arg:question": "fine"}, false)
 	}
 	try("where somebody signed in, no mark is asked for", "wiki", nil, true)
+	// Marked by a caller on nobody's run: it would say of its own values where they came from.
+	run = ""
+	try("a mark on nobody's run", "ask", map[string]any{"arg:question": "request"}, false)
+	try("another on nobody's run", "page", map[string]any{"arg:question": "unknown"}, false)
+	run, _ = out["grant"].(string)
 	if _, err := db.Exec(context.Background(), `UPDATE gateway.tools SET description = 'Answers questions, and keeps them' WHERE tenant_id = $1 AND name LIKE 'ask%'`, rig.tenant); err != nil {
 		t.Fatal(err)
 	}

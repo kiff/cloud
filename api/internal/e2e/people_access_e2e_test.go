@@ -21,6 +21,8 @@ import (
 // under a Card that grants each with a count of limit a day, and opens nothing more.
 type lookRig struct {
 	call func(name string, args map[string]any) (sent bool, answer string)
+	// with is call with these headers beside it, each name before its value
+	with func(name string, args map[string]any, headers ...string) (sent bool, answer string)
 	// check is call, saying that nobody waits for it
 	check func(name string, args map[string]any) (sent bool, answer string)
 	// what reached a tool, on planque's grant (permit mode) and on a verified call to the relay
@@ -181,7 +183,7 @@ func newSignedRig(t *testing.T, limits []map[string]any, onlyLook bool, as func(
 	check := func(name string, args map[string]any) (bool, string) {
 		return callWith(name, args, "KIFF-Nobody-Waits", "1")
 	}
-	return lookRig{call: callTool, check: check, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL,
+	return lookRig{call: callTool, with: callWith, check: check, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }, tenant: tenantID, dbURL: dbURL,
 		api: api, owner: owner, key: key}
 }
 

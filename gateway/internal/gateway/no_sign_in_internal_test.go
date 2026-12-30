@@ -31,20 +31,14 @@ func TestAServerWithNoSignInAsksForWhatIsntMarked(t *testing.T) {
 		"an empty mark on every one": {map[string]string{"arg:q": "", "arg:page": ""}, true},
 	} {
 		for signedIn, tool := range map[bool]Tool{false: open, true: func() Tool { s := open; s.NoSignIn = false; return s }()} {
-			tool.marked = c.marked
-			tool.marks = map[string]string{}
-			for k, m := range c.marked {
-				if m == MarkRecords {
-					tool.marks[k] = m
-				}
-			}
+			tool.marks = c.marked
 			params, err := tool.params(args)
 			if err != nil {
 				t.Fatal(err)
 			}
 			want := c.asks
 			if signedIn {
-				want = len(tool.marks) > 0 // what holds anywhere: a value from the records
+				want = name == "one from the records" // what holds anywhere
 			}
 			if asks := params[OwnerAskParam] == OwnerAskEachCall; asks != want {
 				t.Errorf("%s, signed in %v: asks %v, want %v", name, signedIn, asks, want)

@@ -38,7 +38,9 @@ import (
 // A server that asks no sign-in (Tool.NoSignIn) is told apart by one thing
 // more: the runtime marks each top-level argument of a call to it, under
 // contract.ArgMark and its name, and a call that sends one with no mark asks
-// its owner every call too (sendsUnmarked).
+// its owner every call too (sendsUnmarked). A mark there takes an ask away, so
+// it counts as every other one does, on a person's run alone: on a call with no
+// grant each argument is unmarked, and asks.
 
 // MetaProvenance is the call's _meta key for the runtime's marks.
 const MetaProvenance = "dev.kiff/provenance"
@@ -97,7 +99,8 @@ func (t Tool) mayCarryARecord() bool {
 }
 
 // sendsUnmarked says the call goes to a server that asks no sign-in (NoSignIn) with an argument whose value nobody says the source
-// of: a runtime that marks none, or not that one. It may be from the person's records, so it asks, as one that's marked so does.
+// of: a runtime that marks none, or not that one, or a caller whose marks KIFF doesn't take (provenance). It may be from the person's
+// records, so it asks, as one that's marked so does.
 // What KIFF or the connection sets itself isn't the taf's to mark.
 func (t Tool) sendsUnmarked(args map[string]any) bool {
 	if !t.NoSignIn {
@@ -108,7 +111,7 @@ func (t Tool) sendsUnmarked(args map[string]any) bool {
 		if _, set := fixed[k]; set || k == t.IdempotencyArg && k != "" {
 			continue
 		}
-		if m := t.marked[contract.ArgMark+k]; m != MarkRequest && m != MarkRecords && m != MarkUnknown {
+		if m := t.marks[contract.ArgMark+k]; m != MarkRequest && m != MarkRecords && m != MarkUnknown {
 			return true
 		}
 	}
