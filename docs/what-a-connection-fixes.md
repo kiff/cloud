@@ -7,7 +7,7 @@ shows it to whoever is asked about a call, and signs it.
 - **The relay says each value** when it registers or updates the tool, in `vendor_pins`:
   `{"path": "parameters.percent_off", "value": 50, "fixed": true}`. `path` is the vendor's own, its names joined by dots, at
   most four deep. `value` is any JSON but null: a number stays as it's written, and one that JSON can't carry exactly goes as
-  text. At most 32 pins a tool, and 4 KB for its fixed ones together, since a permit travels in a header
+  text. At most 32 pins a tool, and 4 KB for all of them together, since a permit travels in a header
   (`contract.VendorPinsRefusal`). What KIFF has among the tool's `fixed_arguments` isn't said again here.
 - **A pin without `fixed`** is the relay's own (the account a call acts in, a mark that takes the operation's id): signed, and
   shown to nobody.

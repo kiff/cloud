@@ -340,6 +340,13 @@ func VendorPinsRefusal(pins []Pin) string {
 			return fmt.Sprintf("vendor_pins: %s is given twice", p.Path)
 		}
 		seen[p.Path] = true
+		b, err := json.Marshal(p)
+		if err != nil {
+			return fmt.Sprintf("vendor_pins: %s's value isn't JSON", p.Path)
+		}
+		if size += len(b); size > MaxPinsBytes {
+			return fmt.Sprintf("vendor_pins: with %s they take more than %d bytes together", p.Path, MaxPinsBytes)
+		}
 		if p.Marker {
 			if p.Value != nil || p.Fixed {
 				return fmt.Sprintf("vendor_pins: %s is a marker, which takes no value", p.Path)
@@ -352,13 +359,6 @@ func VendorPinsRefusal(pins []Pin) string {
 			}
 			if n, exact := exactNumbers(p.Value); !exact {
 				return fmt.Sprintf("vendor_pins: %s's value holds a number that JSON can't carry exactly (%s): give it as text", p.Path, n)
-			}
-			b, err := json.Marshal(p)
-			if err != nil {
-				return fmt.Sprintf("vendor_pins: %s's value isn't JSON", p.Path)
-			}
-			if size += len(b); size > MaxPinsBytes {
-				return fmt.Sprintf("vendor_pins: with %s they take more than %d bytes together", p.Path, MaxPinsBytes)
 			}
 			continue
 		}
