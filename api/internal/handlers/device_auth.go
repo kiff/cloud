@@ -1349,7 +1349,7 @@ func (h *DeviceAuthHandler) logout(w http.ResponseWriter, r *http.Request) {
 }
 
 // endPaired removes a computer that a phone added, at its sign-out: its key came with the pairing and goes with it, so whoever
-// has that computer next is added anew, and its person is told. A device that signed in by itself stays the same one at its
+// has that computer next is added anew, by a yes on a phone. A device that signed in by itself stays the same one at its
 // next sign-in, as a phone does. Best effort: the sign-out already holds, and with no session the key can do nothing.
 func (h *DeviceAuthHandler) endPaired(r *http.Request, deviceID string) {
 	if deviceID == "" || h.devices == nil || h.pairings == nil {
