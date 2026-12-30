@@ -48,14 +48,14 @@ func TafsTermsHY() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · պայմաններ</p><h1>tafs-ի պայմաններ</h1><p class=\"legal-meta\"><strong>Վերջին թարմացում՝</strong> 2026 թվականի դեկտեմբերի 15։</p><p class=\"legal-disclaimer\">Այս պայմանները tafs-ի համար են՝ KIFF-ի հավելվածի iPhone-ի, iPad-ի, Android-ի և համակարգիչների համար, և դրա հետևում գտնվող ծառայության։ tafs-ը KIFF Cloud-ի մասն է, և այս էջը կրկնում է, թե ինչ են ասում <a href=\"/hy/terms\">KIFF-ի Ծառայության պայմանները</a> դրա մասին՝ նրանց ոչինչ չավելացնելով։ KIFF-ի Պայմանները կիրառվում են այն ամենի նկատմամբ, ինչ այս էջը չի ներառում։ Հարցեր՝ <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>։</p></header><section id=\"provider\"><h2>1. Ով է տրամադրում tafs-ը</h2><p>tafs-ը տրամադրվում է <strong>Kiff Agents OÜ</strong>-ի կողմից՝ Էստոնիայի սահմանափակ պատասխանատվությամբ մասնավոր ընկերության (գրանցման կոդ 17372313), Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Էստոնիա հասցեում։ Հաշիվ ստեղծելով կամ այլ կերպ tafs-ն օգտագործելով՝ դուք համաձայնվում եք այս պայմաններին և KIFF-ի Պայմաններին։ Եթե համաձայնվում եք ընկերության համար, հաստատում եք, որ կարող եք պարտավորեցնել այն։</p></section><section id=\"account\"><h2>2. Ձեր հաշիվը</h2><p>tafs-ում մուտք եք գործում KIFF հաշվով։ Տվեք ճշգրիտ տեղեկություն, ձեր հավատարմագրերը պահեք գաղտնի, և դուք պատասխանատու եք ձեր հաշվի ներքո ողջ գործունեության և յուրաքանչյուր մարդու համար, ում ներս եք թողնում։ Պետք է լինեք առնվազն 16 տարեկան կամ այն վայրում թվային համաձայնության տարիքի, որտեղ ապրում եք, որը ավելի բարձր է։ tafs-ը կարող եք օգտագործել միայն այն երկրից կամ տարածաշրջանից, որտեղ Anthropic-ը առաջարկում է իր սեփական ծառայությունը, ինչպես <a href=\"https://www.anthropic.com/supported-countries\">նշում է Anthropic-ը</a>. ոչ ընկերության համար, որի կենտրոնակայանը, կամ նրան մեծամասնությամբ տիրապետող կամ վերահսկող ընկերության կենտրոնակայանը, այդ ցանկից դուրս գտնվող երկրում կամ տարածաշրջանում է. և ոչ եթե դուք կամ այն ընկերությունը, որի համար օգտագործում եք, ենթակա եք Եվրոպական միության, Միավորված ազգերի կազմակերպության կամ Միացյալ Նահանգների պատժամիջոցներին (KIFF-ի Պայմաններ, §4)։</p></section><section id=\"what-a-taf-does\"><h2>3. Ինչ է անում taf-ը</h2><p>tafs-ում աշխատանք եք վստահում taf-ին՝ AI գործակալին, որն աշխատում է ժամանակացույցով ձեր միացրած գործիքներով, նրա համար թողարկված KIFF Card-երի շրջանակներում։ Այն օգտագործվող AI մոդելը տրամադրում է Anthropic-ը։ Setup-ը՝ tafs-ի AI գործակալը, օգնում է ձեզ միացնել գործիք և taf կարգավորել, բայց ինքն ոչինչ չի միացնում. դուք մուտք եք գործում գործիքի սեփական մատակարարի մոտ և ձեր սարքի վրա հաստատում եք յուրաքանչյուր կապ, գործիքները, որոնք taf-ը կարող է օգտագործել, և նրա Card-երը։</p><p>Taf-ի հաշվետվությունները, հաղորդագրությունները և հիշողության նշումները գրվում են AI մոդելի կողմից և կարող են սխալ լինել։ Ստուգեք կարևորը՝ նախքան դրանց վրա հիմնվելը։ Այն ամենը, ինչ taf-ը գրում է ձեր ընկերությունից դուրս որևէ մեկին, ասում է, որ գրել է AI գործակալը։</p></section><section id=\"control\"><h2>4. Ձեր վերահսկողությունը՝ Card-ը և հաստատումները</h2><p>Taf-ը ձեր գործիքներին հասնում է միայն KIFF-ի միջոցով, որը յուրաքանչյուր զանգ ուղարկելուց առաջ ստուգում է taf-ի Card-երի դիմաց։ Ձեր թողարկած Card-ի շրջանակներում կատարվող զանգը կատարվում է ձեր ցուցումով։ Card-ից դուրս զանգը կասեցվում կամ մերժվում է, ինչպես Card-ն է ասում։ Կասեցված զանգը կատարվում է միայն այն բանից հետո, երբ այն հաստատում է մեկը, ում ձեր հաշիվը թույլ է տալիս պատասխանել կասեցված զանգերին։</p><p>Դուք ընտրում եք յուրաքանչյուր taf-ի աշխատանքն ու Card-երը, պատասխանում եք նրա կասեցված զանգերին և համոզվում, որ իրավունք ունեք օգտագործել գործիքները և հաշիվները, որոնք միացնում եք։ Կարող եք կանգնեցնել (halt) մեկ taf կամ բոլորը, դադարեցնել taf, չեղարկել նրա ցանկացած Card կամ հեռացնել այն։ Այն պահից, երբ taf-ը կանգնեցնում եք կամ Card-ը չեղարկում, KIFF-ը այդ taf-ի կամ այդ Card-ի տակ նոր զանգ թույլ չի տալիս։ Գործիքի մատակարարին արդեն ուղարկված հարցումը դեռ կարող է ավարտվել. մենք կանգնեցնում ենք նոր զանգերը և չենք կարող չեղարկել այն, ինչ մատակարարն արդեն արել է։ <a href=\"/hy/terms#tafs\">KIFF-ի Պայմաններ, §3A</a>-ն ունի մանրամասները։ Երբ taf-ը վճարում է խանութին, դա անում է միայն ձեր ստորագրած Card-ի շրջանակում և ձեր սեփական գումարով՝ այդ մեկ գնման համար ստեղծված մեկանգամյա քարտով կամ թոքենով, այն բանից հետո, երբ հաստատում եք այն ձեր հեռախոսում, կամ այն սահմաններում, որոնք ստորագրել եք, որպեսզի ինքնուրույն գնի, կամ դուք ինքներդ եք վճարում խանութին ձեր սեփական դիտարկիչում։ Վճարումը մշակում են խանութը և վճարային ծառայություններ մատուցողը։ KIFF-ը և planque-ը երբեք չեն պահում ձեր գումարը, երբեք չեն ֆինանսավորում քարտ և երբեք քարտի համար չեն պահում, իսկ AI-ը երբեք այն չի տեսնում։</p><p>ԵՄ AI օրենքի համաձայն Kiff Agents OÜ-ն tafs-ի մատակարարն է, իսկ դուք՝ դրա deployer-ը։ tafs-ը օգտագործեք միայն այն աշխատանքների համար, որոնք առաջարկում է, և ոչ որևէ օգտագործման համար, որն AI օրենքը արգելում է կամ դասում է բարձր ռիսկի, ինչպիսիք են անձի աշխատանքի, վարկի կամ կարևոր ծառայություններին մուտքի վերաբերյալ որոշումները։</p></section><section id=\"acceptable-use\"><h2>5. Թույլատրելի օգտագործում</h2><p>Դուք, ձեր մարդիկ և ձեր taf-երը պետք է պահպանեք <a href=\"/acceptable-use\">Թույլատրելի օգտագործման քաղաքականությունը</a> (անգլերեն)։ Գործակալի գործողությունը ձեր գործողությունն է։ Ի թիվս այլոց, չեք կարող tafs-ը օգտագործել օրենքը խախտելու, համակարգի կամ հաշվի վրա գործելու համար, որը չեք լիազորված օգտագործել, գործիք միացնելու մուտքով, որը ձեր տալու իրավունքը չէ, սպամ ուղարկելու կամ Card-ը, սահմանաչափը կամ կասեցումը շրջանցելու համար։ Կարող ենք անմիջապես կասեցնել հավաստի խախտման դեպքում։</p></section><section id=\"fees\"><h2>6. Վճարներ</h2><p>Այս թարմացման պահին Solo-ն ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · պայմաններ</p><h1>tafs-ի պայմաններ</h1><p class=\"legal-meta\"><strong>Վերջին թարմացում՝</strong> 2026 թվականի դեկտեմբերի 30։</p><p class=\"legal-disclaimer\">Այս պայմանները tafs-ի համար են՝ KIFF-ի հավելվածի iPhone-ի, iPad-ի, Android-ի և համակարգիչների համար, և դրա հետևում գտնվող ծառայության։ tafs-ը KIFF Cloud-ի մասն է, և այս էջը կրկնում է, թե ինչ են ասում <a href=\"/hy/terms\">KIFF-ի Ծառայության պայմանները</a> դրա մասին՝ նրանց ոչինչ չավելացնելով։ KIFF-ի Պայմանները կիրառվում են այն ամենի նկատմամբ, ինչ այս էջը չի ներառում։ Հարցեր՝ <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>։</p></header><section id=\"provider\"><h2>1. Ով է տրամադրում tafs-ը</h2><p>tafs-ը տրամադրվում է <strong>Kiff Agents OÜ</strong>-ի կողմից՝ Էստոնիայի սահմանափակ պատասխանատվությամբ մասնավոր ընկերության (գրանցման կոդ 17372313), Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Էստոնիա հասցեում։ Հաշիվ ստեղծելով կամ այլ կերպ tafs-ն օգտագործելով՝ դուք համաձայնվում եք այս պայմաններին և KIFF-ի Պայմաններին։ Եթե համաձայնվում եք ընկերության համար, հաստատում եք, որ կարող եք պարտավորեցնել այն։</p></section><section id=\"account\"><h2>2. Ձեր հաշիվը</h2><p>tafs-ում մուտք եք գործում KIFF հաշվով։ Տվեք ճշգրիտ տեղեկություն, ձեր հավատարմագրերը պահեք գաղտնի, և դուք պատասխանատու եք ձեր հաշվի ներքո ողջ գործունեության և յուրաքանչյուր մարդու համար, ում ներս եք թողնում։ Պետք է լինեք առնվազն 16 տարեկան կամ այն վայրում թվային համաձայնության տարիքի, որտեղ ապրում եք, որը ավելի բարձր է։ tafs-ը կարող եք օգտագործել միայն այն երկրից կամ տարածաշրջանից, որտեղ Anthropic-ը առաջարկում է իր սեփական ծառայությունը, ինչպես <a href=\"https://www.anthropic.com/supported-countries\">նշում է Anthropic-ը</a>. ոչ ընկերության համար, որի կենտրոնակայանը, կամ նրան մեծամասնությամբ տիրապետող կամ վերահսկող ընկերության կենտրոնակայանը, այդ ցանկից դուրս գտնվող երկրում կամ տարածաշրջանում է. և ոչ եթե դուք կամ այն ընկերությունը, որի համար օգտագործում եք, ենթակա եք Եվրոպական միության, Միավորված ազգերի կազմակերպության կամ Միացյալ Նահանգների պատժամիջոցներին (KIFF-ի Պայմաններ, §4)։</p></section><section id=\"what-a-taf-does\"><h2>3. Ինչ է անում taf-ը</h2><p>tafs-ում աշխատանք եք վստահում taf-ին՝ AI գործակալին, որն աշխատում է ժամանակացույցով ձեր միացրած գործիքներով, նրա համար թողարկված KIFF Card-երի շրջանակներում։ Այն օգտագործվող AI մոդելը տրամադրում է Anthropic-ը։ Setup-ը՝ tafs-ի AI գործակալը, օգնում է ձեզ միացնել գործիք և taf կարգավորել, բայց ինքն ոչինչ չի միացնում. դուք մուտք եք գործում գործիքի սեփական մատակարարի մոտ և ձեր սարքի վրա հաստատում եք յուրաքանչյուր կապ, գործիքները, որոնք taf-ը կարող է օգտագործել, և նրա Card-երը։</p><p>Taf-ի հաշվետվությունները, հաղորդագրությունները և հիշողության նշումները գրվում են AI մոդելի կողմից և կարող են սխալ լինել։ Ստուգեք կարևորը՝ նախքան դրանց վրա հիմնվելը։ Այն ամենը, ինչ taf-ը գրում է ձեր ընկերությունից դուրս որևէ մեկին, ասում է, որ գրել է AI գործակալը։</p></section><section id=\"control\"><h2>4. Ձեր վերահսկողությունը՝ Card-ը և հաստատումները</h2><p>Taf-ը ձեր գործիքներին հասնում է միայն KIFF-ի միջոցով, որը յուրաքանչյուր զանգ ուղարկելուց առաջ ստուգում է taf-ի Card-երի դիմաց։ Ձեր թողարկած Card-ի շրջանակներում կատարվող զանգը կատարվում է ձեր ցուցումով։ Card-ից դուրս զանգը կասեցվում կամ մերժվում է, ինչպես Card-ն է ասում։ Կասեցված զանգը կատարվում է միայն այն բանից հետո, երբ այն հաստատում է մեկը, ում ձեր հաշիվը թույլ է տալիս պատասխանել կասեցված զանգերին։</p><p>Դուք ընտրում եք յուրաքանչյուր taf-ի աշխատանքն ու Card-երը, պատասխանում եք նրա կասեցված զանգերին և համոզվում, որ իրավունք ունեք օգտագործել գործիքները և հաշիվները, որոնք միացնում եք։ Կարող եք կանգնեցնել (halt) մեկ taf կամ բոլորը, դադարեցնել taf, չեղարկել նրա ցանկացած Card կամ հեռացնել այն։ Այն պահից, երբ taf-ը կանգնեցնում եք կամ Card-ը չեղարկում, KIFF-ը այդ taf-ի կամ այդ Card-ի տակ նոր զանգ թույլ չի տալիս։ Գործիքի մատակարարին արդեն ուղարկված հարցումը դեռ կարող է ավարտվել. մենք կանգնեցնում ենք նոր զանգերը և չենք կարող չեղարկել այն, ինչ մատակարարն արդեն արել է։ <a href=\"/hy/terms#tafs\">KIFF-ի Պայմաններ, §3A</a>-ն ունի մանրամասները։ Երբ taf-ը վճարում է խանութին, դա անում է միայն ձեր ստորագրած Card-ի շրջանակում և ձեր սեփական գումարով՝ այդ մեկ գնման համար ստեղծված մեկանգամյա քարտով կամ թոքենով, այն բանից հետո, երբ հաստատում եք այն ձեր հեռախոսում, կամ այն սահմաններում, որոնք ստորագրել եք, որպեսզի ինքնուրույն գնի, կամ դուք ինքներդ եք վճարում խանութին ձեր սեփական դիտարկիչում։ Վճարումը մշակում են խանութը և վճարային ծառայություններ մատուցողը։ KIFF-ը և planque-ը երբեք չեն պահում ձեր գումարը, երբեք չեն ֆինանսավորում քարտ և երբեք քարտի համար չեն պահում, իսկ AI-ը երբեք այն չի տեսնում։</p><p>ԵՄ AI օրենքի համաձայն Kiff Agents OÜ-ն tafs-ի մատակարարն է, իսկ դուք՝ դրա deployer-ը։ tafs-ը օգտագործեք միայն այն աշխատանքների համար, որոնք առաջարկում է, և ոչ որևէ օգտագործման համար, որն AI օրենքը արգելում է կամ դասում է բարձր ռիսկի, ինչպիսիք են անձի աշխատանքի, վարկի կամ կարևոր ծառայություններին մուտքի վերաբերյալ որոշումները։</p></section><section id=\"acceptable-use\"><h2>5. Թույլատրելի օգտագործում</h2><p>Դուք, ձեր մարդիկ և ձեր taf-երը պետք է պահպանեք <a href=\"/acceptable-use\">Թույլատրելի օգտագործման քաղաքականությունը</a> (անգլերեն)։ Գործակալի գործողությունը ձեր գործողությունն է։ Ի թիվս այլոց, չեք կարող tafs-ը օգտագործել օրենքը խախտելու, համակարգի կամ հաշվի վրա գործելու համար, որը չեք լիազորված օգտագործել, գործիք միացնելու մուտքով, որը ձեր տալու իրավունքը չէ, սպամ ուղարկելու կամ Card-ը, սահմանաչափը կամ կասեցումը շրջանցելու համար։ Կարող ենք անմիջապես կասեցնել հավաստի խախտման դեպքում։</p><p id=\"clinics\">Մի կապեք հավելված, որը պահում է ԱՄՆ HIPAA օրենքով պաշտպանված հիվանդների առողջական տեղեկություններ, եթե մենք ձեզ հետ չենք ստորագրել գործընկերային համաձայնագիր (business associate agreement)։ Այն դեռ չենք առաջարկում։ Երբ taf-ի աշխատանքը ազդում է ախտորոշման, բուժման կամ այն բանի վրա, թե ով է խնամք ստանում, որակավորված անձը ստուգում է այն մինչև հիվանդին հասնելը, և հիվանդին տեղեկացնում են, որ օգտագործվել է արհեստական բանականություն։ taf-ն այդ որոշումներն ինքը չի կայացնում։</p></section><section id=\"fees\"><h2>6. Վճարներ</h2><p>Այս թարմացման պահին Solo-ն ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 44, Col: 85}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 85}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -68,7 +68,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 44, Col: 186}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 186}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -81,7 +81,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 44, Col: 621}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 621}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -94,7 +94,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("hy"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 44, Col: 842}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 842}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -103,7 +103,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(browserTermsWords("hy"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 44, Col: 869}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 869}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -112,7 +112,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(phoneTermsWords("hy"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 44, Col: 894}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 894}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -125,7 +125,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(browserCoachWords("hy"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 44, Col: 1063}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 1063}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
@@ -138,7 +138,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 74}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 46, Col: 74}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -151,7 +151,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 134}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 46, Col: 134}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
@@ -164,7 +164,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 223}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 46, Col: 223}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -177,7 +177,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 45, Col: 267}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 46, Col: 267}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
