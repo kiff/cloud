@@ -1,0 +1,147 @@
+# Every setting that KIFF's three programs read, and whether its two servers have it alike: the one people use, and the test stack's,
+# which tries run on. A try is worth what the two have in common.
+#   same  set to the same value on both, or set on neither
+#   each  set on both, each to its own
+#   own   one may have it without the other, and the third column says why
+CLERK_SECRET_KEY	each	its own Clerk, a development instance on the test stack
+KIFF_ADMIN_DATABASE_URL	each	its own database
+KIFF_ALLOW_PRIVATE_WEBHOOKS	same
+KIFF_ANCHOR_CONTRACT	own	receipts are anchored from one KIFF
+KIFF_ANCHOR_CONTRACT_MAINNET	own	receipts are anchored from one KIFF
+KIFF_ANCHOR_INTERVAL	same
+KIFF_ANCHOR_MAX_RETRIES	same
+KIFF_ANCHOR_PRIVATE_KEY	each	its own keys, and none that both know
+KIFF_ANCHOR_PRIVATE_KEY_MAINNET	own	receipts are anchored from one KIFF
+KIFF_ANCHOR_RPC_URL	own	receipts are anchored from one KIFF
+KIFF_ANCHOR_RPC_URL_MAINNET	own	receipts are anchored from one KIFF
+KIFF_ANCHOR_SUBMIT_INTERVAL	same
+KIFF_ANDROID_APPS	own	the apps that a passkey may come from: people's, or a try's own build
+KIFF_API_ADDR	same
+KIFF_API_BASE_URL	same
+KIFF_API_URL	same
+KIFF_APPLE_APP_IDS	own	the stores sell people's apps alone, and call one server
+KIFF_APPLE_BUNDLE_ID	own	the stores sell people's apps alone, and call one server
+KIFF_APPLE_ENVIRONMENTS	own	the stores sell people's apps alone, and call one server
+KIFF_APPLE_SANDBOX_ANY	own	the stores sell people's apps alone, and call one server
+KIFF_APPLE_SANDBOX_TENANTS	own	accounts, by name
+KIFF_APPS_PROVED	same
+KIFF_APP_BASE_URL	each	its own addresses
+KIFF_APP_HOST	each	its own addresses
+KIFF_APP_SIGNIN	same
+KIFF_APP_SIGNIN_TENANTS	own	accounts, by name
+KIFF_APP_STORE_LIVE	own	the stores sell people's apps alone, and call one server
+KIFF_APP_TERMS_VERSION	same
+KIFF_ASK_HOST_GATEWAY	each	its own addresses
+KIFF_ASK_HOST_KIFF	each	its own addresses
+KIFF_ASK_HOST_PLANQUE	each	its own stack's tafs cloud and planque
+KIFF_ASK_HOST_TAFS	each	its own stack's tafs cloud and planque
+KIFF_AUTH_PROVIDER	same
+KIFF_CARD_PAYS_DAY	same
+KIFF_CARD_PAYS_TENANTS	own	accounts, by name
+KIFF_CHECKOUT_V2_ONLY	same
+KIFF_CLASSIFY_TEST_SECRET	own	a test's own switch, set on neither server
+KIFF_CLASS_LOG	same
+KIFF_CLERK_FRONTEND_API	each	its own Clerk, a development instance on the test stack
+KIFF_CLERK_PUBLISHABLE_KEY	each	its own Clerk, a development instance on the test stack
+KIFF_CLERK_WEBHOOK_SECRET	each	its own Clerk, a development instance on the test stack
+KIFF_COACH_URL	each	its own stack's tafs cloud and planque
+KIFF_CONTROL_HOSTS	each	its own stack's tafs cloud and planque
+KIFF_CONTROL_TRANSPORT_ORIGINS	each	its own stack's tafs cloud and planque
+KIFF_CONTROL_TRANSPORT_SECRET	each	its own keys, and none that both know
+KIFF_COOKIE_DOMAIN	each	its own addresses
+KIFF_COOKIE_SECURE	same
+KIFF_DATABASE_URL	each	its own database
+KIFF_DELETION_PLANQUE_URL	each	its own stack's tafs cloud and planque
+KIFF_DELETION_TAFS_URL	each	its own stack's tafs cloud and planque
+KIFF_DEMO_API_KEY	own	accounts, by name
+KIFF_DEMO_TENANT_ID	own	accounts, by name
+KIFF_DESKTOP_NOT_AVAILABLE	same
+KIFF_DESKTOP_RELEASES	own	the public pages of kiff.dev
+KIFF_ENV	each	which of the two it is
+KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS	same
+KIFF_GATEWAY_BASE_URL	each	its own addresses
+KIFF_GATEWAY_CHAT_CLIENTS	same
+KIFF_GATEWAY_CREDENTIAL_KEYS	each	its own keys, and none that both know
+KIFF_GATEWAY_DB_PASSWORD	each	its own database
+KIFF_GATEWAY_RESOURCE	each	its own addresses
+KIFF_GATEWAY_SIGNING_KEY	each	its own keys, and none that both know
+KIFF_GATEWAY_VERIFY_KEYS	each	its own keys, and none that both know
+KIFF_GITHUB_API	same
+KIFF_GOOGLE_PACKAGE_NAME	own	the stores sell people's apps alone, and call one server
+KIFF_GOOGLE_PUSH_AUDIENCE	own	the stores sell people's apps alone, and call one server
+KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT	own	the stores sell people's apps alone, and call one server
+KIFF_GOOGLE_SANDBOX_ANY	own	the stores sell people's apps alone, and call one server
+KIFF_GOOGLE_SERVICE_ACCOUNT	own	the stores sell people's apps alone, and call one server
+KIFF_GOOGLE_TEST_TENANTS	own	accounts, by name
+KIFF_ISSUING_EVENTS_SECRET	each	its own Stripe, in test mode on the test stack
+KIFF_ISSUING_WEBHOOK_SECRET	each	its own Stripe, in test mode on the test stack
+KIFF_LOG_FORMAT	same
+KIFF_MAC_SECURITY_KEY	same
+KIFF_NOTIFY_FROM	own	mail goes to people from people's KIFF alone
+KIFF_NOTIFY_REPLY_TO	own	mail goes to people from people's KIFF alone
+KIFF_OAUTH_ISSUER	each	its own addresses
+KIFF_OAUTH_METADATA_HOSTS	same
+KIFF_OAUTH_REDIRECT_HOSTS	same
+KIFF_OAUTH_RESOURCE	each	its own addresses
+KIFF_OAUTH_SHARED_NETS	same
+KIFF_OFFER_APP_URL	own	the stores sell people's apps alone, and call one server
+KIFF_OFFER_PLAY_URL	own	the stores sell people's apps alone, and call one server
+KIFF_OPS_MONEY_SUBJECTS	own	accounts, by name
+KIFF_OPS_SUBJECTS	own	accounts, by name
+KIFF_PERMIT_ISSUER	each	its own addresses
+KIFF_PERMIT_LIFETIME	same
+KIFF_PERMIT_PUBLISHED_KEYS	each	its own keys, and none that both know
+KIFF_PERMIT_SIGNING_KEY	each	its own keys, and none that both know
+KIFF_PHONE_ALERT_URLS	each	its own stack's tafs cloud and planque
+KIFF_PICTURE_HOSTS	same
+KIFF_PLANQUE_EVENT_SECRET	each	its own keys, and none that both know
+KIFF_PLANQUE_TEST_GRANTS	own	accounts, by name
+KIFF_PLANQUE_URL	each	its own stack's tafs cloud and planque
+KIFF_PLANQUE_URLS	each	its own stack's tafs cloud and planque
+KIFF_PRICING_BUSINESS_INTAKE_URL	own	the public pages of kiff.dev
+KIFF_PROOF_GITHUB_TOKEN	own	the proofs that our repositories send
+KIFF_PROOF_OIDC_AUDIENCE	own	the proofs that our repositories send
+KIFF_PROOF_OIDC_OWNER_ID	own	the proofs that our repositories send
+KIFF_PROOF_OIDC_REF	own	the proofs that our repositories send
+KIFF_PROOF_OIDC_REPOSITORY	own	the proofs that our repositories send
+KIFF_PROOF_OIDC_REPOSITORY_ID	own	the proofs that our repositories send
+KIFF_PROOF_OIDC_WORKFLOW	own	the proofs that our repositories send
+KIFF_PROOF_RELEASE_ANYWAY	own	the proofs that our repositories send
+KIFF_PROOF_RUNNER_VERSIONS	own	the proofs that our repositories send
+KIFF_PROOF_SHORT_SESSION_TENANTS	own	accounts, by name
+KIFF_PROOF_STATE_TOKENS	own	the proofs that our repositories send
+KIFF_PROOF_TEST_KEYS	own	the proofs that our repositories send
+KIFF_PROOF_TEST_TENANTS	own	accounts, by name
+KIFF_PRUNE_AFTER	same
+KIFF_PRUNE_TENANTS	own	accounts, by name
+KIFF_PUBLIC_API_URL	each	its own addresses
+KIFF_PUBLIC_GATEWAY_URL	each	its own addresses
+KIFF_PURCHASES	same
+KIFF_PURCHASES_LIVE	own	tries buy with test money
+KIFF_PURCHASES_TENANTS	own	accounts, by name
+KIFF_PURCHASE_ACCOUNTS	each	its own Stripe, in test mode on the test stack
+KIFF_PURCHASE_CARD_FILL	same
+KIFF_PURCHASE_RECEIPT_KEY	each	its own keys, and none that both know
+KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS	each	its own keys, and none that both know
+KIFF_PURCHASE_TERMS	same
+KIFF_RECEIPT_MODE	same
+KIFF_REGION_TABLE	same
+KIFF_RESUME_TAFS_URL	each	its own stack's tafs cloud and planque
+KIFF_SESSION_SECRET	each	its own keys, and none that both know
+KIFF_SIGNIN_CODE	same
+KIFF_SIGNIN_CODE_KEY	each	its own keys, and none that both know
+KIFF_SIGN_INS_URL	own	the test stack's alone: people's stand in the code
+KIFF_SIGN_PINS	same
+KIFF_SITE_ORIGIN	own	the test stack's alone: people's stand in the code
+KIFF_STORE_STATE	own	the stores sell people's apps alone, and call one server
+KIFF_STRIPE_API_VERSION	same
+KIFF_STRIPE_SECRET_KEY	each	its own Stripe, in test mode on the test stack
+KIFF_STRIPE_WEBHOOK_SECRET	each	its own Stripe, in test mode on the test stack
+KIFF_STUB_SUBJECTS	same
+KIFF_TAFS_CLOUD_CLAIM_KEY	each	its own keys, and none that both know
+KIFF_TAFS_WEB_ORIGIN	own	the test stack's alone: people's stand in the code
+KIFF_TOTALS_FOR_ACTIONS	same
+KIFF_WATCH_LIVE	own	the stores sell people's apps alone, and call one server
+KIFF_WINDOWS_SIGNED	same
+KIFF_YES_TAFS_URL	each	its own stack's tafs cloud and planque
+RESEND_API_KEY	own	mail goes to people from people's KIFF alone

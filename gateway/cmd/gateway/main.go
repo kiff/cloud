@@ -167,6 +167,9 @@ func run(args []string) error {
 		fmt.Println("the gateway's call key " + kid + " verifies with the API's keys")
 		return nil
 	}
+	if err := checkTestStack(os.Getenv); err != nil {
+		return err
+	}
 	keys, err := secret.ParseKeyring(os.Getenv("KIFF_GATEWAY_CREDENTIAL_KEYS"))
 	if err != nil {
 		return fmt.Errorf("KIFF_GATEWAY_CREDENTIAL_KEYS: %w", err)

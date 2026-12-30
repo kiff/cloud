@@ -267,14 +267,14 @@ func TafsPrivacySR() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Neke od njih su izvan Evropskog ekonomskog prostora, uglavnom u Sjedinjenim Državama. <a href=\"/sr/privacy#transfers\">KIFF-ova Politika privatnosti</a> kaže kako su ti transferi zaštićeni.</p><p><strong>Vaša zemlja.</strong> Zakoni nekih zemalja traže više nego što ova politika kaže. Ono što dodaju, na engleskom i na jeziku te zemlje, nalazi se na <a href=\"/privacy/countries\">Vaša zemlja</a> (na engleskom).</p></section><section id=\"retention\"><h2>8. Koliko dugo ga čuvamo</h2><ul><li>Ono što vaši alati vrate taf-u: samo do kraja izvršavanja. U razgovoru, ono što je samo pročitano čuva se šifrovano za njegove sledeće poruke, koristi se dok razgovor nije mirovao sat vremena i najviše četiri sata posle čitanja, a zatim se automatski briše, u roku od nekoliko dana.</li><li>Izvršavanja i razgovori taf-a, sa sažetkom razgovora: 30 dana. Njegove beleške iz memorije: dok se taf ne ukloni. Svoj razgovor sa Coach-em možete izbrisati i ranije: njegove poruke i datoteke koje ste dodali brišu se odmah, dok zapis da se svako njegovo izvršavanje dogodilo, kada i koliko je koštalo ostaje tih 30 dana. Ako prijavite odgovor, KIFF taj odgovor, vaš razlog i belešku čuva 180 dana ili dok ne obrišete to ćaskanje ili svoj nalog. KIFF ih šalje i e-poštom timu koji čita prijave, gde se ta poruka čuva kao KIFF-ova pošta podrške.</li><li>Ono što ste napisali Coach-u o poslu tafa kada ste ga pravili ili menjali, onako kako ste to upisali (iz veoma duge poruke njen početak i kraj): čuva se uz taf, koji to čita pri svakom izvršavanju, dok se taf ne ukloni. Brisanje tog razgovora to ne briše; uklanjanje tafa ili vašeg naloga briše. Odgovori koje ste tada izabrali na pitanja Coach-a čuvaju se na isti način. Kopija vaših podataka koju zatražite uključuje ih. Za deset najnovijih verzija tafa napravljenih u razgovoru sa Coach-om tafs čuva i u kom razgovoru je svaka napravljena i čiji je taj razgovor bio, dok se taf ne ukloni, kako bi vam samo taj razgovor rekao kada verzija važi.</li><li>Coach-ove kratke beleške za sledeći odgovor, kao što je zašto veza nije mogla da se uspostavi u razgovoru ili da je Card odobren: dok ih taj odgovor ne preuzme, najviše 7 dana; posle toga, kao deo tog razgovora, dokle god se razgovor čuva. Kopija se čuva 24 sata da bi ponovo poslata poruka dobila istu belešku. Beleška razgovora koristi se samo u tom razgovoru.</li><li>Naziv koji je Coach dao tafu čije se podešavanje zaustavilo na pola puta, kako bi ga vaša lista tafs i dalje prikazivala da ga završite: 180 dana ili dok se taf ne napravi ili se njegovo podešavanje ne odbaci.</li><li id=\"br-access-record\">Zapis o prijavljenoj upotrebi tafs-a koja dolazi iz Brazila, kako zahteva brazilski zakon: 184 dana, zatim se briše, obično u roku od dva dana. Brisanje vašeg naloga ga ne briše. Šta sadrži, piše na <a href=\"/privacy/countries/br\">stranici o Brazilu</a>.</li><li>Kada odobrite novi taf nakon što ste ponovo pisali Coachu: u kom razgovoru je stiglo odobrenje i naziv tafa, kako biste u tom razgovoru saznali ako nije mogao da se napravi: najviše 7 dana, a ranije ako se taj razgovor izbriše.</li><li>Digitalni otisci poruka koje šaljete taf-u ili Coach-u: svaki se koristi 30 dana od svoje poruke, a zatim se automatski briše, u roku od otprilike dva meseca od nje. tafs za svaki taf čuva najviše 200 najnovijih. Otisak je hash sa ključem, nikad vaše reči, i čuva se sa podatkom ko je poslao poruku, u kom razgovoru i izvršavanju i kada, kako bi ono što Card taf-a kaže da sme da radi dolazilo samo iz onoga što ste sami napisali, nikad sa stranice ni iz tuđe poruke. Brisanje razgovora briše njegove otiske, a uklanjanje taf-a ili brisanje vašeg naloga briše sve.</li><li>Datoteke koje priložite u razgovoru: sa porukom uz koju su priložene, 30 dana, ili ranije ako se razgovor ukloni, a u svakom slučaju u roku od 38 dana. Datoteka koju nijedna poruka ne koristi uklanja se oko sat vremena posle otpremanja. Brisanje naloga ih briše.</li><li>Datoteke koje vaši tafs isporučuju: 30 dana od trenutka kada ih je izvršavanje napravilo, zatim se automatski brišu u roku od jednog dana. Svako na vašem nalogu može da obriše jednu ranije pomoću Obriši odmah: sama datoteka nestaje odmah, bez sačuvane kopije; njeno ime, veličina i taf i izvršavanje koji su je napravili mogu ostati u šifrovanim kopijama skladišta tafs-a u određenom trenutku do 35 dana, koje se koriste samo za obnovu posle kvara. Uklanjanje taf-a ili brisanje naloga briše njegove datoteke. Deljenje datoteke šalje samu datoteku, a kopija koju delite ostaje kod aplikacije sa kojom ste je podelili. Da biste preuzeli datoteku, pravimo vezu za prijavljenog člana vašeg naloga koja prestaje da radi posle jednog minuta; ne pravimo nijednu drugu vezu do nje.</li><li id=\"items-kept\">Stavke taf-a, svaka sa svojih poslednjih 10 verzija: stavka koja nije gotova čuva se dok se ne označi kao gotova. Gotova stavka čuva se 30 dana posle njene poslednje promene, zatim se automatski briše u roku od nekoliko dana. Uklanjanje taf-a ili brisanje naloga ih briše ranije. Obrisana stavka može ostati u šifrovanim kopijama skladišta tafs-a u određenom trenutku do 35 dana, koje se koriste samo za obnovu posle kvara. Kopija vaših podataka koju zatražite uključuje stavke koje možete da vidite.</li><li>Ono što je alat vratio, u planque-ovom zapisu svakog poziva: 24 sata. Posle toga zapis čuva samo da li je poziv poslat, pa se nikada ne šalje dvaput.</li><li>Kod upravljane veze Composio, koji upućuje poziv, može čuvati i njegov ulaz i odgovor usluge u svojim zapisima do godinu dana, u Sjedinjenim Državama.</li><li>Token ili ključ veze u planque-u, ili prijava upravljane veze u Composio-u: dok je ne prekinete. Ako druga vaša veza sme da koristi isti nalog kod tog dobavljača, čuva se, neiskorišćen, dok se i ona ne prekine, a zatim se opoziva. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Neke od njih su izvan Evropskog ekonomskog prostora, uglavnom u Sjedinjenim Državama. <a href=\"/sr/privacy#transfers\">KIFF-ova Politika privatnosti</a> kaže kako su ti transferi zaštićeni.</p><p><strong>Vaša zemlja.</strong> Zakoni nekih zemalja traže više nego što ova politika kaže. Ono što dodaju, na engleskom i na jeziku te zemlje, nalazi se na <a href=\"/privacy/countries\">Vaša zemlja</a> (na engleskom).</p></section><section id=\"retention\"><h2>8. Koliko dugo ga čuvamo</h2><ul><li>Ono što vaši alati vrate taf-u: samo do kraja izvršavanja. U razgovoru, ono što je samo pročitano čuva se šifrovano za njegove sledeće poruke, koristi se dok razgovor nije mirovao sat vremena i najviše četiri sata posle čitanja, a zatim se automatski briše, u roku od nekoliko dana.</li><li>Izvršavanja i razgovori taf-a, sa sažetkom razgovora: 30 dana. Njegove beleške iz memorije: dok se taf ne ukloni. Svoj razgovor sa Coach-em možete izbrisati i ranije: njegove poruke i datoteke koje ste dodali brišu se odmah, dok zapis da se svako njegovo izvršavanje dogodilo, kada i koliko je koštalo ostaje tih 30 dana. Ako prijavite odgovor, KIFF taj odgovor, vaš razlog i belešku čuva 180 dana ili dok ne obrišete to ćaskanje ili svoj nalog. KIFF ih šalje i e-poštom timu koji čita prijave, gde se ta poruka čuva kao KIFF-ova pošta podrške.</li><li>Ono što ste napisali Coach-u o poslu tafa kada ste ga pravili ili menjali, onako kako ste to upisali (iz veoma duge poruke njen početak i kraj): čuva se uz taf, koji to čita pri svakom izvršavanju, dok se taf ne ukloni. Brisanje tog razgovora to ne briše; uklanjanje tafa ili vašeg naloga briše. Odgovori koje ste tada izabrali na pitanja Coach-a čuvaju se na isti način. Kopija vaših podataka koju zatražite uključuje ih. Za deset najnovijih verzija tafa napravljenih u razgovoru sa Coach-om tafs čuva i u kom razgovoru je svaka napravljena i čiji je taj razgovor bio, dok se taf ne ukloni, kako bi vam samo taj razgovor rekao kada verzija važi.</li><li>Coach-ove kratke beleške za sledeći odgovor, kao što je zašto veza nije mogla da se uspostavi u razgovoru ili da je Card odobren: dok ih taj odgovor ne preuzme, najviše 7 dana; posle toga, kao deo tog razgovora, dokle god se razgovor čuva. Kopija se čuva 24 sata da bi ponovo poslata poruka dobila istu belešku. Beleška razgovora koristi se samo u tom razgovoru.</li><li>Naziv koji je Coach dao tafu čije se podešavanje zaustavilo na pola puta, kako bi ga vaša lista tafs i dalje prikazivala da ga završite: 180 dana ili dok se taf ne napravi ili se njegovo podešavanje ne odbaci.</li><li id=\"br-access-record\">Zapis o prijavljenoj upotrebi tafs-a koja dolazi iz Brazila, kako zahteva brazilski zakon: 184 dana, zatim se briše, obično u roku od dva dana. Brisanje vašeg naloga ga ne briše. Šta sadrži, piše na <a href=\"/privacy/countries/br\">stranici o Brazilu</a>.</li><li>Kada odobrite novi taf nakon što ste ponovo pisali Coachu: u kom razgovoru je stiglo odobrenje i naziv tafa, kako biste u tom razgovoru saznali ako nije mogao da se napravi: najviše 7 dana, a ranije ako se taj razgovor izbriše.</li><li id=\"first-screens\">Kada ste prvi put videli dobrodošlicu i stranicu koja traži vaš pristanak na AI u tafs-u, i kada ste prvi put pristali na Card: samo ta vremena, kako bi svaka aplikacija prikazivala te stranice do tada, a ne posle. Čuvaju se sa vašim nalogom, najviše 10 godina; brisanjem naloga se brišu.</li><li>Digitalni otisci poruka koje šaljete taf-u ili Coach-u: svaki se koristi 30 dana od svoje poruke, a zatim se automatski briše, u roku od otprilike dva meseca od nje. tafs za svaki taf čuva najviše 200 najnovijih. Otisak je hash sa ključem, nikad vaše reči, i čuva se sa podatkom ko je poslao poruku, u kom razgovoru i izvršavanju i kada, kako bi ono što Card taf-a kaže da sme da radi dolazilo samo iz onoga što ste sami napisali, nikad sa stranice ni iz tuđe poruke. Brisanje razgovora briše njegove otiske, a uklanjanje taf-a ili brisanje vašeg naloga briše sve.</li><li>Datoteke koje priložite u razgovoru: sa porukom uz koju su priložene, 30 dana, ili ranije ako se razgovor ukloni, a u svakom slučaju u roku od 38 dana. Datoteka koju nijedna poruka ne koristi uklanja se oko sat vremena posle otpremanja. Brisanje naloga ih briše.</li><li>Datoteke koje vaši tafs isporučuju: 30 dana od trenutka kada ih je izvršavanje napravilo, zatim se automatski brišu u roku od jednog dana. Svako na vašem nalogu može da obriše jednu ranije pomoću Obriši odmah: sama datoteka nestaje odmah, bez sačuvane kopije; njeno ime, veličina i taf i izvršavanje koji su je napravili mogu ostati u šifrovanim kopijama skladišta tafs-a u određenom trenutku do 35 dana, koje se koriste samo za obnovu posle kvara. Uklanjanje taf-a ili brisanje naloga briše njegove datoteke. Deljenje datoteke šalje samu datoteku, a kopija koju delite ostaje kod aplikacije sa kojom ste je podelili. Da biste preuzeli datoteku, pravimo vezu za prijavljenog člana vašeg naloga koja prestaje da radi posle jednog minuta; ne pravimo nijednu drugu vezu do nje.</li><li id=\"items-kept\">Stavke taf-a, svaka sa svojih poslednjih 10 verzija: stavka koja nije gotova čuva se dok se ne označi kao gotova. Gotova stavka čuva se 30 dana posle njene poslednje promene, zatim se automatski briše u roku od nekoliko dana. Uklanjanje taf-a ili brisanje naloga ih briše ranije. Obrisana stavka može ostati u šifrovanim kopijama skladišta tafs-a u određenom trenutku do 35 dana, koje se koriste samo za obnovu posle kvara. Kopija vaših podataka koju zatražite uključuje stavke koje možete da vidite.</li><li>Ono što je alat vratio, u planque-ovom zapisu svakog poziva: 24 sata. Posle toga zapis čuva samo da li je poziv poslat, pa se nikada ne šalje dvaput.</li><li>Kod upravljane veze Composio, koji upućuje poziv, može čuvati i njegov ulaz i odgovor usluge u svojim zapisima do godinu dana, u Sjedinjenim Državama.</li><li>Token ili ključ veze u planque-u, ili prijava upravljane veze u Composio-u: dok je ne prekinete. Ako druga vaša veza sme da koristi isti nalog kod tog dobavljača, čuva se, neiskorišćen, dok se i ona ne prekine, a zatim se opoziva. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("sr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 108, Col: 269}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 109, Col: 269}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -292,7 +292,7 @@ func TafsPrivacySR() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("sr").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 112, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 113, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func TafsPrivacySR() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("sr").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 115, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 116, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func TafsPrivacySR() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("sr").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 118, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 119, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -348,7 +348,7 @@ func TafsPrivacySR() templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("sr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 129, Col: 473}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 130, Col: 473}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -449,7 +449,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 173, Col: 144}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 174, Col: 144}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -468,7 +468,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 176, Col: 110}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 177, Col: 110}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -487,7 +487,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 				var templ_7745c5c3_Var24 string
 				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 180, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 181, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
@@ -496,7 +496,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 				var templ_7745c5c3_Var25 string
 				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("sr"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 180, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 181, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
@@ -505,7 +505,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sr").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 180, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 181, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -518,7 +518,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sr").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 181, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 182, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -536,7 +536,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 184, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 185, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
@@ -549,7 +549,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 184, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 185, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 				var templ_7745c5c3_Var30 string
 				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 219, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 220, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 				if templ_7745c5c3_Err != nil {
@@ -646,7 +646,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 					var templ_7745c5c3_Var31 string
 					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 222, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 223, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 					if templ_7745c5c3_Err != nil {
@@ -659,7 +659,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 					var templ_7745c5c3_Var32 string
 					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 222, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 223, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 					if templ_7745c5c3_Err != nil {

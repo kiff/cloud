@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/operatoraudit"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/receipt"
@@ -160,7 +161,7 @@ func TestOps_BonusCredits_NeedTheMoneyOperatorsPasskey(t *testing.T) {
 	none, _, nid, nkey := opsBonusFixture(t, operatoraudit.NewMemoryStore(), "solo")
 	_ = none
 	h := NewOpsHandler([]string{opsSubject}, tenant.NewMemoryStore(), usage.NewMemoryStore(), receipt.NewMemoryStore(), nil, nil, nil,
-		WithOpsControlPlane(operatoraudit.NewMemoryStore(), &recordingResetter{}), WithOpsBonusCredits(packs.NewMemory()), WithOpsMoney(nil, nkey.store, nkey.used))
+		WithOpsControlPlane(operatoraudit.NewMemoryStore(), &recordingResetter{}), WithOpsBonusCredits(packs.NewMemory()), WithOpsMoney(nil, nkey.store, nkey.used, auth.OpsRelyingParty))
 	empty := http.NewServeMux()
 	h.Register(empty)
 	if rec := nkey.post(t, empty, "/v1/ops/tenants/"+nid+"/bonus", body); rec.Code != http.StatusNotFound {

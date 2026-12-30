@@ -17,6 +17,7 @@ import (
 	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/region"
+	"github.com/kiff/cloud/api/internal/stack"
 	"github.com/kiff/cloud/api/internal/stream"
 )
 
@@ -40,7 +41,7 @@ func frontServer(t *testing.T, b *stream.Broker) *httptest.Server {
 		mux.ServeHTTP(w, r.WithContext(ctx))
 	})
 	srv := httptest.NewUnstartedServer(nil)
-	srv.Config = newAPIServer("", apiFront(routes, region.NewGate(nil, nil, logger), logger))
+	srv.Config = newAPIServer("", apiFront(routes, region.NewGate(nil, nil, logger), stack.Production.TafsWeb, logger))
 	srv.Config.WriteTimeout = 300 * time.Millisecond
 	srv.Config.ReadTimeout = 300 * time.Millisecond
 	srv.Start()
@@ -118,7 +119,7 @@ func TestMainServesThroughAPIFront(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := strings.Count(string(src), "newAPIServer("); n != 1 || !strings.Contains(string(src), "newAPIServer(*addr, apiFront(handler, regionGate, logger))") {
+	if n := strings.Count(string(src), "newAPIServer("); n != 1 || !strings.Contains(string(src), "newAPIServer(*addr, apiFront(handler, regionGate, at.TafsWeb, logger))") {
 		t.Fatal("main's server isn't newAPIServer around apiFront, which the front tests check")
 	}
 }

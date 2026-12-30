@@ -10,7 +10,7 @@ import (
 
 func corsRun(method, path, origin, asks string) (*httptest.ResponseRecorder, bool) {
 	reached := false
-	h := handlers.WebCORS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	h := handlers.WebCORS(handlers.WebOrigin, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		reached = true
 		w.WriteHeader(http.StatusTeapot)
 	}))

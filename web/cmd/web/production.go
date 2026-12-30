@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"strings"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // envDeployEnv names the environment the binary runs in; the deploy script writes
@@ -18,18 +20,25 @@ func checkProductionPosture(getenv func(string) string) error {
 	switch strings.ToLower(strings.TrimSpace(getenv(envDeployEnv))) {
 	case "", "development", "test":
 		return nil
-	case "production":
+	case "production", contract.TestStack:
 	default:
-		return fmt.Errorf("unknown %s value %q (expected production, development, or test)", envDeployEnv, getenv(envDeployEnv))
+		return fmt.Errorf("unknown %s value %q (expected production, teststack, development, or test)", envDeployEnv, getenv(envDeployEnv))
 	}
+	kind := strings.ToLower(strings.TrimSpace(getenv(envDeployEnv)))
 	if p := strings.TrimSpace(getenv(envAuthProvider)); p != "clerk" {
-		return fmt.Errorf("%s=production requires %s=clerk (got %q); stub sign-in accepts any typed subject", envDeployEnv, envAuthProvider, p)
+		return fmt.Errorf("%s=%s requires %s=clerk (got %q); stub sign-in accepts any typed subject", envDeployEnv, kind, envAuthProvider, p)
 	}
 	if strings.TrimSpace(getenv(envRegionTable)) == "" {
-		return fmt.Errorf("%s=production requires %s; without it the sign-in pages don't check the caller's country", envDeployEnv, envRegionTable)
+		return fmt.Errorf("%s=%s requires %s; without it the sign-in pages don't check the caller's country", envDeployEnv, kind, envRegionTable)
 	}
 	if !parseBoolEnv(getenv(envCookieSecure), true) {
-		return fmt.Errorf("%s=production requires the session cookie to be Secure (got %s=%q)", envDeployEnv, envCookieSecure, getenv(envCookieSecure))
+		return fmt.Errorf("%s=%s requires the session cookie to be Secure (got %s=%q)", envDeployEnv, kind, envCookieSecure, getenv(envCookieSecure))
+	}
+	if kind == contract.TestStack {
+		// People sign in at its own Clerk alone.
+		if s, p := strings.TrimSpace(getenv(envClerkSecretKey)), strings.TrimSpace(getenv(envClerkPublishableKey)); s != "" && !strings.HasPrefix(s, "sk_test_") || p != "" && !strings.HasPrefix(p, "pk_test_") {
+			return fmt.Errorf("%s=%s takes Clerk's test keys alone", envDeployEnv, contract.TestStack)
+		}
 	}
 	return nil
 }

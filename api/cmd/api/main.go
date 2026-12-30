@@ -100,6 +100,7 @@ import (
 	"github.com/kiff/cloud/api/internal/requestlog"
 	cloudruntime "github.com/kiff/cloud/api/internal/runtime"
 	"github.com/kiff/cloud/api/internal/settle"
+	"github.com/kiff/cloud/api/internal/stack"
 	"github.com/kiff/cloud/api/internal/starts"
 	"github.com/kiff/cloud/api/internal/stream"
 	"github.com/kiff/cloud/api/internal/support"
@@ -498,6 +499,10 @@ func run() error {
 	if err := checkProductionPosture(os.Getenv); err != nil {
 		return err
 	}
+	at, err := stack.Read(os.Getenv)
+	if err != nil {
+		return err
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -551,7 +556,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	passkeyRP := auth.PasskeyRelyingParty(androidApps)
+	passkeyRP := at.Passkeys(androidApps)
 	// The approval windows (kiff/tafs#494): one fingerprint, then taps.
 	windows := buildWindowStore(pool)
 	approvalChecks := buildApprovalCheckStore(pool)
@@ -1430,7 +1435,7 @@ func run() error {
 			clerkDevices := newdevice.NewClerkDescriber()
 			newDevices = &newdevice.Service{Store: newdevice.NewPostgres(pool), Mailer: mailer, Emails: owneremail.NewClerkEmailLookup(),
 				Describer: clerkDevices, Accounts: clerkDevices, Subjects: tenant.NewPostgresSubjectStore(pool), Tenants: tenantStore, Secret: secret,
-				SiteURL: site, SessionsURL: newDeviceSessionsURL, Logger: logger}
+				SiteURL: site, SessionsURL: at.SignIns, Logger: logger}
 			go newDevices.Run(ctx, 30*time.Second)
 			logger.Info("new-device email: enabled", slog.String("route", "/webhooks/clerk"))
 		}
@@ -1561,6 +1566,7 @@ func run() error {
 		signedRequests:           signedRequests,
 		passkeys:                 passkeys,
 		passkeyRP:                passkeyRP,
+		at:                       at,
 		windows:                  windows,
 		approvalChecks:           approvalChecks,
 		walletNonceStore:         walletNonceStore,
@@ -1647,7 +1653,7 @@ func run() error {
 
 	// One line per request: its route, status and duration, never an id
 	// (requestlog). Every body capped, and the server's timeouts (limits.go).
-	srv := newAPIServer(*addr, apiFront(handler, regionGate, logger))
+	srv := newAPIServer(*addr, apiFront(handler, regionGate, at.TafsWeb, logger))
 
 	logger.Info("api listening",
 		slog.String("addr", *addr),
@@ -1717,6 +1723,8 @@ type routerDeps struct {
 	passkeys auth.PasskeyStore
 	// passkeyRP is who passkeys are for and the origins they may come from.
 	passkeyRP auth.RelyingParty
+	// at is where this KIFF's people are: people's own KIFF when empty.
+	at stack.Addresses
 	// windows keeps the approval windows (kiff/tafs#494).
 	windows              auth.WindowStore
 	approvalChecks       auth.ApprovalCheckStore
@@ -1829,8 +1837,11 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.meter != nil {
 		phoneLines.Holds = deps.meter
 	}
+	if deps.at == (stack.Addresses{}) {
+		deps.at = stack.Production
+	}
 	if deps.passkeyRP.ID == "" {
-		deps.passkeyRP = auth.KiffRelyingParty
+		deps.passkeyRP = deps.at.Passkeys(nil)
 	}
 	// The kill switches' store, built once for every use below.
 	sw := switchStore(deps)
@@ -2091,7 +2102,7 @@ func newRouter(deps routerDeps) http.Handler {
 		browserPasskeys := handlers.NewBrowserPasskeysHandler(handlers.BrowserPasskeysDeps{
 			Passkeys: deps.passkeys, Flows: auth.NewPostgresBrowserFlows(deps.pool), Devices: deps.deviceStore, Members: memberSvc,
 			StepUp: deps.stepUp, Emails: owneremail.NewClerkEmailLookup(), Notices: mn, Tenants: deps.tenantStore,
-			Signed: deps.signedRequests, AppBaseURL: deps.appBaseURL, Logger: deps.logger})
+			Signed: deps.signedRequests, AppBaseURL: deps.appBaseURL, RP: deps.at.OpsPasskeys(deps.appBaseURL), Logger: deps.logger})
 		browserPasskeys.RegisterAuthenticated(authed)
 		browserPasskeys.RegisterPublic(mux)
 	}
@@ -2911,7 +2922,7 @@ func newRouter(deps routerDeps) http.Handler {
 		handlers.WithOpsProofTestKeys(deps.proofTestKeys))
 	// Money writes (bonus credits, rates): the money operators only, each
 	// approved with their passkey; none named, no one.
-	opsOpts = append(opsOpts, handlers.WithOpsMoney(parseOperatorSubjects(os.Getenv(envOpsMoneySubjects)), deps.passkeys, deps.signedRequests))
+	opsOpts = append(opsOpts, handlers.WithOpsMoney(parseOperatorSubjects(os.Getenv(envOpsMoneySubjects)), deps.passkeys, deps.signedRequests, deps.at.OpsPasskeys(deps.appBaseURL)))
 	// An account's rate, set and ended in /ops behind ops_discounts, kept
 	// only in Postgres and charged only through Stripe.
 	if deps.pool != nil && deps.stripe != nil && sw != nil && deps.operatorAudit != nil {
@@ -3273,7 +3284,7 @@ func buildAppSignIn(deps routerDeps) *appsignin.Handler {
 		return nil
 	}
 	on, test := appsignin.Switch(os.Getenv(envAppSignIn))
-	opts := []appsignin.Option{appsignin.WithTermsVersion(envOr(envAppTermsVersion, appsignin.DefaultTermsVersion))}
+	opts := []appsignin.Option{appsignin.WithTermsVersion(envOr(envAppTermsVersion, appsignin.DefaultTermsVersion)), appsignin.WithTafsWeb(deps.at.TafsWeb)}
 	if test {
 		opts = append(opts, appsignin.WithOnlyTenants(splitList(os.Getenv(envAppSignInTenants))))
 	}
@@ -4947,10 +4958,6 @@ func storeProcessor(store appstore.Store, sandboxTenants, sandboxAny string, dep
 	}
 	return p
 }
-
-// newDeviceSessionsURL is where a person sees the devices signed in to
-// their account and signs one out: the sign-in provider's account page.
-const newDeviceSessionsURL = "https://accounts.kiff.dev/user"
 
 // buildRegionGate loads the IP-to-country table at path and checks the
 // session-starting routes against it. With no path (development, tests) it
