@@ -19,6 +19,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -230,7 +231,7 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
-		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_SIGN_PINS=" + tenantID, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
 	api, gw := "http://"+apiAddr, "http://"+gwAddr
 
 	// Keys: the owner's, a connector's (the relay registers its tools with
@@ -299,7 +300,9 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		return !isErr, strings.Join(texts, " | ")
 	}
 	// A refund is held for its owner, who approves it once; the same
-	// operation is then sent.
+	// operation is then sent. What the owner was shown of it is kept.
+	var shownArgs map[string]json.RawMessage
+	var shownDetails []string
 	approved := func(name string, args map[string]any) (bool, string) {
 		t.Helper()
 		if ok, text := callTool(name, args); ok || !strings.HasPrefix(text, "HELD:") {
@@ -313,12 +316,17 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		}
 		var page struct {
 			Exceptions []struct {
-				ID     string `json:"id"`
-				Action string `json:"action"`
+				ID        string                     `json:"id"`
+				Action    string                     `json:"action"`
+				Arguments map[string]json.RawMessage `json:"arguments"`
+				Details   []string                   `json:"details"`
 			} `json:"exceptions"`
 		}
 		_ = json.NewDecoder(r.Body).Decode(&page)
 		r.Body.Close()
+		if len(page.Exceptions) == 1 {
+			shownArgs, shownDetails = page.Exceptions[0].Arguments, page.Exceptions[0].Details
+		}
 		if len(page.Exceptions) != 1 || page.Exceptions[0].Action != name {
 			t.Fatalf("%s's hold: %+v", name, page.Exceptions)
 		}
@@ -401,6 +409,55 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 	before, patched, fresh := bound[0], bound[1], bound[2]
 	if patched == "" || patched != fresh || before != "" {
 		t.Fatalf("pins: patched %q, fresh %q, before the patch %q", patched, fresh, before)
+	}
+
+	// What the relay's connection fixes is shown to whoever is asked, bound to
+	// the call, and never the call's to set. Changed before the yes, that yes
+	// sends nothing.
+	fix := func(percent any) {
+		t.Helper()
+		with := append(append([]map[string]any{}, pins...), map[string]any{"path": "parameters.percent_off", "value": percent, "fixed": true},
+			map[string]any{"path": "parameters.expand", "value": []string{"data"}, "fixed": true})
+		if code, out := call(t, http.MethodPatch, gw+"/v1/connections/refund_fresh", connector, map[string]any{"app": "", "destructive_hint": false, "vendor_pins": with}); code != http.StatusNoContent {
+			t.Fatalf("fix %v on the relay's tool: %d %v", percent, code, out)
+		}
+	}
+	fix(50)
+	if ok, text := approved("refund_fresh", map[string]any{"order": "o-8", "amount_eur": 5, "idempotency_key": "op-e2e-fixed"}); !ok || !strings.Contains(text, "Refund #") {
+		t.Fatalf("a call whose connection fixes a value: %v %s", ok, text)
+	}
+	if string(shownArgs["percent_off"]) != "50" || string(shownArgs["order"]) != `"o-8"` || !slices.Contains(shownDetails, "  percent_off: 50") {
+		t.Fatalf("what its owner was shown: %s %q", shownArgs, shownDetails)
+	}
+	var fixed, key2 string
+	if err := pool.QueryRow(ctx, `SELECT pins, pins_key FROM cloud_meta.permit_bindings WHERE tenant_id = $1 ORDER BY created_at DESC LIMIT 1`, tenantID).Scan(&fixed, &key2); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(fixed, `{"path":"parameters.percent_off","value":50,"fixed":true}`) || len(key2) != 64 {
+		t.Fatalf("bound to %s, its record's key of %d", fixed, len(key2))
+	}
+	var recorded int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND pins_key <> ''`, tenantID).Scan(&recorded); err != nil || recorded != 1 {
+		t.Fatalf("%d bindings have a key, want the one that fixes a value: %v", recorded, err)
+	}
+	_, sets := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": "refund_fresh",
+		"arguments": map[string]any{"order": "o-9", "amount_eur": 5, "idempotency_key": "op-e2e-sets", "parameters": map[string]any{"percent_off": 90}}}})
+	if refused, _ := sets["error"].(map[string]any); refused == nil || !strings.Contains(fmt.Sprint(refused["message"]), "parameters.percent_off is fixed") {
+		t.Fatalf("a call that sets what its connection fixes: %v", sets)
+	}
+	if ok, text := callTool("refund_fresh", map[string]any{"order": "o-10", "amount_eur": 5, "idempotency_key": "op-e2e-moved"}); ok || !strings.HasPrefix(text, "HELD:") {
+		t.Fatalf("held at 50: %v %s", ok, text)
+	}
+	fix(90)
+	var held string
+	if err := pool.QueryRow(ctx, `SELECT id FROM cloud_meta.mandate_exceptions WHERE tenant_id = $1 AND status = 'held'`, tenantID).Scan(&held); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+held+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+		t.Fatalf("approve what was shown at 50: %d %v", code, out)
+	}
+	if ok, text := callTool("refund_fresh", map[string]any{"order": "o-10", "amount_eur": 5, "idempotency_key": "op-e2e-moved"}); ok {
+		t.Fatalf("a yes to 50 sent 90: %s", text)
 	}
 }
 

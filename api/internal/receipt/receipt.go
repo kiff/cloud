@@ -82,7 +82,7 @@ type ChainStep struct {
 	// reader can look up: a settled receipt's answer and tool report.
 	// DataHash covers exactly this map. On a decision step it is
 	// what the call moved and was on, from the decision's record
-	// (amount, on_arg, on_hash; kiff/tafs#167), and DataHash still covers
+	// (amount, on_arg, on_hash, fixed_hash; kiff/tafs#167), and DataHash still covers
 	// the whole record. Absent on every other step, and on decisions
 	// recorded without them, so earlier receipts are unchanged.
 	Data map[string]any `json:"data,omitempty"`

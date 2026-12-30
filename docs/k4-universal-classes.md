@@ -991,7 +991,8 @@ they share; an event reaches somebody only when it has guests. A call that doesn
 - **Only where the call's arguments are the vendor's:** the relay says so with `vendor_args` when it registers or updates
   the tool: it renames none, nests none and sets none but the `fixed_arguments` it sends KIFF, which are read as sent.
   Without that word, every call has the fact. Nor is a tool lowered that its vendor marks destructive, that moves money,
-  that pins an operation of a broader tool, or whose relay sets a value of its own (`vendor_pins`).
+  that pins an operation of a broader tool, or whose relay sets a value of its own (`vendor_pins`,
+  [what a connection fixes](what-a-connection-fixes.md) among them).
 - **An argument can be harmless at one value alone:** `unless_value` names it with that value, a text or a yes or no: the person's
   own calendar (`"calendar_id": "primary"`), nobody told (`"send_updates": "none"`). Any other value of it keeps the fact. One that
   the connection fixes at such a value can't be sent as anything else, so the tool can be a `write` with it. A relay may

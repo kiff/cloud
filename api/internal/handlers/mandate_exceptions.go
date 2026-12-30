@@ -110,7 +110,7 @@ func (h *MandatesHandler) toolOutcomes(r *http.Request, tenantID string, es []ma
 // with, by the proposal id it was held under. ok is false when
 // they could not be read, so the page says so instead of showing a
 // call with no arguments.
-func (h *MandatesHandler) heldArguments(r *http.Request, tenantID string, es []mandate.Exception) (args map[string]json.RawMessage, ok bool) {
+func (h *MandatesHandler) heldArguments(r *http.Request, tenantID string, es []mandate.Exception) (args map[string]heldCall, ok bool) {
 	var ids []string
 	for _, e := range es {
 		if heldGatewayCall(e) {
@@ -129,7 +129,17 @@ func (h *MandatesHandler) heldArguments(r *http.Request, tenantID string, es []m
 		h.logger.WarnContext(r.Context(), "card exceptions: held call arguments unavailable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		return nil, false
 	}
-	return m, true
+	// What its connection fixed goes with it: unread, the call isn't all here.
+	fixed, err := ar.Fixed(r.Context(), tenantID, ids)
+	if err != nil {
+		h.logger.WarnContext(r.Context(), "card exceptions: what a held call's connection fixes unavailable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+		return nil, false
+	}
+	args = make(map[string]heldCall, len(m))
+	for id, a := range m {
+		args[id] = heldCall{args: a, fixed: fixed[id]}
+	}
+	return args, true
 }
 
 // heldGatewayCall reports a hold on a call through the KIFF gateway,
@@ -143,12 +153,12 @@ func heldGatewayCall(e mandate.Exception) bool {
 // arguments_unavailable when that could not be read or the gateway has
 // no record of the call. Once answered, the record of what ran is the
 // decision's.
-func withArguments(v map[string]any, args map[string]json.RawMessage, ok bool, e mandate.Exception) map[string]any {
+func withArguments(v map[string]any, args map[string]heldCall, ok bool, e mandate.Exception) map[string]any {
 	if !heldGatewayCall(e) {
 		return v
 	}
 	if a, found := args[e.ProposalID]; ok && found {
-		v["arguments"] = a
+		withFixed(v, a, e)
 	} else {
 		v["arguments_unavailable"] = true
 	}

@@ -274,8 +274,8 @@ func run(args []string) error {
 		logger.Error("purchases: off", slog.String("why", purchasesOff))
 	}
 	g := &gateway.Gateway{
-		// KIFF_SIGN_PINS: the comma-separated accounts whose permits carry
-		// their relay tools' vendor pins. Unset, none.
+		// KIFF_SIGN_PINS: the comma-separated accounts where a relay's
+		// signed pin can lower a call's class. Unset, none.
 		SignPins: tenantSet(os.Getenv("KIFF_SIGN_PINS")),
 		// KIFF_PURCHASES=on: a relay's pay is described first, so KIFF opens
 		// its purchase's case from planque's signed checkout (pay_describe.go),

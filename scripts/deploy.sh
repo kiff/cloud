@@ -416,8 +416,8 @@ if [ "$KIFF_PROOF_SHORT_SESSION_TENANTS" = "-" ]; then KIFF_PROOF_SHORT_SESSION_
 # call's class beside its connector's read_only; anything else: off).
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG:-}"
 if [ "$KIFF_CLASS_LOG" != "on" ]; then KIFF_CLASS_LOG=""; fi
-# Optional: the accounts whose permits sign their tools' vendor pins (comma-separated bare ids; "-" or unset: none).
-# K4 lowers a class only on a signed pin (a draft-only tool's status: draft), so an account goes on it only once
+# Every permit signs its tool's vendor pins. Optional: the accounts where a signed pin can also say what a call does
+# (comma-separated bare ids; "-" or unset: none). K4 lowers a class only on such a pin (a draft-only tool's status: draft), so an account goes on it only once
 # planque's relay refuses any pin that differs for it (PLANQUE_ENFORCE_PINS), read back from both, and comes off
 # planque's list last.
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS:-}"

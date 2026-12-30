@@ -354,10 +354,15 @@ func stepsToBuy(steps any, marks map[string]string, site string) (typed []string
 		case st["fill"] != nil:
 			ref, _ := st["fill"].(string)
 			value, isText := st["value"].(string)
-			if _, says := st["submits"].(bool); ref == "" || !isText || !says || st["form"] != nil {
+			// planque's tool asks for the word on a field only where it's true, and runs one left out as false: it refuses at the
+			// page a field that sends and doesn't say so (browser.Matches). So left out is false here too, and anything else that
+			// isn't true or false is a step KIFF can't read.
+			submits, said := st["submits"]
+			sends, isBool := submits.(bool)
+			if ref == "" || !isText || said && !isBool || st["form"] != nil {
 				return nil, false, false
 			}
-			if st["submits"] == false && quantity(value) {
+			if !sends && quantity(value) {
 				continue
 			}
 			typed = append(typed, value)

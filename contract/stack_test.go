@@ -1,6 +1,9 @@
 package contract
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestAnAddressOfTheTestStacksIsNoneOfPeoples(t *testing.T) {
 	for raw, want := range map[string][2]bool{ // an address, an origin
@@ -21,9 +24,10 @@ func TestAnAddressOfTheTestStacksIsNoneOfPeoples(t *testing.T) {
 }
 
 func TestASettingAtPeoplesIsNamed(t *testing.T) {
-	env := map[string]string{"ALERTS": "https://a.test.example/x, https://cloud.tafs.kiff.dev/v1/kiff/alerts", "HOST": "API.kiff.dev.", "PORT": "mcp.kiff.dev:443", "OWN": "https://notkiff.dev/x,web.test.example,web.test.example:8443", "NONE": ""}
-	got := AtPeoples(func(k string) string { return env[k] }, "ALERTS", "HOST", "PORT", "OWN", "NONE", "UNSET")
-	if len(got) != 3 || got[0] != "ALERTS" || got[1] != "HOST" || got[2] != "PORT" {
+	env := map[string]string{"ALERTS": "https://a.test.example/x, https://cloud.tafs.kiff.dev/v1/kiff/alerts", "HOST": "API.kiff.dev.", "PORT": "mcp.kiff.dev:443", "OWN": "https://notkiff.dev/x,web.test.example,web.test.example:8443", "NONE": "",
+		"PATH": "planque.kiff.dev/v1", "PATHPORT": "own.test.example,planque.kiff.dev:443/v1?x=1", "QUERY": "https://planque.kiff.dev?x=1", "DOT": ".kiff.dev"}
+	got := AtPeoples(func(k string) string { return env[k] }, "ALERTS", "HOST", "PORT", "OWN", "NONE", "UNSET", "PATH", "PATHPORT", "QUERY", "DOT")
+	if !slices.Equal(got, []string{"ALERTS", "HOST", "PORT", "PATH", "PATHPORT", "QUERY", "DOT"}) {
 		t.Errorf("at people's: %v", got)
 	}
 }

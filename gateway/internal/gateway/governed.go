@@ -95,6 +95,9 @@ func (t Tool) withFixed(args map[string]any) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if at := t.setsPinned(args); at != "" {
+		return nil, invalid(at + " is fixed by this tool's connection; leave it out")
+	}
 	table := tableFixed(t.App, t.rowName())
 	// A fixed argument sent by another spelling (LiveMode, livemode[],
 	// Stripe_Api_Operation_Id) is refused as the argument itself would be: a

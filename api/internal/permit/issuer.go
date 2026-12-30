@@ -171,6 +171,11 @@ func (i *Issuer) now() time.Time {
 // first decision and returns what is recorded, and whether this call
 // created it.
 func (i *Issuer) Bind(ctx context.Context, tenantID, op string, b Binding) (Binding, bool, error) {
+	key, err := pinsKey(b.Pins)
+	if err != nil {
+		return Binding{}, false, err
+	}
+	b.PinsKey = key
 	return i.Store.Bind(ctx, tenantID, op, b, i.now())
 }
 

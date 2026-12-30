@@ -196,6 +196,15 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		t.Fatalf("put its profile in force: %v %v", tag, err)
 	}
 	try("two in the cart", "browse_act_k3x9", "op-cart", true, typed("f2", "2", "How many", false), cart)
+	// As a taf writes it: planque's tool asks whether a field sends only where it does, so the step says nothing of it.
+	unsaid := func(ref, value, label string) map[string]any {
+		return map[string]any{"fill": ref, "value": value, "label": label}
+	}
+	try("two in the cart, and no word on the field", "browse_act_k3x9", "op-cart-unsaid", true, unsaid("f2", "2", "How many"), cart)
+	try("the same on another connection's pages", "browse_act_q1q1", "op-unsaid-other", false, unsaid("f2", "2", "How many"), cart)
+	try("the same on a server that isn't a relay", "act_direct", "op-unsaid-direct", false, unsaid("f2", "2", "How many"), cart)
+	try("a message, and no word on the field", "browse_act_k3x9", "op-unsaid-message", false, unsaid("f8", "Where is my order?", "Message"), cart)
+	try("two in the cart, and no word on the click", "browse_act_k3x9", "op-unsaid-click", false, unsaid("f2", "2", "How many"), map[string]any{"click": "c4", "label": "Add to cart", "form": cart["form"]})
 	// A page opens by itself. One whose address carries a value from their records asks, on a Card that opens nothing for that tool, and
 	// is never refused as closed.
 	mine := marks
@@ -306,6 +315,7 @@ func TestTheClicksOfAPurchaseGoThroughTheGateway(t *testing.T) {
 		t.Fatal(err)
 	}
 	try("once each purchase asks", "browse_act_k3x9", "op-asks", false, cart)
+	try("and with no word on the field", "browse_act_k3x9", "op-asks-unsaid", false, unsaid("f2", "2", "How many"), cart)
 	// A form that goes to another site than the page's asks, and its person reads both sites: also where what's in it was read
 	// before. One that goes to the page's own site, or on a server that isn't planque's, has the reason it had.
 	sends := func(site string) map[string]any {

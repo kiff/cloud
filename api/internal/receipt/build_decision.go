@@ -159,11 +159,12 @@ func BuildDecision(ctx context.Context, audit AuditReader, tenantID, proposalID 
 
 // decisionStepData is what a decision recorded about its call, for the
 // signed chain to carry (kiff/tafs#167): the amount, and the name of the
-// argument the call is on with its value's hash. Nil when it recorded
+// argument the call is on with its value's hash, and the hash of the values
+// its connection fixes. Nil when it recorded
 // none, so a decision step without them is as before.
 func decisionStepData(rec kiffaudit.Record) map[string]any {
 	var data map[string]any
-	for _, k := range []string{"amount", "on_arg", "on_hash"} {
+	for _, k := range []string{"amount", "on_arg", "on_hash", "fixed_hash"} {
 		if v, ok := rec.Data[k]; ok && v != nil && v != "" {
 			if data == nil {
 				data = map[string]any{}

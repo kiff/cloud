@@ -1744,14 +1744,16 @@ func TestCallOutcomeIsLogged(t *testing.T) {
 	})
 }
 
-// A relay tool's vendor pins reach the permit KIFF is asked for only for a
-// tenant on KIFF_SIGN_PINS; off it, the permit request carries none.
-func TestARelayToolsPinsAreSignedOnlyForASigningTenant(t *testing.T) {
+// A relay tool's vendor pins reach the permit KIFF is asked for whoever's
+// tool it is, and what its connection fixes among them, a number as it's
+// written; the account's place on KIFF_SIGN_PINS changes nothing there.
+func TestARelayToolsPinsAreSignedForEveryAccount(t *testing.T) {
 	for _, on := range []bool{false, true} {
 		r := newRig(t)
 		relay := refundTool
 		relay.Mode, relay.Audience = gateway.ModeRelay, "https://relay.example.com"
-		relay.VendorPins = []gateway.VendorPin{{Path: "stripe_context", Value: "acct_1"}, {Path: "metadata.kiff_op", Marker: true}}
+		relay.VendorPins = []gateway.VendorPin{{Path: "stripe_context", Value: "acct_1"}, {Path: "metadata.kiff_op", Marker: true},
+			{Path: "parameters.percent_off", Value: json.Number("50"), Fixed: true}}
 		r.gw.Catalog = catalog{relay}
 		r.gw.Credentials = creds{"t1/issue_refund": "relay-transport"}
 		if on {
@@ -1762,11 +1764,8 @@ func TestARelayToolsPinsAreSignedOnlyForASigningTenant(t *testing.T) {
 		r.api.mu.Lock()
 		pins := r.api.permits[key].Pins
 		r.api.mu.Unlock()
-		if on && (len(pins) != 2 || pins[0].Path != "stripe_context" || !pins[1].Marker) {
-			t.Fatalf("signing: pins %+v", pins)
-		}
-		if !on && pins != nil {
-			t.Fatalf("not signing: pins %+v", pins)
+		if len(pins) != 3 || pins[0].Path != "stripe_context" || !pins[1].Marker || !pins[2].Fixed || fmt.Sprint(pins[2].Value) != "50" {
+			t.Fatalf("on the list %v: pins %+v", on, pins)
 		}
 	}
 }

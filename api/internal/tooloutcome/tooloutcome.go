@@ -333,6 +333,78 @@ func (p *Postgres) column(ctx context.Context, name string, seen *atomic.Bool) (
 // these arguments, not KIFF's id for the call.
 type ArgumentsReader interface {
 	Arguments(ctx context.Context, tenantID string, proposalIDs []string) (map[string]json.RawMessage, error)
+	// Fixed reads the values a held call's connection fixed, which go to the
+	// vendor beside those arguments: as KIFF bound them when it was asked, and so
+	// as its permit signs them.
+	Fixed(ctx context.Context, tenantID string, proposalIDs []string) (map[string]Fixed, error)
+}
+
+// Fixed is what a call's connection sets in what the vendor gets.
+type Fixed struct {
+	Pins []contract.Pin
+	// Unsaid: the connection fixes values now that the call was asked without,
+	// so nobody can be shown them on it.
+	Unsaid bool
+}
+
+// Fixed reads them for proposalIDs in tenantID, by proposal id; a call with
+// none is absent. Where the tables do not exist, there are none.
+func (p *Postgres) Fixed(ctx context.Context, tenantID string, proposalIDs []string) (map[string]Fixed, error) {
+	out := map[string]Fixed{}
+	if p == nil || p.pool == nil || len(proposalIDs) == 0 {
+		return out, nil
+	}
+	var bound, tools bool
+	if err := p.pool.QueryRow(ctx, `SELECT to_regclass('cloud_meta.permit_bindings') IS NOT NULL,
+		to_regclass('gateway.invocations') IS NOT NULL AND to_regclass('gateway.tools') IS NOT NULL`).Scan(&bound, &tools); err != nil || !bound {
+		return out, err
+	}
+	rows, err := p.pool.Query(ctx, `SELECT op, pins FROM cloud_meta.permit_bindings
+		 WHERE tenant_id = $1 AND op = ANY($2)`, tenantID, proposalIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var without []string
+	for rows.Next() {
+		var op, kept string
+		if err := rows.Scan(&op, &kept); err != nil {
+			return nil, err
+		}
+		var pins, fixed []contract.Pin
+		if kept != "" {
+			if err := json.Unmarshal([]byte(kept), &pins); err != nil {
+				return nil, fmt.Errorf("the pins of a held call: %w", err)
+			}
+		}
+		for _, pin := range pins {
+			if pin.Fixed {
+				fixed = append(fixed, pin)
+			}
+		}
+		if len(fixed) == 0 {
+			without = append(without, op)
+			continue
+		}
+		out[op] = Fixed{Pins: fixed}
+	}
+	if err := rows.Err(); err != nil || !tools || len(without) == 0 {
+		return out, err
+	}
+	late, err := p.pool.Query(ctx, `SELECT i.key FROM gateway.invocations i JOIN gateway.tools t ON t.tenant_id = i.tenant_id AND t.name = i.tool
+		 WHERE i.tenant_id = $1 AND i.key = ANY($2) AND t.vendor_pins @> '[{"fixed": true}]'::jsonb`, tenantID, without)
+	if err != nil {
+		return nil, err
+	}
+	defer late.Close()
+	for late.Next() {
+		var key string
+		if err := late.Scan(&key); err != nil {
+			return nil, err
+		}
+		out[key] = Fixed{Unsaid: true}
+	}
+	return out, late.Err()
 }
 
 // Arguments reads the stored arguments of proposalIDs in tenantID, by

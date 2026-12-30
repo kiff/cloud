@@ -2,7 +2,9 @@ package permit
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 )
@@ -68,7 +70,7 @@ func TestOnlyPinsAPermitCanSignAreTaken(t *testing.T) {
 		long[i] = 'a'
 	}
 	for name, pins := range map[string][]Pin{
-		"a number":            {{Path: "amount", Value: 5.0}},
+		"a float":             {{Path: "amount", Value: 5.0, Fixed: true}},
 		"an object":           {{Path: "metadata", Value: map[string]any{"a": "b"}}},
 		"no value":            {{Path: "status"}},
 		"a marker with value": {{Path: "m", Marker: true, Value: "x"}},
@@ -82,5 +84,74 @@ func TestOnlyPinsAPermitCanSignAreTaken(t *testing.T) {
 		if _, err := (Request{Arguments: json.RawMessage(`{}`), Pins: pins}).BindingFor(target); err == nil {
 			t.Errorf("%s: taken", name)
 		}
+	}
+}
+
+// What a tool's connection fixes is signed as it's written, under its path.
+// A call bound to one value is another call at any other. One bound before its
+// permits signed pins stays the call it was beside its relay's own, and not
+// beside a value its connection fixes: nobody was shown that.
+func TestWhatAConnectionFixesIsSignedAndHeldToWhatWasAsked(t *testing.T) {
+	target := Target{Action: "coupon", Tool: "coupon", Audience: "https://relay.example.com/mcp"}
+	bind := func(pins string) Binding {
+		t.Helper()
+		var p []Pin
+		if err := json.Unmarshal([]byte(pins), &p); err != nil {
+			t.Fatal(err)
+		}
+		b, err := Request{Arguments: json.RawMessage(`{"name":"Spring"}`), Pins: p}.BindingFor(target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	fifty := bind(`[{"path":"p.percent_off","value":50,"fixed":true},{"path":"p.expand","value":["a",0.10],"fixed":true},{"path":"account","value":"acct_1"}]`)
+	is := &Issuer{Key: testKey(t), Store: NewMemoryStore(), Iss: "https://api.kiff.dev"}
+	stored, _, err := is.Bind(context.Background(), "t1", "op_1", fifty)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tok, _, err := is.Mint(context.Background(), "t1", "agent_1", "op_1", "card_1", "", "", "", stored)
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(strings.Split(tok, ".")[1])
+	if err != nil || !strings.Contains(string(payload), `"pins":{"account":"acct_1","p.expand":["a",0.10],"p.percent_off":50}`) {
+		t.Fatalf("signed: %s %v", payload, err)
+	}
+
+	ninety := bind(`[{"path":"p.percent_off","value":90,"fixed":true},{"path":"p.expand","value":["a",0.10],"fixed":true},{"path":"account","value":"acct_1"}]`)
+	if stored.Same(ninety) || !stored.Same(fifty) {
+		t.Error("a call asked at 50 is the same at 90, or isn't at 50")
+	}
+	before := bind(`[]`)
+	if !before.Same(bind(`[{"path":"account","value":"acct_1"}]`)) {
+		t.Error("one held before pins were signed is lost beside its relay's own")
+	}
+	if before.Same(fifty) {
+		t.Error("one held before is sent with values nobody was shown")
+	}
+
+	// The record keeps a code of them that only the binding's own key makes.
+	other, _, err := is.Bind(context.Background(), "t1", "op_2", fifty)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mac := FixedMAC(stored)
+	if len(mac) != 64 || mac == FixedMAC(other) {
+		t.Errorf("two calls' codes: %q %q", mac, FixedMAC(other))
+	}
+	decimal := stored
+	decimal.Pins = strings.Replace(stored.Pins, `"value":50`, `"value":50.0`, 1)
+	if FixedMAC(decimal) != mac {
+		t.Error("50 and 50.0 are two values")
+	}
+	decimal.Pins = strings.Replace(stored.Pins, `"value":50`, `"value":51`, 1)
+	if FixedMAC(decimal) == mac {
+		t.Error("50 and 51 are one value")
+	}
+	stored.PinsKey = ""
+	if FixedMAC(stored) != "" || FixedMAC(before) != "" {
+		t.Error("a code with no key, or of nothing fixed")
 	}
 }

@@ -1,0 +1,36 @@
+package words
+
+import "testing"
+
+// Every language that has the held lines says, in its own words, who set the values a connection fixed, and that some can't be
+// shown: never empty, never English outside English, and the two lines apart.
+func TestFixedInEveryLanguage(t *testing.T) {
+	en := Of(EN)
+	for _, l := range heldLanguages() {
+		w := Of(l)
+		heading, unsaid := w.FixedByConnection(), w.FixedUnsaid()
+		if heading == "" || unsaid == "" {
+			t.Errorf("%s: a line is missing (%q, %q)", l, heading, unsaid)
+			continue
+		}
+		if heading == unsaid {
+			t.Errorf("%s: the heading and the unsaid line are the same", l)
+		}
+		if l != EN && (heading == en.FixedByConnection() || unsaid == en.FixedUnsaid()) {
+			t.Errorf("%s: a line falls back to English", l)
+		}
+	}
+}
+
+// fixed.json holds no language that KIFF doesn't write in, so no line stands where nobody reads it.
+func TestFixedHoldsOnlyKnownLanguages(t *testing.T) {
+	known := map[Lang]bool{}
+	for _, l := range heldLanguages() {
+		known[l] = true
+	}
+	for l := range fixedWords {
+		if !known[l] {
+			t.Errorf("fixed.json has %s, which KIFF doesn't write in", l)
+		}
+	}
+}
