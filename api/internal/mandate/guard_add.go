@@ -187,6 +187,25 @@ func boundedElsewhere(card Mandate, action string, others []Mandate, now time.Ti
 	return false
 }
 
+// InForceByHolder groups the Cards of an account that are in force by who holds them, once, and gives for a Card those in force
+// that its subject holds, itself among them, in ms's order. No other can be read beside it (sameReader, and Active), so whoever
+// reads many Cards beside each other gives each its own few, where every Card beside every other grows with the square of what
+// the account ever had.
+func InForceByHolder(ms []Mandate, now time.Time) func(card Mandate) []Mandate {
+	held := map[string][]Mandate{}
+	for _, m := range ms {
+		if !m.Active(now) {
+			continue
+		}
+		for i, h := range m.HolderList() {
+			if !slices.Contains(m.HolderList()[:i], h) {
+				held[h] = append(held[h], m)
+			}
+		}
+	}
+	return func(card Mandate) []Mandate { return held[card.Subject] }
+}
+
 // SameReader is sameReader, for the Cards a reader of lines reads together:
 // one predicate, whoever asks.
 func SameReader(card, o Mandate) bool { return sameReader(card, o) }

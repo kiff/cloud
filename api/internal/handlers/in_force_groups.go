@@ -103,6 +103,7 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 	unitsOf := map[string][]domain.ActionSpec{}
 	shown := make([]map[string]any, 0, len(cards))
 	totals := map[string][]map[string]any{}
+	beside := mandate.InForceByHolder(all, now)
 	for i := range cards {
 		b, err := json.Marshal(mandateView(withCurrentDomainName(cards[i], names), now))
 		var c map[string]any
@@ -123,7 +124,7 @@ func (h *MandatesHandler) inForceGroups(r *http.Request, tenantID string, cards,
 		}
 		withTitles(jsonObjects(c["grants"]), titles)
 		askingWhereUnpaid(c, unproved.unpaid)
-		withKindFloorsBeside(c, &cards[i], classes, all, now)
+		withKindFloorsBeside(c, &cards[i], classes, beside(cards[i]), now)
 		shown = append(shown, c)
 		if !use {
 			continue
