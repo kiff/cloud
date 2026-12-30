@@ -384,6 +384,9 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[st
 		if cardwords.Folded(l) {
 			line["folded"] = true
 		}
+		if len(leavesAlone(l, lines, classes)) > 0 {
+			line[inSightKey] = true
+		}
 		out = append(out, line)
 	}
 	return append(append(out, starts...), hands...)
