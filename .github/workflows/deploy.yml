@@ -94,6 +94,7 @@ jobs:
           ! grep -qE 'kiff\.dev|__KIFF_[A-Z_]+__' ".deploy-staging/$sha/Caddyfile"
           grep -q 'header_up X-Forwarded-For {viewer_ip}' ".deploy-staging/$sha/Caddyfile"
           grep -q 'request_header -X-Forwarded-For' ".deploy-staging/$sha/Caddyfile"
+          grep -q 'respond @badviewer 421' ".deploy-staging/$sha/Caddyfile"
           # Refused: a name under kiff.dev, an address, a missing name, and a KIFF this script doesn't know.
           for bad in api.kiff.dev kiff.dev 10.42.1.7 ''; do
             if KIFF_ENV=teststack KIFF_TEST_API_HOST="$bad" KIFF_TEST_MCP_HOST=$t_mcp KIFF_TEST_APP_HOST=$t_app \

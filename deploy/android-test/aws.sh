@@ -29,9 +29,10 @@
 #   desk phone (1080x2400, 420 dpi) and runs it headless as a service, its
 #   adb on localhost alone. A timer stops the host after an hour with no adb
 #   client and no emulator activity.
-# - `access`: the role `android-test-tester`, which a tester's key in this
-#   account may take: ssm:StartSession on this one host with the
-#   port-forwarding document and adb's one port, and ec2:StartInstances and
+# - `access`: a session document `android-test-adb` that forwards adb's port
+#   and no other (its port is fixed in the document, not a parameter), and the
+#   role `android-test-tester`, which a tester's key in this account may take:
+#   ssm:StartSession on this one host with that document alone, and ec2:StartInstances and
 #   StopInstances on this one host. No shell, no other host, no S3, no
 #   secret. The key itself is made by a person, never by this script.
 #
@@ -46,6 +47,7 @@ APPLY=${ANDROID_TEST_APPLY:-}
 ACCOUNT=${ANDROID_TEST_ACCOUNT:-}
 NAME=android-test
 TESTER=android-test-tester
+ADB_DOC=android-test-adb
 INSTANCE_TYPE=c8i.xlarge
 DISK_GB=64
 ADB_PORT=5555
@@ -168,15 +170,32 @@ up() {
 	status
 }
 
+adb_document() {
+	cat <<DOC
+{"schemaVersion":"1.0","description":"Forward adb's port on the Android test host, and no other",
+ "sessionType":"Port",
+ "parameters":{"localPortNumber":{"type":"String","default":"${ADB_PORT}","allowedPattern":"^[0-9]{1,5}\$"}},
+ "properties":{"portNumber":"${ADB_PORT}","type":"LocalPortForwarding","localPortNumber":"{{ localPortNumber }}"}}
+DOC
+}
+
 access() {
 	local id; id=$(host_id); none "$id" && die "no host: run up first"
 	local arn="arn:aws:ec2:${REGION}:${ACCOUNT}:instance/${id}"
+	adb_document > "$TMP/adb-doc.json"
+	if aws ssm describe-document --name "$ADB_DOC" >/dev/null 2>&1; then
+		do_ aws ssm update-document --name "$ADB_DOC" --document-version '$LATEST' --content "file://$TMP/adb-doc.json" >/dev/null 2>&1 || true
+		do_ aws ssm update-document-default-version --name "$ADB_DOC" --document-version '$LATEST' >/dev/null 2>&1 || true
+	else
+		do_ aws ssm create-document --name "$ADB_DOC" --document-type Session --document-format JSON \
+			--content "file://$TMP/adb-doc.json" --tags "Key=$TAG_KEY,Value=$NAME" >/dev/null
+	fi
 	cat > "$TMP/tester.json" <<POLICY
 {"Version":"2012-10-17","Statement":[
  {"Sid":"ThisHostOnly","Effect":"Allow","Action":"ssm:StartSession","Resource":"$arn",
   "Condition":{"BoolIfExists":{"ssm:SessionDocumentAccessCheck":"true"}}},
- {"Sid":"PortForwardDocumentOnly","Effect":"Allow","Action":"ssm:StartSession",
-  "Resource":"arn:aws:ssm:${REGION}::document/AWS-StartPortForwardingSession"},
+ {"Sid":"AdbDocumentOnly","Effect":"Allow","Action":"ssm:StartSession",
+  "Resource":"arn:aws:ssm:${REGION}:${ACCOUNT}:document/${ADB_DOC}"},
  {"Sid":"EndOwnSessions","Effect":"Allow","Action":["ssm:TerminateSession","ssm:ResumeSession"],"Resource":"arn:aws:ssm:*:*:session/\${aws:userid}-*"},
  {"Sid":"StartStopThisHost","Effect":"Allow","Action":["ec2:StartInstances","ec2:StopInstances"],"Resource":"$arn"},
  {"Sid":"SeeThisHost","Effect":"Allow","Action":"ec2:DescribeInstances","Resource":"*"}
@@ -187,13 +206,12 @@ POLICY
 			--assume-role-policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::${ACCOUNT}:root\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"StringEquals\":{\"aws:PrincipalTag/android-tester\":\"yes\"}}}]}" >/dev/null
 	fi
 	do_ aws iam put-role-policy --role-name "$TESTER" --policy-name "$TESTER" --policy-document "file://$TMP/tester.json"
-	log "a tester's key (made by a person, tagged android-tester=yes) takes $TESTER; adb's port in the forward is $ADB_PORT"
+	log "a tester's key (made by a person, tagged android-tester=yes) takes $TESTER; its one session document $ADB_DOC forwards port $ADB_PORT alone"
 }
 
 forward() {
 	local id; id=$(host_id); none "$id" && die "no host: run up first"
-	aws ssm start-session --target "$id" --document-name AWS-StartPortForwardingSession \
-		--parameters "portNumber=$ADB_PORT,localPortNumber=$ADB_PORT"
+	aws ssm start-session --target "$id" --document-name "$ADB_DOC" --parameters "localPortNumber=$ADB_PORT"
 }
 
 start() { local id; id=$(host_id); none "$id" && die "no host"; aws ec2 start-instances --instance-ids "$id" >/dev/null; aws ec2 wait instance-running --instance-ids "$id"; status; }
@@ -211,6 +229,7 @@ down() {
 	none "$id" || { aws ec2 terminate-instances --instance-ids "$id" >/dev/null; aws ec2 wait instance-terminated --instance-ids "$id"; }
 	aws iam delete-role-policy --role-name "$TESTER" --policy-name "$TESTER" 2>/dev/null || true
 	aws iam delete-role --role-name "$TESTER" 2>/dev/null || true
+	aws ssm delete-document --name "$ADB_DOC" 2>/dev/null || true
 	aws iam remove-role-from-instance-profile --instance-profile-name "$NAME" --role-name "$NAME" 2>/dev/null || true
 	aws iam delete-instance-profile --instance-profile-name "$NAME" 2>/dev/null || true
 	aws iam detach-role-policy --role-name "$NAME" --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore 2>/dev/null || true
