@@ -11,7 +11,7 @@ func TestAnAddressOfTheTestStacksIsNoneOfPeoples(t *testing.T) {
 		"https://TEST.example":          {true, false},
 		"":                              {}, "test.example": {}, "http://test.example": {}, "https://": {}, "https://a@test.example": {},
 		"https://test.example?x=1": {}, "https://test.example#x": {}, "https://kiff.dev": {}, "https://API.kiff.dev": {}, "https://api.kiff.dev.": {},
-		"https://mcp.kiff.dev:8443/mcp": {}, "https://test.kiff.dev": {}, "https://a.test.kiff.dev": {}, "https://127.0.0.1": {}, "https://[::1]:8443": {},
+		"https://mcp.kiff.dev:8443/mcp": {}, "https://www.kiff.dev": {}, "https://cloud.tafs.kiff.dev": {}, "https://127.0.0.1": {}, "https://[::1]:8443": {},
 		"https://notkiff.dev": {true, true}, "https://kiff.dev.test.example": {true, true},
 	} {
 		if got := [2]bool{TestStackAddress(raw), TestStackOrigin(raw)}; got != want {
