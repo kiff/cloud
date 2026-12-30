@@ -214,8 +214,6 @@ type Tool struct {
 	// agents runtime marked the request (provenance.go). Set only by
 	// callTool, from the request's _meta, never from the call's arguments.
 	marks map[string]string
-	// marked are the request's marks as they came, whoever sent them: which of a call's arguments were marked at all (sendsUnmarked).
-	marked map[string]string
 }
 
 // Custody modes.
@@ -1357,7 +1355,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		return nil, "", err
 	}
 	t.caseRead = isCaseRead(ctx)
-	t.marks, t.marked = a.provenance(ctx), mcp.CallerFrom(ctx).Provenance
+	t.marks = a.provenance(ctx)
 	args, op, words, err := splitArgs(raw)
 	if err == nil && t.Paused != "" && !t.ReadOnly {
 		// Its verify read didn't check out: nothing is sent through it until
