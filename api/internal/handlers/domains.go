@@ -453,6 +453,9 @@ func (h *DomainsHandler) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !postureReadable(w, r, h.controls, h.logger, id.Tenant) {
+		return
+	}
 	if err := persist(r.Context(), id.Tenant, yamlBytes); err != nil {
 		if errors.Is(err, domain.ErrDomainExists) {
 			writeJSON(w, http.StatusConflict, map[string]string{
@@ -665,6 +668,9 @@ func (h *DomainsHandler) update(w http.ResponseWriter, r *http.Request) {
 			}
 			return cu.UpdateByDomainIf(r.Context(), id.Tenant, target.DomainID, yamlBytes, before)
 		}
+	}
+	if !postureReadable(w, r, h.controls, h.logger, id.Tenant) {
+		return
 	}
 	if err := update(); err != nil {
 		if errors.Is(err, domain.ErrDomainNotFound) {
@@ -917,7 +923,7 @@ func (h *DomainsHandler) activeControlFor(r *http.Request, tenantID, domainName 
 	if h.controls == nil {
 		return nil
 	}
-	list, err := h.controls.List(r.Context(), tenantID)
+	list, err := domain.ActiveControls(r.Context(), h.controls, tenantID)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "domains: list controls failed",
 			slog.String("tenant", tenantID), slog.String("err", err.Error()))
@@ -925,7 +931,7 @@ func (h *DomainsHandler) activeControlFor(r *http.Request, tenantID, domainName 
 	}
 	for i := range list {
 		c := list[i]
-		if c.Status == "active" && strings.EqualFold(c.Domain, domainName) {
+		if strings.EqualFold(c.Domain, domainName) {
 			return &c
 		}
 	}

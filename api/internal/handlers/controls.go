@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -968,6 +969,22 @@ func outcomesFromQuery(r *http.Request) []string {
 	return out
 }
 
+// postureReadable says whether the tenant's active controls can be read, and answers 503 where they can't: asked before a
+// domain is saved, so that nothing is: a domain and its control are saved with the posture they had, or not at all.
+func postureReadable(w http.ResponseWriter, r *http.Request, store domain.ControlStore, logger *slog.Logger, tenantID string) bool {
+	if store == nil {
+		return true
+	}
+	if _, err := domain.ActiveControls(r.Context(), store, tenantID); err != nil {
+		logger.ErrorContext(r.Context(), "domains: the controls in force can't be read, so nothing was saved",
+			slog.String("tenant", tenantID), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "controls_unread",
+			"message": "KIFF can't read now whether this domain's decisions bind, so nothing was saved; try again"})
+		return false
+	}
+	return true
+}
+
 // activateControl records a control for an activation. A control that
 // replaces an active one in the same lineage (tenant, domain,
 // environment) keeps that control's governance posture: re-saving a
@@ -975,18 +992,24 @@ func outcomesFromQuery(r *http.Request) []string {
 // this, every in-place update reset an enforced domain to observe,
 // silently making its refusals advisory. Only a domain's first
 // activation starts in NewControlFromParse's observe.
+//
+// Only the active controls are read: every write adds one, so an account
+// that connects many apps has thousands behind its few active. Where they
+// can't be read, nothing is recorded, and the control in force stays.
 func activateControl(ctx context.Context, store domain.ControlStore, ctrl domain.Control) error {
 	lineage := ctrl.WithIdentityDefaults()
-	if list, err := store.List(ctx, ctrl.TenantID); err == nil {
-		for _, prior := range list {
-			prior = prior.WithIdentityDefaults()
-			if prior.Status == "active" && prior.Domain == lineage.Domain && prior.Environment == lineage.Environment {
-				// Inherited as is, including "" (follow the workspace
-				// default), so the posture the domain had is the posture
-				// it keeps.
-				ctrl.Mode = domain.NormalizeControlMode(prior.Mode)
-				break
-			}
+	active, err := domain.ActiveControls(ctx, store, ctrl.TenantID)
+	if err != nil {
+		return fmt.Errorf("read the control in force: %w", err)
+	}
+	for _, prior := range active {
+		prior = prior.WithIdentityDefaults()
+		if prior.Domain == lineage.Domain && prior.Environment == lineage.Environment {
+			// Inherited as is, including "" (follow the workspace
+			// default), so the posture the domain had is the posture
+			// it keeps.
+			ctrl.Mode = domain.NormalizeControlMode(prior.Mode)
+			break
 		}
 	}
 	return store.Create(ctx, ctrl)

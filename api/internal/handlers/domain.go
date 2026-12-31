@@ -244,6 +244,9 @@ func (h *DomainHandler) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !postureReadable(w, r, h.controls, h.logger, id.Tenant) {
+		return
+	}
 	if err := h.source.Save(r.Context(), id.Tenant, yamlBytes); err != nil {
 		h.logger.ErrorContext(r.Context(), "domain: save failed",
 			slog.String("tenant", id.Tenant),
