@@ -42,6 +42,8 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 	const makes, uses = "ACMESHOP_CREATE_COUPON", "ACMESHOP_UPDATE_SUBSCRIPTION"
 	tools := filepath.Join(t.TempDir(), "tools.json")
 	if err := os.WriteFile(tools, []byte(`[{"name":"`+makes+`","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"op":{"type":"string"}}}},
+		{"name":"ACMESHOP_DELETE_COUPON","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"op":{"type":"string"}}}},
+		{"name":"ACMESHOP_CREATE_REFUND","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"amount":{"type":"integer"},"op":{"type":"string"}}}},
 		{"name":"ACMESHOP_MAKE_THING","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"op":{"type":"string"}}}},
 		{"name":"`+uses+`","inputSchema":{"type":"object","properties":{"subscription":{"type":"string"},"discounts":{"type":"array","items":{"type":"object","properties":{"coupon":{"type":"string"}}}},"op":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
@@ -205,17 +207,22 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 	}
 
 	// On the same two servers: what a Card says goes ahead inside its count is what goes. A step whose write no review proves does;
-	// one that no rule knows asks each time, and its vendor's mark that it destroys something makes it no more so.
+	// one that no rule knows asks each time, and its vendor's mark that it destroys something makes it no more so. A delete goes inside
+	// its count, and a refund inside its total, and past it the same refund asks.
 	t.Run("a Card says goes ahead of what does", func(t *testing.T) {
-		const unknown = "ACMESHOP_MAKE_THING"
+		const unknown, deletes, refunds = "ACMESHOP_MAKE_THING", "ACMESHOP_DELETE_COUPON", "ACMESHOP_CREATE_REFUND"
 		url := "http://" + relay + "/mcp/" + tenantID + "/grt_shop"
 		want := map[string]struct{ gate, state string }{}
-		var grants []map[string]any
+		var grants, money []map[string]any
 		for name, c := range map[string]map[string]any{
-			"goes_relay": {"tool": makes, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop"},
-			"asks_relay": {"tool": unknown, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop", "destructive_hint": true},
-			"goes_other": {"tool": makes, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop"},
-			"asks_other": {"tool": unknown, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop", "destructive_hint": true},
+			"goes_relay":        {"tool": makes, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop"},
+			"asks_relay":        {"tool": unknown, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop", "destructive_hint": true},
+			"goes_other":        {"tool": makes, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop"},
+			"asks_other":        {"tool": unknown, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop", "destructive_hint": true},
+			"goes_relay_delete": {"tool": deletes, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop"},
+			"goes_other_delete": {"tool": deletes, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop"},
+			"goes_relay_refund": {"tool": refunds, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop", "amount_argument": "amount", "amount_unit": "EUR", "amount_scale": 2},
+			"goes_other_refund": {"tool": refunds, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop", "amount_argument": "amount", "amount_unit": "EUR", "amount_scale": 2},
 		} {
 			c["name"], c["vendor_tool"], c["idempotency_argument"] = name, c["tool"], "op"
 			if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, c); code != http.StatusCreated {
@@ -226,12 +233,23 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 				w.gate, w.state = "asks", "held"
 			}
 			want[name] = w
-			grants = append(grants, map[string]any{"action": name, "opens": []map[string]any{{"class": "irreversible"}}})
+			switch c["tool"] {
+			case refunds:
+				money = append(money, map[string]any{"action": name, "opens": []map[string]any{{"class": "money"}}})
+			case deletes:
+				grants = append(grants, map[string]any{"action": name, "opens": []map[string]any{{"class": "delete"}}})
+			default:
+				grants = append(grants, map[string]any{"action": name, "opens": []map[string]any{{"class": "irreversible"}}})
+			}
 		}
 		agents["agt_third"] = key(map[string]any{"label": "agt_third", "agent_id": "agt_third", "roles": []string{"gateway_agent"}})
 		if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-by-itself", "subject": "agt_third", "domain": "gateway", "on_exceed": "owner", "grants": grants,
 			"aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
 			t.Fatalf("issue the Card: %d %v", code, out)
+		}
+		if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-by-itself-money", "subject": "agt_third", "domain": "gateway", "on_exceed": "owner", "grants": money,
+			"aggregates": []map[string]any{{"quantity": "sum(amount)", "limit": 5000, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("issue the Card with money: %d %v", code, out)
 		}
 		code, list := call(t, http.MethodGet, api+"/v1/me/mandates", owner, nil)
 		if code != http.StatusOK {
@@ -239,7 +257,7 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 		}
 		said := map[string]any{}
 		for _, x := range list["mandates"].([]any) {
-			if m, _ := x.(map[string]any); m["id"] == "card-by-itself" {
+			if m, _ := x.(map[string]any); m["id"] == "card-by-itself" || m["id"] == "card-by-itself-money" {
 				for _, g := range m["grants"].([]any) {
 					g := g.(map[string]any)
 					said[g["action"].(string)] = g["gate"]
@@ -247,9 +265,18 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 			}
 		}
 		for name, w := range want {
-			state, _, text := ask("agt_third", name, "itself-"+name, map[string]any{"name": "half"})
+			args := map[string]any{"name": "half"}
+			if strings.HasSuffix(name, "_refund") {
+				args["amount"] = 1000
+			}
+			state, _, text := ask("agt_third", name, "itself-"+name, args)
 			if said[name] != w.gate || state != w.state {
 				t.Errorf("%s: its Card says %v and its call is %q, want %q and %q: %s", name, said[name], state, w.gate, w.state, text)
+			}
+		}
+		for _, name := range []string{"goes_relay_refund", "goes_other_refund"} {
+			if state, _, text := ask("agt_third", name, "past-"+name, map[string]any{"name": "half", "amount": 4900}); state != "held" {
+				t.Errorf("%s past its total is %q: %s", name, state, text)
 			}
 		}
 	})
