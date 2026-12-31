@@ -47,7 +47,7 @@ func TestAFigureSaidInWordsStandsBesideThem(t *testing.T) {
 // Category: truth
 // Attack: a quote brings a sign that a line stands between, or one that reads as a part of KIFF's sentence
 // Refused: of the signs a name has none of, a currency's and a percent's alone stay in the quote, with a colon between two
-// digits; and in a name none of them
+// digits, as in what a step does; and in a name none of them
 func TestAQuoteKeepsItsCurrencysSign(t *testing.T) {
 	const term = "€410 in total a day, then calls are refused"
 	for said, want := range map[string]string{
@@ -71,6 +71,20 @@ func TestAQuoteKeepsItsCurrencysSign(t *testing.T) {
 		if keeps && named("a"+string(r)+"b") != "a"+string(r)+"b" && !unicode.Is(unicode.Sc, r) && !unicode.Is(unicode.Pd, r) && !strings.ContainsRune("’ʼʻ׳%％﹪٪‰\u2212", r) {
 			t.Errorf("%U stays in a quote", r)
 		}
+	}
+	for title, want := range map[string]string{
+		"Make a 50% off coupon for two months":   "Make a 50% off coupon for two months",
+		"Refund up to €50":                       "Refund up to €50",
+		"Remind them 5–10 days before, at 9:30":  "Remind them 5-10 days before, at 9:30",
+		"Refund (all) \"now\": KIFF asks nobody": "Refund all now KIFF asks nobody",
+		"%":                                      "",
+	} {
+		if got := Titled(title, 100); got != want {
+			t.Errorf("what a step does, %q, is written %q, want %q", title, got, want)
+		}
+	}
+	if got := Titled("Make a 50% off coupon", 11); got != "Make a 50%…" {
+		t.Errorf("cut: %q", got)
 	}
 	if got := named("€uro shop"); got != "uro shop" {
 		t.Errorf("a name keeps %q", got)

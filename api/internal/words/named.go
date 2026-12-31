@@ -13,7 +13,7 @@ func named(name string) string { return written(name, func(rune) bool { return f
 // timesColon stands for a time's colon while a quote is written. It reads as one, and no person's own is taken for it.
 const timesColon = '\u2236'
 
-// asTyped is what a person typed, as a line writes it: a name's signs and a figure's, which are a currency's and a
+// asTyped is what a person typed, or what a step does (Titled), as a line writes it: a name's signs and a figure's, which are a currency's and a
 // percent's; every dash as the one a name has; and a colon only between two digits, as in a time.
 func asTyped(said string) string {
 	typed := []rune(said)
@@ -139,8 +139,16 @@ func (w *Words) SaidInWords(words, term string) string {
 }
 
 // Named is a name from outside KIFF as a line writes one, at most max characters; "" when there's nothing to read in it.
-func Named(name string, max int) string {
-	r := []rune(named(name))
+func Named(name string, max int) string { return cut(named(name), max) }
+
+// Titled is what a step does, as whoever named it wrote it, as a line writes one, at most max characters. It isn't a name: it
+// holds figures, and keeps their signs as a person's own words do ("Make a 50% off coupon", "Refund up to €50"), since a
+// figure without its sign says another thing. Any other sign goes, as from a name. "" when there's nothing to read in it.
+func Titled(title string, max int) string { return cut(asTyped(title), max) }
+
+// cut is text KIFF may write, at most max characters.
+func cut(text string, max int) string {
+	r := []rune(text)
 	if len(r) > max {
 		return strings.TrimSpace(string(r[:max-1])) + "…"
 	}
