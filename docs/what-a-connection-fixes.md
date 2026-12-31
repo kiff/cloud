@@ -28,7 +28,7 @@ shows it to whoever is asked about a call, and signs it.
 
 ## A held call that uses a record made before
 
-A taf makes a coupon by itself, 50% for two months, and later asks to put it on a customer's subscription. That call names the
+A taf makes a coupon, 50% for two months, and later asks to put it on a customer's subscription. That call names the
 coupon by its id, and an id tells its person nothing. So the card says what the coupon was made with:
 
 > coupon VqNeYlyu · Made by this taf on 31 Dec 2026, 06:40, with these values set when the app was connected: duration_in_months 2, percent_off 50
