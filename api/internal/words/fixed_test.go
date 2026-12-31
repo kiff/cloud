@@ -38,8 +38,8 @@ func TestFixedHoldsOnlyKnownLanguages(t *testing.T) {
 	}
 }
 
-// Every such language says when a record that a held call names was made, and by which step where its values can't be shown: with the
-// time and the step in them, and never in English outside English.
+// Every such language says when a record that a held call names was made, and by which step where its values can't be shown, with the
+// time and the step in them; and that what it was made with couldn't be read. Never in English outside English.
 func TestMadeBeforeInEveryLanguage(t *testing.T) {
 	en := Of(EN)
 	for _, l := range heldLanguages() {
@@ -47,6 +47,9 @@ func TestMadeBeforeInEveryLanguage(t *testing.T) {
 		with, unsaid := w.MadeWith("AT"), w.MadeUnsaid("AT", "STEP")
 		if strings.Count(with, "AT") != 1 || strings.Count(unsaid, "AT") != 1 || strings.Count(unsaid, "STEP") != 1 || strings.ContainsAny(with+unsaid, "{}") {
 			t.Errorf("%s: %q, %q", l, with, unsaid)
+		}
+		if unread := w.MadeUnread(); unread == "" || strings.ContainsAny(unread, "{}") || l != EN && unread == en.MadeUnread() {
+			t.Errorf("%s: unread %q", l, unread)
 		}
 		if l != EN && (with == en.MadeWith("AT") || unsaid == en.MadeUnsaid("AT", "STEP")) {
 			t.Errorf("%s: a line falls back to English", l)

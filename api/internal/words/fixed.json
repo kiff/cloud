@@ -3,7 +3,8 @@
   "heading": "Values set when the app was connected, sent as they are:",
   "unsaid": "Its connection also sets values that can't be shown here.",
   "made_with": "Made by this taf on {date}, with these values set when the app was connected:",
-  "made_unsaid": "Made by this taf on {date}, by its step “{step}”. Its values can't be shown here."
+  "made_unsaid": "Made by this taf on {date}, by its step “{step}”. Its values can't be shown here.",
+  "made_unread": "KIFF can't tell what this was made with, so check it in the app before you approve."
  },
  "ar": {
   "heading": "قيم حُدِّدت عند ربط التطبيق، وتُرسَل كما هي:",
