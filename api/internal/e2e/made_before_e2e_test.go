@@ -64,29 +64,30 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 		return out["plaintext"].(string)
 	}
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
+	// Two tafs with one job: each tool is one connection that both tafs' Cards grant, so that nothing but whose call it was keeps one
+	// taf's coupon off the other's card.
+	url := "http://" + relay + "/mcp/" + tenantID + "/grt_shop"
+	for name, tool := range map[string]string{"make_coupon": makes, "use_coupon": uses} {
+		body := map[string]any{"name": name, "url": url, "tool": tool, "vendor_tool": tool, "mode": "relay", "credential": relayToken, "audience": url, "idempotency_argument": "op", "app": "acmeshop"}
+		if tool == makes {
+			body["vendor_pins"] = []map[string]any{{"path": "percent_off", "value": 50, "fixed": true}}
+		}
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, body); code != http.StatusCreated {
+			t.Fatalf("connect the relay's %s: %d %v", name, code, out)
+		}
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", owner, map[string]any{"name": "own_" + name, "url": "http://" + other + "/", "tool": tool, "vendor_tool": tool,
+			"mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "op", "app": "othershop"}); code != http.StatusCreated {
+			t.Fatalf("connect the other's %s: %d %v", name, code, out)
+		}
+	}
 	agents := map[string]string{}
 	for _, a := range []string{"agt_first", "agt_second"} {
 		agents[a] = key(map[string]any{"label": a, "agent_id": a, "roles": []string{"gateway_agent"}})
-		// One connection for both tafs, so that what keeps the two apart is whose call it was.
-		url := "http://" + relay + "/mcp/" + tenantID + "/grt_shop"
-		for name, tool := range map[string]string{"make_": makes, "use_": uses} {
-			body := map[string]any{"name": name + a, "url": url, "tool": tool, "vendor_tool": tool, "mode": "relay", "credential": relayToken, "audience": url, "idempotency_argument": "op", "app": "acmeshop"}
-			if tool == makes {
-				body["vendor_pins"] = []map[string]any{{"path": "percent_off", "value": 50, "fixed": true}}
-			}
-			if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, body); code != http.StatusCreated {
-				t.Fatalf("connect the relay's %s: %d %v", name, code, out)
-			}
-			if code, out := call(t, http.MethodPost, gw+"/v1/connections", owner, map[string]any{"name": "own_" + name + a, "url": "http://" + other + "/", "tool": tool, "vendor_tool": tool,
-				"mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "op", "app": "othershop"}); code != http.StatusCreated {
-				t.Fatalf("connect the other's %s: %d %v", name, code, out)
-			}
-		}
 		// It makes coupons by itself, as its person said it may, and asks before it uses one.
 		for id, c := range map[string]struct {
 			grants []string
 			limit  int
-		}{"card-make-" + a: {[]string{"make_" + a, "own_make_" + a}, 100}, "card-use-" + a: {[]string{"use_" + a, "own_use_" + a}, 0}} {
+		}{"card-make-" + a: {[]string{"make_coupon", "own_make_coupon"}, 100}, "card-use-" + a: {[]string{"use_coupon", "own_use_coupon"}, 0}} {
 			var grants []map[string]any
 			for _, g := range c.grants {
 				if c.limit > 0 {
@@ -112,7 +113,7 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 		for k, v := range args {
 			sent[k] = v
 		}
-		code, out := call(t, http.MethodPost, gw+"/mcp", agents[agent], map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": tool + agent, "arguments": sent}})
+		code, out := call(t, http.MethodPost, gw+"/mcp", agents[agent], map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": tool, "arguments": sent}})
 		res, _ := out["result"].(map[string]any)
 		meta, _ := res["_meta"].(map[string]any)
 		of, _ := meta["dev.kiff/call"].(map[string]any)
@@ -157,8 +158,8 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 		}
 	}
 
-	first, second := make("agt_first", "make_", "m1", "half"), make("agt_second", "make_", "m2", "half")
-	hold, said, sent := use("agt_first", "use_", "u1", "sub_11111111", first)
+	first, second := make("agt_first", "make_coupon", "m1", "half"), make("agt_second", "make_coupon", "m2", "half")
+	hold, said, sent := use("agt_first", "use_coupon", "u1", "sub_11111111", first)
 	if strings.Count(said, "coupon "+first+" · Made by this taf on ") != 2 || !strings.Contains(said, "percent_off 50") || !strings.Contains(said, "percent_off: 50") || strings.Contains(said, "percent_off 99") || strings.Contains(said, "percent_off: 99") {
 		t.Fatalf("the card of a coupon of its own: %s", said)
 	}
@@ -169,36 +170,36 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 	if _, err := pool.Exec(ctx, `UPDATE gateway.invocations SET result = NULL WHERE tenant_id = $1 AND state = 'forwarded'`, tenantID); err != nil {
 		t.Fatal(err)
 	}
-	if _, said, _ = use("agt_first", "use_", "u2", "sub_22222222", first); !strings.Contains(said, "percent_off 50") {
+	if _, said, _ = use("agt_first", "use_coupon", "u2", "sub_22222222", first); !strings.Contains(said, "percent_off 50") {
 		t.Fatalf("once its answer is gone: %s", said)
 	}
-	_, said, _ = use("agt_first", "use_", "u3", "sub_33333333", second)
-	silent("another taf's coupon", said)
-	_, said, _ = use("agt_first", "own_use_", "u4", "sub_44444444", first)
+	_, said, _ = use("agt_first", "use_coupon", "u3", "sub_33333333", second)
+	silent("another taf's coupon, made by a step that this one's Card grants too", said)
+	_, said, _ = use("agt_first", "own_use_coupon", "u4", "sub_44444444", first)
 	silent("a coupon of another connection", said)
 
 	// The yes is what it was, and the subscription it changed isn't one that it made.
 	if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+hold+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
 		t.Fatalf("its yes: %d %v", code, out)
 	}
-	if state, _, text := ask("agt_first", "use_", "u1", map[string]any{"subscription": "sub_11111111", "discounts": []map[string]any{{"coupon": first}}}); state != "forwarded" || !strings.Contains(text, "sub_11111111") {
+	if state, _, text := ask("agt_first", "use_coupon", "u1", map[string]any{"subscription": "sub_11111111", "discounts": []map[string]any{{"coupon": first}}}); state != "forwarded" || !strings.Contains(text, "sub_11111111") {
 		t.Fatalf("after its yes it's %q: %s", state, text)
 	}
-	if _, said, _ = use("agt_first", "use_", "u5", "sub_11111111", first); strings.Count(said, "Made by this taf") != 2 || strings.Contains(said, "sub_11111111 · Made") {
+	if _, said, _ = use("agt_first", "use_coupon", "u5", "sub_11111111", first); strings.Count(said, "Made by this taf") != 2 || strings.Contains(said, "sub_11111111 · Made") {
 		t.Fatalf("a subscription that it changed before: %s", said)
 	}
 
 	// Two calls that answer one id: neither is said to have made it.
-	same := make("agt_first", "make_", "m3", "same")
-	if again := make("agt_first", "make_", "m4", "same"); again != same {
+	same := make("agt_first", "make_coupon", "m3", "same")
+	if again := make("agt_first", "make_coupon", "m4", "same"); again != same {
 		t.Fatalf("%s, then %s", same, again)
 	}
-	_, said, _ = use("agt_first", "use_", "u6", "sub_66666666", same)
+	_, said, _ = use("agt_first", "use_coupon", "u6", "sub_66666666", same)
 	silent("a coupon that two calls answered", said)
 
 	// On another server, whose connection fixes nothing: the step alone, and that no figure is shown.
-	own := make("agt_first", "own_make_", "m5", "half")
-	if _, said, _ = use("agt_first", "own_use_", "u7", "sub_77777777", own); !strings.Contains(said, "coupon "+own+" · Made by this taf on ") || !strings.Contains(said, "Its values can't be shown here.") || strings.Contains(said, "percent_off") {
+	own := make("agt_first", "own_make_coupon", "m5", "half")
+	if _, said, _ = use("agt_first", "own_use_coupon", "u7", "sub_77777777", own); !strings.Contains(said, "coupon "+own+" · Made by this taf on ") || !strings.Contains(said, "Its values can't be shown here.") || strings.Contains(said, "percent_off") {
 		t.Fatalf("a coupon made with nothing fixed: %s", said)
 	}
 }
