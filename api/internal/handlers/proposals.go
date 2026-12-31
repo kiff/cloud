@@ -1502,7 +1502,7 @@ func (h *ProposalsHandler) heldTitle(ctx context.Context, tenantID, action strin
 		h.logger.WarnContext(ctx, "proposals: a held call's title unread", slog.String("err", err.Error()))
 		return ""
 	}
-	return words.Named(titles[action], maxToolRead)
+	return words.Titled(titles[action], maxToolRead)
 }
 
 // heldEffect is the held call's operation's effect when approved, from the

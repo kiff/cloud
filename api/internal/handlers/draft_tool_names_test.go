@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -112,6 +113,50 @@ func TestTwoAccountsOfOneAppAreToldApartByTheNameSigned(t *testing.T) {
 	rr = do(t, r.mux, admin(), http.MethodGet, "/v1/me/card-exceptions", nil)
 	if !strings.Contains(rr.Body.String(), `"title":"List charges · Demo Shop"`) {
 		t.Errorf("the list of what waits: %s", rr.Body)
+	}
+}
+
+// Invariant: a figure in what a step does keeps its sign, from the title to the yes
+// Category: truth
+// Attack: a coupon of 50% reads "50 off", which is an amount to whoever reads it
+// Refused: the draft's lines, the name signed, what the agent is told and the card of a call that waits all say it whole;
+// and the value that's sent stands on that card as it is, whatever figure the title says
+func TestAStepsFiguresKeepTheirSigns(t *testing.T) {
+	t.Parallel()
+	const title = "List charges over €50, with 5% off"
+	tools := twoShops()
+	tools.titles["list_charges_ojjr"], tools.titles["list_charges_xeai"] = title, title
+	r := newDraftRigOn(t, namedGateway{stubDomainSource{yaml: shopsYAML()}}, WithMandatesToolTitles(tools),
+		WithMandatesToolOutcomes(&outcomeAndArgs{args: map[string]json.RawMessage{"p1": json.RawMessage(`{"name":"Spring"}`)},
+			fixed: map[string]tooloutcome.Fixed{"p1": fixedPins(t, `[{"path":"parameters.percent_off","value":25,"fixed":true}]`)}}))
+	code, out := signShops(t, r, "Stripe · Demo Shop", "Stripe · Second Shop")
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, out)
+	}
+	if all := mustJSON(t, out["cards"]); !strings.Contains(all, `"title":"`+title+` · Demo Shop"`) {
+		t.Errorf("its person reads %s", all)
+	}
+	d, err := r.drafts.Get(t.Context(), "t1", fmtAny(out["id"]))
+	if err != nil || len(d.ToolNames) != 2 || d.ToolNames[0].Name != title+" · Demo Shop" {
+		t.Fatalf("kept %+v %v", d.ToolNames, err)
+	}
+	if rr := do(t, r.mux, agentKey("rae", ""), http.MethodGet, "/v1/me/card", nil); !strings.Contains(rr.Body.String(), title+" · Demo Shop") {
+		t.Errorf("the agent is told %s", rr.Body)
+	}
+	dec, err := mandate.NewAuthorizer(r.store, nil, r.h.now).Authorize(t.Context(), "t1", "p1", mandate.Request{Subject: "rae", Domain: gatewayDomain, DomainID: gatewayDomain, Action: "list_charges_ojjr"})
+	if err != nil || dec.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("%+v %v", dec, err)
+	}
+	// Its title is whoever named it's, and what's sent is the connection's: where the two say different figures, the card holds
+	// the value that's sent, whole, beside the title.
+	rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/card-exceptions/"+dec.ExceptionID, nil)
+	var held map[string]any
+	if err := json.Unmarshal(rr.Body.Bytes(), &held); err != nil {
+		t.Fatal(err)
+	}
+	args, _ := held["arguments"].(map[string]any)
+	if held["title"] != title+" · Demo Shop" || args["percent_off"] != float64(25) || !slices.Contains(detailsOf(held), "  percent_off: 25") {
+		t.Errorf("the call that waits: %s", rr.Body)
 	}
 }
 

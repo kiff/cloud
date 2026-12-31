@@ -167,6 +167,7 @@ func TestAHoldsAlertNamesItsToolByItsTitle(t *testing.T) {
 		want   string
 	}{
 		"its title":                   {fakeTitles{action: "Draft an email", "other": "Another"}, "Draft an email"},
+		"a figure keeps its sign":     {fakeTitles{action: "Make a 50% off coupon, up to €20"}, "Make a 50% off coupon, up to €20"},
 		"a title nobody can see":      {fakeTitles{action: " \u202e "}, ""},
 		"a title longer than a line":  {fakeTitles{action: "Draft an email " + strings.Repeat("a", 100)}, "Draft an email " + strings.Repeat("a", 84) + "…"},
 		"another tool's alone":        {fakeTitles{"other": "Another"}, ""},

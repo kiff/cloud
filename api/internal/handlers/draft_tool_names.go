@@ -27,10 +27,11 @@ import (
 // maxToolRead and maxAccountRead bound a tool's name and its account's on a line.
 const maxToolRead, maxAccountRead = 100, 60
 
-// toolNamed is a tool by its title as a line writes a name from outside: whoever runs the tool's server writes the title, and
+// toolNamed is a tool by its title as a line writes text from outside: whoever runs the tool's server writes the title, and
 // it stands between marks in what the agent is told. Cleaned here, where it's kept, so that everything that reads it has it clean.
+// A title says what the step does, so its figures keep their signs (words.Titled).
 func toolNamed(action, title string) string {
-	return cmp.Or(words.Named(title, maxToolRead), toolSlugNamed(action))
+	return cmp.Or(words.Titled(title, maxToolRead), toolSlugNamed(action))
 }
 
 // toolSlugNamed is a tool by its own name in words, cleaned the same.
