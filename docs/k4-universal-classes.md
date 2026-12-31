@@ -559,6 +559,12 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     the apps to draw a kind as known or guessed and to name its app, and neither changes a class, a floor or a gate. A
     tool the gateway hasn't written them for shows `kind_known: false` and no app: never known without the gateway's
     word.
+  - **Known isn't "may run by itself".** The gateway says that apart, in `class_by_itself` (`Tool.byItself`): `yes` (a look,
+    a plain change), `within_a_count`, `within_a_total`, or `never`, as the decision takes a Card's count or total for the
+    tool's class. A tool its vendor marks destructive is known, and where no review gave its class each call asks: its Card
+    says "asks you first", whatever the Card counts. The gate below goes by it, and `POST /v1/classify` answers it before an
+    app is connected (`by_itself`). Held by `TestWhetherAStepMayRunByItself`, `TestACardSaysGoesAheadOnlyOfWhatACountAnswers`
+    and, end to end, `TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith`.
   - **Each such grant shows its `gate`: what KIFF does with its calls on this Card** (`gateOf`, `card_gate.go`), so
     every app's "What this taf may do" row draws it instead of working it out again from the class. The class is the
     one a call gets (a signed kind replaces the tool's class, except that one below the class of a tool no rule knows

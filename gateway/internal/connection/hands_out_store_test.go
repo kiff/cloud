@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/connection"
 	"github.com/kiff/cloud/gateway/internal/gateway"
 	"github.com/kiff/cloud/gateway/internal/invocation"
@@ -174,8 +175,9 @@ func TestAConnectedToolIsStoredWithWhetherItsTextRuns(t *testing.T) {
 	for name, want := range map[string]bool{"runs": true, "over": false} {
 		var said *bool
 		var class string
-		if err := pool.QueryRow(ctx, `SELECT class_runs_text, class FROM gateway.tools WHERE tenant_id = 'tenant-r' AND name = $1`, name).Scan(&said, &class); err != nil || said == nil || *said != want || class != string(gateway.ClassDelete) {
-			t.Errorf("%s: %v of class %q, %v; want %v, a delete", name, said, class, err, want)
+		var byItself string
+		if err := pool.QueryRow(ctx, `SELECT class_runs_text, class, class_by_itself FROM gateway.tools WHERE tenant_id = 'tenant-r' AND name = $1`, name).Scan(&said, &class, &byItself); err != nil || said == nil || *said != want || class != string(gateway.ClassDelete) || byItself != contract.ByItselfWithinCount {
+			t.Errorf("%s: %v of class %q, by itself %q, %v; want %v, a delete", name, said, class, byItself, err, want)
 		}
 	}
 	if n, err := (gateway.PostgresCatalog{Pool: pool}).RecordTenantClasses(ctx, "tenant-r"); err != nil || n != 0 {
