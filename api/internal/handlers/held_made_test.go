@@ -11,6 +11,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 type madeOutcomes struct {
@@ -26,8 +27,8 @@ func (m *madeOutcomes) Made(context.Context, string, map[string]json.RawMessage)
 // Invariant: the card of a held call that uses a record says what its taf made that record with, beside the argument that names it
 // Category: honesty
 // Attack: "VqNeYlyu" is all that its person reads before a discount goes on; or its values are read as what's sent now
-// Refused: nothing is said where the read fails, or where no Card in force grants the step that made it; and no such value is among
-// the call's arguments
+// Refused: where the read fails, or two calls answered with the same id, the card says that it can't tell, and gives no value; nothing
+// is said where no Card in force grants the step that made it; and no such value is among the call's arguments
 func TestAHeldCallSaysWhatItsRecordWasMadeWith(t *testing.T) {
 	const args = `{"parameters":{"discounts":[{"coupon":"VqNeYlyu"}]}}`
 	at := time.Date(2026, 12, 31, 5, 40, 0, 0, time.UTC)
@@ -81,10 +82,22 @@ func TestAHeldCallSaysWhatItsRecordWasMadeWith(t *testing.T) {
 	if reason := view(t, []tooloutcome.Made{bare}, nil, as)["reason_text"].(string); !strings.Contains(reason, "coupon VqNeYlyu · Made by this taf on 31 Dec 2026, 06:40, by its step ") || !strings.Contains(reason, "Its values can't be shown here.") {
 		t.Errorf("no values: %s", reason)
 	}
+	// It couldn't be read, or two calls answered with it: that, once, and no value and no maker.
+	unsure := bare
+	unsure.Unsure = true
+	cant := "coupon VqNeYlyu · " + words.Of(words.EN).MadeUnread()
+	for name, v := range map[string]map[string]any{
+		"unread":    view(t, []tooloutcome.Made{half}, errors.New("no answer"), as),
+		"two of it": view(t, []tooloutcome.Made{unsure}, nil, as),
+	} {
+		details, reason := strings.Join(detailsOf(v), "\n"), v["reason_text"].(string)
+		if strings.Count(details, cant) != 1 || strings.Count(reason, cant) != 1 || strings.Contains(details+reason, "Made by") || strings.Contains(details+reason, "percent_off") {
+			t.Errorf("%s: %s\n%s", name, details, reason)
+		}
+	}
 	revoked := at.Add(-time.Minute)
 	for name, v := range map[string]map[string]any{
 		"none made":         view(t, nil, nil, as),
-		"unread":            view(t, []tooloutcome.Made{half}, errors.New("no answer"), as),
 		"the Card is over":  view(t, []tooloutcome.Made{half}, nil, func(m *mandate.Mandate) { m.RevokedAt = &revoked }),
 		"another's Card":    view(t, []tooloutcome.Made{half}, nil, func(m *mandate.Mandate) { m.Subject = "someone_else" }),
 		"it lost that step": view(t, []tooloutcome.Made{half}, nil, func(m *mandate.Mandate) { m.Grants = m.Grants[1:] }),

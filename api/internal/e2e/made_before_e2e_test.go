@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/testdb"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // A coupon that a taf makes by itself, and then puts on a subscription with its person's yes, through gateway → permitGate →
@@ -20,8 +21,9 @@ import (
 //   - from what the relay's connection fixed, as KIFF bound it (50), and never from the app's answer (99);
 //   - after the answer is gone too;
 //   - by the step alone, where the connection fixed nothing;
-//   - and nothing of another taf's coupon, of one on another connection, of one that two calls answered, or of the subscription,
-//     which an earlier call changed and didn't make.
+//   - that it can't tell, of one that two calls answered, and where what made it can't be read;
+//   - and nothing of another taf's coupon, of one on another connection, or of the subscription, which an earlier call changed and
+//     didn't make.
 func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -193,13 +195,34 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 		t.Fatalf("a subscription that it changed before: %s", said)
 	}
 
-	// Two calls that answer one id: neither is said to have made it.
+	// Two calls that answer one id: neither is said to have made it, and that it can't be told is.
 	same := make("agt_first", "make_coupon", "m3", "same")
 	if again := make("agt_first", "make_coupon", "m4", "same"); again != same {
 		t.Fatalf("%s, then %s", same, again)
 	}
 	_, said, _ = use("agt_first", "use_coupon", "u6", "sub_66666666", same)
 	silent("a coupon that two calls answered", said)
+	cant := " · " + words.Of(words.EN).MadeUnread()
+	if strings.Count(said, "coupon "+same+cant) != 2 {
+		t.Fatalf("a coupon that two calls answered: %s", said)
+	}
+	// What KIFF bound when the first was made can't be read.
+	unread := func(pins, from string) {
+		t.Helper()
+		if n, err := pool.Exec(ctx, `UPDATE cloud_meta.permit_bindings SET pins = `+pins+` WHERE tenant_id = $1 AND pins LIKE $2`, tenantID, from); err != nil || n.RowsAffected() == 0 {
+			t.Fatalf("%v, %v", n, err)
+		}
+	}
+	unread(`'unread' || pins`, `%percent_off%`)
+	_, said, _ = use("agt_first", "use_coupon", "u8", "sub_88888888", first)
+	silent("a coupon whose making can't be read", said)
+	if !strings.Contains(said, "coupon "+first) || strings.Count(said, cant) != 2 {
+		t.Fatalf("a coupon whose making can't be read: %s", said)
+	}
+	unread(`substr(pins, 7)`, `unread%`)
+	if _, said, _ = use("agt_first", "use_coupon", "u9", "sub_99999999", first); !strings.Contains(said, "percent_off 50") || strings.Contains(said, cant) {
+		t.Fatalf("once it's read again: %s", said)
+	}
 
 	// On another server, whose connection fixes nothing: the step alone, and that no figure is shown.
 	own := make("agt_first", "own_make_coupon", "m5", "half")

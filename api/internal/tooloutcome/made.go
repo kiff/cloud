@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -28,16 +29,21 @@ type Made struct {
 	// Pins are the values that call's connection fixed, as KIFF bound them when it was asked and as its permit signed them: never
 	// what the app answered. What the agent gave itself isn't kept.
 	Pins []contract.Pin
+	// Unsure: more than one call answered with it, so which of them made it can't be told, and no values are given.
+	Unsure bool
 }
+
+// ErrMadeUnread is the read of more calls than one read looks at: which record a call made isn't known from some of them.
+var ErrMadeUnread = errors.New("more calls made what these held calls name than one read looks at")
 
 // MadeReader reads what each held call's arguments name that an earlier call made.
 type MadeReader interface {
 	Made(ctx context.Context, tenantID string, args map[string]json.RawMessage) (map[string][]Made, error)
 }
 
-// Made reads them for the held calls args, by proposal id. A record is said only where one call alone made it (contract.MadeRecord):
+// Made reads them for the held calls args, by proposal id. A record is said to be made by one call alone (contract.MadeRecord):
 // one that KIFF let through (its permit was minted) and that went through, before the held call, by the same agent, to the same
-// audience. Anything else names nothing. Where the tables or the column don't exist yet, there are none.
+// audience. Where two did, it's Unsure. Anything else names nothing. Where the tables or the column don't exist yet, there are none.
 func (p *Postgres) Made(ctx context.Context, tenantID string, args map[string]json.RawMessage) (map[string][]Made, error) {
 	out := map[string][]Made{}
 	if p == nil || p.pool == nil || len(args) == 0 {
@@ -105,6 +111,7 @@ func (p *Postgres) Made(ctx context.Context, tenantID string, args map[string]js
 		at := [2]string{op, h}
 		if had := made[at]; had != nil {
 			had.n++ // two calls answered this id: neither is said to have made it
+			had.ok = had.ok || m.ok
 			continue
 		}
 		m.n = 1
@@ -114,12 +121,15 @@ func (p *Postgres) Made(ctx context.Context, tenantID string, args map[string]js
 		return nil, err
 	}
 	if read == madeRows {
-		return out, nil // not all of them were read, so none is known to be the only one
+		return nil, ErrMadeUnread // not all of them were read, so none is known to be the only one
 	}
 	for _, h := range slices.Sorted(maps.Keys(by)) {
 		for _, n := range by[h] {
-			if m := made[[2]string{n.op, h}]; m != nil && m.n == 1 && m.ok {
+			if m := made[[2]string{n.op, h}]; m != nil && m.ok {
 				one := m.Made
+				if m.n > 1 {
+					one.Unsure, one.Pins = true, nil
+				}
 				one.Arg, one.ID = n.arg, n.id
 				out[n.op] = append(out[n.op], one)
 			}
@@ -129,6 +139,16 @@ func (p *Postgres) Made(ctx context.Context, tenantID string, args map[string]js
 		slices.SortStableFunc(list, func(a, b Made) int { return bytes.Compare([]byte(a.Arg+"\x00"+a.ID), []byte(b.Arg+"\x00"+b.ID)) })
 	}
 	return out, nil
+}
+
+// Named are the values in a held call's arguments that can be a record's id, each with the argument that gives it: what Made looks
+// for, and what a card says it couldn't read.
+func Named(raw json.RawMessage) []Made {
+	var out []Made
+	for _, n := range idsIn(raw) {
+		out = append(out, Made{Arg: n.arg, ID: n.id})
+	}
+	return out
 }
 
 type namedID struct{ arg, id string }

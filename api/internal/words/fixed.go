@@ -42,3 +42,6 @@ func (w *Words) MadeWith(at string) string {
 func (w *Words) MadeUnsaid(at, step string) string {
 	return strings.NewReplacer("{date}", at, "{step}", step).Replace(w.fixed("made_unsaid"))
 }
+
+// MadeUnread says that what a record was made with couldn't be read, or told apart.
+func (w *Words) MadeUnread() string { return w.fixed("made_unread") }
