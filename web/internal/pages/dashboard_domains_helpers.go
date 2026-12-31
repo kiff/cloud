@@ -83,6 +83,8 @@ func postureStateLabel(posture string) string {
 		return "Enforcing"
 	case "observe":
 		return "Observe"
+	case apiclient.PostureUnread:
+		return "Can't be read now"
 	default:
 		return "Workspace default"
 	}
