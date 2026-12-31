@@ -258,7 +258,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	}
 	var ce contractError
 	if errors.As(err, &ce) {
-		writeErr(w, http.StatusUnprocessableEntity, "KIFF could not update the account's tool contract, so the tool was not changed: "+ce.Error())
+		h.contractFailed(w, r, http.StatusUnprocessableEntity, "KIFF could not update the account's tool contract, so the tool was not changed", ce)
 		return
 	}
 	if err != nil {
