@@ -1,23 +1,8 @@
 {
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
- "commit": "20c3466d73dc0b5d1c4cede3cb27f17d847f0624",
+ "commit": "8f8ab12020c16adaf006cb18b446dc19f5d3bdb2",
  "links_left_out_at": "1607a4379dbc7dd9024f90c32f60baa4522c5f77",
- "awaiting_pin": [
-  "bexio.json",
-  "browser.json",
-  "freshdesk.json",
-  "gmail.json",
-  "googlecalendar.json",
-  "googledrive.json",
-  "googlesheets.json",
-  "googlesuper.json",
-  "lexoffice.json",
-  "outlook.json",
-  "salesforce.json",
-  "slack.json",
-  "stripe.json",
-  "zoho-people.json"
- ],
+ "awaiting_pin": [],
  "tables": [
   {
    "file": "agent-mail.json",
