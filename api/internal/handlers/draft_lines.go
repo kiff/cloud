@@ -108,6 +108,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	units := map[string]string{}      // and the currency of its amounts
 	apps := map[string]string{}       // and its app, as its people know it
 	deletes := map[string]bool{}      // and whether what it does is a delete
+	runsText := map[string]bool{}     // or takes nothing out, and its text may run as a formula
 	asksAll := map[string]bool{}      // and whether a Card asks at each call of it, whatever the step
 	searches := map[string][]string{} // and the sites it searches by itself (mandate.Grant.SearchesAlone)
 	fills := map[string]bool{}        // and whether it goes under a purchase's yes (mandate.FillsToBuy)
@@ -147,7 +148,8 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				tc = tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
 			}
 			units[strings.ToLower(g.Action)], apps[strings.ToLower(g.Action)] = tc.AmountUnit, tc.AppName
-			deletes[strings.ToLower(g.Action)] = tc.Class == mandate.ClassDelete && !tc.Unknown
+			deletes[strings.ToLower(g.Action)] = tc.Class == mandate.ClassDelete && !tc.Unknown && !tc.RunsText
+			runsText[strings.ToLower(g.Action)] = tc.RunsText
 			gv := gateOfBeside(m, g, tc, beside, now)
 			if gv.gate == gateUnknown || gv.otherwise == gateUnknown {
 				return nil, errLinesUnread
@@ -160,6 +162,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 					// What the person said it does is what its line is about, or what its app's mark says on a Card that names it.
 					c = cardlines.CategoryOf(g.Action, g.Kind, false, false, sends && g.Kind != string(mandate.ClassDelete))
 					deletes[strings.ToLower(g.Action)] = g.Kind == string(mandate.ClassDelete)
+					runsText[strings.ToLower(g.Action)] = false
 				}
 			}
 			if tc.About() != "" {
@@ -240,7 +243,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	at := map[key]int{}
 	for _, k := range keys {
 		c := merged[k]
-		t := cardlines.Tool{Category: k.category, Action: k.action, Name: called[k.action], Unit: units[k.action], App: apps[k.action], Deletes: k.category == "change" && deletes[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay, AsksUnclear: fills[k.action] && !c.shut}
+		t := cardlines.Tool{Category: k.category, Action: k.action, Name: called[k.action], Unit: units[k.action], App: apps[k.action], Deletes: k.category == "change" && deletes[k.action], RunsText: k.category == "change" && runsText[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay, AsksUnclear: fills[k.action] && !c.shut}
 		if c.held && !c.shut && !asksAll[k.action] {
 			t.Searches = searches[k.action]
 		}

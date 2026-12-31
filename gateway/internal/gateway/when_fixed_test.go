@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -93,5 +94,64 @@ func TestARowAddedIsntADeleteWhereNothingIsOverwritten(t *testing.T) {
 	}
 	if d := tool.does(); len(d) != 1 || d[0].Fact != "plain" {
 		t.Errorf("listed as %v", d)
+	}
+}
+
+// Invariant: a row added whose text may run as a formula is called that on a Card, and is held as it was
+// Category: honesty
+// Attack: "Delete something" is signed for a step that takes nothing out, or a step that writes over cells is called a formula
+// Refused: any way it could still write over cells, or the relay sets something KIFF doesn't see
+func TestARowWithFormulasIsSaidAsOneAndHeldAsBefore(t *testing.T) {
+	const both = `{"insertDataOption":"INSERT_ROWS","valueInputOption":"USER_ENTERED"}`
+	tool := func(change func(*Tool)) Tool {
+		t := Tool{App: "googlesheets", VendorTool: "GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND", VendorArgs: true,
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"range":{"type":"string"},"values":{"type":"array"}},"additionalProperties":false}`), FixedArgs: json.RawMessage(both)}
+		change(&t)
+		return t
+	}
+	for name, c := range map[string]struct {
+		tool Tool
+		want bool
+	}{
+		"rows inserted, formulas let through": {tool(func(*Tool) {}), true},
+		"one sheet fixed beside them": {tool(func(t *Tool) {
+			t.FixedArgs = json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"USER_ENTERED","spreadsheetId":"s1"}`)
+		}), true},
+		"stored as it is": {tool(func(t *Tool) {
+			t.FixedArgs = json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"RAW"}`)
+		}), false},
+		"cells written over": {tool(func(t *Tool) {
+			t.FixedArgs = json.RawMessage(`{"insertDataOption":"OVERWRITE","valueInputOption":"USER_ENTERED"}`)
+		}), false},
+		"the insert not said": {tool(func(t *Tool) { t.FixedArgs = json.RawMessage(`{"valueInputOption":"USER_ENTERED"}`) }), false},
+		"the insert said twice": {tool(func(t *Tool) {
+			t.FixedArgs = json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"USER_ENTERED","insert_data_option":"OVERWRITE"}`)
+		}), false},
+		"one said again inside another argument": {tool(func(t *Tool) {
+			t.FixedArgs = json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"USER_ENTERED","params.insertDataOption":"OVERWRITE"}`)
+		}), false},
+		"its relay doesn't say what's sent": {tool(func(t *Tool) { t.VendorArgs = false }), false},
+		"the relay sets something itself":   {tool(func(t *Tool) { t.VendorPins = []VendorPin{{}} }), false},
+		"the vendor marks it destructive":   {tool(func(t *Tool) { t.DestructiveHint = true }), false},
+		"nothing fixed":                     {tool(func(t *Tool) { t.FixedArgs = nil }), false},
+		"another tool that writes over":     {tool(func(t *Tool) { t.VendorTool = "GOOGLESHEETS_UPDATE_VALUES_BATCH" }), false},
+	} {
+		if got := c.tool.RunsText(); got != c.want || c.tool.ClassRecord().RunsText != c.want {
+			t.Errorf("%s: said to run text %v, want %v", name, got, c.want)
+		}
+		if class, _ := c.tool.ClassBy(); c.want && class != ClassDelete {
+			t.Errorf("%s: held as %s, want as it was, %s", name, class, ClassDelete)
+		}
+	}
+	for want, f := range map[string]textRuns{
+		"only a delete": {Fixed: map[string]string{"a": "b"}, Why: "w"}, "and why": {Fixed: map[string]string{"a": "b"}}, "plain text": {Fixed: map[string]string{"a": ""}, Why: "w"},
+	} {
+		class := ClassDelete
+		if want == "only a delete" {
+			class = ClassIrreversible
+		}
+		if got := f.fault(class); !strings.Contains(got, want) {
+			t.Errorf("a runs_text that isn't one: %q, want %q", got, want)
+		}
 	}
 }

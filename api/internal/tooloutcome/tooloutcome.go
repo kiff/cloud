@@ -593,6 +593,9 @@ type ToolClass struct {
 	// Was are the classes the tool had before this one, oldest first (gateway.tools.class_was): none where the gateway hasn't
 	// written them, or they can't be read.
 	Was []contract.ClassSpan
+	// RunsText: the tool takes nothing out, and its text may run as a formula where it lands (gateway.tools.class_runs_text). Its class
+	// is what it was, and asks the same; a line calls it what it does. false where the gateway hasn't written it.
+	RunsText bool
 	// AppName is the app as its people know it (gateway.tools.app_name), "" where
 	// its relay hasn't said. For the lines somebody reads, and nothing else.
 	AppName string
@@ -661,7 +664,8 @@ const classesQuery = `SELECT name, class, class_opens, class_conditioned, class_
 		r.j ->> 'class_hands_out', COALESCE(r.j ->> 'amount_arg', ''), 
 		CASE WHEN (r.j ->> 'amount_unit_said')::boolean THEN COALESCE(r.j ->> 'amount_unit', '') ELSE '' END,
 		COALESCE((r.j ->> 'class_sheds')::boolean, false), COALESCE(r.j ->> 'app_name', ''),
-		(r.j ->> 'class_platform')::boolean, r.j -> 'class_reaches', COALESCE(r.j ->> 'class_said_of', ''), r.j -> 'class_was', (r.j ->> 'class_plain_since')::timestamptz
+		(r.j ->> 'class_platform')::boolean, r.j -> 'class_reaches', COALESCE(r.j ->> 'class_said_of', ''), r.j -> 'class_was', (r.j ->> 'class_plain_since')::timestamptz,
+		COALESCE((r.j ->> 'class_runs_text')::boolean, false)
 		FROM gateway.tools t CROSS JOIN LATERAL (SELECT to_jsonb(t) AS j OFFSET 0) r WHERE tenant_id = $1 AND class <> ''`
 
 // ToolClasses reads the class the gateway recorded for each of tenantID's
@@ -693,7 +697,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var opens, reaches, was []byte
 		var handsOut *string
 		var plainSince *time.Time
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &tc.SaidOf, &was, &plainSince); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &tc.SaidOf, &was, &plainSince, &tc.RunsText); err != nil {
 			return nil, err
 		}
 		if plainSince != nil {

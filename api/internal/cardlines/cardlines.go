@@ -26,7 +26,8 @@ type Line struct {
 	// Apps are the apps whose tools the line speaks for, as their people know
 	// them, sorted; none where KIFF doesn't know one's name.
 	Apps []string `json:"apps,omitempty"`
-	// Act is "delete" for the change that takes something away, "" for any other.
+	// Act is "delete" for the change that takes something away, "formula" for one that takes nothing away and whose text may run as
+	// a formula, "" for any other.
 	Act string `json:"act,omitempty"`
 	// Actions are the tools the line speaks for, by the actions their Cards
 	// grant, lowercase. Never drawn: what a confirmation reads to know which
@@ -246,6 +247,7 @@ type Tool struct {
 	Unit       string // the currency of its amounts, where KIFF knows it
 	App        string // its app, as its people know it
 	Deletes    bool   // a change that takes something away
+	RunsText   bool   // a change that takes nothing away, and whose text may run as a formula
 	Held, Shut bool
 	Pay        bool
 	// Searches are the sites on which a search in the site's own box goes by itself, for a tool whose other steps ask.
@@ -256,6 +258,20 @@ type Tool struct {
 
 // Delete is the Act of a change that takes something away.
 const Delete = "delete"
+
+// Formula is the Act of a change that takes nothing away, and whose text may run as a formula where it lands.
+const Formula = "formula"
+
+// act is the Act of t's calls: a delete wins, since more is said by it.
+func (t Tool) act() string {
+	switch {
+	case t.Deletes:
+		return Delete
+	case t.RunsText:
+		return Formula
+	}
+	return ""
+}
 
 // ErrUnclearUnheld: a tool KIFF can't class runs with no Card holding it, so
 // no line can say what it does. It goes on a Card that holds it, or off.
@@ -307,10 +323,10 @@ func OnlyLooked(lines []Line, action string) bool {
 func Draw(tools []Tool) ([]Line, error) {
 	var out []Line
 	for _, c := range order {
-		for _, act := range []string{"", Delete} {
+		for _, act := range []string{"", Formula, Delete} {
 			var of []Tool
 			for _, t := range tools {
-				if t.Category == c && t.Deletes == (act == Delete) {
+				if t.Category == c && t.act() == act {
 					of = append(of, t)
 				}
 			}

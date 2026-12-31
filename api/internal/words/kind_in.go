@@ -13,12 +13,9 @@ func (w *Words) KindIn(category, act string, apps []string) string {
 		category = act
 	}
 	if len(apps) == 0 {
-		if act == "delete" {
-			return k.deleteAny
-		}
-		return ""
+		return map[string]string{"delete": k.deleteAny, "formula": k.formulaAny}[act]
 	}
-	form := map[string]string{"read": k.read, "change": k.change, "delete": k.delete, "send": k.send, "data_out": k.dataOut, "money": k.money}[category]
+	form := map[string]string{"read": k.read, "change": k.change, "delete": k.delete, "formula": k.formula, "send": k.send, "data_out": k.dataOut, "money": k.money}[category]
 	if form == "" {
 		return ""
 	}

@@ -66,15 +66,8 @@ func (t Tool) rowName() string {
 	if tablesErr != nil || len(fixed) == 0 {
 		return name
 	}
-	for k := range told {
-		if strings.Contains(k, ".") {
-			return name // a place inside another argument isn't compared with the row's own
-		}
-		for own := range fixed {
-			if k != own && spelled.Replace(argName(k)) == spelled.Replace(argName(own)) {
-				return name
-			}
-		}
+	if !apart(told, fixed) {
+		return name
 	}
 	for k, v := range fixed {
 		if at, ok := told[k]; ok && at != v || !ok && !slices.Contains(listedValues(t.InputSchema, k), v.(string)) {
@@ -82,6 +75,73 @@ func (t Tool) rowName() string {
 		}
 	}
 	return name + rowWhenFixed
+}
+
+// apart says that nothing a connection fixes beside own could be one of own's again: no place inside another argument, which isn't
+// compared with them, and none of theirs by another spelling, which a vendor may read either way.
+func apart(told, own map[string]any) bool {
+	for k := range told {
+		if strings.Contains(k, ".") {
+			return false
+		}
+		for o := range own {
+			if k != o && spelled.Replace(argName(k)) == spelled.Replace(argName(o)) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// textRuns is a reviewed row's word on a tool that takes nothing out once its connection fixes these arguments, and whose text may
+// then run as a formula where it lands. It says what a Card's line calls the tool, and nothing else: its class stays, so each call
+// asks as it did.
+type textRuns struct {
+	Fixed map[string]string `json:"fixed"`
+	Why   string            `json:"why"`
+}
+
+// fault is what's wrong with f on a row of class c, or "".
+func (f textRuns) fault(c Class) string {
+	switch {
+	case c != ClassDelete:
+		return "(only a delete is called something else)"
+	case len(f.Fixed) == 0 || strings.TrimSpace(f.Why) == "":
+		return "(it needs what's fixed, and why)"
+	}
+	for k, v := range f.Fixed {
+		if k == "" || v == "" || k != strings.TrimSpace(k) {
+			return "(it fixes plain text)"
+		}
+	}
+	return ""
+}
+
+// running are the arguments of a row's runs_text, by app and tool.
+var running = map[string]map[string]any{}
+
+// RunsText says that t takes nothing out and its text may run as a formula: its reviewed row says so of what its connection fixes,
+// each at the row's own value, and its relay says that what's sent is what the vendor gets. Anything else, and it's called what its
+// class says.
+func (t Tool) RunsText() bool {
+	if t.calledName() != "" || !t.VendorArgs || t.DestructiveHint || t.Money || t.HandOver || len(t.VendorPins) > 0 || len(t.FixedArgs) == 0 {
+		return false
+	}
+	var told map[string]any
+	if json.Unmarshal(t.FixedArgs, &told) != nil {
+		return false
+	}
+	tablesOnce.Do(loadTables)
+	own := running[strings.ToLower(t.App)+" "+t.classedName()]
+	if tablesErr != nil || len(own) == 0 || !apart(told, own) {
+		return false
+	}
+	for k, v := range own {
+		if told[k] != v {
+			return false
+		}
+	}
+	return true
 }
 
 // spelled takes out what one name is written with and another isn't: insert_data_option is insertDataOption.
