@@ -1840,10 +1840,17 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		if len(noEffect) == 0 && refusal == "" && held == "" {
 			noEffect = appRefusedEvidence(t, a.g.Relays, a.me.TenantID, in, answered)
 		}
+		// The record it made, for the card of a later call that names it: only of a call that went through as asked.
+		made := ""
+		if te == "" && held == "" && refusal == "" && stopped == "" && len(noEffect) == 0 && t.practice == "" {
+			if id := t.made(in.KiffClass, in.Arguments, answered); id != "" {
+				made = contract.MadeRecord(a.me.TenantID, id)
+			}
+		}
 		verifies := te == "" && t.Verify != nil && !t.ReadOnly
 		out, moved, err := a.finishMoved(ctx, in.Key, forwarding, invocation.StateForwarded,
 			invocation.Update{Result: stored, ToolError: te, ToolOutcome: toolOutcome(te), NoEffectEvidence: noEffect, VerifyPending: verifies,
-				ConnectionRefusal: refusal, ConnectionStopped: stopped, ConnectionHeld: held, HeldHand: hand}, nil)
+				ConnectionRefusal: refusal, ConnectionStopped: stopped, ConnectionHeld: held, HeldHand: hand, Made: made}, nil)
 		// The taf's read of a hand it gave the person: the held call it was
 		// given for ends as planque says, once.
 		if err == nil && moved {

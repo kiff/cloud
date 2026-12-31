@@ -185,7 +185,7 @@ type Postgres struct {
 	// hasRefusal is set once connection_refusal is seen, and hasFound once
 	// status_evidence is: a column is never dropped, so it isn't looked up
 	// again.
-	hasRefusal, hasFound, hasHeld, hasEnd, hasStopped atomic.Bool
+	hasRefusal, hasFound, hasHeld, hasEnd, hasStopped, hasMade atomic.Bool
 	// now is the clock "Did this happen?" reads its marks by; nil is the
 	// wall clock.
 	now func() time.Time

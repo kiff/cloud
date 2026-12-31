@@ -3,6 +3,7 @@ package words
 import (
 	_ "embed"
 	"encoding/json"
+	"strings"
 )
 
 // What a held call's connection sets in what's sent, as whoever is asked about the call reads it. By language.
@@ -30,3 +31,14 @@ func (w *Words) FixedByConnection() string { return w.fixed("heading") }
 
 // FixedUnsaid says that a call's connection sets values which the call was asked without.
 func (w *Words) FixedUnsaid() string { return w.fixed("unsaid") }
+
+// MadeWith heads the values that a record was made with, at a time, by the taf whose held call names it. It never says that they
+// still are the record's: what's made can be changed after.
+func (w *Words) MadeWith(at string) string {
+	return strings.ReplaceAll(w.fixed("made_with"), "{date}", at)
+}
+
+// MadeUnsaid says that the taf made a record by its step, where the values it was made with can't be shown.
+func (w *Words) MadeUnsaid(at, step string) string {
+	return strings.NewReplacer("{date}", at, "{step}", step).Replace(w.fixed("made_unsaid"))
+}

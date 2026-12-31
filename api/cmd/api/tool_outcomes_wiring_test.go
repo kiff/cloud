@@ -26,6 +26,9 @@ func TestTheWiredOutcomesReaderKeepsEveryRead(t *testing.T) {
 	if _, ok := r.(tooloutcome.ArgumentsReader); !ok {
 		t.Fatal("no Arguments: a sealed fill would read as an ordinary hold")
 	}
+	if _, ok := r.(tooloutcome.MadeReader); !ok {
+		t.Fatal("no reads of what was made before: a held call names a record and says nothing of it")
+	}
 	if _, ok := r.(tooloutcome.EvidenceReader); !ok {
 		t.Fatal("no evidence reads")
 	}

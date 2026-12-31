@@ -583,6 +583,9 @@ type Update struct {
 	// StatusEvidence is what the profile's status read found, kept once:
 	// the call was found at the vendor by its operation id (kiff/tafs#498).
 	StatusEvidence json.RawMessage
+	// Made is the hash of the id of the record the call made (contract.MadeRecord), kept once: "" where it made none, or that can't
+	// be said.
+	Made string
 }
 
 // ReasonGatewayRestarted is recorded when a stale in-flight invocation
@@ -668,9 +671,10 @@ func (s *Store) Transition(ctx context.Context, key string, from []State, to Sta
 		       status_evidence = COALESCE(status_evidence, $18::jsonb),
 		       connection_held = CASE WHEN $19 = '' THEN connection_held ELSE $19 END,
 		       held_hand = CASE WHEN $20 = '' THEN held_hand ELSE $20 END,
-		       connection_stopped = CASE WHEN $21 = '' THEN connection_stopped ELSE $21 END
+		       connection_stopped = CASE WHEN $21 = '' THEN connection_stopped ELSE $21 END,
+		       made = CASE WHEN made = '' THEN $22 ELSE made END
 		 WHERE key = $1 AND state = ANY($2)`,
-		key, fromS, string(to), u.ExceptionID, u.ReviewURL, u.Message, result, s.now().UTC(), u.Reasons, u.HoldExpiresAt, finishedStates, u.ToolError, u.ToolOutcome, nullableJSON(u.NoEffectEvidence), nullableJSON(u.ExecutionBinding), u.VerifyPending, u.ConnectionRefusal, nullableJSON(u.StatusEvidence), u.ConnectionHeld, u.HeldHand, u.ConnectionStopped)
+		key, fromS, string(to), u.ExceptionID, u.ReviewURL, u.Message, result, s.now().UTC(), u.Reasons, u.HoldExpiresAt, finishedStates, u.ToolError, u.ToolOutcome, nullableJSON(u.NoEffectEvidence), nullableJSON(u.ExecutionBinding), u.VerifyPending, u.ConnectionRefusal, nullableJSON(u.StatusEvidence), u.ConnectionHeld, u.HeldHand, u.ConnectionStopped, u.Made)
 	if err != nil {
 		return false, err
 	}

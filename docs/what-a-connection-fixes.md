@@ -25,3 +25,27 @@ shows it to whoever is asked about a call, and signs it.
   be somebody's address. It's an HMAC-SHA-256 of `{path: value}` in RFC 8785 form, under a key made for that call and kept
   beside the values (`permit.FixedMAC`): with the two, a receipt can be checked, and once they're erased nobody can find a
   value by trying.
+
+## A held call that uses a record made before
+
+A taf makes a coupon by itself, 50% for two months, and later asks to put it on a customer's subscription. That call names the
+coupon by its id, and an id tells its person nothing. So the card says what the coupon was made with:
+
+> coupon VqNeYlyu · Made by this taf on 31 Dec 2026, 06:40, with these values set when the app was connected: duration_in_months 2, percent_off 50
+
+- **When a call makes a record,** the gateway keeps a hash of the record's id, `made`, that's the account's own
+  (`contract.MadeRecord`), and nothing else of the answer, which is dropped after some days. The id is the answer's own `id`, at
+  its top or one level down under `response_data`, `data` or `result`. A look and a delete make none, and neither does a call
+  that named that id itself: it changed the record (`gateway/internal/gateway/made.go`).
+- **When a held call is read,** the values in its arguments that can be an id are looked for among those hashes
+  (`api/internal/tooloutcome/made.go`). One is said only where a single call answered it: made by the same agent, to the same
+  audience, let through by KIFF, and whose step a Card in force still grants that agent.
+- **The values are those KIFF bound and signed for the call that made it,** never what the app answered. Where its connection fixed
+  none, the card names the step, and says that its values can't be shown.
+- **It says "made with", and not "is":** a record can be changed after. The values stand in `reason_text` and in `details`,
+  beside the argument that names the record, and never among the `arguments`, since they aren't sent.
+- **It decides nothing.** The class, the Card and the yes are what they were. What can't be read or told for sure isn't said, and
+  the card reads as it did.
+
+Held by `TestWhatACallMade`, `TestAHeldCallSaysWhatItsRecordWasMadeWith` and, end to end,
+`TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith`.

@@ -486,3 +486,9 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS alike jsonb;
 -- What was sent and whose answer was lost, by account and tool: looked for before each change is sent (Store.Lost).
 CREATE INDEX IF NOT EXISTS invocations_lost
     ON gateway.invocations (tenant_id, tool) WHERE state = 'unknown';
+
+-- made: the id of the record the call made, as the account's own hash (contract.MadeRecord): '' where it made none, or that can't be
+-- said. The answer that named it is dropped after some days, and a later call's card says what the record was made with.
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS made text NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS invocations_made
+    ON gateway.invocations (tenant_id, agent_id, made) WHERE made <> '';

@@ -11,10 +11,12 @@ import (
 )
 
 // heldCall is what a held gateway call goes with: the arguments the gateway
-// keeps, and what its connection fixes beside them.
+// keeps, what its connection fixes beside them, and what they name that
+// the same agent made before.
 type heldCall struct {
 	args  json.RawMessage
 	fixed tooloutcome.Fixed
+	made  []madeBefore
 }
 
 // fixedKey is where a held call's view carries what its connection fixes to
@@ -26,6 +28,7 @@ type fixedShown struct {
 	names  []string
 	values map[string]json.RawMessage
 	unsaid bool
+	made   []madeBefore
 }
 
 // withFixed adds a held call's arguments to its view, and among them each value
@@ -35,7 +38,7 @@ type fixedShown struct {
 // argument, since it's said above, never leaves out a fixed value with it.
 func withFixed(v map[string]any, c heldCall, e mandate.Exception) {
 	v["arguments"] = c.args
-	shown := fixedShown{values: map[string]json.RawMessage{}, unsaid: c.fixed.Unsaid}
+	shown := fixedShown{values: map[string]json.RawMessage{}, unsaid: c.fixed.Unsaid, made: c.made}
 	var all map[string]json.RawMessage
 	if len(c.fixed.Pins) > 0 && json.Unmarshal(c.args, &all) == nil {
 		if all == nil {
@@ -70,7 +73,7 @@ func withFixed(v map[string]any, c heldCall, e mandate.Exception) {
 	} else if len(c.fixed.Pins) > 0 {
 		shown.unsaid = true
 	}
-	if len(shown.names) > 0 || shown.unsaid {
+	if len(shown.names) > 0 || shown.unsaid || len(shown.made) > 0 {
 		v[fixedKey] = shown
 	}
 }
@@ -108,6 +111,9 @@ func (f fixedShown) inReason(w *words.Words) []string {
 	if f.unsaid {
 		out = append(out, w.FixedUnsaid())
 	}
+	for _, m := range f.made {
+		out = append(out, m.inReason(w))
+	}
 	return out
 }
 
@@ -124,6 +130,9 @@ func (f fixedShown) fixedDetails(w *words.Words) []string {
 	}
 	if f.unsaid {
 		out = append(out, w.FixedUnsaid())
+	}
+	for _, m := range f.made {
+		out = append(out, m.details(w)...)
 	}
 	return out
 }

@@ -1,0 +1,198 @@
+package e2e
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/kiff/cloud/api/internal/testdb"
+)
+
+// A coupon that a taf makes by itself, and then puts on a subscription with its person's yes, through gateway → permitGate →
+// decide, on a relay's connection and on another server's. The held call's card says what the coupon was made with:
+//   - from what the relay's connection fixed, as KIFF bound it (50), and never from the app's answer (99);
+//   - after the answer is gone too;
+//   - by the step alone, where the connection fixed nothing;
+//   - and nothing of another taf's coupon, of one on another connection, of one that two calls answered, or of the subscription,
+//     which an earlier call changed and didn't make.
+func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
+	if os.Getenv("KIFF_E2E") != "1" {
+		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
+	}
+	dbURL := testdb.URL(t)
+	if dbURL == "" {
+		t.Skip("set " + testdb.EnvVar)
+	}
+	ctx := context.Background()
+	root, _ := filepath.Abs("../../..")
+	bins := t.TempDir()
+	apiBin := build(t, bins, filepath.Join(root, "api"), "cmd/api")
+	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
+	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
+	pool, tenantID := newTenant(t, ctx, dbURL)
+	owner := "e2e-owner-" + strings.ToLower(tenantID)
+
+	const makes, uses = "ACMESHOP_MAKE_COUPON", "ACMESHOP_USE_COUPON"
+	tools := filepath.Join(t.TempDir(), "tools.json")
+	if err := os.WriteFile(tools, []byte(`[{"name":"`+makes+`","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"percent_off":{"type":"integer"},"op":{"type":"string"}}}},
+		{"name":"`+uses+`","inputSchema":{"type":"object","properties":{"subscription":{"type":"string"},"discounts":{"type":"array","items":{"type":"object","properties":{"coupon":{"type":"string"}}}},"op":{"type":"string"}}}}]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	relay, other := freeAddr(t), freeAddr(t)
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", tools)
+	start(t, toolBin, nil, "http://"+other+"/calls", "-addr", other, "-tools", tools)
+	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
+	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
+		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=http://" + relay, "KIFF_LOG_FORMAT=text"},
+		"http://"+apiAddr+"/healthz", "-addr", apiAddr)
+	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }()),
+		"KIFF_API_URL=http://" + apiAddr, "KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=http://" + relay, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+	api, gw := "http://"+apiAddr, "http://"+gwAddr
+
+	key := func(body map[string]any) string {
+		code, out := call(t, http.MethodPost, api+"/v1/keys", owner, body)
+		if code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("mint key %v: %d %v", body, code, out)
+		}
+		return out["plaintext"].(string)
+	}
+	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
+	agents := map[string]string{}
+	for _, a := range []string{"agt_first", "agt_second"} {
+		agents[a] = key(map[string]any{"label": a, "agent_id": a, "roles": []string{"gateway_agent"}})
+		// One connection for both tafs, so that what keeps the two apart is whose call it was.
+		url := "http://" + relay + "/mcp/" + tenantID + "/grt_shop"
+		for name, tool := range map[string]string{"make_": makes, "use_": uses} {
+			body := map[string]any{"name": name + a, "url": url, "tool": tool, "vendor_tool": tool, "mode": "relay", "credential": relayToken, "audience": url, "idempotency_argument": "op", "app": "acmeshop"}
+			if tool == makes {
+				body["vendor_pins"] = []map[string]any{{"path": "percent_off", "value": 50, "fixed": true}}
+			}
+			if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, body); code != http.StatusCreated {
+				t.Fatalf("connect the relay's %s: %d %v", name, code, out)
+			}
+			if code, out := call(t, http.MethodPost, gw+"/v1/connections", owner, map[string]any{"name": "own_" + name + a, "url": "http://" + other + "/", "tool": tool, "vendor_tool": tool,
+				"mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "op", "app": "othershop"}); code != http.StatusCreated {
+				t.Fatalf("connect the other's %s: %d %v", name, code, out)
+			}
+		}
+		// It makes coupons by itself, and asks before it uses one: its person said that both are ordinary changes.
+		for id, c := range map[string]struct {
+			grants []string
+			limit  int
+		}{"card-make-" + a: {[]string{"make_" + a, "own_make_" + a}, 100}, "card-use-" + a: {[]string{"use_" + a, "own_use_" + a}, 0}} {
+			var grants []map[string]any
+			for _, g := range c.grants {
+				grants = append(grants, map[string]any{"action": g, "kind": "write", "kind_from": "person"})
+			}
+			card := map[string]any{"id": id, "subject": a, "domain": "gateway", "on_exceed": "owner", "grants": grants,
+				"aggregates": []map[string]any{{"quantity": "count", "limit": c.limit, "window": "calendar_day"}}}
+			card["kinds_said"] = kindsSaidOf(t, ctx, pool, tenantID, id, card)
+			if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
+				t.Fatalf("issue %s: %d %v", id, code, out)
+			}
+		}
+	}
+
+	ask := func(agent, tool, op string, args map[string]any) (state, hold, text string) {
+		t.Helper()
+		sent := map[string]any{"kiff_operation_id": op}
+		for k, v := range args {
+			sent[k] = v
+		}
+		code, out := call(t, http.MethodPost, gw+"/mcp", agents[agent], map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": tool + agent, "arguments": sent}})
+		res, _ := out["result"].(map[string]any)
+		meta, _ := res["_meta"].(map[string]any)
+		of, _ := meta["dev.kiff/call"].(map[string]any)
+		if code != http.StatusOK || of == nil {
+			t.Fatalf("%s %s: %d %v", tool, op, code, out)
+		}
+		state, _ = of["state"].(string)
+		hold, _ = of["exception_id"].(string)
+		b, _ := json.Marshal(res["content"])
+		return state, hold, string(b)
+	}
+	id := regexp.MustCompile(`cpn_made_[A-Za-z0-9_]+`)
+	make := func(agent, tool, op, name string) string {
+		t.Helper()
+		state, _, text := ask(agent, tool, op, map[string]any{"name": name})
+		made := id.FindString(text)
+		if state != "forwarded" || made == "" || !strings.Contains(text, "99") {
+			t.Fatalf("%s: a coupon made by itself is %q: %s", op, state, text)
+		}
+		return made
+	}
+	// use asks to put coupon on a subscription, and answers its hold and all that its card says.
+	use := func(agent, tool, op, subscription, coupon string) (hold, said, sent string) {
+		t.Helper()
+		state, hold, text := ask(agent, tool, op, map[string]any{"subscription": subscription, "discounts": []map[string]any{{"coupon": coupon}}})
+		if state != "held" || hold == "" {
+			t.Fatalf("%s: using one is %q: %s", op, state, text)
+		}
+		code, v := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+hold, owner, nil)
+		if code != http.StatusOK {
+			t.Fatalf("%s: its card: %d %v", op, code, v)
+		}
+		reason, _ := v["reason_text"].(string)
+		details, _ := json.Marshal(v["details"])
+		arguments, _ := json.Marshal(v["arguments"])
+		return hold, reason + "\n" + string(details), string(arguments)
+	}
+	silent := func(what, said string) {
+		t.Helper()
+		if strings.Contains(said, "Made by this taf") || strings.Contains(said, "percent_off") {
+			t.Fatalf("%s: %s", what, said)
+		}
+	}
+
+	first, second := make("agt_first", "make_", "m1", "half"), make("agt_second", "make_", "m2", "half")
+	hold, said, sent := use("agt_first", "use_", "u1", "sub_11111111", first)
+	if strings.Count(said, "coupon "+first+" · Made by this taf on ") != 2 || !strings.Contains(said, "percent_off 50") || !strings.Contains(said, "percent_off: 50") || strings.Contains(said, "99") {
+		t.Fatalf("the card of a coupon of its own: %s", said)
+	}
+	if strings.Contains(sent, "percent_off") {
+		t.Fatalf("what's sent holds what the coupon was made with: %s", sent)
+	}
+	// The app's answer is dropped after some days, and the coupon is used for longer.
+	if _, err := pool.Exec(ctx, `UPDATE gateway.invocations SET result = NULL WHERE tenant_id = $1 AND state = 'forwarded'`, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if _, said, _ = use("agt_first", "use_", "u2", "sub_22222222", first); !strings.Contains(said, "percent_off 50") {
+		t.Fatalf("once its answer is gone: %s", said)
+	}
+	_, said, _ = use("agt_first", "use_", "u3", "sub_33333333", second)
+	silent("another taf's coupon", said)
+	_, said, _ = use("agt_first", "own_use_", "u4", "sub_44444444", first)
+	silent("a coupon of another connection", said)
+
+	// The yes is what it was, and the subscription it changed isn't one that it made.
+	if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+hold+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+		t.Fatalf("its yes: %d %v", code, out)
+	}
+	if state, _, text := ask("agt_first", "use_", "u1", map[string]any{"subscription": "sub_11111111", "discounts": []map[string]any{{"coupon": first}}}); state != "forwarded" || !strings.Contains(text, "sub_11111111") {
+		t.Fatalf("after its yes it's %q: %s", state, text)
+	}
+	if _, said, _ = use("agt_first", "use_", "u5", "sub_11111111", first); strings.Count(said, "Made by this taf") != 2 || strings.Contains(said, "sub_11111111 · Made") {
+		t.Fatalf("a subscription that it changed before: %s", said)
+	}
+
+	// Two calls that answer one id: neither is said to have made it.
+	same := make("agt_first", "make_", "m3", "same")
+	if again := make("agt_first", "make_", "m4", "same"); again != same {
+		t.Fatalf("%s, then %s", same, again)
+	}
+	_, said, _ = use("agt_first", "use_", "u6", "sub_66666666", same)
+	silent("a coupon that two calls answered", said)
+
+	// On another server, whose connection fixes nothing: the step alone, and that no figure is shown.
+	own := make("agt_first", "own_make_", "m5", "half")
+	if _, said, _ = use("agt_first", "own_use_", "u7", "sub_77777777", own); !strings.Contains(said, "coupon "+own+" · Made by this taf on ") || !strings.Contains(said, "Its values can't be shown here.") || strings.Contains(said, "99") {
+		t.Fatalf("a coupon made with nothing fixed: %s", said)
+	}
+}
