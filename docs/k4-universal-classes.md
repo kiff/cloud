@@ -562,7 +562,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   - **Known isn't "may run by itself".** The gateway says that apart, in `class_by_itself` (`Tool.byItself`): `yes` (a look,
     a plain change), `within_a_count`, `within_a_total`, or `never`, as the decision takes a Card's count or total for the
     tool's class. A tool its vendor marks destructive is known, and where no review gave its class each call asks: its Card
-    says "asks you first", whatever the Card counts. The gate below goes by it, and `POST /v1/classify` answers it before an
+    says "asks you first", whatever the Card counts. `within_a_total` is said of a class, and holds where the connection
+    names the amount and each call's currency is known (`amount_unit_said`); without them each payment asks, and the gate
+    says so. The gate below goes by it, and `POST /v1/classify` answers it before an
     app is connected (`by_itself`). Held by `TestWhetherAStepMayRunByItself`, `TestACardSaysGoesAheadOnlyOfWhatACountAnswers`
     and, end to end, `TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith`.
   - **Each such grant shows its `gate`: what KIFF does with its calls on this Card** (`gateOf`, `card_gate.go`), so

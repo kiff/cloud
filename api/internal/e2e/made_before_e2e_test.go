@@ -43,7 +43,8 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 	tools := filepath.Join(t.TempDir(), "tools.json")
 	if err := os.WriteFile(tools, []byte(`[{"name":"`+makes+`","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"op":{"type":"string"}}}},
 		{"name":"ACMESHOP_DELETE_COUPON","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"op":{"type":"string"}}}},
-		{"name":"ACMESHOP_CREATE_REFUND","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"amount":{"type":"integer"},"op":{"type":"string"}}}},
+		{"name":"ACMESHOP_CREATE_REFUND","inputSchema":{"type":"object","required":["currency"],"properties":{"name":{"type":"string"},"amount":{"type":"integer"},"currency":{"type":"string"},"op":{"type":"string"}}}},
+		{"name":"ACMESHOP_REFUND_ORDER","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"amount":{"type":"integer"},"op":{"type":"string"}}}},
 		{"name":"ACMESHOP_MAKE_THING","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"op":{"type":"string"}}}},
 		{"name":"`+uses+`","inputSchema":{"type":"object","properties":{"subscription":{"type":"string"},"discounts":{"type":"array","items":{"type":"object","properties":{"coupon":{"type":"string"}}}},"op":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
@@ -208,9 +209,10 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 
 	// On the same two servers: what a Card says goes ahead inside its count is what goes. A step whose write no review proves does;
 	// one that no rule knows asks each time, and its vendor's mark that it destroys something makes it no more so. A delete goes inside
-	// its count, and a refund inside its total, and past it the same refund asks.
+	// its count, and a refund inside its total, and past it the same refund asks. One whose calls name no currency asks each time: a
+	// total in euros bounds nothing that nobody knows to be in euros.
 	t.Run("a Card says goes ahead of what does", func(t *testing.T) {
-		const unknown, deletes, refunds = "ACMESHOP_MAKE_THING", "ACMESHOP_DELETE_COUPON", "ACMESHOP_CREATE_REFUND"
+		const unknown, deletes, refunds, noCurrency = "ACMESHOP_MAKE_THING", "ACMESHOP_DELETE_COUPON", "ACMESHOP_CREATE_REFUND", "ACMESHOP_REFUND_ORDER"
 		url := "http://" + relay + "/mcp/" + tenantID + "/grt_shop"
 		want := map[string]struct{ gate, state string }{}
 		var grants, money []map[string]any
@@ -222,6 +224,8 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 			"goes_relay_delete": {"tool": deletes, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop"},
 			"goes_other_delete": {"tool": deletes, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop"},
 			"goes_relay_refund": {"tool": refunds, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop", "amount_argument": "amount", "amount_unit": "EUR", "amount_scale": 2},
+			"asks_relay_refund": {"tool": noCurrency, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop", "amount_argument": "amount", "amount_unit": "EUR", "amount_scale": 2},
+			"asks_other_refund": {"tool": noCurrency, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop", "amount_argument": "amount", "amount_unit": "EUR", "amount_scale": 2},
 			"goes_other_refund": {"tool": refunds, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop", "amount_argument": "amount", "amount_unit": "EUR", "amount_scale": 2},
 		} {
 			c["name"], c["vendor_tool"], c["idempotency_argument"] = name, c["tool"], "op"
@@ -234,7 +238,7 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 			}
 			want[name] = w
 			switch c["tool"] {
-			case refunds:
+			case refunds, noCurrency:
 				money = append(money, map[string]any{"action": name, "opens": []map[string]any{{"class": "money", "within": true}},
 					"per_action_max": []map[string]any{{"quantity": "sum(amount)", "max": 5000}}})
 			case deletes:
@@ -269,6 +273,9 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 			args := map[string]any{"name": "half"}
 			if strings.HasSuffix(name, "_refund") {
 				args["amount"] = 1000
+				if strings.HasPrefix(name, "goes_") {
+					args["currency"] = "eur"
+				}
 			}
 			state, _, text := ask("agt_third", name, "itself-"+name, args)
 			if said[name] != w.gate || state != w.state {
@@ -276,7 +283,7 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 			}
 		}
 		for _, name := range []string{"goes_relay_refund", "goes_other_refund"} {
-			if state, _, text := ask("agt_third", name, "past-"+name, map[string]any{"name": "half", "amount": 4900}); state != "held" {
+			if state, _, text := ask("agt_third", name, "past-"+name, map[string]any{"name": "half", "amount": 4900, "currency": "eur"}); state != "held" {
 				t.Errorf("%s past its total is %q: %s", name, state, text)
 			}
 		}

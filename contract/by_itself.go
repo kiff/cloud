@@ -6,7 +6,7 @@ package contract
 const (
 	ByItselfYes         = "yes"            // a look, or a plain change
 	ByItselfWithinCount = "within_a_count" // inside the calls that its person counted
-	ByItselfWithinTotal = "within_a_total" // inside the money that they bounded
+	ByItselfWithinTotal = "within_a_total" // inside the money that they bounded, where each call's amount and currency are known; without them it asks
 	ByItselfNever       = "never"          // each call asks, whatever the Card counts
 )
 
