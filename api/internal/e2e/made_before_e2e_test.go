@@ -235,7 +235,8 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 			want[name] = w
 			switch c["tool"] {
 			case refunds:
-				money = append(money, map[string]any{"action": name, "opens": []map[string]any{{"class": "money"}}})
+				money = append(money, map[string]any{"action": name, "opens": []map[string]any{{"class": "money", "within": true}},
+					"per_action_max": []map[string]any{{"quantity": "sum(amount)", "max": 5000}}})
 			case deletes:
 				grants = append(grants, map[string]any{"action": name, "opens": []map[string]any{{"class": "delete"}}})
 			default:
