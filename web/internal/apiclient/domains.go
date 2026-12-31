@@ -34,9 +34,16 @@ type DomainListItem struct {
 	ActivatedAt *time.Time `json:"activated_at,omitempty"`
 	// Posture is the per-domain governance mode ("observe" | "enforce"),
 	// empty when the control predates per-domain posture. Drives the
-	// sidebar selector's posture pill.
+	// sidebar selector's posture pill. PostureUnread where the API couldn't
+	// read it now.
 	Posture string `json:"posture,omitempty"`
+	// Unread is the API's word for that; it's on Posture once decoded.
+	Unread bool `json:"posture_unread,omitempty"`
 }
+
+// PostureUnread is a domain's posture where the API couldn't read it now:
+// neither one of its own nor the workspace's, which an empty one says.
+const PostureUnread = "unread"
 
 // DomainTransition is one lifecycle edge.
 type DomainTransition struct {
@@ -98,6 +105,7 @@ type DomainDetail struct {
 	Status      string              `json:"status"`
 	ActivatedAt *time.Time          `json:"activated_at,omitempty"`
 	Posture     string              `json:"posture,omitempty"`
+	Unread      bool                `json:"posture_unread,omitempty"` // as DomainListItem's
 	Actions     []DomainAction      `json:"actions"`
 	Lifecycle   DomainLifecycle     `json:"lifecycle"`
 	Agents      DomainAgentsSection `json:"agents"`
@@ -120,6 +128,11 @@ func (c *Client) ListDomainsBearer(ctx context.Context, bearer string) ([]Domain
 		}
 		if err := json.Unmarshal(body, &out); err != nil {
 			return nil, fmt.Errorf("apiclient: decode domains: %w", err)
+		}
+		for i := range out.Domains {
+			if out.Domains[i].Unread {
+				out.Domains[i].Posture = PostureUnread
+			}
 		}
 		return out.Domains, nil
 	case http.StatusUnauthorized:
@@ -148,6 +161,9 @@ func (c *Client) GetDomainDetailBearer(ctx context.Context, bearer, slug string)
 		var d DomainDetail
 		if err := json.Unmarshal(body, &d); err != nil {
 			return nil, fmt.Errorf("apiclient: decode domain detail: %w", err)
+		}
+		if d.Unread {
+			d.Posture = PostureUnread
 		}
 		return &d, nil
 	case http.StatusUnauthorized:

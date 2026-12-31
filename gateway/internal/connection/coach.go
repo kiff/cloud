@@ -159,7 +159,7 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 		}
 		var ce contractError
 		if errors.As(err, &ce) {
-			writeErr(w, http.StatusForbidden, "KIFF didn't grant this change to Coach's tools, so none was connected: "+ce.Error())
+			h.contractFailed(w, r, http.StatusForbidden, "KIFF didn't grant this change to Coach's tools, so none was connected", ce)
 			return
 		}
 		if err != nil {

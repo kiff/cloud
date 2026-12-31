@@ -303,7 +303,7 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request, c caller) {
 	}
 	var ce contractError
 	if errors.As(err, &ce) {
-		writeErr(w, http.StatusUnprocessableEntity, "KIFF could not update the account's tool contract, so the tool was not connected: "+ce.Error())
+		h.contractFailed(w, r, http.StatusUnprocessableEntity, "KIFF could not update the account's tool contract, so the tool was not connected", ce)
 		return
 	}
 	if err != nil {
@@ -626,7 +626,7 @@ func (h *Handler) setMode(w http.ResponseWriter, r *http.Request, c caller) {
 	}, h.targets(r.Context(), c))
 	var ce contractError
 	if errors.As(err, &ce) {
-		writeErr(w, http.StatusUnprocessableEntity, "KIFF could not record where this tool's permits go, so the connection was not changed: "+ce.Error())
+		h.contractFailed(w, r, http.StatusUnprocessableEntity, "KIFF could not record where this tool's permits go, so the connection was not changed", ce)
 		return
 	}
 	if err != nil {
@@ -701,7 +701,7 @@ func (h *Handler) setSettings(w http.ResponseWriter, r *http.Request, c caller) 
 	}
 	var ce contractError
 	if errors.As(err, &ce) {
-		writeErr(w, http.StatusUnprocessableEntity, "KIFF could not update the account's tool contract, so the settings were not changed: "+ce.Error())
+		h.contractFailed(w, r, http.StatusUnprocessableEntity, "KIFF could not update the account's tool contract, so the settings were not changed", ce)
 		return
 	}
 	if err != nil {
@@ -741,7 +741,7 @@ func (h *Handler) remove(w http.ResponseWriter, r *http.Request, c caller) {
 	}
 	var ce contractError
 	if errors.As(err, &ce) {
-		writeErr(w, http.StatusUnprocessableEntity, "KIFF could not update the account's tool contract, so the tool was not removed: "+ce.Error())
+		h.contractFailed(w, r, http.StatusUnprocessableEntity, "KIFF could not update the account's tool contract, so the tool was not removed", ce)
 		return
 	}
 	if err != nil {
@@ -772,6 +772,20 @@ func (h *Handler) load(w http.ResponseWriter, r *http.Request, c caller) (Connec
 }
 
 type contractError struct{ error }
+
+// contractFailed answers a change whose contract apps/api didn't save, so nothing was changed. What it refused is answered with
+// refused and its words. Where it couldn't say, or wasn't reached, it's a 503 to try again: the connection service takes a
+// refusal as KIFF's last word on the tool.
+func (h *Handler) contractFailed(w http.ResponseWriter, r *http.Request, refused int, what string, ce contractError) {
+	if errors.Is(ce.error, kiffapi.ErrUnavailable) {
+		if h.Logger != nil {
+			h.Logger.ErrorContext(r.Context(), "connections: the contract couldn't be saved now", slog.String("err", ce.Error()))
+		}
+		writeErr(w, http.StatusServiceUnavailable, what+": KIFF can't save it now; try again")
+		return
+	}
+	writeErr(w, refused, what+": "+ce.Error())
+}
 
 // errNotYours: a connector key asked to remove a tool it did not connect.
 var errNotYours = errors.New("connection: not connected by this key")

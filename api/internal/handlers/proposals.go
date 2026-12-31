@@ -1634,13 +1634,21 @@ func (h *ProposalsHandler) maybeAlert(ctx context.Context, id auth.Identity, pro
 // per-domain posture, or no active control declaring the action) falls
 // back to the tenant mode passed in — so existing tenants keep their
 // behavior until a domain gets its own posture.
+//
+// Where the active controls can't be read it's enforce, as it is where the
+// tenant can't be: a domain's posture is never looser for not being read.
 func (h *ProposalsHandler) effectiveMode(ctx context.Context, tenantID, action string, fallback tenant.Mode) tenant.Mode {
 	if h.controls == nil || action == "" {
 		return fallback
 	}
 	ctrl, err := domain.FindActiveControl(ctx, h.controls, tenantID, action, controlEnvironmentFrom(ctx))
-	if err != nil {
+	if errors.Is(err, domain.ErrControlNotFound) {
 		return fallback
+	}
+	if err != nil {
+		h.logger.ErrorContext(ctx, "proposals: the controls in force can't be read, so the decision binds",
+			slog.String("tenant", tenantID), slog.String("err", err.Error()))
+		return tenant.ModeEnforce
 	}
 	// Normalize first: controls activated before hold the legacy
 	// "shadow" spelling, and must keep resolving to observe rather

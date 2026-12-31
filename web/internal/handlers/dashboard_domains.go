@@ -725,6 +725,8 @@ func portfolioState(d apiclient.DomainListItem) (label, class string) {
 		return "Enforcing", "dash-portfolio-state-enforce"
 	case "observe":
 		return "Observe", "dash-portfolio-state-observe"
+	case apiclient.PostureUnread:
+		return "Posture can't be read now", "dash-portfolio-state-draft"
 	default:
 		return "Active", "dash-portfolio-state-active"
 	}

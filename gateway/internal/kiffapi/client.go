@@ -842,12 +842,29 @@ func (c *Client) SetPermitTargets(ctx context.Context, key string, ts []PermitTa
 	}
 	status, raw, err := c.do(ctx, key, http.MethodPut, "/v1/me/permit-targets", map[string]any{"targets": ts})
 	if err != nil {
-		return err
+		return unanswered(err)
 	}
 	if status != http.StatusOK {
-		return apiError(status, raw)
+		return writeError(status, raw)
 	}
 	return nil
+}
+
+// writeError is apps/api's answer to a write it didn't make: ErrUnavailable too where it couldn't (a 5xx), so that whoever asked
+// tries again, and its refusal alone where it wouldn't.
+func writeError(status int, raw []byte) error {
+	if status >= http.StatusInternalServerError {
+		return errors.Join(ErrUnavailable, apiError(status, raw))
+	}
+	return apiError(status, raw)
+}
+
+// unanswered is a write that apps/api never answered: ErrUnavailable, unless it refused the key.
+func unanswered(err error) error {
+	if errors.Is(err, ErrUnauthorized) {
+		return err
+	}
+	return errors.Join(ErrUnavailable, err)
 }
 
 // ApplyDomain replaces the named domain's contract, or creates it the
@@ -856,22 +873,22 @@ func (c *Client) SetPermitTargets(ctx context.Context, key string, ts []PermitTa
 func (c *Client) ApplyDomain(ctx context.Context, key, domain, yaml string) error {
 	put, err := c.yaml(ctx, key, http.MethodPut, "/v1/me/domains/"+url.PathEscape(domain), yaml)
 	if err != nil {
-		return err
+		return unanswered(err)
 	}
 	if put.status == http.StatusOK || put.status == http.StatusCreated {
 		return nil
 	}
 	if put.status != http.StatusNotFound {
-		return apiError(put.status, put.body)
+		return writeError(put.status, put.body)
 	}
 	post, err := c.yaml(ctx, key, http.MethodPost, "/v1/me/domains", yaml)
 	if err != nil {
-		return err
+		return unanswered(err)
 	}
 	if post.status == http.StatusOK || post.status == http.StatusCreated {
 		return nil
 	}
-	return apiError(post.status, post.body)
+	return writeError(post.status, post.body)
 }
 
 // PreviewDraft asks apps/api to word draft (an agent draft's body) against

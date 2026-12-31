@@ -132,7 +132,7 @@ func (h *Handler) createBatch(w http.ResponseWriter, r *http.Request, c caller) 
 		}
 		var ce contractError
 		if errors.As(err, &ce) {
-			writeErr(w, http.StatusUnprocessableEntity, "KIFF could not update the account's tool contract, so no tool was connected: "+ce.Error())
+			h.contractFailed(w, r, http.StatusUnprocessableEntity, "KIFF could not update the account's tool contract, so no tool was connected", ce)
 			return
 		}
 		if err != nil {

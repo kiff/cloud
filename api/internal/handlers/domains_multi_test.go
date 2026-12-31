@@ -3,8 +3,10 @@ package handlers_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -860,6 +862,108 @@ func TestDomainsUpdate_KeepsThePosture(t *testing.T) {
 	save()
 	if got := active(); got.Mode != "" {
 		t.Errorf("a control following the workspace default must keep following it, got %q", got.Mode)
+	}
+}
+
+// postureStore is a control store as the database's is, with an active read of its own; it counts the reads of the whole history,
+// and can fail to read.
+type postureStore struct {
+	domain.ControlStore
+	unread bool
+	lists  int
+}
+
+func (s *postureStore) List(ctx context.Context, tenantID string) ([]domain.Control, error) {
+	s.lists++
+	return s.ControlStore.List(ctx, tenantID)
+}
+
+func (s *postureStore) ListActive(ctx context.Context, tenantID string) ([]domain.Control, error) {
+	if s.unread {
+		return nil, errors.New("canceling statement due to statement timeout")
+	}
+	return domain.ActiveControls(ctx, s.ControlStore, tenantID)
+}
+
+// Invariant: a domain keeps its posture each time it's saved
+// Category: fail closed
+// Attack: the controls in force can't be read while a domain is saved
+// Refused: nothing is saved, by each of the four ways to save a domain, with an answer that says to try again (a 503, never a word
+// that a caller takes as final); and the read is of the active controls alone, however many came before
+func TestADomainIsntSavedWhereItsPostureCantBeRead(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	src, drafts := domain.NewMemorySource(), domain.NewMemoryDraftSource()
+	store := &postureStore{ControlStore: domain.NewMemoryControlStore()}
+	inner := http.NewServeMux()
+	handlers.NewDomainsHandler(src, executors.DefaultRegistry(), handlers.WithDomainsControlStore(store)).Register(inner)
+	handlers.NewDomainHandler(src, executors.DefaultRegistry(), nil, handlers.WithDomainControlStore(store)).Register(inner)
+	handlers.NewDraftHandler(src, drafts, executors.DefaultRegistry(), nil, nil, handlers.WithDraftControlStore(store)).Register(inner)
+	mux := withFakeIdentity(inner, auth.Identity{Tenant: "t1", Subject: "owner", Roles: []string{"tenant_owner"}})
+	send := func(method, path, body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(method, path, strings.NewReader(body)))
+		return rec
+	}
+	if rec := send(http.MethodPut, "/v1/me/domain", validYAML); rec.Code != http.StatusOK {
+		t.Fatalf("the default domain: %d %s", rec.Code, rec.Body)
+	}
+	if rec := send(http.MethodPost, "/v1/me/domains", secondValidYAML); rec.Code != http.StatusCreated {
+		t.Fatalf("the second: %d %s", rec.Code, rec.Body)
+	}
+	active, err := store.ListActive(ctx, "t1")
+	if err != nil || len(active) != 2 {
+		t.Fatalf("active: %v %v", active, err)
+	}
+	for _, c := range active {
+		if err := store.SetMode(ctx, "t1", c.ID, domain.ControlModeEnforce); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if rec := send(http.MethodPut, "/v1/me/domain/draft", validYAML); rec.Code != http.StatusOK {
+		t.Fatalf("save the draft: %d %s", rec.Code, rec.Body)
+	}
+	third := strings.Replace(secondValidYAML, "payments-domain", "third-domain", 1)
+	var shown struct {
+		Digest string `json:"digest"`
+	}
+	if rec := send(http.MethodGet, "/v1/me/domain/draft", ""); json.Unmarshal(rec.Body.Bytes(), &shown) != nil || shown.Digest == "" {
+		t.Fatalf("the draft: %d %s", rec.Code, rec.Body)
+	}
+	was, _ := store.ControlStore.List(ctx, "t1")
+	saved, _ := src.List(ctx, "t1")
+
+	store.unread = true
+	for _, w := range []struct{ method, path, body string }{{http.MethodPut, "/v1/me/domains/payments-domain", secondValidYAML}, {http.MethodPost, "/v1/me/domains", third},
+		{http.MethodPut, "/v1/me/domain", validYAML}, {http.MethodPost, "/v1/me/domain/draft/activate", `{"digest":"` + shown.Digest + `"}`}} {
+		if rec := send(w.method, w.path, w.body); rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "controls_unread") {
+			t.Errorf("%s %s with the posture unread: %d %s", w.method, w.path, rec.Code, rec.Body)
+		}
+	}
+	if rec := send(http.MethodGet, "/v1/me/domains", ""); !strings.Contains(rec.Body.String(), `"posture_unread":true`) || strings.Contains(rec.Body.String(), `"posture":`) {
+		t.Errorf("a list that couldn't read the postures says: %s", rec.Body)
+	}
+	if rec := send(http.MethodGet, "/v1/me/domains/payments-domain", ""); !strings.Contains(rec.Body.String(), `"posture_unread":true`) {
+		t.Errorf("a domain's page that couldn't read its posture says: %s", rec.Body)
+	}
+	now, _ := store.ControlStore.List(ctx, "t1")
+	after, _ := src.List(ctx, "t1")
+	if len(now) != len(was) || !reflect.DeepEqual(after, saved) {
+		t.Errorf("%d controls and %d domains after the refusals, want the %d and %d of before, as they were", len(now), len(after), len(was), len(saved))
+	}
+
+	store.unread, store.lists = false, 0
+	if rec := send(http.MethodPut, "/v1/me/domains/payments-domain", secondValidYAML); rec.Code != http.StatusOK {
+		t.Fatalf("read again: %d %s", rec.Code, rec.Body)
+	}
+	active, _ = store.ListActive(ctx, "t1")
+	for _, c := range active {
+		if c.Mode != domain.ControlModeEnforce {
+			t.Errorf("%s is in %q after a save, want enforce", c.Domain, c.Mode)
+		}
+	}
+	if rec := send(http.MethodGet, "/v1/me/domains", ""); rec.Code != http.StatusOK || store.lists != 0 || strings.Contains(rec.Body.String(), "posture_unread") {
+		t.Errorf("a save and a list read the whole history %d times (%d)", store.lists, rec.Code)
 	}
 }
 

@@ -442,6 +442,9 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !postureReadable(w, r, h.controls, h.logger, id.Tenant) {
+		return
+	}
 	if err := h.commitActivate(r.Context(), id.Tenant, td.YAML); errors.Is(err, errDraftChanged) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "draft_changed",
 			"message": "the draft changed since it was shown; read it again and sign what it says now"})

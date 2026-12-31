@@ -64,6 +64,7 @@ type fakeAPI struct {
 	applied        map[string]string
 	targets        map[string][]kiffapi.PermitTarget
 	fail           bool
+	down           bool // KIFF can't answer: a 5xx
 	// signedAsks are the requests DeviceSigned was asked about; signDown
 	// makes it answer that KIFF is unavailable. A signature "t=ok" is
 	// accepted, once.
@@ -231,6 +232,9 @@ func (f *fakeAPI) ApplyDomain(ctx context.Context, key, domain, yaml string) err
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.writeBefore = append(f.writeBefore, "contract:"+kiffapi.WriteBeforeFrom(ctx))
+	if f.down {
+		return errors.Join(kiffapi.ErrUnavailable, errors.New("kiffapi: 503: controls_unread"))
+	}
 	if f.fail {
 		return errors.New("kiffapi: 422: domain fails validation")
 	}
@@ -466,6 +470,10 @@ func TestFailedConnectStoresNothing(t *testing.T) {
 	r.api.fail = true
 	if status, _ := r.do(t, "owner-a", http.MethodPost, "/v1/connections", r.refund(toolSecret)); status != http.StatusUnprocessableEntity {
 		t.Fatalf("refused contract: %d", status)
+	}
+	r.api.fail, r.api.down = false, true
+	if status, body := r.do(t, "owner-a", http.MethodPost, "/v1/connections", r.refund(toolSecret)); status != http.StatusServiceUnavailable || !strings.Contains(body, "try again") {
+		t.Fatalf("a contract that couldn't be saved: %d %s", status, body)
 	}
 	if conns, _ := r.store.List(context.Background(), "tenant-a"); len(conns) != 0 {
 		t.Fatalf("stored after failures: %+v", conns)

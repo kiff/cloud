@@ -182,6 +182,9 @@ type domainListItem struct {
 	// per-domain posture (the decide path then uses the tenant-wide
 	// mode); the web selector renders it as the posture pill.
 	Posture string `json:"posture,omitempty"`
+	// PostureUnread: the active controls couldn't be read now, which isn't
+	// the same as a domain with no posture of its own.
+	PostureUnread bool `json:"posture_unread,omitempty"`
 }
 
 // domainsListResponse is the GET /v1/me/domains body.
@@ -289,11 +292,13 @@ type domainDetailResponse struct {
 	// Posture is the per-domain governance mode ("observe" | "enforce")
 	// from the active control; empty when the control predates per-domain
 	// posture. The domain home renders the flip control from it.
-	Posture   string              `json:"posture,omitempty"`
-	Actions   []domainActionView  `json:"actions"`
-	Lifecycle domainLifecycle     `json:"lifecycle"`
-	Agents    domainAgentsSection `json:"agents"`
-	Evidence  domainEvidence      `json:"evidence"`
+	Posture string `json:"posture,omitempty"`
+	// PostureUnread: the active controls couldn't be read now.
+	PostureUnread bool                `json:"posture_unread,omitempty"`
+	Actions       []domainActionView  `json:"actions"`
+	Lifecycle     domainLifecycle     `json:"lifecycle"`
+	Agents        domainAgentsSection `json:"agents"`
+	Evidence      domainEvidence      `json:"evidence"`
 }
 
 // --- handlers ---
@@ -330,13 +335,15 @@ func (h *DomainsHandler) list(w http.ResponseWriter, r *http.Request) {
 				slog.String("err", perr.Error()))
 			continue
 		}
-		active := h.activeControlFor(r, id.Tenant, parsed.Spec.Domain)
+		active, read := h.activeControlFor(r, id.Tenant, parsed.Spec.Domain)
 		item := domainListItem{
 			Name:        parsed.Spec.Domain,
 			Entity:      parsed.Spec.Entity,
 			Version:     td.Version,
 			Status:      "active",
 			ActionCount: len(parsed.Spec.Actions),
+
+			PostureUnread: !read,
 		}
 		if active != nil {
 			if active.Status != "" {
@@ -453,6 +460,9 @@ func (h *DomainsHandler) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !postureReadable(w, r, h.controls, h.logger, id.Tenant) {
+		return
+	}
 	if err := persist(r.Context(), id.Tenant, yamlBytes); err != nil {
 		if errors.Is(err, domain.ErrDomainExists) {
 			writeJSON(w, http.StatusConflict, map[string]string{
@@ -665,6 +675,9 @@ func (h *DomainsHandler) update(w http.ResponseWriter, r *http.Request) {
 			}
 			return cu.UpdateByDomainIf(r.Context(), id.Tenant, target.DomainID, yamlBytes, before)
 		}
+	}
+	if !postureReadable(w, r, h.controls, h.logger, id.Tenant) {
+		return
 	}
 	if err := update(); err != nil {
 		if errors.Is(err, domain.ErrDomainNotFound) {
@@ -895,7 +908,8 @@ func (h *DomainsHandler) get(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
-	active := h.activeControlFor(r, id.Tenant, parsed.Spec.Domain)
+	active, read := h.activeControlFor(r, id.Tenant, parsed.Spec.Domain)
+	resp.PostureUnread = !read
 	if active != nil {
 		if active.Status != "" {
 			resp.Status = active.Status
@@ -912,24 +926,25 @@ func (h *DomainsHandler) get(w http.ResponseWriter, r *http.Request) {
 }
 
 // activeControlFor returns the active control record matching the
-// domain name, or nil when no control store is wired or none match.
-func (h *DomainsHandler) activeControlFor(r *http.Request, tenantID, domainName string) *domain.Control {
+// domain name, or nil when no control store is wired or none match; and
+// whether they could be read.
+func (h *DomainsHandler) activeControlFor(r *http.Request, tenantID, domainName string) (*domain.Control, bool) {
 	if h.controls == nil {
-		return nil
+		return nil, true
 	}
-	list, err := h.controls.List(r.Context(), tenantID)
+	list, err := domain.ActiveControls(r.Context(), h.controls, tenantID)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "domains: list controls failed",
 			slog.String("tenant", tenantID), slog.String("err", err.Error()))
-		return nil
+		return nil, false
 	}
 	for i := range list {
 		c := list[i]
-		if c.Status == "active" && strings.EqualFold(c.Domain, domainName) {
-			return &c
+		if strings.EqualFold(c.Domain, domainName) {
+			return &c, true
 		}
 	}
-	return nil
+	return nil, true
 }
 
 // observedAgents derives the proposing identities seen against the

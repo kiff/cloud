@@ -28,6 +28,10 @@ type perDomainModeRig struct {
 }
 
 func newPerDomainModeRig(t *testing.T, tenantMode tenant.Mode, controlMode string) *perDomainModeRig {
+	return newPerDomainModeRigOver(t, tenantMode, controlMode, func(s domain.ControlStore) domain.ControlStore { return s })
+}
+
+func newPerDomainModeRigOver(t *testing.T, tenantMode tenant.Mode, controlMode string, over func(domain.ControlStore) domain.ControlStore) *perDomainModeRig {
 	t.Helper()
 	ctx := context.Background()
 	store := tenant.NewMemoryStore()
@@ -57,7 +61,7 @@ func newPerDomainModeRig(t *testing.T, tenantMode tenant.Mode, controlMode strin
 	rec := &recordingRecorder{}
 	h := handlers.NewProposalsHandler(rt,
 		handlers.WithProposalsTenantStore(store),
-		handlers.WithProposalsControlStore(controls),
+		handlers.WithProposalsControlStore(over(controls)),
 		handlers.WithProposalsMetrics(func(_, _ string) kiffruntime.MetricsRecorder { return rec }),
 	)
 	inner := http.NewServeMux()
@@ -130,5 +134,34 @@ func TestProposals_UnsetControlModeFallsBackToTenant(t *testing.T) {
 	}
 	if !got.Advisory {
 		t.Fatal("unset control mode should inherit the tenant's shadow (advisory)")
+	}
+}
+
+// A decision whose domain's posture can't be read binds, whatever the domain's own is and whatever the workspace's: only a domain
+// with no control of its own goes by the workspace.
+func TestProposals_AnUnreadPostureBinds(t *testing.T) {
+	t.Parallel()
+	for _, control := range []string{domain.ControlModeEnforce, domain.ControlModeObserve, ""} {
+		store := &postureStore{}
+		rig := newPerDomainModeRigOver(t, tenant.ModeObserve, control, func(s domain.ControlStore) domain.ControlStore {
+			store.ControlStore = s
+			return store
+		})
+		store.unread = true
+		if got := decodeShadow(t, drivePost(t, rig.mux, "/v1/proposals/decide", refundDecideBody("order-pdm", 100))); got.Mode != string(tenant.ModeEnforce) || got.Advisory {
+			t.Errorf("a domain in %q whose posture is unread: mode %q, advisory %v; want it to bind", control, got.Mode, got.Advisory)
+		}
+		store.unread = false
+		want := tenant.ModeObserve
+		if control == domain.ControlModeEnforce {
+			want = tenant.ModeEnforce
+		}
+		if got := decodeShadow(t, drivePost(t, rig.mux, "/v1/proposals/decide", refundDecideBody("order-pdm", 50))); got.Mode != string(want) {
+			t.Errorf("a domain in %q, read: mode %q, want %q", control, got.Mode, want)
+		}
+		store.ControlStore = domain.NewMemoryControlStore()
+		if got := decodeShadow(t, drivePost(t, rig.mux, "/v1/proposals/decide", refundDecideBody("order-pdm", 40))); got.Mode != string(tenant.ModeObserve) {
+			t.Errorf("a domain with no control: mode %q, want the workspace's", got.Mode)
+		}
 	}
 }
