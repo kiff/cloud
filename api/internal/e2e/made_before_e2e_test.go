@@ -39,10 +39,7 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 	pool, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
-	const makes, uses = "ACMESHOP_MAKE_COUPON", "ACMESHOP_USE_COUPON"
-	// What each is at the app. The first is one that its person may say is an ordinary change, so that it goes by itself; the second
-	// is one that KIFF can't tell, and asks.
-	vendors := map[string]string{makes: "ACMESHOP_ADD_LABEL", uses: uses}
+	const makes, uses = "ACMESHOP_CREATE_COUPON", "ACMESHOP_UPDATE_SUBSCRIPTION"
 	tools := filepath.Join(t.TempDir(), "tools.json")
 	if err := os.WriteFile(tools, []byte(`[{"name":"`+makes+`","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"op":{"type":"string"}}}},
 		{"name":"`+uses+`","inputSchema":{"type":"object","properties":{"subscription":{"type":"string"},"discounts":{"type":"array","items":{"type":"object","properties":{"coupon":{"type":"string"}}}},"op":{"type":"string"}}}}]`), 0o600); err != nil {
@@ -73,14 +70,14 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 		// One connection for both tafs, so that what keeps the two apart is whose call it was.
 		url := "http://" + relay + "/mcp/" + tenantID + "/grt_shop"
 		for name, tool := range map[string]string{"make_": makes, "use_": uses} {
-			body := map[string]any{"name": name + a, "url": url, "tool": tool, "vendor_tool": vendors[tool], "mode": "relay", "credential": relayToken, "audience": url, "idempotency_argument": "op", "app": "acmeshop"}
+			body := map[string]any{"name": name + a, "url": url, "tool": tool, "vendor_tool": tool, "mode": "relay", "credential": relayToken, "audience": url, "idempotency_argument": "op", "app": "acmeshop"}
 			if tool == makes {
 				body["vendor_pins"] = []map[string]any{{"path": "percent_off", "value": 50, "fixed": true}}
 			}
 			if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, body); code != http.StatusCreated {
 				t.Fatalf("connect the relay's %s: %d %v", name, code, out)
 			}
-			if code, out := call(t, http.MethodPost, gw+"/v1/connections", owner, map[string]any{"name": "own_" + name + a, "url": "http://" + other + "/", "tool": tool, "vendor_tool": vendors[tool],
+			if code, out := call(t, http.MethodPost, gw+"/v1/connections", owner, map[string]any{"name": "own_" + name + a, "url": "http://" + other + "/", "tool": tool, "vendor_tool": tool,
 				"mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "op", "app": "othershop"}); code != http.StatusCreated {
 				t.Fatalf("connect the other's %s: %d %v", name, code, out)
 			}

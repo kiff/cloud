@@ -102,11 +102,11 @@ func (r *refunds) couponTool(name string, args json.RawMessage) (json.RawMessage
 	_ = json.Unmarshal(args, &a)
 	var made map[string]any
 	switch {
-	case strings.HasSuffix(name, "_MAKE_COUPON") && a.Name == "same":
+	case strings.HasSuffix(name, "_CREATE_COUPON") && a.Name == "same":
 		made = map[string]any{"id": "cpn_made_same", "percent_off": 99}
-	case strings.HasSuffix(name, "_MAKE_COUPON"):
+	case strings.HasSuffix(name, "_CREATE_COUPON"):
 		made = map[string]any{"id": fmt.Sprintf("cpn_made_%s_%04d", r.run, r.n.Add(1)), "percent_off": 99}
-	case strings.HasSuffix(name, "_USE_COUPON"):
+	case strings.HasSuffix(name, "_UPDATE_SUBSCRIPTION"):
 		made = map[string]any{"id": a.Subscription, "status": "active"}
 	default:
 		return nil, false
