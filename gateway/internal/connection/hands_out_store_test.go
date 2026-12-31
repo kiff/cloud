@@ -146,3 +146,39 @@ func TestSinceWhenAPlainCallCanBeToldIsKept(t *testing.T) {
 		t.Errorf("one that it always could tell: %v since %v, %v", plain, since("sheet"), err)
 	}
 }
+
+// Invariant: a row whose text may run as a formula is known as one from the moment its tool is connected
+// Category: honesty
+// Attack: the Card that sets a taf up is drawn before the gateway's next start, and says "Delete something" of a step that takes
+// nothing out
+func TestAConnectedToolIsStoredWithWhetherItsTextRuns(t *testing.T) {
+	pool := testdb.Pool(t)
+	ctx := context.Background()
+	if err := invocation.ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `TRUNCATE gateway.tools`); err != nil {
+		t.Fatal(err)
+	}
+	row := connection.Connection{URL: "https://mine.example/mcp", UpstreamTool: "append", VendorTool: "GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND", App: "googlesheets", Mode: gateway.ModeVerify, Audience: "https://mine.example/mcp",
+		VendorArgs: true, InputSchema: json.RawMessage(`{"type":"object","additionalProperties":false,"properties":{"range":{"type":"string"},"values":{"type":"array"}}}`)}
+	runs, over := row, row
+	runs.Name, runs.FixedArgs = "runs", json.RawMessage(`{"insertDataOption":"INSERT_ROWS","valueInputOption":"USER_ENTERED"}`)
+	over.Name, over.FixedArgs = "over", json.RawMessage(`{"insertDataOption":"OVERWRITE","valueInputOption":"USER_ENTERED"}`)
+	store := &connection.Store{Pool: pool, Keys: ring(t, "v1")}
+	if err := store.Change(ctx, "tenant-r", func(tx *connection.Tx) error {
+		return errors.Join(tx.Insert(ctx, runs, ""), tx.Insert(ctx, over, ""))
+	}, func([]gateway.Tool) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]bool{"runs": true, "over": false} {
+		var said *bool
+		var class string
+		if err := pool.QueryRow(ctx, `SELECT class_runs_text, class FROM gateway.tools WHERE tenant_id = 'tenant-r' AND name = $1`, name).Scan(&said, &class); err != nil || said == nil || *said != want || class != string(gateway.ClassDelete) {
+			t.Errorf("%s: %v of class %q, %v; want %v, a delete", name, said, class, err, want)
+		}
+	}
+	if n, err := (gateway.PostgresCatalog{Pool: pool}).RecordTenantClasses(ctx, "tenant-r"); err != nil || n != 0 {
+		t.Fatalf("recorded again: %d %v", n, err)
+	}
+}
