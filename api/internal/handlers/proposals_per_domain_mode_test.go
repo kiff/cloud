@@ -159,5 +159,9 @@ func TestProposals_AnUnreadPostureBinds(t *testing.T) {
 		if got := decodeShadow(t, drivePost(t, rig.mux, "/v1/proposals/decide", refundDecideBody("order-pdm", 50))); got.Mode != string(want) {
 			t.Errorf("a domain in %q, read: mode %q, want %q", control, got.Mode, want)
 		}
+		store.ControlStore = domain.NewMemoryControlStore()
+		if got := decodeShadow(t, drivePost(t, rig.mux, "/v1/proposals/decide", refundDecideBody("order-pdm", 40))); got.Mode != string(tenant.ModeObserve) {
+			t.Errorf("a domain with no control: mode %q, want the workspace's", got.Mode)
+		}
 	}
 }
