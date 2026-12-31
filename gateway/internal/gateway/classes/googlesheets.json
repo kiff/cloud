@@ -377,6 +377,13 @@
    "kind": "delete",
    "does": "takes_out",
    "why": "Writes rows after the table, and by default overwrites what is already in the cells it writes to.",
+   "runs_text": {
+    "fixed": {
+     "insertDataOption": "INSERT_ROWS",
+     "valueInputOption": "USER_ENTERED"
+    },
+    "why": "Google Sheets API reference, spreadsheets.values.append: with INSERT_ROWS nothing is written over or taken out. ValueInputOption: with USER_ENTERED, text is read as if somebody typed it, so text that begins like a formula becomes one, and a formula can read the sheet's other cells and send them away."
+   },
    "when_fixed": {
     "fixed": {
      "insertDataOption": "INSERT_ROWS",

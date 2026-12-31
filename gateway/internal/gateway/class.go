@@ -1028,6 +1028,8 @@ type ClassTable struct {
 		// WhenFixed is the tool with arguments KIFF fixes on every call of it,
 		// where they make each call do less than its worst (rowName).
 		WhenFixed *whenFixed `json:"when_fixed"`
+		// RunsText is what its connection fixes where the tool takes nothing out and its text may run as a formula, and why.
+		RunsText *textRuns `json:"runs_text"`
 		// InvoiceAsk is the read that says what an invoice call's owner ask
 		// shows, and a send's recipients on file (invoice_ask.go).
 		InvoiceAsk *invoiceAsk `json:"invoice_ask"`
@@ -1419,7 +1421,7 @@ func loadTables() {
 			if tool.Draft {
 				// A draft only raises: it carries its class, kind and
 				// hands_out, and nothing that answers or lowers a call.
-				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil || tool.Looks != nil || tool.UnlessOnly != nil || tool.WhenFixed != nil || tool.About != nil {
+				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil || tool.Looks != nil || tool.UnlessOnly != nil || tool.WhenFixed != nil || tool.RunsText != nil || tool.About != nil {
 					tablesErr = fmt.Errorf("classes/%s: %s is a draft with more than its class", e.Name(), tool.Name)
 					return
 				}
@@ -1471,6 +1473,17 @@ func loadTables() {
 				tt.args = append(tt.args, c.Argument)
 			}
 			m[tool.Name] = tt
+			if f := tool.RunsText; f != nil {
+				if msg := f.fault(tool.Class); msg != "" {
+					tablesErr = fmt.Errorf("classes/%s: %s has a runs_text that isn't one %s", e.Name(), tool.Name, msg)
+					return
+				}
+				own := map[string]any{}
+				for k, v := range f.Fixed {
+					own[k] = v
+				}
+				running[t.App+" "+tool.Name] = own
+			}
 			if f := tool.WhenFixed; f != nil {
 				if msg := f.fault(tool.Class); msg != "" || tt.fixed != nil || tt.unlessOnly != nil || tt.condition != nil || tt.operation != nil || tt.handsOut != "" {
 					tablesErr = fmt.Errorf("classes/%s: %s has a when_fixed that isn't one %s", e.Name(), tool.Name, msg)

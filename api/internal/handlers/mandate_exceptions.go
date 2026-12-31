@@ -135,9 +135,10 @@ func (h *MandatesHandler) heldArguments(r *http.Request, tenantID string, es []m
 		h.logger.WarnContext(r.Context(), "card exceptions: what a held call's connection fixes unavailable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		return nil, false
 	}
+	made := h.madeByHeld(r, tenantID, es, m)
 	args = make(map[string]heldCall, len(m))
 	for id, a := range m {
-		args[id] = heldCall{args: a, fixed: fixed[id]}
+		args[id] = heldCall{args: a, fixed: fixed[id], made: made[id]}
 	}
 	return args, true
 }

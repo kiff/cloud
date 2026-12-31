@@ -1026,6 +1026,11 @@ below the table, unless the vendor is told to insert them.
 - **Today:** `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND`, with `insertDataOption` held at `INSERT_ROWS`, and
   `valueInputOption` at `RAW`: text a taf copies from a mail is stored as text, never as a formula that could send the
   sheet's other cells away.
+- **Rows inserted, and formulas let through,** is a third state of that tool, in the row's `runs_text`. Nothing is written
+  over or taken out, so its Card's line doesn't say "Delete something": it says that text may run as a formula
+  (`Tool.RunsText`, `gateway.tools.class_runs_text`, `cardlines.Formula`). It's words alone: the class stays a delete's, so its
+  calls ask, or are shut, where they were. Held by `TestARowWithFormulasIsSaidAsOneAndHeldAsBefore` and
+  `TestARowWithFormulasIsReadAsOneAndGroupedAsItsClass`.
 
 ## A look at somebody else's record
 

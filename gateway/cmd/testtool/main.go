@@ -91,6 +91,30 @@ func ofLabels(name string) bool {
 	return strings.HasSuffix(name, "_ADD_LABEL") || strings.HasSuffix(name, "_FIND_LABEL")
 }
 
+// couponTool answers a tool from -tools that makes a coupon, or that puts one on a subscription, as a shop's server does: with the
+// record, by its id. Every coupon's answer says 99 percent, whatever it was asked with, so that what's read from it shows; and one
+// named "same" is always the same coupon.
+func (r *refunds) couponTool(name string, args json.RawMessage) (json.RawMessage, bool) {
+	var a struct {
+		Name         string `json:"name"`
+		Subscription string `json:"subscription"`
+	}
+	_ = json.Unmarshal(args, &a)
+	var made map[string]any
+	switch {
+	case strings.HasSuffix(name, "_CREATE_COUPON") && a.Name == "same":
+		made = map[string]any{"id": "cpn_made_same", "percent_off": 99}
+	case strings.HasSuffix(name, "_CREATE_COUPON"):
+		made = map[string]any{"id": fmt.Sprintf("cpn_made_%s_%04d", r.run, r.n.Add(1)), "percent_off": 99}
+	case strings.HasSuffix(name, "_UPDATE_SUBSCRIPTION"):
+		made = map[string]any{"id": a.Subscription, "status": "active"}
+	default:
+		return nil, false
+	}
+	out, _ := json.Marshal(made)
+	return mcp.TextResult(string(out), false), true
+}
+
 // refusedBefore says that this call is refused before anything is sent, as a relay says it: one on a record whose id starts
 // with "refused-before-". Whether KIFF takes that word depends on whose server says it.
 func refusedBefore(args json.RawMessage) bool {
@@ -417,6 +441,9 @@ func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage)
 			}
 		}
 		return mcp.TextResult("Labelled.", false), nil
+	}
+	if out, ok := r.couponTool(name, args); ok {
+		return out, nil
 	}
 	if out, ok := r.invoiceTool(name, args); ok {
 		return out, nil
