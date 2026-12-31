@@ -75,10 +75,13 @@ type gateView struct {
 // gateClassOf is the class KIFF decides a grant's calls in, as classInto
 // gives it: a signed kind replaces the tool's class, except that a kind below
 // the class of a tool no rule knows keeps the class (answerable by a count).
-// provedBy says whether what the call does is proved: by review, as
-// unproved, or by the signed kind.
+// provedBy says whether a Card's count can answer the call, as the
+// gateway says of its class (ToolClass.ByItself), or by the signed kind.
 func gateClassOf(tc tooloutcome.ToolClass, g mandate.Grant) (class string, provedBy bool) {
 	class, provedBy = tc.Class, tc.Known || tc.Unproved
+	if tc.ByItself != "" { // the gateway's own answer, where it has written it: a tool can be known and its calls ask all the same
+		provedBy = tc.ByItself != contract.ByItselfNever
+	}
 	if kind := strings.TrimSpace(g.Kind); kind != "" {
 		switch {
 		case saidAlone(tc, g):

@@ -204,7 +204,7 @@ func TestTheClassBeforeConnectIsTheOneKIFFStoresAtConnect(t *testing.T) {
 				opens = "[]"
 			}
 			if got.VendorTool != a.VendorTool || got.Class != rec.Class || string(got.Opens) != opens || got.Unknown != rec.Unknown ||
-				got.Unproved != rec.Unproved || got.Floor != rec.Floor || got.Known != rec.Known || got.HandsOut != rec.HandsOut ||
+				got.Unproved != rec.Unproved || got.Floor != rec.Floor || got.Known != rec.Known || got.HandsOut != rec.HandsOut || got.ByItself != rec.ByItself || got.ByItself == "" ||
 				got.Conditioned != (rec.Conditioned || rec.HandsOut == HandsOutSome) {
 				t.Errorf("%s/%s (hint %v): answered %+v, stored %+v", a.App, a.VendorTool, a.ReadOnlyHint, got, rec)
 			}

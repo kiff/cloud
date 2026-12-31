@@ -12,6 +12,7 @@ import (
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/contract"
 )
 
 // A Card may sign a kind for a gateway tool (Grant.Kind), never below the
@@ -409,7 +410,7 @@ func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes ma
 // grant.
 func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (tooloutcome.ToolClass, bool) {
 	var out tooloutcome.ToolClass
-	found, known, app, apps := false, true, "", 0
+	found, known, app, apps, byItself := false, true, "", 0, ""
 	// Hands out when any tool the grant meets may, on every call only when
 	// every one does, read only when every one's is.
 	handsOut, handsOutEvery, handsOutRead := false, true, true
@@ -421,6 +422,11 @@ func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (toolo
 		// Known only when every tool the grant meets is, and an app only when
 		// they all have the same one.
 		known = known && tc.Known
+		if !found {
+			byItself = tc.ByItself
+		} else {
+			byItself = contract.ByItselfStricter(byItself, tc.ByItself)
+		}
 		if apps == 0 || tc.App != app {
 			app, apps = tc.App, apps+1
 		}
@@ -429,7 +435,7 @@ func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (toolo
 			out, found = tc, true
 		}
 	}
-	out.Known = found && known
+	out.Known, out.ByItself = found && known, byItself
 	out.HandsOut, out.HandsOutEvery, out.HandsOutRead = handsOut, found && handsOutEvery, found && handsOutRead
 	if apps != 1 {
 		app = ""

@@ -80,6 +80,9 @@ type ClassifyAnswer struct {
 	// with its title alone. It is there only where the tool takes another too,
 	// so whoever asks for it can leave the rest out of what the taf may send.
 	RunsWith []string `json:"runs_with,omitempty"`
+	// ByItself is whether a call of the tool may ever run with nobody asked, and by what (ClassRecord.ByItself): what whoever sets a
+	// taf up can offer its person before the app is signed in to.
+	ByItself string `json:"by_itself"`
 }
 
 // ClassifyResponse is the route's answer: each tool asked for, in order,
@@ -169,7 +172,7 @@ func (g *Gateway) classify(w http.ResponseWriter, r *http.Request, signers []str
 			opens = json.RawMessage("[]")
 		}
 		out.Tools = append(out.Tools, ClassifyAnswer{VendorTool: a.VendorTool, Class: rec.Class, Opens: opens, Conditioned: rec.Conditioned || rec.HandsOut == HandsOutSome,
-			Unknown: rec.Unknown, Unproved: rec.Unproved, Floor: rec.Floor, Known: rec.Known, HandsOut: rec.HandsOut, Sheds: rec.Sheds, RunsWith: a.tool().runsWith()})
+			Unknown: rec.Unknown, Unproved: rec.Unproved, Floor: rec.Floor, Known: rec.Known, HandsOut: rec.HandsOut, Sheds: rec.Sheds, RunsWith: a.tool().runsWith(), ByItself: rec.ByItself})
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")

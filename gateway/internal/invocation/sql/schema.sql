@@ -362,6 +362,10 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_reaches jsonb;
 -- Tool.RunsText), so a Card's line says that and not a delete. NULL until written: the line says what class says.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_runs_text boolean;
 
+-- class_by_itself: whether a call of the tool may ever run with nobody asked, and by what (contract.ByItself…), as the decision takes
+-- a Card's count or total for its class. '': not written yet, and a Card's line goes by class_known as before.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_by_itself text NOT NULL DEFAULT '';
+
 -- class_said_of: the digest of a tool nobody reviewed, that its person's own word on it is bound to (gateway Tool.SaidOf). '': no word
 -- of theirs lowers what its calls ask, or none is written yet. Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_said_of text NOT NULL DEFAULT '';

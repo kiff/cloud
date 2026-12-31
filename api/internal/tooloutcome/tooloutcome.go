@@ -555,6 +555,9 @@ type ToolClass struct {
 	// its kind is known, not guessed from its name. false where the gateway
 	// hasn't written it yet: never shown as known without the gateway's word.
 	Known bool
+	// ByItself is whether a call may ever run with nobody asked, and by what (gateway.tools.class_by_itself, contract.ByItself…). ""
+	// where the gateway hasn't written it.
+	ByItself string
 	// App is the app the tool belongs to (gateway.tools.app, the connection's
 	// slug), or "".
 	App string
@@ -665,7 +668,7 @@ const classesQuery = `SELECT name, class, class_opens, class_conditioned, class_
 		CASE WHEN (r.j ->> 'amount_unit_said')::boolean THEN COALESCE(r.j ->> 'amount_unit', '') ELSE '' END,
 		COALESCE((r.j ->> 'class_sheds')::boolean, false), COALESCE(r.j ->> 'app_name', ''),
 		(r.j ->> 'class_platform')::boolean, r.j -> 'class_reaches', COALESCE(r.j ->> 'class_said_of', ''), r.j -> 'class_was', (r.j ->> 'class_plain_since')::timestamptz,
-		COALESCE((r.j ->> 'class_runs_text')::boolean, false)
+		COALESCE((r.j ->> 'class_runs_text')::boolean, false), COALESCE(r.j ->> 'class_by_itself', '')
 		FROM gateway.tools t CROSS JOIN LATERAL (SELECT to_jsonb(t) AS j OFFSET 0) r WHERE tenant_id = $1 AND class <> ''`
 
 // ToolClasses reads the class the gateway recorded for each of tenantID's
@@ -697,7 +700,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var opens, reaches, was []byte
 		var handsOut *string
 		var plainSince *time.Time
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &tc.SaidOf, &was, &plainSince, &tc.RunsText); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName, &tc.Platform, &reaches, &tc.SaidOf, &was, &plainSince, &tc.RunsText, &tc.ByItself); err != nil {
 			return nil, err
 		}
 		if plainSince != nil {

@@ -42,6 +42,7 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 	const makes, uses = "ACMESHOP_CREATE_COUPON", "ACMESHOP_UPDATE_SUBSCRIPTION"
 	tools := filepath.Join(t.TempDir(), "tools.json")
 	if err := os.WriteFile(tools, []byte(`[{"name":"`+makes+`","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"op":{"type":"string"}}}},
+		{"name":"ACMESHOP_MAKE_THING","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"op":{"type":"string"}}}},
 		{"name":"`+uses+`","inputSchema":{"type":"object","properties":{"subscription":{"type":"string"},"discounts":{"type":"array","items":{"type":"object","properties":{"coupon":{"type":"string"}}}},"op":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -202,4 +203,54 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 	if _, said, _ = use("agt_first", "own_use_coupon", "u7", "sub_77777777", own); !strings.Contains(said, "coupon "+own+" · Made by this taf on ") || !strings.Contains(said, "Its values can't be shown here.") || strings.Contains(said, "percent_off") {
 		t.Fatalf("a coupon made with nothing fixed: %s", said)
 	}
+
+	// On the same two servers: what a Card says goes ahead inside its count is what goes. A step whose write no review proves does;
+	// one that no rule knows asks each time, and its vendor's mark that it destroys something makes it no more so.
+	t.Run("a Card says goes ahead of what does", func(t *testing.T) {
+		const unknown = "ACMESHOP_MAKE_THING"
+		url := "http://" + relay + "/mcp/" + tenantID + "/grt_shop"
+		want := map[string]struct{ gate, state string }{}
+		var grants []map[string]any
+		for name, c := range map[string]map[string]any{
+			"goes_relay": {"tool": makes, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop"},
+			"asks_relay": {"tool": unknown, "url": url, "mode": "relay", "credential": relayToken, "audience": url, "app": "acmeshop", "destructive_hint": true},
+			"goes_other": {"tool": makes, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop"},
+			"asks_other": {"tool": unknown, "url": "http://" + other + "/", "mode": "verify", "audience": "http://" + other + "/", "app": "othershop", "destructive_hint": true},
+		} {
+			c["name"], c["vendor_tool"], c["idempotency_argument"] = name, c["tool"], "op"
+			if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, c); code != http.StatusCreated {
+				t.Fatalf("connect %s: %d %v", name, code, out)
+			}
+			w := want[name]
+			if w.gate, w.state = "limits", "forwarded"; strings.HasPrefix(name, "asks_") {
+				w.gate, w.state = "asks", "held"
+			}
+			want[name] = w
+			grants = append(grants, map[string]any{"action": name, "opens": []map[string]any{{"class": "irreversible"}}})
+		}
+		agents["agt_third"] = key(map[string]any{"label": "agt_third", "agent_id": "agt_third", "roles": []string{"gateway_agent"}})
+		if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-by-itself", "subject": "agt_third", "domain": "gateway", "on_exceed": "owner", "grants": grants,
+			"aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("issue the Card: %d %v", code, out)
+		}
+		code, list := call(t, http.MethodGet, api+"/v1/me/mandates", owner, nil)
+		if code != http.StatusOK {
+			t.Fatalf("read the Cards: %d %v", code, list)
+		}
+		said := map[string]any{}
+		for _, x := range list["mandates"].([]any) {
+			if m, _ := x.(map[string]any); m["id"] == "card-by-itself" {
+				for _, g := range m["grants"].([]any) {
+					g := g.(map[string]any)
+					said[g["action"].(string)] = g["gate"]
+				}
+			}
+		}
+		for name, w := range want {
+			state, _, text := ask("agt_third", name, "itself-"+name, map[string]any{"name": "half"})
+			if said[name] != w.gate || state != w.state {
+				t.Errorf("%s: its Card says %v and its call is %q, want %q and %q: %s", name, said[name], state, w.gate, w.state, text)
+			}
+		}
+	})
 }
