@@ -940,6 +940,12 @@ func TestADomainIsntSavedWhereItsPostureCantBeRead(t *testing.T) {
 			t.Errorf("%s %s with the posture unread: %d %s", w.method, w.path, rec.Code, rec.Body)
 		}
 	}
+	if rec := send(http.MethodGet, "/v1/me/domains", ""); !strings.Contains(rec.Body.String(), `"posture_unread":true`) || strings.Contains(rec.Body.String(), `"posture":`) {
+		t.Errorf("a list that couldn't read the postures says: %s", rec.Body)
+	}
+	if rec := send(http.MethodGet, "/v1/me/domains/payments-domain", ""); !strings.Contains(rec.Body.String(), `"posture_unread":true`) {
+		t.Errorf("a domain's page that couldn't read its posture says: %s", rec.Body)
+	}
 	now, _ := store.ControlStore.List(ctx, "t1")
 	after, _ := src.List(ctx, "t1")
 	if len(now) != len(was) || !reflect.DeepEqual(after, saved) {
@@ -956,7 +962,7 @@ func TestADomainIsntSavedWhereItsPostureCantBeRead(t *testing.T) {
 			t.Errorf("%s is in %q after a save, want enforce", c.Domain, c.Mode)
 		}
 	}
-	if rec := send(http.MethodGet, "/v1/me/domains", ""); rec.Code != http.StatusOK || store.lists != 0 {
+	if rec := send(http.MethodGet, "/v1/me/domains", ""); rec.Code != http.StatusOK || store.lists != 0 || strings.Contains(rec.Body.String(), "posture_unread") {
 		t.Errorf("a save and a list read the whole history %d times (%d)", store.lists, rec.Code)
 	}
 }
