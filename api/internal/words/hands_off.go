@@ -60,9 +60,10 @@ var handsOffVariant = map[Lang]string{
 }
 
 // HandsOff is w's line for handing the result to taf, or "" where w has no words for it, or the name has nothing to read.
-// Somebody chose that name, so it stands between w's own marks and is written as a name (inMarks).
+// Somebody chose that name, so it stands between w's own marks, and as on that taf's own Card a figure in it
+// keeps its sign (asTyped).
 func (w *Words) HandsOff(taf string) string {
-	line, name := heldLine(handsOff, handsOffVariant, w), w.inMarks(taf)
+	line, name := heldLine(handsOff, handsOffVariant, w), w.between(asTyped(taf))
 	if line == "" || name == "" {
 		return ""
 	}

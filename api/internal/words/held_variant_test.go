@@ -107,6 +107,9 @@ func TestTheTafHandedToIsNamedAndNoMore(t *testing.T) {
 			t.Errorf("a name with nothing to read: %q", got)
 		}
 	}
+	if got := Of(EN).HandsOff("Offers: 20% off <b>"); !strings.Contains(got, `"Offers 20% off b"`) {
+		t.Errorf("a name with a figure: %q", got)
+	}
 	if got := Of(EN).HandsOff("Ana’s shop"); !strings.Contains(got, `"Ana's shop"`) {
 		t.Errorf("an ordinary name: %q", got)
 	}
