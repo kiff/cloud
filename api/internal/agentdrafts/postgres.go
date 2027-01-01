@@ -375,6 +375,24 @@ WHERE tenant_id = $1 AND agent_id = $2 AND status = 'trying' ORDER BY created_at
 	return out, rows.Err()
 }
 
+func (p *PostgresStore) Undone(ctx context.Context, tenantID, agentID string) (map[string]bool, error) {
+	rows, err := p.pool.Query(ctx, `SELECT DISTINCT c FROM cloud_meta.agent_drafts, jsonb_array_elements_text(card_ids) AS c
+WHERE tenant_id = $1 AND agent_id = $2 AND NOT revision AND status IN ('discarded', 'failed')`, tenantID, agentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]bool{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out[id] = true
+	}
+	return out, rows.Err()
+}
+
 func (p *PostgresStore) SignedToWait(ctx context.Context, tenantID, agentID string) (signed bool, err error) {
 	err = p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.agent_drafts
 WHERE tenant_id = $1 AND agent_id = $2 AND waits_for_start AND status IN ('confirmed', 'claimed'))`, tenantID, agentID).Scan(&signed)

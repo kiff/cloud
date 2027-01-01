@@ -4,7 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"slices"
+	"strconv"
+	"sync"
 	"testing"
 	"time"
 
@@ -345,5 +348,71 @@ func exerciseTrial(t *testing.T, s agentdrafts.Store, tnt string) {
 	}
 	if open, _ := s.TryingFor(ctx, tnt, "rae"); len(open) != 0 {
 		t.Fatalf("still trying after install: %+v", open)
+	}
+}
+
+// A claim and a give-back of one confirmed draft, sent at once: the draft's own row decides, so exactly one of them has it.
+func TestPostgresAClaimAndADiscardAtOnceHaveOneWinner(t *testing.T) {
+	url := testdb.URL(t)
+	if url == "" {
+		t.Skip(testdb.EnvVar + " not set")
+	}
+	ctx := context.Background()
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	if err := tenant.ApplyCloudMeta(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if err := agentdrafts.ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	const tnt = "pg-drafts-once"
+	_, _ = pool.Exec(ctx, `DELETE FROM cloud_meta.agent_drafts WHERE tenant_id = $1`, tnt)
+	if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.tenants (id, slug, status) VALUES ($1, $1, 'active') ON CONFLICT (id) DO NOTHING`, tnt); err != nil {
+		t.Fatal(err)
+	}
+	s := agentdrafts.NewPostgresStore(pool)
+	now := time.Date(2026, 10, 14, 12, 0, 0, 0, time.UTC)
+	undone := map[string]bool{}
+	for i := range 20 {
+		_, hash := agentdrafts.NewClaimSecret()
+		id := "drf_once_" + strconv.Itoa(i)
+		d := agentdrafts.D{ID: id, TenantID: tnt, AgentID: "rae", Label: "Rae", Cards: json.RawMessage(`[{"id":"rae-refund","subject":"rae"}]`),
+			Version: "v1", Status: agentdrafts.Draft, ClaimHash: hash, CreatedBy: "setup", CreatedAt: now, ExpiresAt: now.Add(time.Hour)}
+		if err := s.Create(ctx, d); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Confirm(ctx, tnt, id, "v1", "alice", "admin", []string{id + "-card"}, nil, now); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Finish(ctx, tnt, id); err != nil {
+			t.Fatal(err)
+		}
+		var claimed, discarded error
+		var wg sync.WaitGroup
+		wg.Go(func() { _, claimed = s.Claim(ctx, id, hash, now) })
+		wg.Go(func() { _, discarded = s.Discard(ctx, tnt, id, "step", now) })
+		wg.Wait()
+		got, err := s.Get(ctx, tnt, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		switch {
+		case claimed == nil && errors.Is(discarded, agentdrafts.ErrState) && got.Status == agentdrafts.Claimed:
+		case discarded == nil && errors.Is(claimed, agentdrafts.ErrState) && got.Status == agentdrafts.Discarding:
+			if err := s.Settle(ctx, tnt, id); err != nil {
+				t.Fatal(err)
+			}
+			undone[id+"-card"] = true
+		default:
+			t.Fatalf("%s: the claim %v, the discard %v, the draft %s", id, claimed, discarded, got.Status)
+		}
+	}
+	// The Cards taken back whole are told from those its agent was claimed with.
+	if got, err := s.Undone(ctx, tnt, "rae"); err != nil || !maps.Equal(got, undone) {
+		t.Errorf("taken back: %v %v, want %v", got, err, undone)
 	}
 }

@@ -14,6 +14,19 @@ tafs cloud reads `GET /v1/approved-steps/{tenant}` back with the same step: the 
 `confirmed_by`, `confirmed_at` and what it `retires`. Never its Cards, or a word of what its person read. What it makes is what goes
 with that version, and nothing where they differ.
 
+## Given back
+
+A yes can come to nothing: what was signed can't be made as it was written. Then its Cards are in force for an agent that isn't there, and
+the draft put right has the same rules, so KIFF would answer that there's nothing to sign. So tafs cloud gives the yes back first, with the
+same step: `DELETE /v1/approved-steps/{tenant}`. The draft is spent and the Cards it issued are revoked, as when a person discards a
+confirmed draft, and `204` says so, however often it's sent. The next draft is signed as a new one.
+
+An agent whose only Cards came of drafts taken back whole never had a key, so it's still a new one: its next draft makes it, and comes
+with its claim. The draft keeps when it was given back, and that no person did it.
+
+It only takes away, and only what nobody works under. `409 draft_stands` where the agent has a key, or the draft changes Cards in force:
+nothing moves. A claim and a give-back are decided on the draft's own row, so one of them wins. `503` is sent again.
+
 ## Until it's taken
 
 A 2xx is taken, also where there was nothing to do. Anything else is sent again each minute, for a day; after that it's settled when

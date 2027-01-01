@@ -366,6 +366,9 @@ type Store interface {
 	EndTrial(ctx context.Context, tenantID, id, by string, at time.Time) (D, error)
 	// TryingFor lists the agent's drafts being tried, lapsed or not.
 	TryingFor(ctx context.Context, tenantID, agentID string) ([]D, error)
+	// Undone is the Cards that agentID's new-agent drafts issued and that were taken back whole: discarded, or failed on the
+	// way. Nobody ever worked under them, so they don't make it an agent that's there.
+	Undone(ctx context.Context, tenantID, agentID string) (map[string]bool, error)
 	// SignedToWait says whether a confirmed draft of agentID's says it waits
 	// for its person's Start (WaitsForStart).
 	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
@@ -834,6 +837,20 @@ func (m *MemoryStore) TryingFor(_ context.Context, tenantID, agentID string) ([]
 	for _, d := range m.drafts {
 		if d.TenantID == tenantID && d.AgentID == agentID && d.Status == Trying {
 			out = append(out, d)
+		}
+	}
+	return out, nil
+}
+
+func (m *MemoryStore) Undone(_ context.Context, tenantID, agentID string) (map[string]bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := map[string]bool{}
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.AgentID == agentID && !d.Revision && (d.Status == Discarded || d.Status == Failed) {
+			for _, id := range d.CardIDs {
+				out[id] = true
+			}
 		}
 	}
 	return out, nil

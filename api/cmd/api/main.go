@@ -1905,10 +1905,14 @@ func newRouter(deps routerDeps) http.Handler {
 			mux.Handle("GET "+handlers.ResumeStepsPath, handlers.ResumeSteps{Halts: deps.halts, Iss: deps.permitIssuer.Iss,
 				Keys: append([]permit.PublicKey{deps.permitIssuer.Key.Public()}, deps.permitIssuer.Others...)})
 		}
-		// Told that a draft was approved, tafs cloud reads how it stands, the same way.
+		// Told that a draft was approved, tafs cloud reads how it stands, the same way, and gives that yes back where nothing came of it.
 		if deps.agentDrafts != nil {
-			mux.Handle("GET "+handlers.ApprovedStepsPath, handlers.ApprovedSteps{Drafts: deps.agentDrafts, Iss: deps.permitIssuer.Iss,
-				Keys: append([]permit.PublicKey{deps.permitIssuer.Key.Public()}, deps.permitIssuer.Others...)})
+			steps := handlers.ApprovedSteps{Drafts: deps.agentDrafts, Cards: deps.mandateStore, AgentKeys: deps.apiKeyStore, Iss: deps.permitIssuer.Iss,
+				Keys: append([]permit.PublicKey{deps.permitIssuer.Key.Public()}, deps.permitIssuer.Others...)}
+			mux.Handle("GET "+handlers.ApprovedStepsPath, steps)
+			if deps.mandateStore != nil && deps.apiKeyStore != nil {
+				mux.Handle("DELETE "+handlers.ApprovedStepsPath, steps)
+			}
 		}
 	}
 
