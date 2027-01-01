@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -379,6 +380,38 @@ func TestVoiceSessionListsOnlyItsAgentsCardsAndHolds(t *testing.T) {
 	}
 	if got := ids(owner(), "/v1/me/card-exceptions", "exceptions"); !slices.Equal(got, []string{"exc-claude", "exc-rae"}) {
 		t.Errorf("the owner's own session's holds: %v", got)
+	}
+}
+
+// Invariant: a name signed before a figure kept its sign is said with it, and no other name changes
+// Category: truth
+// Attack: a held coupon reads "Make a 50 off coupon", so 50 is taken for an amount; or a tool that's called something else by now
+// is said by its new title, which nobody signed
+// Refused: the sign is added where the rest is word for word what was signed; any other name stands
+func TestANameSignedBeforeKeepsItsFiguresSigns(t *testing.T) {
+	signed := agentdrafts.NamesByAgent{
+		"rae": {"coupon": "Make a 50 off coupon for two months", "refund": "Refund up to 50 · North shop", "note": "Write a note", "fee": "Take 10 off"},
+		"bo":  {"coupon": "Coupon for friends"},
+	}
+	titles := map[string]string{"Coupon": "Make a 50% off coupon for two months", "refund": "Refund up to €50", "note": "Write a note", "fee": "Take 20% off"}
+	got := withFigureSigns(signed, titles)
+	want := agentdrafts.NamesByAgent{
+		"rae": {"coupon": "Make a 50% off coupon for two months", "refund": "Refund up to €50 · North shop", "note": "Write a note", "fee": "Take 10 off"},
+		"bo":  {"coupon": "Coupon for friends"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("read as %v, want %v", got, want)
+	}
+	if signed["rae"]["coupon"] != "Make a 50 off coupon for two months" {
+		t.Error("the names read were written over")
+	}
+	e, v := mandate.Exception{ID: "exc-1", Subject: "rae", Action: "Coupon"}, map[string]any{}
+	titleHeld(v, e, got, titles, nil)
+	if v = withHeldWords(v, e, "https://app.kiff.dev", wordsIn(langEN)); v["title"] != "Make a 50% off coupon for two months" {
+		t.Errorf("the held call's title: %v", v["title"])
+	}
+	if got := withFigureSigns(nil, titles); got.Of("rae", "coupon") != "" {
+		t.Errorf("no names read: %v", got)
 	}
 }
 
