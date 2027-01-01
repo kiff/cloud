@@ -108,6 +108,16 @@ func (t Tool) ClassRecord() ClassRecord {
 		UnitSaid: t.EveryCallSaysCurrency(), Platform: t.Control && OnControlHost(t.UpstreamURL)}
 }
 
+// ClassRecordFor is the tool's ClassRecord on tenant's account, where the gateway's own check of its calls is known: what no call
+// of it can ask for isn't said of it (heldFromAccess).
+func (t Tool) ClassRecordFor(tenant string) ClassRecord {
+	r := t.ClassRecord()
+	if r.HandsOut == HandsOutSome && t.heldFromAccess(tenant) {
+		r.HandsOut = HandsOutNone
+	}
+	return r
+}
+
 // RecordClasses writes every tool's class record to gateway.tools, so a
 // reviewed table that changed reaches the rows connected before it. Run at
 // start; it writes only rows that differ.
@@ -203,7 +213,7 @@ func (c PostgresCatalog) RecordTenantClasses(ctx context.Context, tenantID strin
 func (c PostgresCatalog) recordClasses(ctx context.Context, tenantID string, tools []Tool) (int, error) {
 	n := 0
 	for _, t := range tools {
-		r := t.ClassRecord()
+		r := t.ClassRecordFor(tenantID)
 		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6, class_unproved = $7, class_floor = $8, class_known = $9, class_hands_out = $10, amount_unit_said = $11, class_sheds = $12, class_platform = $13, class_reaches = $14, class_said_of = $15, class_runs_text = $19, class_by_itself = $20,
 				class_plain = $17, class_plain_since = CASE WHEN NOT $17 THEN NULL WHEN class_plain IS FALSE OR class_plain IS NULL AND $18 THEN now() ELSE class_plain_since END,
 				class_was = CASE WHEN COALESCE(NULLIF(class, ''), class_last) IN ('', $3::text) THEN class_was

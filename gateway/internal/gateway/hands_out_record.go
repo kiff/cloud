@@ -15,7 +15,8 @@ import (
 // can carry a value from the person's records out (mayCarryARecord). A call reaches handsOutOnCall with
 // whatever arguments it sends: the gateway holds a tool to its input schema on
 // a planque connection alone (schemaChecked), so a schema that lists none of a
-// rule's arguments, closed or not, isn't taken to keep a call from sending one.
+// rule's arguments, closed or not, isn't taken to keep a call from sending one. Where
+// the gateway does hold it to one, on an account known, ClassRecordFor says so.
 func (t Tool) MayHandOut() bool {
 	if t.handsOut() || t.mayCarryARecord() {
 		return true

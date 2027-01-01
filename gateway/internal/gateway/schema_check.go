@@ -47,12 +47,27 @@ func schemaChecked(t Tool, relays []string, tenant string) bool {
 // others. The gateway's own request argument isn't the tool's either, so it
 // isn't checked.
 func toolSchemaRefusal(t Tool, args map[string]any) misfit {
-	if len(t.InputSchema) == 0 {
+	s, fixed := t.agentSchema()
+	if s == nil {
 		return misfit{}
 	}
-	var s map[string]any
-	if json.Unmarshal(t.InputSchema, &s) != nil || s == nil {
-		return misfit{}
+	own := make(map[string]any, len(args))
+	for k, v := range args {
+		if _, isFixed := fixed[k]; !isFixed && k != RequestArg && !t.kiffsOwn(k) {
+			own[k] = v
+		}
+	}
+	if why := schemaRefusal(s, own); why != (misfit{}) || !readable(s) || t.carriesAccess(s) {
+		return why
+	}
+	return t.unlistedAccess(s, own, "arguments")
+}
+
+// agentSchema is t's schema as its agent reads it, without what KIFF sets, and the fixed arguments; nil where there's none to
+// read.
+func (t Tool) agentSchema() (s, fixed map[string]any) {
+	if len(t.InputSchema) == 0 || json.Unmarshal(t.InputSchema, &s) != nil || s == nil {
+		return nil, nil
 	}
 	props, _ := s["properties"].(map[string]any)
 	if props == nil {
@@ -71,14 +86,10 @@ func toolSchemaRefusal(t Tool, args map[string]any) misfit {
 	if _, had := s["properties"]; had {
 		s["properties"] = props
 	}
-	own := make(map[string]any, len(args))
-	for k, v := range args {
-		if _, isFixed := fixed[k]; !isFixed && k != RequestArg && !t.kiffsOwn(k) {
-			own[k] = v
-		}
-	}
-	return schemaRefusal(s, own)
+	return s, fixed
 }
+
+const misfitLead = "the arguments don't fit the tool's schema: "
 
 // schemaRefusal is why args don't fit s, as the agent reads it, or none when
 // they do, or when s isn't a schema this check reads.
@@ -90,8 +101,7 @@ func schemaRefusal(s map[string]any, args map[string]any) misfit {
 	if why == (misfit{}) {
 		return misfit{}
 	}
-	const lead = "the arguments don't fit the tool's schema: "
-	return misfit{says: lead + why.says, logs: lead + why.logs}
+	return misfit{says: misfitLead + why.says, logs: misfitLead + why.logs}
 }
 
 // misfit is why a call doesn't fit its tool's schema: says is what its agent

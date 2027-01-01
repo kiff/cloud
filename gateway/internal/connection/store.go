@@ -330,7 +330,7 @@ func (t *Tx) Insert(ctx context.Context, c Connection, credential string) error 
 	if err != nil {
 		return err
 	}
-	rec := classOf(c)
+	rec := recordOf(t.tenantID, c)
 	tag, err := t.tx.Exec(ctx, `
 		INSERT INTO gateway.tools (tenant_id, name, description, input_schema, upstream_url, upstream_tool,
 		                           amount_arg, idempotency_arg, credential_key_id, credential, read_only,
@@ -603,6 +603,11 @@ func (s *Store) ProfileAt(ctx context.Context, tenantID string, revision int64) 
 // again (RecordTenantClasses).
 func classOf(c Connection) gateway.ClassRecord {
 	return classedToolOf(c).ClassRecord()
+}
+
+// recordOf is classOf on tenantID's account, where what the gateway itself refuses is known (gateway.Tool.ClassRecordFor).
+func recordOf(tenantID string, c Connection) gateway.ClassRecord {
+	return classedToolOf(c).ClassRecordFor(tenantID)
 }
 
 // classedToolOf is c as a call's class reads it (the catalog's tool): its
