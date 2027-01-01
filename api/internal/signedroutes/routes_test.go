@@ -32,6 +32,7 @@ func TestEveryActAComputerMayAskForIsNamed(t *testing.T) {
 		"kiff POST /v1/resume",
 		"planque POST /v1/accounts/{tenant}/grants/{id}/approve",
 		"planque POST /v1/accounts/{tenant}/grants/{id}/connect-fresh",
+		"planque POST /v1/accounts/{tenant}/grants/{id}/connect-landed",
 		"tafs DELETE /v1/tafs/{taf}",
 		"tafs POST /v1/tafs/{taf}/cases/{case}/actions",
 		"tafs POST /v1/tafs/{taf}/trial/install",

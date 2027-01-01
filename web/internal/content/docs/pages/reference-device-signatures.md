@@ -403,6 +403,16 @@ body says, `400 not_askable`.
   it reads at planque, works the hash out from what it drew, and signs that. A
   phone that drew another list doesn't answer the ask. An ask with no
   `with_sha256`, or an ordinary approve with one, is `400 not_askable`.
+- **The account a new sign-in landed on** is a yes of its own, where planque
+  holds that sign-in for one, before any tool works on it:
+  `says=connect_landed` for `POST
+  /v1/accounts/{tenant}/grants/{id}/connect-landed`. Its body is an approve's
+  with `landed_sha256`: the hash of the vendor's own id for the account, its
+  mode and the list of connections that go back to work on it, never the
+  account's name. The
+  phone draws the account and the list it reads at planque, works the hash out
+  from what it drew, and signs that. Each of the two routes takes its own hash
+  and not the other's.
 - **A new Card, and more room on one,** too: `says=new_card` for `POST
   /v1/me/mandates`, and `says=more_room` for `POST
   /v1/me/mandates/{id}/extra-room`.

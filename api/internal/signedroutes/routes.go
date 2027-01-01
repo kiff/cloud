@@ -259,6 +259,9 @@ var All = []Route{
 	// A signed-out connection signed in to afresh: the same approve, and each connection that comes back with it, by the hash of
 	// their list. Only of a phone whose app says that it draws that list.
 	{ServicePlanque, "POST /v1/accounts/{tenant}/grants/{id}/connect-fresh", ByHandler, AskOnceDrawn("connect_fresh")},
+	// The account a new sign-in landed on, before anything goes back to work on it: its hash in the same approve. Its own route and its own
+	// word, so a phone whose app draws the list and not the account is never asked for it.
+	{ServicePlanque, "POST /v1/accounts/{tenant}/grants/{id}/connect-landed", ByHandler, AskOnceDrawn("connect_landed")},
 }
 
 // KIFFs are KIFF's own routes signed with one of by, as this policy's muxes take them.

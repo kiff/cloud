@@ -360,7 +360,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	// grant's digest and its profile's, hashes only.
 	if asks.Matches(asks.GrantApprove, got.Service, got.Method, got.Path) && !asks.GrantApproveAskable(got.Path, id.Tenant, []byte(req.Body)) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
-			"detail": "a connection's ask names one of this account's grants, and its body is the grant's digest and its profile's, and for a fresh sign-in its list's: {digest, kiff_profile?: {profile_sha256}, with_sha256?}, hashes only, in JCS bytes"})
+			"detail": "a connection's ask names one of this account's grants, and its body is the grant's digest and its profile's, and for a fresh sign-in its list's, or for the account a new one landed on that account's: {digest, kiff_profile?: {profile_sha256}, with_sha256 or landed_sha256?}, hashes only, in JCS bytes"})
 		return
 	}
 	expires := now.Add(asks.Lifetime)

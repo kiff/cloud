@@ -945,6 +945,35 @@ func TestAFreshSignInIsAskedOfAPhoneThatDrawsIt(t *testing.T) {
 	}
 }
 
+// Invariant: the account a new sign-in landed on is asked only of a phone whose own app says that it draws that account
+// Category: authority
+// Attack: a phone that draws the list of a fresh sign-in, and no account, is asked for the yes over the account
+// Refused: not_askable, and the computer is told that it isn't there yet; the list's yes is still asked of it
+func TestAnAccountLandedOnIsAskedOfAPhoneThatDrawsIt(t *testing.T) {
+	r := newAskRig(t)
+	m, p := mac(), phone()
+	h := strings.Repeat("0a", 32)
+	ask := func(from, route, field string) (int, map[string]any) {
+		return r.do(&m, auth.KeyDevice, "POST", from, map[string]any{"method": "POST", "url": "https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/" + route,
+			"body": `{"digest":"` + h + `","` + field + `":"` + h + `"}`})
+	}
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=who_asks&says=connect_fresh", nil)
+	for name, from := range map[string]string{"as any ask": "/v1/me/asks", "saying it for the phone": "/v1/me/asks?says=connect_landed"} {
+		if st, out := ask(from, "connect-landed", "landed_sha256"); st != http.StatusBadRequest || out["error"] != "not_askable" || out["go_on"] != auth.GoOnNotYet {
+			t.Errorf("of a phone that draws the list alone, %s: %d %v", name, st, out)
+		}
+	}
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=who_asks&says=connect_fresh&says=connect_landed", nil)
+	for _, c := range [][2]string{{"connect-landed", "with_sha256"}, {"connect-fresh", "landed_sha256"}} {
+		if st, out := ask("/v1/me/asks", c[0], c[1]); st != http.StatusBadRequest || out["error"] != "not_askable" {
+			t.Errorf("%s with %s: %d %v", c[0], c[1], st, out)
+		}
+	}
+	if st, out := ask("/v1/me/asks", "connect-landed", "landed_sha256"); st != http.StatusCreated {
+		t.Errorf("of a phone that draws it: %d %v", st, out)
+	}
+}
+
 // Invariant: the phone ends a Coach connection's ask stale when its own read
 // of the grant isn't what the computer showed: the computer reads "stale",
 // and it's no miss. Only a planque ask can end stale, and only by its phone.
