@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/contract"
 )
 
 // VerifiedReader reads the gateway's verify reads, as EvidenceReader reads
@@ -94,6 +95,14 @@ func (p *Postgres) handEnded(ctx context.Context, tenant, proposal string) (mand
 		EvidenceID: proposal, Reason: "it was handed to the person, who didn't send it (" + end + ")", At: at}, true, nil
 }
 
+// refusedReason is why a connection's refusal had no effect, as its evidence keeps it.
+func refusedReason(code string) string {
+	if code == contract.CodeSiteRefused {
+		return "the site turned the browser away, and no step ran on its page (" + code + ")"
+	}
+	return "the connection refused it before sending anything (" + code + ")"
+}
+
 // refusedByConnection is the evidence of a delivered call its relay
 // connection refused before sending anything.
 func (p *Postgres) refusedByConnection(ctx context.Context, tenant, proposal string) (mandate.NoEffectEvidence, bool, error) {
@@ -113,7 +122,7 @@ func (p *Postgres) refusedByConnection(ctx context.Context, tenant, proposal str
 		return mandate.NoEffectEvidence{}, false, err
 	}
 	return mandate.NoEffectEvidence{TenantID: tenant, ProposalID: proposal, Subject: agent, Action: action, Source: SourceConnectionRefused,
-		EvidenceID: proposal, Reason: "the connection refused it before sending anything (" + code + ")", At: at}, true, nil
+		EvidenceID: proposal, Reason: refusedReason(code), At: at}, true, nil
 }
 
 // notSent is the evidence of a call the gateway recorded as `failed`.

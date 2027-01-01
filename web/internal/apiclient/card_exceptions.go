@@ -11,6 +11,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // CardException is an action held for a Card's owner because it falls
@@ -268,9 +270,15 @@ type ToolOutcome struct {
 }
 
 // ByConnection says the connection refused the call before sending it, so
-// nothing reached the tool.
+// nothing reached the tool, but for a page its site refused (BySite).
 func (o *ToolOutcome) ByConnection() bool {
 	return o != nil && o.Status == "refused_by_tool" && o.RefusedBy == "connection"
+}
+
+// BySite says the call was for a page whose site turned the browser away. ByConnection is true of it too, and it's asked
+// first: the site may have got the page's address, so it's never said as refused before sending.
+func (o *ToolOutcome) BySite() bool {
+	return o.ByConnection() && o.Code == contract.CodeSiteRefused
 }
 
 func (e CardException) MayApproveOnce() bool {

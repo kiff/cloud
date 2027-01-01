@@ -120,7 +120,9 @@ It and `/{id}` describe a held call:
 In `GET /v1/me/activity`, each call has `name`, `kind` (`done`,
 `approved`, `not_done`, `sending`, `unknown`, `held` or `refused`),
 `detail` and `amount_text`. `tool_outcome` is what the tool reported;
-with `refused_by: "connection"`, nothing reached the tool. With `status:
+with `refused_by: "connection"`, nothing reached the tool, but for the
+code `site_refused`: a site turned the browser away, and got the page's
+address at most. With `status:
 "held_for_person"` (code `held_send`), the connection held the call's send
 and handed it to the person, who sends it from its view exactly as held, or
 not: its `kind` is `held`, and it still counts. Once planque says how the

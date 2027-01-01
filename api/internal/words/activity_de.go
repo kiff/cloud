@@ -58,6 +58,7 @@ func init() {
 			return allowed + ", und zur Zahlung gesendet, aber das Ergebnis ist unbekannt: Die Karte wurde vielleicht belastet, also prüfe die Bestellung beim Shop und die Karte, bevor du noch einmal zahlst"
 		},
 		ConnectionStopped: "Die Verbindung hat es unterwegs gestoppt. Was davor kam, wurde vielleicht ausgeführt, danach nichts mehr.",
+		SiteRefused:       "Die Website hat den Browser abgewiesen, deshalb war dort Schluss. Sie hat höchstens die Adresse der Seite erhalten, sonst nichts.",
 		NotBought:         "Nicht gekauft: Der Shop hat die Bestellung nicht bestätigt.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", und gesendet, aber die Antwort des Tools ging verloren: Prüfe die eigenen Aufzeichnungen des Tools"

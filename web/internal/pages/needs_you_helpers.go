@@ -530,6 +530,9 @@ func toolOutcomeLabel(o *apiclient.ToolOutcome) string {
 	case "done":
 		return "the tool reported it done"
 	case "refused_by_tool":
+		if o.BySite() {
+			return "refused by the site"
+		}
 		if o.ByConnection() {
 			return "refused by the connection before sending"
 		}
@@ -572,6 +575,9 @@ func toolOutcomeLine(o *apiclient.ToolOutcome) string {
 	case "done":
 		return "The tool reported the call done."
 	case "refused_by_tool":
+		if o.BySite() {
+			return "The site turned the browser away, so it stopped there. At most, the site got the page's address, and nothing else."
+		}
 		if o.ByConnection() {
 			// The connection's own text is never quoted.
 			return "The connection refused it before sending, so nothing reached the tool."

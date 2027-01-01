@@ -87,7 +87,9 @@ type SettlementTool struct {
 	Message string    `json:"message,omitempty"`
 	At      time.Time `json:"at"`
 	// RefusedBy is "connection" when the connection refused the call before
-	// sending it, and Code is that refusal's code, so a page reading the
+	// sending it, or its site turned the browser away (Code
+	// contract.CodeSiteRefused, and the site may have got the page's
+	// address). Code is that refusal's code, so a page reading the
 	// receipt words it by code. Such a call, one never sent and one whose
 	// answer was lost carry no Message (settle applies tooloutcome's
 	// ForReader), so a receipt never keeps the connection's or the gateway's
