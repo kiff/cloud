@@ -483,7 +483,7 @@ func (h *DeviceVerifyHandler) askedMessage(r *http.Request, tenant, askID, messa
 	case message != "" || window != "":
 		return asks.Ask{}, nil, http.StatusBadRequest, "a request answering an ask carries its fields, never a message or a window"
 	case method != http.MethodPost || !plainPath(uri) || !asks.Matches(asks.GrantApprove, asks.ServicePlanque, method, uri):
-		return asks.Ask{}, nil, http.StatusBadRequest, "an ask is answered here only by planque's grant approve or a fresh sign-in, a plain path"
+		return asks.Ask{}, nil, http.StatusBadRequest, "an ask is answered here only by planque's grant approve, a fresh sign-in or the yes over the account a new one landed on, a plain path"
 	case !lowerHex64(bodySHA):
 		return asks.Ask{}, nil, http.StatusBadRequest, "body_sha256 is the lowercase hex sha256 of the body signed"
 	}

@@ -29,8 +29,10 @@ func renderCardDetail(t *testing.T, v pages.CardDetailView) string {
 	return collapse(b.String())
 }
 func balance(ls ...apiclient.MandateLimit) pages.CardBalance { return pages.CardBalance{Limits: ls} }
+
+// activeCard is in force whenever the tests run: its end is counted from today, since a date of its own runs out.
 func activeCard() apiclient.Mandate {
-	until := time.Date(2026, 12, 31, 23, 59, 0, 0, time.UTC)
+	until := time.Now().UTC().AddDate(1, 0, 0)
 	return apiclient.Mandate{ID: "card-eu", Subject: "refund-agent-eu", Domain: "orders", Environment: "production", Active: true, ValidUntil: &until, Grants: []apiclient.MandateGrant{{Action: "ISSUE_REFUND", EntityStates: []string{"PAID"}}}, Aggregates: []apiclient.MandateAggregate{{Quantity: "sum(amount_cents)", Limit: 200000, Window: "calendar_day"}}}
 }
 

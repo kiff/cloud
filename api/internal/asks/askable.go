@@ -47,13 +47,31 @@ func routesWith(word signedroutes.AskWord) []Route {
 }
 
 // GrantApprove are the askable routes that approve a Coach connection at
-// planque: its approve, and a fresh sign-in of one that signed out.
+// planque: its approve, a fresh sign-in of one that signed out, and the yes
+// over the account that a new sign-in landed on.
 var GrantApprove = []Route{{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/approve"},
-	{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/connect-fresh"}}
+	{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/connect-fresh"},
+	{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/connect-landed"}}
 
-// freshSignIn says whether path is a fresh sign-in's. Its body says, as with_sha256, the hash of the list of connections that come
-// back with it: planque's in the ask, and in the body signed the phone's own, of what it drew. No other approve has one.
-func freshSignIn(path string) bool { return strings.HasSuffix(path, "/connect-fresh") }
+// What a grant approve says beside its digests, by its route: planque's hash in the ask, and in the body signed the phone's own,
+// of what it drew. A route takes its own and no other, and an ordinary approve takes none.
+const (
+	// freshList: the connections that come back with a fresh sign-in.
+	freshList = "with_sha256"
+	// landedOn: the account a new sign-in landed on, with its mode and the connections that go back to work on it.
+	landedOn = "landed_sha256"
+)
+
+// drawnHash is the hash that a grant approve on path has to say, or "".
+func drawnHash(path string) string {
+	switch {
+	case strings.HasSuffix(path, "/connect-fresh"):
+		return freshList
+	case strings.HasSuffix(path, "/connect-landed"):
+		return landedOn
+	}
+	return ""
+}
 
 // GrantApproveAskable reports whether a grant ask may go to the phone: the
 // grant is one of tenant's, by planque's id shape ("grt_" and 16 base64url
@@ -68,11 +86,11 @@ func freshSignIn(path string) bool { return strings.HasSuffix(path, "/connect-fr
 // never asked.
 func GrantApproveAskable(path, tenant string, body []byte) bool {
 	parts := strings.Split(path, "/")
-	// "", v1, accounts, {tenant}, grants, {id}, approve or connect-fresh
+	// "", v1, accounts, {tenant}, grants, {id}, then one of GrantApprove's
 	if len(parts) != 7 || parts[3] != tenant || tenant == "" || !grantID(parts[5]) {
 		return false
 	}
-	_, ok := grantApprove(body, freshSignIn(path), false)
+	_, ok := grantApprove(body, drawnHash(path), false)
 	return ok
 }
 
@@ -81,14 +99,15 @@ func GrantApproveAskable(path, tenant string, body []byte) bool {
 // same profile when there is one. The phone adds the profile's words in its
 // own language (words_sha256 and words_lang), which a computer can't know;
 // planque applies them only on KIFF's profile approval, which checks those
-// words against the profile, as for an approve with no ask. A fresh sign-in's
-// has the same list too, so a phone that drew another one answers nothing.
+// words against the profile, as for an approve with no ask. Where its route
+// says what the phone drew (drawnHash), that's the same too: a phone that drew
+// another list, or another account, answers nothing.
 func GrantApproveAnswers(path string, asked, signed []byte) bool {
-	a, ok := grantApprove(asked, freshSignIn(path), false)
+	a, ok := grantApprove(asked, drawnHash(path), false)
 	if !ok {
 		return false
 	}
-	s, ok := grantApprove(signed, freshSignIn(path), true)
+	s, ok := grantApprove(signed, drawnHash(path), true)
 	return ok && a == s
 }
 
@@ -101,9 +120,9 @@ func GrantApproveAnswers(path string, asked, signed []byte) bool {
 // true) carries the words the phone signed too. Its values are hex and a
 // language tag, so nothing in it is escaped.
 //
-// fresh is a fresh sign-in's: its list's hash has to be there, and on any other approve it can't be.
-func grantApprove(body []byte, fresh, signed bool) (struct{ digest, profile, with string }, bool) {
-	var out struct{ digest, profile, with string }
+// drew is its route's own hash (drawnHash): it has to be there, and no other can be.
+func grantApprove(body []byte, drew string, signed bool) (struct{ digest, profile, drawn string }, bool) {
+	var out struct{ digest, profile, drawn string }
 	if !plainKeys(body) {
 		return out, false
 	}
@@ -114,7 +133,8 @@ func grantApprove(body []byte, fresh, signed bool) (struct{ digest, profile, wit
 			WordsSHA256   *string `json:"words_sha256"`
 			WordsLang     *string `json:"words_lang"`
 		} `json:"kiff_profile"`
-		With *string `json:"with_sha256"`
+		With   *string `json:"with_sha256"`
+		Landed *string `json:"landed_sha256"`
 	}
 	dec := json.NewDecoder(bytes.NewReader(body))
 	dec.DisallowUnknownFields()
@@ -142,12 +162,17 @@ func grantApprove(body []byte, fresh, signed bool) (struct{ digest, profile, wit
 		canonical += `}`
 		out.profile = p.ProfileSHA256
 	}
-	if fresh != (req.With != nil) || fresh && !hexSHA256(*req.With) {
-		return out, false
-	}
-	if fresh {
-		canonical += `,"with_sha256":"` + *req.With + `"`
-		out.with = *req.With
+	for _, h := range []struct {
+		name string
+		said *string
+	}{{landedOn, req.Landed}, {freshList, req.With}} {
+		if (h.name == drew) != (h.said != nil) || h.said != nil && !hexSHA256(*h.said) {
+			return out, false
+		}
+		if h.said != nil {
+			canonical += `,"` + h.name + `":"` + *h.said + `"`
+			out.drawn = *h.said
+		}
 	}
 	if string(body) != canonical+"}" {
 		return out, false

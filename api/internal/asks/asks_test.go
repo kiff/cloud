@@ -1145,3 +1145,53 @@ func TestAFreshSignInIsAskedAndAnsweredByItsList(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: the yes over the account a new sign-in landed on says that account's hash, on its own route alone: no route takes
+// another's hash, or two, and the phone's answer is of the account the ask named
+// Category: authority
+// Attack: the list's hash where the account's belongs, both at once, or the account's on an approve; a phone that drew another account
+// Refused: the ask isn't taken; the answer closes nothing
+func TestTheAccountASignInLandedOnIsAskedAndAnsweredByItsHash(t *testing.T) {
+	const grant = "/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678"
+	d, p, a, o, w := strings.Repeat("ab", 32), strings.Repeat("cd", 32), strings.Repeat("1f", 32), strings.Repeat("2e", 32), strings.Repeat("ef", 32)
+	head, profile := `{"digest":"`+d+`"`, `,"kiff_profile":{"profile_sha256":"`+p+`"}`
+	landed, list := `,"landed_sha256":"`+a+`"`, `,"with_sha256":"`+a+`"`
+	// Each hash on each route: its own alone.
+	takes := map[string]string{"/approve": "", "/connect-fresh": list, "/connect-landed": landed}
+	for route, own := range takes {
+		for name, said := range map[string]string{"none": "", "the list": list, "the account": landed, "both": landed + list} {
+			for _, with := range []string{"", profile} {
+				if got := GrantApproveAskable(grant+route, "t_acme", []byte(head+with+said+"}")); got != (said == own) {
+					t.Errorf("%s with %s, profile %t: taken %v", route, name, with != "", got)
+				}
+			}
+		}
+	}
+	for name, body := range map[string]string{
+		"an empty one": head + `,"landed_sha256":""}`, "null": head + `,"landed_sha256":null}`, "its name": head + `,"landed_sha256":"Atelier"}`,
+		"in capitals": head + `,"landed_sha256":"` + strings.ToUpper(a) + `"}`, "its name beside it": head + landed + `,"name":"Atelier"}`,
+		"twice": head + landed + landed + "}", "out of order": `{"landed_sha256":"` + a + `","digest":"` + d + `"}`,
+	} {
+		if GrantApproveAskable(grant+"/connect-landed", "t_acme", []byte(body)) {
+			t.Errorf("%s: taken", name)
+		}
+	}
+	if GrantApproveAskable(strings.Replace(grant, "t_acme", "t_other", 1)+"/connect-landed", "t_acme", []byte(head+landed+"}")) {
+		t.Error("another account's grant: taken")
+	}
+	words := `,"kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}`
+	other := strings.Replace(landed, a, o, 1)
+	for name, c := range map[string]struct {
+		asked, signed string
+		ok            bool
+	}{
+		"the same account": {head + landed + "}", head + landed + "}", true}, "with the words it read": {head + profile + landed + "}", head + words + landed + "}", true},
+		"another account": {head + landed + "}", head + other + "}", false}, "another, with the words": {head + profile + landed + "}", head + words + other + "}", false},
+		"the list's yes": {head + landed + "}", head + list + "}", false}, "an approve's": {head + landed + "}", head + "}", false},
+		"another connection": {head + landed + "}", strings.Replace(head, d, o, 1) + landed + "}", false},
+	} {
+		if got := GrantApproveAnswers(grant+"/connect-landed", []byte(c.asked), []byte(c.signed)); got != c.ok {
+			t.Errorf("signed, %s: answers %v", name, got)
+		}
+	}
+}

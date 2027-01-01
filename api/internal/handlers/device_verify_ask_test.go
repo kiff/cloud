@@ -258,6 +258,33 @@ func TestPlanqueClosesAConnectionsAskThroughDeviceVerifyByTheRequestsFields(t *t
 	if _, out := verify(fields("p1", sign(approvalKey, planqueMessage("planque.kiff.test", http.MethodPost, path, asks.BodySHA256([]byte(signedBody)))), http.MethodPost, path, asks.BodySHA256([]byte(signedBody)))); out["valid"] != false || out["reason"] != "ask_not_this_request" {
 		t.Errorf("the signed body's hash alone: %v", out)
 	}
+	// The yes over the account a new sign-in landed on closes on its own route, by the account's hash: never by the yes that
+	// started the sign-in, nor by one over another account.
+	landedPath, freshPath := strings.Replace(path, "/approve", "/connect-landed", 1), strings.Replace(path, "/approve", "/connect-fresh", 1)
+	landed := func(name, h string) string {
+		return `{"digest":"` + strings.Repeat("0a", 32) + `","` + name + `":"` + h + `"}`
+	}
+	named := landed("landed_sha256", pd)
+	if err := store.Open(ctx, asks.Ask{ID: "l1", Tenant: "t1", Subject: "alice", Computer: "dev_mac_l1", Phone: phone.ID, Service: asks.ServicePlanque,
+		Method: http.MethodPost, Host: "planque.kiff.test", Path: landedPath, Body: []byte(named), BodySHA256: asks.BodySHA256([]byte(named)),
+		CreatedAt: now, ExpiresAt: now.Add(asks.Lifetime)}, now); err != nil {
+		t.Fatal(err)
+	}
+	signs := func(uri, b string) map[string]string {
+		f := fields("l1", sign(approvalKey, planqueMessage("planque.kiff.test", http.MethodPost, uri, asks.BodySHA256([]byte(b)))), http.MethodPost, uri, "")
+		delete(f, "body_sha256")
+		f["body"] = base64.StdEncoding.EncodeToString([]byte(b))
+		return f
+	}
+	for name, f := range map[string]map[string]string{"another account": signs(landedPath, landed("landed_sha256", wd)), "the list's hash": signs(landedPath, landed("with_sha256", pd)),
+		"the yes that started it": signs(freshPath, landed("with_sha256", pd))} {
+		if _, out := verify(f); out["valid"] != false || out["reason"] != "ask_not_this_request" {
+			t.Errorf("landed, %s: %v", name, out)
+		}
+	}
+	if _, out := verify(signs(landedPath, named)); out["valid"] != true || out["ask"] != asks.ClosedDone {
+		t.Errorf("the account it landed on: %v", out)
+	}
 	// A body and a hash together, or a body that isn't base64: the request's shape is refused.
 	both := withBody(signedBody, approvalKey)
 	both["body_sha256"] = asks.BodySHA256([]byte(signedBody))
