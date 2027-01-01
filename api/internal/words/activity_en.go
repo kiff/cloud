@@ -54,9 +54,10 @@ func init() {
 		PayUnknown: func(allowed string) string {
 			return allowed + ", and sent for payment, but its outcome isn't known: the card may have been charged, so check the shop's order and the card before paying again"
 		},
-		ConnectionStopped: "The connection stopped it part of the way. What came before may have been done, and nothing after it.",
-		SiteRefused:       "The site turned the browser away, so it stopped there. At most, the site got the page's address, and nothing else.",
-		NotBought:         "Not bought: the shop didn't confirm the order.",
+		ConnectionStopped:     "The connection stopped it part of the way. What came before may have been done, and nothing after it.",
+		SiteRefused:           "The site turned the browser away, so it stopped there. At most, the site got the page's address, and nothing else. It still counts toward today's limits until KIFF can confirm it went no further.",
+		SiteRefusedNotCounted: "The site turned the browser away, so it stopped there. At most, the site got the page's address, and nothing else. It doesn't count toward today's limits.",
+		NotBought:             "Not bought: the shop didn't confirm the order.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", and sent, but the tool's answer was lost: check the tool's own records"
 		},

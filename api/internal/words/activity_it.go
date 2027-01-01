@@ -53,9 +53,10 @@ func init() {
 		PayUnknown: func(allowed string) string {
 			return allowed + ", e inviata per il pagamento, ma l'esito non è noto: la carta potrebbe essere stata addebitata, quindi controlla l'ordine nel negozio e la carta prima di pagare di nuovo"
 		},
-		ConnectionStopped: "Il collegamento l'ha fermata a metà strada. Ciò che veniva prima può essere stato fatto, e niente di ciò che seguiva.",
-		SiteRefused:       "Il sito ha respinto il browser, quindi tutto si è fermato lì. Al massimo il sito ha ricevuto l'indirizzo della pagina, e nient'altro.",
-		NotBought:         "Non acquistato: il negozio non ha confermato l'ordine.",
+		ConnectionStopped:     "Il collegamento l'ha fermata a metà strada. Ciò che veniva prima può essere stato fatto, e niente di ciò che seguiva.",
+		SiteRefused:           "Il sito ha respinto il browser, quindi tutto si è fermato lì. Al massimo il sito ha ricevuto l'indirizzo della pagina, e nient'altro. Conta ancora per i limiti di oggi finché KIFF non può confermare che non è andata oltre.",
+		SiteRefusedNotCounted: "Il sito ha respinto il browser, quindi tutto si è fermato lì. Al massimo il sito ha ricevuto l'indirizzo della pagina, e nient'altro. Non conta per i limiti di oggi.",
+		NotBought:             "Non acquistato: il negozio non ha confermato l'ordine.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", e inviata, ma la risposta dello strumento è andata persa: controlla i registri dello strumento stesso"
 		},

@@ -55,9 +55,10 @@ func init() {
 		PayUnknown: func(allowed string) string {
 			return allowed + ", i wysłane do płatności, ale wynik nie jest znany: karta mogła zostać obciążona, więc sprawdź zamówienie w sklepie i kartę, zanim zapłacisz ponownie"
 		},
-		ConnectionStopped: "Połączenie zatrzymało to w trakcie. To, co było wcześniej, mogło zostać wykonane, a nic z tego, co miało nastąpić później.",
-		SiteRefused:       "Witryna odrzuciła przeglądarkę, więc na tym się skończyło. Witryna otrzymała co najwyżej adres strony i nic więcej.",
-		NotBought:         "Nie kupiono: sklep nie potwierdził zamówienia.",
+		ConnectionStopped:     "Połączenie zatrzymało to w trakcie. To, co było wcześniej, mogło zostać wykonane, a nic z tego, co miało nastąpić później.",
+		SiteRefused:           "Witryna odrzuciła przeglądarkę, więc na tym się skończyło. Witryna otrzymała co najwyżej adres strony i nic więcej. Nadal liczy się do dzisiejszych limitów, dopóki KIFF nie potwierdzi, że nie poszło to dalej.",
+		SiteRefusedNotCounted: "Witryna odrzuciła przeglądarkę, więc na tym się skończyło. Witryna otrzymała co najwyżej adres strony i nic więcej. Nie liczy się to do dzisiejszych limitów.",
+		NotBought:             "Nie kupiono: sklep nie potwierdził zamówienia.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", i wysłane, ale odpowiedź narzędzia zaginęła: sprawdź zapisy samego narzędzia"
 		},

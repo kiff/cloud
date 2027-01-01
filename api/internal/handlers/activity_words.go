@@ -118,6 +118,9 @@ func callExecuted(row *proposals.CallRow, w *words.Words) (kind, detail string) 
 		}
 		if o := row.ToolOutcome; o.RefusedBy == "connection" {
 			if o.Code == contract.CodeSiteRefused {
+				if o.Counted != nil && !*o.Counted {
+					return "not_done", w.SiteRefusedNotCounted
+				}
 				return "not_done", w.SiteRefused
 			}
 			if o.Counted != nil && !*o.Counted {

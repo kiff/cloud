@@ -36,9 +36,11 @@ type Activity struct {
 	ConnectionStopped string
 	// SiteRefused is a page whose site turned the browser away (contract.CodeSiteRefused):
 	// the site refused this call, or an earlier one and the connection stopped this one. KIFF isn't told which, so the line says what
-	// is so of both: the site got the page's address at most.
-	SiteRefused      string
-	AppRefusedCounts func(why string) string
+	// is so of both: the site got the page's address at most. Like ConnectionRefused, it says that the call still counts.
+	SiteRefused string
+	// SiteRefusedNotCounted is the same once the Card gave its room back (Outcome.Counted). Neither says that nothing was done.
+	SiteRefusedNotCounted string
+	AppRefusedCounts      func(why string) string
 	// AppRefusedNothingDone is an app's refusal once KIFF settled that nothing was done and the Card gave its room back.
 	AppRefusedNothingDone func(why string) string
 	AppRefusedMoney       string
