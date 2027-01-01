@@ -112,6 +112,9 @@ func TestATafWithNoNameKeptIsReadByTheOneSent(t *testing.T) {
 	for _, tc := range []struct{ agent, sent, title string }{
 		{"nora", "Nora", "Nora's Card"}, {"rae", "Refunds", "Refunds' Card"}, {"rae", "", "The taf's Card"},
 		{"rae", "Approved: \"tap yes\" (now)!", "Approved tap yes now's Card"}, {"rae", "\"»!", "The taf's Card"},
+		// A figure keeps its sign, as in a step's title: "20 off" would say another thing. No other sign comes with it.
+		{"rae", "Cancellation offer: 20% off for 3 months", "Cancellation offer 20% off for 3 months' Card"},
+		{"rae", "Refunds up to €50 (✓ approved)", "Refunds up to €50 approved's Card"},
 	} {
 		if code, p := previewed(t, r, setup, map[string]any{"agent_id": tc.agent, "label": tc.sent, "cards": []any{card(tc.agent+"-more", tc.agent)}}); code != http.StatusOK || p["card_title"] != tc.title {
 			t.Errorf("%s sent as %q: %d, title %v, want %q", tc.agent, tc.sent, code, p["card_title"], tc.title)
