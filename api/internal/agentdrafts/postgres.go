@@ -458,7 +458,7 @@ ORDER BY created_at LIMIT 100`, before.UTC())
 // Untold implements Store.
 func (p *PostgresStore) Untold(ctx context.Context, since time.Time, limit int) ([]D, error) {
 	rows, err := p.pool.Query(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts
-WHERE status = 'confirmed' AND approval_told_at IS NULL AND confirmed_at >= $1 ORDER BY confirmed_at, id LIMIT $2`, since.UTC(), limit)
+WHERE (status = 'confirmed' OR withdrawn_by = '`+YesGivenBack+`') AND approval_told_at IS NULL AND confirmed_at >= $1 ORDER BY confirmed_at, id LIMIT $2`, since.UTC(), limit)
 	if err != nil {
 		return nil, err
 	}

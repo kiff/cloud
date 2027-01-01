@@ -97,7 +97,7 @@ func TestAYesThatMadeNothingIsGivenBack(t *testing.T) {
 	if !r.cardActive("rae-refund") || r.used("rae-refund") != 10000 {
 		t.Error("another agent's Card moved with it")
 	}
-	if d, err := r.drafts.Get(t.Context(), "t1", id); err != nil || d.WithdrawnBy != yesGivenBack || d.WithdrawnAt == nil {
+	if d, err := r.drafts.Get(t.Context(), "t1", id); err != nil || d.WithdrawnBy != agentdrafts.YesGivenBack || d.WithdrawnAt == nil {
 		t.Errorf("its record: by %q at %v, %v", d.WithdrawnBy, d.WithdrawnAt, err)
 	}
 	if code, out := r.claim(id, secret); code == http.StatusOK || out["key"] != nil {

@@ -404,7 +404,8 @@ type Store interface {
 	// discarding, and those still confirming since before `before`.
 	Unsettled(ctx context.Context, before time.Time) ([]D, error)
 	// Untold lists, across accounts and the oldest first, the drafts confirmed since since whose word tafs cloud hasn't taken
-	// (TellApproved), limit of them at most; Told records at at that it took one's.
+	// (TellApproved), limit of them at most; Told records at at that it took one's. One that tafs cloud gave back (YesGivenBack)
+	// stays owed until it's taken too: whoever asked still has to hear that nothing was made.
 	Untold(ctx context.Context, since time.Time, limit int) ([]D, error)
 	Told(ctx context.Context, tenantID, id string, at time.Time) error
 	// Claim moves a confirmed, unexpired draft whose claim hash matches
@@ -929,7 +930,7 @@ func (m *MemoryStore) Untold(_ context.Context, since time.Time, limit int) ([]D
 	defer m.mu.Unlock()
 	var out []D
 	for _, d := range m.drafts {
-		if d.Status == Confirmed && d.ToldAt == nil && d.ConfirmedAt != nil && !d.ConfirmedAt.Before(since) {
+		if (d.Status == Confirmed || d.WithdrawnBy == YesGivenBack) && d.ToldAt == nil && d.ConfirmedAt != nil && !d.ConfirmedAt.Before(since) {
 			out = append(out, d)
 		}
 	}

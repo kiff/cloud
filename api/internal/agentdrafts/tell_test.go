@@ -95,6 +95,29 @@ func untold(t *testing.T, s Store, tenant string) {
 	if ds, err := s.Untold(ctx, t0.Add(-ToldFor), 1); err != nil || len(ds) != 1 {
 		t.Errorf("one at most: %d, %v", len(ds), err)
 	}
+	// A yes given back stays owed, half taken back and whole, until it's taken: whoever asked still has to hear that nothing was
+	// made. One that a person discarded is theirs, and nobody is told.
+	yes(tenant+"-theirs", t0.Add(3*time.Minute), true)
+	for id, by := range map[string]string{"second": YesGivenBack, "theirs": "ana"} {
+		if _, err := s.Discard(ctx, tenant, tenant+"-"+id, by, t0.Add(4*time.Minute)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := owed(); !slices.Equal(got, []string{"second"}) {
+		t.Errorf("owed as it's being taken back: %v", got)
+	}
+	if err := s.Settle(ctx, tenant, tenant+"-second"); err != nil {
+		t.Fatal(err)
+	}
+	if got := owed(); !slices.Equal(got, []string{"second"}) {
+		t.Errorf("owed once it's given back: %v", got)
+	}
+	if err := s.Told(ctx, tenant, tenant+"-second", t0.Add(5*time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	if got := owed(); len(got) != 0 {
+		t.Errorf("owed once it's taken: %v", got)
+	}
 }
 
 func TestWhoseApprovalIsOwed(t *testing.T) { untold(t, NewMemoryStore(), "mem-yes") }

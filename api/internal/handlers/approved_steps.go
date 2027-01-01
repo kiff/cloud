@@ -77,9 +77,6 @@ func (h ApprovedSteps) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, v)
 }
 
-// yesGivenBack is who a draft says withdrew it, where its yes came to nothing and was given back: no person did.
-const yesGivenBack = "kiff:approved-step"
-
 func (h ApprovedSteps) giveBack(w http.ResponseWriter, r *http.Request, d agentdrafts.D, at time.Time) {
 	stands := func() {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "that yes stands: its agent has its key, or it changes Cards in force, or nobody gave it", "code": "draft_stands"})
@@ -105,7 +102,7 @@ func (h ApprovedSteps) giveBack(w http.ResponseWriter, r *http.Request, d agentd
 		stands()
 		return
 	}
-	was, err := h.Drafts.Discard(ctx, d.TenantID, d.ID, yesGivenBack, at)
+	was, err := h.Drafts.Discard(ctx, d.TenantID, d.ID, agentdrafts.YesGivenBack, at)
 	if errors.Is(err, agentdrafts.ErrState) {
 		stands()
 		return

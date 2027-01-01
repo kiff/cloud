@@ -129,6 +129,9 @@ DO $$ BEGIN
 END $$;
 CREATE INDEX IF NOT EXISTS agent_drafts_untold_idx ON cloud_meta.agent_drafts (confirmed_at)
     WHERE status = 'confirmed' AND approval_told_at IS NULL;
+-- One whose yes was given back (YesGivenBack, tell.go) stays owed until it's taken.
+CREATE INDEX IF NOT EXISTS agent_drafts_given_back_untold_idx ON cloud_meta.agent_drafts (confirmed_at)
+    WHERE withdrawn_by = 'kiff:approved-step' AND approval_told_at IS NULL;
 
 -- The language the draft's person was answered in as it was made, and who they are: its lines are written in it for them alone,
 -- and it's in no version. '' for a draft that nobody said it of, and for every one made before this.

@@ -27,6 +27,10 @@ with its claim. The draft keeps when it was given back, and that no person did i
 It only takes away, and only what nobody works under. `409 draft_stands` where the agent has a key, or the draft changes Cards in force:
 nothing moves. A claim and a give-back are decided on the draft's own row, so one of them wins. `503` is sent again.
 
+**A yes given back stays owed until it's taken,** as any other: its person still has to hear that nothing was made, and the receiver can
+stop right after the give-back. So KIFF tells it again, with a fresh step, and `GET` then answers `discarding` or `discarded`. The receiver
+keeps why nothing was made before it gives the yes back, and takes the word once that is told.
+
 ## Until it's taken
 
 A 2xx is taken, also where there was nothing to do. Anything else is sent again each minute, for a day; after that it's settled when
