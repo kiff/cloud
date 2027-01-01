@@ -160,7 +160,9 @@ answer to whoever sends the rules: its `tool`, `on` and `action`, and `why`
 KIFF asks before every call: `lets_somebody_in` (each answer carries what lets
 whoever holds it in), `not_known` (KIFF doesn't know what it does),
 `no_currency` (it's about money, and says no amount in a currency KIFF
-knows), `moves_money` or `cant_be_undone`. A purchase that asks each time
+knows), `moves_money`, `cant_be_undone` or `reaches_anyone` (nothing binds who
+it reaches, and its rule refuses past a figure: it asks each time, and the
+figure still stops it). A purchase that asks each time
 though its rule says it runs is there too: `buys` (it goes by itself inside a
 total over a time, past which it asks, and up to a figure for each where the
 person gives one),

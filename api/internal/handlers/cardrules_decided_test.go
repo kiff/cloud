@@ -35,6 +35,7 @@ func newRuled(t *testing.T) *ruled {
 			"send_email":    {Class: mandate.ClassIrreversible, Known: true},
 			"delete_note":   {Class: mandate.ClassDelete, Known: true},
 			"mystery":       {Class: mandate.ClassIrreversible, Unknown: true},
+			"mail_anyone":   {Class: mandate.ClassIrreversible, Known: true, Reaches: &tooloutcome.Reaches{Sends: true, Anyone: true, By: "to"}},
 		}}
 	clock := func() time.Time { return r.now }
 	r.store.SetClock(clock)
@@ -141,7 +142,7 @@ func (r *ruled) callFor(id, tool string, amount int64, customer string) string {
 	}
 	// As the gateway's class for the call sets it.
 	(&ProposalsHandler{}).classInto(context.WithValue(context.Background(), classKey{},
-		callClass{class: tc.Class, reviewed: tc.Known, amountArg: tc.Amount, amountUnit: tc.AmountUnit}), "t1", &req)
+		callClass{class: tc.Class, reviewed: tc.Known, amountArg: tc.Amount, amountUnit: tc.AmountUnit, reachesUnbound: tc.Reaches != nil && tc.Reaches.Anyone}), "t1", &req)
 	d, err := r.a.Authorize(context.Background(), "t1", id, req)
 	if err != nil {
 		r.t.Fatal(err)
@@ -265,6 +266,18 @@ func TestTheCardsKIFFWritesDoWhatTheRulesSay(t *testing.T) {
 	r.wantFor("h2", "send_email", "bo", itAsks, "his first")
 	r.approve("h1", "send_email", "ana")
 	r.wantFor("h3", "send_email", "ana", itRefuses, "her second, once the first was sent")
+
+	// "At most two a day", of mails that can go to anybody: each asks, since nothing binds who gets it, and the day's third is
+	// refused. Never the first one refused, as on a Card that alone can't ask.
+	r = newRuled(t)
+	r.sign(cardrules.Rule{Tool: "mail_anyone", EachCall: cardrules.Runs, Limits: []cardrules.Limit{{Of: cardrules.Count, Most: 2, Window: "calendar_day", Past: cardrules.PastRefused}}})
+	for _, id := range []string{"i1", "i2"} {
+		r.want(id, "mail_anyone", 0, itAsks, "at most two mails a day, to anybody")
+		r.approve(id, "mail_anyone", "")
+	}
+	r.want("i3", "mail_anyone", 0, itRefuses, "the day's third")
+	r.now = r.now.Add(24 * time.Hour)
+	r.want("i4", "mail_anyone", 0, itAsks, "the next day's first")
 
 	r = newRuled(t)
 	week := upTo(20000, "rolling_7d", cardrules.PastRefused)
