@@ -51,6 +51,7 @@ func TestAToolIsRecordedAsLettingNobodyInOnlyWhereItsCallsAreHeld(t *testing.T) 
 		"its relay sets it inside a value":                     {with(tool(coupon, closed), func(t *Tool) { t.VendorPins = []VendorPin{{Path: "body", Value: map[string]any{"expand": "payload"}}} }), HandsOutSome},
 		"its relay sets a discount":                            {with(tool(coupon, closed), func(t *Tool) { t.VendorPins = []VendorPin{{Path: "percent_off", Value: 20.0, Fixed: true}} }), HandsOutNone},
 		"another account's connection":                         {with(tool(coupon, closed), func(t *Tool) { t.UpstreamURL = testPlanque + "/mcp/t2/grt_1"; t.Audience = t.UpstreamURL }), HandsOutSome},
+		"a browser's tool, open at its top":                    {with(tool(coupon, ""), func(t *Tool) { t.UpstreamTool = "browse_like" }), HandsOutSome},
 		"off planque": {with(tool(coupon, closed), func(t *Tool) {
 			t.UpstreamURL = "https://relay.customer.example/mcp/t1/grt_1"
 			t.Audience = t.UpstreamURL
@@ -72,5 +73,29 @@ func TestAToolIsRecordedAsLettingNobodyInOnlyWhereItsCallsAreHeld(t *testing.T) 
 	SetPlanqueURLs(nil)
 	if got := tool(coupon, closed).ClassRecordFor("t1").HandsOut; got != HandsOutSome {
 		t.Errorf("with no planque known: %s", got)
+	}
+}
+
+// An object that lists its names and doesn't say that it takes no other: the argument put there is refused, so that the record
+// above is so. Any other name goes on as it did, and so does every call of a tool whose record says that some hand out.
+func TestTheArgumentInsideWhatAStepTakesIsRefused(t *testing.T) {
+	step := func(item string) Tool {
+		return Tool{Name: "step", VendorTool: "stripe_api_write", App: "stripe", InputSchema: json.RawMessage(
+			`{"type":"object","properties":{"discounts":{"type":"array","items":{"type":"object","properties":{"coupon":{"type":"string"}` + item + `}}}},"additionalProperties":false}`)}
+	}
+	for name, c := range map[string]struct {
+		tool    Tool
+		args    string
+		refused bool
+	}{
+		"what it takes":                {step(""), `{"discounts":[{"coupon":"c1"}]}`, false},
+		"another name":                 {step(""), `{"discounts":[{"coupon":"c1","note":"x"}]}`, false},
+		"the argument":                 {step(""), `{"discounts":[{"coupon":"c1"},{"expand":["payload"]}]}`, true},
+		"as a form field":              {step(""), `{"discounts":[{"Expand[]":"payload"}]}`, true},
+		"on a tool whose record stays": {step(`,"all":{"type":"object"}`), `{"discounts":[{"expand":["payload"]}]}`, false},
+	} {
+		if got := toolSchemaRefusal(c.tool, argsOf(t, c.args)); (got != misfit{}) != c.refused {
+			t.Errorf("%s: refused %+v, want refused %v", name, got, c.refused)
+		}
 	}
 }
