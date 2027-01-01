@@ -366,6 +366,9 @@ type Store interface {
 	EndTrial(ctx context.Context, tenantID, id, by string, at time.Time) (D, error)
 	// TryingFor lists the agent's drafts being tried, lapsed or not.
 	TryingFor(ctx context.Context, tenantID, agentID string) ([]D, error)
+	// Undone is the Cards that agentID's new-agent drafts issued and that were taken back whole: discarded, or failed on the
+	// way. Nobody ever worked under them, so they don't make it an agent that's there.
+	Undone(ctx context.Context, tenantID, agentID string) (map[string]bool, error)
 	// SignedToWait says whether a confirmed draft of agentID's says it waits
 	// for its person's Start (WaitsForStart).
 	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
@@ -401,7 +404,8 @@ type Store interface {
 	// discarding, and those still confirming since before `before`.
 	Unsettled(ctx context.Context, before time.Time) ([]D, error)
 	// Untold lists, across accounts and the oldest first, the drafts confirmed since since whose word tafs cloud hasn't taken
-	// (TellApproved), limit of them at most; Told records at at that it took one's.
+	// (TellApproved), limit of them at most; Told records at at that it took one's. One that tafs cloud gave back (YesGivenBack)
+	// stays owed until it's taken too: whoever asked still has to hear that nothing was made.
 	Untold(ctx context.Context, since time.Time, limit int) ([]D, error)
 	Told(ctx context.Context, tenantID, id string, at time.Time) error
 	// Claim moves a confirmed, unexpired draft whose claim hash matches
@@ -839,6 +843,20 @@ func (m *MemoryStore) TryingFor(_ context.Context, tenantID, agentID string) ([]
 	return out, nil
 }
 
+func (m *MemoryStore) Undone(_ context.Context, tenantID, agentID string) (map[string]bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := map[string]bool{}
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.AgentID == agentID && !d.Revision && (d.Status == Discarded || d.Status == Failed) {
+			for _, id := range d.CardIDs {
+				out[id] = true
+			}
+		}
+	}
+	return out, nil
+}
+
 func (m *MemoryStore) SignedToWait(_ context.Context, tenantID, agentID string) (bool, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -912,7 +930,7 @@ func (m *MemoryStore) Untold(_ context.Context, since time.Time, limit int) ([]D
 	defer m.mu.Unlock()
 	var out []D
 	for _, d := range m.drafts {
-		if d.Status == Confirmed && d.ToldAt == nil && d.ConfirmedAt != nil && !d.ConfirmedAt.Before(since) {
+		if (d.Status == Confirmed || d.WithdrawnBy == YesGivenBack) && d.ToldAt == nil && d.ConfirmedAt != nil && !d.ConfirmedAt.Before(since) {
 			out = append(out, d)
 		}
 	}

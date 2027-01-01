@@ -269,7 +269,16 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		}
 	}
 	var plan draftPlan
-	plan.revision = len(held) > 0
+	// An agent whose only Cards came of drafts taken back whole never had its key: it's still a new one, and its draft makes it.
+	if len(held) > 0 {
+		undone, err := h.drafts.Undone(r.Context(), tenantID, agentID)
+		if err != nil {
+			return draftPlan{}, http.StatusInternalServerError, "read the agent's drafts failed"
+		}
+		for id := range held {
+			plan.revision = plan.revision || !undone[id]
+		}
+	}
 	if noTools && plan.revision && len(retire.ids) == 0 {
 		return draftPlan{}, http.StatusConflict, "this agent already holds Cards; a draft with no_tools starts a new agent"
 	}

@@ -17,6 +17,9 @@ import (
 // chat it stands in: nothing starts by itself days after its person's yes.
 const ToldFor = 24 * time.Hour
 
+// YesGivenBack is who a draft says withdrew it, where its yes came to nothing and tafs cloud gave it back: no person did.
+const YesGivenBack = "kiff:approved-step"
+
 // toldAtOnce bounds one pass.
 const toldAtOnce = 200
 
