@@ -58,8 +58,8 @@ func init() {
 			return allowed + ", et envoyé pour paiement, mais son issue est inconnue : la carte a peut-être été débitée, vérifiez la commande auprès de la boutique et la carte avant de payer à nouveau"
 		},
 		ConnectionStopped:     "La connexion l'a arrêté en cours de route. Ce qui précède a peut-être été fait, et rien de ce qui suivait.",
-		SiteRefused:           "Le site a refusé le navigateur, donc cela s'est arrêté là. Il a reçu tout au plus l'adresse de la page, et rien d'autre. Il compte encore dans les limites du jour jusqu'à ce que KIFF puisse confirmer qu'il n'est pas allé plus loin.",
-		SiteRefusedNotCounted: "Le site a refusé le navigateur, donc cela s'est arrêté là. Il a reçu tout au plus l'adresse de la page, et rien d'autre. Il ne compte pas dans les limites du jour.",
+		SiteRefused:           "Le site a refusé le navigateur, donc cela s'est arrêté là. Il a reçu tout au plus l'adresse de la page, et rien d'autre. L'appel compte encore dans les limites du jour jusqu'à ce que KIFF puisse confirmer qu'il n'est pas allé plus loin.",
+		SiteRefusedNotCounted: "Le site a refusé le navigateur, donc cela s'est arrêté là. Il a reçu tout au plus l'adresse de la page, et rien d'autre. L'appel ne compte pas dans les limites du jour.",
 		NotBought:             "Pas acheté : la boutique n'a pas confirmé la commande.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", et envoyé, mais la réponse de l'outil a été perdue : vérifiez les enregistrements de l'outil lui-même"
