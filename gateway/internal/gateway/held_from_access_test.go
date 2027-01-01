@@ -95,6 +95,9 @@ func TestTheArgumentInsideWhatAStepTakesIsRefused(t *testing.T) {
 		"another name":                 {step(""), `{"discounts":[{"coupon":"c1","note":"x"}]}`, false},
 		"the argument":                 {step(""), `{"discounts":[{"coupon":"c1"},{"expand":["payload"]}]}`, true},
 		"as a form field":              {step(""), `{"discounts":[{"Expand[]":"payload"}]}`, true},
+		"inside another name":          {step(""), `{"discounts":[{"coupon":"c1","other":{"expand":["payload"]}}]}`, true},
+		"deeper, in a list":            {step(""), `{"discounts":[{"other":[{"more":{"Expand[0]":"payload"}}]}]}`, true},
+		"another name with a value":    {step(""), `{"discounts":[{"other":{"note":"expand"}}]}`, false},
 		"on a tool whose record stays": {step(`,"all":{"type":"object"}`), `{"discounts":[{"expand":["payload"]}]}`, false},
 	} {
 		if got := toolSchemaRefusal(c.tool, argsOf(t, c.args)); (got != misfit{}) != c.refused {

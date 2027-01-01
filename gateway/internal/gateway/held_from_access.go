@@ -77,7 +77,7 @@ func (t Tool) carriesAccess(s map[string]any) bool {
 }
 
 // unlistedAccess is why v, which fits s, isn't sent: an object in it that lists its names and doesn't say that it takes no other
-// carries one of those arguments all the same. Only where the record says that no call of t asks for access (carriesAccess): it's
+// carries one of those arguments all the same, under that name or inside another that it doesn't list. Only where the record says that no call of t asks for access (carriesAccess): it's
 // what makes that so.
 func (t Tool) unlistedAccess(s map[string]any, v any, path string) misfit {
 	switch x := v.(type) {
@@ -86,7 +86,7 @@ func (t Tool) unlistedAccess(s map[string]any, v any, path string) misfit {
 		for _, k := range sortedKeys(x) {
 			p, listed := props[k].(map[string]any)
 			if !listed {
-				if len(props) > 0 && t.asksAccess(k) {
+				if len(props) > 0 && (t.asksAccess(k) || holdsKey(x[k], t.asksAccess)) {
 					return plainMisfit(misfitLead + path + " has " + loggedName(k) + ", which it doesn't list")
 				}
 				continue
