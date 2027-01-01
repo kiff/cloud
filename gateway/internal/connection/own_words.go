@@ -68,7 +68,7 @@ func (h *Handler) OwnWords(ctx context.Context, tenantID, url string, tools []ga
 		}
 		is := was
 		is.Description, is.InputSchema = d.Description, d.InputSchema
-		before, after := classOf(was), classOf(is)
+		before, after := recordOf(tenantID, was), recordOf(tenantID, is)
 		if lessThan(after.Class, before.Class) || lessThan(after.Floor, before.Floor) {
 			if h.Logger != nil {
 				h.Logger.WarnContext(ctx, "connections: a relay's own tool wasn't taken as it's listed now: its class would be less",

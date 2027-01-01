@@ -165,7 +165,8 @@ func (w *Worker) tell(ctx context.Context, b purchase.Bought) error {
 	if w.AgentName != nil {
 		name = w.AgentName(ctx, b.Tenant, b.Agent)
 	}
-	if name = words.Named(name, 60); name == "" {
+	// A taf's name keeps the signs of a figure, as on its Card.
+	if name = words.Titled(name, 60); name == "" {
 		name = words.Named(b.Agent, 60)
 	}
 	scale, _ := currency.Exponent(b.Currency)

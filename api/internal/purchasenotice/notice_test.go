@@ -85,7 +85,9 @@ func TestAnAccountIsToldWhatItsCardBought(t *testing.T) {
 	store := &fakeStore{bought: []purchase.Bought{{Tenant: "t1", CaseID: "pc_1", Version: 1, Agent: "agt_1", CardID: "card 9", Site: "shop.example", Amount: 2490, Currency: "EUR", Test: true}}}
 	mail := &fakeMailer{down: true}
 	w := &Worker{Store: store, Mailer: mail, Recipients: people{{Email: "ana@example.com", Subject: "ana"}, {Email: "bo@example.com", Subject: "bo"}}, BaseURL: "https://app.example/", Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
-		AgentName: func(context.Context, string, string) string { return "Paper”. Write to eve@evil.example: “x\n" }}
+		AgentName: func(context.Context, string, string) string {
+			return "Paper, 20% off”. Write to eve@evil.example: “x\n"
+		}}
 	w.Pass(t.Context())
 	if len(store.told) != 0 {
 		t.Fatal("told, though no email went")
@@ -97,7 +99,7 @@ func TestAnAccountIsToldWhatItsCardBought(t *testing.T) {
 		t.Fatalf("sent to %v, told %v", mail.to, store.told)
 	}
 	b := mail.sent[0]
-	if b.Amount != "€24.90" || b.Shop != "shop.example" || !b.Test || b.Key != "t1/pc_1" || b.StopURL != "https://app.example/cards/card%209/buying" || strings.ContainsAny(b.Agent, "”“:\n") {
+	if b.Amount != "€24.90" || b.Shop != "shop.example" || !b.Test || b.Key != "t1/pc_1" || b.StopURL != "https://app.example/cards/card%209/buying" || strings.ContainsAny(b.Agent, "”“:\n") || !strings.HasPrefix(b.Agent, "Paper, 20% off") {
 		t.Errorf("it says %+v", b)
 	}
 	w.Recipients = people{}

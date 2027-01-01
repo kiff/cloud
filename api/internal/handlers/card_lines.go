@@ -474,10 +474,13 @@ func closeStop(shown map[string]any) {
 }
 
 // cardTitle is "Refunds assistant's Card": the name its agent is read by
-// (readAs), never its agent id, in w's language. It holds what a name may.
+// (readAs), never its agent id, in w's language. It holds what a name may, and
+// the signs of a figure, as a step's title does (words.Titled): who sets one up
+// often names it by what it gives ("20% off for 3 months"), and "20 off" over
+// what its owner signs says another thing.
 func cardTitle(label, job string, w *words.Words) string {
 	title := w.TafCard
-	if name := words.Named(label, maxAgentName); name != "" {
+	if name := words.Titled(label, maxAgentName); name != "" {
 		title = w.CardOf(name)
 	}
 	if job != "" {

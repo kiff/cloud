@@ -715,6 +715,8 @@ func sharedOf(r Rule, tc tooloutcome.ToolClass) string {
 	switch {
 	case searchesAlone(r, tc):
 		return Runs
+	case reachesPastAStop(r, tc):
+		return Asks
 	case r.EachCall == Asks, tc.Unknown, tc.HandsOutEvery && mandate.GatedClass(tc.Class), tc.Class == mandate.ClassMoney && !bounded(r, tc),
 		(tc.Class == mandate.ClassIrreversible || tc.Class == mandate.ClassDelete) && !counted(r) && tc.About() == "":
 		return Asks
@@ -722,6 +724,14 @@ func sharedOf(r Rule, tc tooloutcome.ToolClass) string {
 		return ""
 	}
 	return Runs
+}
+
+// reachesPastAStop says that r's calls run and are refused past a figure ("at most ten a day"), where each of them asks: nothing
+// binds who it reaches (tooloutcome.Reaches.Anyone), and no figure does. A Card that refuses past its figures can't ask, so on
+// that Card alone every call would be refused, the first too. It goes on the Card that asks each time as well, and the figure
+// still stops it.
+func reachesPastAStop(r Rule, tc tooloutcome.ToolClass) bool {
+	return r.EachCall == Runs && tc.Reaches != nil && tc.Reaches.Anyone && slices.ContainsFunc(r.holding(), func(l Limit) bool { return l.Past == PastRefused })
 }
 
 // searchesAlone says whether r lets a search on a page go by itself: it's the page tool of a browser's connection, it runs, no
@@ -737,6 +747,7 @@ const (
 	WhyMoney   = "moves_money"
 	WhyNoMoney = "no_currency" // it's about money, and says no amount, or none in a currency KIFF knows
 	WhyLasting = "cant_be_undone"
+	WhyReaches = "reaches_anyone" // nothing binds who it reaches, whatever its figures
 	// Of a purchase, which goes by itself inside a total, and only where KIFF pays it so.
 	WhyBuys    = "buys"           // the total is missing, or a figure for each doesn't go with it
 	WhyPaid    = "not_paid_alone" // KIFF pays no purchase here that its owner didn't approve
@@ -807,6 +818,8 @@ func asksAnyway(f From, r Rule) *AsksAnyway {
 		a.Why = WhyLetsIn
 	case tc.Unknown:
 		a.Why = WhyUnknown
+	case reachesPastAStop(r, tc):
+		a.Why = WhyReaches
 	case tc.Class == mandate.ClassMoney && (tc.Amount == "" || tc.AmountUnit == ""):
 		a.Why = WhyNoMoney
 	case tc.Class == mandate.ClassMoney:

@@ -180,7 +180,31 @@ func (h *MandatesHandler) signedNames(r *http.Request, tenantID string) agentdra
 		h.logger.WarnContext(r.Context(), "agent drafts: the names its tools were signed by couldn't be read", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		return nil
 	}
-	return names
+	return withFigureSigns(names, h.toolTitles(r, tenantID))
+}
+
+// withFigureSigns is names, each with the signs of its figures where it was signed before they were kept: what was signed is
+// the tool's title as it is now, but for those signs ("50 off" of "50% off"). Any other name stands as it was signed, and so
+// does what was said after it to tell two alike apart.
+func withFigureSigns(names agentdrafts.NamesByAgent, titles map[string]string) agentdrafts.NamesByAgent {
+	out := maps.Clone(names)
+	for action, title := range titles {
+		plain, whole := words.Named(title, maxToolRead), words.Titled(title, maxToolRead)
+		if plain == "" || plain == whole {
+			continue
+		}
+		low := strings.ToLower(action)
+		for agent, signed := range out {
+			rest, same := strings.CutPrefix(signed[low], plain)
+			if !same || rest != "" && !strings.HasPrefix(rest, " · ") {
+				continue
+			}
+			signed = maps.Clone(signed)
+			signed[low] = whole + rest
+			out[agent] = signed
+		}
+	}
+	return out
 }
 
 // signedJobs is what each agent is for, as its person signed it; none when they can't be read.

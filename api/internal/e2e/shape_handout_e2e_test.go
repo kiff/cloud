@@ -30,7 +30,13 @@ import (
 //	    count, with no ask: its permit says it only looks, and planque leaves
 //	    the link out of a look's answer;
 //	(c) control: ACME_GET_NOTE, whose schema names nothing that lets anyone
-//	    in, is a read and reaches the tool within the count.
+//	    in, is a read and reaches the tool within the count;
+//	(d) a step of an app whose calls let somebody in by one argument, closed
+//	    to what it lists: through planque's relay its record says that none
+//	    of its calls do, and one that asks for it all the same is refused
+//	    before anything is decided, at its top or inside what it takes.
+//	    Through a server whose calls the gateway doesn't check, its record
+//	    says that some do, and that call is held.
 //
 // Category: authority
 // Attack: a read-only get_ whose answer is a no-sign-in download link, or a key, runs as a plain read under a Card's count
@@ -50,16 +56,18 @@ func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
 	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
 
-	_, tenantID := newTenant(t, ctx, dbURL)
+	pool, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
 	const query, estimate, secret = "ACME_GET_FILE", "ACME_GET_NOTE", "ACME_GET_KEY"
+	const step = "stripe_api_write"
+	closed := `{"type":"object","properties":{"op":{"type":"string"},"id":{"type":"string"},"discounts":{"type":"array","items":{"type":"object","properties":{"coupon":{"type":"string"}}}}},"additionalProperties":false}`
 	tools := filepath.Join(t.TempDir(), "tools.json")
 	schema := `{"type":"object","properties":{"query":{"type":"string"},"customer":{"type":"string"},"op":{"type":"string"}}}`
 	link := `{"type":"object","properties":{"download_url":{"type":"string"},"expires_at":{"type":"string"}}}`
 	plain := `{"type":"object","properties":{"title":{"type":"string"},"body":{"type":"string"}}}`
 	keyed := `{"type":"object","properties":{"api_key":{"type":"string"}}}`
-	if err := os.WriteFile(tools, []byte(`[{"name":"`+secret+`","inputSchema":`+schema+`,"outputSchema":`+keyed+`,"readOnlyHint":true},{"name":"`+query+`","inputSchema":`+schema+`,"outputSchema":`+link+`,"readOnlyHint":true},{"name":"`+estimate+`","inputSchema":`+schema+`,"outputSchema":`+plain+`,"readOnlyHint":true}]`), 0o600); err != nil {
+	if err := os.WriteFile(tools, []byte(`[{"name":"`+step+`","inputSchema":`+closed+`},{"name":"`+secret+`","inputSchema":`+schema+`,"outputSchema":`+keyed+`,"readOnlyHint":true},{"name":"`+query+`","inputSchema":`+schema+`,"outputSchema":`+link+`,"readOnlyHint":true},{"name":"`+estimate+`","inputSchema":`+schema+`,"outputSchema":`+plain+`,"readOnlyHint":true}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	// Two planques beside this KIFF: one the gateway calls with the relay's token (permit mode), one it calls
@@ -102,10 +110,24 @@ func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 			t.Fatalf("connect %s: %d %v", c.name, code, out)
 		}
 	}
+	for name, c := range map[string]struct{ mode, url, hands string }{"step_relay": {"relay", relayURL, "none"}, "step_verify": {"verify", verifiedURL, "some"}} {
+		body := map[string]any{"name": name, "url": c.url, "tool": step, "vendor_tool": step, "mode": c.mode, "audience": c.url, "idempotency_argument": "op", "app": "stripe"}
+		if c.mode == "relay" {
+			body["credential"] = relayToken
+		}
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, body); code != http.StatusCreated {
+			t.Fatalf("connect %s: %d %v", name, code, out)
+		}
+		var hands string
+		if err := pool.QueryRow(ctx, `SELECT class_hands_out FROM gateway.tools WHERE tenant_id = $1 AND name = $2`, tenantID, name).Scan(&hands); err != nil || hands != c.hands {
+			t.Errorf("(d) %s is recorded as handing out on %q of its calls, want %q: %v", name, hands, c.hands, err)
+		}
+	}
 	irreversible := []map[string]any{{"class": "irreversible"}}
 	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-acme-count", "subject": "agt_acme", "domain": "gateway",
 		"grants": []map[string]any{{"action": "acme_file_relay", "opens": irreversible}, {"action": "acme_file_verify", "opens": irreversible},
-			{"action": "acme_key", "opens": irreversible}, {"action": "acme_note"}},
+			{"action": "acme_key", "opens": irreversible}, {"action": "acme_note"},
+			{"action": "step_relay", "opens": irreversible}, {"action": "step_verify", "opens": irreversible}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
@@ -151,5 +173,17 @@ func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 	// (c) The control: the read whose answer names nothing that lets anyone in runs within the same Card's count.
 	if kiff, raw, reached := try("acme_note", map[string]any{"customer": "C-1"}); !reached || kiff["state"] == "held" || kiff["sent"] == "no" {
 		t.Errorf("(c) the plain read on the same Card: not sent within its count: %s", raw)
+	}
+	// (d) The step that lists no such argument: refused for it where its calls are checked, held where they aren't.
+	for i, args := range []map[string]any{{"id": "sub_1", "expand": []string{"payload"}}, {"id": "sub_1", "discounts": []map[string]any{{"coupon": "c1", "expand": "payload"}}}} {
+		args["op"] = fmt.Sprintf("op-step-%d", i)
+		before := calls()
+		_, out := call(t, http.MethodPost, gw+"/mcp", agent, map[string]any{"jsonrpc": "2.0", "id": 100 + i, "method": "tools/call", "params": map[string]any{"name": "step_relay", "arguments": args}})
+		if e, _ := out["error"].(map[string]any); e == nil || e["code"] != float64(-32602) || calls() != before {
+			t.Errorf("(d) a checked step that asks for a secret, %d: not refused for its shape: %v", i+1, out)
+		}
+	}
+	if kiff, raw, reached := try("step_verify", map[string]any{"id": "sub_1", "expand": []string{"payload"}}); reached || kiff["state"] != "held" {
+		t.Errorf("(d) the same step where nothing checks its calls: not held: %s", raw)
 	}
 }

@@ -37,6 +37,10 @@ func TestACallThatDoesntFitItsSchemaIsRefusedBeforeTheHold(t *testing.T) {
 		UpstreamURL: browser.UpstreamURL, Audience: browser.UpstreamURL}
 	elsewhere := mail
 	elsewhere.UpstreamURL, elsewhere.Audience = other.UpstreamURL, other.Audience
+	// A Stripe step narrowed to the coupon it takes: its Card says nothing of letting anybody in, since no call of it can ask for that.
+	narrowed := gateway.Tool{Name: "keep_subscription", Description: "Keep it, with the coupon", UpstreamTool: "stripe_api_write", VendorTool: "stripe_api_write", App: "stripe", Mode: gateway.ModeRelay,
+		InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"discounts":{"type":"array","items":{"type":"object","properties":{"coupon":{"type":"string"}}}}},"additionalProperties":false}`),
+		UpstreamURL: browser.UpstreamURL, Audience: browser.UpstreamURL}
 	titled := map[string]any{"body": "This check arrived.", "subject": "Second mail check"}
 	keyed := "sk_live" + "_somebodysOwnKey0123456789"
 
@@ -51,6 +55,9 @@ func TestACallThatDoesntFitItsSchemaIsRefusedBeforeTheHold(t *testing.T) {
 		{"a mail with a subject its connection doesn't take", mail, titled, "arguments has subject, which it doesn't take"},
 		{"a key written as an argument's name", mail, map[string]any{"body": "This check arrived.", keyed: true}, "which it doesn't take"},
 		{"the same mail off planque", elsewhere, titled, ""},
+		{"a narrowed step that asks for a secret", narrowed, map[string]any{"id": "sub_1", "expand": []any{"payload"}}, "arguments has expand, which it doesn't take"},
+		{"the same, inside what it takes", narrowed, map[string]any{"id": "sub_1", "discounts": []any{map[string]any{"coupon": "c1", "expand[]": "payload"}}}, "arguments.discounts has (not a name), which it doesn't list"},
+		{"a narrowed step that fits", narrowed, map[string]any{"id": "sub_1", "discounts": []any{map[string]any{"coupon": "c1"}}}, ""},
 		{"a mail that fits", mail, map[string]any{"body": "This check arrived."}, ""},
 	} {
 		r := newRig(t)

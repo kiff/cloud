@@ -1098,9 +1098,13 @@ func TestAToolThatAsksAnywayIsSaidWithWhatWouldLetItRun(t *testing.T) {
 		"one that can't be undone":                                      {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true}, nil, "cant_be_undone", []string{"count"}, 0, 1},
 		"one that can't be undone, ten a day and a total of its amount": {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true, Amount: "amount"}, []any{count, bare("calendar_day")}, "cant_be_undone", nil, 2, 1},
 		"one that can't be undone, ten a day and two for each channel":  {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true}, []any{count, map[string]any{"of": "count", "most": 2, "window": "calendar_day", "past": "asks", "per": "channel"}}, "cant_be_undone", []string{"count_alone"}, 0, 3},
-		"a payment, so much each":                                       {money, []any{sum("each")}, "moves_money", []string{"total"}, 1, 1},
-		"a payment inside a total":                                      {money, []any{sum("calendar_day")}, "", nil, 0, 1},
-		"a plain look":                                                  {tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true}, nil, "", nil, 0, 1},
+		"a mail to anybody, at most ten a day": {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true, Reaches: &tooloutcome.Reaches{Sends: true, Anyone: true, By: "to"}},
+			[]any{map[string]any{"of": "count", "most": 10, "window": "calendar_day", "past": "refused"}}, "reaches_anyone", nil, 0, 2},
+		"a mail whose connection fixes who, at most ten a day": {tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true, HandsOutRead: true, Reaches: &tooloutcome.Reaches{Sends: true, Only: []string{"me@shop.example"}}},
+			[]any{map[string]any{"of": "count", "most": 10, "window": "calendar_day", "past": "refused"}}, "", nil, 0, 1},
+		"a payment, so much each":  {money, []any{sum("each")}, "moves_money", []string{"total"}, 1, 1},
+		"a payment inside a total": {money, []any{sum("calendar_day")}, "", nil, 0, 1},
+		"a plain look":             {tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true}, nil, "", nil, 0, 1},
 	} {
 		t.Run(name, func(t *testing.T) {
 			tool := "refund_charge"
