@@ -34,7 +34,7 @@ type CalledReader interface {
 }
 
 // Called reads them for the held calls args, by proposal id, from what the same agent was answered on the same connection before the
-// held call, newest first: the newest answer that names a thing says its name. An id that no answer holds as a thing's own isn't in
+// held call: the newest answer that holds a thing says its name, or that it can't be told. An id that no answer holds as a thing's own isn't in
 // what it returns. Where the tables don't exist yet, there are none.
 func (p *Postgres) Called(ctx context.Context, tenantID string, args map[string]json.RawMessage) (map[string][]Called, error) {
 	out := map[string][]Called{}
@@ -73,37 +73,44 @@ func (p *Postgres) Called(ctx context.Context, tenantID string, args map[string]
 		return nil, err
 	}
 	defer rows.Close()
-	found := map[[2]string]Called{}
+	found := map[string]map[namedID]Called{}
 	for rows.Next() {
 		var op, answer string
 		var at time.Time
 		if err := rows.Scan(&op, &answer, &at); err != nil {
 			return nil, fmt.Errorf("what an app calls what a held call names: %w", err)
 		}
-		docs, cut := answerDocs(answer)
-		for _, n := range ids[op] {
-			k := [2]string{op, n.id}
-			if had, ok := found[k]; ok && !had.Unsure {
-				continue // a newer answer named it
-			}
-			name, held := nameIn(docs, n.id)
-			if !held && !slices.ContainsFunc(cut, func(text string) bool { return strings.Contains(text, n.id) }) {
-				continue
-			}
-			found[k] = Called{Arg: n.arg, ID: n.id, Name: name, At: at, Unsure: name == ""}
+		if found[op] == nil {
+			found[op] = map[namedID]Called{}
 		}
+		calledBy(found[op], ids[op], answer, at)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 	for op, list := range ids {
 		for _, n := range list {
-			if one, ok := found[[2]string{op, n.id}]; ok {
+			if one, ok := found[op][n]; ok {
 				out[op] = append(out[op], one)
 			}
 		}
 	}
 	return out, nil
+}
+
+// calledBy adds to found what one answer calls each of ids. Answers are given newest first, and the first that holds a thing decides,
+// named or not: an older name is never said over a newer answer that can't tell it.
+func calledBy(found map[namedID]Called, ids []namedID, answer string, at time.Time) {
+	docs, cut := answerDocs(answer)
+	for _, n := range ids {
+		if _, ok := found[n]; ok {
+			continue
+		}
+		name, held := nameIn(docs, n.id)
+		if held || slices.ContainsFunc(cut, func(text string) bool { return strings.Contains(text, n.id) }) {
+			found[n] = Called{Arg: n.arg, ID: n.id, Name: name, At: at, Unsure: name == ""}
+		}
+	}
 }
 
 // answerDocs are the JSON values in a tool's answer, and those of its texts that begin as one and can't be read as one: cut short.
