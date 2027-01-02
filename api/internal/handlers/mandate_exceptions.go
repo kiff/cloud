@@ -136,9 +136,10 @@ func (h *MandatesHandler) heldArguments(r *http.Request, tenantID string, es []m
 		return nil, false
 	}
 	made := h.madeByHeld(r, tenantID, es, m)
+	named := h.namedByHeld(r, tenantID, es, m, made)
 	args = make(map[string]heldCall, len(m))
 	for id, a := range m {
-		args[id] = heldCall{args: a, fixed: fixed[id], made: made[id]}
+		args[id] = heldCall{args: a, fixed: fixed[id], made: made[id], named: named[id]}
 	}
 	return args, true
 }

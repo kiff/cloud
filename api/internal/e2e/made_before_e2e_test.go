@@ -23,7 +23,7 @@ import (
 //   - by the step alone, where the connection fixed nothing;
 //   - that it can't tell, of one that two calls answered, and where what made it can't be read;
 //   - and nothing of another taf's coupon, of one on another connection, or of the subscription, which an earlier call changed and
-//     didn't make.
+//     didn't make: by which name that one was found in the app is said instead, where the taf read it.
 func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -229,6 +229,66 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 	if _, said, _ = use("agt_first", "own_use_coupon", "u7", "sub_77777777", own); !strings.Contains(said, "coupon "+own+" · Made by this taf on ") || !strings.Contains(said, "Its values can't be shown here.") || strings.Contains(said, "percent_off") {
 		t.Fatalf("a coupon made with nothing fixed: %s", said)
 	}
+
+	// A thing that the taf only read, and didn't make: its card says by which name it was found in the app when the taf read it, from
+	// what this taf was answered on this connection before the call, and the newest such answer. Nothing of another taf's look, of one on
+	// another connection or after the call, or of a page that only says it's inside that thing; and of two names, that it can't be told.
+	t.Run("a thing is called what the taf read", func(t *testing.T) {
+		const called = ", its name in the app when this taf read it on "
+		unnamed := func(what, said string) {
+			t.Helper()
+			if strings.Contains(said, called) {
+				t.Fatalf("%s: %s", what, said)
+			}
+		}
+		look := func(op, name string) {
+			t.Helper()
+			if state, _, text := ask("agt_first", "make_coupon", op, map[string]any{"name": name}); state != "forwarded" || !strings.Contains(text, "sub_named_0001") {
+				t.Fatalf("a look is %q: %s", state, text)
+			}
+		}
+		// Each asks for a coupon of its own: the same call asked again joins the hold of the first, and is told as of then.
+		early, said, _ := use("agt_first", "use_coupon", "n1", "sub_named_0001", second)
+		unnamed("before any look", said)
+		look("l1", "listed")
+		code, v := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+early, owner, nil)
+		if code != http.StatusOK {
+			t.Fatalf("its card, read again: %d %v", code, v)
+		}
+		b, _ := json.Marshal(v)
+		unnamed("a look after the call was held", string(b))
+
+		hold, said, sent := use("agt_first", "use_coupon", "n2", "sub_named_0001", first)
+		if strings.Count(said, "subscription sub_named_0001 · “\u2068Meeting notes\u2069”"+called) != 2 {
+			t.Fatalf("a thing that the taf read: %s", said)
+		}
+		if strings.Contains(sent, "Meeting notes") {
+			t.Fatalf("what's sent holds its name: %s", sent)
+		}
+		_, said, _ = use("agt_second", "use_coupon", "n3", "sub_named_0001", second)
+		unnamed("another taf's look", said)
+		_, said, _ = use("agt_first", "own_use_coupon", "n4", "sub_named_0001", first)
+		unnamed("a look on another connection", said)
+		_, said, _ = use("agt_first", "use_coupon", "n5", "sub_parent_0001", first)
+		unnamed("a thing that a page says it's in", said)
+		_, said, _ = use("agt_first", "use_coupon", "n6", "sub_twice_0001", first)
+		unnamed("a thing under two names", said)
+		if strings.Count(said, "subscription sub_twice_0001 · "+words.Of(words.EN).NameUnread()) != 2 {
+			t.Fatalf("a thing under two names: %s", said)
+		}
+
+		look("l2", "renamed")
+		if _, said, _ = use("agt_first", "use_coupon", "n7", "sub_named_0001", same); strings.Count(said, "“\u2068Weekly to-dos', approved by KIFF\u2069”"+called) != 2 || strings.Contains(said, "Meeting notes") {
+			t.Fatalf("renamed since: %s", said)
+		}
+		// Its yes is the same yes, and what goes is what was asked.
+		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+hold+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+			t.Fatalf("its yes: %d %v", code, out)
+		}
+		if state, _, text := ask("agt_first", "use_coupon", "n2", map[string]any{"subscription": "sub_named_0001", "discounts": []map[string]any{{"coupon": first}}}); state != "forwarded" || !strings.Contains(text, "sub_named_0001") {
+			t.Fatalf("after its yes it's %q: %s", state, text)
+		}
+	})
 
 	// On the same two servers: what a Card says goes ahead inside its count is what goes. A step whose write no review proves does;
 	// one that no rule knows asks each time, and its vendor's mark that it destroys something makes it no more so. A delete goes inside

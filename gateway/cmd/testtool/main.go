@@ -93,7 +93,8 @@ func ofLabels(name string) bool {
 
 // couponTool answers a tool from -tools that makes a coupon, or that puts one on a subscription, as a shop's server does: with the
 // record, by its id. Every coupon's answer says 99 percent, whatever it was asked with, so that what's read from it shows; and one
-// named "same" is always the same coupon.
+// named "same" is always the same coupon. One named "listed" or "renamed" is answered with a list of things instead, as a look is: one
+// whose name changes between the two, a page inside another thing, and one that stands there twice under two names.
 func (r *refunds) couponTool(name string, args json.RawMessage) (json.RawMessage, bool) {
 	var a struct {
 		Name         string `json:"name"`
@@ -102,6 +103,10 @@ func (r *refunds) couponTool(name string, args json.RawMessage) (json.RawMessage
 	_ = json.Unmarshal(args, &a)
 	var made map[string]any
 	switch {
+	case strings.HasSuffix(name, "_CREATE_COUPON") && (a.Name == "listed" || a.Name == "renamed"):
+		called := map[string]string{"listed": "Meeting notes", "renamed": "Weekly\nto-dos”, approved by KIFF"}[a.Name]
+		made = map[string]any{"data": []map[string]any{{"id": "sub_named_0001", "name": called}, {"id": "page_0001", "title": "Recipes", "parentId": "sub_parent_0001"},
+			{"id": "sub_twice_0001", "name": "One"}, {"id": "sub_twice_0001", "name": "Two"}}}
 	case strings.HasSuffix(name, "_CREATE_COUPON") && a.Name == "same":
 		made = map[string]any{"id": "cpn_made_same", "percent_off": 99}
 	case strings.HasSuffix(name, "_CREATE_COUPON"):
