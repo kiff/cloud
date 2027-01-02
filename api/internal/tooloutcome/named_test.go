@@ -44,9 +44,12 @@ func TestTheNameOfAThingIsItsOwn(t *testing.T) {
 		"cut short":                       {answer(`{"value":[` + section + `,{"id":"0-79`), "", false, true},
 		"not an answer":                   {`[`, "", false, true},
 	} {
-		docs, cut := answerDocs(c.answer)
-		if name, held := nameIn(docs, id); name != c.name || held != c.held || len(cut) > 0 != c.cut {
-			t.Errorf("%s: %q, held %v, cut %d; want %q, %v, %v", what, name, held, len(cut), c.name, c.held, c.cut)
+		for range 20 { // an object's fields come in no order
+			docs, cut := answerDocs(c.answer)
+			if name, held := nameIn(docs, id); name != c.name || held != c.held || len(cut) > 0 != c.cut {
+				t.Errorf("%s: %q, held %v, cut %d; want %q, %v, %v", what, name, held, len(cut), c.name, c.held, c.cut)
+				break
+			}
 		}
 	}
 	docs, _ := answerDocs(answer(`{"id":9007199254740993,"title":"Invoice"}`))
