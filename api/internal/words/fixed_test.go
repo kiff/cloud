@@ -56,3 +56,26 @@ func TestMadeBeforeInEveryLanguage(t *testing.T) {
 		}
 	}
 }
+
+// Every such language says by which name a thing was found in the app, and when: the name once, between quotes and in its own direction,
+// with nothing in it read as a place of ours; and that its name couldn't be told. Both name who read or couldn't.
+func TestTheNameOfAThingInEveryLanguage(t *testing.T) {
+	en := Of(EN)
+	for _, l := range heldLanguages() {
+		w := Of(l)
+		said, unread := w.Named("AT", "{date} NAME"), w.NameUnread()
+		_, before, ok := strings.Cut(said, "\u2068{date} NAME\u2069")
+		if !ok || strings.Count(said, "AT") != 1 || strings.ContainsAny(before, "{}") || !strings.Contains(said, "taf") {
+			t.Errorf("%s: %q", l, said)
+		}
+		if r := []rune(said); len(r) == 0 || !strings.ContainsRune("“«„\"‘「»", r[0]) || r[1] != '\u2068' && r[2] != '\u2068' {
+			t.Errorf("%s: the name doesn't open the line, between quotes: %q", l, said)
+		}
+		if !strings.Contains(unread, "KIFF") || strings.ContainsAny(unread, "{}") {
+			t.Errorf("%s: unread %q", l, unread)
+		}
+		if l != EN && (said == en.Named("AT", "{date} NAME") || unread == en.NameUnread()) {
+			t.Errorf("%s: a line falls back to English", l)
+		}
+	}
+}

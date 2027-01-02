@@ -4,342 +4,440 @@
   "unsaid": "Its connection also sets values that can't be shown here.",
   "made_with": "Made by this taf on {date}, with these values set when the app was connected:",
   "made_unsaid": "Made by this taf on {date}, by its step “{step}”. Its values can't be shown here.",
-  "made_unread": "KIFF can't tell what this was made with, so check it in the app before you approve."
+  "made_unread": "KIFF can't tell what this was made with, so check it in the app before you approve.",
+  "named": "“{name}”, its name in the app when this taf read it on {date}",
+  "name_unread": "KIFF couldn't tell its name in the app."
  },
  "ar": {
   "heading": "قيم حُدِّدت عند ربط التطبيق، وتُرسَل كما هي:",
   "unsaid": "يحدّد الربط أيضًا قيمًا لا يمكن عرضها هنا.",
   "made_with": "أنشأه هذا الـ taf في {date}، بهذه القيم المحدَّدة عند ربط التطبيق:",
   "made_unsaid": "أنشأه هذا الـ taf في {date}، في خطوته «{step}». لا يمكن عرض قيمه هنا.",
-  "made_unread": "لا يستطيع KIFF معرفة القيم التي أُنشئ بها هذا، لذا تحقّق منه في التطبيق قبل أن توافق."
+  "made_unread": "لا يستطيع KIFF معرفة القيم التي أُنشئ بها هذا، لذا تحقّق منه في التطبيق قبل أن توافق.",
+  "named": "«{name}»، اسمه في التطبيق حين قرأه هذا الـ taf في {date}",
+  "name_unread": "لم يتمكّن KIFF من معرفة اسمه في التطبيق."
  },
  "az": {
   "heading": "Tətbiq qoşulanda təyin edilmiş dəyərlər, olduğu kimi göndərilir:",
   "unsaid": "Bağlantı burada göstərilə bilməyən dəyərləri də təyin edir.",
   "made_with": "Bu taf tərəfindən {date} tarixində, tətbiq qoşulanda təyin edilmiş bu dəyərlərlə yaradılıb:",
   "made_unsaid": "Bu taf tərəfindən {date} tarixində, «{step}» addımında yaradılıb. Onun dəyərləri burada göstərilə bilməz.",
-  "made_unread": "KIFF bunun hansı dəyərlərlə yaradıldığını deyə bilmir, ona görə də təsdiqləməzdən əvvəl tətbiqdə yoxlayın."
+  "made_unread": "KIFF bunun hansı dəyərlərlə yaradıldığını deyə bilmir, ona görə də təsdiqləməzdən əvvəl tətbiqdə yoxlayın.",
+  "named": "«{name}», bu taf onu {date} tarixində oxuyanda tətbiqdəki adı",
+  "name_unread": "KIFF onun tətbiqdəki adını müəyyən edə bilmədi."
  },
  "bg": {
   "heading": "Стойности, зададени при свързването на приложението, изпратени без промяна:",
   "unsaid": "Връзката задава и стойности, които не могат да бъдат показани тук.",
   "made_with": "Създадено от този taf на {date}, с тези стойности, зададени при свързването на приложението:",
   "made_unsaid": "Създадено от този taf на {date}, в стъпката му „{step}“. Стойностите му не могат да бъдат показани тук.",
-  "made_unread": "KIFF не може да каже с какво е създадено това, затова го проверете в приложението, преди да одобрите."
+  "made_unread": "KIFF не може да каже с какво е създадено това, затова го проверете в приложението, преди да одобрите.",
+  "named": "„{name}“, името му в приложението, когато този taf го прочете на {date}",
+  "name_unread": "KIFF не успя да разбере името му в приложението."
  },
  "bn": {
   "heading": "অ্যাপ সংযোগের সময় ঠিক করা মান, যেমন আছে তেমনই পাঠানো হয়:",
   "unsaid": "সংযোগটি এমন মানও ঠিক করে যা এখানে দেখানো যায় না।",
   "made_with": "এই taf {date}-এ তৈরি করেছে, অ্যাপ সংযোগের সময় ঠিক করা এই মানগুলো দিয়ে:",
   "made_unsaid": "এই taf {date}-এ তার ধাপ “{step}”-এ তৈরি করেছে। এর মান এখানে দেখানো যায় না।",
-  "made_unread": "KIFF বলতে পারে না এটি কী দিয়ে তৈরি হয়েছিল, তাই অনুমোদন করার আগে অ্যাপে এটি দেখে নিন।"
+  "made_unread": "KIFF বলতে পারে না এটি কী দিয়ে তৈরি হয়েছিল, তাই অনুমোদন করার আগে অ্যাপে এটি দেখে নিন।",
+  "named": "“{name}”, এই taf {date}-এ এটি পড়ার সময় অ্যাপে এর নাম",
+  "name_unread": "KIFF অ্যাপে এর নাম জানতে পারেনি।"
  },
  "ca": {
   "heading": "Valors fixats en connectar l'app, enviats tal com són:",
   "unsaid": "La connexió també fixa valors que no es poden mostrar aquí.",
   "made_with": "Creat per aquest taf el {date}, amb aquests valors fixats en connectar l'app:",
   "made_unsaid": "Creat per aquest taf el {date}, al seu pas «{step}». Els seus valors no es poden mostrar aquí.",
-  "made_unread": "KIFF no pot dir amb què es va crear això, així que comprova-ho a l'app abans d'aprovar-ho."
+  "made_unread": "KIFF no pot dir amb què es va crear això, així que comprova-ho a l'app abans d'aprovar-ho.",
+  "named": "«{name}», el seu nom a l'app quan aquest taf el va llegir el {date}",
+  "name_unread": "KIFF no ha pogut saber el seu nom a l'app."
  },
  "cs": {
   "heading": "Hodnoty nastavené při připojení aplikace, odeslané beze změny:",
   "unsaid": "Připojení nastavuje i hodnoty, které tu nelze zobrazit.",
   "made_with": "Vytvořil tento taf {date}, s těmito hodnotami nastavenými při připojení aplikace:",
   "made_unsaid": "Vytvořil tento taf {date} ve svém kroku „{step}“. Jeho hodnoty tu nelze zobrazit.",
-  "made_unread": "KIFF nedokáže říct, s čím to bylo vytvořeno, tak si to před schválením ověřte v aplikaci."
+  "made_unread": "KIFF nedokáže říct, s čím to bylo vytvořeno, tak si to před schválením ověřte v aplikaci.",
+  "named": "„{name}“, název v aplikaci, když ho tento taf četl {date}",
+  "name_unread": "KIFF nedokázal zjistit název v aplikaci."
  },
  "de": {
   "heading": "Beim Verbinden der App festgelegte Werte, unverändert gesendet:",
   "unsaid": "Die Verbindung legt außerdem Werte fest, die hier nicht angezeigt werden können.",
   "made_with": "Von diesem taf am {date} erstellt, mit diesen beim Verbinden der App festgelegten Werten:",
   "made_unsaid": "Von diesem taf am {date} in seinem Schritt „{step}“ erstellt. Seine Werte können hier nicht angezeigt werden.",
-  "made_unread": "KIFF kann nicht sagen, womit das erstellt wurde, prüf es also in der App, bevor du zustimmst."
+  "made_unread": "KIFF kann nicht sagen, womit das erstellt wurde, prüf es also in der App, bevor du zustimmst.",
+  "named": "„{name}“, der Name in der App, als dieser taf ihn am {date} gelesen hat",
+  "name_unread": "KIFF konnte den Namen in der App nicht feststellen."
  },
  "dv": {
   "heading": "އެޕް ގުޅުވިއިރު ކަނޑައަޅާފައިވާ އަގުތައް، އޮތް ގޮތަށް ފޮނުވޭ:",
   "unsaid": "ގުޅުމުން މިތަނުގައި ދައްކައިނުލެވޭ އަގުތަކެއްވެސް ކަނޑައަޅައެވެ.",
   "made_with": "މި taf އިން {date} ގައި، އެޕް ގުޅުވިއިރު ކަނޑައަޅާފައިވާ މި އަގުތަކާއެކު ހަދާފައިވާ:",
   "made_unsaid": "މި taf އިން {date} ގައި، އޭގެ ފިޔަވަޅު \"{step}\" ގައި ހަދާފައިވާ. އޭގެ އަގުތައް މިތަނުގައި ދައްކައެއް ނުލެވޭނެ.",
-  "made_unread": "މިއީ ކޮން އަގުތަކަކާއެކު ހެދިއެއްޗެއްކަން KIFF އަށް ނޭނގޭ، އެހެންކަމުން ހުއްދަދިނުމުގެ ކުރިން އެޕުގައި ބަލާލާ."
+  "made_unread": "މިއީ ކޮން އަގުތަކަކާއެކު ހެދިއެއްޗެއްކަން KIFF އަށް ނޭނގޭ، އެހެންކަމުން ހުއްދަދިނުމުގެ ކުރިން އެޕުގައި ބަލާލާ.",
+  "named": "\"{name}\"، މި taf އިން {date} ގައި ކިޔިއިރު އެޕުގައި އޮތް ނަން",
+  "name_unread": "އެޕުގައި އޮތް ނަމެއް KIFF އަކަށް ނޭނގުނު."
  },
  "dz": {
   "heading": "ཨེབ་མཐུད་པའི་སྐབས་ གཏན་འཁེལ་འབད་ཡོད་པའི་ གནས་གོང་ཚུ་ ཡོད་ཚད་བཞིན་ གཏང་ཡི:",
   "unsaid": "མཐུད་ལམ་གྱིས་ ནཱ་ལུ་ སྟོན་མ་ཚུགས་པའི་ གནས་གོང་ཚུ་ཡང་ གཏན་འཁེལ་འབདཝ་ཨིན།",
   "made_with": "taf འདི་གིས་ {date} ལུ་ ཨེབ་མཐུད་པའི་སྐབས་ གཏན་འཁེལ་འབད་ཡོད་པའི་ གནས་གོང་འདི་ཚུ་དང་གཅིག་ཁར་ བཟོ་ཡི:",
   "made_unsaid": "taf འདི་གིས་ {date} ལུ་ ཁོ་གི་རིམ་པ་ \"{step}\" ནང་ བཟོ་ཡི། ཁོ་གི་གནས་གོང་ཚུ་ ནཱ་ལུ་ སྟོན་མ་ཚུགས།",
-  "made_unread": "འདི་ ག་ཅི་ཐོག་ལས་བཟོ་ཡི་ག་ KIFF གིས་ སླབ་མ་ཚུགས། དེ་འབདཝ་ལས་ ཆོག་ཐམ་མ་བྱིན་པའི་ཧེ་མ་ ཨེཔ་ནང་ ཞིབ་དཔྱད་འབད།"
+  "made_unread": "འདི་ ག་ཅི་ཐོག་ལས་བཟོ་ཡི་ག་ KIFF གིས་ སླབ་མ་ཚུགས། དེ་འབདཝ་ལས་ ཆོག་ཐམ་མ་བྱིན་པའི་ཧེ་མ་ ཨེཔ་ནང་ ཞིབ་དཔྱད་འབད།",
+  "named": "\"{name}\" འདི་ taf འདི་གིས་ {date} ལུ་ ལྷག་པའི་སྐབས་ ཨེཔ་ནང་གི་མིང་ཨིན།",
+  "name_unread": "ཨེཔ་ནང་གི་མིང་ KIFF གིས་ ཤེས་མ་ཚུགས།"
  },
  "el": {
   "heading": "Τιμές που ορίστηκαν κατά τη σύνδεση της εφαρμογής, στέλνονται ως έχουν:",
   "unsaid": "Η σύνδεση ορίζει επίσης τιμές που δεν μπορούν να εμφανιστούν εδώ.",
   "made_with": "Δημιουργήθηκε από αυτό το taf στις {date}, με αυτές τις τιμές που ορίστηκαν κατά τη σύνδεση της εφαρμογής:",
   "made_unsaid": "Δημιουργήθηκε από αυτό το taf στις {date}, στο βήμα του «{step}». Οι τιμές του δεν μπορούν να εμφανιστούν εδώ.",
-  "made_unread": "Το KIFF δεν μπορεί να πει με τι δημιουργήθηκε αυτό, γι' αυτό ελέγξτε το στην εφαρμογή πριν εγκρίνετε."
+  "made_unread": "Το KIFF δεν μπορεί να πει με τι δημιουργήθηκε αυτό, γι' αυτό ελέγξτε το στην εφαρμογή πριν εγκρίνετε.",
+  "named": "«{name}», το όνομά του στην εφαρμογή όταν το διάβασε αυτό το taf στις {date}",
+  "name_unread": "Το KIFF δεν μπόρεσε να βρει το όνομά του στην εφαρμογή."
  },
  "es": {
   "heading": "Valores fijados al conectar la app, enviados tal cual:",
   "unsaid": "La conexión también fija valores que no se pueden mostrar aquí.",
   "made_with": "Creado por este taf el {date}, con estos valores fijados al conectar la app:",
   "made_unsaid": "Creado por este taf el {date}, en su paso «{step}». Sus valores no se pueden mostrar aquí.",
-  "made_unread": "KIFF no puede saber con qué se creó esto, así que compruébalo en la app antes de aprobar."
+  "made_unread": "KIFF no puede saber con qué se creó esto, así que compruébalo en la app antes de aprobar.",
+  "named": "«{name}», su nombre en la app cuando este taf lo leyó el {date}",
+  "name_unread": "KIFF no pudo saber su nombre en la app."
  },
  "et": {
   "heading": "Rakenduse ühendamisel määratud väärtused, saadetakse muutmata:",
   "unsaid": "Ühendus määrab ka väärtusi, mida siin näidata ei saa.",
   "made_with": "Selle tafi loodud {date}, nende rakenduse ühendamisel määratud väärtustega:",
   "made_unsaid": "Selle tafi loodud {date} tema sammus „{step}“. Selle väärtusi siin näidata ei saa.",
-  "made_unread": "KIFF ei oska öelda, millega see loodi, seega kontrolli seda enne kinnitamist rakenduses."
+  "made_unread": "KIFF ei oska öelda, millega see loodi, seega kontrolli seda enne kinnitamist rakenduses.",
+  "named": "„{name}“, selle nimi rakenduses, kui see taf seda {date} luges",
+  "name_unread": "KIFF ei saanud teada selle nime rakenduses."
  },
  "fr": {
   "heading": "Valeurs fixées à la connexion de l'app, envoyées telles quelles :",
   "unsaid": "La connexion fixe aussi des valeurs qui ne peuvent pas être affichées ici.",
   "made_with": "Créé par ce taf le {date}, avec ces valeurs fixées à la connexion de l'app :",
   "made_unsaid": "Créé par ce taf le {date}, à son étape « {step} ». Ses valeurs ne peuvent pas être affichées ici.",
-  "made_unread": "KIFF ne peut pas dire avec quoi ceci a été créé, vérifiez-le donc dans l'app avant d'approuver."
+  "made_unread": "KIFF ne peut pas dire avec quoi ceci a été créé, vérifiez-le donc dans l'app avant d'approuver.",
+  "named": "« {name} », son nom dans l'app quand ce taf l'a lu le {date}",
+  "name_unread": "KIFF n'a pas pu déterminer son nom dans l'app."
  },
  "he": {
   "heading": "ערכים שנקבעו בעת חיבור האפליקציה, נשלחים כפי שהם:",
   "unsaid": "החיבור קובע גם ערכים שלא ניתן להציג כאן.",
   "made_with": "נוצר על ידי ה-taf הזה ב-{date}, עם הערכים האלה שנקבעו בעת חיבור האפליקציה:",
   "made_unsaid": "נוצר על ידי ה-taf הזה ב-{date}, בשלב שלו \"{step}\". לא ניתן להציג כאן את הערכים שלו.",
-  "made_unread": "KIFF לא יכול לדעת עם מה זה נוצר, אז כדאי לבדוק את זה באפליקציה לפני שמאשרים."
+  "made_unread": "KIFF לא יכול לדעת עם מה זה נוצר, אז כדאי לבדוק את זה באפליקציה לפני שמאשרים.",
+  "named": "\"{name}\", השם באפליקציה כשה-taf הזה קרא אותו ב-{date}",
+  "name_unread": "KIFF לא הצליח לדעת מה השם באפליקציה."
  },
  "hi": {
   "heading": "ऐप जोड़ते समय तय किए गए मान, जैसे हैं वैसे ही भेजे जाते हैं:",
   "unsaid": "कनेक्शन ऐसे मान भी तय करता है जो यहाँ दिखाए नहीं जा सकते।",
   "made_with": "इस taf ने {date} को बनाया, ऐप जोड़ते समय तय किए गए इन मानों के साथ:",
   "made_unsaid": "इस taf ने {date} को अपने चरण “{step}” में बनाया। इसके मान यहाँ दिखाए नहीं जा सकते।",
-  "made_unread": "KIFF नहीं बता सकता कि यह किन मानों से बनाया गया था, इसलिए मंज़ूरी देने से पहले इसे ऐप में देख लें।"
+  "made_unread": "KIFF नहीं बता सकता कि यह किन मानों से बनाया गया था, इसलिए मंज़ूरी देने से पहले इसे ऐप में देख लें।",
+  "named": "“{name}”, {date} को जब इस taf ने इसे पढ़ा, तब ऐप में इसका नाम",
+  "name_unread": "KIFF ऐप में इसका नाम पता नहीं कर सका।"
  },
  "hr": {
   "heading": "Vrijednosti postavljene pri povezivanju aplikacije, poslane bez izmjena:",
   "unsaid": "Veza postavlja i vrijednosti koje se ovdje ne mogu prikazati.",
   "made_with": "Stvorio ovaj taf {date}, s ovim vrijednostima postavljenima pri povezivanju aplikacije:",
   "made_unsaid": "Stvorio ovaj taf {date} u svom koraku „{step}”. Njegove vrijednosti ne mogu se ovdje prikazati.",
-  "made_unread": "KIFF ne može reći s čime je ovo stvoreno, pa to provjerite u aplikaciji prije nego što odobrite."
+  "made_unread": "KIFF ne može reći s čime je ovo stvoreno, pa to provjerite u aplikaciji prije nego što odobrite.",
+  "named": "„{name}”, naziv u aplikaciji kad ga je ovaj taf pročitao {date}",
+  "name_unread": "KIFF nije mogao utvrditi naziv u aplikaciji."
  },
  "hu": {
   "heading": "Az alkalmazás csatlakoztatásakor rögzített értékek, változatlanul elküldve:",
   "unsaid": "A kapcsolat olyan értékeket is rögzít, amelyek itt nem jeleníthetők meg.",
   "made_with": "Ez a taf hozta létre: {date}, az alkalmazás csatlakoztatásakor rögzített alábbi értékekkel:",
   "made_unsaid": "Ez a taf hozta létre: {date}, a(z) „{step}” lépésében. Az értékei itt nem jeleníthetők meg.",
-  "made_unread": "A KIFF nem tudja megmondani, mivel jött ez létre, ezért jóváhagyás előtt nézd meg az appban."
+  "made_unread": "A KIFF nem tudja megmondani, mivel jött ez létre, ezért jóváhagyás előtt nézd meg az appban.",
+  "named": "„{name}”, a neve az appban, amikor ez a taf olvasta ({date})",
+  "name_unread": "A KIFF nem tudta megállapítani a nevét az appban."
  },
  "hy": {
   "heading": "Հավելվածը միացնելիս սահմանված արժեքներ, ուղարկվում են անփոփոխ:",
   "unsaid": "Կապը սահմանում է նաև արժեքներ, որոնք այստեղ չեն կարող ցուցադրվել։",
   "made_with": "Ստեղծվել է այս taf-ի կողմից {date}-ին՝ հավելվածը միացնելիս սահմանված այս արժեքներով:",
   "made_unsaid": "Ստեղծվել է այս taf-ի կողմից {date}-ին՝ իր «{step}» քայլում։ Դրա արժեքներն այստեղ չեն կարող ցուցադրվել։",
-  "made_unread": "KIFF-ը չի կարող ասել, թե ինչով է սա ստեղծվել, ուստի հաստատելուց առաջ ստուգեք այն հավելվածում։"
+  "made_unread": "KIFF-ը չի կարող ասել, թե ինչով է սա ստեղծվել, ուստի հաստատելուց առաջ ստուգեք այն հավելվածում։",
+  "named": "«{name}», դրա անունը հավելվածում, երբ այս taf-ը կարդաց այն {date}-ին",
+  "name_unread": "KIFF-ը չկարողացավ պարզել դրա անունը հավելվածում։"
  },
  "id": {
   "heading": "Nilai yang ditetapkan saat aplikasi dihubungkan, dikirim apa adanya:",
   "unsaid": "Koneksi ini juga menetapkan nilai yang tidak bisa ditampilkan di sini.",
   "made_with": "Dibuat oleh taf ini pada {date}, dengan nilai-nilai ini yang ditetapkan saat aplikasi dihubungkan:",
   "made_unsaid": "Dibuat oleh taf ini pada {date}, di langkahnya “{step}”. Nilainya tidak bisa ditampilkan di sini.",
-  "made_unread": "KIFF tidak bisa tahu dengan apa ini dibuat, jadi periksa di aplikasinya sebelum Anda menyetujui."
+  "made_unread": "KIFF tidak bisa tahu dengan apa ini dibuat, jadi periksa di aplikasinya sebelum Anda menyetujui.",
+  "named": "“{name}”, namanya di aplikasi saat taf ini membacanya pada {date}",
+  "name_unread": "KIFF tidak bisa mengetahui namanya di aplikasi."
  },
  "it": {
   "heading": "Valori fissati al collegamento dell'app, inviati così come sono:",
   "unsaid": "Il collegamento fissa anche valori che qui non si possono mostrare.",
   "made_with": "Creato da questo taf il {date}, con questi valori fissati al collegamento dell'app:",
   "made_unsaid": "Creato da questo taf il {date}, nel suo passo «{step}». I suoi valori qui non si possono mostrare.",
-  "made_unread": "KIFF non può dire con cosa è stato creato, quindi controllalo nell'app prima di approvare."
+  "made_unread": "KIFF non può dire con cosa è stato creato, quindi controllalo nell'app prima di approvare.",
+  "named": "«{name}», il suo nome nell'app quando questo taf l'ha letto il {date}",
+  "name_unread": "KIFF non è riuscito a sapere il suo nome nell'app."
  },
  "ja": {
   "heading": "アプリの接続時に設定され、そのまま送信される値：",
   "unsaid": "この接続では、ここに表示できない値も設定されます。",
   "made_with": "このtafが{date}に作成。アプリの接続時に設定された次の値：",
   "made_unsaid": "このtafが{date}に手順「{step}」で作成。値はここに表示できません。",
-  "made_unread": "KIFFは、これが何の値で作成されたかを判断できません。承認する前にアプリで確認してください。"
+  "made_unread": "KIFFは、これが何の値で作成されたかを判断できません。承認する前にアプリで確認してください。",
+  "named": "「{name}」、このtafが{date}に読み取った時点のアプリでの名前",
+  "name_unread": "KIFFは、アプリでの名前を確認できませんでした。"
  },
  "ka": {
   "heading": "აპის დაკავშირებისას დაყენებული მნიშვნელობები, იგზავნება უცვლელად:",
   "unsaid": "კავშირი ასევე აყენებს მნიშვნელობებს, რომელთა ჩვენება აქ შეუძლებელია.",
   "made_with": "შექმნილია ამ taf-ის მიერ {date}-ს, აპის დაკავშირებისას დაყენებული ამ მნიშვნელობებით:",
   "made_unsaid": "შექმნილია ამ taf-ის მიერ {date}-ს, მისი ნაბიჯით „{step}“. მისი მნიშვნელობების ჩვენება აქ შეუძლებელია.",
-  "made_unread": "KIFF-ს არ შეუძლია თქვას, რით შეიქმნა ეს, ამიტომ დამტკიცებამდე შეამოწმეთ აპში."
+  "made_unread": "KIFF-ს არ შეუძლია თქვას, რით შეიქმნა ეს, ამიტომ დამტკიცებამდე შეამოწმეთ აპში.",
+  "named": "„{name}“, მისი სახელი აპში, როცა ამ taf-მა წაიკითხა {date}-ს",
+  "name_unread": "KIFF-მა ვერ დაადგინა მისი სახელი აპში."
  },
  "km": {
   "heading": "តម្លៃដែលបានកំណត់ពេលភ្ជាប់កម្មវិធី ហើយផ្ញើដូចដែលវាមាន៖",
   "unsaid": "ការភ្ជាប់ក៏កំណត់តម្លៃដែលមិនអាចបង្ហាញនៅទីនេះបានដែរ។",
   "made_with": "បង្កើតដោយ taf នេះនៅ {date} ជាមួយតម្លៃទាំងនេះដែលបានកំណត់ពេលភ្ជាប់កម្មវិធី៖",
   "made_unsaid": "បង្កើតដោយ taf នេះនៅ {date} ក្នុងជំហាន “{step}” របស់វា។ មិនអាចបង្ហាញតម្លៃរបស់វានៅទីនេះបានទេ។",
-  "made_unread": "KIFF មិនអាចប្រាប់បានថាវាត្រូវបានបង្កើតដោយអ្វីទេ ដូច្នេះសូមពិនិត្យវានៅក្នុងកម្មវិធីមុនពេលអ្នកយល់ព្រម។"
+  "made_unread": "KIFF មិនអាចប្រាប់បានថាវាត្រូវបានបង្កើតដោយអ្វីទេ ដូច្នេះសូមពិនិត្យវានៅក្នុងកម្មវិធីមុនពេលអ្នកយល់ព្រម។",
+  "named": "“{name}” ឈ្មោះរបស់វានៅក្នុងកម្មវិធី ពេល taf នេះបានអានវានៅ {date}",
+  "name_unread": "KIFF មិនអាចដឹងឈ្មោះរបស់វានៅក្នុងកម្មវិធីបានទេ។"
  },
  "ko": {
   "heading": "앱을 연결할 때 정해져 그대로 전송되는 값:",
   "unsaid": "이 연결은 여기에 표시할 수 없는 값도 정합니다.",
   "made_with": "이 taf가 {date}에 만듦. 앱을 연결할 때 정해진 다음 값으로:",
   "made_unsaid": "이 taf가 {date}에 단계 “{step}”에서 만듦. 값은 여기에 표시할 수 없습니다.",
-  "made_unread": "KIFF는 이것이 무엇으로 만들어졌는지 알 수 없으니, 승인하기 전에 앱에서 확인하세요."
+  "made_unread": "KIFF는 이것이 무엇으로 만들어졌는지 알 수 없으니, 승인하기 전에 앱에서 확인하세요.",
+  "named": "“{name}”, 이 taf가 {date}에 읽었을 때 앱에서의 이름",
+  "name_unread": "KIFF가 앱에서의 이름을 확인하지 못했습니다."
  },
  "lo": {
   "heading": "ຄ່າທີ່ກຳນົດໄວ້ຕອນເຊື່ອມຕໍ່ແອັບ ແລະ ສົ່ງໄປຕາມນັ້ນ:",
   "unsaid": "ການເຊື່ອມຕໍ່ຍັງກຳນົດຄ່າທີ່ບໍ່ສາມາດສະແດງຢູ່ນີ້ໄດ້ນຳ.",
   "made_with": "ສ້າງໂດຍ taf ນີ້ເມື່ອ {date} ດ້ວຍຄ່າເຫຼົ່ານີ້ທີ່ກຳນົດໄວ້ຕອນເຊື່ອມຕໍ່ແອັບ:",
   "made_unsaid": "ສ້າງໂດຍ taf ນີ້ເມື່ອ {date} ໃນຂັ້ນຕອນ “{step}” ຂອງມັນ. ບໍ່ສາມາດສະແດງຄ່າຂອງມັນຢູ່ນີ້ໄດ້.",
-  "made_unread": "KIFF ບອກບໍ່ໄດ້ວ່າສິ່ງນີ້ສ້າງດ້ວຍຫຍັງ ສະນັ້ນໃຫ້ກວດເບິ່ງໃນແອັບກ່ອນທີ່ທ່ານຈະອະນຸມັດ."
+  "made_unread": "KIFF ບອກບໍ່ໄດ້ວ່າສິ່ງນີ້ສ້າງດ້ວຍຫຍັງ ສະນັ້ນໃຫ້ກວດເບິ່ງໃນແອັບກ່ອນທີ່ທ່ານຈະອະນຸມັດ.",
+  "named": "“{name}” ຊື່ຂອງມັນໃນແອັບ ຕອນທີ່ taf ນີ້ອ່ານມັນເມື່ອ {date}",
+  "name_unread": "KIFF ບໍ່ສາມາດຮູ້ຊື່ຂອງມັນໃນແອັບໄດ້."
  },
  "lt": {
   "heading": "Reikšmės, nustatytos jungiant programėlę, siunčiamos nepakeistos:",
   "unsaid": "Ryšys taip pat nustato reikšmes, kurių čia parodyti negalima.",
   "made_with": "Sukūrė šis taf {date}, su šiomis reikšmėmis, nustatytomis jungiant programėlę:",
   "made_unsaid": "Sukūrė šis taf {date}, savo žingsnyje „{step}“. Jo reikšmių čia parodyti negalima.",
-  "made_unread": "KIFF negali pasakyti, su kuo tai buvo sukurta, tad prieš patvirtindami patikrinkite tai programėlėje."
+  "made_unread": "KIFF negali pasakyti, su kuo tai buvo sukurta, tad prieš patvirtindami patikrinkite tai programėlėje.",
+  "named": "„{name}“, pavadinimas programėlėje, kai šis taf jį perskaitė {date}",
+  "name_unread": "KIFF negalėjo nustatyti pavadinimo programėlėje."
  },
  "lv": {
   "heading": "Vērtības, kas iestatītas, pievienojot lietotni, nosūtītas nemainītas:",
   "unsaid": "Savienojums iestata arī vērtības, ko šeit nevar parādīt.",
   "made_with": "Izveidoja šis taf {date}, ar šīm vērtībām, kas iestatītas, pievienojot lietotni:",
   "made_unsaid": "Izveidoja šis taf {date} savā solī “{step}”. Tā vērtības šeit nevar parādīt.",
-  "made_unread": "KIFF nevar pateikt, ar ko tas tika izveidots, tāpēc pirms apstiprināšanas pārbaudi to lietotnē."
+  "made_unread": "KIFF nevar pateikt, ar ko tas tika izveidots, tāpēc pirms apstiprināšanas pārbaudi to lietotnē.",
+  "named": "“{name}”, nosaukums lietotnē, kad šis taf to nolasīja {date}",
+  "name_unread": "KIFF nevarēja noteikt nosaukumu lietotnē."
  },
  "mk": {
   "heading": "Вредности поставени при поврзувањето на апликацијата, испратени непроменети:",
   "unsaid": "Врската поставува и вредности што не може да се прикажат тука.",
   "made_with": "Создадено од овој taf на {date}, со овие вредности поставени при поврзувањето на апликацијата:",
   "made_unsaid": "Создадено од овој taf на {date}, во неговиот чекор „{step}“. Неговите вредности не може да се прикажат тука.",
-  "made_unread": "KIFF не може да каже со што е создадено ова, па проверете го во апликацијата пред да одобрите."
+  "made_unread": "KIFF не може да каже со што е создадено ова, па проверете го во апликацијата пред да одобрите.",
+  "named": "„{name}“, неговото име во апликацијата кога овој taf го прочита на {date}",
+  "name_unread": "KIFF не успеа да го дознае неговото име во апликацијата."
  },
  "mn": {
   "heading": "Аппыг холбох үед тогтоосон, байгаагаар нь илгээх утгууд:",
   "unsaid": "Холболт энд харуулах боломжгүй утгуудыг бас тогтоодог.",
   "made_with": "Энэ taf {date}-нд, аппыг холбох үед тогтоосон эдгээр утгаар үүсгэсэн:",
   "made_unsaid": "Энэ taf {date}-нд өөрийн “{step}” алхамд үүсгэсэн. Түүний утгыг энд харуулах боломжгүй.",
-  "made_unread": "KIFF үүнийг юугаар үүсгэснийг хэлж чадахгүй тул зөвшөөрөхөөсөө өмнө аппаас шалгана уу."
+  "made_unread": "KIFF үүнийг юугаар үүсгэснийг хэлж чадахгүй тул зөвшөөрөхөөсөө өмнө аппаас шалгана уу.",
+  "named": "“{name}”, энэ taf {date}-нд уншихад апп дахь нэр нь",
+  "name_unread": "KIFF апп дахь нэрийг нь тодорхойлж чадсангүй."
  },
  "ne": {
   "heading": "एप जोड्दा तोकिएका मानहरू, जस्ताको तस्तै पठाइन्छन्:",
   "unsaid": "जडानले यहाँ देखाउन नसकिने मानहरू पनि तोक्छ।",
   "made_with": "यो taf ले {date} मा, एप जोड्दा तोकिएका यी मानहरूसहित बनायो:",
   "made_unsaid": "यो taf ले {date} मा आफ्नो चरण “{step}” मा बनायो। यसका मानहरू यहाँ देखाउन सकिँदैन।",
-  "made_unread": "यो केसँग बनाइएको थियो भनेर KIFF ले भन्न सक्दैन, त्यसैले स्वीकृत गर्नुअघि एपमा जाँच्नुहोस्।"
+  "made_unread": "यो केसँग बनाइएको थियो भनेर KIFF ले भन्न सक्दैन, त्यसैले स्वीकृत गर्नुअघि एपमा जाँच्नुहोस्।",
+  "named": "“{name}”, यो taf ले {date} मा पढ्दा एपमा यसको नाम",
+  "name_unread": "KIFF ले एपमा यसको नाम पत्ता लगाउन सकेन।"
  },
  "nl": {
   "heading": "Waarden vastgelegd bij het koppelen van de app, ongewijzigd verzonden:",
   "unsaid": "De koppeling legt ook waarden vast die hier niet getoond kunnen worden.",
   "made_with": "Gemaakt door dit taf op {date}, met deze waarden vastgelegd bij het koppelen van de app:",
   "made_unsaid": "Gemaakt door dit taf op {date}, in zijn stap ‘{step}’. Zijn waarden kunnen hier niet getoond worden.",
-  "made_unread": "KIFF kan niet zeggen waarmee dit is gemaakt, dus controleer het in de app voordat je goedkeurt."
+  "made_unread": "KIFF kan niet zeggen waarmee dit is gemaakt, dus controleer het in de app voordat je goedkeurt.",
+  "named": "‘{name}’, de naam in de app toen dit taf die las op {date}",
+  "name_unread": "KIFF kon de naam in de app niet achterhalen."
  },
  "pl": {
   "heading": "Wartości ustalone przy łączeniu aplikacji, wysyłane bez zmian:",
   "unsaid": "Połączenie ustala też wartości, których nie można tu pokazać.",
   "made_with": "Utworzone przez tego tafa {date}, z tymi wartościami ustalonymi przy łączeniu aplikacji:",
   "made_unsaid": "Utworzone przez tego tafa {date} w jego kroku „{step}”. Jego wartości nie można tu pokazać.",
-  "made_unread": "KIFF nie potrafi powiedzieć, z czym to utworzono, więc sprawdź to w aplikacji, zanim zatwierdzisz."
+  "made_unread": "KIFF nie potrafi powiedzieć, z czym to utworzono, więc sprawdź to w aplikacji, zanim zatwierdzisz.",
+  "named": "„{name}”, nazwa w aplikacji, gdy ten taf ją odczytał {date}",
+  "name_unread": "KIFF nie zdołał ustalić nazwy w aplikacji."
  },
  "pt": {
   "heading": "Valores fixados ao ligar a app, enviados tal como estão:",
   "unsaid": "A ligação também fixa valores que não podem ser mostrados aqui.",
   "made_with": "Criado por este taf a {date}, com estes valores fixados ao ligar a app:",
   "made_unsaid": "Criado por este taf a {date}, no seu passo “{step}”. Os seus valores não podem ser mostrados aqui.",
-  "made_unread": "O KIFF não consegue dizer com que valores isto foi criado, por isso confirme na app antes de aprovar."
+  "made_unread": "O KIFF não consegue dizer com que valores isto foi criado, por isso confirme na app antes de aprovar.",
+  "named": "“{name}”, o nome na app quando este taf o leu a {date}",
+  "name_unread": "O KIFF não conseguiu saber o nome na app."
  },
  "pt-BR": {
   "heading": "Valores definidos ao conectar o app, enviados como estão:",
   "unsaid": "A conexão também define valores que não podem ser mostrados aqui.",
   "made_with": "Criado por este taf em {date}, com estes valores definidos ao conectar o app:",
   "made_unsaid": "Criado por este taf em {date}, na etapa “{step}”. Os valores dele não podem ser mostrados aqui.",
-  "made_unread": "O KIFF não consegue dizer com que valores isto foi criado, então confira no app antes de aprovar."
+  "made_unread": "O KIFF não consegue dizer com que valores isto foi criado, então confira no app antes de aprovar.",
+  "named": "“{name}”, o nome no app quando este taf o leu em {date}",
+  "name_unread": "O KIFF não conseguiu saber o nome no app."
  },
  "ro": {
   "heading": "Valori stabilite la conectarea aplicației, trimise neschimbate:",
   "unsaid": "Conexiunea stabilește și valori care nu pot fi afișate aici.",
   "made_with": "Creat de acest taf la {date}, cu aceste valori stabilite la conectarea aplicației:",
   "made_unsaid": "Creat de acest taf la {date}, în pasul său „{step}”. Valorile lui nu pot fi afișate aici.",
-  "made_unread": "KIFF nu poate spune cu ce a fost creat acesta, așa că verifică-l în aplicație înainte să aprobi."
+  "made_unread": "KIFF nu poate spune cu ce a fost creat acesta, așa că verifică-l în aplicație înainte să aprobi.",
+  "named": "„{name}”, numele din aplicație când acest taf l-a citit la {date}",
+  "name_unread": "KIFF nu a putut afla numele din aplicație."
  },
  "si": {
   "heading": "යෙදුම සම්බන්ධ කළ විට සැකසූ අගයන්, එලෙසම යවනු ලැබේ:",
   "unsaid": "සම්බන්ධතාව මෙහි පෙන්විය නොහැකි අගයන් ද සකසයි.",
   "made_with": "මෙම taf විසින් {date} දින, යෙදුම සම්බන්ධ කළ විට සැකසූ මෙම අගයන් සමඟ සාදන ලදී:",
   "made_unsaid": "මෙම taf විසින් {date} දින එහි “{step}” පියවරේදී සාදන ලදී. එහි අගයන් මෙහි පෙන්විය නොහැක.",
-  "made_unread": "මෙය සාදා ඇත්තේ කුමක් සමඟද කියා KIFF හට කිව නොහැක, එබැවින් අනුමත කිරීමට පෙර එය යෙදුමේ පරීක්ෂා කරන්න."
+  "made_unread": "මෙය සාදා ඇත්තේ කුමක් සමඟද කියා KIFF හට කිව නොහැක, එබැවින් අනුමත කිරීමට පෙර එය යෙදුමේ පරීක්ෂා කරන්න.",
+  "named": "“{name}”, මෙම taf එය {date} දින කියවූ විට යෙදුමේ එහි නම",
+  "name_unread": "යෙදුමේ එහි නම KIFF හට දැනගත නොහැකි විය."
  },
  "sk": {
   "heading": "Hodnoty nastavené pri pripojení aplikácie, odoslané bez zmeny:",
   "unsaid": "Pripojenie nastavuje aj hodnoty, ktoré sa tu nedajú zobraziť.",
   "made_with": "Vytvoril tento taf {date}, s týmito hodnotami nastavenými pri pripojení aplikácie:",
   "made_unsaid": "Vytvoril tento taf {date} vo svojom kroku „{step}“. Jeho hodnoty sa tu nedajú zobraziť.",
-  "made_unread": "KIFF nevie povedať, s čím to bolo vytvorené, tak si to pred schválením overte v aplikácii."
+  "made_unread": "KIFF nevie povedať, s čím to bolo vytvorené, tak si to pred schválením overte v aplikácii.",
+  "named": "„{name}“, názov v aplikácii, keď ho tento taf čítal {date}",
+  "name_unread": "KIFF nedokázal zistiť názov v aplikácii."
  },
  "sl": {
   "heading": "Vrednosti, nastavljene ob povezavi aplikacije, poslane nespremenjene:",
   "unsaid": "Povezava nastavi tudi vrednosti, ki jih tu ni mogoče prikazati.",
   "made_with": "Ustvaril ta taf {date}, s temi vrednostmi, nastavljenimi ob povezavi aplikacije:",
   "made_unsaid": "Ustvaril ta taf {date} v svojem koraku »{step}«. Njegovih vrednosti tu ni mogoče prikazati.",
-  "made_unread": "KIFF ne more povedati, s čim je bilo to ustvarjeno, zato to pred odobritvijo preverite v aplikaciji."
+  "made_unread": "KIFF ne more povedati, s čim je bilo to ustvarjeno, zato to pred odobritvijo preverite v aplikaciji.",
+  "named": "»{name}«, ime v aplikaciji, ko ga je ta taf prebral {date}",
+  "name_unread": "KIFF ni mogel ugotoviti imena v aplikaciji."
  },
  "sq": {
   "heading": "Vlera të caktuara kur u lidh aplikacioni, të dërguara ashtu siç janë:",
   "unsaid": "Lidhja cakton edhe vlera që nuk mund të shfaqen këtu.",
   "made_with": "Krijuar nga ky taf më {date}, me këto vlera të caktuara kur u lidh aplikacioni:",
   "made_unsaid": "Krijuar nga ky taf më {date}, në hapin e tij „{step}“. Vlerat e tij nuk mund të shfaqen këtu.",
-  "made_unread": "KIFF nuk mund të thotë me çfarë u krijua kjo, ndaj kontrollojeni në aplikacion para se ta miratoni."
+  "made_unread": "KIFF nuk mund të thotë me çfarë u krijua kjo, ndaj kontrollojeni në aplikacion para se ta miratoni.",
+  "named": "„{name}“, emri i tij në aplikacion kur ky taf e lexoi më {date}",
+  "name_unread": "KIFF nuk mundi ta gjente emrin e tij në aplikacion."
  },
  "sr": {
   "heading": "Vrednosti postavljene pri povezivanju aplikacije, poslate bez izmena:",
   "unsaid": "Veza postavlja i vrednosti koje se ovde ne mogu prikazati.",
   "made_with": "Napravio ovaj taf {date}, sa ovim vrednostima postavljenim pri povezivanju aplikacije:",
   "made_unsaid": "Napravio ovaj taf {date} u svom koraku „{step}“. Njegove vrednosti ne mogu se ovde prikazati.",
-  "made_unread": "KIFF ne može da kaže sa čim je ovo napravljeno, pa to proverite u aplikaciji pre nego što odobrite."
+  "made_unread": "KIFF ne može da kaže sa čim je ovo napravljeno, pa to proverite u aplikaciji pre nego što odobrite.",
+  "named": "„{name}“, naziv u aplikaciji kad ga je ovaj taf pročitao {date}",
+  "name_unread": "KIFF nije mogao da utvrdi naziv u aplikaciji."
  },
  "ta": {
   "heading": "ஆப்பை இணைத்தபோது அமைக்கப்பட்ட மதிப்புகள், அப்படியே அனுப்பப்படும்:",
   "unsaid": "இந்த இணைப்பு இங்கே காட்ட முடியாத மதிப்புகளையும் அமைக்கிறது.",
   "made_with": "இந்த taf {date} அன்று, ஆப்பை இணைத்தபோது அமைக்கப்பட்ட இந்த மதிப்புகளுடன் உருவாக்கியது:",
   "made_unsaid": "இந்த taf {date} அன்று தன் “{step}” படியில் உருவாக்கியது. அதன் மதிப்புகளை இங்கே காட்ட முடியாது.",
-  "made_unread": "இது எதைக் கொண்டு உருவாக்கப்பட்டது என்பதை KIFF ஆல் சொல்ல முடியாது, எனவே ஒப்புதல் அளிக்கும் முன் செயலியில் சரிபாருங்கள்."
+  "made_unread": "இது எதைக் கொண்டு உருவாக்கப்பட்டது என்பதை KIFF ஆல் சொல்ல முடியாது, எனவே ஒப்புதல் அளிக்கும் முன் செயலியில் சரிபாருங்கள்.",
+  "named": "“{name}”, இந்த taf {date} அன்று படித்தபோது செயலியில் இதன் பெயர்",
+  "name_unread": "செயலியில் இதன் பெயரை KIFF ஆல் அறிய முடியவில்லை."
  },
  "tg": {
   "heading": "Қиматҳое, ки ҳангоми пайваст кардани барнома муқаррар шудаанд, ҳамон тавр фиристода мешаванд:",
   "unsaid": "Пайвастшавӣ инчунин қиматҳоеро муқаррар мекунад, ки дар ин ҷо нишон дода намешаванд.",
   "made_with": "Аз ҷониби ин taf дар {date} сохта шуд, бо ин қиматҳое, ки ҳангоми пайваст кардани барнома муқаррар шудаанд:",
   "made_unsaid": "Аз ҷониби ин taf дар {date} дар қадами он «{step}» сохта шуд. Қиматҳои онро дар ин ҷо нишон додан мумкин нест.",
-  "made_unread": "KIFF гуфта наметавонад, ки ин бо чӣ сохта шудааст, бинобар ин пеш аз тасдиқ онро дар барнома санҷед."
+  "made_unread": "KIFF гуфта наметавонад, ки ин бо чӣ сохта шудааст, бинобар ин пеш аз тасдиқ онро дар барнома санҷед.",
+  "named": "«{name}», номи он дар барнома, вақте ки ин taf онро дар {date} хонд",
+  "name_unread": "KIFF номи онро дар барнома муайян карда натавонист."
  },
  "th": {
   "heading": "ค่าที่กำหนดไว้ตอนเชื่อมต่อแอป และส่งไปตามนั้น:",
   "unsaid": "การเชื่อมต่อนี้ยังกำหนดค่าที่แสดงที่นี่ไม่ได้ด้วย",
   "made_with": "สร้างโดย taf นี้เมื่อ {date} ด้วยค่าเหล่านี้ที่กำหนดไว้ตอนเชื่อมต่อแอป:",
   "made_unsaid": "สร้างโดย taf นี้เมื่อ {date} ในขั้นตอน “{step}” ของมัน ค่าของมันแสดงที่นี่ไม่ได้",
-  "made_unread": "KIFF บอกไม่ได้ว่าสิ่งนี้สร้างด้วยค่าอะไร จึงควรตรวจสอบในแอปก่อนอนุมัติ"
+  "made_unread": "KIFF บอกไม่ได้ว่าสิ่งนี้สร้างด้วยค่าอะไร จึงควรตรวจสอบในแอปก่อนอนุมัติ",
+  "named": "“{name}” ชื่อของสิ่งนี้ในแอปตอนที่ taf นี้อ่านเมื่อ {date}",
+  "name_unread": "KIFF ไม่สามารถทราบชื่อของสิ่งนี้ในแอปได้"
  },
  "tk": {
   "heading": "Programma birikdirilende bellenen bahalar, şol durşuna iberilýär:",
   "unsaid": "Birikme bu ýerde görkezip bolmaýan bahalary hem belleýär.",
   "made_with": "Bu taf tarapyndan {date} senesinde, programma birikdirilende bellenen şu bahalar bilen döredildi:",
   "made_unsaid": "Bu taf tarapyndan {date} senesinde öz “{step}” ädiminde döredildi. Onuň bahalaryny bu ýerde görkezip bolmaýar.",
-  "made_unread": "KIFF munuň näme bilen döredilendigini aýdyp bilenok, şonuň üçin tassyklamazdan öň programmada barlaň."
+  "made_unread": "KIFF munuň näme bilen döredilendigini aýdyp bilenok, şonuň üçin tassyklamazdan öň programmada barlaň.",
+  "named": "“{name}”, bu taf ony {date} senesinde okanda programmadaky ady",
+  "name_unread": "KIFF onuň programmadaky adyny anyklap bilmedi."
  },
  "tr": {
   "heading": "Uygulama bağlanırken belirlenen değerler, olduğu gibi gönderilir:",
   "unsaid": "Bağlantı burada gösterilemeyen değerleri de belirler.",
   "made_with": "Bu taf tarafından {date} tarihinde, uygulama bağlanırken belirlenen şu değerlerle oluşturuldu:",
   "made_unsaid": "Bu taf tarafından {date} tarihinde “{step}” adımında oluşturuldu. Değerleri burada gösterilemez.",
-  "made_unread": "KIFF bunun neyle oluşturulduğunu söyleyemiyor, bu yüzden onaylamadan önce uygulamada kontrol edin."
+  "made_unread": "KIFF bunun neyle oluşturulduğunu söyleyemiyor, bu yüzden onaylamadan önce uygulamada kontrol edin.",
+  "named": "“{name}”, bu taf onu {date} tarihinde okuduğunda uygulamadaki adı",
+  "name_unread": "KIFF uygulamadaki adını belirleyemedi."
  },
  "ur": {
   "heading": "ایپ جوڑتے وقت طے کی گئی قدریں، جیسی ہیں ویسی ہی بھیجی جاتی ہیں:",
   "unsaid": "یہ کنکشن ایسی قدریں بھی طے کرتا ہے جو یہاں دکھائی نہیں جا سکتیں۔",
   "made_with": "اس taf نے {date} کو، ایپ جوڑتے وقت طے کی گئی ان قدروں کے ساتھ بنایا:",
   "made_unsaid": "اس taf نے {date} کو اپنے مرحلے “{step}” میں بنایا۔ اس کی قدریں یہاں دکھائی نہیں جا سکتیں۔",
-  "made_unread": "KIFF نہیں بتا سکتا کہ یہ کن قدروں کے ساتھ بنایا گیا تھا، اس لیے منظوری دینے سے پہلے ایپ میں دیکھ لیں۔"
+  "made_unread": "KIFF نہیں بتا سکتا کہ یہ کن قدروں کے ساتھ بنایا گیا تھا، اس لیے منظوری دینے سے پہلے ایپ میں دیکھ لیں۔",
+  "named": "“{name}”، {date} کو جب اس taf نے اسے پڑھا تب ایپ میں اس کا نام",
+  "name_unread": "KIFF ایپ میں اس کا نام معلوم نہیں کر سکا۔"
  },
  "vi": {
   "heading": "Các giá trị được đặt khi kết nối ứng dụng, gửi đi nguyên như vậy:",
   "unsaid": "Kết nối này cũng đặt những giá trị không thể hiển thị ở đây.",
   "made_with": "Do taf này tạo vào {date}, với các giá trị này được đặt khi kết nối ứng dụng:",
   "made_unsaid": "Do taf này tạo vào {date}, ở bước “{step}” của nó. Không thể hiển thị các giá trị của nó ở đây.",
-  "made_unread": "KIFF không thể biết mục này được tạo với những giá trị nào, nên hãy kiểm tra trong ứng dụng trước khi bạn phê duyệt."
+  "made_unread": "KIFF không thể biết mục này được tạo với những giá trị nào, nên hãy kiểm tra trong ứng dụng trước khi bạn phê duyệt.",
+  "named": "“{name}”, tên của mục này trong ứng dụng khi taf này đọc vào {date}",
+  "name_unread": "KIFF không thể biết tên của mục này trong ứng dụng."
  },
  "zh": {
   "heading": "連接應用程式時設定、按原樣傳送的值：",
   "unsaid": "此連接還設定了無法在此顯示的值。",
   "made_with": "由此 taf 於 {date} 建立，帶有連接應用程式時設定的以下值：",
   "made_unsaid": "由此 taf 於 {date} 在其步驟「{step}」中建立。其值無法在此顯示。",
-  "made_unread": "KIFF 無法得知此項是以哪些值建立的，請您在核准前到 App 中確認。"
+  "made_unread": "KIFF 無法得知此項是以哪些值建立的，請您在核准前到 App 中確認。",
+  "named": "「{name}」，此 taf 於 {date} 讀取時此項在 App 中的名稱",
+  "name_unread": "KIFF 無法得知此項在 App 中的名稱。"
  }
 }

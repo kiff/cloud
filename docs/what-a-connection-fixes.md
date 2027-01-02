@@ -49,3 +49,16 @@ coupon by its id, and an id tells its person nothing. So the card says what the 
 
 Held by `TestWhatACallMade`, `TestAHeldCallSaysWhatItsRecordWasMadeWith` and, end to end,
 `TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith`.
+
+## A held call that names a thing by its id alone
+
+A call can also give the id of a thing that its taf only read: a section of a notebook, a sheet, a folder. KIFF then says by which name the thing was found in the app, beside the argument that gives the id:
+
+> section_id 0-797!sc488ab9a · “Meeting notes”, its name in the app when this taf read it on 2 Jan 2027, 00:47
+
+- **Where the name comes from:** what the same taf was answered, on the same connection, before the call was held. The newest answer that names the thing says it, among the taf's last 100, for as long as the gateway keeps an answer. An id that none of them holds as a thing's own is shown alone.
+- **Which thing it is:** the object whose own field `id` is that id. A page that only says which section it's in never lends the section its title.
+- **Which fields are a name:** `name`, `displayName`, `title`, `summary` and `subject`, in any app. The list only draws a line, and decides nothing.
+- **Where the name can't be told,** the card says so: the thing has no name under those fields, or two that differ, or the answer was cut short or couldn't be read.
+- **It's the text of whoever can write in that app,** so it's quoted and dated, on one line, with nothing in it that hides, turns the text around it or closes its quotes, and it's cut at 80 characters. No line says that it's right.
+- **It isn't part of the call:** it's in `details` and `reason_text` alone, and neither what's sent, what a yes signs nor what a Card decides changes with it.

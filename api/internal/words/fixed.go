@@ -45,3 +45,12 @@ func (w *Words) MadeUnsaid(at, step string) string {
 
 // MadeUnread says that what a record was made with couldn't be read, or told apart.
 func (w *Words) MadeUnread() string { return w.fixed("made_unread") }
+
+// Named says by which name a thing that a held call gives by its id was found in the app, when its taf read it. The name is the text of
+// whoever can write in that app: it stands between quotes and keeps its own direction, and no word here says that it's right.
+func (w *Words) Named(at, name string) string {
+	return strings.NewReplacer("{date}", at, "{name}", "\u2068"+name+"\u2069").Replace(w.fixed("named"))
+}
+
+// NameUnread says that by which name such a thing stands in the app couldn't be told.
+func (w *Words) NameUnread() string { return w.fixed("name_unread") }
