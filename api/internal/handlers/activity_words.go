@@ -8,6 +8,7 @@ import (
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 )
 
 // withCallWords says a call of the account's activity in the reader's
@@ -116,6 +117,12 @@ func callExecuted(row *proposals.CallRow, w *words.Words) (kind, detail string) 
 			return "not_done", w.NotBought
 		}
 		if o := row.ToolOutcome; o.RefusedBy == "connection" {
+			if o.Code == contract.CodeSiteRefused {
+				if o.Counted != nil && !*o.Counted {
+					return "not_done", w.SiteRefusedNotCounted
+				}
+				return "not_done", w.SiteRefused
+			}
 			if o.Counted != nil && !*o.Counted {
 				return "not_done", w.ConnectionRefusedNothingDone(w.ConnectionWhy[o.Code])
 			}
