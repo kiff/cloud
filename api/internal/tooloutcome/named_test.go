@@ -33,6 +33,8 @@ func TestTheNameOfAThingIsItsOwn(t *testing.T) {
 		"a long number":                   {answer(`{"id":9007199254740993,"title":"Invoice"}`), "", false, false},
 		"a page in it, by its parent":     {answer(`{"id":"1-page","title":"Weekly to-dos","parentSection":{"id":"` + id + `"}}`), "", true, false},
 		"a page in it, by a field":        {answer(`{"id":"1-page","title":"Weekly to-dos","parentSectionId":"` + id + `"}`), "", false, false},
+		"a page with no id of its own":    {answer(`{"section_id":"` + id + `","title":"Weekly to-dos"}`), "", false, false},
+		"two ids of its own":              {answer(`{"id":"` + id + `","ID":"1-page","title":"Weekly to-dos"}`), "", false, false},
 		"its parent beside it":            {answer(`{"id":"` + id + `","parentNotebook":{"id":"0-797!work","displayName":"Work"}}`), "", true, false},
 		"two names in two places":         {answer(section, `{"id":"`+id+`","displayName":"Weekly to-dos"}`), "", true, false},
 		"two names in one":                {answer(`{"id":"` + id + `","name":"Meeting notes","title":"Weekly to-dos"}`), "", true, false},

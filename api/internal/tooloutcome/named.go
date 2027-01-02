@@ -179,17 +179,24 @@ func nameIn(docs []any, id string) (name string, held bool) {
 }
 
 // ownID is the id of the thing that an object is, or "": its field called id, and no other, since a field such as section_id or
-// parentId is of another thing.
+// parentId is of another thing. Two that differ say nothing.
 func ownID(x map[string]any) string {
+	own := ""
 	for k, v := range x {
-		if strings.EqualFold(k, "id") {
-			switch s := v.(type) {
-			case string:
-				return s
-			case json.Number:
-				return s.String()
-			}
+		if !strings.EqualFold(k, "id") {
+			continue
 		}
+		id := ""
+		switch s := v.(type) {
+		case string:
+			id = s
+		case json.Number:
+			id = s.String()
+		}
+		if id == "" || own != "" && own != id {
+			return ""
+		}
+		own = id
 	}
-	return ""
+	return own
 }
