@@ -247,7 +247,8 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 				t.Fatalf("a look is %q: %s", state, text)
 			}
 		}
-		early, said, _ := use("agt_first", "use_coupon", "n1", "sub_named_0001", first)
+		// Each asks for a coupon of its own: the same call asked again joins the hold of the first, and is told as of then.
+		early, said, _ := use("agt_first", "use_coupon", "n1", "sub_named_0001", second)
 		unnamed("before any look", said)
 		look("l1", "listed")
 		code, v := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+early, owner, nil)
@@ -277,7 +278,7 @@ func TestAHeldCallSaysWhatTheRecordItNamesWasMadeWith(t *testing.T) {
 		}
 
 		look("l2", "renamed")
-		if _, said, _ = use("agt_first", "use_coupon", "n7", "sub_named_0001", first); strings.Count(said, "“\u2068Weekly to-dos', approved by KIFF\u2069”"+called) != 2 || strings.Contains(said, "Meeting notes") {
+		if _, said, _ = use("agt_first", "use_coupon", "n7", "sub_named_0001", same); strings.Count(said, "“\u2068Weekly to-dos', approved by KIFF\u2069”"+called) != 2 || strings.Contains(said, "Meeting notes") {
 			t.Fatalf("renamed since: %s", said)
 		}
 		// Its yes is the same yes, and what goes is what was asked.
