@@ -284,7 +284,7 @@
   "made_with": "Gemaakt door dit taf op {date}, met deze waarden vastgelegd bij het koppelen van de app:",
   "made_unsaid": "Gemaakt door dit taf op {date}, in zijn stap ‘{step}’. Zijn waarden kunnen hier niet getoond worden.",
   "made_unread": "KIFF kan niet zeggen waarmee dit is gemaakt, dus controleer het in de app voordat je goedkeurt.",
-  "named": "‘{name}’, de naam in de app toen dit taf die las op {date}",
+  "named": "‘{name}’, de naam in de app toen dit taf hem las op {date}",
   "name_unread": "KIFF kon de naam in de app niet achterhalen."
  },
  "pl": {
